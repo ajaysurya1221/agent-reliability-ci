@@ -1189,3 +1189,25 @@ of the five tools) and one design check, and he approved it the same day.
   the push had not covered Python code inside Markdown pages. Fixed in `b0e721a`.
 - No release. Both changes sit under "Unreleased" in `CHANGELOG.md` until the maintainer decides
   on 2.5.0. No README change.
+
+## D-42: release 2.5.0 (2026-11-28)
+
+**Decision.** The maintainer said "Yes, prepare 2.5.0", opened pull request 46 from
+`v2/release-2.5.0`, merged it, and said "do it now" for the tag.
+
+- Pull request 46: all 19 checks passed on `89a6574`; merged at 16:53 UTC as `2a02eed` (same tree
+  as `89a6574`). CI on `2a02eed` passed before the tag.
+- Tag `v2.5.0` (annotated) on `2a02eed`. The release workflow passed: guard and build, wheel
+  smoke on Linux and macOS with Python 3.11 and 3.14, then both publish jobs.
+- Verified on PyPI: the four files' hashes equal the workflow's `SHA256SUMS`; each file has one
+  trusted-publishing attestation from `release.yml`; `realornoise` requires Python 3.11 or newer
+  and pins `agent-reliability-ci==2.5.0`. From an empty folder through `uvx`: `arci demo` exit 0
+  with "All six steps held."; `arci logs --example` and `realornoise --example` exit 1 with
+  `RESULT: REAL DROP` and the generated-example label.
+- What shipped and its known limits: design record 0021. The Ctrl-C-while-printing case of
+  `check-change` is a stated limit, not a fix: two hostile reviews found a new defect in each
+  attempted fix.
+- Waiting for the maintainer: publishing the release page (`plan/exec/v2/launch/release-2.5.0-body.md`).
+- Same evening: awesome-observability pull request 223 moved to "Platforms" with the list
+  maintainer's wording, upstream merged in to clear a conflict (one added line against
+  upstream), and a reply posted on the maintainer's instruction.
