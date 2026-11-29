@@ -2,8 +2,8 @@
 
 These formats are not documented by their vendors as public interfaces and can change.
 The readers were checked against Claude Code client versions 2.1.309, 2.1.321, 2.1.325,
-2.1.326 and 2.1.330 and Codex CLI versions 0.154.0, 0.167.0, 0.169.0
-and 0.171.0 on one machine.
+2.1.326, 2.1.330 and 2.1.332 and Codex CLI versions 0.154.0, 0.167.0, 0.169.0,
+0.171.0 and 0.172.0 on one machine.
 For 0.169.0 the check was one short session written for it (two responses): its record
 types and the fields the reader uses equal those of the 0.167.0 sessions, and the reader
 read it with no line lacking a field.
@@ -17,6 +17,14 @@ read it. Neither short session had a sub-agent response.
 For 2.1.326 the check was this project's own sessions of that client: no line lacking a
 field, each response with a model, an effort and a reasoning count, and the same record
 types as 2.1.325.
+For 2.1.332 and 0.172.0 the check was one short session written for each and read alone by
+the released 2.5.0 reader: no line lacking a field and none not JSON, each response (two for
+2.1.332, three for 0.172.0) with a model, an effort and a reasoning count, and the client
+version shown. Every record type in each had been seen in earlier sessions of this machine
+(2.1.330 for Claude Code; 0.167.0 to 0.171.0 for Codex CLI). New keys, none read by the
+reader: four top-level keys in the 2.1.332 lines (`echoWireToolInputs`, `rowSource`,
+`sentAtMs`, `thread`) and `file_system_sandbox_policy` in the 0.172.0 turn context.
+Neither session had a sub-agent response.
 `arci logs` is untested on Windows; Windows case rules are unchanged.
 This describes the readers in [the repository](../src/arci/logs/), not a vendor contract.
 The [statistics](STATISTICS_LOGS.md) define the day table and comparison;
