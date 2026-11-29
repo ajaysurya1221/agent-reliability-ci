@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Docs:** the readers are checked against Claude Code 2.1.332 and Codex CLI 0.172.0, one
+  short session each, read alone by the released 2.5.0 reader. `docs/LOG_FORMATS.md` names
+  both versions and the keys that were new, none of which the reader reads. No code change.
+
 ## v2.5.0 (2026-11-28)
 
 - `arci check-change` runs one unscored discovery launch, then registers the rule before either
