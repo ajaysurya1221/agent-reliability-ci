@@ -1211,3 +1211,13 @@ of the five tools) and one design check, and he approved it the same day.
 - Same evening: awesome-observability pull request 223 moved to "Platforms" with the list
   maintainer's wording, upstream merged in to clear a conflict (one added line against
   upstream), and a reply posted on the maintainer's instruction.
+
+## Note (2026-11-29): client versions checked, issue 43 closed
+
+- The release page for 2.5.0 was published by the maintainer on 28 Nov at 17:39 UTC and marked
+  Latest, which ends D-42.
+- Issue 43 (newer Claude Code 2.1.332 and Codex CLI 0.172.0) was checked with one short session
+  each, read alone by the released 2.5.0 reader: both read cleanly; new keys exist but the reader
+  reads none of them. Pull request 47 (`v2/client-versions-2`, docs, one test, changelog; no code)
+  merged at 16:41 UTC as `4c909d7`, same tree as its head `4b0b055`; issue 43 closed with it.
+- No release follows; the entry waits under "Unreleased".
