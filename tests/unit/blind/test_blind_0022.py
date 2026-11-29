@@ -673,10 +673,6 @@ def test_missing_registered_case_is_errored_pair(tmp_path: Path) -> None:
     assert next(t for t in saved["tasks"] if t["task_id"] == NAMES[-1])["counts"]["errored"] == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="FINDING: 0022 Grader inventory: the same definition can be excluded in only one repeat",
-)
 def test_grader_eligibility_is_fixed_by_definition(tmp_path: Path) -> None:
     doc = read_doc(REAL / "v1-withwithout.json")
     for case in doc["cases"]:

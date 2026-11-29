@@ -7,10 +7,15 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from typing import Literal
 
+from pydantic import ValidationError
+
+from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
+from arci.change import FOREIGN_READERS, campaign_index
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision
 from arci.outcomes import decide_outcomes, load_rule, rule_sha256
@@ -94,6 +99,38 @@ def _file(path: Path) -> Path:
     return path
 
 
+def _complete_transcript(transcript: str, root: Path, fmt: str, decision: OutcomeDecision) -> bool:
+    verdict = f"VERDICT: {decision.verdict} (exit {decision.exit_code})"
+    if [line for line in transcript.split("\n") if line.startswith("VERDICT:")] != [verdict]:
+        return False
+    if "the campaign was cancelled" in transcript or "VERDICT: ERROR" in transcript:
+        return False
+    footer = f"\n{CAMPAIGN_ASSUMPTIONS}\nFiles in {escape_terminal(str(root))}:\n"
+    _, marker, index = transcript.split(verdict + "\n", 1)[-1].partition(footer)
+    if not marker or not index.endswith("\n"):
+        return False
+    entries = index[:-1].split("\n")
+    if any(not line.startswith("  ") or len(line) <= 2 for line in entries):
+        return False
+
+    # Reconstruct the writer's required entries. A child may have produced extra
+    # files, and users may save other files here after the transcript was closed.
+    suffix = "xml" if fmt == "junit" else fmt
+    snapshot = "jsonl" if fmt in FOREIGN_READERS else suffix
+    original = "json" if fmt in FOREIGN_READERS else suffix
+    required = [Path(name) for name in ("plan.json", "rule.yaml", "rule.sha256", "verdict.txt")]
+    for number in range(decision.last_round_evaluated + 1):
+        folder = Path(f"round-{number:03d}" if number else "discovery")
+        if number:
+            required.append(folder / "decision.json")
+        for arm in ("baseline", "candidate") if number else ("baseline",):
+            for ext in (original, f"snapshot.{snapshot}", "exit", "stdout", "stderr"):
+                required.append(folder / f"{arm}.{ext}")
+    expected = campaign_index(required, fmt)
+    known = set(expected)
+    return [entry for entry in entries if entry in known] == expected
+
+
 def _pilot(root: Path) -> OutcomeDecision:
     # check-change seals absolute snapshot paths. Never open a path supplied by a decision.
     root = root.absolute()
@@ -141,7 +178,15 @@ def _pilot(root: Path) -> OutcomeDecision:
     for number in range(1, len(numbers) + 1):
         directory = root / f"round-{number:03d}"
         decision_path = _file(directory / "decision.json")
-        last = OutcomeDecision.model_validate_json(decision_path.read_bytes())
+        try:
+            last = OutcomeDecision.model_validate_json(decision_path.read_bytes())
+        except ValidationError as exc:
+            error = exc.errors(include_url=False, include_input=False, include_context=False)[0]
+            loc = error["loc"]
+            if error["type"] == "extra_forbidden":
+                loc = (*loc[:-1], "<extra field>")
+            location = ".".join(map(str, loc)) or "<root>"
+            raise ValueError(f"round {number}: decision.{location}: {error['type']}") from None
         if not last.validate_seal():
             raise ValueError(f"round {number}: invalid decision seal")
         if last.previous_sha256 != previous_digest:
@@ -177,12 +222,7 @@ def _pilot(root: Path) -> OutcomeDecision:
     ):
         raise ValueError("pilot did not finish with a usable verdict at a registered stop")
     transcript = _file(root / "verdict.txt").read_text(encoding="utf-8")
-    verdicts = [line for line in transcript.split("\n") if line.startswith("VERDICT:")]
-    if (
-        verdicts != [f"VERDICT: {last.verdict} (exit {last.exit_code})"]
-        or "the campaign was cancelled" in transcript
-        or "VERDICT: ERROR" in transcript
-    ):
+    if not _complete_transcript(transcript, root, plan["format"], last):
         raise ValueError("pilot transcript does not confirm the final decision")
     return last
 
@@ -232,12 +272,26 @@ def _probability(value: str) -> Fraction:
     return probability
 
 
+def _rate_label(rate: Fraction, source: str) -> str:
+    # Scientific input may expand to thousands of digits in fraction form.
+    return source if rate.denominator.bit_length() > 128 else str(rate)
+
+
+def _exact_fraction(value: Fraction) -> str:
+    # Decimal(int) is exact even beyond Python's int-to-string digit limit.
+    try:
+        return str(value)
+    except ValueError:
+        return f"{Decimal(value.numerator)}/{Decimal(value.denominator)}"
+
+
 def _scenario_models(options: _Options) -> list[_Model]:
     if options.baseline_rate is None or not options.candidate_rate:
         raise ValueError("supply --baseline-rate and --candidate-rate, or --pilot")
     if len(options.candidate_rate) > 4:
         raise ValueError("at most 4 candidate rates are supported")
     p = _probability(options.baseline_rate)
+    baseline_label = _rate_label(p, options.baseline_rate)
     models: list[_Model] = []
     for candidate in options.candidate_rate:
         q = _probability(candidate)
@@ -246,9 +300,15 @@ def _scenario_models(options: _Options) -> list[_Model]:
             law = (minus, 1 - minus - plus, plus)
             description = "independent arms"
         else:
-            law = homogeneous_suite_law(str(p), str(q), options.agreement)
-            description = f"agreement {law[1]}"
-        models.append(_Model(f"baseline {p}, candidate {q}", (law,), description))
+            law = homogeneous_suite_law(options.baseline_rate, candidate, options.agreement)
+            description = f"agreement {_rate_label(law[1], options.agreement)}"
+        models.append(
+            _Model(
+                f"baseline {baseline_label}, candidate {_rate_label(q, candidate)}",
+                (law,),
+                description,
+            )
+        )
     return models
 
 
@@ -296,8 +356,8 @@ class _Target:
     message: str
 
 
-def _target(rows: list[_Row], verdict: Direction, probability: Fraction) -> _Target:
-    threshold = f"P({verdict}) >= {probability}"
+def _target(rows: list[_Row], verdict: Direction, probability: Fraction, label: str) -> _Target:
+    threshold = f"P({verdict}) >= {label}"
     for row in sorted(rows, key=lambda row: row.cap):
         value = row.PASS if verdict == "PASS" else row.BLOCK
         if value is None:
@@ -323,7 +383,7 @@ def _target(rows: list[_Row], verdict: Direction, probability: Fraction) -> _Tar
 class _Scenario:
     label: str
     description: str
-    laws: tuple[Law, ...]
+    laws: tuple[Law, ...] | None
     rows: list[_Row]
     target: _Target | None
     refusal: str | None
@@ -378,9 +438,9 @@ def _plan(options: _Options) -> _Plan:
     ]
     if len(caps) > 8 or min(caps) < 1:
         raise ValueError("supply at most 8 caps, each at least 1")
-    probability = _probability(
-        "4/5" if options.target_probability is None else options.target_probability
-    )
+    target_source = "4/5" if options.target_probability is None else options.target_probability
+    probability = _probability(target_source)
+    target_label = _rate_label(probability, target_source)
     if probability == 0 or (
         options.target_probability is not None and options.target_verdict is None
     ):
@@ -403,14 +463,17 @@ def _plan(options: _Options) -> _Plan:
     for model in models:
         rows = [_row(rule, model.laws) for rule in rules] if model.laws else []
         target = (
-            _target(rows, options.target_verdict, probability)
+            _target(rows, options.target_verdict, probability, target_label)
             if options.target_verdict and model.laws
             else None
         )
         refusal = None if model.laws else "no observed pairs for estimating the law (s = 0)"
-        scenarios.append(
-            _Scenario(model.label, model.description, model.laws, rows, target, refusal)
-        )
+        # Beyond the projection's denominator limit, even printing a derived law
+        # can expand a short exponent into thousands of digits. Its input rates
+        # and agreement remain available in the scenario label and description.
+        oversized = any(p.denominator.bit_length() > 8192 for law in model.laws for p in law)
+        laws = None if oversized else model.laws
+        scenarios.append(_Scenario(model.label, model.description, laws, rows, target, refusal))
     points = 100 * margin
     return _Plan(
         "arci.plan.change.v1",
@@ -418,7 +481,7 @@ def _plan(options: _Options) -> _Plan:
         "pilot" if pilot else "scenario",
         scenarios,
         refused,
-        dict(verdict=options.target_verdict, probability=probability)
+        dict(verdict=options.target_verdict, probability=target_label)
         if options.target_verdict
         else None,
         ASSUMPTIONS,
@@ -513,7 +576,7 @@ def main(argv: list[str]) -> int:
     try:
         plan = _plan(options)
         print(
-            json.dumps(asdict(plan), default=str, indent=2)
+            json.dumps(asdict(plan), default=_exact_fraction, indent=2)
             if options.format == "json"
             else _markdown(plan)
         )

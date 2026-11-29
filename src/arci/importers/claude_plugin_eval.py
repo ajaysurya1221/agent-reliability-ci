@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Any
 
-from arci.hashing import hash_record
+from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue
 from arci.importers.promptfoo import PromptfooRow as ExportRow
+from arci.timestamps import parsed_timestamp
 
 READER = "claude-plugin-eval/1"
 TESTED_VERSIONS = ("2.1.322",)
@@ -23,8 +28,8 @@ class PluginEvalError(ValueError):
 class PluginEvalResult:
     rows: tuple[ExportRow, ...]
     tool_version: str
-    started_at: str
-    run_times: tuple[str, ...]
+    started_at: Fraction
+    run_times: tuple[Fraction, ...]
     trace_paths: tuple[str, ...]
     plugin: tuple[str, str | None]
     problem: str | None
@@ -35,7 +40,7 @@ class PluginEvalResult:
     ablation: str | None
     model: str | None
     judge_model: str | None
-    threshold: int | float
+    threshold: int | Decimal
 
 
 def _object(value: object, key: str) -> dict[str, Any]:
@@ -68,8 +73,8 @@ def _boolean(obj: dict[str, Any], key: str) -> bool:
     return value
 
 
-def _number(value: object, key: str) -> int | float:
-    if not isinstance(value, int | float) or isinstance(value, bool):
+def _number(value: object, key: str) -> int | Decimal:
+    if not isinstance(value, int | Decimal) or isinstance(value, bool):
         raise PluginEvalError(f"{key} must be a number")
     return value
 
@@ -88,14 +93,14 @@ def _definitions(case: dict[str, Any]) -> dict[str, dict[str, Any]]:
             _string(grade["graderMarkdown"], "graderMarkdown")
         definitions[name] = {
             k: grade[k]
-            for k in ("name", "type", "weight", "config", "graderMarkdown")
+            for k in ("name", "type", "weight", "config", "graderMarkdown", "arm")
             if k in grade
         }
     return definitions
 
 
 def _scored_graders(
-    run: dict[str, Any], definitions: dict[str, dict[str, Any]], arm: str
+    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
 ) -> list[dict[str, Any]]:
     seen: set[str] = set()
     scored: list[dict[str, Any]] = []
@@ -114,8 +119,17 @@ def _scored_graders(
             votes = _array(grader["judgeVotes"], "judgeVotes")
             if any(type(v) is not bool for v in votes):
                 raise PluginEvalError("judgeVotes must contain only booleans")
-        with_only = _boolean(grader, "withOnly") if "withOnly" in grader else False
-        if _boolean(grader, "scored") != (arm == "with" or not with_only):
+        definition = definitions[name]
+        config = definition["config"]
+        with_only = (
+            definition.get("arm") == "with-only"
+            or config.get("arm") == "with-only"
+            or (definition["type"] == "tool_used" and config.get("tool") == "Skill")
+        )
+        if "withOnly" in grader and _boolean(grader, "withOnly") != with_only:
+            raise PluginEvalError("withOnly contradicts grader eligibility")
+        eligible = not (exclude_with_only and with_only)
+        if _boolean(grader, "scored") != eligible:
             raise PluginEvalError("scored contradicts grader eligibility for this arm")
         if grader["scored"]:
             scored.append(grader)
@@ -124,7 +138,9 @@ def _scored_graders(
     return scored
 
 
-def _outcome(run: dict[str, Any], definitions: dict[str, dict[str, Any]], arm: str) -> OutcomeValue:
+def _outcome(
+    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
+) -> OutcomeValue:
     if "error" not in run or (run["error"] is not None and not isinstance(run["error"], str)):
         raise PluginEvalError("error must be a string or null")
     if "aborted" in run:
@@ -133,7 +149,7 @@ def _outcome(run: dict[str, Any], definitions: dict[str, dict[str, Any]], arm: s
             _string(aborted.get(key), f"aborted.{key}")
     skipped = _boolean(run, "skippedPaidGraders")
     passed = _boolean(run, "passed")
-    scored = _scored_graders(run, definitions, arm)
+    scored = _scored_graders(run, definitions, exclude_with_only)
     if run["error"] is not None or "aborted" in run or skipped or not scored:
         return "error"
     if any(g.get("explanation", "").startswith("grader threw:") for g in scored):
@@ -160,11 +176,46 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return obj
 
 
-def _finite(token: str) -> float:
-    value = float(token)
-    if not math.isfinite(value):
+def _finite(token: str) -> Decimal:
+    # Preserve 0020's overflow refusal while retaining the exact decimal value.
+    if not math.isfinite(float(token)):
         raise PluginEvalError("non-finite JSON number")
-    return value
+    return Decimal(token)
+
+
+def _canonical(value: object) -> str:
+    # Decimal must be emitted as a JSON number. Quoting it would collide with strings.
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, list):
+        return "[" + ",".join(_canonical(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return (
+            "{" + ",".join(_canonical(k) + ":" + _canonical(value[k]) for k in sorted(value)) + "}"
+        )
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _instant(value: object, field: str) -> Fraction:
+    stamp = _string(value, field, nonempty=True)
+    if stamp.endswith("z"):
+        stamp = stamp[:-1] + "Z"
+    try:
+        return parsed_timestamp(stamp, require_offset=True)[1]
+    except ValueError as exc:
+        raise PluginEvalError(
+            f"{field} must be an unambiguous ISO timestamp with UTC offset"
+        ) from exc
+
+
+def _trace_identity(value: object) -> str:
+    path = _string(value, "run.tracePath", nonempty=True)
+    if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", path) or "/" not in path:
+        return path
+    path = os.path.normpath(path)
+    if path.startswith(("/private/tmp/", "/private/var/")):
+        path = path.removeprefix("/private")
+    return path
 
 
 def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
@@ -174,16 +225,16 @@ def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
             text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
         )
         # Includes unknown fields, keys, and strings in the unselected arm.
-        json.dumps(doc, ensure_ascii=False).encode("utf-8")
+        json.dumps(doc, ensure_ascii=False, default=str).encode("utf-8")
+        return _read_export(_object(doc, "input"), arm)
     except PluginEvalError:
         raise
     except UnicodeEncodeError as exc:
         raise PluginEvalError("lone surrogate in JSON string") from exc
     except RecursionError as exc:
         raise PluginEvalError("JSON nesting is too deep") from exc
-    except ValueError as exc:
+    except (ValueError, InvalidOperation) as exc:
         raise PluginEvalError("input is not valid UTF-8 JSON") from exc
-    return _read_export(_object(doc, "input"), arm)
 
 
 def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
@@ -192,7 +243,7 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     if _boolean(doc, "partial"):
         raise PluginEvalError("partial must be false")
     version = _string(doc.get("claudeVersion"), "claudeVersion", nonempty=True)
-    started = _string(doc.get("startedAt"), "startedAt", nonempty=True)
+    started = _instant(doc.get("startedAt"), "startedAt")
     suite = _object(doc.get("suite"), "suite")
     threshold = _number(suite.get("threshold"), "suite.threshold")
     plugins = _array(suite.get("plugins"), "suite.plugins")
@@ -204,7 +255,7 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     if problem in ("manifest_invalid", "disabled_by_default", "will_not_load"):
         raise PluginEvalError(f"plugin did not load: {problem}")
     if problem is not None and not isinstance(problem, str):
-        problem = json.dumps(problem, ensure_ascii=False)
+        problem = json.dumps(problem, ensure_ascii=False, default=str)
     cases = _array(doc.get("cases"), "cases")
     if not cases:
         raise PluginEvalError("cases must not be empty")
@@ -216,9 +267,10 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     if arm not in (None, "with", "without"):
         raise PluginEvalError("--arm must be with or without")
     selected = arm or "with"
+    exclude_with_only = selected == "without" and suite.get("ablation") == "with-without"
     count = None
     rows: list[ExportRow] = []
-    times: list[str] = []
+    times: list[Fraction] = []
     paths: list[str] = []
     digests: dict[str, str] = {}
     baseline_grader = has_without = False
@@ -233,7 +285,9 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
             if key not in case:
                 raise PluginEvalError(f"missing case definition field {key}")
             definition[key] = case[key]
-        digests[task] = hash_record({**definition, "graders": list(definitions.values())})
+        digests[task] = hash_bytes(
+            _canonical({**definition, "graders": list(definitions.values())}).encode()
+        )
         baseline_grader |= any(d["type"] == "baseline" for d in definitions.values())
         arms = _object(case.get("arms"), "arms")
         has_without |= bool(_array(arms.get("without", []), "without arm"))
@@ -248,10 +302,22 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         for i, entry in enumerate(runs, 1):
             run = _object(entry, "run")
             rows.append(
-                ExportRow(task, _outcome(run, definitions, selected), i if count > 1 else None)
+                ExportRow(
+                    task,
+                    _outcome(run, definitions, exclude_with_only),
+                    i if count > 1 else None,
+                )
             )
-            times.append(_string(run.get("startedAt"), "run.startedAt", nonempty=True))
-            paths.append(_string(run.get("tracePath"), "run.tracePath", nonempty=True))
+        for side in ("with", "without"):
+            for entry in _array(arms.get(side, []), f"{side} arm"):
+                run = _object(entry, "run")
+                times.append(_instant(run.get("startedAt"), "run.startedAt"))
+                paths.append(_trace_identity(run.get("tracePath")))
+
+    if len(set(times)) != len(times):
+        raise PluginEvalError("repeated claude plugin eval startedAt within export")
+    if len(set(paths)) != len(paths):
+        raise PluginEvalError("repeated claude plugin eval tracePath within export")
 
     return PluginEvalResult(
         rows=tuple(rows),

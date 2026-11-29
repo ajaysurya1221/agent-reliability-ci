@@ -19,8 +19,6 @@ import time
 from collections.abc import Callable, Generator, Sequence
 from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime
-from decimal import Decimal
 from fractions import Fraction
 from io import BufferedReader
 from pathlib import Path
@@ -54,6 +52,7 @@ from arci.suite_stats import (
     earliest_pass_round,
     never_differs_pass_round,
 )
+from arci.timestamps import parsed_timestamp
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
 ChangeFormat = ScoredFormat | Literal["promptfoo", "claude-plugin-eval"]
@@ -282,32 +281,9 @@ Timestamp = str | tuple[bool, Fraction]
 
 def _timestamp(value: str) -> Timestamp:
     try:
-        instant = datetime.fromisoformat(value)
+        return parsed_timestamp(value)
     except ValueError:
         return hash_bytes(value.encode())
-    # fromisoformat validates the spelling but rounds down to microseconds. Retain the
-    # full fractions of both the local second and the UTC offset when comparing instants.
-    whole_seconds = (
-        (instant.toordinal() * 24 + instant.hour) * 60 + instant.minute
-    ) * 60 + instant.second
-    offset = instant.utcoffset()
-    seconds = Fraction(whole_seconds)
-    if offset is not None:
-        seconds -= int(offset.total_seconds())
-    parts = re.fullmatch(
-        r"(?:\d{4}-?(?:W\d{2}(?:-?\d)?|\d{2}-?\d{2}))."
-        r"[\d:]+(?:[.,](?P<local>\d+))?"
-        r"(?:(?P<sign>[+-])[\d:]+(?:[.,](?P<offset>\d+))?|Z)?",
-        value,
-        re.DOTALL,
-    )
-    if parts:
-        if digits := parts["local"]:
-            seconds += Fraction(Decimal("0." + digits))
-        if digits := parts["offset"]:
-            fraction = Fraction(Decimal("0." + digits))
-            seconds += fraction if parts["sign"] == "-" else -fraction
-    return offset is not None, seconds
 
 
 @dataclass
@@ -330,7 +306,7 @@ class _Campaign:
     tool_version: str | None = None
     plugin_discovery: claude_plugin_eval.PluginEvalResult | None = None
     plugins: dict[Arm, tuple[str, str | None]] = field(default_factory=dict)
-    plugin_times: set[Timestamp] = field(default_factory=set)
+    plugin_times: set[Fraction] = field(default_factory=set)
     trace_paths: set[str] = field(default_factory=set)
     source_digests: set[str] = field(default_factory=set)
     completed_pairs: int = 0
@@ -393,10 +369,10 @@ class _Campaign:
                     raise ValueError("case definition differs from discovery")
         if arm in self.plugins and self.plugins[arm] != result.plugin:
             raise ValueError(f"{arm} plugin name or version changed")
-        times = {_timestamp(t) for t in (result.started_at, *result.run_times)}
+        times = {result.started_at, *result.run_times}
         if self.plugin_times & times:
             raise ValueError("repeated claude plugin eval startedAt")
-        paths = {os.path.normpath(p) for p in result.trace_paths}
+        paths = set(result.trace_paths)
         if self.trace_paths & paths:
             raise ValueError("repeated claude plugin eval tracePath")
         if self.plugin_discovery is None:
@@ -876,6 +852,19 @@ def _launch_record(campaign: _Campaign, emit: Callable[[str], None]) -> None:
         emit("  " + entry)
 
 
+def campaign_index(paths: Sequence[Path], fmt: str) -> list[str]:
+    """Format relative file names in the released transcript order."""
+
+    def index_order(path: Path) -> tuple[str, int, Path]:
+        folder = path.parts[0]
+        if match := re.fullmatch(r"round-([0-9]+)", folder):
+            return "round-", int(match[1]), path
+        return folder, 0, path
+
+    ordered = sorted(paths, key=index_order if fmt in FOREIGN_READERS else None)
+    return ["  " + escape_terminal(str(path)) for path in ordered]
+
+
 def check_change(
     *,
     baseline: str,
@@ -941,14 +930,7 @@ def check_change(
             code = 3
         emit(ASSUMPTIONS)
         emit(f"Files in {escape_terminal(str(root))}:")
-
-        def index_order(path: Path) -> tuple[str, int, Path]:
-            folder = path.relative_to(root).parts[0]
-            if match := re.fullmatch(r"round-([0-9]+)", folder):
-                return "round-", int(match[1]), path
-            return folder, 0, path
-
-        for path in sorted(root.rglob("*"), key=index_order if fmt in FOREIGN_READERS else None):
-            if not path.is_dir():
-                emit("  " + escape_terminal(str(path.relative_to(root))))
+        paths = [p.relative_to(root) for p in root.rglob("*") if not p.is_dir()]
+        for line in campaign_index(paths, fmt):
+            emit(line)
         return code

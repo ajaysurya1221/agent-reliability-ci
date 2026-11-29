@@ -41,7 +41,8 @@ Input: the JSON written by `claude plugin eval --json PATH`.
 - **Case definition digest.** For every case the reader computes
   `hash_record({name, promptMarkdown, timeoutSeconds, maxTurns, graders})`, where `graders` is
   the case's grader definitions as written in the file (`name`, `type`, `weight`, `config`,
-  `graderMarkdown` when present), in file order. The reader returns a map from case name to
+  `graderMarkdown` and `arm` when present), in file order. Decimal numbers enter the digest as
+  exact JSON numbers. The reader returns a map from case name to
   this digest. The digest covers only what the file exports: it changes when a prompt, a
   grader, a weight, a criterion or a limit changes, even under the same case name, but not when
   the contents of a file a grader refers to change (a `baseline` grader's `baseline_file`).
@@ -58,7 +59,9 @@ Input: the JSON written by `claude plugin eval --json PATH`.
 - **Grader inventory.** For each run, the scored grader results must match the case's grader
   definitions exactly once each by `name`, with equal `weight` and with `scored` as the
   definition allows (a grader excluded as with-only is `scored: false`). An unknown or
-  duplicated grader name is refused.
+  duplicated grader name is refused. In a with-without export, only the without arm excludes
+  a grader declared `arm: with-only` or a `tool_used` grader configured for `tool: Skill`.
+  One-arm exports score all graders. A result's optional `withOnly` must agree with its definition.
 - **Outcome of one run** (one element of the arm's list), in this order:
   1. `error` when `error` is a non-null string, when `aborted` is an object, when
      `skippedPaidGraders` is true (a skipped paid judge can show `scored: true` and no votes),
@@ -83,9 +86,14 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   count is the length of the arm's list; the case field `runsPerCase` is the case's own setting
   and is not the count (`--runs 1` files show `runsPerCase: 3`).
 - **Types.** `partial` must be a JSON boolean; `schemaVersion` an integer (a boolean is not an
-  integer); `suite.threshold` a JSON number (a boolean is not a number).
+  integer); `suite.threshold` is a JSON number. Compare thresholds and weights as exact decimal
+  values.
 - **Refused, with a fixed message naming the reason:** each item above; an empty `cases`; a case
   without the selected arm or with an empty one.
+- Every `startedAt` must denote an exact ISO instant with a UTC offset. Run instants and trace
+  identities must each be unique across both arms of an export. Path identities use lexical
+  normalization and equate the macOS `/private/tmp/` and `/private/var/` prefixes with `/tmp/`
+  and `/var/`. Other identifiers, including `trace://` identifiers, compare verbatim.
 - **Also returned** for `check-change`: tool version (`claudeVersion`), run time (`startedAt`),
   the `startedAt` and `tracePath` of every run, plugin name and version, the suite digest,
   `suite.ablation`, `suite.modelOverride`, `suite.judgeModel`, `suite.threshold`.

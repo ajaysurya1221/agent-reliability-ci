@@ -64,7 +64,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:22:10.476Z",
             "error": null,
-            "tracePath": "/private/tmp/e-XCklOQ/out/trace.jsonl",
+            "tracePath": "trace://27b7183d49f308a4",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -96,7 +96,7 @@
             "durationSeconds": 7,
             "startedAt": "2026-11-29T18:22:14.921Z",
             "error": null,
-            "tracePath": "/private/tmp/e-vZ9EX5/out/trace.jsonl",
+            "tracePath": "trace://22fc12de1fa757b3",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -170,7 +170,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:22:21.799Z",
             "error": null,
-            "tracePath": "/private/tmp/e-7h9kfQ/out/trace.jsonl",
+            "tracePath": "trace://feded3c4e2e32a50",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -202,7 +202,7 @@
             "durationSeconds": 10,
             "startedAt": "2026-11-29T18:22:25.673Z",
             "error": null,
-            "tracePath": "/private/tmp/e-Br56QP/out/trace.jsonl",
+            "tracePath": "trace://43bfcb8f11f8040e",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -287,7 +287,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:22:36.154Z",
             "error": null,
-            "tracePath": "/private/tmp/e-BmXfbs/out/trace.jsonl",
+            "tracePath": "trace://8397f5e6347e71f8",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -327,7 +327,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:22:40.334Z",
             "error": null,
-            "tracePath": "/private/tmp/e-g9EIoP/out/trace.jsonl",
+            "tracePath": "trace://befe67b005081709",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -420,7 +420,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:22:45.501Z",
             "error": null,
-            "tracePath": "/private/tmp/e-yMh5Og/out/trace.jsonl",
+            "tracePath": "trace://b370e6e2ccdc83e3",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -460,7 +460,7 @@
             "durationSeconds": 6,
             "startedAt": "2026-11-29T18:22:50.821Z",
             "error": null,
-            "tracePath": "/private/tmp/e-olt3mx/out/trace.jsonl",
+            "tracePath": "trace://4c1d2912a23982c0",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -541,7 +541,7 @@
             "durationSeconds": 8,
             "startedAt": "2026-11-29T18:22:57.255Z",
             "error": null,
-            "tracePath": "/private/tmp/e-kk7IuO/out/trace.jsonl",
+            "tracePath": "trace://129b2a6362fcd05c",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -579,7 +579,7 @@
             "durationSeconds": 15,
             "startedAt": "2026-11-29T18:23:05.021Z",
             "error": null,
-            "tracePath": "/private/tmp/e-Ge3H0p/out/trace.jsonl",
+            "tracePath": "trace://a583c5f51e893564",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -658,7 +658,7 @@
             "durationSeconds": 7,
             "startedAt": "2026-11-29T18:23:20.257Z",
             "error": null,
-            "tracePath": "/private/tmp/e-mGywyv/out/trace.jsonl",
+            "tracePath": "trace://b2c7ecf1235f9f1e",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -696,7 +696,7 @@
             "durationSeconds": 12,
             "startedAt": "2026-11-29T18:23:27.555Z",
             "error": null,
-            "tracePath": "/private/tmp/e-U6VYgK/out/trace.jsonl",
+            "tracePath": "trace://ae76c4953015e8a9",
             "skippedPaidGraders": false,
             "graders": [
               {

@@ -64,7 +64,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:16.965Z",
             "error": null,
-            "tracePath": "/private/tmp/e-fqmAZS/out/trace.jsonl",
+            "tracePath": "trace://b06ff06440ed2ff2",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -94,7 +94,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:21.291Z",
             "error": null,
-            "tracePath": "/private/tmp/e-Vno9oE/out/trace.jsonl",
+            "tracePath": "trace://c4d127015900233f",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -124,7 +124,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:25.682Z",
             "error": null,
-            "tracePath": "/private/tmp/e-A3W67S/out/trace.jsonl",
+            "tracePath": "trace://9070101efcdf1f2f",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -195,7 +195,7 @@
             "durationSeconds": 6,
             "startedAt": "2026-11-29T18:20:29.578Z",
             "error": null,
-            "tracePath": "/private/tmp/e-fgUJYr/out/trace.jsonl",
+            "tracePath": "trace://6da1ec747cbf5b34",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -225,7 +225,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:35.871Z",
             "error": null,
-            "tracePath": "/private/tmp/e-jD4RCT/out/trace.jsonl",
+            "tracePath": "trace://8248373ef01f2944",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -255,7 +255,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:40.215Z",
             "error": null,
-            "tracePath": "/private/tmp/e-EDlXYS/out/trace.jsonl",
+            "tracePath": "trace://4c090e4b10c90baf",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -337,7 +337,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:20:44.689Z",
             "error": null,
-            "tracePath": "/private/tmp/e-iCPwWN/out/trace.jsonl",
+            "tracePath": "trace://2fe93735d17717d4",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -375,7 +375,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:20:49.291Z",
             "error": null,
-            "tracePath": "/private/tmp/e-m7GdyD/out/trace.jsonl",
+            "tracePath": "trace://be55d7aeeb1901a2",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -413,7 +413,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:53.831Z",
             "error": null,
-            "tracePath": "/private/tmp/e-VKWVUY/out/trace.jsonl",
+            "tracePath": "trace://12923a09cb043453",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -503,7 +503,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-11-29T18:20:58.032Z",
             "error": null,
-            "tracePath": "/private/tmp/e-zD2nSu/out/trace.jsonl",
+            "tracePath": "trace://02a3d0791bc5b4cc",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -541,7 +541,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:21:02.428Z",
             "error": null,
-            "tracePath": "/private/tmp/e-enRye9/out/trace.jsonl",
+            "tracePath": "trace://d04a464fec1dc223",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -579,7 +579,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:21:07.439Z",
             "error": null,
-            "tracePath": "/private/tmp/e-yzkOTH/out/trace.jsonl",
+            "tracePath": "trace://04f0740139d6d2da",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -657,7 +657,7 @@
             "durationSeconds": 9,
             "startedAt": "2026-11-29T18:21:12.318Z",
             "error": null,
-            "tracePath": "/private/tmp/e-SLhJgV/out/trace.jsonl",
+            "tracePath": "trace://dcb849b775fcb216",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -693,7 +693,7 @@
             "durationSeconds": 11,
             "startedAt": "2026-11-29T18:21:21.621Z",
             "error": null,
-            "tracePath": "/private/tmp/e-7nRhH0/out/trace.jsonl",
+            "tracePath": "trace://5a7c9f3535a31f1a",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -729,7 +729,7 @@
             "durationSeconds": 9,
             "startedAt": "2026-11-29T18:21:32.128Z",
             "error": null,
-            "tracePath": "/private/tmp/e-0sLqdW/out/trace.jsonl",
+            "tracePath": "trace://b9282e53405f3f3a",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -805,7 +805,7 @@
             "durationSeconds": 9,
             "startedAt": "2026-11-29T18:21:40.699Z",
             "error": null,
-            "tracePath": "/private/tmp/e-wS1D1w/out/trace.jsonl",
+            "tracePath": "trace://735ae58354572191",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -841,7 +841,7 @@
             "durationSeconds": 10,
             "startedAt": "2026-11-29T18:21:50.044Z",
             "error": null,
-            "tracePath": "/private/tmp/e-cNQX3S/out/trace.jsonl",
+            "tracePath": "trace://d490c32e215296f5",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -877,7 +877,7 @@
             "durationSeconds": 9,
             "startedAt": "2026-11-29T18:22:00.091Z",
             "error": null,
-            "tracePath": "/private/tmp/e-xic3NZ/out/trace.jsonl",
+            "tracePath": "trace://1fae378887b0ccb2",
             "skippedPaidGraders": false,
             "graders": [
               {

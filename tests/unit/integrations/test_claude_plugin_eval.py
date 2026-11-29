@@ -106,7 +106,7 @@ def test_a3_golden(tmp_path: Path) -> None:
     assert convert(source, out) == 0
     assert out.read_bytes() == b"".join(
         b'{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":'
-        b'"7b1676a1758eb1510bf1602b6c20da4f6e191cd5c9e3aab8eb14e780f0ce1a0b","task_id":"'
+        b'"274054f0bdcde397175ff1c075b3630a0a50ae8e09874fb4beae345cc30e7f3d","task_id":"'
         + task.encode()
         + b'"}\n'
         for task in TASKS
@@ -296,6 +296,9 @@ def test_a2_synthetic_outcomes(edit: str, expected: str, tmp_path: Path) -> None
         if edit == "majority fail":
             run["passed"] = judge["passed"] = False
     if edit in ("unscored", "none scored"):
+        case["graders"][0]["config"]["arm"] = "with-only"
+        if edit == "none scored":
+            case["graders"][1].update(type="tool_used", config={"tool": "Skill"})
         judge.update(withOnly=True, scored=False, passed=False)
         regex.update(withOnly=edit == "none scored", scored=edit != "none scored", passed=True)
         run["passed"] = True
@@ -377,11 +380,101 @@ def test_a9_real_exports_are_scrubbed_and_prompts_match_examples() -> None:
         assert re.fullmatch(r"verdict-explainer-v[123]", folder)
         assert [p["path"] for p in suite["plugins"]] == [folder]
         for case in doc["cases"]:
-            prompt = REAL.parents[4] / "examples/plugin_eval" / folder / case["dir"] / "prompt.md"
+            prompt = REAL / "plugins" / folder / case["dir"] / "prompt.md"
             assert case["promptMarkdown"] == prompt.read_text().split("---", 2)[2].strip()
             for runs in case["arms"].values():
                 for run in runs:
                     trace = run["tracePath"]
-                    assert re.fullmatch(r"/private/tmp/e-[A-Za-z0-9]{6}/out/trace\.jsonl", trace)
-                    raw = raw.replace(trace, "")
+                    assert re.fullmatch(r"trace://[0-9a-f]{16}", trace)
         assert "/private/tmp/" not in raw and "trace.jsonl" not in raw
+
+
+@pytest.mark.parametrize("field", ["startedAt", "tracePath"])
+def test_duplicate_run_identity(field: str) -> None:
+    doc = document("v1-runs3")
+    first, second = doc["cases"][0]["arms"]["with"][:2]
+    if field == "startedAt":
+        second[field] = first[field].replace("Z", "z")
+    else:
+        first[field], second[field] = "/private/var/e/out", "/var/./e/out"
+    with pytest.raises(reader.PluginEvalError, match=field):
+        reader.read(json.dumps(doc))
+
+
+@pytest.mark.parametrize("stamp", ["yesterday", "2030-01-01T12:00:00", "2030-01-01"])
+def test_ambiguous_run_time(stamp: str) -> None:
+    doc = document()
+    doc["cases"][0]["arms"]["with"][0]["startedAt"] = stamp
+    with pytest.raises(reader.PluginEvalError, match="startedAt"):
+        reader.read(json.dumps(doc))
+
+
+def test_self_excluding_result() -> None:
+    doc = document("v1-withwithout")
+    run = doc["cases"][4]["arms"]["without"][0]
+    run["graders"][0].update(withOnly=True, scored=False)
+    run["passed"] = run["graders"][1]["passed"]
+    with pytest.raises(reader.PluginEvalError, match="eligibility"):
+        reader.read(json.dumps(doc), arm="without")
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_exact_weight(both: bool) -> None:
+    doc = document()
+    grader = doc["cases"][0]["graders"][0]
+    original = reader.read(json.dumps(doc)).case_digests
+    grader["weight"] = "WEIGHT"
+    if both:
+        doc["cases"][0]["arms"]["with"][0]["graders"][0]["weight"] = "WEIGHT"
+    raw = json.dumps(doc).replace('"WEIGHT"', "1.0000000000000001")
+    if both:
+        assert reader.read(raw).case_digests != original
+        assert (
+            reader.read(raw).case_digests
+            != reader.read(raw.replace("00001", "0000101")).case_digests
+        )
+    else:
+        with pytest.raises(reader.PluginEvalError, match="weight"):
+            reader.read(raw)
+
+
+def test_fixture_trace_identifiers() -> None:
+    for path in REAL.glob("*.json"):
+        raw = path.read_text()
+        assert all(fragment not in raw for fragment in ("/private/", "/tmp/", "/var/"))
+        for case in json.loads(raw)["cases"]:
+            for runs in case["arms"].values():
+                assert all(re.fullmatch(r"trace://[0-9a-f]{16}", run["tracePath"]) for run in runs)
+
+
+def test_example_margin_and_fresh_campaign() -> None:
+    examples = REAL.parents[4] / "examples/plugin_eval"
+    for version in (1, 2, 3):
+        plugin = examples / f"verdict-explainer-v{version}"
+        skill = (plugin / "skills/verdict-explainer/SKILL.md").read_text()
+        for text in (
+            skill,
+            *(p.read_text() for p in plugin.glob("evals/pass-*/graders/no-better-claim.md")),
+        ):
+            assert "strictly below the agreed margin" in text
+        if version < 3:
+            assert "fresh campaign" in skill and "arci plan change" in skill
+
+
+def test_scrub_every_trace_path(tmp_path: Path) -> None:
+    from tests.unit.integrations.real.claude_plugin_eval.scrub import scrub
+
+    original = "/var/export/trace"
+    source, output = tmp_path / "raw.json", tmp_path / "scrubbed.json"
+    doc = document()
+    doc["extra"] = [{"tracePath": original}]
+    doc["cases"][0]["arms"]["with"][0]["tracePath"] = original
+    source.write_text(json.dumps(doc))
+    scrub(source, output)
+    result = json.loads(output.read_bytes())
+    expected = "trace://" + hashlib.sha256(original.encode()).hexdigest()[:16]
+    assert (
+        result["extra"][0]["tracePath"]
+        == result["cases"][0]["arms"]["with"][0]["tracePath"]
+        == expected
+    )

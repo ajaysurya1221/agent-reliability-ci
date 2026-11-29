@@ -64,7 +64,7 @@
             "durationSeconds": 6,
             "startedAt": "2026-11-29T18:25:27.169Z",
             "error": null,
-            "tracePath": "/private/tmp/e-o99pUq/out/trace.jsonl",
+            "tracePath": "trace://77edad5f8a41f27f",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -135,7 +135,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:25:32.936Z",
             "error": null,
-            "tracePath": "/private/tmp/e-rL4fxy/out/trace.jsonl",
+            "tracePath": "trace://f87edf858025d817",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -217,7 +217,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:25:38.338Z",
             "error": null,
-            "tracePath": "/private/tmp/e-2sQk2R/out/trace.jsonl",
+            "tracePath": "trace://ae1d3179d67f1634",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -307,7 +307,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-11-29T18:25:43.632Z",
             "error": null,
-            "tracePath": "/private/tmp/e-4OsO1g/out/trace.jsonl",
+            "tracePath": "trace://46a33ca5255e45f5",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -385,7 +385,7 @@
             "durationSeconds": 15,
             "startedAt": "2026-11-29T18:25:48.821Z",
             "error": null,
-            "tracePath": "/private/tmp/e-VqEuj4/out/trace.jsonl",
+            "tracePath": "trace://35fd2a6fbf96a299",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -461,7 +461,7 @@
             "durationSeconds": 9,
             "startedAt": "2026-11-29T18:26:04.256Z",
             "error": null,
-            "tracePath": "/private/tmp/e-wn0vcZ/out/trace.jsonl",
+            "tracePath": "trace://cfa5b1c0a38ae754",
             "skippedPaidGraders": false,
             "graders": [
               {

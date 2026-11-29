@@ -67,7 +67,9 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
     round's decision). The campaign must be finished: the last decision is PASS or BLOCK, or
     INCONCLUSIVE at the registered cap, with at least two evaluated rounds, and `verdict.txt`
     ends that campaign with the same `VERDICT:` line and contains neither "the campaign was
-    cancelled" nor `VERDICT: ERROR`. A `--plan-only` campaign is refused.
+    cancelled" nor `VERDICT: ERROR`. After that verdict the transcript must end with the complete released
+    assumptions block and the `Files in` index, including all campaign-generated entries in
+    printed order and the final newline. A `--plan-only` campaign is refused.
   - **Laws.** For task t with counts c = (minus, zero, plus) from the last decision's `tasks[]`
     and s = minus + zero + plus (errored pairs are not in c; each task's errored count and s
     are printed), three blocks of rows are printed:
@@ -88,7 +90,9 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
   discovery launch, then two fresh launches per evaluated round); the floors
   `earliest_pass_round`, `earliest_block_round`, `never_differs_pass_round`. A row whose
   enumeration is over the work limit has null probabilities and expected launches, keeps
-  `max_launches = 1 + 2K`, its floors, and its `status` message. A cap whose rule is refused
+  `max_launches = 1 + 2K`, its floors, and its `status` message. When a derived law alone exceeds the
+  8192-bit denominator budget, JSON reports `laws: null`. The input rates and agreement still
+  identify the law. A cap whose rule is refused
   (structurally unregistrable) is listed separately under `refused_caps` with the message.
 - **Target.** `--target-verdict V` with `--target-probability T`, T in (0, 1], default 4/5.
   For each scenario separately, comparing exact fractions, over the registrable caps:

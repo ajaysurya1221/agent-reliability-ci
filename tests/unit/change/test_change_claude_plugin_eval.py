@@ -362,3 +362,26 @@ def test_a7_release_plan_bytes(
         == 0
     )
     assert hashlib.sha256(Path(fmt, "plan.json").read_bytes()).hexdigest() == expected
+
+
+@pytest.mark.parametrize("field", ["startedAt", "tracePath", "threshold"])
+def test_respelled_campaign_input(tmp_path: Path, field: str) -> None:
+    first, second = document("v1-r3"), document("v2-r1")
+    if field == "tracePath":
+        first["cases"][0]["arms"]["with"][0][field] = "/private/tmp/e/out"
+        second["cases"][0]["arms"]["with"][0][field] = "/tmp/./e/out"
+    elif field == "startedAt":
+        second[field] = first[field].replace("Z", "z")
+    (tmp_path / "0-baseline.json").write_text(json.dumps(first))
+    raw = json.dumps(second)
+    if field == "threshold":
+        raw = raw.replace('"threshold": 0', '"threshold": 1e-400')
+    (tmp_path / "1-candidate.json").write_text(raw)
+    assert campaign(tmp_path) == 3
+    assert (
+        field
+        in (tmp_path / "campaign/verdict.txt")
+        .read_text()
+        .split("VERDICT: ERROR (exit 3)")[1]
+        .splitlines()[1]
+    )

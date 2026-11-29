@@ -456,3 +456,58 @@ def test_default_cap(tmp_path: Path, capsys: Capture, margin: str, expected: int
         == [json.loads((root / "plan.json").read_bytes())["max_rounds"]]
         == [expected]
     )
+
+
+@pytest.mark.parametrize("cut", ["verdict", "assumptions", "index"])
+def test_interrupted_transcript(pilot: Path, capsys: Capture, cut: str) -> None:
+    # A projection saved after the campaign was never part of its printed index.
+    (pilot / "my-plan.json").write_text("{}")
+    assert (
+        main(["plan", "change", "--pilot", str(pilot), "--margin", "1/2", "--max-rounds", "5"]) == 0
+    )
+    capsys.readouterr()
+    path = pilot / "verdict.txt"
+    text = path.read_text()
+    if cut == "index":
+        text = text.rsplit("\n", 2)[0] + "\n"
+    elif cut == "assumptions":
+        text = text.replace("Label infrastructure failures as errors.\n", "")
+    else:
+        text = next(line for line in text.splitlines() if line.startswith("VERDICT:")) + "\n"
+    path.write_text(text)
+    assert main(["plan", "change", "--pilot", str(pilot)]) == 3
+    assert "transcript" in capsys.readouterr().err
+
+
+def test_private_decision_value(pilot: Path, capsys: Capture) -> None:
+    path = pilot / "round-002/decision.json"
+    data = json.loads(path.read_bytes())
+    data["verdict"] = "PRIVATE_TRANSCRIPT_SENTINEL"
+    path.write_text(json.dumps(data))
+    assert main(["plan", "change", "--pilot", str(pilot)]) == 3
+    err = capsys.readouterr().err
+    assert "PRIVATE_TRANSCRIPT_SENTINEL" not in err
+    assert "round 2" in err and "verdict" in err
+
+
+@pytest.mark.parametrize("agreement", [[], ["--agreement", "1e-5000"]])
+def test_oversized_rate(capsys: Capture, agreement: list[str]) -> None:
+    doc = document(capsys, *BASE, "--baseline-rate", "1e-5000", "--max-rounds", "67", *agreement)
+    assert len(json.dumps(doc)) < 4000
+    scenario = doc["scenarios"][0]
+    assert "1e-5000" in scenario["label"].lower()
+    row = scenario["rows"][0]
+    assert row["max_launches"] == 135 and all(row["floors"].values())
+    assert row["PASS"] is None and "denominator bits" in row["status"]
+
+
+def test_recipe_plans_before_launch(capsys: Capture) -> None:
+    recipe = (Path(__file__).resolve().parents[3] / "docs/recipes/check-change.md").read_text()
+    first = recipe.split("```sh\n", 1)[1].split("\n```", 1)[0]
+    args = shlex.split(first.replace("\\\n", " "))
+    assert args[:3] == ["arci", "plan", "change"]
+    assert main(args[1:]) == 0
+    assert capsys.readouterr().out.rstrip() in recipe
+    launch = recipe.split("arci check-change \\", 1)[1].split("```", 1)[0]
+    cap = args[args.index("--max-rounds") + 1]
+    assert f"--max-rounds {cap}" in launch

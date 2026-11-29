@@ -23,7 +23,7 @@ Keep the cases and graders identical in both plugin folders. Discovery registers
 
 With `--threshold 0`, a launch can exit successfully and still contain genuine failed runs. ARCI uses the individual scored grader results. Each round needs fresh launches and answers. Repeated bytes, start times or trace paths expose reuse. Regenerated metadata and answers served by an external cache can escape these checks.
 
-Version 2 adds “Keep the whole reply under 15 words.” In three saved launches on 29 November 2026 it passed every case. To compare the trimmed skill, replace the candidate folder with `./verdict-explainer-v3` before starting a new campaign. Version 3 removes the INCONCLUSIVE instruction. It failed both INCONCLUSIVE cases in all three saved launches and also failed pass-equal in the third. These observations describe the saved runs. A fresh campaign decides on its own paired rounds.
+The saved runs used the earlier skill and grader wording preserved in [the fixture plugins](../../tests/unit/integrations/real/claude_plugin_eval/plugins/). Version 2 adds “Keep the whole reply under 15 words.” In three saved launches on 29 November 2026 it passed every case. To compare the trimmed skill, replace the candidate folder with `./verdict-explainer-v3` before starting a new campaign. Version 3 removes the INCONCLUSIVE instruction. It failed both INCONCLUSIVE cases in all three saved launches and also failed pass-equal in the third. These observations describe the saved runs. A fresh campaign decides on its own paired rounds.
 
 ## Inspect an existing export
 
