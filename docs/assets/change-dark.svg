@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="208" viewBox="0 0 640 208" role="img" aria-labelledby="title desc">
+<title id="title">Paired rounds and a verdict</title>
+<desc id="desc">Four rounds pair old and new squares row by row. All old squares are filled. The last three new squares are hollow. An arrow points to PASS, BLOCK and INCONCLUSIVE, with BLOCK highlighted.</desc>
+<rect x="0" y="0" width="640" height="208" rx="8" fill="#0D1117"/>
+<text x="108" y="39" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="18" fill="#F2F6FA" text-anchor="middle">OLD</text>
+<text x="214" y="39" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="18" fill="#F2F6FA" text-anchor="middle">NEW</text>
+<line x1="118" y1="64" x2="204" y2="64" stroke="#2A3646" stroke-width="2"/>
+<rect x="99" y="55" width="18" height="18" rx="2" fill="#6CB6FF"/>
+<rect x="205" y="55" width="18" height="18" rx="2" fill="#FF9F45" stroke="#FF9F45" stroke-width="2"/>
+<line x1="118" y1="98" x2="204" y2="98" stroke="#2A3646" stroke-width="2"/>
+<rect x="99" y="89" width="18" height="18" rx="2" fill="#6CB6FF"/>
+<rect x="205" y="89" width="18" height="18" rx="2" fill="#0D1117" stroke="#FF9F45" stroke-width="2"/>
+<line x1="118" y1="132" x2="204" y2="132" stroke="#2A3646" stroke-width="2"/>
+<rect x="99" y="123" width="18" height="18" rx="2" fill="#6CB6FF"/>
+<rect x="205" y="123" width="18" height="18" rx="2" fill="#0D1117" stroke="#FF9F45" stroke-width="2"/>
+<line x1="118" y1="166" x2="204" y2="166" stroke="#2A3646" stroke-width="2"/>
+<rect x="99" y="157" width="18" height="18" rx="2" fill="#6CB6FF"/>
+<rect x="205" y="157" width="18" height="18" rx="2" fill="#0D1117" stroke="#FF9F45" stroke-width="2"/>
+<path d="M 259 105 L 368 105" fill="none" stroke="#9BA7B4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 368 105 L 359 110 L 359 100 Z" fill="#9BA7B4"/>
+<text x="404" y="59" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" fill="#6CB6FF" font-weight="600">PASS</text>
+<rect x="387" y="84" width="195" height="42" rx="5" fill="#FF9F45"/>
+<text x="404" y="113" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" fill="#0D1117" font-weight="600">BLOCK</text>
+<text x="404" y="167" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" fill="#9BA7B4" font-weight="600">INCONCLUSIVE</text>
+</svg>

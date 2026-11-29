@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## Unreleased (3.0.0)
+
+- `arci check-change --format claude-plugin-eval` compares two plugin versions on fresh paired rounds.
+  `arci convert --from claude-plugin-eval` reads a saved export. [Plugin recipe](docs/recipes/claude-plugin-eval.md)
+- The plugin reader refuses ambiguous timestamps, UTC offsets with out-of-range fields, and repeated
+  run instants or trace identities within an export. A campaign also refuses reuse across launches,
+  including equivalent timestamp spellings and normalized trace paths. Grader definitions determine
+  which results must be scored. A result cannot exclude itself. Weights and changes to case
+  definitions are checked using exact decimal values.
+- `arci plan change` projects verdict probabilities and launch counts from assumed rates or a
+  finished pilot. Pilot verification refuses an incomplete transcript, including a missing
+  assumptions block or a truncated file index. Invalid decision values stay out of refusal messages.
+  When a derived law exceeds the denominator limit, the planner reports the limit and retains the
+  launch cap and round floors. [Planning recipe](docs/recipes/plan-change.md)
+- No released command changes behaviour.
 
 - **Docs:** the readers are checked against Claude Code 2.1.332 and Codex CLI 0.172.0, one
   short session each, read alone by the released 2.5.0 reader. `docs/LOG_FORMATS.md` names

@@ -1,46 +1,43 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/banner-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/banner-light.svg" alt="Real or noise? Dots for 42 earlier days scatter inside one band; dots for 14 recent days sit well below it. Generated example data. Command: uvx --python 3.14 realornoise." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/change-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/change-light.svg" alt="Four rounds pair old and new squares row by row. All old squares are filled. The last three new squares are hollow. An arrow points to PASS, BLOCK and INCONCLUSIVE, with BLOCK highlighted." width="100%">
 </picture>
 
-# Did your agent get worse? Real, noise, or cannot tell.
+# Did your harness change make your agent worse?
 
-[![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?style=flat-square&labelColor=57606A&color=1F6FEB)](https://pypi.org/project/agent-reliability-ci/)
+ARCI runs your own test command on the old and the new version, pairs fresh results on the same tasks, and gives PASS, BLOCK or INCONCLUSIVE against the loss you agreed to tolerate before either was scored.
 
-ARCI (agent-reliability-ci) offers three comparisons with increasing effort and evidence.
-Each prints the assumptions it cannot check.
+1. [`arci plan change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md) shows what your round budget can decide under the pass rates you assume.
+2. Compare two plugin versions from [`examples/plugin_eval/`](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/examples/plugin_eval/). This [example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) runs on your Claude account and incurs charges.
 
-**1. Logs you already have.** If you use Claude Code or Codex, the session logs on your disk
-record how the model behaved each day. One command compares recent days with earlier ones:
+   ```sh
+   eval_flags="--runs 1 --ablation none --threshold 0 --model haiku --judge-model haiku \
+   --no-publish --trust-plugin --max-cost-usd 0.5 --json {out}"
+   arci check-change --format claude-plugin-eval --max-rounds 67 --margin 1/10 \
+     --baseline "claude plugin eval ./verdict-explainer-v1 $eval_flags" \
+     --candidate "claude plugin eval ./verdict-explainer-v2 $eval_flags"
+   ```
 
-```bash
-uvx --python 3.14 realornoise
-```
-
-Python 3.14 reads compressed Codex logs; uvx downloads it if missing.
-
-On the packaged example data (`uvx --python 3.14 realornoise --example`):
+3. Compare recent Claude Code or Codex logs with earlier days using [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md). Packaged example data:
 
 ```text
 RESULT: REAL DROP
 reasoning tokens per response 986 (42)      529 (14)     -46%    real drop
 ```
 
-The tool sends nothing; installing it downloads the package. The output holds counts, rates, dates and bounded model, effort
-and client-version names. It shows what your logs recorded, not why: your tasks, prompts and client
-may have changed too. With a short history the usual answer is `CANNOT TELL`.
-[How to read it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) ·
-[the method and its limits](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_LOGS.md)
+## New in 3.0
 
-**2. Results you already have.** `arci verdict` decides a baseline against a candidate from
-pass/fail results another tool produced (Inspect AI, pytest, CSV).
-[Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
+- `arci check-change --format claude-plugin-eval` compares two plugin versions on fresh rounds. Use `arci convert --from claude-plugin-eval` to read a saved export. [Plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md)
+- `arci plan change` projects the chances of PASS, BLOCK and INCONCLUSIVE for a round budget. For six tasks with independent arms at 95% each, cap 20 gives about a 65% chance of PASS. Of caps 20 and 67, cap 67 reaches the 80% target. [Planner output](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)
 
-**3. Controlled trials.** `arci run` runs the old agent and the new one on the same predeclared
-tasks, injects tool timeouts, errors and empty results, and returns `PASS`, `BLOCK`,
-`INCONCLUSIVE` or `ERROR`. A `PASS` or `BLOCK` is wrong at most 2.5% of the time each, at the
-defaults and under assumptions ARCI states and does not check.
-[Start here](#controlled-trials-arci-run) · no install: `uvx --from agent-reliability-ci arci demo`
+One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2.1.322, `haiku` as model and judge, six cases and a cap of 20 rounds. These were individual runs of the example before its wording fix, not a study. [Archived plugins](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/tests/unit/integrations/real/claude_plugin_eval/plugins/)
+
+| Change from v1 | Verdict | Baseline runs passed | Candidate runs passed | Approx. cost |
+|---|---|---:|---:|---:|
+| v3 deleted the INCONCLUSIVE rule | **BLOCK at round 11** | 64 of 66 | 43 of 66 | US$0.27 |
+| v2 added one “under 15 words” line | **INCONCLUSIVE after 20 rounds** | 117 of 120 | 115 of 120 | US$0.49 |
+
+In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
 ## New in 2.4: compare the setting you use now
 
@@ -171,6 +168,8 @@ compares two different models with everything else equal
 
 ## Related tools
 
+For harness changes, Anthropic’s skill-creator compares versions with a model judge, eval-bench compares revisions against a fixed score-change threshold, and MLflow offers a paired comparison of evaluation runs. [Neighbouring tools and dated sources](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
+
 As each project describes itself; read in November 2026, not tested here. Corrections are
 welcome as issues.
 
@@ -191,13 +190,10 @@ welcome as issues.
   [Strands Evals](https://github.com/strands-agents/evals).
 - Sequential tests with a bounded false-alarm rate for agent verifiers:
   [E-valuator](https://arxiv.org/abs/2512.03109).
-- Three-valued verdicts (PASS, FAIL, INCONCLUSIVE) for agent regression testing:
+- Three possible outcomes in a paper on agent regression testing:
   [AgentAssay](https://arxiv.org/abs/2603.02601).
-- Statistical comparison of two evaluation runs from their result files:
-  [evalsig](https://pypi.org/project/evalsig/) (paired tests, sequential testing and a
-  release gate), and the evaluation comparison in
-  [inspect-mlflow](https://inspect-mlflow.readthedocs.io/en/latest/comparison.html)
-  (McNemar's test on two Inspect AI logs).
+- Paired comparisons on two Inspect AI logs, including McNemar’s test on binary scores:
+  [inspect-mlflow](https://inspect-mlflow.readthedocs.io/en/latest/comparison.html).
 - Repeated trials with confidence intervals:
   [agentrial](https://github.com/alepot55/agentrial). Repeated runs against a pass-rate
   threshold in pytest: [pytest-agent-eval](https://github.com/datarootsio/pytest-agent-eval).
@@ -221,7 +217,6 @@ those projects: [kiyoakii/is-gpt-nerfed](https://github.com/kiyoakii/is-gpt-nerf
 "The Taravangian Test for AI: catch silent model degradation before your users do. SPC-based reasoning-quality monitoring for Claude, GPT, Gemini, and Grok."
 [haowang02/codex-candy-eval](https://github.com/haowang02/codex-candy-eval) is a script that
 re-runs one question against Codex; its own description is in Chinese.
-ARCI did not test any of these tools and does not claim to be the only tool of this kind.
 
 ARCI joins injected tool faults, a baseline-against-candidate verdict from a rule fixed
 before the run, a stated bound on each kind of wrong statistical verdict, and a count of
