@@ -1260,3 +1260,12 @@ ceiling on each. Plan approved the same evening.
 3. Native gate: if `claude plugin eval` or skill-creator ships a statistical version-against-
    version gate before the release, the plugin-eval route is cut to a converter or dropped,
    decided with Astra.
+
+## Note (2026-11-30): Note-0 result and D-43 fail rule 1
+
+- Note-0 ran as registered (`5443104`, cap `e45ace3`, result `3a63511`): Qwen 3.5 4B was not
+  admitted (2 of 8 warm-up tasks); on Gemma 4 12B the note-drop change gave BLOCK at round 1 and
+  the identical copy PASS at round 6. Both recounts matched.
+- D-43 fail rule 1 applies: BLOCK on both models was required and only one model ran. No page or
+  release note says that ARCI catches such changes. Pages may state the Gemma result exactly as
+  `RESULT-note-0.md` states it, with the Qwen non-admission next to it.
