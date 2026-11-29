@@ -1079,9 +1079,10 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     convert = commands.add_parser(
         "convert", help="convert an evaluation export into neutral JSONL", allow_abbrev=False
     )
-    convert.add_argument("--from", required=True, choices=("promptfoo",))
+    convert.add_argument("--from", required=True, choices=("promptfoo", "claude-plugin-eval"))
     convert.add_argument("source", metavar="SOURCE", type=Path)
     convert.add_argument("--out", required=True, type=Path, metavar="OUT.jsonl")
+    convert.add_argument("--arm", choices=("with", "without"))
     convert.add_argument("--prompt", type=int, metavar="N")
     convert.add_argument("--provider", metavar="LABEL")
 
@@ -1090,7 +1091,11 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     change.add_argument("--baseline", required=True, help="baseline command containing {out}")
     change.add_argument("--candidate", required=True, help="candidate command containing {out}")
-    change.add_argument("--format", choices=("junit", "csv", "jsonl", "promptfoo"), default="junit")
+    change.add_argument(
+        "--format",
+        choices=("junit", "csv", "jsonl", "promptfoo", "claude-plugin-eval"),
+        default="junit",
+    )
     change.add_argument("--margin", default="1/10", help="allowed mean loss as a rational")
     change.add_argument("--max-rounds", type=int, help="cap on evaluated rounds")
     change.add_argument("--timeout-seconds", type=float, default=600, help="per launch")
@@ -1195,6 +1200,8 @@ def _dispatch(values: dict[str, object]) -> int:
         return convert(
             cast(Path, values["source"]),
             cast(Path, values["out"]),
+            fmt=cast(str, values["from"]),
+            arm=cast(str | None, values["arm"]),
             prompt=cast(int | None, values["prompt"]),
             provider=cast(str | None, values["provider"]),
         )

@@ -1,0 +1,387 @@
+"""ADR 0022 items 1-4 and 9. Only the saved exports are real launches."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from arci.cli import main
+from arci.importers import claude_plugin_eval as reader
+
+REAL = Path(__file__).with_name("real") / "claude_plugin_eval"
+TASKS = (
+    "block-big-drop",
+    "block-close",
+    "inconclusive-cap",
+    "inconclusive-few",
+    "pass-equal",
+    "pass-small-gap",
+)
+SINGLE = {
+    f"v{v}-r{r}": ("PPPPPP" if v < 3 else "PPFFFP" if r == 3 else "PPFFPP")
+    for v in (1, 2, 3)
+    for r in (1, 2, 3)
+}
+
+
+def document(name: str = "v1-r1") -> dict[str, Any]:
+    return json.loads((REAL / f"{name}.json").read_bytes())
+
+
+def convert(src: Path, dst: Path, *args: str) -> int:
+    return main(["convert", "--from", "claude-plugin-eval", str(src), "--out", str(dst), *args])
+
+
+@pytest.mark.parametrize(
+    ("name", "arm", "pinned"),
+    [
+        *((name, "with", marks) for name, marks in SINGLE.items()),
+        ("v1-runs3", "with", "P" * 18),
+        ("v1-withwithout", "with", "PPPPPP"),
+        ("v1-withwithout", "without", "FFFFFF"),
+    ],
+)
+def test_a1_a4_real_recount_and_positions(
+    name: str, arm: str, pinned: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = REAL / f"{name}.json"
+    repeat = 3 if name == "v1-runs3" else 1
+    expected = [
+        (task, i if repeat > 1 else None, "pass" if mark == "P" else "fail")
+        for (task, i), mark in zip(
+            ((t, i) for t in TASKS for i in range(1, repeat + 1)), pinned, strict=True
+        )
+    ]
+    recount = []
+    for case in document(name)["cases"]:
+        for i, run in enumerate(case["arms"][arm], 1):
+            assert run["error"] is None and "aborted" not in run and not run["skippedPaidGraders"]
+            graders = [g for g in run["graders"] if g["scored"]]
+            assert graders and all(
+                not g["explanation"].startswith("grader threw:") for g in graders
+            )
+            assert all(
+                (sum(g["judgeVotes"]) >= 2) == g["passed"] for g in graders if "judgeVotes" in g
+            )
+            recount.append(
+                (
+                    case["name"],
+                    i if repeat > 1 else None,
+                    "pass" if all(g["passed"] for g in graders) else "fail",
+                )
+            )
+    assert recount == expected
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    outputs = []
+    for n in (1, 2):
+        out = tmp_path / f"{n}.jsonl"
+        assert convert(src, out, "--arm", arm) == 0
+        outputs.append(out.read_bytes())
+    assert outputs[0] == outputs[1]
+    rows = [json.loads(line) for line in outputs[0].splitlines()]
+    assert rows == [
+        dict(
+            task_id=t,
+            outcome=o,
+            source_sha256=digest,
+            reader="claude-plugin-eval/1",
+            **({} if r is None else {"round": r}),
+        )
+        for t, r, o in expected
+    ]
+    report = capsys.readouterr().out
+    assert "These are existing results: use arci verdict-rule" in report
+    if name == "v1-withwithout":
+        assert "one run of claude plugin eval" in report and "by case and run position" in report
+
+
+def test_a3_golden(tmp_path: Path) -> None:
+    source = REAL / "v1-r1.json"
+    out = tmp_path / "golden.jsonl"
+    assert convert(source, out) == 0
+    assert out.read_bytes() == b"".join(
+        b'{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":'
+        b'"7b1676a1758eb1510bf1602b6c20da4f6e191cd5c9e3aab8eb14e780f0ce1a0b","task_id":"'
+        + task.encode()
+        + b'"}\n'
+        for task in TASKS
+    )
+
+
+# Each mutation changes one field in a real export. Paths are relative to the
+# indicated case or run where possible so the refusal being exercised is visible.
+@pytest.mark.parametrize(
+    ("path", "value", "reason"),
+    [
+        ("schemaVersion", 2, "schemaVersion"),
+        ("schemaVersion", True, "schemaVersion"),
+        ("partial", True, "partial"),
+        ("partial", 0, "partial"),
+        ("claudeVersion", "", "claudeVersion"),
+        ("startedAt", "", "startedAt"),
+        ("suite", [], "suite"),
+        ("suite/threshold", False, "suite.threshold"),
+        ("suite/plugins", {}, "suite.plugins"),
+        ("suite/plugins", [{}, {}], "exactly one"),
+        ("suite/plugins/0", [], "plugin"),
+        ("suite/plugins/0/name", "", "plugin name"),
+        *(
+            ("suite/plugins/0/problem", p, p)
+            for p in ("manifest_invalid", "disabled_by_default", "will_not_load")
+        ),
+        ("cases", [], "empty"),
+        ("cases", {}, "list"),
+        ("cases/0", [], "case"),
+        ("case/name", "", "case name"),
+        ("case/name", "block-close", "duplicate case"),
+        ("case/arms", [], "arms"),
+        ("case/arms/with", [], "empty"),
+        ("case/arms/with", None, "with arm"),
+        ("case/arms/with/0", 0, "run"),
+        ("case/graders", False, "case.graders"),
+        ("case/graders/0", None, "definition"),
+        ("case/graders/0/name", 2, "grader name"),
+        ("case/graders/1/name", "do-not-merge", "duplicate grader definition"),
+        ("case/graders/0/type", 0, "grader type"),
+        ("case/graders/0/config", [], "grader config"),
+        ("case/graders/0/weight", False, "grader weight"),
+        ("case/graders/0/graderMarkdown", False, "graderMarkdown"),
+        ("run/error", False, "error must"),
+        ("run/skippedPaidGraders", 1, "skippedPaidGraders"),
+        ("run/aborted", None, "aborted must"),
+        *(
+            ("run/aborted", {**dict(server="s", tool="t", reason="r"), k: False}, f"aborted.{k}")
+            for k in ("server", "tool", "reason")
+        ),
+        ("run/passed", 1, "passed must"),
+        ("run/passed", False, "contradicts scored"),
+        ("run/graders", None, "run.graders"),
+        ("run/graders", [], "missing grader"),
+        ("run/graders/0", None, "grader result"),
+        ("grade/name", 1, "grader name"),
+        ("grade/name", "other", "unknown or duplicate"),
+        ("grade/name", "verdict-first", "duplicate"),
+        ("grade/passed", "true", "passed must"),
+        ("grade/scored", 0, "scored must"),
+        ("grade/scored", False, "eligibility"),
+        ("grade/weight", 7, "weight differs"),
+        ("grade/explanation", None, "explanation"),
+        ("grade/judgeVotes", None, "judgeVotes"),
+        ("grade/judgeVotes", [True, False, 1], "booleans"),
+        ("grade/withOnly", 1, "withOnly"),
+        ("run/startedAt", None, "run.startedAt"),
+        ("run/tracePath", "", "run.tracePath"),
+        ("aggregates/casesTotal", 5, "casesTotal"),
+        ("aggregates/casesTotal", 6.0, "casesTotal"),
+        ("cases/4/arms/with/0/graders/0/judgeVotes", [], "three judgeVotes"),
+    ],
+)
+def test_a2_a4_synthetic_field_refusal(
+    path: str, value: Any, reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc = document()
+    case = doc["cases"][0]
+    run = case["arms"]["with"][0]
+    roots = {"case": case, "run": run, "grade": run["graders"][0]}
+    keys = path.split("/")
+    target: Any = roots[keys.pop(0)] if keys[0] in roots else doc
+    for k in keys[:-1]:
+        target = target[int(k) if isinstance(target, list) else k]
+    target[int(keys[-1]) if isinstance(target, list) else keys[-1]] = value
+    refusal(tmp_path, json.dumps(doc).encode(), reason, capsys)
+
+
+def refusal(
+    tmp_path: Path, raw: bytes, reason: str, capsys: pytest.CaptureFixture[str], *args: str
+) -> None:
+    src = tmp_path / "synthetic.json"
+    src.write_bytes(raw)
+    assert convert(src, tmp_path / "refused.jsonl", *args) == 3
+    assert reason in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [src]
+
+
+@pytest.mark.parametrize(
+    ("edit", "reason"),
+    [
+        ("duplicate key", "duplicate JSON key"),
+        ("surrogate", "lone surrogate"),
+        ("encoding", "UTF-8"),
+        ("root", "input must"),
+        ("nonfinite", "non-finite"),
+        ("unequal", "unequal run counts"),
+        ("missing votes", "three judgeVotes"),
+        ("missing definition field", "missing case definition field promptMarkdown"),
+        ("missing arm", "with arm"),
+        ("missing error", "error must"),
+        ("bad json", "UTF-8 JSON"),
+        ("nesting", "nesting"),
+    ],
+)
+def test_a2_synthetic_structure_refusal(
+    edit: str, reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc = document()
+    case = doc["cases"][0]
+    match edit:
+        case "duplicate key":
+            raw = b'{"partial":false,' + json.dumps(doc).encode()[1:]
+        case "surrogate":
+            doc["extra"] = "\ud800"
+            raw = json.dumps(doc).encode()
+        case "encoding":
+            raw = b"\xff"
+        case "root":
+            raw = b"[]"
+        case "nonfinite":
+            doc["extra"] = float("inf")
+            raw = json.dumps(doc).encode()
+        case "bad json":
+            raw = json.dumps(doc).encode()[:-1]
+        case "nesting":
+            raw = b"[" * 30000 + b"]" * 30000
+        case _:
+            if edit == "unequal":
+                case["arms"]["with"] *= 2
+            if edit == "missing votes":
+                del doc["cases"][4]["arms"]["with"][0]["graders"][0]["judgeVotes"]
+            if edit == "missing definition field":
+                del case["promptMarkdown"]
+            if edit == "missing arm":
+                del case["arms"]["with"]
+            if edit == "missing error":
+                del case["arms"]["with"][0]["error"]
+            raw = json.dumps(doc).encode()
+    refusal(tmp_path, raw, reason, capsys)
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        ("error", "error"),
+        ("aborted", "error"),
+        ("skipped", "error"),
+        ("exception", "error"),
+        ("disagree", "error"),
+        ("majority fail", "fail"),
+        ("unscored", "pass"),
+        ("none scored", "error"),
+        ("baseline", "pass"),
+    ],
+)
+def test_a2_synthetic_outcomes(edit: str, expected: str, tmp_path: Path) -> None:
+    doc = document("v1-withwithout")
+    arm = "without" if edit in ("unscored", "none scored") else "with"
+    case = doc["cases"][4]
+    run = case["arms"][arm][0]
+    judge, regex = run["graders"]
+    run["score"] = 13  # Scores never decide a row.
+    if edit == "error":
+        run["error"] = ""
+    if edit == "aborted":
+        run["aborted"] = dict(server="s", tool="t", reason="r")
+    if edit in ("skipped", "exception"):
+        del judge["judgeVotes"]
+        if edit == "skipped":
+            run["skippedPaidGraders"] = True
+        else:
+            judge.update(passed=False, explanation="grader threw: judge call unavailable")
+    if edit in ("disagree", "majority fail"):
+        judge["judgeVotes"] = [False, True, False]
+        if edit == "majority fail":
+            run["passed"] = judge["passed"] = False
+    if edit in ("unscored", "none scored"):
+        judge.update(withOnly=True, scored=False, passed=False)
+        regex.update(withOnly=edit == "none scored", scored=edit != "none scored", passed=True)
+        run["passed"] = True
+    if edit == "baseline":
+        case["graders"][0]["type"] = "baseline"
+    src, out = tmp_path / "synthetic.json", tmp_path / "converted.jsonl"
+    src.write_text(json.dumps(doc))
+    assert convert(src, out, "--arm", arm) == 0
+    assert json.loads(out.read_bytes().splitlines()[4])["outcome"] == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "args", "reason"),
+    [
+        ("v1-withwithout", [], "--arm"),
+        ("v1-r1", ["--arm", "without"], "without arm"),
+        ("v1-r1", ["--arm", "other"], "invalid choice"),
+        ("v1-r1", ["--prompt", "0"], "--prompt"),
+        ("v1-r1", ["--provider", "x"], "--provider"),
+    ],
+)
+def test_a4_selectors(
+    name: str, args: list[str], reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert convert(REAL / f"{name}.json", tmp_path / "new.jsonl", *args) == 3
+    assert reason in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())
+
+
+def test_a4_promptfoo_rejects_arm(tmp_path: Path) -> None:
+    assert (
+        main(
+            [
+                "convert",
+                "--from",
+                "promptfoo",
+                str(REAL.parent / "promptfoo/words-single.json"),
+                "--arm",
+                "with",
+                "--out",
+                str(tmp_path / "new.jsonl"),
+            ]
+        )
+        == 3
+    )
+    assert not list(tmp_path.iterdir())
+
+
+def test_version_problem_and_digest(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    doc = document()
+    doc["claudeVersion"] = "future\nversion"
+    doc["suite"]["plugins"][0].update(problem="identity_unverified", version=2)
+    doc["cases"][0]["graders"][0]["futureField"] = True
+    src = tmp_path / "synthetic.json"
+    src.write_text(json.dumps(doc))
+    result = reader.read(src.read_bytes())
+    assert result.plugin == ("verdict-explainer", None)
+    assert result.case_digests == reader.read((REAL / "v1-r1.json").read_bytes()).case_digests
+    assert convert(src, tmp_path / "rows.jsonl") == 0
+    report = capsys.readouterr().out
+    assert "identity_unverified" in report and report.count("was not tested") == 1
+
+
+def test_a9_real_exports_are_scrubbed_and_prompts_match_examples() -> None:
+    assert {p.stem for p in REAL.glob("*.json")} == {
+        *SINGLE,
+        "v1-runs3",
+        "v1-withwithout",
+        "threshold-one",
+    }
+    for src in REAL.glob("*.json"):
+        raw = src.read_text()
+        assert not re.search(
+            r"/Users/|-Users-|/home/|scratchpad|\bajay\b|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", raw, re.I
+        )
+        doc = json.loads(raw)
+        suite = doc["suite"]
+        folder = suite["root"]
+        assert re.fullmatch(r"verdict-explainer-v[123]", folder)
+        assert [p["path"] for p in suite["plugins"]] == [folder]
+        for case in doc["cases"]:
+            prompt = REAL.parents[4] / "examples/plugin_eval" / folder / case["dir"] / "prompt.md"
+            assert case["promptMarkdown"] == prompt.read_text().split("---", 2)[2].strip()
+            for runs in case["arms"].values():
+                for run in runs:
+                    trace = run["tracePath"]
+                    assert re.fullmatch(r"/private/tmp/e-[A-Za-z0-9]{6}/out/trace\.jsonl", trace)
+                    raw = raw.replace(trace, "")
+        assert "/private/tmp/" not in raw and "trace.jsonl" not in raw
