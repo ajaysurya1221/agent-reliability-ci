@@ -548,11 +548,9 @@ def test_fx2_footer_interrupt(
     root = tmp_path / "interrupted"
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", InterruptFooter())
-        try:
-            code = campaign(root)
-        except KeyboardInterrupt:
-            code = 130
-    assert code == 130
+        with pytest.raises(KeyboardInterrupt):
+            campaign(root)
+    assert (root / "verdict.txt").read_text().splitlines()[-1] == "  rule.yaml"
     assert main(["plan", "change", "--pilot", str(root)]) == 3
     assert "transcript" in capsys.readouterr().err
 
@@ -692,51 +690,44 @@ def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point:
     from arci import change
 
     root = tmp_path / "cancel"
-    marker = "ERROR: the campaign was cancelled, so there is no verdict."
+    interrupted_footer = point in ("footer", "closed-terminal")
     sig = signal.SIGTERM if point == "last-index-written" else signal.SIGINT
-    fired = False
+
+    def caller(signum: int, frame: FrameType | None) -> None:
+        assert signum == sig
+        raise KeyboardInterrupt
 
     class Terminal(io.StringIO):
         def write(self, value: str) -> int:
-            nonlocal fired
-            if point in ("footer", "closed-terminal") and value == change.ASSUMPTIONS and not fired:
-                fired = True
-                signal.raise_signal(sig)
-            if value == marker:
-                assert marker in (root / "verdict.txt").read_text().splitlines()
+            if interrupted_footer and value == change.ASSUMPTIONS:
                 if point == "closed-terminal":
-                    raise BrokenPipeError
+                    self.close()
+                signal.raise_signal(sig)
             return super().write(value)
 
     def trace(frame: FrameType, event: str, arg: object) -> Any:
-        nonlocal fired
-        if not fired and frame.f_code.co_filename == change.__file__:
-            if point == "last-index-written":
-                hit = (
-                    event == "return"
-                    and frame.f_code.co_name == "emit"
-                    and frame.f_locals["line"] == "  verdict.txt"
-                )
-            else:
-                hit = (
-                    point == "final-return"
-                    and event == "line"
-                    and linecache.getline(frame.f_code.co_filename, frame.f_lineno).strip()
-                    == "return code"
-                )
-            if hit:
-                fired = True
-                signal.raise_signal(sig)
+        # The return immediately follows the flushed final transcript entry.
+        if (
+            not interrupted_footer
+            and event == "line"
+            and frame.f_code is check_change.__code__
+            and linecache.getline(frame.f_code.co_filename, frame.f_lineno).strip() == "return code"
+        ):
+            signal.raise_signal(sig)
         return trace
 
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", Terminal())
-        old = sys.gettrace()
+        old_trace = sys.gettrace()
+        previous = signal.signal(sig, caller)
         try:
             sys.settrace(trace)
-            code = campaign(root, n=40, cap=2, margin="1/10", mode="ties")
+            with pytest.raises(KeyboardInterrupt):
+                campaign(root, n=40, cap=2, margin="1/10", mode="ties")
         finally:
-            sys.settrace(old)
-    assert fired and code == 128 + sig
-    assert marker in (root / "verdict.txt").read_text().splitlines()
-    assert main(["plan", "change", "--pilot", str(root)]) == 3
+            sys.settrace(old_trace)
+            signal.signal(sig, previous)
+    lines = (root / "verdict.txt").read_text().splitlines()
+    assert change.CANCELLATION_LINE not in lines
+    assert (lines[-1] == "  verdict.txt") == (not interrupted_footer)
+    assert main(["plan", "change", "--pilot", str(root)]) == (3 if interrupted_footer else 0)

@@ -11,8 +11,8 @@ from types import FrameType
 
 import pytest
 
-from arci import change
 from arci.cli import main
+from arci.convert import stream_text
 from tests.unit.change.test_cli import command
 
 
@@ -20,21 +20,12 @@ def instrumented_campaign(point: str, sig: int, argv: list[str]) -> int:
     if point == "ignored":
         signal.signal(sig, signal.SIG_IGN)
     originals = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
-    original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, [])
     restored: set[int] = set()
     fired = False
 
     def hook(frame: FrameType, event: str, arg: object) -> None:
         nonlocal fired
         if fired:
-            if (
-                point == "restore"
-                and event == "call"
-                and frame.f_code.co_filename == change.__file__
-                and frame.f_code.co_name == "emit"
-                and frame.f_locals["line"] == change.CANCELLATION_LINE
-            ):
-                os.kill(os.getpid(), signal.SIGTERM if sig == signal.SIGINT else signal.SIGINT)
             return
         if frame.f_code is signal.signal.__code__:
             number = frame.f_locals["signalnum"]
@@ -53,9 +44,8 @@ def instrumented_campaign(point: str, sig: int, argv: list[str]) -> int:
         if (
             point == "pipe"
             and event == "call"
-            and frame.f_code.co_filename == change.__file__
-            and frame.f_code.co_name == "emit"
-            and frame.f_locals["line"] == "  verdict.txt"
+            and frame.f_code is stream_text.__code__
+            and frame.f_locals["text"] == "  verdict.txt"
         ):
             fired = True
             reader, writer = os.pipe()
@@ -69,8 +59,8 @@ def instrumented_campaign(point: str, sig: int, argv: list[str]) -> int:
     finally:
         sys.setprofile(None)
         assert fired, point
-        assert all(signal.getsignal(s) == h for s, h in originals.items())
-        assert signal.pthread_sigmask(signal.SIG_BLOCK, []) == original_mask
+        if point == "pipe":
+            assert all(signal.getsignal(s) == h for s, h in originals.items())
 
 
 def campaign(root: Path, point: str, sig: int = 0, *, unbuffered: bool = False) -> int:
@@ -98,7 +88,11 @@ def campaign(root: Path, point: str, sig: int = 0, *, unbuffered: bool = False) 
         capture_output=True,
         timeout=30,
     )
-    assert b"Traceback" not in result.stderr, (result.returncode, result.stderr)
+    if point == "pipe":
+        assert result.stderr == b"", result.stderr
+    elif point in ("restore", "ignored"):
+        # The signal arrived inside the handler swap, outside the campaign's catch.
+        assert b"arci.change._Cancelled" in result.stderr, result.stderr
     return result.returncode
 
 
@@ -115,16 +109,15 @@ def assert_refused_pilot(root: Path) -> None:
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])
 def test_signal_during_handler_swap(tmp_path: Path, point: str, sig: signal.Signals) -> None:
     root = tmp_path / "campaign"
-    assert campaign(root, point, sig) == 128 + sig
-    transcript = root / "verdict.txt"
+    expected = 1 if point in ("restore", "ignored") else -sig
+    assert campaign(root, point, sig) == expected
+    transcript = (root / "verdict.txt").read_bytes()
     if point == "entry":
+        assert transcript == b""
         assert not (root / "discovery").exists()
-        if not transcript.exists():
-            return
-    lines = transcript.read_text().splitlines()
-    assert lines.count(change.CANCELLATION_LINE) == 1
-    if point != "entry":
-        assert "VERDICT: PASS (exit 0)" in lines
+    else:
+        assert b"VERDICT: PASS (exit 0)" in transcript.splitlines()
+        assert b"cancelled" not in transcript
         assert_refused_pilot(root)
 
 

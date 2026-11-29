@@ -21,8 +21,10 @@
 - If the output pipe closes, `arci plan change` exits 3. When SIGINT arrives just before the first
   evaluated promptfoo launch, stdout and `verdict.txt` contain the same bytes. Converted rows identify the reader
   that produced them (`claude-plugin-eval/1` or `promptfoo/1`).
-- Cancellation handling now extends through the closing of the transcript, and the final
-  terminal index entry must flush before the transcript is complete. Without a file named
+- `check-change` signal handling is unchanged from 2.5.0. One change in its output: the final
+  index entry is printed and flushed before it is written to `verdict.txt`; if that write fails
+  on a broken pipe, the command exits 3 without a traceback and `verdict.txt` lacks the entry,
+  so `arci plan change --pilot` refuses the campaign. Without a file named
   `change` in the current folder, `arci plan change`, including `--help`, selects the new
   planner; a manifest file named `change` keeps its previous dispatch. The statistical rules and
   record formats keep their meaning.
