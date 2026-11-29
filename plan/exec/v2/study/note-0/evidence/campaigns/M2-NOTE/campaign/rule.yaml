@@ -1,0 +1,27 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- note0-1001
+- note0-1002
+- note0-1003
+- note0-1004
+- note0-1005
+- note0-1006
+- note0-1007
+- note0-1008
+- note0-1009
+- note0-1010
+- note0-1011
+- note0-1012
+- note0-1013
+- note0-1014
+- note0-1015
+- note0-1016
+alpha: 1/20
+margin: 1/10
+stakes:
+- 1/4
+- 1/2
+max_rounds: 25
+max_errored_pairs: 4
+fixed_before_runs: true

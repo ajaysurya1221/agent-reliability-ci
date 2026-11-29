@@ -1,0 +1,81 @@
+arci check-change plan: 16 tasks, 25 rounds, at most 51 launches including discovery.
+Earliest PASS: round 1 (all wins).
+Earliest BLOCK: round 1 (all losses).
+PASS with all ties: round 5. These are extremes, not estimates.
+arci check-change verdict
+BLOCK: on these 16 tasks the new version is worse than the old one by more than the allowed loss of 1/10, 10 points.
+Old version passed 15 of 16 task runs. New version passed 0 of 16.
+VERDICT: BLOCK (exit 1)
+
+regression established
+
+rounds were assigned from the order of the files given
+
+1 of 25 registered rounds supplied
+
+Rule SHA-256: 9f89a1d3ed92c167fe58fb1f3789eb07165a117cf6eedaf3faf04e2545c74df3
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 16 | 15 | 0 | 0 | 1 | 5.01892e-03 | 4.89720e+01 | False | True | BLOCK |
+
+errored pairs through round 1: 1
+
+Tasks where the candidate did worse or a pair errored, through round 1
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| note0-1001 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1002 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1003 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1004 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1006 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1007 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1008 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1009 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1010 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| note0-1011 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+6 more such tasks: add --markdown PATH or --json PATH for the full table
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 1. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40
+Full task table: round-001/decision.json
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0)
+  round-001/baseline: success (exit 0)
+  round-001/candidate: success (exit 0)
+Absolute passes: baseline 15, candidate 0.
+Conditions for the campaign bound:
+Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
+Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
+Keep tasks, inputs, versions, grading and retry policy fixed. Grade both sides by the same rule.
+Which side runs first must have no effect. Keep the registered order. Never omit or replace rounds.
+Label infrastructure failures as errors.
+Under these conditions at alpha 1/20, a wrong PASS and a wrong BLOCK each have probability
+at most 2.5% over this campaign. PASS means the mean loss on these tasks is below the margin.
+A wrong PASS occurs at or above that loss. A wrong BLOCK occurs at or below it.
+Files in /private/var/tmp/arci-note0/campaigns/M2-NOTE/campaign:
+  discovery/baseline.exit
+  discovery/baseline.jsonl
+  discovery/baseline.snapshot.jsonl
+  discovery/baseline.stderr
+  discovery/baseline.stdout
+  plan.json
+  round-001/baseline.exit
+  round-001/baseline.jsonl
+  round-001/baseline.snapshot.jsonl
+  round-001/baseline.stderr
+  round-001/baseline.stdout
+  round-001/candidate.exit
+  round-001/candidate.jsonl
+  round-001/candidate.snapshot.jsonl
+  round-001/candidate.stderr
+  round-001/candidate.stdout
+  round-001/decision.json
+  rule.sha256
+  rule.yaml
+  verdict.txt

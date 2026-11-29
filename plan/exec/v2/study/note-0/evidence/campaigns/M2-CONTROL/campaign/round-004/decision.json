@@ -1,0 +1,421 @@
+{
+  "record_sha256": "fd4716b4e71f8306dfa2a46f6d019ea92371dbdc5b9fe45b126940042bbbe6b6",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "9f89a1d3ed92c167fe58fb1f3789eb07165a117cf6eedaf3faf04e2545c74df3",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "note0-1001",
+      "note0-1002",
+      "note0-1003",
+      "note0-1004",
+      "note0-1005",
+      "note0-1006",
+      "note0-1007",
+      "note0-1008",
+      "note0-1009",
+      "note0-1010",
+      "note0-1011",
+      "note0-1012",
+      "note0-1013",
+      "note0-1014",
+      "note0-1015",
+      "note0-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 25,
+    "max_errored_pairs": 4,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-001/baseline.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-002/baseline.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-003/baseline.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-004/baseline.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-001/candidate.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-002/candidate.snapshot.jsonl",
+      "sha256": "e04d3a2309ac00def6847264df4bbe6d5ffc2f0ccd82396b67ed9d80a94f597e",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-003/candidate.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-note0/campaigns/M2-CONTROL/campaign/round-004/candidate.snapshot.jsonl",
+      "sha256": "057e8199ef66bb48e17c93e773edc62f63d994ea94ad7774fe90086399f5776c",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    }
+  ],
+  "rounds_registered": 25,
+  "rounds_supplied": 4,
+  "last_round_evaluated": 4,
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "fbb7e24528899f7a8174867044edcc2fbcf4e975af4ad66c3b59e539b150ba23"
+    },
+    {
+      "round": 2,
+      "outcomes_sha256": "b624c8c9c02406edec13660eba5ec0ec52b8b4a1ccd8fc1b98a4a8166a7e20e8"
+    },
+    {
+      "round": 3,
+      "outcomes_sha256": "fbb7e24528899f7a8174867044edcc2fbcf4e975af4ad66c3b59e539b150ba23"
+    },
+    {
+      "round": 4,
+      "outcomes_sha256": "fbb7e24528899f7a8174867044edcc2fbcf4e975af4ad66c3b59e539b150ba23"
+    }
+  ],
+  "history": [
+    {
+      "round": 1,
+      "pairs": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 16,
+        "plus": 0,
+        "errored": 0
+      },
+      "pass_wealth": "1.96269e+00",
+      "block_wealth": "5.83645e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 2,
+      "pairs": 32,
+      "counts": {
+        "minus": 0,
+        "zero": 31,
+        "plus": 0,
+        "errored": 1
+      },
+      "pass_wealth": "2.21295e+00",
+      "block_wealth": "2.42980e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 3,
+      "pairs": 48,
+      "counts": {
+        "minus": 0,
+        "zero": 47,
+        "plus": 0,
+        "errored": 1
+      },
+      "pass_wealth": "4.53283e+00",
+      "block_wealth": "1.55362e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 4,
+      "pairs": 64,
+      "counts": {
+        "minus": 0,
+        "zero": 63,
+        "plus": 0,
+        "errored": 1
+      },
+      "pass_wealth": "9.64496e+00",
+      "block_wealth": "1.01449e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "note0-1001",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1002",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1003",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1004",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1005",
+      "pairs": 4,
+      "baseline_successes": 0,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 0,
+        "zero": 3,
+        "plus": 0,
+        "errored": 1
+      }
+    },
+    {
+      "task_id": "note0-1006",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1007",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1008",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1009",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1010",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1011",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1012",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1013",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1014",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1015",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "note0-1016",
+      "pairs": 4,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 0,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    }
+  ],
+  "stopped_at_round": 4,
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "no test crossed"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.",
+    "The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.",
+    "ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 4. It did not verify execution or any of those conditions.",
+    "Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.",
+    "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  ],
+  "notices": [
+    "rounds were assigned from the order of the files given",
+    "4 of 25 registered rounds supplied",
+    "if every further pair is a non-errored tie, PASS is reached after 2 more complete rounds (32 more pairs)"
+  ],
+  "previous_sha256": "f46532fbfe36ca1071b0497cd215674ba7deff8670e75f5891a93bbdc223e6b3"
+}

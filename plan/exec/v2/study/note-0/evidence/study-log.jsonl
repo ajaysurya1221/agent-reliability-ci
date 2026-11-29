@@ -1,0 +1,10 @@
+{"phase": "warmup", "slot": "M1", "status": 0, "stdout": "", "step": "environment", "utc": "2026-11-29T18:54:11.003436+00:00"}
+{"admission": "capability_miss", "model": "qwen3.5:4b-mlx-ctx32k", "phase": "warmup", "seconds": 57.467, "slot": "M1", "status": 0, "stdout": "pass=2 fail=6 error=0 seconds=57.396", "utc": "2026-11-29T18:55:08.470870+00:00"}
+{"phase": "warmup", "slot": "M2", "status": 0, "stdout": "", "step": "environment", "utc": "2026-11-29T18:55:08.554829+00:00"}
+{"admission": "admitted", "model": "gemma4:12b-mlx-ctx32k", "phase": "warmup", "seconds": 82.791, "slot": "M2", "status": 0, "stdout": "pass=8 fail=0 error=0 seconds=82.587", "utc": "2026-11-29T18:56:31.349033+00:00"}
+{"kind": "CONTROL", "phase": "campaigns", "slot": "M1", "state": "not admitted", "utc": "2026-11-29T18:56:48.313535+00:00"}
+{"kind": "NOTE", "phase": "campaigns", "slot": "M1", "state": "not admitted", "utc": "2026-11-29T18:56:48.314055+00:00"}
+{"cap": 25, "label": "M2-NOTE", "phase": "campaigns", "state": "start", "utc": "2026-11-29T18:56:48.314254+00:00"}
+{"check_change_status": "1", "label": "M2-NOTE", "phase": "campaigns", "state": "finished", "utc": "2026-11-29T19:06:25.589585+00:00", "wrapper_status": 0}
+{"cap": 25, "label": "M2-CONTROL", "phase": "campaigns", "state": "start", "utc": "2026-11-29T19:06:25.593216+00:00"}
+{"check_change_status": "0", "label": "M2-CONTROL", "phase": "campaigns", "state": "finished", "utc": "2026-11-29T19:36:36.894612+00:00", "wrapper_status": 0}
