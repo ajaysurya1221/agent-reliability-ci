@@ -72,7 +72,10 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
     After that verdict the transcript must end with the complete released
     assumptions block and the `Files in` index, including the final newline. A `--plan-only` campaign is refused.
     The index must exactly match the files currently present in released writer order, and all required launch files must exist.
-    A signal at any point while the transcript is open, including after the last index entry, records the cancellation line and exits with 128 plus the signal number.
+    `check-change` signal handling is that of 2.5.0 (record 0024): a signal during or after the
+    file index may leave no cancellation line. The pilot is refused whenever the index is
+    incomplete; a campaign interrupted after its complete index is accepted, and its sealed
+    evidence is then complete.
     Pilot verification refuses duplicate JSON keys at any depth in every JSON document and JSONL row it reads.
     A rule-loader refusal reports a fixed reason and a schema field or root location, with unknown names and input values redacted.
   - **Laws.** For task t with counts c = (minus, zero, plus) from the last decision's `tasks[]`

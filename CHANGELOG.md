@@ -24,7 +24,8 @@
 - `check-change` signal handling is unchanged from 2.5.0. One change in its output: the final
   index entry is printed and flushed before it is written to `verdict.txt`; if that write fails
   on a broken pipe, the command exits 3 without a traceback and `verdict.txt` lacks the entry,
-  so `arci plan change --pilot` refuses the campaign. Without a file named
+  so `arci plan change --pilot` refuses the campaign. A signal while the file index is being
+  printed can leave it shorter than 2.5.0 printed at the same moment. Without a file named
   `change` in the current folder, `arci plan change`, including `--help`, selects the new
   planner; a manifest file named `change` keeps its previous dispatch. The statistical rules and
   record formats keep their meaning.
