@@ -135,7 +135,7 @@ def test_real_export(tmp_path: Path, stem: str, arm: str, bits: str) -> None:
 
 
 def test_golden_bytes_and_repeatability(tmp_path: Path) -> None:
-    digest = "7b1676a1758eb1510bf1602b6c20da4f6e191cd5c9e3aab8eb14e780f0ce1a0b"
+    digest = "274054f0bdcde397175ff1c075b3630a0a50ae8e09874fb4beae345cc30e7f3d"
     golden = "".join(
         f'{{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"{digest}","task_id":"{name}"}}\n'
         for name in NAMES
@@ -234,11 +234,18 @@ def test_refuse_field(tmp_path: Path, path: str, value: object) -> None:
     assert_refusal(tmp_path, json.dumps(doc).encode())
 
 
+class AcceptedInvalidExport(AssertionError):
+    """The CLI returned success for an input the record refuses."""
+
+
 def assert_refusal(tmp: Path, data: bytes, *args: str) -> None:
     source = tmp / "source.json"
     source.write_bytes(data)
     out = tmp / "refused.jsonl"
-    assert status(convert(source, out, *args), 3).strip()
+    result = convert(source, out, *args)
+    if result.returncode == 0:
+        raise AcceptedInvalidExport(result.stdout)
+    assert status(result, 3).strip()
     assert set(tmp.iterdir()) == {source}
     assert source.read_bytes() == data
 
@@ -357,9 +364,12 @@ def test_outcome_order(tmp_path: Path, kind: str, outcome: str) -> None:
         if kind == "majority-fail":
             judge["passed"] = run["passed"] = False
     elif kind in {"no-scored", "one-unscored"}:
-        for definition, result in zip(case["graders"], run["graders"], strict=True):
+        for definition, result, with_result in zip(
+            case["graders"], run["graders"], case["arms"]["with"][0]["graders"], strict=True
+        ):
             if result is judge or kind == "no-scored":
-                definition["withOnly"] = True
+                definition["arm"] = "with-only"
+                with_result["withOnly"] = True
                 result.update(withOnly=True, scored=False)
                 result.pop("judgeVotes", None)
         if kind == "one-unscored":
@@ -634,12 +644,13 @@ def test_campaign_stops_on_error(tmp_path: Path, kind: str) -> None:
             instant = datetime.fromisoformat(source["startedAt"].replace("Z", "+00:00"))
             dest["startedAt"] = instant.astimezone(timezone(timedelta(hours=1))).isoformat()
         elif kind in {"trace-path", "trace-path-dot"}:
-            trace = discovery["cases"][0]["arms"]["with"][0]["tracePath"]
-            case["arms"]["with"][0]["tracePath"] = (
-                trace.replace("/trace.jsonl", "/./trace.jsonl")
-                if kind == "trace-path-dot"
-                else trace
-            )
+            earlier = discovery["cases"][0]["arms"]["with"][0]
+            if kind == "trace-path-dot":
+                earlier["tracePath"] = "/private/tmp/e-abcdef/out/trace.jsonl"
+                put(tmp_path / "0-baseline", discovery)
+                case["arms"]["with"][0]["tracePath"] = "/tmp/e-abcdef/./out/trace.jsonl"
+            else:
+                case["arms"]["with"][0]["tracePath"] = earlier["tracePath"]
         elif kind == "file-time-as-run":
             case["arms"]["with"][0]["startedAt"] = discovery["startedAt"]
         elif kind == "run-time-as-file":
@@ -675,9 +686,14 @@ def test_missing_registered_case_is_errored_pair(tmp_path: Path) -> None:
 
 def test_grader_eligibility_is_fixed_by_definition(tmp_path: Path) -> None:
     doc = read_doc(REAL / "v1-withwithout.json")
-    for case in doc["cases"]:
+    for i, case in enumerate(doc["cases"]):
         runs = case["arms"]["without"]
-        runs.append(json.loads(json.dumps(runs[0])))
+        repeat = {
+            **runs[0],
+            "startedAt": f"2026-11-30T00:00:{i:02d}Z",
+            "tracePath": f"trace://repeat-{i}",
+        }
+        runs.append(json.loads(json.dumps(repeat)))
     # Same arm, case definition, grader and weight in both repeats. A result
     # cannot declare itself ineligible in only the second repeat.
     doc["cases"][4]["arms"]["without"][1]["graders"][0].update(withOnly=True, scored=False)
@@ -807,22 +823,20 @@ def test_malformed_second_judge_is_refused_even_with_a_vote_mismatch(
 
 
 @pytest.mark.parametrize("source", sorted(REAL.glob("*.json")), ids=lambda p: p.stem)
-def test_scrubbed_exports_only_contain_example_prompts_and_temporary_trace_names(
+def test_scrubbed_exports_only_contain_archived_prompts_and_opaque_trace_ids(
     source: Path,
 ) -> None:
     raw = source.read_text(encoding="utf-8")
-    assert not any(s in raw for s in ("/Users/", "-Users-", "/home/"))
+    assert not any(s in raw for s in ("/Users/", "-Users-", "/home/", "/tmp/e-", "/trace.jsonl"))
     assert re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", raw) is None
     doc = read_doc(source)
-    folder = ROOT / "examples/plugin_eval" / doc["suite"]["root"]
+    folder = REAL / "plugins" / doc["suite"]["root"]
     for case in doc["cases"]:
         prompt = (folder / "evals" / case["name"] / "prompt.md").read_text()
         assert case["promptMarkdown"].strip() == prompt.split("---", 2)[-1].strip()
         for runs in case["arms"].values():
             for run in runs:
-                assert re.fullmatch(
-                    r"/private/tmp/e-[A-Za-z0-9]{6}/out/trace\.jsonl", run["tracePath"]
-                )
+                assert re.fullmatch(r"trace://[0-9a-f]{16}", run["tracePath"])
 
 
 @pytest.mark.parametrize(
@@ -873,3 +887,220 @@ def test_discovery_launch_errors(tmp_path: Path, fault: str, action: str) -> Non
         assert not log.exists()
     else:
         assert log.read_text().splitlines() == ["launch"]
+
+
+@pytest.mark.parametrize("field", ["startedAt", RUN + "startedAt"])
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        "2026-11-30",
+        "2026-11-30T12:00:00",
+        "2026-11-31T12:00:00Z",
+        "2026-11-30T12:00:00+25:00",
+        # FINDING 0022 (UTC offset minutes of 60 accepted) fixed in src/arci/timestamps.py.
+        "2026-11-30T12:00:00+05:60",
+    ],
+)
+def test_started_at_requires_an_instant_with_offset(
+    tmp_path: Path, field: str, invalid: str
+) -> None:
+    doc = read_doc(REAL / "v1-r1.json")
+    edit(doc, field, invalid)
+    assert_refusal(tmp_path, json.dumps(doc).encode())
+
+
+@pytest.mark.parametrize(
+    ("field", "first", "second", "duplicate"),
+    [
+        (
+            "startedAt",
+            "2026-11-30T00:30:00.123456789Z",
+            "2026-11-29T19:30:00.1234567890-05:00",
+            True,
+        ),
+        (
+            "startedAt",
+            "2026-11-30T00:30:00.123456789Z",
+            "2026-11-30T06:00:00.123456788+05:30",
+            False,
+        ),
+        ("tracePath", "/private/tmp/a/b/trace", "/tmp/a/./b/tmp/../trace", True),
+        ("tracePath", "/private/var/a/trace", "/var//a/trace", True),
+        ("tracePath", "/private/tmp-extra/a", "/tmp-extra/a", False),
+        ("tracePath", "./runs/a/../b", "./runs/b", True),
+        ("tracePath", "trace://a/b", "trace://a/b", True),
+        ("tracePath", "trace://a/b", "trace://a/x/../b", False),
+        ("tracePath", "trace://a/b", "trace://A/b", False),
+        ("tracePath", "urn:arci:Example", "urn:arci:example", False),
+    ],
+)
+@pytest.mark.parametrize("second_arm", ["with", "without"])
+def test_run_identity_across_cases_and_arms(
+    tmp_path: Path, field: str, first: str, second: str, duplicate: bool, second_arm: str
+) -> None:
+    doc = read_doc(REAL / "v1-withwithout.json")
+    doc["cases"][0]["arms"]["with"][0][field] = first
+    doc["cases"][1]["arms"][second_arm][0][field] = second
+    # Select "without" so uniqueness must include runs outside the selected arm.
+    if duplicate:
+        assert_refusal(tmp_path, json.dumps(doc).encode(), "--arm", "without")
+    else:
+        source = tmp_path / "synthetic.json"
+        put(source, doc)
+        out = tmp_path / "accepted.jsonl"
+        status(convert(source, out, "--arm", "without"), 0)
+        assert out.read_bytes() == expected_rows(source, "without")
+
+
+@pytest.mark.parametrize("declaration", ["explicit", "skill", "other-tool"])
+@pytest.mark.parametrize(
+    "mode,arm",
+    [("none", "with"), ("none", "without"), ("with-without", "with"), ("with-without", "without")],
+)
+def test_grader_scoring_by_export_and_arm(
+    tmp_path: Path, mode: str, arm: str, declaration: str
+) -> None:
+    source = REAL / ("v1-r1.json" if mode == "none" else "v1-withwithout.json")
+    doc = read_doc(source)
+    if mode == "none" and arm == "without":
+        for entry in doc["cases"]:
+            entry["arms"] = {"without": entry["arms"]["with"]}
+    case = doc["cases"][0]
+    definition = case["graders"][0]
+    if declaration == "explicit":
+        definition["arm"] = "with-only"
+    else:
+        definition.update(
+            type="tool_used", config={"tool": "Skill" if declaration == "skill" else "Read"}
+        )
+    for side, runs in case["arms"].items():
+        for run in runs:
+            grader = run["graders"][0]
+            grader.pop("withOnly", None)
+            grader["scored"] = mode == "none" or side == "with" or declaration == "other-tool"
+            run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
+    path = tmp_path / "synthetic.json"
+    put(path, doc)
+    out = tmp_path / "accepted.jsonl"
+    status(convert(path, out, "--arm", arm), 0)
+    assert out.read_bytes() == expected_rows(path, arm)
+    # Flip only eligibility. Keep the summary and grader results consistent so
+    # an unrelated pass/fail mismatch cannot account for the refusal.
+    run = case["arms"][arm][0]
+    grader = run["graders"][0]
+    grader["scored"] = not grader["scored"]
+    run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
+    refused = tmp_path / "refusal"
+    refused.mkdir()
+    assert_refusal(refused, json.dumps(doc).encode(), "--arm", arm)
+
+
+@pytest.mark.parametrize("with_only", [True, False])
+@pytest.mark.parametrize("export", ["v1-r1", "v1-withwithout"])
+def test_optional_with_only_agrees_with_definition(
+    tmp_path: Path, with_only: bool, export: str
+) -> None:
+    doc = read_doc(REAL / f"{export}.json")
+    case = doc["cases"][0]
+    if with_only:
+        case["graders"][0]["arm"] = "with-only"
+    for arm, runs in case["arms"].items():
+        for run in runs:
+            run["graders"][0].update(withOnly=with_only, scored=arm == "with" or not with_only)
+            run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
+    path = tmp_path / "synthetic.json"
+    put(path, doc)
+    status(convert(path, tmp_path / "valid.jsonl", "--arm", "with"), 0)
+    case["arms"]["with"][0]["graders"][0]["withOnly"] = not with_only
+    refused = tmp_path / "refusal"
+    refused.mkdir()
+    assert_refusal(refused, json.dumps(doc).encode(), "--arm", "with")
+
+
+def weighted_export(doc: Doc, definition_weight: str, result_weight: str) -> bytes:
+    # Insert JSON number tokens without passing through Python's binary float.
+    case = doc["cases"][0]
+    case["graders"][0]["weight"] = "DEFINITION_TOKEN"
+    case["arms"]["with"][0]["graders"][0]["weight"] = "RESULT_TOKEN"
+    return (
+        json.dumps(doc)
+        .encode()
+        .replace(b'"DEFINITION_TOKEN"', definition_weight.encode())
+        .replace(b'"RESULT_TOKEN"', result_weight.encode())
+    )
+
+
+@pytest.mark.parametrize("equal", [True, False])
+def test_exact_decimal_result_weight(tmp_path: Path, equal: bool) -> None:
+    doc = read_doc(REAL / "v1-r1.json")
+    weight = "0.5000000000000000000000000000000000001"
+    data = weighted_export(
+        doc, weight, weight + "0" if equal else "0.5000000000000000000000000000000000002"
+    )
+    if equal:
+        source = tmp_path / "synthetic.json"
+        source.write_bytes(data)
+        status(convert(source, tmp_path / "valid.jsonl"), 0)
+    else:
+        assert_refusal(tmp_path, data)
+
+
+@pytest.mark.parametrize("threshold,accepted", [("0e-400", True), ("1e-400", False)])
+def test_campaign_compares_threshold_to_exact_zero(
+    tmp_path: Path, threshold: str, accepted: bool
+) -> None:
+    plugin_inputs(tmp_path)
+    path = tmp_path / "0-baseline"
+    doc = read_doc(path)
+    doc["suite"]["threshold"] = "THRESHOLD_TOKEN"
+    path.write_bytes(json.dumps(doc).encode().replace(b'"THRESHOLD_TOKEN"', threshold.encode()))
+    output = status(campaign(tmp_path, "--plan-only"), 0 if accepted else 3)
+    if not accepted:
+        assert "--threshold 0" in output
+    assert launches(tmp_path) == ["0-baseline .json"]
+
+
+def test_case_digest_includes_exact_json_weight_and_arm(tmp_path: Path) -> None:
+    plugin_inputs(tmp_path)
+    path = tmp_path / "0-baseline"
+    doc = read_doc(path)
+    case = doc["cases"][0]
+    case["graders"][0]["arm"] = "with-only"
+    case["arms"]["with"][0]["graders"][0].pop("withOnly", None)
+    weight = "0.5000000000000000000000000000000000001"
+    path.write_bytes(weighted_export(doc, weight, weight))
+    payload = {
+        k: case[k] for k in ("name", "promptMarkdown", "timeoutSeconds", "maxTurns", "graders")
+    }
+    expected = hashlib.sha256(
+        canonical(payload).replace(b'"DEFINITION_TOKEN"', weight.encode())
+    ).hexdigest()
+    status(campaign(tmp_path, "--plan-only"), 0)
+    assert read_doc(tmp_path / "campaign/plan.json")["case_digests"][case["name"]] == expected
+
+
+@pytest.mark.parametrize("field", ["startedAt", RUN + "startedAt", RUN + "tracePath"])
+@pytest.mark.parametrize("reused", [True, False])
+def test_campaign_reuse_compares_exact_identities(tmp_path: Path, field: str, reused: bool) -> None:
+    plugin_inputs(tmp_path)
+    if field.endswith("tracePath"):
+        before = "trace://batch/item"
+        after = before if reused else "trace://batch/./item"
+    else:
+        before = "2026-11-30T00:30:00.0000000001Z"
+        after = (
+            "2026-11-29T19:30:00.00000000010-05:00"
+            if reused
+            else "2026-11-29T19:30:00.00000000011-05:00"
+        )
+    for name, value in [("0-baseline", before), ("1-candidate", after)]:
+        path = tmp_path / name
+        doc = read_doc(path)
+        edit(doc, field, value)
+        put(path, doc)
+    result = campaign(tmp_path, "--margin", "1/2", "--max-rounds", "2")
+    status(result, 3 if reused else 2)
+    if reused:
+        assert launches(tmp_path)[-1] == "1-candidate .json"
+    else:
+        assert len(launches(tmp_path)) == 5
