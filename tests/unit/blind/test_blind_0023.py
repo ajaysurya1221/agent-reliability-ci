@@ -707,3 +707,87 @@ def test_eight_caps_four_rates_are_admitted(tmp_path: Path) -> None:
     )
     assert len(plan["scenarios"]) == 4
     assert all([r["cap"] for r in s["rows"]] == caps for s in plan["scenarios"])
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "assumption-removed",
+        "assumption-changed",
+        "assumptions-after-index",
+        "no-index",
+        "index-entry-removed",
+        "index-entries-swapped",
+        "index-and-generated-file-removed",
+        "trailing-text",
+        "missing-final-newline",
+    ],
+)
+def test_pilot_requires_complete_transcript(tmp_path: Path, damage: str) -> None:
+    directory = make_pilot(tmp_path)
+    transcript = directory / "verdict.txt"
+    lines = transcript.read_bytes().splitlines(keepends=True)
+    assumptions = lines.index(b"Conditions for the campaign bound:\n")
+    index = next(i for i, line in enumerate(lines) if line.startswith(b"Files in "))
+    assert assumptions + 2 < index and index + 2 < len(lines)
+    if damage == "assumption-removed":
+        del lines[assumptions + 2]
+    elif damage == "assumption-changed":
+        lines[assumptions + 2] = lines[assumptions + 2].replace(b"independent", b"dependent")
+    elif damage == "assumptions-after-index":
+        lines = lines[:assumptions] + lines[index:] + lines[assumptions:index]
+    elif damage == "no-index":
+        del lines[index:]
+    elif damage == "index-entry-removed":
+        lines.remove(b"  round-001/candidate.snapshot.jsonl\n")
+    elif damage == "index-and-generated-file-removed":
+        lines.remove(b"  round-001/candidate.stdout\n")
+        (directory / "round-001/candidate.stdout").unlink()
+    elif damage == "index-entries-swapped":
+        lines[index + 1], lines[index + 2] = lines[index + 2], lines[index + 1]
+    elif damage == "trailing-text":
+        lines.append(b"extra transcript line\n")
+    else:
+        assert lines[-1].endswith(b"\n")
+        lines[-1] = lines[-1][:-1]
+    changed = b"".join(lines)
+    assert changed != transcript.read_bytes()
+    transcript.write_bytes(changed)
+    status(cli(tmp_path, "plan", "change", "--pilot", directory, "--format", "json"), 3)
+
+
+@pytest.mark.parametrize("coupled", [False, True], ids=["independent", "agreement"])
+def test_derived_law_exceeds_denominator_budget(tmp_path: Path, coupled: bool) -> None:
+    # Each input fits. The coprime rate denominators survive in the derived law.
+    a, b = 2**4097, 2**4097 - 1
+    p, q = F(a // 2 + 1, a), F(b // 2 + 1, b)
+    agreement = F(1, 2)
+    minus = (1 - agreement + p - q) / 2 if coupled else p * (1 - q)
+    assert max(p.denominator.bit_length(), q.denominator.bit_length()) <= 8192
+    assert minus.denominator.bit_length() > 8192
+    plan = projection(
+        tmp_path,
+        "--tasks",
+        "6",
+        "--margin",
+        "1/2",
+        "--max-rounds",
+        "2",
+        "--baseline-rate",
+        str(p),
+        "--candidate-rate",
+        str(q),
+        *(["--agreement", str(agreement)] if coupled else []),
+    )
+    (scenario,) = plan["scenarios"]
+    assert scenario["laws"] is None
+    identity = json.dumps(scenario)
+    assert str(p) in identity and str(q) in identity
+    assert (str(agreement) if coupled else "independent") in identity.lower()
+    (row,) = scenario["rows"]
+    assert all(row[k] is None for k in ("PASS", "BLOCK", "INCONCLUSIVE", "expected_launches"))
+    assert row["cap"] == 2 and row["max_launches"] == 5
+    assert row["floors"] == dict(
+        earliest_pass_round=1, earliest_block_round=None, never_differs_pass_round=2
+    )
+    assert "denominator" in row["status"].lower() and "8192" in row["status"]
