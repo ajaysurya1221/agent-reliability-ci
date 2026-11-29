@@ -26,6 +26,14 @@ def parsed_timestamp(value: str, *, require_offset: bool = False) -> tuple[bool,
     )
     if require_offset and (not parts or offset is None):
         raise ValueError("an unambiguous UTC offset is required")
+    # fromisoformat accepts offset fields such as +05:60; ISO 8601 does not.
+    if tail := re.search(r"[T ]\d{2}(?::?\d{2}){0,2}(?:[.,]\d+)?([+-].*)$", value, re.DOTALL):
+        zone = re.fullmatch(r"[+-](\d{2})(?::?(\d{2}))?(?::?(\d{2}))?(?:[.,]\d+)?", tail[1])
+        if zone is None:
+            raise ValueError("malformed UTC offset")
+        hours, minutes, secs = (int(field or 0) for field in zone.groups())
+        if hours > 23 or minutes > 59 or secs > 59:
+            raise ValueError("UTC offset fields out of range")
     if parts:
         if digits := parts["local"]:
             seconds += Fraction(Decimal("0." + digits))
