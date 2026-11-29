@@ -1608,6 +1608,10 @@ def main(argv: list[str] | None = None) -> int:
             return logs_main(arguments[1:])
         if arguments and arguments[0] in ("verdict", "verdict-rule"):
             return _outcomes_main(arguments)
+        if arguments[:2] == ["plan", "change"] and not Path("change").is_file():
+            from arci.plan_change import main as plan_change_main
+
+            return plan_change_main(arguments[2:])
         v1_plan = False
         if "--help" not in arguments and "-h" not in arguments:
             probe, _ = _parser(suite_probe=True).parse_known_args(arguments)
