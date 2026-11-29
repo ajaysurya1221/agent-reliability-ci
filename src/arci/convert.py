@@ -24,8 +24,14 @@ _EXISTING_RESULTS = (
 def neutral_jsonl(
     result: PromptfooResult | claude_plugin_eval.PluginEvalResult,
     source_sha256: str,
-    reader: str = promptfoo.READER,
+    reader: str | None = None,
 ) -> bytes:
+    if reader is None:
+        reader = (
+            claude_plugin_eval.READER
+            if isinstance(result, claude_plugin_eval.PluginEvalResult)
+            else promptfoo.READER
+        )
     lines: list[bytes] = []
     for row in result.rows:
         record: dict[str, object] = {

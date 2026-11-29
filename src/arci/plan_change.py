@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -136,7 +137,7 @@ def _complete_transcript(transcript: str, root: Path, fmt: str, decision: Outcom
     lines = transcript.split("\n")
     if [line for line in lines if line.startswith("VERDICT:")] != [verdict]:
         return False
-    if CANCELLATION_LINE in lines or "VERDICT: ERROR" in transcript:
+    if CANCELLATION_LINE in lines:
         return False
     footer = f"\n{CAMPAIGN_ASSUMPTIONS}\nFiles in {escape_terminal(str(root))}:\n"
     _, marker, index = transcript.split(verdict + "\n", 1)[-1].partition(footer)
@@ -626,7 +627,7 @@ def main(argv: list[str]) -> int:
         return 0 if exc.code == 0 else 2
     try:
         plan = _plan(options)
-        print(
+        text = (
             json.dumps(asdict(plan), default=_exact_fraction, indent=2)
             if options.format == "json"
             else _markdown(plan)
@@ -634,5 +635,14 @@ def main(argv: list[str]) -> int:
     except (ValueError, OSError) as exc:
         reason = _ascii_text(escape_terminal(str(exc)))
         print(f"error: {reason}", file=sys.stderr)
+        return 3
+    try:
+        print(text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader went away: report a refusal and stop Python's shutdown reflush.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        os.close(devnull)
         return 3
     return 0

@@ -973,8 +973,11 @@ def check_change(
                 raise
             # The signal may have arrived during the return or transcript close.
             with path.open("a", encoding="utf-8") as transcript:
-                # A signal can interrupt a write partway through the preceding line.
-                transcript.write("\n")
+                # A signal can interrupt a write partway through the preceding line; end that
+                # line only if it is unterminated, so the transcript stays byte-identical to
+                # 2.5.0 otherwise.
+                if path.stat().st_size and path.read_bytes()[-1:] != b"\n":
+                    transcript.write("\n")
                 emit(CANCELLATION_LINE)
                 if not isinstance(exc, _Cancelled):
                     emit(escape_terminal(str(exc)))
