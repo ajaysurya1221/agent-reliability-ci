@@ -1,0 +1,22 @@
+{
+  "harness_sha256": {
+    "README.md": "0f8fb4aedcf1808e671148c05f7efe7be434e21698c5e2c29523f79c3b9be513",
+    "blind_extract.py": "4c03a4e9222fee5d597cc9b91a36d1711a1a404f86f77817ea0cf5f959fdcb02",
+    "env_record.py": "52ff7d38c2caba382a540c0713073ad73e9351104ddd1d73e9133e48430aa293",
+    "grade.py": "3568961e2a94fa46d14f8cf2481f54f488f9a5fac4b75594ac9713ad0b293ace",
+    "note0_agent.py": "bdc255dd613210f45ca5eea7e7a9f58cab95aaf31c7aa16779856ac928ab2f62",
+    "privacy_scan.py": "5779cfde30b86a50cdfad22f8530b2f6a1e2b2127b62cc4347dd8aedc21cccf4",
+    "recount.py": "dc0333e4574c715d77b9ebdf4402d3c1869d669e9875148a21e34758e8f37678",
+    "run-campaign.sh": "b91ce54ff0a91918c6eb907dd90724c4fa5bade6a5c6e5e5f48055e6b1497a31",
+    "run_study.py": "7a4746e133429f17cc08806b4322bc6e989beaf4c96d38daf6d26f305a095c8e",
+    "tasks.json": "0a29efab23f9206645f52a886ba8c57f3ae82f6e4c431478c9979743b4aecad5",
+    "tasks.py": "6c43715bded2e2c9bd4a62bf7869669cfd4de7d170c023a577bd9486aabf307c",
+    "world.py": "e3f041e24b35b58294a248721453996ef412d804352e24a2c32d553259c4c98f"
+  },
+  "interpreter": "3.14.7",
+  "models": {
+    "gemma4:12b-mlx-ctx32k": "a5c533115db870b8db2e39657686a8742a5e7182bd00403b851dd1af28e4efbc",
+    "qwen3.5:4b-mlx-ctx32k": "c01efed5a36459ab6ffffa0b158636a014d8b30b4d5493167cba9916ed558430"
+  },
+  "server_version": "0.32.14"
+}
