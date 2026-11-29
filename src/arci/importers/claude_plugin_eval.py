@@ -18,6 +18,8 @@ from arci.timestamps import parsed_timestamp
 
 READER = "claude-plugin-eval/1"
 TESTED_VERSIONS = ("2.1.322",)
+PROBLEM_CODES = ("identity_unverified", "archive_not_probed")
+UNKNOWN_PROBLEM = "plugin reported a problem ARCI does not recognise"
 
 
 class PluginEvalError(ValueError):
@@ -42,6 +44,14 @@ class PluginEvalResult:
     model: str | None
     judge_model: str | None
     threshold: int | Decimal
+
+    @property
+    def problem_notice(self) -> str | None:
+        if self.problem is None:
+            return None
+        if self.problem in PROBLEM_CODES:
+            return f"Notice: plugin problem: {self.problem}"
+        return f"Notice: {UNKNOWN_PROBLEM}"
 
 
 def _object(value: object, key: str) -> dict[str, Any]:
@@ -218,8 +228,11 @@ def _trace_identities(value: object) -> set[str]:
     if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", path) or "/" not in path:
         return {path}
 
+    if not os.path.isabs(path):
+        raise PluginEvalError("path-like run.tracePath must be absolute")
+
     def normalized(raw: str) -> str:
-        clean = os.path.normpath(raw)
+        clean = os.path.normpath(raw).casefold()
         if clean.startswith(("/private/tmp/", "/private/var/")):
             return clean.removeprefix("/private")
         return clean
@@ -263,8 +276,8 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     problem = plugin.get("problem")
     if problem in ("manifest_invalid", "disabled_by_default", "will_not_load"):
         raise PluginEvalError(f"plugin did not load: {problem}")
-    if problem is not None and not isinstance(problem, str):
-        problem = json.dumps(problem, ensure_ascii=False, default=str)
+    if problem is not None and problem not in PROBLEM_CODES:
+        problem = UNKNOWN_PROBLEM
     cases = _array(doc.get("cases"), "cases")
     if not cases:
         raise PluginEvalError("cases must not be empty")
@@ -276,7 +289,6 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     if arm not in (None, "with", "without"):
         raise PluginEvalError("--arm must be with or without")
     selected = arm or "with"
-    exclude_with_only = selected == "without" and suite.get("ablation") == "with-without"
     count = None
     rows: list[ExportRow] = []
     times: list[Fraction] = []
@@ -301,7 +313,16 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         )
         baseline_grader |= any(d["type"] == "baseline" for d in definitions.values())
         arms = _object(case.get("arms"), "arms")
-        has_without |= bool(_array(arms.get("without", []), "without arm"))
+        with_runs = _array(arms.get("with", []), "with arm")
+        without_runs = _array(arms.get("without", []), "without arm")
+        if not with_runs:
+            raise PluginEvalError("with arm missing or empty for suite.ablation")
+        expected_ablation = "with-without" if without_runs else "none"
+        if suite.get("ablation") != expected_ablation:
+            raise PluginEvalError(
+                f"suite.ablation disagrees with arms: expected --ablation {expected_ablation}"
+            )
+        has_without |= bool(without_runs)
         if arm is None and has_without:
             raise PluginEvalError("select --arm with or without for a with-without export")
         runs = _array(arms.get(selected), f"{selected} arm")
@@ -317,7 +338,7 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
             rows.append(
                 ExportRow(
                     task,
-                    _outcome(run, definitions, exclude_with_only),
+                    _outcome(run, definitions, selected == "without"),
                     i if count > 1 else None,
                 )
             )

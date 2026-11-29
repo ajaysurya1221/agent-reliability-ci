@@ -35,8 +35,9 @@ Input: the JSON written by `claude plugin eval --json PATH`.
 - **Suite.** `suite.plugins` must be a list of exactly one object with a non-empty string
   `name`; its `version` is read when it is a string. A plugin entry whose `problem` is
   `manifest_invalid`, `disabled_by_default` or `will_not_load` is refused: the plugin did not
-  load. Any other non-null `problem` (for example `identity_unverified`, `archive_not_probed`)
-  is returned and printed as a notice. `suite.ablation`, `suite.modelOverride`,
+  load.
+  Only `identity_unverified` and `archive_not_probed` produce a notice with the code; every other non-null value produces only "plugin reported a problem ARCI does not recognise" in terminal and campaign reporting.
+  `suite.ablation`, `suite.modelOverride`,
   `suite.judgeModel` and `suite.threshold` are read for the checks below.
 - **Case definition digest.** For every case the reader computes
   `hash_record({name, promptMarkdown, timeoutSeconds, maxTurns, graders})`, where `graders` is
@@ -63,6 +64,7 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   duplicated grader name is refused. In a with-without export, only the without arm excludes
   a grader declared `arm: with-only` or a `tool_used` grader configured for `tool: Skill`.
   Only the top-level grader definition declares the arm. An `arm` key in `config` has no effect.
+  Each case must have runs in its with arm; suite.ablation must be `none` for with alone and `with-without` when without also has runs.
   One-arm exports score all graders. A result's optional `withOnly` must agree with its definition.
 - **Outcome of one run** (one element of the arm's list), in this order:
   1. `error` when `error` is a non-null string, when `aborted` is an object, when
@@ -97,7 +99,8 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   identities must each be unique across both arms of an export. Path identities use lexical
   normalization and equate the macOS `/private/tmp/` and `/private/var/` prefixes with `/tmp/`
   and `/var/`.
-  Path-like traces also compare by `os.path.realpath`. Other identifiers, including `trace://` identifiers, compare verbatim.
+  Path-like traces must be absolute; compare both lexical and `os.path.realpath` identities after alias normalization and `str.casefold()`. Other identifiers, including `trace://` identifiers, compare verbatim.
+  Trace identities catch accidental reuse. A deliberately respelled path (other case, a link, another mount) can escape this check, as 0019 says of check-change in general.
 - **Also returned** for `check-change`: tool version (`claudeVersion`), run time (`startedAt`),
   the `startedAt` and `tracePath` of every run, plugin name and version, the suite digest,
   `suite.ablation`, `suite.modelOverride`, `suite.judgeModel`, `suite.threshold`.

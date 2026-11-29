@@ -385,3 +385,24 @@ def test_respelled_campaign_input(tmp_path: Path, field: str) -> None:
         .split("VERDICT: ERROR (exit 3)")[1]
         .splitlines()[1]
     )
+
+
+@pytest.mark.parametrize("structured", [False, True])
+def test_fx3_unknown_plugin_problem(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], structured: bool
+) -> None:
+    src = tmp_path / "0-baseline.json"
+    private = "PRIVATE_PROBLEM_DETAIL"
+    doc = document()
+    doc["suite"]["plugins"][0]["problem"] = {"detail": private} if structured else private
+    src.write_text(json.dumps(doc))
+    assert convert(src, tmp_path / "converted.jsonl") == 0
+    converted = capsys.readouterr().out
+    assert campaign(tmp_path, plan_only=True) == 0
+    root = tmp_path / "campaign"
+    for output in (converted, capsys.readouterr().out, (root / "verdict.txt").read_text()):
+        assert "plugin reported a problem ARCI does not recognise" in output
+        assert private not in output
+    for path in root.rglob("*"):
+        if path.is_file() and path != root / "discovery/baseline.json":
+            assert private.encode() not in path.read_bytes()

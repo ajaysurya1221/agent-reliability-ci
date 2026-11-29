@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Generator, Sequence
-from contextlib import ExitStack, closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -87,7 +87,7 @@ def _regular(directory: int, name: str) -> Generator[BufferedReader, None, None]
         yield stream
 
 
-class _Cancelled(Exception):
+class _Cancelled(BaseException):
     """Leave the campaign once the active launch has released its process group."""
 
 
@@ -404,8 +404,8 @@ class _Campaign:
         if arm not in self.plugins:
             identity = json.dumps(result.plugin, ensure_ascii=False)
             self.record[-1] += f", plugin {escape_terminal(identity)}"
-        if result.problem is not None:
-            self.record.append(f"Notice: plugin problem: {escape_terminal(result.problem)}")
+        if result.problem_notice is not None:
+            self.record.append(result.problem_notice)
         self.plugins[arm] = result.plugin
         self.source_digests.add(digest)
         self.plugin_times.update(times)
@@ -850,6 +850,7 @@ def _run(
     return decision.exit_code
 
 
+CANCELLATION_LINE = "ERROR: the campaign was cancelled, so there is no verdict."
 ERROR_SENTENCE = "ERROR: the campaign could not be completed, so there is no verdict."
 
 
@@ -924,28 +925,39 @@ def check_change(
         print(escape_terminal(str(exc)))
         return 3
     campaign = _Campaign(root, commands, fmt, timeout_seconds)
-    with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
+    path = root / "verdict.txt"
 
-        def emit(line: str) -> None:
+    footer_started = False
+
+    def emit(line: str) -> None:
+        transcript.write(line + "\n")
+        transcript.flush()
+        try:
             print(stream_text(line, sys.stdout), flush=True)
-            print(line, file=transcript, flush=True)
+        except (ValueError, OSError):
+            if not campaign.cancellation.signum:
+                raise
+            # Preserve the signal status even if the terminal has disconnected.
+            if sys.stdout is sys.__stdout__:
+                with suppress(ValueError, OSError):
+                    sys.stdout.close()
 
-        def cancelled(exc: Exception) -> int:
-            emit("ERROR: the campaign was cancelled, so there is no verdict.")
-            if not isinstance(exc, _Cancelled):
-                emit(escape_terminal(str(exc)))
-            _launch_record(campaign, emit)
-            return 128 + campaign.cancellation.signum
+    def footer() -> None:
+        emit(ASSUMPTIONS)
+        emit(f"Files in {escape_terminal(str(root))}:")
+        for line in campaign_index(root, fmt):
+            emit(line)
 
-        with campaign.cancellation.listen():
-            try:
-                code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
-                if plan_only:
-                    _launch_record(campaign, emit)
-            except (_Cancelled, ValueError, OSError) as exc:
-                if campaign.cancellation.signum:
-                    code = cancelled(exc)
-                else:
+    with campaign.cancellation.listen():
+        try:
+            with path.open("x", encoding="utf-8") as transcript:
+                try:
+                    code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
+                    if plan_only:
+                        _launch_record(campaign, emit)
+                except (ValueError, OSError) as exc:
+                    if campaign.cancellation.signum:
+                        raise
                     emit("arci check-change verdict")
                     emit(ERROR_SENTENCE)
                     _pass_counts(campaign, emit)
@@ -953,11 +965,20 @@ def check_change(
                     emit(escape_terminal(str(exc)))
                     _launch_record(campaign, emit)
                     code = 3
-            try:
-                emit(ASSUMPTIONS)
-                emit(f"Files in {escape_terminal(str(root))}:")
-                for line in campaign_index(root, fmt):
-                    emit(line)
-            except _Cancelled as exc:
-                code = cancelled(exc)
-            return code
+                footer_started = True
+                footer()
+                return code
+        except (_Cancelled, ValueError, OSError) as exc:
+            if not campaign.cancellation.signum:
+                raise
+            # The signal may have arrived during the return or transcript close.
+            with path.open("a", encoding="utf-8") as transcript:
+                # A signal can interrupt a write partway through the preceding line.
+                transcript.write("\n")
+                emit(CANCELLATION_LINE)
+                if not isinstance(exc, _Cancelled):
+                    emit(escape_terminal(str(exc)))
+                _launch_record(campaign, emit)
+                if not footer_started:
+                    footer()
+            return 128 + campaign.cancellation.signum

@@ -11,13 +11,13 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NoReturn
 
 from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
-from arci.change import FOREIGN_READERS, campaign_index
-from arci.importers import OutcomeError
+from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index
+from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import decide_outcomes, load_rule, rule_sha256
@@ -39,6 +39,7 @@ from arci.suite_stats import (
 
 Law = tuple[Fraction, Fraction, Fraction]
 Direction = Literal["PASS", "BLOCK"]
+MAX_RATE_LENGTH = 4000
 ALPHA = Fraction(1, 20)
 STAKES = (Fraction(1, 4), Fraction(1, 2))
 ASSUMPTIONS = (
@@ -72,16 +73,43 @@ def _cap_list(value: str) -> list[int]:
     return [int(item) for item in value.split(",")]
 
 
+def _ascii_text(value: str) -> str:
+    return value.encode("ascii", "backslashreplace").decode("ascii")
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        super().error(_ascii_text(message))
+
+
+class _RateTooLong(Exception):
+    """A domain refusal (exit 3), including for an overridden option."""
+
+
+def _rate_spelling(value: str) -> str:
+    if len(value) > MAX_RATE_LENGTH:
+        raise _RateTooLong
+    return value
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="arci plan change", description="Project verdict probabilities and launch counts."
     )
     parser.add_argument("--tasks", type=int, help="number of registered tasks")
-    parser.add_argument("--baseline-rate", help="assumed baseline pass probability")
     parser.add_argument(
-        "--candidate-rate", action="append", default=[], help="repeat up to 4 times"
+        "--baseline-rate", type=_rate_spelling, help="assumed baseline pass probability"
     )
-    parser.add_argument("--agreement", help="within-pair agreement (default: independent arms)")
+    parser.add_argument(
+        "--candidate-rate",
+        type=_rate_spelling,
+        action="append",
+        default=[],
+        help="repeat up to 4 times",
+    )
+    parser.add_argument(
+        "--agreement", type=_rate_spelling, help="within-pair agreement (default: independent arms)"
+    )
     parser.add_argument("--pilot", type=Path, help="finished check-change campaign directory")
     parser.add_argument(
         "--margin", default="1/10", help="allowed loss as a rational (default: 1/10)"
@@ -90,7 +118,9 @@ def _parser() -> argparse.ArgumentParser:
         "--max-rounds", action="append", type=_cap_list, default=[], metavar="K[,K,...]"
     )
     parser.add_argument("--target-verdict", choices=["PASS", "BLOCK"])
-    parser.add_argument("--target-probability", help="probability to reach (default: 4/5)")
+    parser.add_argument(
+        "--target-probability", type=_rate_spelling, help="probability to reach (default: 4/5)"
+    )
     parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
     return parser
 
@@ -103,9 +133,10 @@ def _file(path: Path) -> Path:
 
 def _complete_transcript(transcript: str, root: Path, fmt: str, decision: OutcomeDecision) -> bool:
     verdict = f"VERDICT: {decision.verdict} (exit {decision.exit_code})"
-    if [line for line in transcript.split("\n") if line.startswith("VERDICT:")] != [verdict]:
+    lines = transcript.split("\n")
+    if [line for line in lines if line.startswith("VERDICT:")] != [verdict]:
         return False
-    if "the campaign was cancelled" in transcript or "VERDICT: ERROR" in transcript:
+    if CANCELLATION_LINE in lines or "VERDICT: ERROR" in transcript:
         return False
     footer = f"\n{CAMPAIGN_ASSUMPTIONS}\nFiles in {escape_terminal(str(root))}:\n"
     _, marker, index = transcript.split(verdict + "\n", 1)[-1].partition(footer)
@@ -146,7 +177,7 @@ def _pilot(root: Path) -> OutcomeDecision:
         location = field if field in OutcomeRule.model_fields else "<root>"
         raise ValueError(f"rule.{location}: invalid campaign rule") from None
     digest = rule_sha256(rule)
-    plan = json.loads(_file(root / "plan.json").read_bytes())
+    plan = loads_json(_file(root / "plan.json").read_text(encoding="utf-8-sig"))
     if not isinstance(plan, dict) or (
         _file(root / "rule.sha256").read_text().strip() != digest
         or plan.get("rule_sha256") != digest
@@ -188,7 +219,9 @@ def _pilot(root: Path) -> OutcomeDecision:
         directory = root / f"round-{number:03d}"
         decision_path = _file(directory / "decision.json")
         try:
-            last = OutcomeDecision.model_validate_json(decision_path.read_bytes())
+            last = OutcomeDecision.model_validate(
+                loads_json(decision_path.read_text(encoding="utf-8-sig"))
+            )
         except ValidationError as exc:
             error = exc.errors(include_url=False, include_input=False, include_context=False)[0]
             loc = error["loc"]
@@ -512,7 +545,7 @@ def _plan(options: _Options) -> _Plan:
 
 def _decimal(value: Fraction | None) -> str:
     if value is None:
-        return "—"
+        return "n/a"
     units, digits = divmod(value.numerator * 1_000_000 // value.denominator, 1_000_000)
     return "<0.000001 (positive)" if value and not (units or digits) else f"{units}.{digits:06d}"
 
@@ -554,13 +587,13 @@ def _markdown(plan: _Plan) -> str:
                 str(row.cap),
                 *map(_decimal, (row.PASS, row.BLOCK, row.INCONCLUSIVE, row.expected_launches)),
                 str(row.max_launches),
-                *(str(v) if v is not None else "—" for v in row.floors.values()),
+                *(str(v) if v is not None else "n/a" for v in row.floors.values()),
                 row.status,
             ]
             lines.append("| " + " | ".join(cells) + " |")
         if scenario.target:
             lines.extend(["", scenario.target.message])
-    return "\n".join(lines)
+    return _ascii_text("\n".join(lines))
 
 
 def main(argv: list[str]) -> int:
@@ -576,12 +609,19 @@ def main(argv: list[str]) -> int:
         "--max-rounds",
     }
     for arg in argv:
-        if args and args[-1] in numeric and re.match(r"^-[.0-9]", arg):
+        if (
+            args
+            and args[-1] in numeric
+            and (re.match(r"^-[.0-9]", arg) or len(arg) > MAX_RATE_LENGTH)
+        ):
             args[-1] += "=" + arg
         else:
             args.append(arg)
     try:
         options = _parser().parse_args(args, namespace=_Options())
+    except _RateTooLong:
+        print("error: rate spelling exceeds 4000 characters", file=sys.stderr)
+        return 3
     except SystemExit as exc:
         return 0 if exc.code == 0 else 2
     try:
@@ -592,6 +632,7 @@ def main(argv: list[str]) -> int:
             else _markdown(plan)
         )
     except (ValueError, OSError) as exc:
-        print(f"error: {escape_terminal(str(exc))}", file=sys.stderr)
+        reason = _ascii_text(escape_terminal(str(exc)))
+        print(f"error: {reason}", file=sys.stderr)
         return 3
     return 0

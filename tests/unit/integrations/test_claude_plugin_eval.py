@@ -564,8 +564,13 @@ def test_fx2_unpaired_notice(
         first["with"].append(extra)
     src = tmp_path / "unpaired.json"
     src.write_text(json.dumps(doc))
-    assert convert(src, tmp_path / "rows.jsonl", "--arm", "without") == 0
-    assert "Both arms come from one run" not in capsys.readouterr().out
+    code = convert(src, tmp_path / "rows.jsonl", "--arm", "without")
+    if missing == "position":
+        assert code == 0
+        assert "Both arms come from one run" not in capsys.readouterr().out
+    else:
+        assert code == 3
+        assert "ablation" in capsys.readouterr().err
 
 
 def test_fx2_example_final_round() -> None:
@@ -589,3 +594,31 @@ def test_fx2_digest_decimal_context() -> None:
             for value in ("1e-10", "1.0e-10", "1e-100")
         )
     assert small == padded and small != smaller
+
+
+@pytest.mark.parametrize("relative", [True, False], ids=["relative", "casefold"])
+def test_fx3_trace_paths(relative: bool) -> None:
+    doc = document()
+    first, second = [c["arms"]["with"][0] for c in doc["cases"][:2]]
+    first["tracePath"] = "/private/tmp/fx3/Straße"
+    second["tracePath"] = "./a-trace" if relative else "/tmp/fx3/STRASSE"
+    with pytest.raises(reader.PluginEvalError, match="absolute" if relative else "repeated"):
+        reader.read(json.dumps(doc))
+
+
+@pytest.mark.parametrize("inventory", ["without-only", "without-empty", "both-declared-none"])
+def test_fx3_arm_inventory(inventory: str) -> None:
+    doc = document("v1-withwithout")
+    case = doc["cases"][1]
+    if inventory == "both-declared-none":
+        doc["suite"]["ablation"] = "none"
+    elif inventory == "without-empty":
+        case["arms"]["without"] = []
+    else:
+        del case["arms"]["with"]
+        grade = next(g for g in case["arms"]["without"][0]["graders"] if not g["passed"])
+        next(g for g in case["graders"] if g["name"] == grade["name"])["arm"] = "with-only"
+        grade.update(withOnly=True, scored=False)
+        case["arms"]["without"][0]["passed"] = True
+    with pytest.raises(reader.PluginEvalError, match="ablation"):
+        reader.read(json.dumps(doc), arm="without" if inventory == "without-only" else "with")

@@ -75,7 +75,7 @@ observed per-task laws
 
 | Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 5 | 0.262042 | 0.000000 | 0.737957 | 10.735316 | 11 | 2 | — | 4 | exact projection |
+| 5 | 0.262042 | 0.000000 | 0.737957 | 10.735316 | 11 | 2 | n/a | 4 | exact projection |
 
 ## add-one
 
@@ -83,7 +83,7 @@ one observation added to each outcome per task
 
 | Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 5 | 0.359893 | 0.000000 | 0.640106 | 10.441097 | 11 | 2 | — | 4 | exact projection |
+| 5 | 0.359893 | 0.000000 | 0.640106 | 10.441097 | 11 | 2 | n/a | 4 | exact projection |
 
 ## pooled
 
@@ -91,10 +91,10 @@ observed-pair-weighted homogeneous scenario
 
 | Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 5 | 0.325119 | 0.000000 | 0.674880 | 10.572902 | 11 | 2 | — | 4 | exact projection |
+| 5 | 0.325119 | 0.000000 | 0.674880 | 10.572902 | 11 | 2 | n/a | 4 | exact projection |
 ```
 
-A dash in a floor column means the crossing is unreachable within that cap. Add `--format json`
+`n/a` in a floor column means the crossing is unreachable within that cap. Add `--format json`
 for exact fractions and the laws in (loss, tie, win) order. A homogeneous law applies to every
 task. A work-limit row keeps the floors and maximum launch count. A refused cap cannot be
 registered.

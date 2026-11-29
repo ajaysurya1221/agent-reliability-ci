@@ -599,3 +599,144 @@ def test_fx2_law_lcm(capsys: Capture) -> None:
     scenario = plan["scenarios"][0]
     assert "denominator bits" in scenario["rows"][0]["status"]
     assert scenario["laws"] is None
+
+
+@pytest.mark.parametrize(
+    "file,key", [("plan.json", "max_rounds"), ("round-005/decision.json", "verdict")]
+)
+def test_fx3_duplicate_pilot_keys(pilot: Path, capsys: Capture, file: str, key: str) -> None:
+    path = pilot / file
+    path.write_text(path.read_text().replace("{", '{"' + key + '":null,', 1))
+    assert main(["plan", "change", "--pilot", str(pilot), "--max-rounds", "5"]) == 3
+    assert "duplicate JSON key" in capsys.readouterr().err
+
+
+def test_fx3_exact_cancellation_line(pilot: Path, capsys: Capture) -> None:
+    path = pilot / "verdict.txt"
+    transcript = path.read_text()
+    line = "ERROR: the campaign was cancelled, so there is no verdict."
+    for prefix, code in [("  ", 0), ("", 3)]:
+        path.write_text(transcript.replace("VERDICT:", prefix + line + "\nVERDICT:", 1))
+        assert main(["plan", "change", "--pilot", str(pilot), "--max-rounds", "5"]) == code
+        capsys.readouterr()
+
+
+@pytest.mark.parametrize(
+    "option", ["--baseline-rate", "--candidate-rate", "--agreement", "--target-probability"]
+)
+def test_fx3_rate_length(capsys: Capture, option: str) -> None:
+    for value in [
+        "0." + "9" * 3999,
+        "1/" + "1" * 3999,
+        "9e-" + "0" * 3997 + "1",
+        "x" * 4001,
+        "-" + "x" * 4000,
+    ]:
+        args = [*BASE, "--target-verdict", "PASS", "--max-rounds", "67", option, value]
+        assert main(["plan", "change", *args]) == 3
+        assert capsys.readouterr().err.strip() == "error: rate spelling exceeds 4000 characters"
+    args = [*BASE, "--target-verdict", "PASS", option, "0" * 4001, option, "1"]
+    assert main(["plan", "change", *args]) == 3
+    assert capsys.readouterr().err.strip() == "error: rate spelling exceeds 4000 characters"
+    rows = [
+        document(capsys, *BASE, "--max-rounds", "67", "--baseline-rate", value)["scenarios"][0][
+            "rows"
+        ]
+        for value in ("1e-3997", "0." + "0" * 3996 + "1", "1/1" + "0" * 3997)
+    ]
+    assert rows[0] == rows[1] == rows[2] and rows[0][0]["max_launches"] == 135
+
+
+def test_fx3_ascii_planner() -> None:
+    import os
+    import subprocess
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "arci.cli",
+            "plan",
+            "change",
+            *BASE,
+            "--margin",
+            "1/2",
+            "--max-rounds",
+            "2",
+        ],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "ascii"},
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "n/a" in result.stdout.decode("ascii")
+    usage = subprocess.run(
+        [sys.executable, "-m", "arci.cli", "plan", "change", "--format", "café"],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        check=False,
+    )
+    assert usage.returncode == 2
+    assert usage.stderr.isascii()
+
+
+@pytest.mark.parametrize(
+    "point", ["final-return", "last-index-written", "footer", "closed-terminal"]
+)
+def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point: str) -> None:
+    import io
+    import linecache
+    import signal
+    from types import FrameType
+
+    from arci import change
+
+    root = tmp_path / "cancel"
+    marker = "ERROR: the campaign was cancelled, so there is no verdict."
+    sig = signal.SIGTERM if point == "last-index-written" else signal.SIGINT
+    fired = False
+
+    class Terminal(io.StringIO):
+        def write(self, value: str) -> int:
+            nonlocal fired
+            if point in ("footer", "closed-terminal") and value == change.ASSUMPTIONS and not fired:
+                fired = True
+                signal.raise_signal(sig)
+            if value == marker:
+                assert marker in (root / "verdict.txt").read_text().splitlines()
+                if point == "closed-terminal":
+                    raise BrokenPipeError
+            return super().write(value)
+
+    def trace(frame: FrameType, event: str, arg: object) -> Any:
+        nonlocal fired
+        if not fired and frame.f_code.co_filename == change.__file__:
+            if point == "last-index-written":
+                hit = (
+                    event == "return"
+                    and frame.f_code.co_name == "emit"
+                    and frame.f_locals["line"] == "  verdict.txt"
+                )
+            else:
+                hit = (
+                    point == "final-return"
+                    and event == "line"
+                    and linecache.getline(frame.f_code.co_filename, frame.f_lineno).strip()
+                    == "return code"
+                )
+            if hit:
+                fired = True
+                signal.raise_signal(sig)
+        return trace
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", Terminal())
+        old = sys.gettrace()
+        try:
+            sys.settrace(trace)
+            code = campaign(root, n=40, cap=2, margin="1/10", mode="ties")
+        finally:
+            sys.settrace(old)
+    assert fired and code == 128 + sig
+    assert marker in (root / "verdict.txt").read_text().splitlines()
+    assert main(["plan", "change", "--pilot", str(root)]) == 3

@@ -52,6 +52,7 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
   every task has the same joint law. Without `--agreement` the arms are independent per task
   (minus = P(1 - Q), plus = (1 - P)Q, the model of STATISTICS_OUTCOMES "Operating
   characteristics"); with `--agreement A` the law is `homogeneous_suite_law(P, Q, A)`.
+  Rates, agreement and target probability are parsed exactly; spellings longer than 4000 characters in any form are refused with exit 3 and `rate spelling exceeds 4000 characters`.
   `--candidate-rate` may be repeated (up to 4 values); each value gives one block of rows.
 - **Pilot mode** (`--pilot CAMPAIGN_DIR`): a finished check-change campaign directory.
   - **Verification**, each failure a refusal: `plan.json`, `rule.yaml` and `rule.sha256` exist
@@ -66,11 +67,13 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
     the derived snapshots with its actual predecessor (`previous_sha256` matches the previous
     round's decision). The campaign must be finished: the last decision is PASS or BLOCK, or
     INCONCLUSIVE at the registered cap, with at least two evaluated rounds, and `verdict.txt`
-    ends that campaign with the same `VERDICT:` line and contains neither "the campaign was
-    cancelled" nor `VERDICT: ERROR`. After that verdict the transcript must end with the complete released
+    ends that campaign with the same `VERDICT:` line and contains no `VERDICT: ERROR`.
+    Cancellation matches only the complete line `ERROR: the campaign was cancelled, so there is no verdict.` on its own.
+    After that verdict the transcript must end with the complete released
     assumptions block and the `Files in` index, including the final newline. A `--plan-only` campaign is refused.
     The index must exactly match the files currently present in released writer order, and all required launch files must exist.
-    Cancellation during footer output invalidates the pilot, including interruption at the final index entry.
+    A signal at any point while the transcript is open, including after the last index entry, records the cancellation line and exits with 128 plus the signal number.
+    Pilot verification refuses duplicate JSON keys at any depth in every JSON document and JSONL row it reads.
     A rule-loader refusal reports a fixed reason and a schema field or root location, with unknown names and input values redacted.
   - **Laws.** For task t with counts c = (minus, zero, plus) from the last decision's `tasks[]`
     and s = minus + zero + plus (errored pairs are not in c; each task's errored count and s
@@ -86,6 +89,7 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
     stopped at a verdict. The pilot campaign cannot itself become the decision: a decision needs
     fresh runs under a rule fixed before them."
   - N is the pilot's task count; `--tasks`, if given, must equal it.
+- Planner output is ASCII; unavailable Markdown table entries use `n/a`.
 - **Output per row:** cap K; the probabilities of PASS, BLOCK and INCONCLUSIVE (exact fractions
   in JSON, six truncated decimals in Markdown, as `render_suite_plan` does); expected launches
   `1 + 2 * expected_pairs / N` and the largest launch count `1 + 2K` (one unscored baseline

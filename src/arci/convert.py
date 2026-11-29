@@ -127,8 +127,8 @@ def convert(
                 "claude plugin eval",
             )
             selection = f"selected arm: {result.arm}"
-            if result.problem is not None:
-                notices.append(f"Notice: plugin problem: {escape_terminal(result.problem)}")
+            if result.problem_notice is not None:
+                notices.append(result.problem_notice)
             if result.paired:
                 notices.append(
                     "Both arms come from one run of claude plugin eval. "

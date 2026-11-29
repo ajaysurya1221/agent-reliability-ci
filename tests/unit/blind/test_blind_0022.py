@@ -393,7 +393,13 @@ def test_notices_and_additive_fields(tmp_path: Path, problem: str) -> None:
     source = tmp_path / "synthetic.json"
     put(source, doc)
     output = status(convert(source, tmp_path / "out.jsonl"), 0)
-    assert problem in output and "99.0.0" in output
+    # Updated by the orchestrator after record 0022 changed (fix round 3): only the two
+    # recognised codes are printed; any other value prints a fixed notice instead.
+    if problem in ("identity_unverified", "archive_not_probed"):
+        assert problem in output
+    else:
+        assert problem not in output and "ARCI does not recognise" in output
+    assert "99.0.0" in output
     assert any("version" in line.lower() and "test" in line.lower() for line in output.splitlines())
 
 
@@ -981,6 +987,14 @@ def test_grader_scoring_by_export_and_arm(
             run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
     path = tmp_path / "synthetic.json"
     put(path, doc)
+    if mode == "none" and arm == "without":
+        # Updated by the orchestrator after record 0022 changed (fix round 3):
+        # `suite.ablation` must agree with the arms present, so an export declared
+        # `none` that holds only a `without` arm is refused.
+        refused = tmp_path / "refusal"
+        refused.mkdir()
+        assert_refusal(refused, json.dumps(doc).encode(), "--arm", arm)
+        return
     out = tmp_path / "accepted.jsonl"
     status(convert(path, out, "--arm", arm), 0)
     assert out.read_bytes() == expected_rows(path, arm)
