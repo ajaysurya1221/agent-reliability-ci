@@ -1612,8 +1612,8 @@ def change(theme: Theme) -> str:
         208,
         "Paired rounds and a verdict",
         "Four rounds pair old and new squares row by row. All old squares are filled. "
-        "The last three new squares are hollow. An arrow points to PASS, BLOCK and "
-        "INCONCLUSIVE, with BLOCK highlighted.",
+        "The last three new squares are hollow. An arrow points to the words PASS, BLOCK and "
+        "INCONCLUSIVE.",
     )
     canvas.rect(0, 0, 640, 208, theme.ground, rx=8)
     old, new = 108, 214
@@ -1628,9 +1628,6 @@ def change(theme: Theme) -> str:
 
     canvas.arrow(((259, 105), (368, 105)), theme.quiet, width=3)
     for word, top in (("PASS", 30), ("BLOCK", 84), ("INCONCLUSIVE", 138)):
-        selected = word == "BLOCK"
-        if selected:
-            canvas.rect(387, top, 195, 42, theme.orange, rx=5)
         require_fit(word, 22, MONO, 195, weight=600)
         canvas.text(
             404,
@@ -1638,7 +1635,7 @@ def change(theme: Theme) -> str:
             word,
             size=22,
             family=MONO,
-            fill=theme.on_orange if selected else verdict_fill(word, theme),
+            fill=theme.ink,
             weight=600,
         )
     return canvas.render()

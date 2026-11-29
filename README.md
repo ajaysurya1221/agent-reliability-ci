@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/change-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/change-light.svg" alt="Four rounds pair old and new squares row by row. All old squares are filled. The last three new squares are hollow. An arrow points to PASS, BLOCK and INCONCLUSIVE, with BLOCK highlighted." width="100%">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/change-light.svg" alt="Four rounds pair old and new squares row by row. All old squares are filled. The last three new squares are hollow. An arrow points to the words PASS, BLOCK and INCONCLUSIVE." width="100%">
 </picture>
 
 # Did your harness change make your agent worse?

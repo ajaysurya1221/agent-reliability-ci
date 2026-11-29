@@ -96,20 +96,69 @@ class _Cancellation:
     signum: int = 0
     launch_active: bool = False
 
-    def request(self, signum: int, frame: FrameType | None) -> None:
-        if not self.signum:
-            self.signum = signum
-            # During spawn and cleanup, leave ownership of the group with _execute.
-            if not self.launch_active:
-                raise _Cancelled
-
     @contextmanager
-    def listen(self) -> Generator[None, None, None]:
-        with ExitStack() as restore:
-            for sig in (signal.SIGINT, signal.SIGTERM):
-                restore.callback(signal.signal, sig, signal.getsignal(sig))
-                signal.signal(sig, self.request)
+    def listen(self, report: Callable[[BaseException | None], None]) -> Generator[None, None, None]:
+        if not hasattr(signal, "pthread_sigmask"):
+            # Help-only platforms reach the existing unsupported-launch refusal.
             yield
+            return
+        watched = {signal.SIGINT, signal.SIGTERM}
+        previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, watched)
+        running = False
+
+        def request(signum: int, frame: FrameType | None) -> None:
+            if not self.signum:
+                self.signum = signum
+                # Never unwind a handler swap or an owned child's spawn/cleanup.
+                if running and not self.launch_active:
+                    raise _Cancelled
+
+        def collect_pending() -> None:
+            # Leave signals blocked by the caller pending for that caller.
+            for sig in signal.sigpending() & (watched - previous_mask):
+                received = signal.sigwait({sig})
+                if not self.signum:
+                    self.signum = received
+
+        try:
+            reason = None
+            try:
+                with ExitStack() as restore:
+                    # Read pending requests after both handlers have been restored.
+                    restore.callback(collect_pending)
+                    for sig in watched:
+                        original = signal.getsignal(sig)
+                        restore.callback(signal.signal, sig, original)
+                        if original == signal.SIG_IGN and sig not in previous_mask:
+                            # Installing SIG_IGN discards pending requests. Deliver them
+                            # to our non-raising handler just before handing this one back.
+                            restore.callback(signal.pthread_sigmask, signal.SIG_UNBLOCK, {sig})
+                        signal.signal(sig, request)
+                    restore.callback(signal.pthread_sigmask, signal.SIG_BLOCK, watched)
+                    try:
+                        running = True
+                        signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+                        yield
+                    finally:
+                        running = False
+            except (_Cancelled, ValueError, OSError) as exc:
+                if not self.signum:
+                    raise
+                reason = exc
+            if self.signum:
+                # Keep further interrupts masked until the first one is recorded.
+                with suppress(OSError):
+                    report(reason)
+                collect_pending()
+                raise _Cancelled
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+
+
+def silence_broken_pipe() -> None:
+    """Keep a failed buffered stdout write from being retried at interpreter shutdown."""
+    with suppress(OSError, ValueError), open(os.devnull, "wb") as sink:
+        os.dup2(sink.fileno(), sys.stdout.fileno())
 
 
 def _has_waitid() -> bool:
@@ -929,59 +978,68 @@ def check_change(
 
     footer_started = False
 
-    def emit(line: str) -> None:
+    def save_line(line: str) -> None:
         transcript.write(line + "\n")
         transcript.flush()
+
+    def emit(line: str, *, final: bool = False) -> None:
+        if not final:
+            save_line(line)
         try:
             print(stream_text(line, sys.stdout), flush=True)
-        except (ValueError, OSError):
+        except (ValueError, OSError) as exc:
+            if isinstance(exc, BrokenPipeError):
+                silence_broken_pipe()
             if not campaign.cancellation.signum:
                 raise
-            # Preserve the signal status even if the terminal has disconnected.
-            if sys.stdout is sys.__stdout__:
-                with suppress(ValueError, OSError):
-                    sys.stdout.close()
+            return
+        if final:
+            save_line(line)
 
     def footer() -> None:
         emit(ASSUMPTIONS)
         emit(f"Files in {escape_terminal(str(root))}:")
-        for line in campaign_index(root, fmt):
-            emit(line)
+        index = campaign_index(root, fmt)
+        for position, line in enumerate(index, 1):
+            emit(line, final=position == len(index))
 
-    with campaign.cancellation.listen():
-        try:
-            with path.open("x", encoding="utf-8") as transcript:
-                try:
-                    code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
-                    if plan_only:
-                        _launch_record(campaign, emit)
-                except (ValueError, OSError) as exc:
-                    if campaign.cancellation.signum:
-                        raise
-                    emit("arci check-change verdict")
-                    emit(ERROR_SENTENCE)
-                    _pass_counts(campaign, emit)
-                    emit("VERDICT: ERROR (exit 3)")
-                    emit(escape_terminal(str(exc)))
-                    _launch_record(campaign, emit)
-                    code = 3
-                footer_started = True
-                footer()
-                return code
-        except (_Cancelled, ValueError, OSError) as exc:
-            if not campaign.cancellation.signum:
-                raise
-            # The signal may have arrived during the return or transcript close.
+    def report_cancellation(reason: BaseException | None) -> None:
+        nonlocal transcript
+        # Listener entry can be cancelled before the transcript is created.
+        if path.exists():
             with path.open("a", encoding="utf-8") as transcript:
-                # A signal can interrupt a write partway through the preceding line; end that
-                # line only if it is unterminated, so the transcript stays byte-identical to
-                # 2.5.0 otherwise.
                 if path.stat().st_size and path.read_bytes()[-1:] != b"\n":
                     transcript.write("\n")
                 emit(CANCELLATION_LINE)
-                if not isinstance(exc, _Cancelled):
-                    emit(escape_terminal(str(exc)))
+                if reason is not None and not isinstance(reason, _Cancelled):
+                    emit(escape_terminal(str(reason)))
                 _launch_record(campaign, emit)
                 if not footer_started:
                     footer()
-            return 128 + campaign.cancellation.signum
+
+    try:
+        with (
+            campaign.cancellation.listen(report_cancellation),
+            path.open("x", encoding="utf-8") as transcript,
+        ):
+            try:
+                code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
+                if plan_only:
+                    _launch_record(campaign, emit)
+            except (ValueError, OSError) as exc:
+                if campaign.cancellation.signum or isinstance(exc, BrokenPipeError):
+                    raise
+                emit("arci check-change verdict")
+                emit(ERROR_SENTENCE)
+                _pass_counts(campaign, emit)
+                emit("VERDICT: ERROR (exit 3)")
+                emit(escape_terminal(str(exc)))
+                _launch_record(campaign, emit)
+                code = 3
+            footer_started = True
+            footer()
+            return code
+    except _Cancelled:
+        return 128 + campaign.cancellation.signum
+    except BrokenPipeError:
+        return 3

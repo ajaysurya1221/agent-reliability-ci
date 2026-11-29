@@ -5,19 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import re
 import sys
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
-from typing import Literal, NoReturn
+from typing import TYPE_CHECKING, Literal, NoReturn
 
 from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
-from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index
+from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
@@ -37,6 +36,9 @@ from arci.suite_stats import (
     never_differs_pass_round,
     operating_characteristics,
 )
+
+if TYPE_CHECKING:
+    from _typeshed import SupportsWrite
 
 Law = tuple[Fraction, Fraction, Fraction]
 Direction = Literal["PASS", "BLOCK"]
@@ -81,6 +83,13 @@ def _ascii_text(value: str) -> str:
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         super().error(_ascii_text(message))
+
+    def print_help(self, file: SupportsWrite[str] | None = None) -> None:
+        # argparse can swallow OSError on an unbuffered write.
+        output = sys.stdout if file is None else file
+        output.write(self.format_help())
+        if output is sys.stdout:
+            sys.stdout.flush()
 
 
 class _RateTooLong(Exception):
@@ -620,6 +629,9 @@ def main(argv: list[str]) -> int:
             args.append(arg)
     try:
         options = _parser().parse_args(args, namespace=_Options())
+    except BrokenPipeError:
+        silence_broken_pipe()
+        return 3
     except _RateTooLong:
         print("error: rate spelling exceeds 4000 characters", file=sys.stderr)
         return 3
@@ -640,9 +652,6 @@ def main(argv: list[str]) -> int:
         print(text)
         sys.stdout.flush()
     except BrokenPipeError:
-        # The reader went away: report a refusal and stop Python's shutdown reflush.
-        devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, sys.stdout.fileno())
-        os.close(devnull)
+        silence_broken_pipe()
         return 3
     return 0

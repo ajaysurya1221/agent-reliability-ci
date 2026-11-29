@@ -21,7 +21,11 @@
 - If the output pipe closes, `arci plan change` exits 3. When SIGINT arrives just before the first
   evaluated promptfoo launch, stdout and `verdict.txt` contain the same bytes. Converted rows identify the reader
   that produced them (`claude-plugin-eval/1` or `promptfoo/1`).
-- No released command changes behaviour.
+- Cancellation handling now extends through the closing of the transcript, and the final
+  terminal index entry must flush before the transcript is complete. Without a file named
+  `change` in the current folder, `arci plan change`, including `--help`, selects the new
+  planner; a manifest file named `change` keeps its previous dispatch. The statistical rules and
+  record formats keep their meaning.
 - **Docs:** the readers are checked against Claude Code 2.1.332 and Codex CLI 0.172.0, one
   short session each, read alone by the released 2.5.0 reader. `docs/LOG_FORMATS.md` names
   both versions and the keys that were new, none of which the reader reads. No code change.
