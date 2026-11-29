@@ -19,6 +19,8 @@ import time
 from collections.abc import Callable, Generator, Sequence
 from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime
+from decimal import Decimal
 from fractions import Fraction
 from io import BufferedReader
 from pathlib import Path
@@ -52,7 +54,6 @@ from arci.suite_stats import (
     earliest_pass_round,
     never_differs_pass_round,
 )
-from arci.timestamps import parsed_timestamp
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
 ChangeFormat = ScoredFormat | Literal["promptfoo", "claude-plugin-eval"]
@@ -281,9 +282,32 @@ Timestamp = str | tuple[bool, Fraction]
 
 def _timestamp(value: str) -> Timestamp:
     try:
-        return parsed_timestamp(value)
+        instant = datetime.fromisoformat(value)
     except ValueError:
         return hash_bytes(value.encode())
+    # fromisoformat validates the spelling but rounds down to microseconds. Retain the
+    # full fractions of both the local second and the UTC offset when comparing instants.
+    whole_seconds = (
+        (instant.toordinal() * 24 + instant.hour) * 60 + instant.minute
+    ) * 60 + instant.second
+    offset = instant.utcoffset()
+    seconds = Fraction(whole_seconds)
+    if offset is not None:
+        seconds -= int(offset.total_seconds())
+    parts = re.fullmatch(
+        r"(?:\d{4}-?(?:W\d{2}(?:-?\d)?|\d{2}-?\d{2}))."
+        r"[\d:]+(?:[.,](?P<local>\d+))?"
+        r"(?:(?P<sign>[+-])[\d:]+(?:[.,](?P<offset>\d+))?|Z)?",
+        value,
+        re.DOTALL,
+    )
+    if parts:
+        if digits := parts["local"]:
+            seconds += Fraction(Decimal("0." + digits))
+        if digits := parts["offset"]:
+            fraction = Fraction(Decimal("0." + digits))
+            seconds += fraction if parts["sign"] == "-" else -fraction
+    return offset is not None, seconds
 
 
 @dataclass
@@ -852,7 +876,7 @@ def _launch_record(campaign: _Campaign, emit: Callable[[str], None]) -> None:
         emit("  " + entry)
 
 
-def campaign_index(paths: Sequence[Path], fmt: str) -> list[str]:
+def campaign_index(root: Path, fmt: str) -> list[str]:
     """Format relative file names in the released transcript order."""
 
     def index_order(path: Path) -> tuple[str, int, Path]:
@@ -861,6 +885,7 @@ def campaign_index(paths: Sequence[Path], fmt: str) -> list[str]:
             return "round-", int(match[1]), path
         return folder, 0, path
 
+    paths = (p.relative_to(root) for p in root.rglob("*") if not p.is_dir())
     ordered = sorted(paths, key=index_order if fmt in FOREIGN_READERS else None)
     return ["  " + escape_terminal(str(path)) for path in ordered]
 
@@ -902,35 +927,37 @@ def check_change(
     with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
 
         def emit(line: str) -> None:
-            print(line, file=transcript, flush=True)
             print(stream_text(line, sys.stdout), flush=True)
+            print(line, file=transcript, flush=True)
 
-        try:
-            with campaign.cancellation.listen():
-                try:
-                    code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
-                    if plan_only:
-                        _launch_record(campaign, emit)
-                except (_Cancelled, ValueError, OSError) as exc:
-                    # A final evidence check may also fail as a cancelled launch unwinds.
-                    if not (sig := campaign.cancellation.signum):
-                        raise
-                    emit("ERROR: the campaign was cancelled, so there is no verdict.")
-                    if not isinstance(exc, _Cancelled):
-                        emit(escape_terminal(str(exc)))
-                    _launch_record(campaign, emit)
-                    code = 128 + sig
-        except (ValueError, OSError) as exc:
-            emit("arci check-change verdict")
-            emit(ERROR_SENTENCE)
-            _pass_counts(campaign, emit)
-            emit("VERDICT: ERROR (exit 3)")
-            emit(escape_terminal(str(exc)))
+        def cancelled(exc: Exception) -> int:
+            emit("ERROR: the campaign was cancelled, so there is no verdict.")
+            if not isinstance(exc, _Cancelled):
+                emit(escape_terminal(str(exc)))
             _launch_record(campaign, emit)
-            code = 3
-        emit(ASSUMPTIONS)
-        emit(f"Files in {escape_terminal(str(root))}:")
-        paths = [p.relative_to(root) for p in root.rglob("*") if not p.is_dir()]
-        for line in campaign_index(paths, fmt):
-            emit(line)
-        return code
+            return 128 + campaign.cancellation.signum
+
+        with campaign.cancellation.listen():
+            try:
+                code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
+                if plan_only:
+                    _launch_record(campaign, emit)
+            except (_Cancelled, ValueError, OSError) as exc:
+                if campaign.cancellation.signum:
+                    code = cancelled(exc)
+                else:
+                    emit("arci check-change verdict")
+                    emit(ERROR_SENTENCE)
+                    _pass_counts(campaign, emit)
+                    emit("VERDICT: ERROR (exit 3)")
+                    emit(escape_terminal(str(exc)))
+                    _launch_record(campaign, emit)
+                    code = 3
+            try:
+                emit(ASSUMPTIONS)
+                emit(f"Files in {escape_terminal(str(root))}:")
+                for line in campaign_index(root, fmt):
+                    emit(line)
+            except _Cancelled as exc:
+                code = cancelled(exc)
+            return code

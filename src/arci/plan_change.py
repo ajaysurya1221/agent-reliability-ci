@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -16,8 +17,9 @@ from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import FOREIGN_READERS, campaign_index
-from arci.outcome_report import escape_terminal
-from arci.outcome_schema import OutcomeDecision
+from arci.importers import OutcomeError
+from arci.outcome_report import escape_terminal, text
+from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import decide_outcomes, load_rule, rule_sha256
 from arci.planning import homogeneous_suite_law, projection_work_limit
 from arci.schema import Verdict
@@ -110,11 +112,10 @@ def _complete_transcript(transcript: str, root: Path, fmt: str, decision: Outcom
     if not marker or not index.endswith("\n"):
         return False
     entries = index[:-1].split("\n")
-    if any(not line.startswith("  ") or len(line) <= 2 for line in entries):
+    if entries != campaign_index(root, fmt):
         return False
 
-    # Reconstruct the writer's required entries. A child may have produced extra
-    # files, and users may save other files here after the transcript was closed.
+    # Required launch evidence must also survive deletion from both disk and index.
     suffix = "xml" if fmt == "junit" else fmt
     snapshot = "jsonl" if fmt in FOREIGN_READERS else suffix
     original = "json" if fmt in FOREIGN_READERS else suffix
@@ -126,16 +127,24 @@ def _complete_transcript(transcript: str, root: Path, fmt: str, decision: Outcom
         for arm in ("baseline", "candidate") if number else ("baseline",):
             for ext in (original, f"snapshot.{snapshot}", "exit", "stdout", "stderr"):
                 required.append(folder / f"{arm}.{ext}")
-    expected = campaign_index(required, fmt)
-    known = set(expected)
-    return [entry for entry in entries if entry in known] == expected
+    return all((root / path).is_file() for path in required)
 
 
 def _pilot(root: Path) -> OutcomeDecision:
     # check-change seals absolute snapshot paths. Never open a path supplied by a decision.
     root = root.absolute()
     rule_path = _file(root / "rule.yaml")
-    rule = load_rule(rule_path)
+    try:
+        rule = load_rule(rule_path)
+    except OutcomeError as exc:
+        # Only schema-owned names may reach stderr. YAML diagnostics, extra
+        # keys and rejected field values may all contain private input.
+        reason = str(exc).removeprefix(text("E15", reason=""))
+        if reason.startswith("unknown rule fields:"):
+            raise ValueError("rule.<extra field>: unknown rule field") from None
+        field = reason.partition(" ")[0].removesuffix(":")
+        location = field if field in OutcomeRule.model_fields else "<root>"
+        raise ValueError(f"rule.{location}: invalid campaign rule") from None
     digest = rule_sha256(rule)
     plan = json.loads(_file(root / "plan.json").read_bytes())
     if not isinstance(plan, dict) or (
@@ -471,7 +480,9 @@ def _plan(options: _Options) -> _Plan:
         # Beyond the projection's denominator limit, even printing a derived law
         # can expand a short exponent into thousands of digits. Its input rates
         # and agreement remain available in the scenario label and description.
-        oversized = any(p.denominator.bit_length() > 8192 for law in model.laws for p in law)
+        oversized = any(
+            math.lcm(*(p.denominator for p in law)).bit_length() > 8192 for law in model.laws
+        )
         laws = None if oversized else model.laws
         scenarios.append(_Scenario(model.label, model.description, laws, rows, target, refusal))
     points = 100 * margin

@@ -42,7 +42,8 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   `hash_record({name, promptMarkdown, timeoutSeconds, maxTurns, graders})`, where `graders` is
   the case's grader definitions as written in the file (`name`, `type`, `weight`, `config`,
   `graderMarkdown` and `arm` when present), in file order. Decimal numbers enter the digest as
-  exact JSON numbers. The reader returns a map from case name to
+  exact JSON numbers. Equal decimal values share one spelling in the digest, preserving every significant digit.
+  The reader returns a map from case name to
   this digest. The digest covers only what the file exports: it changes when a prompt, a
   grader, a weight, a criterion or a limit changes, even under the same case name, but not when
   the contents of a file a grader refers to change (a `baseline` grader's `baseline_file`).
@@ -61,6 +62,7 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   definition allows (a grader excluded as with-only is `scored: false`). An unknown or
   duplicated grader name is refused. In a with-without export, only the without arm excludes
   a grader declared `arm: with-only` or a `tool_used` grader configured for `tool: Skill`.
+  Only the top-level grader definition declares the arm. An `arm` key in `config` has no effect.
   One-arm exports score all graders. A result's optional `withOnly` must agree with its definition.
 - **Outcome of one run** (one element of the arm's list), in this order:
   1. `error` when `error` is a non-null string, when `aborted` is an object, when
@@ -90,10 +92,12 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   values.
 - **Refused, with a fixed message naming the reason:** each item above; an empty `cases`; a case
   without the selected arm or with an empty one.
-- Every `startedAt` must denote an exact ISO instant with a UTC offset. Run instants and trace
+- Every `startedAt` uses `YYYY-MM-DDThh:mm:ss` (T or t), optional fractional seconds, and Z, z or ±HH:MM[:SS] (HH ≤ 23, MM and SS ≤ 59).
+  Run instants and trace
   identities must each be unique across both arms of an export. Path identities use lexical
   normalization and equate the macOS `/private/tmp/` and `/private/var/` prefixes with `/tmp/`
-  and `/var/`. Other identifiers, including `trace://` identifiers, compare verbatim.
+  and `/var/`.
+  Path-like traces also compare by `os.path.realpath`. Other identifiers, including `trace://` identifiers, compare verbatim.
 - **Also returned** for `check-change`: tool version (`claudeVersion`), run time (`startedAt`),
   the `startedAt` and `tracePath` of every run, plugin name and version, the suite digest,
   `suite.ablation`, `suite.modelOverride`, `suite.judgeModel`, `suite.threshold`.
@@ -113,6 +117,7 @@ existing results). `--prompt` and `--provider` are refused with this source; `--
 refused with `--from promptfoo`. Repeats give `round` fields. A with-without file is split by
 running `convert` twice, once per arm; the printed lines say that both arms then come from one
 run of `claude plugin eval` and that the pairing is by case and run position.
+Print the pairing notice only when every case has both arms with the same number of runs.
 
 ### `check-change --format claude-plugin-eval` (extends 0019)
 
@@ -169,8 +174,11 @@ run of `claude plugin eval` and that the pairing is by case and run position.
 The promptfoo branches of 0020 become one table keyed by format, each entry giving the file
 suffix, the accepted exit statuses, the snapshot function and the per-file checks. promptfoo's
 behaviour, messages and files stay byte-identical; every existing test passes unmodified.
+Promptfoo and JUnit use the 2.5.0 timestamp comparison, including its normalization of offset overflow.
 
 ### The recipe (`docs/recipes/claude-plugin-eval.md`)
+
+The three live `inconclusive-few` examples show 16 tasks and a final INCONCLUSIVE at the registered cap of nine rounds.
 
 The worked example is `examples/plugin_eval/verdict-explainer-v1/`, `-v2/` and `-v3/`: one
 skill that explains a pasted ARCI verdict, six eval cases (two each for PASS, BLOCK and

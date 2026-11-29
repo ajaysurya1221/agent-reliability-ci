@@ -296,7 +296,7 @@ def test_a2_synthetic_outcomes(edit: str, expected: str, tmp_path: Path) -> None
         if edit == "majority fail":
             run["passed"] = judge["passed"] = False
     if edit in ("unscored", "none scored"):
-        case["graders"][0]["config"]["arm"] = "with-only"
+        case["graders"][0]["arm"] = "with-only"
         if edit == "none scored":
             case["graders"][1].update(type="tool_used", config={"tool": "Skill"})
         judge.update(withOnly=True, scored=False, passed=False)
@@ -478,3 +478,114 @@ def test_scrub_every_trace_path(tmp_path: Path) -> None:
         == result["cases"][0]["arms"]["with"][0]["tracePath"]
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [
+        "2030-01-02T12.5Z",
+        "2030-01-02T12:30.5Z",
+        "20300102T123045Z",
+        "2030-W01-3T12:30:45Z",
+        "2030-01-02 12:30:45Z",
+        "2030-01-02t12:30:45+05:60",
+        "2030-01-02t12:30:45-00:00:60",
+    ],
+)
+def test_fx2_full_timestamp(stamp: str) -> None:
+    doc = document()
+    doc["startedAt"] = "2030-01-02t12:30:45.123456789+05:30:15"
+    valid = reader.read(json.dumps(doc))
+    doc["startedAt"] = "2030-01-02T07:00:30.123456789z"
+    assert reader.read(json.dumps(doc)).started_at == valid.started_at
+    doc["startedAt"] = stamp
+    with pytest.raises(reader.PluginEvalError, match="startedAt"):
+        reader.read(json.dumps(doc))
+
+
+@pytest.mark.parametrize("alias", ["double-slash", "symlink"])
+def test_fx2_trace_alias(tmp_path: Path, alias: str) -> None:
+    doc = document()
+    link = tmp_path / "alias"
+    link.symlink_to(tmp_path, target_is_directory=True)
+    paths = (
+        ("/tmp/run", "//tmp/run")
+        if alias == "double-slash"
+        else (str(tmp_path / "run"), str(link / "run"))
+    )
+    for case, path in zip(doc["cases"][:2], paths, strict=True):
+        case["arms"]["with"][0]["tracePath"] = path
+    with pytest.raises(reader.PluginEvalError, match="tracePath"):
+        reader.read(json.dumps(doc))
+
+
+def test_fx2_nested_arm() -> None:
+    doc = document("v1-withwithout")
+    case = next(c for c in doc["cases"] if c["name"] == "block-close")
+    run = case["arms"]["without"][0]
+    grade = next(g for g in run["graders"] if not g["passed"])
+    definition = next(g for g in case["graders"] if g["name"] == grade["name"])
+    definition["config"]["arm"] = "with-only"
+    grade.update(withOnly=True, scored=False)
+    run["passed"] = True
+    with pytest.raises(reader.PluginEvalError, match="eligibility"):
+        reader.read(json.dumps(doc), arm="without")
+
+
+def test_fx2_decimal_digest() -> None:
+    doc = document()
+    case = doc["cases"][0]
+    case["graders"][0]["weight"] = case["arms"]["with"][0]["graders"][0]["weight"] = "WEIGHT"
+    source = json.dumps(doc)
+
+    def digest(token: str) -> str:
+        return reader.read(source.replace('"WEIGHT"', token)).case_digests[case["name"]]
+
+    assert digest("1") == digest("1.0") == digest("1.00")
+    assert digest("100") == digest("1e2")
+    assert digest("0") == digest("-0.0")
+    number = "1." + "0" * 48 + "1"
+    assert digest(number + "0") == digest(number) != digest(number + "1")
+
+
+@pytest.mark.parametrize("missing", ["arm", "case", "position"])
+def test_fx2_unpaired_notice(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], missing: str
+) -> None:
+    doc = document("v1-withwithout")
+    first = doc["cases"][0]["arms"]
+    if missing == "arm":
+        for case in doc["cases"]:
+            del case["arms"]["with"]
+    elif missing == "case":
+        del first["with"]
+    else:
+        extra = dict(first["with"][0], startedAt="2030-01-02T00:00:00Z", tracePath="trace://extra")
+        first["with"].append(extra)
+    src = tmp_path / "unpaired.json"
+    src.write_text(json.dumps(doc))
+    assert convert(src, tmp_path / "rows.jsonl", "--arm", "without") == 0
+    assert "Both arms come from one run" not in capsys.readouterr().out
+
+
+def test_fx2_example_final_round() -> None:
+    for version in (1, 2, 3):
+        plugin = REAL.parents[4] / "examples/plugin_eval" / f"verdict-explainer-v{version}"
+        lines = (plugin / "evals/inconclusive-few/prompt.md").read_text().splitlines()
+        assert "rounds evaluated: 9" in lines and "cap: 9 rounds" in lines
+
+
+def test_fx2_digest_decimal_context() -> None:
+    from decimal import localcontext
+
+    doc = document()
+    case = doc["cases"][0]
+    case["graders"][0]["weight"] = case["arms"]["with"][0]["graders"][0]["weight"] = "TOKEN"
+    source = json.dumps(doc)
+    with localcontext() as context:
+        context.capitals = 0
+        small, padded, smaller = (
+            reader.read(source.replace('"TOKEN"', value)).case_digests
+            for value in ("1e-10", "1.0e-10", "1e-100")
+        )
+    assert small == padded and small != smaller

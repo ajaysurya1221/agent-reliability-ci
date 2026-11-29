@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import shutil
 import sys
@@ -460,8 +461,10 @@ def test_default_cap(tmp_path: Path, capsys: Capture, margin: str, expected: int
 
 @pytest.mark.parametrize("cut", ["verdict", "assumptions", "index"])
 def test_interrupted_transcript(pilot: Path, capsys: Capture, cut: str) -> None:
-    # A projection saved after the campaign was never part of its printed index.
-    (pilot / "my-plan.json").write_text("{}")
+    # Include an additional file at the released writer's sorted position.
+    (pilot / "z-extra.log").touch()
+    with (pilot / "verdict.txt").open("a") as out:
+        out.write("  z-extra.log\n")
     assert (
         main(["plan", "change", "--pilot", str(pilot), "--margin", "1/2", "--max-rounds", "5"]) == 0
     )
@@ -511,3 +514,88 @@ def test_recipe_plans_before_launch(capsys: Capture) -> None:
     launch = recipe.split("arci check-change \\", 1)[1].split("```", 1)[0]
     cap = args[args.index("--max-rounds") + 1]
     assert f"--max-rounds {cap}" in launch
+
+
+@pytest.mark.parametrize("damage", ["unlisted", "absent", "misordered", "duplicate"])
+def test_fx2_exact_pilot_index(pilot: Path, capsys: Capture, damage: str) -> None:
+    path = pilot / "verdict.txt"
+    entry = "  z-extra.log\n"
+    if damage != "absent":
+        (pilot / "z-extra.log").touch()
+    original = path.read_text()
+    if damage == "misordered":
+        path.write_text(original.replace("  verdict.txt\n", entry + "  verdict.txt\n"))
+    elif damage == "duplicate":
+        path.write_text(original + entry * 2)
+    elif damage == "absent":
+        path.write_text(original + entry)
+    assert main(["plan", "change", "--pilot", str(pilot)]) == 3
+    assert "transcript" in capsys.readouterr().err
+
+
+def test_fx2_footer_interrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    import io
+    import signal
+
+    class InterruptFooter(io.StringIO):
+        def write(self, value: str) -> int:
+            if value == "  verdict.txt":
+                signal.raise_signal(signal.SIGINT)
+            return super().write(value)
+
+    root = tmp_path / "interrupted"
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", InterruptFooter())
+        try:
+            code = campaign(root)
+        except KeyboardInterrupt:
+            code = 130
+    assert code == 130
+    assert main(["plan", "change", "--pilot", str(root)]) == 3
+    assert "transcript" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("fault", ["unknown", "margin", "yaml"])
+def test_fx2_private_rule(pilot: Path, capsys: Capture, fault: str) -> None:
+    path = pilot / "rule.yaml"
+    private = "PRIVATE_PROMPT_SENTINEL"
+    text = path.read_text()
+    if fault == "margin":
+        text = re.sub(r"(?m)^margin:.*$", f"margin: {private}", text)
+    elif fault == "yaml":
+        text += f"\n{private}: ["
+    else:
+        text += f"\n{private}: 123"
+    path.write_text(text)
+    assert main(["plan", "change", "--pilot", str(pilot)]) == 3
+    err = capsys.readouterr().err
+    assert private not in err
+    assert {"unknown": "rule.<extra field>", "margin": "rule.margin", "yaml": "rule.<root>"}[
+        fault
+    ] in err
+
+
+def test_fx2_law_lcm(capsys: Capture) -> None:
+    a = 2**2800
+    u, v, w = (Fraction(1, k) for k in (a - 1, a, a + 1))
+    p, q = Fraction(1, 3) + u - v, Fraction(1, 3) + w - u
+    plan = document(
+        capsys,
+        "--tasks",
+        "6",
+        "--margin",
+        "1/2",
+        "--max-rounds",
+        "2",
+        "--baseline-rate",
+        str(p),
+        "--candidate-rate",
+        str(q),
+        "--agreement",
+        str(1 - p - q),
+    )
+    scenario = plan["scenarios"][0]
+    assert "denominator bits" in scenario["rows"][0]["status"]
+    assert scenario["laws"] is None

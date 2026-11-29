@@ -68,8 +68,10 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
     INCONCLUSIVE at the registered cap, with at least two evaluated rounds, and `verdict.txt`
     ends that campaign with the same `VERDICT:` line and contains neither "the campaign was
     cancelled" nor `VERDICT: ERROR`. After that verdict the transcript must end with the complete released
-    assumptions block and the `Files in` index, including all campaign-generated entries in
-    printed order and the final newline. A `--plan-only` campaign is refused.
+    assumptions block and the `Files in` index, including the final newline. A `--plan-only` campaign is refused.
+    The index must exactly match the files currently present in released writer order, and all required launch files must exist.
+    Cancellation during footer output invalidates the pilot, including interruption at the final index entry.
+    A rule-loader refusal reports a fixed reason and a schema field or root location, with unknown names and input values redacted.
   - **Laws.** For task t with counts c = (minus, zero, plus) from the last decision's `tasks[]`
     and s = minus + zero + plus (errored pairs are not in c; each task's errored count and s
     are printed), three blocks of rows are printed:
@@ -91,7 +93,9 @@ arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
   `earliest_pass_round`, `earliest_block_round`, `never_differs_pass_round`. A row whose
   enumeration is over the work limit has null probabilities and expected launches, keeps
   `max_launches = 1 + 2K`, its floors, and its `status` message. When a derived law alone exceeds the
-  8192-bit denominator budget, JSON reports `laws: null`. The input rates and agreement still
+  8192-bit denominator budget, JSON reports `laws: null`.
+  Measure each law by the bit length of the least common multiple of its three denominators.
+  The input rates and agreement still
   identify the law. A cap whose rule is refused
   (structurally unregistrable) is listed separately under `refused_caps` with the message.
 - **Target.** `--target-verdict V` with `--target-probability T`, T in (0, 1], default 4/5.

@@ -37,6 +37,7 @@ class PluginEvalResult:
     has_baseline_grader: bool
     arm: str
     has_without: bool
+    paired: bool
     ablation: str | None
     model: str | None
     judge_model: str | None
@@ -121,10 +122,8 @@ def _scored_graders(
                 raise PluginEvalError("judgeVotes must contain only booleans")
         definition = definitions[name]
         config = definition["config"]
-        with_only = (
-            definition.get("arm") == "with-only"
-            or config.get("arm") == "with-only"
-            or (definition["type"] == "tool_used" and config.get("tool") == "Skill")
+        with_only = definition.get("arm") == "with-only" or (
+            definition["type"] == "tool_used" and config.get("tool") == "Skill"
         )
         if "withOnly" in grader and _boolean(grader, "withOnly") != with_only:
             raise PluginEvalError("withOnly contradicts grader eligibility")
@@ -186,7 +185,15 @@ def _finite(token: str) -> Decimal:
 def _canonical(value: object) -> str:
     # Decimal must be emitted as a JSON number. Quoting it would collide with strings.
     if isinstance(value, Decimal):
-        return str(value)
+        if value.is_zero():
+            return "0"
+        # Use ordinary JSON notation down to 1e-6. Explicit E formatting keeps
+        # tiny values compact and independent of the ambient decimal context.
+        spelling = format(value, "E" if value.adjusted() < -6 else "f")
+        coefficient, separator, exponent = spelling.partition("E")
+        if "." in coefficient:
+            coefficient = coefficient.rstrip("0").rstrip(".")
+        return coefficient + separator + exponent
     if isinstance(value, list):
         return "[" + ",".join(_canonical(item) for item in value) + "]"
     if isinstance(value, dict):
@@ -198,24 +205,26 @@ def _canonical(value: object) -> str:
 
 def _instant(value: object, field: str) -> Fraction:
     stamp = _string(value, field, nonempty=True)
-    if stamp.endswith("z"):
-        stamp = stamp[:-1] + "Z"
     try:
-        return parsed_timestamp(stamp, require_offset=True)[1]
+        return parsed_timestamp(stamp)
     except ValueError as exc:
         raise PluginEvalError(
             f"{field} must be an unambiguous ISO timestamp with UTC offset"
         ) from exc
 
 
-def _trace_identity(value: object) -> str:
+def _trace_identities(value: object) -> set[str]:
     path = _string(value, "run.tracePath", nonempty=True)
     if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", path) or "/" not in path:
-        return path
-    path = os.path.normpath(path)
-    if path.startswith(("/private/tmp/", "/private/var/")):
-        path = path.removeprefix("/private")
-    return path
+        return {path}
+
+    def normalized(raw: str) -> str:
+        clean = os.path.normpath(raw)
+        if clean.startswith(("/private/tmp/", "/private/var/")):
+            return clean.removeprefix("/private")
+        return clean
+
+    return {normalized(path), normalized(os.path.realpath(path))}
 
 
 def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
@@ -271,7 +280,9 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
     count = None
     rows: list[ExportRow] = []
     times: list[Fraction] = []
-    paths: list[str] = []
+    paths: set[str] = set()
+    repeated_path = False
+    paired = True
     digests: dict[str, str] = {}
     baseline_grader = has_without = False
     for value in cases:
@@ -299,6 +310,8 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         if count is not None and len(runs) != count:
             raise PluginEvalError("unequal run counts")
         count = len(runs)
+        other = "without" if selected == "with" else "with"
+        paired &= len(_array(arms.get(other, []), f"{other} arm")) == count
         for i, entry in enumerate(runs, 1):
             run = _object(entry, "run")
             rows.append(
@@ -312,11 +325,13 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
             for entry in _array(arms.get(side, []), f"{side} arm"):
                 run = _object(entry, "run")
                 times.append(_instant(run.get("startedAt"), "run.startedAt"))
-                paths.append(_trace_identity(run.get("tracePath")))
+                identities = _trace_identities(run.get("tracePath"))
+                repeated_path |= not paths.isdisjoint(identities)
+                paths.update(identities)
 
     if len(set(times)) != len(times):
         raise PluginEvalError("repeated claude plugin eval startedAt within export")
-    if len(set(paths)) != len(paths):
+    if repeated_path:
         raise PluginEvalError("repeated claude plugin eval tracePath within export")
 
     return PluginEvalResult(
@@ -324,13 +339,14 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         tool_version=version,
         started_at=started,
         run_times=tuple(times),
-        trace_paths=tuple(paths),
+        trace_paths=tuple(sorted(paths)),
         plugin=(name, _optional_string(plugin.get("version"))),
         problem=problem,
         case_digests=digests,
         has_baseline_grader=baseline_grader,
         arm=selected,
         has_without=has_without,
+        paired=paired,
         ablation=_optional_string(suite.get("ablation")),
         model=_optional_string(suite.get("modelOverride")),
         judge_model=_optional_string(suite.get("judgeModel")),

@@ -129,7 +129,7 @@ def convert(
             selection = f"selected arm: {result.arm}"
             if result.problem is not None:
                 notices.append(f"Notice: plugin problem: {escape_terminal(result.problem)}")
-            if result.has_without:
+            if result.paired:
                 notices.append(
                     "Both arms come from one run of claude plugin eval. "
                     "Pairing is by case and run position."
