@@ -184,8 +184,9 @@ fault each.
 
 ## Known limits of v0.1
 
-The limits of the current release are in the README section "What it does not do" and in
-design records 0013 and 0014. The four below have held since v0.1.
+The README section "What it does not do" describes the project's limits. Design records
+0013 and 0014 cover suites, and the [3.0.0 release record](design/0024-v3.0.0-release.md)
+covers the plugin-eval route and change planning. The four limits below have held since v0.1.
 
 - The tool boundary only sees what goes through it. An agent that touches the filesystem or the
   network directly is outside the contract; a fresh working directory is not a sandbox.

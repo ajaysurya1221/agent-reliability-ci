@@ -593,15 +593,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v2.5.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==2.5.0`). See
+This example pins `v3.0.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.0.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v2.5.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.0.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -717,7 +717,7 @@ here claims adoption, performance or superiority.
 Nothing is scheduled. Since v2.1.0, the maintainer takes up an item when someone who would use
 it asks for it or a recorded run shows the need. In 2.5.0, the maintainer made an exception
 and chose `check-change` and the five evaluation-tool routes before any outside request.
-What is not in 2.5.0
+What is not in 3.0.0
 (a scan over split dates, reading an Inspect `.eval` log directly, the Action's verdict mode, interrupts, async agents, a suite
 example with several faults in one condition, a second framework adapter, the v1 commands that
 do not yet accept suites) and the earlier candidate list (last revised for v0.8.0) are in
@@ -758,9 +758,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v2.5.0 is the current release. Install `agent-reliability-ci==2.5.0` from PyPI
-(`agent-reliability-ci[langchain]==2.5.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v2.5.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.0.0 is the current release. Install `agent-reliability-ci==3.0.0` from PyPI
+(`agent-reliability-ci[langchain]==3.0.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.0.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main

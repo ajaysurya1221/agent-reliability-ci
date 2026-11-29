@@ -1,6 +1,6 @@
 # Comparing a harness change
 
-A threshold on one version, a paired test for improvement and a test for a tolerable loss answer different questions. The table describes the workflows in the material reviewed on 29 Nov 2026. [Research findings and scope](https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3/research/docs/research/2026-11-29-harness-change-needs.md)
+A threshold on one version, a paired test for improvement and a test for a tolerable loss answer different questions. The table describes the workflows in the material reviewed on 29 Nov 2026. [Research findings and scope](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/research/2026-11-29-harness-change-needs.md)
 
 | Tool | What it compares or records | Dated source |
 |---|---|---|
