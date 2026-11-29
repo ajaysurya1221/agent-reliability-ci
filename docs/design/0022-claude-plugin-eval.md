@@ -33,36 +33,43 @@ Input: the JSON written by `claude plugin eval --json PATH`.
   and `cases` a non-empty list. JSON is parsed as in 0020 (duplicate keys and lone surrogates
   refused). Unknown extra fields are accepted (the page says fields may be added).
 - **Suite.** `suite.plugins` must be a list of exactly one object with a non-empty string
-  `name`; its `version` is read when it is a string. A plugin entry with a `problem` field
-  that is not null (for example `manifest_invalid`, `disabled_by_default`, `will_not_load`) is
-  refused: the plugin did not load. `suite.ablation`, `suite.modelOverride`, `suite.judgeModel`
-  and `suite.threshold` are read for the checks below.
+  `name`; its `version` is read when it is a string. A plugin entry whose `problem` is
+  `manifest_invalid`, `disabled_by_default` or `will_not_load` is refused: the plugin did not
+  load. Any other non-null `problem` (for example `identity_unverified`, `archive_not_probed`)
+  is returned and printed as a notice. `suite.ablation`, `suite.modelOverride`,
+  `suite.judgeModel` and `suite.threshold` are read for the checks below.
 - **Case definition digest.** For every case the reader computes
   `hash_record({name, promptMarkdown, timeoutSeconds, maxTurns, graders})`, where `graders` is
   the case's grader definitions as written in the file (`name`, `type`, `weight`, `config`,
-  `graderMarkdown` when present), in file order. The digest of all cases, in case order, is the
-  file's **suite digest** and is returned to the caller. It changes when a prompt, a grader, a
-  weight, a criterion or a limit changes, even under the same case name.
+  `graderMarkdown` when present), in file order. The reader returns a map from case name to
+  this digest. The digest covers only what the file exports: it changes when a prompt, a
+  grader, a weight, a criterion or a limit changes, even under the same case name, but not when
+  the contents of a file a grader refers to change (a `baseline` grader's `baseline_file`).
 - **Arm selection.** A case's runs are `cases[].arms.with` or `cases[].arms.without`. The reader
   reads one arm, given by the caller: `with` (default) or `without`. A file whose cases hold a
   non-empty `without` arm is refused unless the caller names the arm (convert only).
 - **Task id.** `cases[].name`, a non-empty string, exact. Two cases with the same name are
   refused.
 - **Types, refused when wrong:** a run is an object; `error` is a string or null;
-  `skippedPaidGraders` is a boolean; `aborted` is absent, null, or an object whose `server`,
-  `tool` and `reason` are strings; `passed` is a boolean; `graders` is a list of objects each
-  with a string `name`, boolean `passed` and boolean `scored`; for a grader whose definition
-  has type `llm` or `baseline` and that has `scored` true, `judgeVotes` is a non-empty list of
-  booleans.
+  `skippedPaidGraders` is a boolean; `aborted` is absent or an object whose `server`, `tool`
+  and `reason` are strings (an explicit null is refused); `passed` is a boolean; `graders` is a
+  list of objects each with a string `name`, boolean `passed`, boolean `scored` and, when
+  present, a string `explanation`; `judgeVotes`, when present, is a list of booleans.
+- **Grader inventory.** For each run, the scored grader results must match the case's grader
+  definitions exactly once each by `name`, with equal `weight` and with `scored` as the
+  definition allows (a grader excluded as with-only is `scored: false`). An unknown or
+  duplicated grader name is refused.
 - **Outcome of one run** (one element of the arm's list), in this order:
   1. `error` when `error` is a non-null string, when `aborted` is an object, when
-     `skippedPaidGraders` is true, or when no grader has `scored` true;
+     `skippedPaidGraders` is true (a skipped paid judge can show `scored: true` and no votes),
+     or when no grader has `scored` true;
   2. `error` when any scored grader's `explanation` begins with `grader threw:` (Claude Code
      2.1.322 records a grader exception, for example a failed judge call, as `passed: false`
-     with that explanation and no run error; counting it as a failure would let a judge
-     outage on one side pass for a loss);
-  3. `error` when a scored `llm` or `baseline` grader's `passed` differs from the majority of
-     its `judgeVotes` (strictly more true than false votes);
+     with that explanation, no votes and no run error; counting it as a failure would let a
+     judge outage on one side pass for a loss). This is checked before any vote rule;
+  3. for every other scored `llm` or `baseline` grader, `judgeVotes` must be present with
+     three booleans (Claude Code 2.1.322 asks the judge three times), refused otherwise; the
+     run is `error` when the grader's `passed` differs from the majority of its votes;
   4. otherwise `pass` when every scored grader has `passed` true, and `fail` when any has
      `passed` false.
   - Consistency, refused on mismatch: for a run whose outcome is `pass` or `fail`, the run's own
@@ -119,19 +126,27 @@ run of `claude plugin eval` and that the pairing is by case and run position.
   baseline is the other version, not "no plugin"); `suite.modelOverride` or `suite.judgeModel`
   null or empty (use `--model` and `--judge-model`, so a model roll-out cannot pass for a plugin
   change), or different from what discovery saw; a tool version different from discovery's; a
-  suite digest different from discovery's (the cases, graders, weights and limits must be the
-  same on both sides and in every round); a plugin name or version on one side different from
-  that side's first file; a file-level `startedAt`, or any run's `startedAt` or `tracePath`,
+  case whose definition digest differs from discovery's for the same case name (the prompts,
+  graders, weights and limits must be the same on both sides and in every round); a case name
+  discovery did not register (a structural error); a suite holding a `baseline` grader (its
+  reference file is outside what the file shows, so the two sides could grade against
+  different references; `convert` accepts it); a plugin name or version on one side different
+  from that side's first file; a file-level `startedAt`, or any run's `startedAt` or `tracePath`,
   that denotes the same instant or path as any earlier file of the campaign on either side
   (discovery included; this also catches a candidate file that is a re-serialised copy of a
   baseline file); a file whose bytes equal any earlier file of the campaign; any reader
   refusal.
+- A registered case missing from a valid file counts as one errored pair, as any missing task
+  does in 0019. `suite.modelOverride` and `suite.judgeModel` are compared as the strings the
+  file shows: equal aliases such as `haiku` show equal requests, not the same model build; the
+  recipe says to pin a dated model id where the user has one.
 - These checks catch reuse that the file shows. A file regenerated with fresh metadata, or
   answers served from a cache outside `claude plugin eval`, can escape them; the recipe says so.
 - The plugin name may differ between the arms (a fork is a valid baseline).
 - **Registration (0019 unchanged).** `plan.json` is complete and immutable before the first
   evaluated launch. For this format it gains `reader` (`claude-plugin-eval/1`), `scored_format`
-  (`jsonl`), `tool_version`, `model`, `judge_model`, `suite_sha256` and `baseline_plugin`
+  (`jsonl`), `tool_version`, `model`, `judge_model`, `case_digests` (case name to definition
+  digest) and `baseline_plugin`
   (`[name, version]`), all from discovery. The candidate has not run at registration: its
   plugin name and version are written in its first launch record and must stay the same
   thereafter. For the other formats `plan.json` is unchanged.
@@ -149,11 +164,13 @@ behaviour, messages and files stay byte-identical; every existing test passes un
 
 ### The recipe (`docs/recipes/claude-plugin-eval.md`)
 
-The worked example is `examples/plugin_eval/verdict-explainer-v1/` and `-v2/`: one skill that
-explains a pasted ARCI verdict, six eval cases (two each for PASS, BLOCK and INCONCLUSIVE),
-regex graders and one model-judged grader. Version 2 adds one line to the skill ("Keep the whole
-reply under 15 words."), the kind of change the 23 Apr 2026 postmortem describes. The page
-shows, in order: `arci plan change` (0023) first, then
+The worked example is `examples/plugin_eval/verdict-explainer-v1/`, `-v2/` and `-v3/`: one
+skill that explains a pasted ARCI verdict, six eval cases (two each for PASS, BLOCK and
+INCONCLUSIVE), regex graders and one model-judged grader. Version 2 adds one line to the skill
+("Keep the whole reply under 15 words."), the kind of change the 23 Apr 2026 postmortem
+describes; in the real runs of 29 Nov 2026 it passed every case in three rounds. Version 3
+trims the skill by deleting its INCONCLUSIVE rule; in three real rounds it failed both
+INCONCLUSIVE cases every time. The page shows, in order: `arci plan change` (0023) first, then
 
 ```text
 arci check-change --format claude-plugin-eval \
@@ -181,8 +198,10 @@ chosen cap to `check-change` with `--max-rounds`.
    version 2, `partial` true, two plugins, a plugin `problem`, a duplicate case name, a run whose
    `passed` contradicts its graders, unequal run counts, each wrong type of the Types item.
    Each `error` mapping is tested as a successful conversion with an `error` row: run error,
-   abort object, skipped paid graders, no scored grader, `grader threw:`, judge votes against
-   `passed`; and `scored: false` beside a genuine scored pass gives `pass`. Synthetic edits are
+   abort object, skipped paid graders (with a scored judge and no votes), no scored grader, a
+   vote-less `grader threw:`, judge votes against `passed`; a genuine majority FAIL gives
+   `fail`; `scored: false` beside a genuine scored pass gives `pass`; an explicit
+   `aborted: null` and a scored judge without votes (no exception, not skipped) are refused. Synthetic edits are
    labelled as such, apart from the scrubbed real files.
 3. Golden vector: one real file's snapshot bytes are pinned in a test.
 4. `convert` writes the same bytes every time; each refusal exits 3 and writes nothing; `--arm`
@@ -196,7 +215,8 @@ chosen cap to `check-change` with `--max-rounds`.
 6. Each ERROR condition of the check-change section is tested once (threshold not 0, threshold
    `false`, repeats, ablation not none, model or judge missing or changed, tool version changed,
    suite digest changed by one grader's criteria under the same case name, a grader removed,
-   plugin identity changed on one side, repeated file `startedAt` on the same side and across
+   a case added that discovery did not register, a suite with a `baseline` grader, a registered
+  case missing from a file (errored pair, not ERROR), plugin identity changed on one side, repeated file `startedAt` on the same side and across
    sides, a re-serialised baseline copy as candidate, repeated run `startedAt` or `tracePath`,
    repeated bytes, child exit 1, 2 and a signal) and starts no further launch.
 7. promptfoo behaviour is unchanged: the existing promptfoo and check-change tests pass

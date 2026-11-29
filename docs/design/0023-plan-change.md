@@ -21,26 +21,31 @@ that visible rather than let a PASS be read as "no loss".
 ### Command
 
 ```text
-arci plan change --tasks N [--baseline-rate P --candidate-rate Q [--agreement A]]
-                 [--pilot CAMPAIGN_DIR] [--margin R] [--max-rounds K[,K,...]]
+arci plan change --tasks N --baseline-rate P --candidate-rate Q [--agreement A]
+                 [--margin R] [--max-rounds K[,K,...]] ...
+arci plan change --pilot CAMPAIGN_DIR [--margin R] [--max-rounds K[,K,...]] ...
+   ... [--target-verdict PASS|BLOCK] [--target-probability P]
                  [--target-verdict PASS|BLOCK] [--target-probability P]
                  [--format markdown|json]
 ```
 
 - **Dispatch.** `main()` routes an argument list whose first two items are exactly `plan` and
   `change` to this planner's own parser, before the existing `plan` probe runs (that probe uses
-  `Path.is_file()` and would otherwise send `change` to the version-1 float parser). Everything
-  else goes to the existing `plan` unchanged: `arci plan --help`, a suite file given as
-  `./change` or `-- change`, an option value that happens to be `change`. `arci plan change
-  --help` prints this planner's help. Every existing `arci plan` call prints byte-identical
-  output and keeps its exit status.
+  `Path.is_file()` and would otherwise send `change` to the version-1 float parser), **unless**
+  a file named `change` exists in the current directory: then the call goes to the existing
+  `plan` exactly as in 2.5.0 (a released invocation such as `arci plan change --format json`
+  with a sealed suite manifest named `change` keeps working), and the new planner is reached
+  with `arci plan change` from another directory. Everything else goes to the existing `plan`
+  unchanged: `arci plan --help`, `./change`, `-- change`, an option value that happens to be
+  `change`. `arci plan change --help` prints this planner's help. Every existing `arci plan`
+  call prints byte-identical output and keeps its exit status.
 - **Rule.** Exactly the rule `check-change` would register for N tasks (`change.py` `_run`):
   alpha 1/20, margin `--margin` (a rational, default 1/10, with check-change's margin checks:
   0 < margin < 1 and PASS reachable with all ties within 100000 pairs), stakes {1/4, 1/2},
   max_errored_pairs at its default, and max_rounds each value of `--max-rounds`; without
   `--max-rounds` the one cap is check-change's default
   `max(ceil(400/N), ceil(min_pairs/N))`, where `min_pairs` is the all-ties PASS floor of the
-  margin. Each cap must satisfy `1 <= K` and `N*K <= 100000`, and `check_rule_plan` must accept
+  margin; `N >= 1` is checked first. Each cap must satisfy `1 <= K` and `N*K <= 100000`, and `check_rule_plan` must accept
   the rule; a cap it refuses is reported in its row as refused with its message (the other rows
   still print). Up to 8 cap values; each gives one row.
 - **Scenario mode** (`--baseline-rate P --candidate-rate Q`, rationals or decimals in [0, 1]):
@@ -50,16 +55,19 @@ arci plan change --tasks N [--baseline-rate P --candidate-rate Q [--agreement A]
   `--candidate-rate` may be repeated (up to 4 values); each value gives one block of rows.
 - **Pilot mode** (`--pilot CAMPAIGN_DIR`): a finished check-change campaign directory.
   - **Verification**, each failure a refusal: `plan.json`, `rule.yaml` and `rule.sha256` exist
-    and agree (the rule digest of the rule file equals `rule.sha256` and `plan.json`); round
-    directories are selected by their number, not by name order, and discovery is excluded;
-    every round's decision verifies with `validate_seal`, names the registered rule digest and
-    chains to its predecessor (`previous_sha256`); every snapshot named by the last decision
-    exists and has the recorded SHA-256; the last decision recomputed with `decide_outcomes`
-    from those snapshots under the registered rule equals the stored one. The campaign must be
-    finished: its last decision is PASS or BLOCK, or INCONCLUSIVE at the registered cap, with
-    at least two evaluated rounds, and no later round directory exists. A `--plan-only`
-    campaign, an ERROR or cancelled campaign, and a decision copied from another campaign are
-    refused.
+    and agree (the rule digest of the rule file equals `rule.sha256` and `plan.json`), and the
+    rule has `fixed_before_runs: true`. Round directories `round-001` to `round-NNN` are
+    selected by their number and must be contiguous from 1; discovery is excluded. Snapshot
+    paths are derived from the supplied campaign directory (`round-NNN/baseline.*` and
+    `round-NNN/candidate.*` of the format in `plan.json`), never taken from a decision, so a
+    decision copied from another campaign cannot point back at its donor. For each round in
+    order, its decision verifies with `validate_seal`, names the registered rule digest,
+    evaluates exactly the rounds 1 to that round, and equals a replay with `decide_outcomes` on
+    the derived snapshots with its actual predecessor (`previous_sha256` matches the previous
+    round's decision). The campaign must be finished: the last decision is PASS or BLOCK, or
+    INCONCLUSIVE at the registered cap, with at least two evaluated rounds, and `verdict.txt`
+    ends that campaign with the same `VERDICT:` line and contains neither "the campaign was
+    cancelled" nor `VERDICT: ERROR`. A `--plan-only` campaign is refused.
   - **Laws.** For task t with counts c = (minus, zero, plus) from the last decision's `tasks[]`
     and s = minus + zero + plus (errored pairs are not in c; each task's errored count and s
     are printed), three blocks of rows are printed:
@@ -79,15 +87,18 @@ arci plan change --tasks N [--baseline-rate P --candidate-rate Q [--agreement A]
   `1 + 2 * expected_pairs / N` and the largest launch count `1 + 2K` (one unscored baseline
   discovery launch, then two fresh launches per evaluated round); the floors
   `earliest_pass_round`, `earliest_block_round`, `never_differs_pass_round`. A row whose
-  enumeration is over the work limit, or whose rule is refused, has null probabilities and
-  launches, its floors where they exist, and its `status` message.
+  enumeration is over the work limit has null probabilities and expected launches, keeps
+  `max_launches = 1 + 2K`, its floors, and its `status` message. A cap whose rule is refused
+  (structurally unregistrable) is listed separately under `refused_caps` with the message.
 - **Target.** `--target-verdict V` with `--target-probability T`, T in (0, 1], default 4/5.
-  For each scenario separately, comparing exact fractions: `reached` with the smallest listed
-  cap whose P(V) >= T when every smaller listed cap was enumerated; `undetermined` when a
-  skipped or refused cap below the first reaching cap, or every cap, prevents that claim;
-  `not reached` when every listed cap was enumerated and none reaches T, printed exactly as
-  "No listed cap reaches P(V) >= T under this scenario; the largest tried needs at most L
-  launches." The planner never extrapolates beyond the listed caps.
+  For each scenario separately, comparing exact fractions, over the registrable caps:
+  `reached` with the smallest cap whose P(V) >= T when every smaller registrable cap was
+  enumerated; `undetermined` when a cap that was not enumerated (over the work limit) lies
+  below the first reaching cap, or when no enumerated cap reaches T and any registrable cap was
+  not enumerated; `not reached` only when every registrable cap was enumerated and none
+  reaches T, printed exactly as "No listed cap reaches P(V) >= T under this scenario; the
+  largest tried needs at most L launches." The planner never extrapolates beyond the listed
+  caps.
 - **Margin line**, always printed: "PASS under this rule supports a mean loss in pass
   probability strictly below M percentage points across the registered tasks, at the stated
   error rate. A loss of exactly M or more counts as a wrong PASS. A smaller loss can end in
