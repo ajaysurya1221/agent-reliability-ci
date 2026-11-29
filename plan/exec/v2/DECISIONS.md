@@ -1221,3 +1221,42 @@ of the five tools) and one design check, and he approved it the same day.
   reads none of them. Pull request 47 (`v2/client-versions-2`, docs, one test, changelog; no code)
   merged at 16:41 UTC as `4c909d7`, same tree as its head `4b0b055`; issue 43 closed with it.
 - No release follows; the entry waits under "Unreleased".
+
+## D-43: ARCI 3.0.0 in one week, harness-change verdicts on top of `claude plugin eval` (2026-11-29)
+
+**Decision.** The maintainer asked for a research and engineering plan for the next big version
+"to the AI industry's immediate want", chose one 3.0.0 release in one week (target 6 Dec 2026),
+chose to build without the D-38 hand test, allowed 12 to 14 machine-hours for a public local
+study and allowed a few real `claude plugin eval` runs on the maintainer's account with a cost
+ceiling on each. Plan approved the same evening.
+
+- Evidence: two deep-research rounds on 29 Nov 2026 (three-vote checks on each claim). The best
+  supported need is telling whether a harness change (prompt, effort setting, context handling,
+  skill or plugin) made an agent worse when single runs are too noisy to say. `claude plugin
+  eval` compares a plugin only with no plugin and gates on an absolute threshold; skill-creator's
+  version comparison is a judge-model A/B without statistics. Neighbours with statistics exist
+  (MLflow 3.18 `compare_evaluations`, Microsoft waza, eval-bench, inspect-mlflow, AgentAssay,
+  Kalibra); no page may call ARCI the only or first. Direct practitioner demand was not found
+  either way.
+- Scope of 3.0.0: research and studies on `main` (its own pull request); `check-change --format
+  claude-plugin-eval` and `convert --from claude-plugin-eval`; `arci plan change`; the public
+  study Note-0; recipes, a neighbours page and the README first screen. Moved to 3.0.x or later:
+  a provenance record, the Action's check-change mode, ARCI skills, the Codex route, an MCP
+  server, an OpenTelemetry reader. No existing command, exit code, default rule or record
+  changes.
+- Astra's dissent (consult of 29 Nov, read-only, xhigh): release 2.6, not 3.0, since nothing
+  breaks; run the D-38 hand test first and cap building at five days until it reports. The
+  maintainer chose 3.0.0 and no hand test. SemVer did not require the major number; it marks
+  the new product surface.
+- D-38 is no longer a gate. D-39's purpose ("a test bench for harness changes") stands.
+
+**Fail rules.**
+1. Study: if Note-0 does not give BLOCK on the intervention for both models within its
+   registered cap, no page or release note says ARCI catches such changes; the miss is
+   published as registered.
+2. Use: if by 31 Jan 2027 no outside person has reported using `check-change` or the
+   plugin-eval route on a change of their own (a linkable issue, discussion, pull request or
+   post), new feature work stops and only maintenance continues, recorded as its own decision.
+3. Native gate: if `claude plugin eval` or skill-creator ships a statistical version-against-
+   version gate before the release, the plugin-eval route is cut to a converter or dropped,
+   decided with Astra.
