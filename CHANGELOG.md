@@ -28,9 +28,10 @@
   [Release record](docs/design/0027-v3.5.0-release.md)
 - **Studies.** Bench-1 compared the rule with six other methods in simulation: the default
   rule kept its error bound with independent outcomes and broke under one-arm outages and
-  correlation within a round; round mode kept it there at a large launch cost. Live-1 runs
-  the released 3.0.0 on a local model and one Claude plugin comparison; its status at release
-  is in the release record, with every campaign to be published.
+  correlation within a round; round mode kept it there at a large launch cost. Live-1 ran
+  the released 3.0.0 on a local model and one Claude plugin comparison: three PASS verdicts on
+  changes inside the 10-point margin, and one INCONCLUSIVE at the 50-round cap on a change
+  that lost 12.5 points, a miss reported in the release record with every campaign.
 
 ## v3.0.0 (2026-11-30)
 
