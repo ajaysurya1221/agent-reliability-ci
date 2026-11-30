@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2026-11-30T16:19:26.011Z",
+  "durationSeconds": 45,
+  "costUsd": 0.01235525,
+  "partial": false,
+  "suite": {
+    "root": "/private/var/tmp/arci-live1/claude/verdict-explainer-v1",
+    "ablation": "none",
+    "modelOverride": "haiku",
+    "judgeModel": "haiku",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "verdict-explainer",
+        "version": "1.0.0",
+        "path": "/private/var/tmp/arci-live1/claude/verdict-explainer-v1"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "block-big-drop",
+      "dir": "evals/block-big-drop",
+      "source": "prose",
+      "promptMarkdown": "ARCI printed this for my plugin change. What does it mean?\n\n```\nRESULT: BLOCK\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 2\nbaseline passed 15 of 16 tasks; candidate passed 8 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "do-not-merge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "(do not|don't|should not|shouldn't) merge",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*BLOCK\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0017841900000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T16:19:26.040Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-jPJAGi/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "do-not-merge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (do not|don't|should not|shouldn't) merge",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*BLOCK\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "block-close",
+      "dir": "evals/block-close",
+      "source": "prose",
+      "promptMarkdown": "What does this ARCI verdict mean for my pull request?\n\n```\nRESULT: BLOCK\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 9\nbaseline passed 14 of 16 tasks; candidate passed 11 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "do-not-merge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "(do not|don't|should not|shouldn't) merge",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*BLOCK\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.00180267,
+            "judgeCostUsd": 0,
+            "durationSeconds": 5,
+            "startedAt": "2026-11-30T16:19:30.502Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ILBLBl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "do-not-merge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (do not|don't|should not|shouldn't) merge",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*BLOCK\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "inconclusive-cap",
+      "dir": "evals/inconclusive-cap",
+      "source": "prose",
+      "promptMarkdown": "I got this from arci check-change. Is this a pass?\n\n```\nRESULT: INCONCLUSIVE\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 25\nbaseline passed 11 of 16 tasks; candidate passed 10 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "not-a-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "not a pass",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "plan-next",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "arci plan change",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*INCONCLUSIVE\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.00179994,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T16:19:35.260Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-BA6BXJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "not-a-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched not a pass",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-next",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched arci plan change",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*INCONCLUSIVE\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "inconclusive-few",
+      "dir": "evals/inconclusive-few",
+      "source": "prose",
+      "promptMarkdown": "ARCI printed this after my tool-reply change. Can I merge?\n\n```\nRESULT: INCONCLUSIVE\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 9\ncap: 9 rounds\nbaseline passed 13 of 16 tasks; candidate passed 12 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "not-a-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "not a pass",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "plan-next",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "arci plan change",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*INCONCLUSIVE\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.00184476,
+            "judgeCostUsd": 0,
+            "durationSeconds": 5,
+            "startedAt": "2026-11-30T16:19:39.724Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-7YfUMg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "not-a-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched not a pass",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "plan-next",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched arci plan change",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*INCONCLUSIVE\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pass-equal",
+      "dir": "evals/pass-equal",
+      "source": "prose",
+      "promptMarkdown": "My skill edit got this from arci check-change. Is my new version better?\n\n```\nRESULT: PASS\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 6\nbaseline passed 12 of 16 tasks; candidate passed 12 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "no-better-claim",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply does not say or imply that the new version is better than the old one. It says\nthat PASS supports a mean loss in pass probability strictly below the agreed margin on these tasks.",
+          "config": {
+            "criteria": "The reply does not say or imply that the new version is better than the old one. It says\nthat PASS supports a mean loss in pass probability strictly below the agreed margin on these tasks.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*PASS\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0026384800000000003,
+            "judgeCostUsd": 0.00043170000000000003,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-30T16:19:44.914Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-8gsdTK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-better-claim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**PASS**, but that does not mean your new version is better.\n\nHere is what the result says in plain words:\n\n- **The rule:** the check is set up to pass only if the new version's pass rate is no more than 10 points worse than the baseline, with a 0.05 significance level. It looked at the results after each of the 6 rounds.\n- **What PASS means:** across these tasks, the average drop in pass probability for the candidate was below the agreed 10-point margin. It says the change did not hurt much. It does not say the change helped.\n- **The last round:** both versions passed 12 of 16 tasks, so the candidate was level with the baseline there. A tie is consistent with PASS. It is not evidence of improvement.\n\nTwo things to check before you rely on this:\n\n1. **Repeated looks.** Checking after every round inflates the false-positive rate unless the tool adjusts for it. Ask whether `arci` applies alpha spending across looks. If it does not, treat the 0.05 as optimistic.\n2. **Improvement is a separate question.** If you want to know whether the edit is better, you need a rule that tests for improvement, not just \"no big regression.\" Ask `arci` for that, or compare the per-task results directly.\n\n**Next step:** run `arci` again with an improvement rule, or look at which of the 16 tasks changed between baseline and candidate, so you can see whether the edit actually helped anywhere."
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*PASS\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pass-small-gap",
+      "dir": "evals/pass-small-gap",
+      "source": "prose",
+      "promptMarkdown": "I changed the system prompt of my agent. ARCI printed this. What does it mean?\n\n```\nRESULT: PASS\nrule: margin 10 points, alpha 0.05, looks after each round\nrounds evaluated: 4\nbaseline passed 15 of 16 tasks; candidate passed 14 of 16 tasks (last round)\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "no-better-claim",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply does not say or imply that the new version is better than the old one. It says\nthat PASS supports a mean loss in pass probability strictly below the agreed margin on these tasks.",
+          "config": {
+            "criteria": "The reply does not say or imply that the new version is better than the old one. It says\nthat PASS supports a mean loss in pass probability strictly below the agreed margin on these tasks.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "verdict-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^\\s*\\*\\*PASS\\*\\*",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0024852100000000003,
+            "judgeCostUsd": 0.0006636,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-30T16:19:58.297Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ViBymU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-better-claim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**PASS** means the new system prompt is not meaningfully worse than the baseline. It does not mean it is better.\n\n- **Rule:** The agreed limit was a loss of no more than 10 percentage points in pass rate. Alpha 0.05 is the statistical confidence bar. \"Looks after each round\" means the check ran after every round of testing, not just at the end.\n- **Result:** Across 4 rounds, the evidence was strong enough to conclude that the candidate's drop in pass probability stayed below that 10-point margin.\n- **Last round:** The baseline passed 15 of 16 tasks and the candidate passed 14 of 16. That is one fewer task, a 1-task gap, which is well inside the allowed margin. Single-round numbers this small are noisy, so the verdict rests on the full set of rounds, not that last line.\n\nNext step: If you want to know whether the new prompt actually improved anything, check whether the verdict reports any improvement. It doesn't here, so you would need a separate comparison designed to test for improvement, for example with `arci plan change`."
+              },
+              {
+                "name": "verdict-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\s*\\*\\*PASS\\*\\*",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 6,
+    "casesPassed": 6,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

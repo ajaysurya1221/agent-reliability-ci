@@ -1,0 +1,29 @@
+{
+  "G": {
+    "model": "gemma4:12b-mlx-ctx32k",
+    "pass": 8,
+    "fail": 0,
+    "error": 0,
+    "admission": "admitted",
+    "seconds": 71.59,
+    "seconds_per_task": 8.949
+  },
+  "Q9": {
+    "model": "qwen3.5:9b-nvfp4-ctx32k",
+    "pass": 0,
+    "fail": 8,
+    "error": 0,
+    "admission": "capability_miss",
+    "seconds": 47.179,
+    "seconds_per_task": 5.897
+  },
+  "Q4": {
+    "model": "qwen3.5:4b-mlx-ctx32k",
+    "pass": 3,
+    "fail": 5,
+    "error": 0,
+    "admission": "capability_miss",
+    "seconds": 38.876,
+    "seconds_per_task": 4.86
+  }
+}

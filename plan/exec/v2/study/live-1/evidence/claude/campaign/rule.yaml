@@ -1,0 +1,17 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- block-big-drop
+- block-close
+- inconclusive-cap
+- inconclusive-few
+- pass-equal
+- pass-small-gap
+alpha: 1/20
+margin: 1/10
+stakes:
+- 1/4
+- 1/2
+max_rounds: 60
+max_errored_pairs: 4
+fixed_before_runs: true

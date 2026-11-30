@@ -1,0 +1,101 @@
+{
+  "a": {
+    "steps": [
+      {
+        "command": "./audit-python mutations.py prepare a",
+        "exit": 0,
+        "last": "75 files compared; 1 changed (round-001/baseline.snapshot.jsonl); 75 archived file contents verified.",
+        "output": "75 files compared; 1 changed (round-001/baseline.snapshot.jsonl); 75 archived file contents verified.\n"
+      },
+      {
+        "command": "shasum -a 256 -c mutations/a.tar.sha256",
+        "exit": 0,
+        "last": "mutations/a.tar: OK",
+        "output": "mutations/a.tar: OK\n"
+      },
+      {
+        "command": "./audit-python mutations.py check a",
+        "exit": 1,
+        "last": "snapshot SHA-256: sealed 1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700, altered 1f93187afa970b23114f88387f1aa5ef7e7cf11d3a9d1e80a0ad34fc12a24d0d",
+        "output": "snapshot SHA-256: sealed 1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700, altered 1f93187afa970b23114f88387f1aa5ef7e7cf11d3a9d1e80a0ad34fc12a24d0d\n"
+      },
+      {
+        "command": "./arci-release verdict mutations/a/rule.yaml --baseline mutations/a/round-001/baseline.snapshot.jsonl mutations/a/round-002/baseline.snapshot.jsonl --candidate mutations/a/round-001/candidate.snapshot.jsonl mutations/a/round-002/candidate.snapshot.jsonl --previous replays/G-CONTROL/round-001.json",
+        "exit": 3,
+        "last": "error: round 1 differs from the previous decision",
+        "output": "error: round 1 differs from the previous decision\n"
+      }
+    ],
+    "rejected": true
+  },
+  "b": {
+    "steps": [
+      {
+        "command": "./audit-python mutations.py prepare b",
+        "exit": 0,
+        "last": "75 files compared; 1 changed (rule.yaml); 75 archived file contents verified.",
+        "output": "75 files compared; 1 changed (rule.yaml); 75 archived file contents verified.\n"
+      },
+      {
+        "command": "shasum -a 256 -c mutations/b.tar.sha256",
+        "exit": 0,
+        "last": "mutations/b.tar: OK",
+        "output": "mutations/b.tar: OK\n"
+      },
+      {
+        "command": "./arci-release verdict mutations/b/rule.yaml --baseline mutations/b/round-001/baseline.snapshot.jsonl --candidate mutations/b/round-001/candidate.snapshot.jsonl --json replays/mutations/b-prefix-001.json",
+        "exit": 2,
+        "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40",
+        "output": "VERDICT: INCONCLUSIVE (exit 2)\n\nno test crossed\n\nrounds were assigned from the order of the files given\n\n1 of 11 registered rounds supplied\n\nif every further pair is a non-errored tie, PASS is reached after 2 more complete rounds (32 more pairs)\n\nRule SHA-256: e5a08f20f0a386fbed3cee70ac6aa934259564003206bda81667c01a3667f8ae\n\n| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |\n| 1 | 16 | 0 | 16 | 0 | 0 | 4.61058e+00 | 3.77333e-01 | False | False | INCONCLUSIVE |\n\nerrored pairs through round 1: 0\n\nTasks where the candidate did worse or a pair errored, through round 1\nnone\n\nImported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.\n\nThe error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.\n\nARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 1. It did not verify execution or any of those conditions.\n\nUnder (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.\n\nat alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40\n"
+      },
+      {
+        "command": "./audit-python mutations.py check b",
+        "exit": 1,
+        "last": "rule SHA-256: clean 536e4d48996439e96ee777bc1b68bfd83c82c3b74474c587952bb0eca7db6c00, altered e5a08f20f0a386fbed3cee70ac6aa934259564003206bda81667c01a3667f8ae",
+        "output": "rule SHA-256: clean 536e4d48996439e96ee777bc1b68bfd83c82c3b74474c587952bb0eca7db6c00, altered e5a08f20f0a386fbed3cee70ac6aa934259564003206bda81667c01a3667f8ae\n"
+      },
+      {
+        "command": "./arci-release verdict mutations/b/rule.yaml --baseline mutations/b/round-001/baseline.snapshot.jsonl mutations/b/round-002/baseline.snapshot.jsonl --candidate mutations/b/round-001/candidate.snapshot.jsonl mutations/b/round-002/candidate.snapshot.jsonl --previous replays/G-CONTROL/round-001.json",
+        "exit": 3,
+        "last": "error: the previous decision was made under another rule: 536e4d48996439e96ee777bc1b68bfd83c82c3b74474c587952bb0eca7db6c00",
+        "output": "error: the previous decision was made under another rule: 536e4d48996439e96ee777bc1b68bfd83c82c3b74474c587952bb0eca7db6c00\n"
+      }
+    ],
+    "rejected": true
+  },
+  "c": {
+    "steps": [
+      {
+        "command": "./audit-python mutations.py prepare c",
+        "exit": 0,
+        "last": "75 files compared; 1 changed (round-006/decision.json); 75 archived file contents verified.",
+        "output": "75 files compared; 1 changed (round-006/decision.json); 75 archived file contents verified.\n"
+      },
+      {
+        "command": "shasum -a 256 -c mutations/c.tar.sha256",
+        "exit": 0,
+        "last": "mutations/c.tar: OK",
+        "output": "mutations/c.tar: OK\n"
+      },
+      {
+        "command": "./arci-release verdict mutations/c/rule.yaml --baseline mutations/c/round-001/baseline.snapshot.jsonl mutations/c/round-002/baseline.snapshot.jsonl mutations/c/round-003/baseline.snapshot.jsonl mutations/c/round-004/baseline.snapshot.jsonl mutations/c/round-005/baseline.snapshot.jsonl mutations/c/round-006/baseline.snapshot.jsonl --candidate mutations/c/round-001/candidate.snapshot.jsonl mutations/c/round-002/candidate.snapshot.jsonl mutations/c/round-003/candidate.snapshot.jsonl mutations/c/round-004/candidate.snapshot.jsonl mutations/c/round-005/candidate.snapshot.jsonl mutations/c/round-006/candidate.snapshot.jsonl --json replays/mutations/c-fresh.json",
+        "exit": 0,
+        "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40",
+        "output": "VERDICT: PASS (exit 0)\n\nnon-inferiority established\n\nrounds were assigned from the order of the files given\n\n6 of 11 registered rounds supplied\n\nRule SHA-256: 536e4d48996439e96ee777bc1b68bfd83c82c3b74474c587952bb0eca7db6c00\n\n| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |\n| 1 | 16 | 0 | 16 | 0 | 0 | 1.96269e+00 | 5.83645e-01 | False | False | INCONCLUSIVE |\n| 2 | 32 | 0 | 31 | 0 | 1 | 2.21295e+00 | 2.42980e-01 | False | False | INCONCLUSIVE |\n| 3 | 48 | 0 | 47 | 0 | 1 | 4.53283e+00 | 1.55362e-01 | False | False | INCONCLUSIVE |\n| 4 | 64 | 0 | 63 | 0 | 1 | 9.64496e+00 | 1.01449e-01 | False | False | INCONCLUSIVE |\n| 5 | 80 | 0 | 79 | 0 | 1 | 2.11702e+01 | 6.73295e-02 | False | False | INCONCLUSIVE |\n| 6 | 96 | 0 | 95 | 0 | 1 | 4.75885e+01 | 4.52315e-02 | True | False | PASS |\n\nerrored pairs through round 6: 1\n\nTasks where the candidate did worse or a pair errored, through round 6\n| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |\n| live1-1005 | 6 | 0 | 0 | 0 | 5 | 0 | 1 |\n\nImported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.\n\nThe error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.\n\nARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 6. It did not verify execution or any of those conditions.\n\nUnder (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.\n\nat alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40\n"
+      },
+      {
+        "command": "./audit-python mutations.py check c",
+        "exit": 1,
+        "last": "verdict comparison: replay PASS, altered BLOCK; seal valid: False",
+        "output": "verdict comparison: replay PASS, altered BLOCK; seal valid: False\n"
+      },
+      {
+        "command": "./arci-release verdict mutations/c/rule.yaml --baseline mutations/c/round-001/baseline.snapshot.jsonl mutations/c/round-002/baseline.snapshot.jsonl mutations/c/round-003/baseline.snapshot.jsonl mutations/c/round-004/baseline.snapshot.jsonl mutations/c/round-005/baseline.snapshot.jsonl mutations/c/round-006/baseline.snapshot.jsonl --candidate mutations/c/round-001/candidate.snapshot.jsonl mutations/c/round-002/candidate.snapshot.jsonl mutations/c/round-003/candidate.snapshot.jsonl mutations/c/round-004/candidate.snapshot.jsonl mutations/c/round-005/candidate.snapshot.jsonl mutations/c/round-006/candidate.snapshot.jsonl --previous mutations/c/round-006/decision.json",
+        "exit": 3,
+        "last": "error: the previous decision is not a usable arci-outcomes/1 decision: seal invalid",
+        "output": "error: the previous decision is not a usable arci-outcomes/1 decision: seal invalid\n"
+      }
+    ],
+    "rejected": true
+  }
+}

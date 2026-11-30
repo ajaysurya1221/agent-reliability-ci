@@ -1,0 +1,385 @@
+arci check-change plan: 6 tasks, 60 rounds, at most 121 launches including discovery.
+Earliest PASS: round 2 (all wins).
+Earliest BLOCK: round 3 (all losses).
+PASS with all ties: round 14. These are extremes, not estimates.
+arci check-change verdict
+PASS: on these 6 tasks the new version is not worse than the old one by more than the allowed loss of 1/10, 10 points. It does not say the new version is better.
+Old version passed 117 of 138 task runs. New version passed 120 of 138.
+VERDICT: PASS (exit 0)
+
+non-inferiority established
+
+rounds were assigned from the order of the files given
+
+23 of 60 registered rounds supplied
+
+Rule SHA-256: 0176ca3afd3d0cb8670350d095562c014a03fbe75dbca94921bbfacc86079870
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 6 | 0 | 6 | 0 | 0 | 1.28094e+00 | 8.13801e-01 | False | False | INCONCLUSIVE |
+| 2 | 12 | 0 | 12 | 0 | 0 | 1.65126e+00 | 6.65561e-01 | False | False | INCONCLUSIVE |
+| 3 | 18 | 0 | 17 | 1 | 0 | 3.05968e+00 | 3.67053e-01 | False | False | INCONCLUSIVE |
+| 4 | 24 | 1 | 22 | 1 | 0 | 2.21783e+00 | 3.98988e-01 | False | False | INCONCLUSIVE |
+| 5 | 30 | 1 | 28 | 1 | 0 | 2.88475e+00 | 3.33059e-01 | False | False | INCONCLUSIVE |
+| 6 | 36 | 2 | 31 | 3 | 0 | 4.25720e+00 | 1.79407e-01 | False | False | INCONCLUSIVE |
+| 7 | 42 | 2 | 36 | 4 | 0 | 8.08938e+00 | 1.11955e-01 | False | False | INCONCLUSIVE |
+| 8 | 48 | 2 | 41 | 5 | 0 | 1.57331e+01 | 7.16827e-02 | False | False | INCONCLUSIVE |
+| 9 | 54 | 3 | 46 | 5 | 0 | 1.09806e+01 | 7.71668e-02 | False | False | INCONCLUSIVE |
+| 10 | 60 | 5 | 50 | 5 | 0 | 4.30320e+00 | 1.03798e-01 | False | False | INCONCLUSIVE |
+| 11 | 66 | 6 | 54 | 6 | 0 | 4.46728e+00 | 8.35063e-02 | False | False | INCONCLUSIVE |
+| 12 | 72 | 6 | 57 | 9 | 0 | 1.71296e+01 | 3.14677e-02 | False | False | INCONCLUSIVE |
+| 13 | 78 | 6 | 63 | 9 | 0 | 2.27376e+01 | 2.73514e-02 | False | False | INCONCLUSIVE |
+| 14 | 84 | 7 | 68 | 9 | 0 | 1.60268e+01 | 2.93860e-02 | False | False | INCONCLUSIVE |
+| 15 | 90 | 8 | 73 | 9 | 0 | 1.14719e+01 | 3.15726e-02 | False | False | INCONCLUSIVE |
+| 16 | 96 | 9 | 77 | 10 | 0 | 1.18496e+01 | 2.58955e-02 | False | False | INCONCLUSIVE |
+| 17 | 102 | 11 | 81 | 10 | 0 | 5.09076e+00 | 3.43682e-02 | False | False | INCONCLUSIVE |
+| 18 | 108 | 11 | 86 | 11 | 0 | 9.03142e+00 | 2.28436e-02 | False | False | INCONCLUSIVE |
+| 19 | 114 | 12 | 89 | 13 | 0 | 1.32057e+01 | 1.43830e-02 | False | False | INCONCLUSIVE |
+| 20 | 120 | 12 | 94 | 14 | 0 | 2.43136e+01 | 9.59970e-03 | False | False | INCONCLUSIVE |
+| 21 | 126 | 13 | 99 | 14 | 0 | 1.77125e+01 | 1.03086e-02 | False | False | INCONCLUSIVE |
+| 22 | 132 | 13 | 104 | 15 | 0 | 3.28020e+01 | 6.88478e-03 | False | False | INCONCLUSIVE |
+| 23 | 138 | 13 | 109 | 16 | 0 | 6.23755e+01 | 4.60004e-03 | True | False | PASS |
+
+errored pairs through round 23: 0
+
+Tasks where the candidate did worse or a pair errored, through round 23
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| pass-equal | 23 | 16 | 15 | 6 | 12 | 5 | 0 |
+| inconclusive-few | 23 | 18 | 18 | 4 | 15 | 4 | 0 |
+| pass-small-gap | 23 | 15 | 18 | 3 | 14 | 6 | 0 |
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 23. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40
+Results from claude plugin eval 2.1.322, read by claude-plugin-eval/1. To check one: arci convert --from claude-plugin-eval round-001/baseline.json --out check.jsonl
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0), plugin ["verdict-explainer", "1.0.0"]
+  round-001/candidate: success (exit 0), plugin ["verdict-explainer", "1.0.1"]
+  round-001/baseline: success (exit 0)
+  round-002/candidate: success (exit 0)
+  round-002/baseline: success (exit 0)
+  round-003/baseline: success (exit 0)
+  round-003/candidate: success (exit 0)
+  round-004/candidate: success (exit 0)
+  round-004/baseline: success (exit 0)
+  round-005/baseline: success (exit 0)
+  round-005/candidate: success (exit 0)
+  round-006/baseline: success (exit 0)
+  round-006/candidate: success (exit 0)
+  round-007/candidate: success (exit 0)
+  round-007/baseline: success (exit 0)
+  round-008/candidate: success (exit 0)
+  round-008/baseline: success (exit 0)
+  round-009/candidate: success (exit 0)
+  round-009/baseline: success (exit 0)
+  round-010/candidate: success (exit 0)
+  round-010/baseline: success (exit 0)
+  round-011/candidate: success (exit 0)
+  round-011/baseline: success (exit 0)
+  round-012/baseline: success (exit 0)
+  round-012/candidate: success (exit 0)
+  round-013/baseline: success (exit 0)
+  round-013/candidate: success (exit 0)
+  round-014/baseline: success (exit 0)
+  round-014/candidate: success (exit 0)
+  round-015/baseline: success (exit 0)
+  round-015/candidate: success (exit 0)
+  round-016/baseline: success (exit 0)
+  round-016/candidate: success (exit 0)
+  round-017/candidate: success (exit 0)
+  round-017/baseline: success (exit 0)
+  round-018/candidate: success (exit 0)
+  round-018/baseline: success (exit 0)
+  round-019/candidate: success (exit 0)
+  round-019/baseline: success (exit 0)
+  round-020/baseline: success (exit 0)
+  round-020/candidate: success (exit 0)
+  round-021/baseline: success (exit 0)
+  round-021/candidate: success (exit 0)
+  round-022/baseline: success (exit 0)
+  round-022/candidate: success (exit 0)
+  round-023/baseline: success (exit 0)
+  round-023/candidate: success (exit 0)
+Absolute passes: baseline 117, candidate 120.
+Tasks lost in two or more rounds:
+  inconclusive-few: 4 losses
+  pass-equal: 6 losses
+  pass-small-gap: 3 losses
+Conditions for the campaign bound:
+Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
+Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
+Keep tasks, inputs, versions, grading and retry policy fixed. Grade both sides by the same rule.
+Which side runs first must have no effect. Keep the registered order. Never omit or replace rounds.
+Label infrastructure failures as errors.
+Under these conditions at alpha 1/20, a wrong PASS and a wrong BLOCK each have probability
+at most 2.5% over this campaign. PASS means the mean loss on these tasks is below the margin.
+A wrong PASS occurs at or above that loss. A wrong BLOCK occurs at or below it.
+Files in /private/var/tmp/arci-live1/claude/campaign:
+  discovery/baseline.exit
+  discovery/baseline.json
+  discovery/baseline.snapshot.jsonl
+  discovery/baseline.stderr
+  discovery/baseline.stdout
+  plan.json
+  round-001/baseline.exit
+  round-001/baseline.json
+  round-001/baseline.snapshot.jsonl
+  round-001/baseline.stderr
+  round-001/baseline.stdout
+  round-001/candidate.exit
+  round-001/candidate.json
+  round-001/candidate.snapshot.jsonl
+  round-001/candidate.stderr
+  round-001/candidate.stdout
+  round-001/decision.json
+  round-002/baseline.exit
+  round-002/baseline.json
+  round-002/baseline.snapshot.jsonl
+  round-002/baseline.stderr
+  round-002/baseline.stdout
+  round-002/candidate.exit
+  round-002/candidate.json
+  round-002/candidate.snapshot.jsonl
+  round-002/candidate.stderr
+  round-002/candidate.stdout
+  round-002/decision.json
+  round-003/baseline.exit
+  round-003/baseline.json
+  round-003/baseline.snapshot.jsonl
+  round-003/baseline.stderr
+  round-003/baseline.stdout
+  round-003/candidate.exit
+  round-003/candidate.json
+  round-003/candidate.snapshot.jsonl
+  round-003/candidate.stderr
+  round-003/candidate.stdout
+  round-003/decision.json
+  round-004/baseline.exit
+  round-004/baseline.json
+  round-004/baseline.snapshot.jsonl
+  round-004/baseline.stderr
+  round-004/baseline.stdout
+  round-004/candidate.exit
+  round-004/candidate.json
+  round-004/candidate.snapshot.jsonl
+  round-004/candidate.stderr
+  round-004/candidate.stdout
+  round-004/decision.json
+  round-005/baseline.exit
+  round-005/baseline.json
+  round-005/baseline.snapshot.jsonl
+  round-005/baseline.stderr
+  round-005/baseline.stdout
+  round-005/candidate.exit
+  round-005/candidate.json
+  round-005/candidate.snapshot.jsonl
+  round-005/candidate.stderr
+  round-005/candidate.stdout
+  round-005/decision.json
+  round-006/baseline.exit
+  round-006/baseline.json
+  round-006/baseline.snapshot.jsonl
+  round-006/baseline.stderr
+  round-006/baseline.stdout
+  round-006/candidate.exit
+  round-006/candidate.json
+  round-006/candidate.snapshot.jsonl
+  round-006/candidate.stderr
+  round-006/candidate.stdout
+  round-006/decision.json
+  round-007/baseline.exit
+  round-007/baseline.json
+  round-007/baseline.snapshot.jsonl
+  round-007/baseline.stderr
+  round-007/baseline.stdout
+  round-007/candidate.exit
+  round-007/candidate.json
+  round-007/candidate.snapshot.jsonl
+  round-007/candidate.stderr
+  round-007/candidate.stdout
+  round-007/decision.json
+  round-008/baseline.exit
+  round-008/baseline.json
+  round-008/baseline.snapshot.jsonl
+  round-008/baseline.stderr
+  round-008/baseline.stdout
+  round-008/candidate.exit
+  round-008/candidate.json
+  round-008/candidate.snapshot.jsonl
+  round-008/candidate.stderr
+  round-008/candidate.stdout
+  round-008/decision.json
+  round-009/baseline.exit
+  round-009/baseline.json
+  round-009/baseline.snapshot.jsonl
+  round-009/baseline.stderr
+  round-009/baseline.stdout
+  round-009/candidate.exit
+  round-009/candidate.json
+  round-009/candidate.snapshot.jsonl
+  round-009/candidate.stderr
+  round-009/candidate.stdout
+  round-009/decision.json
+  round-010/baseline.exit
+  round-010/baseline.json
+  round-010/baseline.snapshot.jsonl
+  round-010/baseline.stderr
+  round-010/baseline.stdout
+  round-010/candidate.exit
+  round-010/candidate.json
+  round-010/candidate.snapshot.jsonl
+  round-010/candidate.stderr
+  round-010/candidate.stdout
+  round-010/decision.json
+  round-011/baseline.exit
+  round-011/baseline.json
+  round-011/baseline.snapshot.jsonl
+  round-011/baseline.stderr
+  round-011/baseline.stdout
+  round-011/candidate.exit
+  round-011/candidate.json
+  round-011/candidate.snapshot.jsonl
+  round-011/candidate.stderr
+  round-011/candidate.stdout
+  round-011/decision.json
+  round-012/baseline.exit
+  round-012/baseline.json
+  round-012/baseline.snapshot.jsonl
+  round-012/baseline.stderr
+  round-012/baseline.stdout
+  round-012/candidate.exit
+  round-012/candidate.json
+  round-012/candidate.snapshot.jsonl
+  round-012/candidate.stderr
+  round-012/candidate.stdout
+  round-012/decision.json
+  round-013/baseline.exit
+  round-013/baseline.json
+  round-013/baseline.snapshot.jsonl
+  round-013/baseline.stderr
+  round-013/baseline.stdout
+  round-013/candidate.exit
+  round-013/candidate.json
+  round-013/candidate.snapshot.jsonl
+  round-013/candidate.stderr
+  round-013/candidate.stdout
+  round-013/decision.json
+  round-014/baseline.exit
+  round-014/baseline.json
+  round-014/baseline.snapshot.jsonl
+  round-014/baseline.stderr
+  round-014/baseline.stdout
+  round-014/candidate.exit
+  round-014/candidate.json
+  round-014/candidate.snapshot.jsonl
+  round-014/candidate.stderr
+  round-014/candidate.stdout
+  round-014/decision.json
+  round-015/baseline.exit
+  round-015/baseline.json
+  round-015/baseline.snapshot.jsonl
+  round-015/baseline.stderr
+  round-015/baseline.stdout
+  round-015/candidate.exit
+  round-015/candidate.json
+  round-015/candidate.snapshot.jsonl
+  round-015/candidate.stderr
+  round-015/candidate.stdout
+  round-015/decision.json
+  round-016/baseline.exit
+  round-016/baseline.json
+  round-016/baseline.snapshot.jsonl
+  round-016/baseline.stderr
+  round-016/baseline.stdout
+  round-016/candidate.exit
+  round-016/candidate.json
+  round-016/candidate.snapshot.jsonl
+  round-016/candidate.stderr
+  round-016/candidate.stdout
+  round-016/decision.json
+  round-017/baseline.exit
+  round-017/baseline.json
+  round-017/baseline.snapshot.jsonl
+  round-017/baseline.stderr
+  round-017/baseline.stdout
+  round-017/candidate.exit
+  round-017/candidate.json
+  round-017/candidate.snapshot.jsonl
+  round-017/candidate.stderr
+  round-017/candidate.stdout
+  round-017/decision.json
+  round-018/baseline.exit
+  round-018/baseline.json
+  round-018/baseline.snapshot.jsonl
+  round-018/baseline.stderr
+  round-018/baseline.stdout
+  round-018/candidate.exit
+  round-018/candidate.json
+  round-018/candidate.snapshot.jsonl
+  round-018/candidate.stderr
+  round-018/candidate.stdout
+  round-018/decision.json
+  round-019/baseline.exit
+  round-019/baseline.json
+  round-019/baseline.snapshot.jsonl
+  round-019/baseline.stderr
+  round-019/baseline.stdout
+  round-019/candidate.exit
+  round-019/candidate.json
+  round-019/candidate.snapshot.jsonl
+  round-019/candidate.stderr
+  round-019/candidate.stdout
+  round-019/decision.json
+  round-020/baseline.exit
+  round-020/baseline.json
+  round-020/baseline.snapshot.jsonl
+  round-020/baseline.stderr
+  round-020/baseline.stdout
+  round-020/candidate.exit
+  round-020/candidate.json
+  round-020/candidate.snapshot.jsonl
+  round-020/candidate.stderr
+  round-020/candidate.stdout
+  round-020/decision.json
+  round-021/baseline.exit
+  round-021/baseline.json
+  round-021/baseline.snapshot.jsonl
+  round-021/baseline.stderr
+  round-021/baseline.stdout
+  round-021/candidate.exit
+  round-021/candidate.json
+  round-021/candidate.snapshot.jsonl
+  round-021/candidate.stderr
+  round-021/candidate.stdout
+  round-021/decision.json
+  round-022/baseline.exit
+  round-022/baseline.json
+  round-022/baseline.snapshot.jsonl
+  round-022/baseline.stderr
+  round-022/baseline.stdout
+  round-022/candidate.exit
+  round-022/candidate.json
+  round-022/candidate.snapshot.jsonl
+  round-022/candidate.stderr
+  round-022/candidate.stdout
+  round-022/decision.json
+  round-023/baseline.exit
+  round-023/baseline.json
+  round-023/baseline.snapshot.jsonl
+  round-023/baseline.stderr
+  round-023/baseline.stdout
+  round-023/candidate.exit
+  round-023/candidate.json
+  round-023/candidate.snapshot.jsonl
+  round-023/candidate.stderr
+  round-023/candidate.stdout
+  round-023/decision.json
+  rule.sha256
+  rule.yaml
+  verdict.txt

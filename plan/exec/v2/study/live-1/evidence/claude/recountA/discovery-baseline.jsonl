@@ -1,0 +1,6 @@
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"block-big-drop"}
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"block-close"}
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"inconclusive-cap"}
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"inconclusive-few"}
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"pass-equal"}
+{"outcome":"pass","reader":"claude-plugin-eval/1","source_sha256":"c69b04fd0ac3175e4d866f10002f556eb6e08089e810b8034f7deb7b1c7fa69d","task_id":"pass-small-gap"}

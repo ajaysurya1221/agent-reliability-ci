@@ -1,0 +1,830 @@
+[
+  {
+    "folder": "discovery",
+    "side": "baseline",
+    "cost": "0.01235525",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/discovery/baseline.json --out claude-check/discovery/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-001",
+    "side": "baseline",
+    "cost": "0.01264348",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-001/baseline.json --out claude-check/round-001/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-001",
+    "side": "candidate",
+    "cost": "0.01286199",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-001/candidate.json --out claude-check/round-001/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-002",
+    "side": "baseline",
+    "cost": "0.01148281",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-002/baseline.json --out claude-check/round-002/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-002",
+    "side": "candidate",
+    "cost": "0.013168950000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-002/candidate.json --out claude-check/round-002/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-003",
+    "side": "baseline",
+    "cost": "0.01255539",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-003/baseline.json --out claude-check/round-003/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-003",
+    "side": "candidate",
+    "cost": "0.01217635",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-003/candidate.json --out claude-check/round-003/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-004",
+    "side": "baseline",
+    "cost": "0.01245593",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-004/baseline.json --out claude-check/round-004/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-004",
+    "side": "candidate",
+    "cost": "0.012683630000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-004/candidate.json --out claude-check/round-004/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-005",
+    "side": "baseline",
+    "cost": "0.01287549",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-005/baseline.json --out claude-check/round-005/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-005",
+    "side": "candidate",
+    "cost": "0.01246336",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-005/candidate.json --out claude-check/round-005/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-006",
+    "side": "baseline",
+    "cost": "0.012378690000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-006/baseline.json --out claude-check/round-006/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 4,
+      "fail": 2
+    }
+  },
+  {
+    "folder": "round-006",
+    "side": "candidate",
+    "cost": "0.01227599",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-006/candidate.json --out claude-check/round-006/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-007",
+    "side": "baseline",
+    "cost": "0.012286920000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-007/baseline.json --out claude-check/round-007/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-007",
+    "side": "candidate",
+    "cost": "0.012364950000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-007/candidate.json --out claude-check/round-007/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-008",
+    "side": "baseline",
+    "cost": "0.01275443",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-008/baseline.json --out claude-check/round-008/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 3,
+      "fail": 3
+    }
+  },
+  {
+    "folder": "round-008",
+    "side": "candidate",
+    "cost": "0.01275666",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-008/candidate.json --out claude-check/round-008/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 4,
+      "fail": 2
+    }
+  },
+  {
+    "folder": "round-009",
+    "side": "baseline",
+    "cost": "0.01246412",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-009/baseline.json --out claude-check/round-009/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-009",
+    "side": "candidate",
+    "cost": "0.01314253",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-009/candidate.json --out claude-check/round-009/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-010",
+    "side": "baseline",
+    "cost": "0.01189068",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-010/baseline.json --out claude-check/round-010/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-010",
+    "side": "candidate",
+    "cost": "0.012433410000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-010/candidate.json --out claude-check/round-010/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 4,
+      "fail": 2
+    }
+  },
+  {
+    "folder": "round-011",
+    "side": "baseline",
+    "cost": "0.012763110000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-011/baseline.json --out claude-check/round-011/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-011",
+    "side": "candidate",
+    "cost": "0.012790210000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-011/candidate.json --out claude-check/round-011/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-012",
+    "side": "baseline",
+    "cost": "0.0128289",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-012/baseline.json --out claude-check/round-012/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 2,
+      "fail": 4
+    }
+  },
+  {
+    "folder": "round-012",
+    "side": "candidate",
+    "cost": "0.01240834",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-012/candidate.json --out claude-check/round-012/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-013",
+    "side": "baseline",
+    "cost": "0.01196972",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-013/baseline.json --out claude-check/round-013/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-013",
+    "side": "candidate",
+    "cost": "0.012858250000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-013/candidate.json --out claude-check/round-013/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-014",
+    "side": "baseline",
+    "cost": "0.012088660000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-014/baseline.json --out claude-check/round-014/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-014",
+    "side": "candidate",
+    "cost": "0.012750840000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-014/candidate.json --out claude-check/round-014/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-015",
+    "side": "baseline",
+    "cost": "0.01267335",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-015/baseline.json --out claude-check/round-015/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-015",
+    "side": "candidate",
+    "cost": "0.012803540000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-015/candidate.json --out claude-check/round-015/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-016",
+    "side": "baseline",
+    "cost": "0.01196637",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-016/baseline.json --out claude-check/round-016/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-016",
+    "side": "candidate",
+    "cost": "0.012898850000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-016/candidate.json --out claude-check/round-016/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-017",
+    "side": "baseline",
+    "cost": "0.012325280000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-017/baseline.json --out claude-check/round-017/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-017",
+    "side": "candidate",
+    "cost": "0.012672700000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-017/candidate.json --out claude-check/round-017/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 4,
+      "fail": 2
+    }
+  },
+  {
+    "folder": "round-018",
+    "side": "baseline",
+    "cost": "0.012480260000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-018/baseline.json --out claude-check/round-018/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-018",
+    "side": "candidate",
+    "cost": "0.01235026",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-018/candidate.json --out claude-check/round-018/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-019",
+    "side": "baseline",
+    "cost": "0.012553110000000003",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-019/baseline.json --out claude-check/round-019/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 4,
+      "fail": 2
+    }
+  },
+  {
+    "folder": "round-019",
+    "side": "candidate",
+    "cost": "0.01214273",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-019/candidate.json --out claude-check/round-019/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-020",
+    "side": "baseline",
+    "cost": "0.012588060000000002",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-020/baseline.json --out claude-check/round-020/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-020",
+    "side": "candidate",
+    "cost": "0.012289880000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-020/candidate.json --out claude-check/round-020/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-021",
+    "side": "baseline",
+    "cost": "0.01275222",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-021/baseline.json --out claude-check/round-021/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-021",
+    "side": "candidate",
+    "cost": "0.012771830000000001",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-021/candidate.json --out claude-check/round-021/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-022",
+    "side": "baseline",
+    "cost": "0.01220562",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-022/baseline.json --out claude-check/round-022/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-022",
+    "side": "candidate",
+    "cost": "0.01225318",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-022/candidate.json --out claude-check/round-022/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  },
+  {
+    "folder": "round-023",
+    "side": "baseline",
+    "cost": "0.01189358",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-023/baseline.json --out claude-check/round-023/baseline.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 5,
+      "fail": 1
+    }
+  },
+  {
+    "folder": "round-023",
+    "side": "candidate",
+    "cost": "0.01227955",
+    "partial": false,
+    "exit": 0,
+    "command": "./arci-release convert --from claude-plugin-eval claude/campaign/round-023/candidate.json --out claude-check/round-023/candidate.converted.jsonl",
+    "rows": 6,
+    "own_saved": 6,
+    "converted_saved": 6,
+    "own_converted": 6,
+    "all_equal": true,
+    "byte_equal": true,
+    "outcomes": {
+      "pass": 6
+    }
+  }
+]

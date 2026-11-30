@@ -1,0 +1,12 @@
+{"phase": "warmup", "slot": "G", "status": 0, "stdout": "", "step": "environment", "utc": "2026-11-30T16:13:26.130494+00:00"}
+{"admission": "admitted", "model": "gemma4:12b-mlx-ctx32k", "phase": "warmup", "seconds": 71.59, "slot": "G", "status": 0, "stdout": "pass=8 fail=0 error=0 seconds=71.335", "utc": "2026-11-30T16:14:37.732386+00:00"}
+{"phase": "warmup", "slot": "Q9", "status": 0, "stdout": "", "step": "environment", "utc": "2026-11-30T16:14:37.955774+00:00"}
+{"admission": "capability_miss", "model": "qwen3.5:9b-nvfp4-ctx32k", "phase": "warmup", "seconds": 47.179, "slot": "Q9", "status": 0, "stdout": "pass=0 fail=8 error=0 seconds=47.099", "utc": "2026-11-30T16:15:25.135819+00:00"}
+{"phase": "warmup", "slot": "Q4", "status": 0, "stdout": "", "step": "environment", "utc": "2026-11-30T16:15:25.226402+00:00"}
+{"admission": "capability_miss", "model": "qwen3.5:4b-mlx-ctx32k", "phase": "warmup", "seconds": 38.876, "slot": "Q4", "status": 0, "stdout": "pass=3 fail=5 error=0 seconds=38.808", "utc": "2026-11-30T16:16:04.103589+00:00"}
+{"cap": 11, "label": "G-CONTROL", "phase": "campaigns", "state": "start", "utc": "2026-11-30T16:19:16.526640+00:00"}
+{"check_change_status": "0", "label": "G-CONTROL", "phase": "campaigns", "state": "finished", "utc": "2026-11-30T16:48:40.356580+00:00", "wrapper_status": 0}
+{"cap": 50, "label": "G-SUBTLE", "phase": "campaigns", "state": "start", "utc": "2026-11-30T16:48:40.360247+00:00"}
+{"check_change_status": "0", "label": "G-SUBTLE", "phase": "campaigns", "state": "finished", "utc": "2026-11-30T17:39:30.141477+00:00", "wrapper_status": 0}
+{"cap": 50, "label": "G-MIXED", "phase": "campaigns", "state": "start", "utc": "2026-11-30T17:39:30.143982+00:00"}
+{"check_change_status": "2", "label": "G-MIXED", "phase": "campaigns", "state": "finished", "utc": "2026-11-30T21:05:01.118536+00:00", "wrapper_status": 0}

@@ -1,0 +1,764 @@
+arci check-change plan: 16 tasks, 50 rounds, at most 101 launches including discovery.
+Earliest PASS: round 1 (all wins).
+Earliest BLOCK: round 1 (all losses).
+PASS with all ties: round 5. These are extremes, not estimates.
+arci check-change verdict
+INCONCLUSIVE: after 50 rounds the runs do not decide either way. That is an answer, not a failure: there is not enough evidence yet.
+Old version passed 750 of 800 task runs. New version passed 650 of 800.
+VERDICT: INCONCLUSIVE (exit 2)
+
+no test crossed
+
+rounds were assigned from the order of the files given
+
+50 of 50 registered rounds supplied
+
+if every further pair is a non-errored tie, PASS is not reached inside the registered rounds
+
+Rule SHA-256: f8756e327ca8f6605e54faa866be3b77c495d18113ad3688009f75ad50a5a051
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 16 | 2 | 14 | 0 | 0 | 6.79213e-01 | 1.04342e+00 | False | False | INCONCLUSIVE |
+| 2 | 32 | 4 | 28 | 0 | 0 | 4.82727e-01 | 1.08880e+00 | False | False | INCONCLUSIVE |
+| 3 | 48 | 6 | 42 | 0 | 0 | 3.56940e-01 | 1.13623e+00 | False | False | INCONCLUSIVE |
+| 4 | 64 | 8 | 56 | 0 | 0 | 2.72509e-01 | 1.18579e+00 | False | False | INCONCLUSIVE |
+| 5 | 80 | 10 | 70 | 0 | 0 | 2.13154e-01 | 1.23760e+00 | False | False | INCONCLUSIVE |
+| 6 | 96 | 12 | 84 | 0 | 0 | 1.69667e-01 | 1.29174e+00 | False | False | INCONCLUSIVE |
+| 7 | 112 | 14 | 98 | 0 | 0 | 1.36707e-01 | 1.34834e+00 | False | False | INCONCLUSIVE |
+| 8 | 128 | 16 | 112 | 0 | 0 | 1.11064e-01 | 1.40751e+00 | False | False | INCONCLUSIVE |
+| 9 | 144 | 18 | 126 | 0 | 0 | 9.07308e-02 | 1.46936e+00 | False | False | INCONCLUSIVE |
+| 10 | 160 | 20 | 140 | 0 | 0 | 7.43901e-02 | 1.53402e+00 | False | False | INCONCLUSIVE |
+| 11 | 176 | 22 | 154 | 0 | 0 | 6.11379e-02 | 1.60163e+00 | False | False | INCONCLUSIVE |
+| 12 | 192 | 24 | 168 | 0 | 0 | 5.03246e-02 | 1.67232e+00 | False | False | INCONCLUSIVE |
+| 13 | 208 | 26 | 182 | 0 | 0 | 4.14656e-02 | 1.74624e+00 | False | False | INCONCLUSIVE |
+| 14 | 224 | 28 | 196 | 0 | 0 | 3.41885e-02 | 1.82354e+00 | False | False | INCONCLUSIVE |
+| 15 | 240 | 30 | 210 | 0 | 0 | 2.82005e-02 | 1.90438e+00 | False | False | INCONCLUSIVE |
+| 16 | 256 | 32 | 224 | 0 | 0 | 2.32676e-02 | 1.98892e+00 | False | False | INCONCLUSIVE |
+| 17 | 272 | 34 | 238 | 0 | 0 | 1.92009e-02 | 2.07734e+00 | False | False | INCONCLUSIVE |
+| 18 | 288 | 36 | 252 | 0 | 0 | 1.58469e-02 | 2.16982e+00 | False | False | INCONCLUSIVE |
+| 19 | 304 | 38 | 265 | 0 | 1 | 9.54382e-03 | 1.50434e+00 | False | False | INCONCLUSIVE |
+| 20 | 320 | 40 | 279 | 0 | 1 | 7.87788e-03 | 1.57372e+00 | False | False | INCONCLUSIVE |
+| 21 | 336 | 42 | 293 | 0 | 1 | 6.50287e-03 | 1.64639e+00 | False | False | INCONCLUSIVE |
+| 22 | 352 | 44 | 307 | 0 | 1 | 5.36793e-03 | 1.72251e+00 | False | False | INCONCLUSIVE |
+| 23 | 368 | 46 | 321 | 0 | 1 | 4.43110e-03 | 1.80225e+00 | False | False | INCONCLUSIVE |
+| 24 | 384 | 48 | 334 | 0 | 2 | 2.66918e-03 | 1.30081e+00 | False | False | INCONCLUSIVE |
+| 25 | 400 | 50 | 348 | 0 | 2 | 2.20337e-03 | 1.36281e+00 | False | False | INCONCLUSIVE |
+| 26 | 416 | 52 | 362 | 0 | 2 | 1.81885e-03 | 1.42783e+00 | False | False | INCONCLUSIVE |
+| 27 | 432 | 54 | 376 | 0 | 2 | 1.50144e-03 | 1.49602e+00 | False | False | INCONCLUSIVE |
+| 28 | 448 | 56 | 390 | 0 | 2 | 1.23942e-03 | 1.56754e+00 | False | False | INCONCLUSIVE |
+| 29 | 464 | 58 | 404 | 0 | 2 | 1.02313e-03 | 1.64255e+00 | False | False | INCONCLUSIVE |
+| 30 | 480 | 60 | 418 | 0 | 2 | 8.44586e-04 | 1.72123e+00 | False | False | INCONCLUSIVE |
+| 31 | 496 | 62 | 432 | 0 | 2 | 6.97197e-04 | 1.80375e+00 | False | False | INCONCLUSIVE |
+| 32 | 512 | 64 | 446 | 0 | 2 | 5.75528e-04 | 1.89031e+00 | False | False | INCONCLUSIVE |
+| 33 | 528 | 66 | 460 | 0 | 2 | 4.75093e-04 | 1.98110e+00 | False | False | INCONCLUSIVE |
+| 34 | 544 | 68 | 474 | 0 | 2 | 3.92184e-04 | 2.07635e+00 | False | False | INCONCLUSIVE |
+| 35 | 560 | 70 | 488 | 0 | 2 | 3.23744e-04 | 2.17626e+00 | False | False | INCONCLUSIVE |
+| 36 | 576 | 72 | 502 | 0 | 2 | 2.67247e-04 | 2.28108e+00 | False | False | INCONCLUSIVE |
+| 37 | 592 | 74 | 516 | 0 | 2 | 2.20610e-04 | 2.39104e+00 | False | False | INCONCLUSIVE |
+| 38 | 608 | 76 | 530 | 0 | 2 | 1.82111e-04 | 2.50641e+00 | False | False | INCONCLUSIVE |
+| 39 | 624 | 78 | 544 | 0 | 2 | 1.50331e-04 | 2.62745e+00 | False | False | INCONCLUSIVE |
+| 40 | 640 | 80 | 558 | 0 | 2 | 1.24096e-04 | 2.75444e+00 | False | False | INCONCLUSIVE |
+| 41 | 656 | 82 | 572 | 0 | 2 | 1.02440e-04 | 2.88769e+00 | False | False | INCONCLUSIVE |
+| 42 | 672 | 84 | 586 | 0 | 2 | 8.45636e-05 | 3.02750e+00 | False | False | INCONCLUSIVE |
+| 43 | 688 | 86 | 600 | 0 | 2 | 6.98063e-05 | 3.17420e+00 | False | False | INCONCLUSIVE |
+| 44 | 704 | 88 | 614 | 0 | 2 | 5.76244e-05 | 3.32813e+00 | False | False | INCONCLUSIVE |
+| 45 | 720 | 90 | 628 | 0 | 2 | 4.75683e-05 | 3.48967e+00 | False | False | INCONCLUSIVE |
+| 46 | 736 | 92 | 642 | 0 | 2 | 3.92672e-05 | 3.65918e+00 | False | False | INCONCLUSIVE |
+| 47 | 752 | 94 | 656 | 0 | 2 | 3.24146e-05 | 3.83707e+00 | False | False | INCONCLUSIVE |
+| 48 | 768 | 96 | 670 | 0 | 2 | 2.67579e-05 | 4.02376e+00 | False | False | INCONCLUSIVE |
+| 49 | 784 | 98 | 684 | 0 | 2 | 2.20884e-05 | 4.21968e+00 | False | False | INCONCLUSIVE |
+| 50 | 800 | 100 | 698 | 0 | 2 | 1.82337e-05 | 4.42530e+00 | False | False | INCONCLUSIVE |
+
+errored pairs through round 50: 2
+
+Tasks where the candidate did worse or a pair errored, through round 50
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| live1-1010 | 50 | 50 | 0 | 50 | 0 | 0 | 0 |
+| live1-1015 | 50 | 50 | 0 | 50 | 0 | 0 | 0 |
+| live1-1005 | 50 | 0 | 0 | 0 | 48 | 0 | 2 |
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 50. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0)
+  round-001/baseline: success (exit 0)
+  round-001/candidate: success (exit 0)
+  round-002/baseline: success (exit 0)
+  round-002/candidate: success (exit 0)
+  round-003/baseline: success (exit 0)
+  round-003/candidate: success (exit 0)
+  round-004/candidate: success (exit 0)
+  round-004/baseline: success (exit 0)
+  round-005/candidate: success (exit 0)
+  round-005/baseline: success (exit 0)
+  round-006/candidate: success (exit 0)
+  round-006/baseline: success (exit 0)
+  round-007/candidate: success (exit 0)
+  round-007/baseline: success (exit 0)
+  round-008/baseline: success (exit 0)
+  round-008/candidate: success (exit 0)
+  round-009/baseline: success (exit 0)
+  round-009/candidate: success (exit 0)
+  round-010/baseline: success (exit 0)
+  round-010/candidate: success (exit 0)
+  round-011/baseline: success (exit 0)
+  round-011/candidate: success (exit 0)
+  round-012/candidate: success (exit 0)
+  round-012/baseline: success (exit 0)
+  round-013/baseline: success (exit 0)
+  round-013/candidate: success (exit 0)
+  round-014/candidate: success (exit 0)
+  round-014/baseline: success (exit 0)
+  round-015/candidate: success (exit 0)
+  round-015/baseline: success (exit 0)
+  round-016/candidate: success (exit 0)
+  round-016/baseline: success (exit 0)
+  round-017/candidate: success (exit 0)
+  round-017/baseline: success (exit 0)
+  round-018/baseline: success (exit 0)
+  round-018/candidate: success (exit 0)
+  round-019/candidate: success (exit 0)
+  round-019/baseline: success (exit 0)
+  round-020/baseline: success (exit 0)
+  round-020/candidate: success (exit 0)
+  round-021/baseline: success (exit 0)
+  round-021/candidate: success (exit 0)
+  round-022/baseline: success (exit 0)
+  round-022/candidate: success (exit 0)
+  round-023/baseline: success (exit 0)
+  round-023/candidate: success (exit 0)
+  round-024/baseline: success (exit 0)
+  round-024/candidate: success (exit 0)
+  round-025/candidate: success (exit 0)
+  round-025/baseline: success (exit 0)
+  round-026/candidate: success (exit 0)
+  round-026/baseline: success (exit 0)
+  round-027/baseline: success (exit 0)
+  round-027/candidate: success (exit 0)
+  round-028/baseline: success (exit 0)
+  round-028/candidate: success (exit 0)
+  round-029/candidate: success (exit 0)
+  round-029/baseline: success (exit 0)
+  round-030/candidate: success (exit 0)
+  round-030/baseline: success (exit 0)
+  round-031/baseline: success (exit 0)
+  round-031/candidate: success (exit 0)
+  round-032/candidate: success (exit 0)
+  round-032/baseline: success (exit 0)
+  round-033/candidate: success (exit 0)
+  round-033/baseline: success (exit 0)
+  round-034/candidate: success (exit 0)
+  round-034/baseline: success (exit 0)
+  round-035/baseline: success (exit 0)
+  round-035/candidate: success (exit 0)
+  round-036/baseline: success (exit 0)
+  round-036/candidate: success (exit 0)
+  round-037/candidate: success (exit 0)
+  round-037/baseline: success (exit 0)
+  round-038/baseline: success (exit 0)
+  round-038/candidate: success (exit 0)
+  round-039/baseline: success (exit 0)
+  round-039/candidate: success (exit 0)
+  round-040/candidate: success (exit 0)
+  round-040/baseline: success (exit 0)
+  round-041/candidate: success (exit 0)
+  round-041/baseline: success (exit 0)
+  round-042/candidate: success (exit 0)
+  round-042/baseline: success (exit 0)
+  round-043/candidate: success (exit 0)
+  round-043/baseline: success (exit 0)
+  round-044/candidate: success (exit 0)
+  round-044/baseline: success (exit 0)
+  round-045/candidate: success (exit 0)
+  round-045/baseline: success (exit 0)
+  round-046/baseline: success (exit 0)
+  round-046/candidate: success (exit 0)
+  round-047/candidate: success (exit 0)
+  round-047/baseline: success (exit 0)
+  round-048/candidate: success (exit 0)
+  round-048/baseline: success (exit 0)
+  round-049/candidate: success (exit 0)
+  round-049/baseline: success (exit 0)
+  round-050/candidate: success (exit 0)
+  round-050/baseline: success (exit 0)
+Absolute passes: baseline 750, candidate 650.
+Tasks lost in two or more rounds:
+  live1-1010: 50 losses
+  live1-1015: 50 losses
+Conditions for the campaign bound:
+Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
+Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
+Keep tasks, inputs, versions, grading and retry policy fixed. Grade both sides by the same rule.
+Which side runs first must have no effect. Keep the registered order. Never omit or replace rounds.
+Label infrastructure failures as errors.
+Under these conditions at alpha 1/20, a wrong PASS and a wrong BLOCK each have probability
+at most 2.5% over this campaign. PASS means the mean loss on these tasks is below the margin.
+A wrong PASS occurs at or above that loss. A wrong BLOCK occurs at or below it.
+Files in /private/var/tmp/arci-live1/run/campaigns/G-MIXED/campaign:
+  discovery/baseline.exit
+  discovery/baseline.jsonl
+  discovery/baseline.snapshot.jsonl
+  discovery/baseline.stderr
+  discovery/baseline.stdout
+  plan.json
+  round-001/baseline.exit
+  round-001/baseline.jsonl
+  round-001/baseline.snapshot.jsonl
+  round-001/baseline.stderr
+  round-001/baseline.stdout
+  round-001/candidate.exit
+  round-001/candidate.jsonl
+  round-001/candidate.snapshot.jsonl
+  round-001/candidate.stderr
+  round-001/candidate.stdout
+  round-001/decision.json
+  round-002/baseline.exit
+  round-002/baseline.jsonl
+  round-002/baseline.snapshot.jsonl
+  round-002/baseline.stderr
+  round-002/baseline.stdout
+  round-002/candidate.exit
+  round-002/candidate.jsonl
+  round-002/candidate.snapshot.jsonl
+  round-002/candidate.stderr
+  round-002/candidate.stdout
+  round-002/decision.json
+  round-003/baseline.exit
+  round-003/baseline.jsonl
+  round-003/baseline.snapshot.jsonl
+  round-003/baseline.stderr
+  round-003/baseline.stdout
+  round-003/candidate.exit
+  round-003/candidate.jsonl
+  round-003/candidate.snapshot.jsonl
+  round-003/candidate.stderr
+  round-003/candidate.stdout
+  round-003/decision.json
+  round-004/baseline.exit
+  round-004/baseline.jsonl
+  round-004/baseline.snapshot.jsonl
+  round-004/baseline.stderr
+  round-004/baseline.stdout
+  round-004/candidate.exit
+  round-004/candidate.jsonl
+  round-004/candidate.snapshot.jsonl
+  round-004/candidate.stderr
+  round-004/candidate.stdout
+  round-004/decision.json
+  round-005/baseline.exit
+  round-005/baseline.jsonl
+  round-005/baseline.snapshot.jsonl
+  round-005/baseline.stderr
+  round-005/baseline.stdout
+  round-005/candidate.exit
+  round-005/candidate.jsonl
+  round-005/candidate.snapshot.jsonl
+  round-005/candidate.stderr
+  round-005/candidate.stdout
+  round-005/decision.json
+  round-006/baseline.exit
+  round-006/baseline.jsonl
+  round-006/baseline.snapshot.jsonl
+  round-006/baseline.stderr
+  round-006/baseline.stdout
+  round-006/candidate.exit
+  round-006/candidate.jsonl
+  round-006/candidate.snapshot.jsonl
+  round-006/candidate.stderr
+  round-006/candidate.stdout
+  round-006/decision.json
+  round-007/baseline.exit
+  round-007/baseline.jsonl
+  round-007/baseline.snapshot.jsonl
+  round-007/baseline.stderr
+  round-007/baseline.stdout
+  round-007/candidate.exit
+  round-007/candidate.jsonl
+  round-007/candidate.snapshot.jsonl
+  round-007/candidate.stderr
+  round-007/candidate.stdout
+  round-007/decision.json
+  round-008/baseline.exit
+  round-008/baseline.jsonl
+  round-008/baseline.snapshot.jsonl
+  round-008/baseline.stderr
+  round-008/baseline.stdout
+  round-008/candidate.exit
+  round-008/candidate.jsonl
+  round-008/candidate.snapshot.jsonl
+  round-008/candidate.stderr
+  round-008/candidate.stdout
+  round-008/decision.json
+  round-009/baseline.exit
+  round-009/baseline.jsonl
+  round-009/baseline.snapshot.jsonl
+  round-009/baseline.stderr
+  round-009/baseline.stdout
+  round-009/candidate.exit
+  round-009/candidate.jsonl
+  round-009/candidate.snapshot.jsonl
+  round-009/candidate.stderr
+  round-009/candidate.stdout
+  round-009/decision.json
+  round-010/baseline.exit
+  round-010/baseline.jsonl
+  round-010/baseline.snapshot.jsonl
+  round-010/baseline.stderr
+  round-010/baseline.stdout
+  round-010/candidate.exit
+  round-010/candidate.jsonl
+  round-010/candidate.snapshot.jsonl
+  round-010/candidate.stderr
+  round-010/candidate.stdout
+  round-010/decision.json
+  round-011/baseline.exit
+  round-011/baseline.jsonl
+  round-011/baseline.snapshot.jsonl
+  round-011/baseline.stderr
+  round-011/baseline.stdout
+  round-011/candidate.exit
+  round-011/candidate.jsonl
+  round-011/candidate.snapshot.jsonl
+  round-011/candidate.stderr
+  round-011/candidate.stdout
+  round-011/decision.json
+  round-012/baseline.exit
+  round-012/baseline.jsonl
+  round-012/baseline.snapshot.jsonl
+  round-012/baseline.stderr
+  round-012/baseline.stdout
+  round-012/candidate.exit
+  round-012/candidate.jsonl
+  round-012/candidate.snapshot.jsonl
+  round-012/candidate.stderr
+  round-012/candidate.stdout
+  round-012/decision.json
+  round-013/baseline.exit
+  round-013/baseline.jsonl
+  round-013/baseline.snapshot.jsonl
+  round-013/baseline.stderr
+  round-013/baseline.stdout
+  round-013/candidate.exit
+  round-013/candidate.jsonl
+  round-013/candidate.snapshot.jsonl
+  round-013/candidate.stderr
+  round-013/candidate.stdout
+  round-013/decision.json
+  round-014/baseline.exit
+  round-014/baseline.jsonl
+  round-014/baseline.snapshot.jsonl
+  round-014/baseline.stderr
+  round-014/baseline.stdout
+  round-014/candidate.exit
+  round-014/candidate.jsonl
+  round-014/candidate.snapshot.jsonl
+  round-014/candidate.stderr
+  round-014/candidate.stdout
+  round-014/decision.json
+  round-015/baseline.exit
+  round-015/baseline.jsonl
+  round-015/baseline.snapshot.jsonl
+  round-015/baseline.stderr
+  round-015/baseline.stdout
+  round-015/candidate.exit
+  round-015/candidate.jsonl
+  round-015/candidate.snapshot.jsonl
+  round-015/candidate.stderr
+  round-015/candidate.stdout
+  round-015/decision.json
+  round-016/baseline.exit
+  round-016/baseline.jsonl
+  round-016/baseline.snapshot.jsonl
+  round-016/baseline.stderr
+  round-016/baseline.stdout
+  round-016/candidate.exit
+  round-016/candidate.jsonl
+  round-016/candidate.snapshot.jsonl
+  round-016/candidate.stderr
+  round-016/candidate.stdout
+  round-016/decision.json
+  round-017/baseline.exit
+  round-017/baseline.jsonl
+  round-017/baseline.snapshot.jsonl
+  round-017/baseline.stderr
+  round-017/baseline.stdout
+  round-017/candidate.exit
+  round-017/candidate.jsonl
+  round-017/candidate.snapshot.jsonl
+  round-017/candidate.stderr
+  round-017/candidate.stdout
+  round-017/decision.json
+  round-018/baseline.exit
+  round-018/baseline.jsonl
+  round-018/baseline.snapshot.jsonl
+  round-018/baseline.stderr
+  round-018/baseline.stdout
+  round-018/candidate.exit
+  round-018/candidate.jsonl
+  round-018/candidate.snapshot.jsonl
+  round-018/candidate.stderr
+  round-018/candidate.stdout
+  round-018/decision.json
+  round-019/baseline.exit
+  round-019/baseline.jsonl
+  round-019/baseline.snapshot.jsonl
+  round-019/baseline.stderr
+  round-019/baseline.stdout
+  round-019/candidate.exit
+  round-019/candidate.jsonl
+  round-019/candidate.snapshot.jsonl
+  round-019/candidate.stderr
+  round-019/candidate.stdout
+  round-019/decision.json
+  round-020/baseline.exit
+  round-020/baseline.jsonl
+  round-020/baseline.snapshot.jsonl
+  round-020/baseline.stderr
+  round-020/baseline.stdout
+  round-020/candidate.exit
+  round-020/candidate.jsonl
+  round-020/candidate.snapshot.jsonl
+  round-020/candidate.stderr
+  round-020/candidate.stdout
+  round-020/decision.json
+  round-021/baseline.exit
+  round-021/baseline.jsonl
+  round-021/baseline.snapshot.jsonl
+  round-021/baseline.stderr
+  round-021/baseline.stdout
+  round-021/candidate.exit
+  round-021/candidate.jsonl
+  round-021/candidate.snapshot.jsonl
+  round-021/candidate.stderr
+  round-021/candidate.stdout
+  round-021/decision.json
+  round-022/baseline.exit
+  round-022/baseline.jsonl
+  round-022/baseline.snapshot.jsonl
+  round-022/baseline.stderr
+  round-022/baseline.stdout
+  round-022/candidate.exit
+  round-022/candidate.jsonl
+  round-022/candidate.snapshot.jsonl
+  round-022/candidate.stderr
+  round-022/candidate.stdout
+  round-022/decision.json
+  round-023/baseline.exit
+  round-023/baseline.jsonl
+  round-023/baseline.snapshot.jsonl
+  round-023/baseline.stderr
+  round-023/baseline.stdout
+  round-023/candidate.exit
+  round-023/candidate.jsonl
+  round-023/candidate.snapshot.jsonl
+  round-023/candidate.stderr
+  round-023/candidate.stdout
+  round-023/decision.json
+  round-024/baseline.exit
+  round-024/baseline.jsonl
+  round-024/baseline.snapshot.jsonl
+  round-024/baseline.stderr
+  round-024/baseline.stdout
+  round-024/candidate.exit
+  round-024/candidate.jsonl
+  round-024/candidate.snapshot.jsonl
+  round-024/candidate.stderr
+  round-024/candidate.stdout
+  round-024/decision.json
+  round-025/baseline.exit
+  round-025/baseline.jsonl
+  round-025/baseline.snapshot.jsonl
+  round-025/baseline.stderr
+  round-025/baseline.stdout
+  round-025/candidate.exit
+  round-025/candidate.jsonl
+  round-025/candidate.snapshot.jsonl
+  round-025/candidate.stderr
+  round-025/candidate.stdout
+  round-025/decision.json
+  round-026/baseline.exit
+  round-026/baseline.jsonl
+  round-026/baseline.snapshot.jsonl
+  round-026/baseline.stderr
+  round-026/baseline.stdout
+  round-026/candidate.exit
+  round-026/candidate.jsonl
+  round-026/candidate.snapshot.jsonl
+  round-026/candidate.stderr
+  round-026/candidate.stdout
+  round-026/decision.json
+  round-027/baseline.exit
+  round-027/baseline.jsonl
+  round-027/baseline.snapshot.jsonl
+  round-027/baseline.stderr
+  round-027/baseline.stdout
+  round-027/candidate.exit
+  round-027/candidate.jsonl
+  round-027/candidate.snapshot.jsonl
+  round-027/candidate.stderr
+  round-027/candidate.stdout
+  round-027/decision.json
+  round-028/baseline.exit
+  round-028/baseline.jsonl
+  round-028/baseline.snapshot.jsonl
+  round-028/baseline.stderr
+  round-028/baseline.stdout
+  round-028/candidate.exit
+  round-028/candidate.jsonl
+  round-028/candidate.snapshot.jsonl
+  round-028/candidate.stderr
+  round-028/candidate.stdout
+  round-028/decision.json
+  round-029/baseline.exit
+  round-029/baseline.jsonl
+  round-029/baseline.snapshot.jsonl
+  round-029/baseline.stderr
+  round-029/baseline.stdout
+  round-029/candidate.exit
+  round-029/candidate.jsonl
+  round-029/candidate.snapshot.jsonl
+  round-029/candidate.stderr
+  round-029/candidate.stdout
+  round-029/decision.json
+  round-030/baseline.exit
+  round-030/baseline.jsonl
+  round-030/baseline.snapshot.jsonl
+  round-030/baseline.stderr
+  round-030/baseline.stdout
+  round-030/candidate.exit
+  round-030/candidate.jsonl
+  round-030/candidate.snapshot.jsonl
+  round-030/candidate.stderr
+  round-030/candidate.stdout
+  round-030/decision.json
+  round-031/baseline.exit
+  round-031/baseline.jsonl
+  round-031/baseline.snapshot.jsonl
+  round-031/baseline.stderr
+  round-031/baseline.stdout
+  round-031/candidate.exit
+  round-031/candidate.jsonl
+  round-031/candidate.snapshot.jsonl
+  round-031/candidate.stderr
+  round-031/candidate.stdout
+  round-031/decision.json
+  round-032/baseline.exit
+  round-032/baseline.jsonl
+  round-032/baseline.snapshot.jsonl
+  round-032/baseline.stderr
+  round-032/baseline.stdout
+  round-032/candidate.exit
+  round-032/candidate.jsonl
+  round-032/candidate.snapshot.jsonl
+  round-032/candidate.stderr
+  round-032/candidate.stdout
+  round-032/decision.json
+  round-033/baseline.exit
+  round-033/baseline.jsonl
+  round-033/baseline.snapshot.jsonl
+  round-033/baseline.stderr
+  round-033/baseline.stdout
+  round-033/candidate.exit
+  round-033/candidate.jsonl
+  round-033/candidate.snapshot.jsonl
+  round-033/candidate.stderr
+  round-033/candidate.stdout
+  round-033/decision.json
+  round-034/baseline.exit
+  round-034/baseline.jsonl
+  round-034/baseline.snapshot.jsonl
+  round-034/baseline.stderr
+  round-034/baseline.stdout
+  round-034/candidate.exit
+  round-034/candidate.jsonl
+  round-034/candidate.snapshot.jsonl
+  round-034/candidate.stderr
+  round-034/candidate.stdout
+  round-034/decision.json
+  round-035/baseline.exit
+  round-035/baseline.jsonl
+  round-035/baseline.snapshot.jsonl
+  round-035/baseline.stderr
+  round-035/baseline.stdout
+  round-035/candidate.exit
+  round-035/candidate.jsonl
+  round-035/candidate.snapshot.jsonl
+  round-035/candidate.stderr
+  round-035/candidate.stdout
+  round-035/decision.json
+  round-036/baseline.exit
+  round-036/baseline.jsonl
+  round-036/baseline.snapshot.jsonl
+  round-036/baseline.stderr
+  round-036/baseline.stdout
+  round-036/candidate.exit
+  round-036/candidate.jsonl
+  round-036/candidate.snapshot.jsonl
+  round-036/candidate.stderr
+  round-036/candidate.stdout
+  round-036/decision.json
+  round-037/baseline.exit
+  round-037/baseline.jsonl
+  round-037/baseline.snapshot.jsonl
+  round-037/baseline.stderr
+  round-037/baseline.stdout
+  round-037/candidate.exit
+  round-037/candidate.jsonl
+  round-037/candidate.snapshot.jsonl
+  round-037/candidate.stderr
+  round-037/candidate.stdout
+  round-037/decision.json
+  round-038/baseline.exit
+  round-038/baseline.jsonl
+  round-038/baseline.snapshot.jsonl
+  round-038/baseline.stderr
+  round-038/baseline.stdout
+  round-038/candidate.exit
+  round-038/candidate.jsonl
+  round-038/candidate.snapshot.jsonl
+  round-038/candidate.stderr
+  round-038/candidate.stdout
+  round-038/decision.json
+  round-039/baseline.exit
+  round-039/baseline.jsonl
+  round-039/baseline.snapshot.jsonl
+  round-039/baseline.stderr
+  round-039/baseline.stdout
+  round-039/candidate.exit
+  round-039/candidate.jsonl
+  round-039/candidate.snapshot.jsonl
+  round-039/candidate.stderr
+  round-039/candidate.stdout
+  round-039/decision.json
+  round-040/baseline.exit
+  round-040/baseline.jsonl
+  round-040/baseline.snapshot.jsonl
+  round-040/baseline.stderr
+  round-040/baseline.stdout
+  round-040/candidate.exit
+  round-040/candidate.jsonl
+  round-040/candidate.snapshot.jsonl
+  round-040/candidate.stderr
+  round-040/candidate.stdout
+  round-040/decision.json
+  round-041/baseline.exit
+  round-041/baseline.jsonl
+  round-041/baseline.snapshot.jsonl
+  round-041/baseline.stderr
+  round-041/baseline.stdout
+  round-041/candidate.exit
+  round-041/candidate.jsonl
+  round-041/candidate.snapshot.jsonl
+  round-041/candidate.stderr
+  round-041/candidate.stdout
+  round-041/decision.json
+  round-042/baseline.exit
+  round-042/baseline.jsonl
+  round-042/baseline.snapshot.jsonl
+  round-042/baseline.stderr
+  round-042/baseline.stdout
+  round-042/candidate.exit
+  round-042/candidate.jsonl
+  round-042/candidate.snapshot.jsonl
+  round-042/candidate.stderr
+  round-042/candidate.stdout
+  round-042/decision.json
+  round-043/baseline.exit
+  round-043/baseline.jsonl
+  round-043/baseline.snapshot.jsonl
+  round-043/baseline.stderr
+  round-043/baseline.stdout
+  round-043/candidate.exit
+  round-043/candidate.jsonl
+  round-043/candidate.snapshot.jsonl
+  round-043/candidate.stderr
+  round-043/candidate.stdout
+  round-043/decision.json
+  round-044/baseline.exit
+  round-044/baseline.jsonl
+  round-044/baseline.snapshot.jsonl
+  round-044/baseline.stderr
+  round-044/baseline.stdout
+  round-044/candidate.exit
+  round-044/candidate.jsonl
+  round-044/candidate.snapshot.jsonl
+  round-044/candidate.stderr
+  round-044/candidate.stdout
+  round-044/decision.json
+  round-045/baseline.exit
+  round-045/baseline.jsonl
+  round-045/baseline.snapshot.jsonl
+  round-045/baseline.stderr
+  round-045/baseline.stdout
+  round-045/candidate.exit
+  round-045/candidate.jsonl
+  round-045/candidate.snapshot.jsonl
+  round-045/candidate.stderr
+  round-045/candidate.stdout
+  round-045/decision.json
+  round-046/baseline.exit
+  round-046/baseline.jsonl
+  round-046/baseline.snapshot.jsonl
+  round-046/baseline.stderr
+  round-046/baseline.stdout
+  round-046/candidate.exit
+  round-046/candidate.jsonl
+  round-046/candidate.snapshot.jsonl
+  round-046/candidate.stderr
+  round-046/candidate.stdout
+  round-046/decision.json
+  round-047/baseline.exit
+  round-047/baseline.jsonl
+  round-047/baseline.snapshot.jsonl
+  round-047/baseline.stderr
+  round-047/baseline.stdout
+  round-047/candidate.exit
+  round-047/candidate.jsonl
+  round-047/candidate.snapshot.jsonl
+  round-047/candidate.stderr
+  round-047/candidate.stdout
+  round-047/decision.json
+  round-048/baseline.exit
+  round-048/baseline.jsonl
+  round-048/baseline.snapshot.jsonl
+  round-048/baseline.stderr
+  round-048/baseline.stdout
+  round-048/candidate.exit
+  round-048/candidate.jsonl
+  round-048/candidate.snapshot.jsonl
+  round-048/candidate.stderr
+  round-048/candidate.stdout
+  round-048/decision.json
+  round-049/baseline.exit
+  round-049/baseline.jsonl
+  round-049/baseline.snapshot.jsonl
+  round-049/baseline.stderr
+  round-049/baseline.stdout
+  round-049/candidate.exit
+  round-049/candidate.jsonl
+  round-049/candidate.snapshot.jsonl
+  round-049/candidate.stderr
+  round-049/candidate.stdout
+  round-049/decision.json
+  round-050/baseline.exit
+  round-050/baseline.jsonl
+  round-050/baseline.snapshot.jsonl
+  round-050/baseline.stderr
+  round-050/baseline.stdout
+  round-050/candidate.exit
+  round-050/candidate.jsonl
+  round-050/candidate.snapshot.jsonl
+  round-050/candidate.stderr
+  round-050/candidate.stdout
+  round-050/decision.json
+  rule.sha256
+  rule.yaml
+  verdict.txt
+2

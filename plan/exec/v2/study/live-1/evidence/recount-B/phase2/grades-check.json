@@ -1,0 +1,1377 @@
+{
+  "digest": "449db0de2f053deac5b8c72a6bec1997ddd265e4272dfa9030e874d8648d1bce",
+  "issues": [],
+  "groups": [
+    {
+      "campaign": "G-CONTROL",
+      "round": "discovery",
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 1,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 1,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 2,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "error": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 2,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 3,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 3,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 4,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 4,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 5,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 5,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 6,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-CONTROL",
+      "round": 6,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": "discovery",
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 1,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 1,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 2,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 2,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 3,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 3,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 4,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 4,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 5,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 5,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 6,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 6,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 7,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 7,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 8,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 8,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 9,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 9,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 10,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 10,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 11,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 11,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 12,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 12,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 13,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 13,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 14,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 14,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 15,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 15,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 16,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 16,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 17,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 17,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 18,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 18,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 19,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 19,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "error": 1,
+      "fail": 2
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 20,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 20,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 21,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 21,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 22,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 22,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 23,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 23,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 24,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "error": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 24,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 25,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 25,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 26,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 26,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 27,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 27,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 28,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 28,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 29,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 29,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 30,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 30,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 31,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 31,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 32,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 32,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 33,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 33,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 34,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 34,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 35,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 35,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 36,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 36,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 37,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 37,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 38,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 38,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 39,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 39,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 40,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 40,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 41,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 41,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 42,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 42,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 43,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 43,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 44,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 44,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 45,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 45,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 46,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 46,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 47,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 47,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 48,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 48,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 49,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 49,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 50,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-MIXED",
+      "round": 50,
+      "side": "candidate",
+      "pass": 13,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 3
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": "discovery",
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 1,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 1,
+      "side": "candidate",
+      "pass": 14,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 2
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 2,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 2,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 3,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 3,
+      "side": "candidate",
+      "pass": 14,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 2
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 4,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 4,
+      "side": "candidate",
+      "pass": 14,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 2
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 5,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 5,
+      "side": "candidate",
+      "pass": 14,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 2
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 6,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "error": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 6,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 7,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 7,
+      "side": "candidate",
+      "pass": 14,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 2
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 8,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 8,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 9,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 9,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 10,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 10,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 11,
+      "side": "baseline",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    },
+    {
+      "campaign": "G-SUBTLE",
+      "round": 11,
+      "side": "candidate",
+      "pass": 15,
+      "grades": 16,
+      "snapshots": 16,
+      "matches": 16,
+      "fail": 1
+    }
+  ]
+}
