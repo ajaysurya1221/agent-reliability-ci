@@ -25,6 +25,9 @@ PRIVATE = re.compile(
     re.IGNORECASE,
 )
 ARCHIVE_LINK = re.compile(r"^/ajaysurya1221/agent-reliability-ci/(?:blob|tree)/([^/]+)(?:/|$)")
+# Note-0 ran after the archive commit, so its raw files are pinned at its result commit.
+NOTE0_PIN = "3a63511"
+NOTE0_FILES = re.compile(r"^/[^/]+/[^/]+/(?:blob|tree)/3a63511/plan/exec/v2/study/note-0(?:/|$)")
 
 
 def destinations(page: Path) -> Iterator[str]:
@@ -37,7 +40,10 @@ def test_page_links(page: Path) -> None:
     for link in destinations(page):
         url = urlsplit(link)
         if url.hostname == "github.com" and (match := ARCHIVE_LINK.match(url.path)):
-            assert match[1] == "4618a26", f"{page.name}: {link}"
+            if match[1] == NOTE0_PIN:
+                assert NOTE0_FILES.match(url.path), f"{page.name}: {link}"
+            else:
+                assert match[1] == "4618a26", f"{page.name}: {link}"
         if url.scheme or url.netloc or not url.path:
             continue
         path = unquote(url.path)
