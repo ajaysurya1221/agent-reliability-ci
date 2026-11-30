@@ -1,0 +1,2 @@
+harness commit 83d383ebe41a2fe98d91163bbb17136406a93d41; remote 83d383ebe41a2fe98d91163bbb17136406a93d41	refs/heads/v3/live-1; observed 2026-11-30T16:12:10Z
+registration commit 31f2bf9de217f66ec335434bf952d72918e775db; remote 31f2bf9de217f66ec335434bf952d72918e775db	refs/heads/v3/live-1; observed 2026-11-30T16:19:07Z
