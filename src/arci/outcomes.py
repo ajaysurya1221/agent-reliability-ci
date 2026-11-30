@@ -20,6 +20,7 @@ from arci.change_rule import (
     ChangeDecision,
     ChangeLook,
     ChangeRule,
+    Cluster,
     CriticalComponent,
     InvalidChangeRule,
     RoundState,
@@ -126,7 +127,7 @@ def rule_of(rule: OutcomeRule) -> SuiteRule:
     )
 
 
-def outcome_rule_fields(raw: object, *, round_units: bool = False) -> OutcomeRule:
+def outcome_rule_fields(raw: object, *, cluster: Cluster | None = None) -> OutcomeRule:
     """Validate fields in the ADR's explicit order, before checking the plan."""
     if not isinstance(raw, dict):
         raise ValueError("expected a mapping")
@@ -188,9 +189,13 @@ def outcome_rule_fields(raw: object, *, round_units: bool = False) -> OutcomeRul
     if any(a >= b for a, b in pairwise(parsed_stakes)):
         raise ValueError("stakes must be strictly increasing")
     default_cap = default_max_rounds(n)
-    if round_units and "max_rounds" not in values:
+    if cluster is not None and "max_rounds" not in values:
         unit_rule = SuiteRule(
-            Fraction(alpha), Fraction(margin), tuple(parsed_stakes), 1, 100_000 // n
+            Fraction(alpha),
+            Fraction(margin),
+            tuple(parsed_stakes),
+            1 if cluster == "round" else n,
+            100_000 // n,
         )
         ties = never_differs_pass_round(unit_rule)
         if ties is None:
@@ -375,13 +380,17 @@ def _neutral(
 def read_outcome_rows(
     source: str,
     *,
-    fmt: Literal["csv", "jsonl"],
+    fmt: Literal["csv", "jsonl", "junit"],
     path: str,
     arm: Arm,
     position: int,
     tasks: frozenset[str] | None,
 ) -> ParsedInput:
-    """Read a single captured CSV or JSONL file with the released row checks."""
+    """Parse a single campaign snapshot with the same row checks at launch and replay."""
+    if fmt == "junit":
+        from arci.importers import junit
+
+        return junit.read(source, path=path, arm=arm, position=position, tasks=tasks, seen=set())
     return _neutral(source, fmt=fmt, path=path, arm=arm, position=position, tasks=tasks, seen=set())
 
 

@@ -128,9 +128,7 @@ def from_mapping(raw: dict[str, Any]) -> ChangeRule:
         raise ValueError("invalid cluster or critical tasks")
     if not isinstance(dc, str) or (floor is not None and not isinstance(floor, str)):
         raise ValueError("floor and critical_margin must be rational strings")
-    base = outcome_rule_fields(
-        {**clean, "schema_version": "arci-outcomes/1"}, round_units=cluster == "round"
-    )
+    base = outcome_rule_fields({**clean, "schema_version": "arci-outcomes/1"}, cluster=cluster)
     if not base.fixed_before_runs:
         raise ValueError("v2 requires fixed_before_runs: true")
     if not critical and rate(dc, "critical-margin", zero=True):

@@ -28,7 +28,14 @@ from arci.change_rule import (
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
-from arci.outcomes import decide_change, decide_outcomes, load_registered_rule, rule_of, rule_sha256
+from arci.outcomes import (
+    decide_change,
+    decide_outcomes,
+    load_registered_rule,
+    read_outcome_rows,
+    rule_of,
+    rule_sha256,
+)
 from arci.schema import Verdict
 from arci.suite_schedule import arm_order
 
@@ -179,6 +186,18 @@ def _replay(
     if not isinstance(fmt, str) or fmt not in ("junit", "jsonl", "csv"):
         raise ValueError("unknown snapshot format")
     ext = "xml" if fmt == "junit" else fmt
+    if isinstance(rule, ChangeRule):
+        discovery = root / "discovery" / f"baseline.snapshot.{ext}"
+        parsed = read_outcome_rows(
+            read(discovery).decode("utf-8-sig"),
+            fmt=fmt,
+            path=str(discovery),
+            arm="baseline",
+            position=0,
+            tasks=None,
+        )
+        if parsed.rounds != (0,) or tuple(sorted(row.task_id for row in parsed.rows)) != rule.tasks:
+            raise ValueError("discovery snapshot differs from campaign registration")
     if rounds > rule.max_rounds:
         raise ValueError("too many rounds")
     predecessor: Path | None = None
@@ -340,6 +359,10 @@ def _spend(
     if manifest.costs.keys() - {path + ".json" for path in paths}:
         raise ValueError("cost for an unrecorded launch")
     prices = [manifest.costs.get(path + ".json") for path in paths]
+    if failure and failure.reason == "cleanup failed":
+        # The manifest may observe a price after the tracker stopped. That export
+        # could still be changing, so the campaign cannot attest to the final cost.
+        prices[-1] = None
     priced = [price for price in prices if price is not None]
     actual_cost = str(sum(priced)) if len(priced) == launches else None
     if summary.cost_usd != actual_cost:
@@ -521,11 +544,14 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         or (lines and re.fullmatch("[a-f0-9]{64}", lines[-1]))
     ):
         raise ValueError("missing campaign manifest")
-    directories = {
-        p.name
-        for p in root.iterdir()
-        if re.fullmatch(r"round-[0-9]+", p.name) and p.is_dir() and not p.is_symlink()
-    }
+    if manifest:
+        directories = {p.split("/", 1)[0] for p in manifest.evidence if p.startswith("round-")}
+    else:
+        directories = {
+            p.name
+            for p in root.iterdir()
+            if re.fullmatch(r"round-[0-9]+", p.name) and p.is_dir() and not p.is_symlink()
+        }
     if directories != {f"round-{n:03d}" for n in range(1, len(directories) + 1)}:
         raise ValueError("round directories out of sequence")
     if manifest and "discovery/launch-failure.json" in manifest.evidence:

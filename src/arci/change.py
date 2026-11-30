@@ -44,7 +44,7 @@ from arci.change_rule import (
 )
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
-from arci.importers import OutcomeValue, claude_plugin_eval, junit, promptfoo
+from arci.importers import OutcomeValue, claude_plugin_eval, promptfoo
 from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
@@ -554,7 +554,7 @@ class _Campaign:
                     if sig := self.cancellation.signum:
                         description = f"cancelled by {signal.Signals(sig).name} (exit {status})"
                         raise _Cancelled
-                if timed_out:
+                if timed_out and (group_stopped or not self.tracker):
                     status = f"timeout (exit {code})"
                     self.failure_status = ("timeout", status)
                     description = status
@@ -625,10 +625,10 @@ class _Campaign:
         try:
             source = content.decode("utf-8-sig")
             fmt = self.scored_format
+            parsed = read_outcome_rows(
+                source, fmt=fmt, path=str(path), arm=arm, position=number, tasks=self.tasks
+            )
             if fmt == "junit":
-                parsed = junit.read(
-                    source, path=str(path), arm=arm, position=number, tasks=self.tasks, seen=set()
-                )
                 stamps = {
                     _timestamp(stamp)
                     for suite in ElementTree.fromstring(source).iter()
@@ -638,10 +638,6 @@ class _Campaign:
                 if self.timestamps[arm] & stamps:
                     raise ValueError("repeated JUnit timestamp")
                 self.timestamps[arm].update(stamps)
-            else:
-                parsed = read_outcome_rows(
-                    source, fmt=fmt, path=str(path), arm=arm, position=number, tasks=self.tasks
-                )
             if tuple(parsed.rounds) != (number,):
                 raise ValueError(f"file round contradicts assigned round {number}")
         except Exception as exc:
