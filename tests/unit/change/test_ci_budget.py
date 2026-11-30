@@ -141,7 +141,7 @@ def test_capture_before_campaign_files(tmp_path: Path) -> None:
     }
     assert data["ci"] == {k: "field" for k in CI_FIELDS}
     assert data["started_at"] == now.astimezone(UTC).isoformat()
-    assert data["template_sha256"] == [hash_bytes(b"secret /home/private")]
+    assert data["template_sha256"] == {"baseline": hash_bytes(b"secret /home/private")}
     assert "secret" not in path.read_text() and "/home/" not in path.read_text()
     data = build_provenance(templates=[], fmt="jsonl", git=None, env={"TOKEN": "secret"}, now=now)
     assert "ci" not in data and "git" not in data

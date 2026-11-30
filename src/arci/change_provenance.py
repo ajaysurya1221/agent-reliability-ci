@@ -34,6 +34,9 @@ def capture_git(cwd: Path) -> dict[str, object] | None:
         return None
 
 
+_SIDES = ("baseline", "candidate")
+
+
 def build_provenance(
     *,
     templates: Sequence[str],
@@ -53,7 +56,13 @@ def build_provenance(
         "release": platform.release(),
         "machine": platform.machine(),
         "format": fmt,
-        "template_sha256": [hashlib.sha256(t.encode()).hexdigest() for t in templates],
+        # Labelled by side so a reader knows which template each digest belongs to.
+        "template_sha256": {
+            (_SIDES[i] if i < len(_SIDES) else f"template_{i + 1}"): hashlib.sha256(
+                t.encode()
+            ).hexdigest()
+            for i, t in enumerate(templates)
+        },
         "started_at": now.astimezone(UTC).isoformat(),
     }
     if git is not None:

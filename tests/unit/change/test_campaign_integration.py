@@ -94,7 +94,7 @@ def test_round_admission(
     monkeypatch.setattr("arci.change.BudgetTracker", tracker)
     assert fixture(root, *limit) == 2
     report = build_report(root)
-    assert report.rounds == rounds and report.stop_reason == "budget"
+    assert report.rounds == rounds and report.stop_reason.startswith("stopped by budget")
     assert (
         report.budget
         and report.budget.reasons == reasons
@@ -273,7 +273,8 @@ def test_provenance_precedes_discovery_and_git_precedes_files(tmp_path: Path) ->
         "git",
     }
     assert data["git"] == {"dirty": False, "commit": commit} and data["ci"] == ci
-    assert data["template_sha256"] == [hashlib.sha256(cmd.encode()).hexdigest()] * 2
+    digest = hashlib.sha256(cmd.encode()).hexdigest()
+    assert data["template_sha256"] == {"baseline": digest, "candidate": digest}
     assert b"secret-fixture" not in raw and str(tmp_path).encode() not in raw
 
 

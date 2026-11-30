@@ -444,6 +444,11 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
             flags = errored_round_flags(decision.history)
         elif not rounds:
             explanation = "Stopped by budget before any evaluated round."
+    stop_text = stop
+    if stop == "budget":
+        named = ", ".join(spend.reasons) if spend else ""
+        base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
+        stop_text = f"{base} ({named})" if named else base
     threshold = "40" if isinstance(rule, ChangeRule) else str(rule_of(rule).threshold)
     return Report(
         schema="arci-change-report/1",
@@ -456,7 +461,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         pairs=history[-1].pairs if history else 0,
         rounds=rounds,
         cap=rule.max_rounds,
-        stop_reason=stop,
+        stop_reason=stop_text,
         budget=spend,
         cost_fields=manifest.cost_fields if manifest else {},
         threshold=threshold,

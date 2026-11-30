@@ -267,7 +267,8 @@ def test_sealed_budget_stop_equals_replayed_prefix(same: Path, tmp_path: Path, r
     )
     seal(root, "INCONCLUSIVE", 2, "budget")
     report = build_report(root)
-    assert (report.verdict, report.rounds, report.stop_reason) == ("INCONCLUSIVE", rounds, "budget")
+    assert (report.verdict, report.rounds, report.stop_reason)[:2] == ("INCONCLUSIVE", rounds)
+    assert report.stop_reason.startswith("stopped by budget")
     if rounds:
         prefix = json.loads((root / f"round-{rounds:03d}" / "decision.json").read_text())
         assert (
