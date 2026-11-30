@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue
@@ -20,6 +20,9 @@ READER = "claude-plugin-eval/1"
 TESTED_VERSIONS = ("2.1.322",)
 PROBLEM_CODES = ("identity_unverified", "archive_not_probed")
 UNKNOWN_PROBLEM = "plugin reported a problem ARCI does not recognise"
+# Real exports nest 9 levels. Python's own limit differs by version (3.14 parses 30000 nested
+# arrays), so the reader bounds depth itself and the refusal is the same everywhere.
+MAX_DEPTH = 64
 
 
 class PluginEvalError(ValueError):
@@ -246,6 +249,7 @@ def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
         doc = json.loads(
             text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
         )
+        _bounded_depth(doc)
         # Includes unknown fields, keys, and strings in the unselected arm.
         json.dumps(doc, ensure_ascii=False, default=str).encode("utf-8")
         return _read_export(_object(doc, "input"), arm)
@@ -257,6 +261,21 @@ def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
         raise PluginEvalError("JSON nesting is too deep") from exc
     except (ValueError, InvalidOperation) as exc:
         raise PluginEvalError("input is not valid UTF-8 JSON") from exc
+
+
+def _bounded_depth(doc: object) -> None:
+    pending: list[tuple[object, int]] = [(doc, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if isinstance(value, dict):
+            children: list[object] = list(cast("dict[str, object]", value).values())
+        elif isinstance(value, list):
+            children = list(cast("list[object]", value))
+        else:
+            continue
+        if depth > MAX_DEPTH:
+            raise PluginEvalError("JSON nesting is too deep")
+        pending.extend((child, depth + 1) for child in children)
 
 
 def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
