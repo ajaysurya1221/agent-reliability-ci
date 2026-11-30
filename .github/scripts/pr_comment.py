@@ -114,13 +114,22 @@ def _body(env: Mapping[str, str], repository: str) -> str:
     except ValueError:
         valid_url = False
     try:
-        summary = Path(env["ARCI_SUMMARY"]).read_text(encoding="utf-8") if valid_url else ""
+        summary = Path(env["ARCI_SUMMARY"]).read_text(encoding="utf-8")
     except (OSError, ValueError, KeyError):
         summary = ""
-    if not summary.strip():
+    headings = [
+        line.removeprefix("## ")
+        for line in summary.splitlines()
+        if line.startswith(("VERDICT:", "## VERDICT:"))
+    ]
+    # With no artifact receipt, a stale summary must not replace the current verdict.
+    if not summary.strip() or (
+        not valid_url
+        and (not headings or not fallback or headings[0].split()[:2] != ["VERDICT:", verdict])
+    ):
         return prefix + fallback + "Report unavailable.\n"
-    suffix = f"\n\n[Download HTML report]({artifact_url})\n"
-    notice = "\n\nSummary truncated at a section boundary; see HTML report."
+    suffix = f"\n\n[Download artifact]({artifact_url})\n" if valid_url else "\n"
+    notice = "\n\nSummary truncated at a section boundary."
     budget = 65000 - len(prefix.encode()) - len(suffix.encode()) - len(notice.encode())
     kept: list[str] = []
     size = 0

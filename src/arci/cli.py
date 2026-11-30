@@ -1110,6 +1110,16 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         "--plan-only", action="store_true", help="stop after discovery and registration"
     )
 
+    report_change = commands.add_parser(
+        "change-report",
+        help="verify and summarize a completed check-change campaign",
+        allow_abbrev=False,
+    )
+    report_change.add_argument("campaign", type=Path)
+    report_change.add_argument("--markdown", type=Path)
+    report_change.add_argument("--json", type=Path)
+    report_change.add_argument("--redact-task-ids", action="store_true")
+
     verdict = commands.add_parser(
         "verdict",
         help="decide from imported outcomes",
@@ -1210,6 +1220,15 @@ def _dispatch(values: dict[str, object]) -> int:
             arm=cast(str | None, values["arm"]),
             prompt=cast(int | None, values["prompt"]),
             provider=cast(str | None, values["provider"]),
+        )
+    if command == "change-report":
+        from arci.change_report import change_report
+
+        return change_report(
+            cast(Path, values["campaign"]),
+            cast(Path | None, values["markdown"]),
+            cast(Path | None, values["json"]),
+            redact_task_ids=cast(bool, values["redact_task_ids"]),
         )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change

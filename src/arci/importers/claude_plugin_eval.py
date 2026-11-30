@@ -392,3 +392,37 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         judge_model=_optional_string(suite.get("judgeModel")),
         threshold=threshold,
     )
+
+
+def reported_cost(raw: bytes) -> tuple[Fraction, str] | None:
+    """Return the exact reported USD total; judgeCostUsd is never added separately."""
+
+    def amount(value: object) -> Fraction:
+        number = _number(value, "costUsd")
+        if number < 0:
+            raise PluginEvalError("negative launch cost")
+        return Fraction(number)
+
+    try:
+        doc = _object(
+            json.loads(
+                raw.decode(), object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
+            ),
+            "export",
+        )
+        if "costUsd" in doc:
+            return amount(doc["costUsd"]), "costUsd"
+        total: Fraction | None = None
+        for case in _array(doc.get("cases"), "cases"):
+            arms = _object(_object(case, "case").get("arms"), "arms")
+            for side in ("with", "without"):
+                for run in _array(arms.get(side, []), "runs"):
+                    total = (total or Fraction(0)) + amount(_object(run, "run").get("costUsd"))
+        return (total, "runs[].costUsd") if total is not None else None
+    except (ValueError, InvalidOperation, RecursionError, OverflowError):
+        return None
+
+
+def launch_cost(raw: bytes) -> Fraction | None:
+    cost = reported_cost(raw)
+    return cost[0] if cost is not None else None

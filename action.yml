@@ -5,9 +5,51 @@ branding:
   color: blue
 
 inputs:
+  mode:
+    description: Run a sealed experiment (run) or compare two trusted commands (check-change).
+    default: run
   manifest:
     description: Path to the sealed experiment manifest (JSON).
-    required: true
+    required: false
+  baseline:
+    description: "Baseline command template containing {out}."
+  candidate:
+    description: "Candidate command template containing {out}."
+  format:
+    description: "Result format for check-change."
+    default: "junit"
+  margin:
+    description: "Allowed mean loss."
+  max-rounds:
+    description: "Maximum evaluated rounds."
+  timeout-seconds:
+    description: "Timeout for one launch."
+  cluster:
+    description: "Statistical unit (none or round)."
+  floor:
+    description: "Minimum candidate pass rate."
+  critical:
+    description: "Critical task IDs, one per line."
+  critical-margin:
+    description: "Allowed loss for critical tasks."
+  max-launches:
+    description: "Launch ceiling including discovery."
+  max-minutes:
+    description: "Elapsed time limit for admitting a round."
+  max-cost-usd:
+    description: "Observed spend limit for round admission."
+  out-dir:
+    description: "New directory for the change campaign."
+    default: "arci-change"
+  redact-task-ids:
+    description: "Replace task IDs in the report."
+    default: "false"
+  upload-evidence:
+    description: "Upload campaign evidence."
+    default: "false"
+  include-launch-output:
+    description: "Include raw results and launch output in an evidence upload."
+    default: "false"
   out:
     description: Directory for the run store.
     required: false
@@ -33,17 +75,42 @@ inputs:
 outputs:
   verdict:
     description: PASS, BLOCK, INCONCLUSIVE or ERROR.
-    value: ${{ steps.gate.outputs.verdict || steps.comment_gate.outputs.verdict }}
+    value: ${{ steps.gate.outputs.verdict || steps.comment_gate.outputs.verdict || steps.change_gate.outputs.verdict }}
+
+  report:
+    description: Path to the verified check-change Markdown report on the runner.
+    value: ${{ steps.change_report.outputs.report }}
+  exit-code:
+    description: Exit status of check-change before applying the inconclusive policy.
+    value: ${{ steps.campaign.outputs.code }}
 
 runs:
   using: composite
   steps:
+    - name: Validate mode and required inputs
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        MANIFEST: ${{ inputs.manifest }}
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        case "$MODE" in
+          run) test -n "$MANIFEST" || { echo 'manifest is required in run mode' >&2; exit 3; } ;;
+          check-change)
+            test -n "$BASELINE" && test -n "$CANDIDATE" || { echo 'both command templates are required' >&2; exit 3; }
+            test -n "$OUT_DIR" && test ! -e "$OUT_DIR" && test ! -L "$OUT_DIR" || { echo 'out-dir must be new' >&2; exit 3; } ;;
+          *) echo 'unknown ARCI mode' >&2; exit 3 ;;
+        esac
     - name: Install arci
       shell: bash
-      run: python -m pip install --disable-pip-version-check --quiet "${{ github.action_path }}"
+      env:
+        ARCI_ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --disable-pip-version-check --quiet "$ARCI_ACTION_PATH"
     - name: Run the frozen experiment and gate
       id: gate
-      if: ${{ inputs.pr-comment != 'true' }}
+      if: ${{ inputs.mode == 'run' && inputs.pr-comment != 'true' }}
       shell: bash
       env:
         ARCI_MANIFEST: ${{ inputs.manifest }}
@@ -67,7 +134,7 @@ runs:
         exit "$code"
     - name: Run the frozen experiment and gate
       id: comment_gate
-      if: ${{ inputs.pr-comment == 'true' }}
+      if: ${{ inputs.mode == 'run' && inputs.pr-comment == 'true' }}
       shell: bash
       env:
         ARCI_MANIFEST: ${{ inputs.manifest }}
@@ -91,7 +158,7 @@ runs:
         exit "$code"
     - name: Prepare offline HTML report
       id: report
-      if: ${{ always() && inputs.pr-comment == 'true' && steps.comment_gate.outcome != 'skipped' }}
+      if: ${{ always() && inputs.mode == 'run' && inputs.pr-comment == 'true' && steps.comment_gate.outcome != 'skipped' }}
       continue-on-error: true
       shell: bash
       env:
@@ -99,7 +166,7 @@ runs:
       run: python "$ARCI_ACTION_PATH/.github/scripts/prepare_report.py"
     - name: Upload HTML report
       id: artifact
-      if: ${{ always() && inputs.pr-comment == 'true' && steps.report.outputs.report_dir != '' }}
+      if: ${{ always() && inputs.mode == 'run' && inputs.pr-comment == 'true' && steps.report.outputs.report_dir != '' }}
       continue-on-error: true
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
@@ -107,7 +174,7 @@ runs:
         path: ${{ steps.report.outputs.report_dir }}/report.html
         if-no-files-found: error
     - name: Update pull request comment
-      if: ${{ always() && inputs.pr-comment == 'true' }}
+      if: ${{ always() && inputs.mode == 'run' && inputs.pr-comment == 'true' }}
       continue-on-error: true
       shell: bash
       env:
@@ -120,3 +187,120 @@ runs:
         ARCI_ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
         ARCI_ACTION_PATH: ${{ github.action_path }}
       run: python "$ARCI_ACTION_PATH/.github/scripts/pr_comment.py"
+    - name: Run the change campaign
+      id: campaign
+      if: ${{ inputs.mode == 'check-change' }}
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        FORMAT: ${{ inputs.format }}
+        OUT_DIR: ${{ inputs.out-dir }}
+        MARGIN: ${{ inputs.margin }}
+        MAX_ROUNDS: ${{ inputs.max-rounds }}
+        TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        CLUSTER: ${{ inputs.cluster }}
+        FLOOR: ${{ inputs.floor }}
+        CRITICAL: ${{ inputs.critical }}
+        CRITICAL_MARGIN: ${{ inputs.critical-margin }}
+        MAX_LAUNCHES: ${{ inputs.max-launches }}
+        MAX_MINUTES: ${{ inputs.max-minutes }}
+        MAX_COST_USD: ${{ inputs.max-cost-usd }}
+      run: |
+        args=(--baseline "$BASELINE" --candidate "$CANDIDATE" --format "$FORMAT" --out-dir "$OUT_DIR")
+        for key in MARGIN MAX_ROUNDS TIMEOUT_SECONDS CLUSTER FLOOR CRITICAL_MARGIN MAX_LAUNCHES MAX_MINUTES MAX_COST_USD; do
+          if [[ -n "${!key}" ]]; then
+            flag=$(printf '%s' "$key" | tr '[:upper:]_' '[:lower:]-')
+            args+=("--$flag" "${!key}")
+          fi
+        done
+        while IFS= read -r task; do
+          [[ -z "$task" ]] || args+=(--critical "$task")
+        done <<< "$CRITICAL"
+        code=0
+        arci check-change "${args[@]}" >/dev/null 2>&1 || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+    - name: Verify the campaign and publish the summary
+      id: change_report
+      if: ${{ inputs.mode == 'check-change' }}
+      shell: bash
+      env:
+        OUT_DIR: ${{ inputs.out-dir }}
+        REDACT: ${{ inputs.redact-task-ids }}
+        CAMPAIGN_CODE: ${{ steps.campaign.outputs.code }}
+      run: |
+        report=$(mktemp "$RUNNER_TEMP/arci-change-report.XXXXXXXX")
+        args=(--markdown "$report")
+        if [[ "$REDACT" == true ]]; then args+=(--redact-task-ids); fi
+        code=0
+        arci change-report "${args[@]}" -- "$OUT_DIR" || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        if [[ "$code" == "$CAMPAIGN_CODE" && "$code" =~ ^[012]$ && -s "$report" ]]; then
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+        else
+          echo '## VERDICT: ERROR (exit 3)' >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Stage change evidence
+      id: stage
+      if: ${{ inputs.mode == 'check-change' && inputs.upload-evidence == 'true' }}
+      shell: bash
+      env:
+        OUT_DIR: ${{ inputs.out-dir }}
+        INCLUDE_OUTPUT: ${{ inputs.include-launch-output }}
+      run: |
+        python - <<'PY'
+        import os
+        from pathlib import Path
+        from tempfile import mkdtemp
+        from arci.change_manifest import stage_evidence
+        dest = Path(mkdtemp(dir=os.environ["RUNNER_TEMP"])) / "evidence"
+        stage_evidence(Path(os.environ["OUT_DIR"]), dest, include_launch_output=os.environ["INCLUDE_OUTPUT"] == "true")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            print(f"path={dest}", file=stream)
+        PY
+    - name: Upload change evidence
+      id: change_artifact
+      if: ${{ inputs.mode == 'check-change' && inputs.upload-evidence == 'true' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: arci-change-${{ github.run_id }}
+        path: ${{ steps.stage.outputs.path }}
+        include-hidden-files: true
+        if-no-files-found: error
+    - name: Update change report comment
+      if: ${{ inputs.mode == 'check-change' && inputs.pr-comment == 'true' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARCI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        ARCI_MANIFEST: ${{ inputs.out-dir }}
+        ARCI_COMMENT_ID: ${{ inputs.comment-id }}
+        ARCI_SUMMARY: ${{ steps.change_report.outputs.report }}
+        ARCI_ARTIFACT_URL: ${{ steps.change_artifact.outputs.artifact-url }}
+        ARCI_ACTION_PATH: ${{ github.action_path }}
+        CAMPAIGN_CODE: ${{ steps.campaign.outputs.code }}
+      run: |
+        case "$CAMPAIGN_CODE" in
+          0) verdict=PASS ;; 1) verdict=BLOCK ;; 2) verdict=INCONCLUSIVE ;; *) verdict=ERROR ;;
+        esac
+        if [[ -z "$ARCI_SUMMARY" ]]; then verdict=ERROR; fi
+        ARCI_VERDICT="$verdict" python "$ARCI_ACTION_PATH/.github/scripts/pr_comment.py"
+    - name: Apply the change verdict
+      id: change_gate
+      if: ${{ inputs.mode == 'check-change' }}
+      shell: bash
+      env:
+        CAMPAIGN_CODE: ${{ steps.campaign.outputs.code }}
+        REPORT: ${{ steps.change_report.outputs.report }}
+        ALLOW_INCONCLUSIVE: ${{ inputs.allow-inconclusive }}
+      run: |
+        code=$CAMPAIGN_CODE
+        if [[ -z "$REPORT" ]]; then code=3; fi
+        case "$code" in
+          0) verdict=PASS ;; 1) verdict=BLOCK ;; 2) verdict=INCONCLUSIVE ;; *) verdict=ERROR; code=3 ;;
+        esac
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        if [[ "$code" == 2 && "$ALLOW_INCONCLUSIVE" == true ]]; then exit 0; fi
+        exit "$code"

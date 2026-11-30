@@ -210,3 +210,71 @@ This command does not import those campaigns, read multi-epoch Inspect AI logs, 
 versions, run launches in parallel, resume an interrupted campaign or add new statistics.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
+
+## Run the gate in GitHub Actions
+
+After checking out the trusted repository and setting up Python, a workflow testing this
+Action from the same checkout can run the bundled 20-task suite:
+
+```yaml
+- uses: ./
+  with:
+    mode: check-change
+    format: jsonl
+    baseline: python -m arci.examples.change_fixture old {out}
+    candidate: python -m arci.examples.change_fixture new {out}
+    out-dir: arci-change
+    redact-task-ids: 'true'
+```
+
+The fixture gives BLOCK in round 1. Using `old` for both commands gives PASS in round 4.
+Replace these templates with your own suite to gate a change. Templates execute with the
+job's permissions. Review them and their dependencies as you would any other workflow step.
+
+The Action writes the verified Markdown to the job summary. Its `verdict`, `exit-code`
+and `report` outputs give the result, the campaign status and the local Markdown path.
+BLOCK and ERROR fail the check. INCONCLUSIVE also fails unless `allow-inconclusive`
+is `true`. Set `pr-comment: 'true'` with `pull-requests: write` to update a sticky comment.
+Use `comment-id` to distinguish independent checks in one job.
+
+By default only the report is published. Set `upload-evidence: 'true'` to retain the
+campaign as an artifact. Evidence includes the command templates and scored snapshots
+(which can contain full JUnit XML). Adding `include-launch-output: 'true'` also uploads
+raw exports, stdout and stderr. These files can expose credentials, prompts, model text
+and home paths. Task redaction applies only to the report.
+
+Use a secretless job for fork pull requests, with fixtures or a free local suite.
+GitHub withholds secrets from fork `pull_request` jobs even when a maintainer adds a label.
+Run paid suites on trusted revisions, such as a default-branch push, a merge queue with a
+trusted revision, or a maintainer's `workflow_dispatch` on a reviewed commit. Never check
+out a fork's code in a job with credentials, including under `pull_request_target`.
+
+## Round admission and spend
+
+The version-2 budget inputs apply before each evaluated round. Discovery counts as one
+launch. With `max-launches: '9'`, at most four evaluated rounds fit. `max-minutes` measures
+monotonic elapsed time from the start of discovery. An admitted round finishes even if it
+runs past the time cap. `max-cost-usd` is available for `claude-plugin-eval` results.
+Admission requires room for twice the most expensive launch observed so far, in addition
+to actual spend. A more expensive final round can take spend above the cap. Each launch
+uses the top-level `costUsd` or, when absent, the sum of the runs' `costUsd`. Missing or
+invalid cost with a money cap gives ERROR. ARCI does not add `judgeCostUsd` separately.
+
+A crossing stands at the round that produced it. Exhausting a budget without a crossing
+gives INCONCLUSIVE, including when discovery used too much budget to admit round 1.
+The CLI spellings are `--max-launches`, `--max-minutes` and `--max-cost-usd`.
+
+## Verify and share a report
+
+```sh
+arci change-report prompt-comparison --markdown review.md --json review.json --redact-task-ids
+```
+
+With no output paths, the command prints Markdown. Choose destinations outside the
+campaign. The report returns the verdict's exit code (0, 1 or 2), or 3 when verification
+fails. Version 1 verifies the registered rule and replays the sealed decisions against
+local scored snapshots. Its launch output and file sizes are outside that check and it
+has no provenance. Version 2 also verifies the manifest. Its entry for `verdict.txt`
+covers every byte up to the final digest line. That line contains the digest of the manifest
+itself. Evidence files must be present. Launch output may be omitted from an artifact and
+is checked when present.
