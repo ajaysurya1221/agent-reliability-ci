@@ -57,6 +57,7 @@ from arci.suite_stats import (
     check_rule_plan,
     default_max_errored_pairs,
     default_max_rounds,
+    never_differs_pass_round,
 )
 
 Arm = Literal["baseline", "candidate"]
@@ -125,7 +126,7 @@ def rule_of(rule: OutcomeRule) -> SuiteRule:
     )
 
 
-def outcome_rule_fields(raw: object) -> OutcomeRule:
+def outcome_rule_fields(raw: object, *, round_units: bool = False) -> OutcomeRule:
     """Validate fields in the ADR's explicit order, before checking the plan."""
     if not isinstance(raw, dict):
         raise ValueError("expected a mapping")
@@ -186,7 +187,16 @@ def outcome_rule_fields(raw: object) -> OutcomeRule:
         raise ValueError("stakes must be in (0, 1)")
     if any(a >= b for a, b in pairwise(parsed_stakes)):
         raise ValueError("stakes must be strictly increasing")
-    rounds = field("max_rounds", default_max_rounds(n))
+    default_cap = default_max_rounds(n)
+    if round_units and "max_rounds" not in values:
+        unit_rule = SuiteRule(
+            Fraction(alpha), Fraction(margin), tuple(parsed_stakes), 1, 100_000 // n
+        )
+        ties = never_differs_pass_round(unit_rule)
+        if ties is None:
+            raise ValueError("budget cannot establish PASS for a candidate that never differs")
+        default_cap = max(default_cap, ties)
+    rounds = field("max_rounds", default_cap)
     if type(rounds) is not int or rounds < 1 or n * rounds > 100_000:
         raise ValueError("max_rounds must be a positive integer with at most 100000 pairs")
     tolerance = field("max_errored_pairs", default_max_errored_pairs(n, rounds))
@@ -239,11 +249,13 @@ def load_rule(path: PathLike) -> OutcomeRule:
         raise OutcomeError(text("E15", reason=reason)) from None
 
 
-def load_registered_rule(path: PathLike) -> OutcomeRule | ChangeRule:
+def load_registered_rule(
+    path: PathLike, *, read: Callable[[Path], bytes] = Path.read_bytes
+) -> OutcomeRule | ChangeRule:
     """Select the validating loader from the schema in the same bytes it reads."""
     error_class = OutcomeError
     try:
-        raw = yaml.load(Path(path).read_text(encoding="utf-8-sig"), Loader=_RuleLoader)
+        raw = yaml.load(read(Path(path)).decode("utf-8-sig"), Loader=_RuleLoader)
         if isinstance(raw, dict) and raw.get("schema_version") == "arci-change/2":
             error_class = InvalidChangeRule
             return change_from_mapping(raw)
@@ -399,6 +411,7 @@ def _read_inputs(
     score: str | None,
     pass_at_least: str | None,
     discovery: bool = False,
+    read: Callable[[Path], bytes] = Path.read_bytes,
 ) -> _Inputs:
     from arci.importers import inspect_log, junit
 
@@ -419,7 +432,7 @@ def _read_inputs(
                     inspect_count += 1
                     if inspect_count > 1 and not discovery:
                         raise OutcomeError(text("E9", arm=arm))
-                data = Path(input_path).read_bytes()
+                data = read(Path(input_path))
                 source = data.decode("utf-8-sig")
                 # Discovery deduplicates between files, never within one file.
                 file_seen = set[tuple[str, int]]() if discovery else seen
@@ -525,9 +538,9 @@ def empty_decision(
     )
 
 
-def _previous(path: PathLike) -> OutcomeDecision:
+def _previous(path: PathLike, read: Callable[[Path], bytes]) -> OutcomeDecision:
     try:
-        raw = loads_json(Path(path).read_text(encoding="utf-8-sig"))
+        raw = loads_json(read(Path(path)).decode("utf-8-sig"))
         # Bound the embedded rational before the record model converts it to Fraction.
         if isinstance(raw, dict) and isinstance(raw.get("rule"), dict):
             threshold = raw["rule"].get("pass_at_least")
@@ -799,6 +812,7 @@ def decide_change(
     *,
     fmt: str = "auto",
     previous: PathLike | None = None,
+    read: Callable[[Path], bytes] = Path.read_bytes,
 ) -> ChangeDecision:
     common = dict(rule=rule, rule_sha256=rule_sha256(rule), rounds_registered=rule.max_rounds)
     try:
@@ -809,6 +823,7 @@ def decide_change(
             tasks=frozenset(rule.tasks),
             score=rule.score,
             pass_at_least=rule.pass_at_least,
+            read=read,
         )
         k = _validate_rounds(data, rule)
         counts = {task: _Counts() for task in rule.tasks}
@@ -890,7 +905,7 @@ def decide_change(
         )
         result = ChangeDecision.create(**fields)
         if previous is not None:
-            seal = check_previous(Path(previous), result, prefix_tasks)
+            seal = check_previous(Path(previous), result, prefix_tasks, read=read)
             result = ChangeDecision.create(**fields, previous_sha256=seal)
         return result
     except (ValueError, OSError) as exc:
@@ -906,6 +921,7 @@ def decide_outcomes(
     *,
     fmt: str = "auto",
     previous: PathLike | None = None,
+    read: Callable[[Path], bytes] = Path.read_bytes,
     registered: OutcomeRule | None = None,
 ) -> OutcomeDecision:
     """Never raise: malformed inputs produce the fixed sealed ERROR template."""
@@ -916,7 +932,7 @@ def decide_outcomes(
             if not paths:
                 raise OutcomeError(text("E16", arm=arm))
         rule = registered or load_rule(rule_path)
-        predecessor = _previous(previous) if previous is not None else None
+        predecessor = _previous(previous, read) if previous is not None else None
         if predecessor is not None:
             if predecessor.verdict is Verdict.ERROR:
                 raise OutcomeError(text("E25", path=previous))
@@ -929,6 +945,7 @@ def decide_outcomes(
             tasks=frozenset(rule.tasks),
             score=rule.score,
             pass_at_least=rule.pass_at_least,
+            read=read,
         )
         k = _validate_rounds(data, rule)
         validated = k

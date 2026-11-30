@@ -11,6 +11,7 @@ import stat
 from collections.abc import Generator, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from fractions import Fraction
 from io import BufferedReader
 from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile
@@ -25,13 +26,15 @@ class ManifestCheck:
     verdict_line: str
     stop_reason: str
     cost_fields: dict[str, int]
+    costs: dict[str, Fraction]
+    evidence: dict[str, bytes]
 
 
 def _kind(name: str) -> str:
     if name in {"rule.yaml", "rule.sha256", "plan.json", "verdict.txt", "provenance.json"}:
         return "evidence"
     if re.fullmatch(
-        r"(?:round-[0-9]+|discovery)/(?:(?:baseline|candidate)\.(?:snapshot\.(?:xml|csv|jsonl)|exit)|decision\.json)",
+        r"(?:round-[0-9]+|discovery)/(?:(?:baseline|candidate)\.(?:snapshot\.(?:xml|csv|jsonl)|exit)|decision\.json|launch-failure\.json)",
         name,
     ):
         return "evidence"
@@ -82,40 +85,49 @@ def _names(root: Path) -> Iterator[str]:
             yield (Path(folder) / name).relative_to(root).as_posix()
 
 
-def _reports_cost(campaign: Path) -> bool:
+def _reports_cost(metadata: bytes) -> bool:
+    record = loads_json(metadata.decode())
+    return isinstance(record, dict) and record.get("format") == "claude-plugin-eval"
+
+
+def _campaign_reports_cost(campaign: Path) -> bool:
     try:
         with _open_file(campaign, "plan.json") as stream:
-            plan = loads_json(stream.read().decode())
+            return _reports_cost(stream.read())
     except FileNotFoundError:
-        # A launch can fail before discovery creates the registration.
-        return False
-    return isinstance(plan, dict) and plan.get("format") == "claude-plugin-eval"
+        # Discovery can fail before there is a registered plan.
+        try:
+            with _open_file(campaign, "provenance.json") as stream:
+                return _reports_cost(stream.read())
+        except FileNotFoundError:
+            return False
 
 
-def _entry(
-    campaign: Path, name: str, reports_cost: bool, trailer: bytes = b""
-) -> dict[str, object]:
-    entry: dict[str, object] = {"path": name, "kind": _kind(name)}
+_EXPORT = re.compile(r"(?:discovery|round-[0-9]+)/(?:baseline|candidate)\.json")
+
+
+def _metadata(name: str, size: int, digest: str) -> dict[str, object]:
+    return {"path": name, "kind": _kind(name), "size": size, "sha256": digest}
+
+
+def _entry(campaign: Path, name: str, reports_cost: bool) -> dict[str, object]:
     with _open_file(campaign, name) as stream:
+        if reports_cost and _EXPORT.fullmatch(name):
+            raw = stream.read()
+            entry = _metadata(name, len(raw), hash_bytes(raw))
+            if cost := reported_cost(raw):
+                entry.update(cost_field=cost[1], cost_usd=str(cost[0]))
+            return entry
         if name == "verdict.txt":
             data = stream.read()
-            if trailer and not data.endswith(trailer):
-                raise ValueError("missing manifest digest line")
-            payload = data.removesuffix(trailer)
-            if not payload.endswith(b"\n"):
+            if not data.endswith(b"\n"):
                 raise ValueError("incomplete transcript")
-            size, digest = len(payload), hash_bytes(payload)
-        elif reports_cost and re.fullmatch(
-            r"(?:discovery|round-[0-9]+)/(?:baseline|candidate)\.json", name
-        ):
-            raw = stream.read()
-            size, digest = len(raw), hash_bytes(raw)
-            if cost := reported_cost(raw):
-                entry["cost_field"] = cost[1]
-        else:
-            size = os.fstat(stream.fileno()).st_size
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    return entry | {"size": size, "sha256": digest}
+            return _metadata(name, len(data), hash_bytes(data))
+        return _metadata(
+            name,
+            os.fstat(stream.fileno()).st_size,
+            hashlib.file_digest(stream, "sha256").hexdigest(),
+        )
 
 
 def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> str:
@@ -123,7 +135,7 @@ def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> st
     destination = campaign / "manifest.json"
     if os.path.lexists(destination):
         raise FileExistsError("campaign manifest already exists")
-    reports_cost = _reports_cost(campaign)
+    reports_cost = _campaign_reports_cost(campaign)
     entries = [_entry(campaign, name, reports_cost) for name in sorted(_names(campaign))]
     manifest = {
         "schema": "arci-change-manifest/1",
@@ -143,10 +155,11 @@ def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> st
     return hash_bytes(raw)
 
 
-def verify_manifest(campaign: Path, expected_sha256: str) -> ManifestCheck:
+def verify_manifest(campaign: Path, expected_sha256: str | None = None) -> ManifestCheck:
     with _open_file(campaign, "manifest.json") as stream:
         raw = stream.read()
-    if hash_bytes(raw) != expected_sha256:
+    digest = hash_bytes(raw)
+    if expected_sha256 is not None and digest != expected_sha256:
         raise ValueError("manifest digest mismatch")
     doc = loads_json(raw.decode())
     if (
@@ -156,8 +169,8 @@ def verify_manifest(campaign: Path, expected_sha256: str) -> ManifestCheck:
     ):
         raise ValueError("invalid campaign manifest")
     seen: set[str] = set()
-    reports_cost = _reports_cost(campaign)
-    cost_fields: dict[str, int] = {}
+    evidence: dict[str, bytes] = {}
+    outputs: list[tuple[str, dict[str, object]]] = []
     present = set(_names(campaign)) - {"manifest.json"}
     for entry in doc["files"]:
         if not isinstance(entry, dict) or not isinstance(name := entry.get("path"), str):
@@ -172,22 +185,58 @@ def verify_manifest(campaign: Path, expected_sha256: str) -> ManifestCheck:
             or not re.fullmatch("[a-f0-9]{64}", str(entry.get("sha256")))
         ):
             raise ValueError("invalid manifest file metadata")
-        if "cost_field" in entry:
-            field = entry["cost_field"]
-            if not reports_cost or field not in ("costUsd", "runs[].costUsd"):
+        if _kind(name) == "launch-output":
+            outputs.append((name, entry))
+            continue
+        with _open_file(campaign, name) as stream:
+            data = stream.read()
+        if name == "verdict.txt":
+            footer = (digest + "\n").encode()
+            if not data.endswith(b"\n" + footer):
+                raise ValueError("missing manifest digest line")
+            data = data[: -len(footer)]
+        if _metadata(name, len(data), hash_bytes(data)) != entry:
+            raise ValueError("campaign file differs from manifest")
+        evidence[name] = data
+    if present - seen or "verdict.txt" not in evidence:
+        raise ValueError("incomplete manifest inventory")
+    reports_cost = _reports_cost(evidence.get("plan.json", evidence.get("provenance.json", b"{}")))
+    cost_fields: dict[str, int] = {}
+    costs: dict[str, Fraction] = {}
+    for name, entry in outputs:
+        field = entry.get("cost_field")
+        if field is not None:
+            if (
+                not reports_cost
+                or not _EXPORT.fullmatch(name)
+                or not isinstance(field, str)
+                or field not in ("costUsd", "runs[].costUsd")
+            ):
                 raise ValueError("invalid launch cost field")
             cost_fields[field] = cost_fields.get(field, 0) + 1
-        if name not in present and _kind(name) == "launch-output":
+        amount = entry.get("cost_usd")
+        if amount is not None:
+            if (
+                not field
+                or not isinstance(amount, str)
+                or not re.fullmatch(r"[0-9]+(?:/[1-9][0-9]*)?", amount)
+            ):
+                raise ValueError("invalid launch cost")
+            costs[name] = Fraction(amount)
+        if name not in present:
             if (campaign / name).exists():
                 raise ValueError("launch output replaced by a directory")
             continue
-        if _entry(campaign, name, reports_cost, (expected_sha256 + "\n").encode()) != entry:
+        actual = _entry(campaign, name, reports_cost)
+        # Older inventories retained only the cost source. Recover the amount
+        # from the verified export when the artifact includes it.
+        if amount is None and "cost_usd" in actual:
+            costs[name] = Fraction(str(actual.pop("cost_usd")))
+        if actual != entry:
             raise ValueError("campaign file differs from manifest")
-    if present - seen or "verdict.txt" not in seen:
-        raise ValueError("incomplete manifest inventory")
     if not isinstance(doc.get("verdict_line"), str) or not isinstance(doc.get("stop_reason"), str):
         raise ValueError("invalid manifest conclusion")
-    return ManifestCheck(doc["verdict_line"], doc["stop_reason"], cost_fields)
+    return ManifestCheck(doc["verdict_line"], doc["stop_reason"], cost_fields, costs, evidence)
 
 
 def stage_evidence(campaign: Path, destination: Path, *, include_launch_output: bool) -> None:

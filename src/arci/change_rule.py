@@ -128,7 +128,9 @@ def from_mapping(raw: dict[str, Any]) -> ChangeRule:
         raise ValueError("invalid cluster or critical tasks")
     if not isinstance(dc, str) or (floor is not None and not isinstance(floor, str)):
         raise ValueError("floor and critical_margin must be rational strings")
-    base = outcome_rule_fields({**clean, "schema_version": "arci-outcomes/1"})
+    base = outcome_rule_fields(
+        {**clean, "schema_version": "arci-outcomes/1"}, round_units=cluster == "round"
+    )
     if not base.fixed_before_runs:
         raise ValueError("v2 requires fixed_before_runs: true")
     if not critical and rate(dc, "critical-margin", zero=True):
@@ -278,18 +280,17 @@ class Design:
     def check_plan(self, cap: int, tolerance: int) -> None:
         if self.floors(cap)["never_differs_pass_round"] is None:
             raise SuitePlanError("budget cannot establish PASS for a candidate that never differs")
-        # Concentrating errors minimizes the product of positive affine factors
-        # for a fixed error count. Check the best complete outcomes with that allocation.
+        # For positive affine factors, balancing the errors across units maximizes
+        # each stake product (and hence their mixture) for the registered tolerance.
         width = self.width
-        full, rem = divmod(tolerance, width)
-        clean = cap * self.n // width - full - bool(rem)
+        units = cap * self.n // width
+        errors, extra = divmod(tolerance, units)
         p, _, fp, _, _ = self.grids
         for grid, bad in ((p, -1), (fp, 0)):
             if grid:
+                value = width - errors * (1 - bad)
                 wealth = Wealth(grid)
-                wealth.advance(
-                    ((width, clean), (width * bad, full), (width - rem * (1 - bad), int(bool(rem))))
-                )
+                wealth.advance(((value, units - extra), (value - (1 - bad), extra)))
                 if not wealth.crossed:
                     raise SuitePlanError("PASS unreachable once max_errored_pairs is used")
 
@@ -417,10 +418,12 @@ def check_previous(
     path: Path,
     current: ChangeDecision,
     prefix_tasks: Callable[[int], tuple[OutcomeTaskCounts, ...]],
+    *,
+    read: Callable[[Path], bytes] = Path.read_bytes,
 ) -> str:
     """Verify a predecessor against the inference recomputed from this supplied prefix."""
     try:
-        prev = ChangeDecision.model_validate(loads_json(path.read_text(encoding="utf-8-sig")))
+        prev = ChangeDecision.model_validate(loads_json(read(path).decode("utf-8-sig")))
         if (
             current.rule is None
             or not prev.validate_seal()
@@ -481,9 +484,11 @@ def assumptions(cluster: Cluster) -> str:
 def markdown_label(value: str) -> str:
     # Numeric character references make opaque identifiers inert in GFM table cells,
     # including embedded pipes, links, mentions and HTML tags.
-    return "".join(
-        c if c.isalnum() or c in " -" else f"&#{ord(c)};" for c in escape_terminal(value)
-    )
+    escaped = escape_terminal(value)
+    label = "".join(c if c.isalnum() or c in " -" else f"&#{ord(c)};" for c in escaped)
+    if label.lstrip(" ").startswith("-"):
+        return label.replace("-", "&#45;", 1)
+    return label
 
 
 def render_change(decision: ChangeDecision, *, markdown: bool = False) -> str:

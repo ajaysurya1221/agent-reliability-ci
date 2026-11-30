@@ -127,6 +127,29 @@ class _Cancellation:
                 signal.signal(sig, self.request)
             yield
 
+    @contextmanager
+    def listen_v2(self) -> Generator[None, None, None]:
+        signals = {signal.SIGINT, signal.SIGTERM}
+        original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, signals)
+        try:
+            with ExitStack() as restore:
+                for sig in signals:
+                    restore.callback(signal.signal, sig, signal.getsignal(sig))
+                    signal.signal(sig, self.request)
+                try:
+                    signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
+                    yield
+                finally:
+                    signal.pthread_sigmask(signal.SIG_BLOCK, signals)
+        finally:
+            # A signal received during restoration belongs to this operation.
+            # Consume it before unmasking the caller's restored dispositions.
+            for sig in (signals - original_mask) & signal.sigpending():
+                signal.sigwait({sig})
+                if not self.signum:
+                    self.signum = sig
+            signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
+
 
 def silence_broken_pipe() -> None:
     """Keep a failed buffered stdout write from being retried at interpreter shutdown."""
@@ -360,6 +383,7 @@ class _Campaign:
     completed_pairs: int = 0
     old_passes: int = 0
     new_passes: int = 0
+    failure_status: tuple[str, str] | None = None
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -480,6 +504,22 @@ class _Campaign:
         self.last_decision = path, data
 
     def launch(self, arm: Arm, number: int) -> LaunchResult:
+        try:
+            return self._launch(arm, number)
+        except (OSError, ValueError):
+            if self.tracker and self.failure_status is not None:
+                reason, status = self.failure_status
+                folder = f"round-{number:03d}" if number else "discovery"
+                record: dict[str, object] = dict(
+                    round=number, arm=arm, reason=reason, status=status
+                )
+                if not number:
+                    record["budget"] = self.tracker.plan_entry()
+                self.register(f"{folder}/launch-failure.json", json.dumps(record) + "\n")
+            raise
+
+    def _launch(self, arm: Arm, number: int) -> LaunchResult:
+        self.failure_status = None
         directory = self.root / (f"round-{number:03d}" if number else "discovery")
         directory.mkdir(exist_ok=True)
         reader = FOREIGN_READERS.get(self.fmt)
@@ -503,6 +543,7 @@ class _Campaign:
                 try:
                     if self.tracker:
                         self.tracker.begin_launch()
+                        self.failure_status = ("could not start", status)
                     code, timed_out, cleanup_error = _execute(
                         argv, arm, number, fd, self.timeout, self.cancellation, self.fmt
                     )
@@ -515,6 +556,7 @@ class _Campaign:
                         raise _Cancelled
                 if timed_out:
                     status = f"timeout (exit {code})"
+                    self.failure_status = ("timeout", status)
                     description = status
                     raise ValueError(f"{label}: {status}")
                 accepted = reader.exit_codes if reader else (0, 1)
@@ -525,10 +567,13 @@ class _Campaign:
                 else:
                     description = f"unexpected exit {code}"
                 if cleanup_error:
+                    self.failure_status = ("cleanup failed", status)
                     description += f" (cleanup failed: {cleanup_error})"
                     raise ValueError(f"{label}: {description}")
                 if code not in accepted:
+                    self.failure_status = ("unexpected exit", status)
                     raise ValueError(f"{label}: exit {code}")
+                self.failure_status = ("invalid result", status)
             except (ValueError, _Cancelled):
                 # A failed or timed-out launch can still leave a priced export. Only
                 # inspect it once cleanup confirms that the group can no longer write.
@@ -1065,6 +1110,72 @@ def check_change(
     example: bool = False,
     same: bool = False,
 ) -> int:
+    v2 = example or campaign_format_v2(
+        cluster,
+        floor,
+        critical,
+        critical_margin,
+        max_launches,
+        max_minutes,
+        max_cost_usd,
+        provenance,
+    )
+    cancellation = _Cancellation()
+    try:
+        with cancellation.listen_v2() if v2 else nullcontext():
+            code = _check_change(
+                baseline=baseline,
+                candidate=candidate,
+                fmt=fmt,
+                margin=margin,
+                max_rounds=max_rounds,
+                timeout_seconds=timeout_seconds,
+                out_dir=out_dir,
+                plan_only=plan_only,
+                cluster=cluster,
+                floor=floor,
+                critical=critical,
+                critical_margin=critical_margin,
+                max_launches=max_launches,
+                max_minutes=max_minutes,
+                max_cost_usd=max_cost_usd,
+                example=example,
+                same=same,
+                v2=v2,
+                cancellation=cancellation,
+            )
+    except _Cancelled:
+        if not v2:
+            raise
+        print("arci check-change interrupted.", file=sys.stderr)
+        return 128 + cancellation.signum
+    if v2 and cancellation.signum:
+        return 128 + cancellation.signum
+    return code
+
+
+def _check_change(
+    *,
+    baseline: str | None,
+    candidate: str | None,
+    fmt: ChangeFormat,
+    margin: str,
+    max_rounds: int | None,
+    timeout_seconds: float,
+    out_dir: str | None,
+    plan_only: bool,
+    cluster: Cluster | None = None,
+    floor: str | None = None,
+    critical: Sequence[str] = (),
+    critical_margin: str | None = None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    v2: bool,
+    cancellation: _Cancellation,
+    example: bool = False,
+    same: bool = False,
+) -> int:
     try:
         if example:
             if baseline is not None or candidate is not None or plan_only:
@@ -1074,21 +1185,11 @@ def check_change(
             command = [sys.executable, "-m", "arci.examples.change_fixture"]
             baseline = shlex.join([*command, "old", "{out}"])
             candidate = shlex.join([*command, "old" if same else "new", "{out}"])
-            fmt, provenance = "jsonl", True
+            fmt = "jsonl"
         elif same:
             raise ValueError("--same requires --example")
         if baseline is None or candidate is None:
             raise ValueError("--baseline and --candidate are required")
-        v2 = campaign_format_v2(
-            cluster,
-            floor,
-            critical,
-            critical_margin,
-            max_launches,
-            max_minutes,
-            max_cost_usd,
-            provenance,
-        )
         tracker = None
         environment = None
         if v2:
@@ -1131,7 +1232,10 @@ def check_change(
         print(ERROR_SENTENCE)
         print(escape_terminal(str(exc)))
         return 3
-    campaign = _Campaign(root, commands, fmt, timeout_seconds, tracker=tracker)
+    campaign = _Campaign(
+        root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
+    )
+    digest: str | None = None
     with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
 
         def emit(line: str) -> None:
@@ -1185,47 +1289,44 @@ def check_change(
             return code
 
         try:
-            # V2 keeps the same handlers from the first launch through the digest.
-            with campaign.cancellation.listen() if v2 else nullcontext():
-                code = run_campaign()
-                if tracker and tracker.started:
-                    emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
-                emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
-                emit(f"Files in {escape_terminal(str(root))}:")
+            code = run_campaign()
+            if tracker and tracker.started:
+                emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
+            emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
+            emit(f"Files in {escape_terminal(str(root))}:")
 
-                index = campaign_index(root, fmt)
-                for position, line in enumerate(index, 1):
-                    if position < len(index):
-                        emit(line)
-                        continue
-                    # A complete transcript means the terminal accepted the entire index.
-                    try:
-                        print(stream_text(line, sys.stdout), flush=True)
-                    except BrokenPipeError:
-                        silence_broken_pipe()
-                        if v2:
-                            raise
-                        return 3
-                    print(line, file=transcript, flush=True)
-                if v2:
-                    if code > 3:
-                        verdict_line, reason = CANCELLATION_LINE, "cancelled"
-                    elif plan_only and code == 0:
-                        # A registered plan has an inventory, but no evaluated verdict.
-                        verdict_line, reason = "", "plan only"
-                    else:
-                        verdict = (
-                            Verdict.PASS,
-                            Verdict.BLOCK,
-                            Verdict.INCONCLUSIVE,
-                            Verdict.ERROR,
-                        )[code]
-                        verdict_line, reason = (
-                            f"VERDICT: {verdict} (exit {code})",
-                            campaign.stop_reason,
-                        )
-                    digest = write_manifest(root, verdict_line=verdict_line, stop_reason=reason)
-                    emit(digest)
+            index = campaign_index(root, fmt)
+            for position, line in enumerate(index, 1):
+                if position < len(index):
+                    emit(line)
+                    continue
+                # A complete transcript means the terminal accepted the entire index.
+                try:
+                    print(stream_text(line, sys.stdout), flush=True)
+                except BrokenPipeError:
+                    silence_broken_pipe()
+                    if v2:
+                        raise
+                    return 3
+                print(line, file=transcript, flush=True)
+            if v2:
+                if code > 3:
+                    verdict_line, reason = CANCELLATION_LINE, "cancelled"
+                elif plan_only and code == 0:
+                    # A registered plan has an inventory, but no evaluated verdict.
+                    verdict_line, reason = "", "plan only"
+                else:
+                    verdict = (
+                        Verdict.PASS,
+                        Verdict.BLOCK,
+                        Verdict.INCONCLUSIVE,
+                        Verdict.ERROR,
+                    )[code]
+                    verdict_line, reason = (
+                        f"VERDICT: {verdict} (exit {code})",
+                        campaign.stop_reason,
+                    )
+                digest = write_manifest(root, verdict_line=verdict_line, stop_reason=reason)
         except _Cancelled:
             if not v2:
                 raise
@@ -1238,6 +1339,15 @@ def check_change(
                 silence_broken_pipe()
             emit(f"ERROR: campaign finalization failed: {escape_terminal(str(exc))}")
             emit("VERDICT: ERROR (exit 3)")
+            return 3
+        if digest is not None:
+            # Once the footer is written, cancellation must never append to this transcript.
+            print(digest, file=transcript, flush=True)
+    if digest is not None:
+        try:
+            print(digest, flush=True)
+        except BrokenPipeError:
+            silence_broken_pipe()
             return 3
     if example and code in (0, 1, 2):
         from arci.change_report import change_report

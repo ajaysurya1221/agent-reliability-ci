@@ -6,14 +6,15 @@ import json
 import os
 import re
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS
+from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS, silence_broken_pipe
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
 from arci.change_rule import (
@@ -32,21 +33,21 @@ from arci.schema import Verdict
 from arci.suite_schedule import arm_order
 
 
-def _file(path: Path) -> Path:
+def _read_file(path: Path) -> bytes:
     if path.is_symlink() or not path.is_file():
         raise ValueError("missing or nonregular evidence file")
-    return path
+    return path.read_bytes()
 
 
-def _object(path: Path) -> dict[str, object]:
-    value = loads_json(_file(path).read_text(encoding="utf-8"))
+def _object(data: bytes) -> dict[str, object]:
+    value = loads_json(data.decode())
     if not isinstance(value, dict):
         raise ValueError("expected an evidence object")
     return value
 
 
-def _provenance(root: Path) -> dict[str, str]:
-    record = _object(root / "provenance.json")
+def _provenance(data: bytes) -> dict[str, str]:
+    record = _object(data)
     if record.get("schema") != "arci-provenance/1":
         raise ValueError("invalid provenance schema")
     fields = (
@@ -74,17 +75,93 @@ def _provenance(root: Path) -> dict[str, str]:
     return result
 
 
+@dataclass(frozen=True)
+class LaunchFailure:
+    round: int
+    arm: str
+    reason: str
+    status: str
+
+    def explain(self) -> str:
+        when = f"Round {self.round}" if self.round else "Discovery"
+        if self.reason == "unexpected exit":
+            detail = f"unexpected exit {self.status}"
+        elif self.reason in {"invalid result", "cleanup failed"}:
+            detail = f"{self.reason} (exit {self.status})"
+        else:
+            detail = self.status
+        return f"{when} {self.arm} launch failed: {detail}."
+
+
+def _launch_history(
+    manifest: ManifestCheck, plan: Mapping[str, object], rounds: int
+) -> tuple[list[str], LaunchFailure | None]:
+    order = plan.get("arm_order")
+    if not isinstance(order, list) or rounds > len(order):
+        raise ValueError("unexpected round")
+    paths: list[str] = []
+    failure = None
+    reader = FOREIGN_READERS.get(str(plan.get("format")))
+    accepted = reader.exit_codes if reader else (0, 1)
+    successes = {(str(code) + "\n").encode() for code in accepted}
+    for number in range(rounds + 1):
+        folder = f"round-{number:03d}" if number else "discovery"
+        arms = order[number - 1] if number else ["baseline"]
+        if number and arms not in (["baseline", "candidate"], ["candidate", "baseline"]):
+            raise ValueError("invalid launch order")
+        failed = manifest.evidence.get(f"{folder}/launch-failure.json")
+        for arm in arms:
+            path = f"{folder}/{arm}"
+            paths.append(path)
+            exit_bytes = manifest.evidence.get(path + ".exit")
+            if failed is not None and (record := _object(failed)).get("arm") == arm:
+                reason, status = record.get("reason"), record.get("status")
+                if (
+                    number != rounds
+                    or f"{folder}/decision.json" in manifest.evidence
+                    or type(record.get("round")) is not int
+                    or record["round"] != number
+                    or not isinstance(status, str)
+                    or not isinstance(reason, str)
+                    or exit_bytes != (status + "\n").encode()
+                ):
+                    raise ValueError("invalid failed launch")
+                numeric = re.fullmatch(r"-?[0-9]+", status)
+                if not (
+                    (reason == "unexpected exit" and numeric and int(status) not in accepted)
+                    or (reason == "invalid result" and numeric and int(status) in accepted)
+                    or (reason == "cleanup failed" and numeric)
+                    or (reason == "could not start" and status == reason)
+                    or (reason == "timeout" and re.fullmatch(r"timeout \(exit -?[0-9]+\)", status))
+                ):
+                    raise ValueError("invalid launch failure status")
+                failure = LaunchFailure(number, arm, reason, status)
+                break
+            if exit_bytes not in successes:
+                raise ValueError("missing or unsuccessful launch")
+        if failed is not None and failure is None:
+            raise ValueError("failed launch outside registered order")
+    if {p + ".exit" for p in paths} != {p for p in manifest.evidence if p.endswith(".exit")}:
+        raise ValueError("inconsistent launch history")
+    return paths, failure
+
+
 def _replay(
-    root: Path, plan: Mapping[str, object], *, redact_task_ids: bool
+    root: Path,
+    plan: Mapping[str, object],
+    rounds: int,
+    read: Callable[[Path], bytes],
+    *,
+    redact_task_ids: bool,
 ) -> tuple[
     OutcomeRule | ChangeRule, OutcomeDecision | ChangeDecision | None, Path | None, list[Round]
 ]:
-    rule_path = _file(root / "rule.yaml")
-    rule = load_registered_rule(rule_path)
+    rule_path = root / "rule.yaml"
+    rule = load_registered_rule(rule_path, read=read)
     digest = rule_sha256(rule)
     if (
         not rule.fixed_before_runs
-        or digest != _file(root / "rule.sha256").read_text().strip()
+        or digest != read(root / "rule.sha256").decode().strip()
         or plan.get("rule_sha256") != digest
         or plan.get("tasks") != list(rule.tasks)
         or plan.get("margin") != rule.margin
@@ -102,8 +179,7 @@ def _replay(
     if not isinstance(fmt, str) or fmt not in ("junit", "jsonl", "csv"):
         raise ValueError("unknown snapshot format")
     ext = "xml" if fmt == "junit" else fmt
-    directories = list(root.glob("round-*"))
-    if len(directories) > rule.max_rounds:
+    if rounds > rule.max_rounds:
         raise ValueError("too many rounds")
     predecessor: Path | None = None
     last: OutcomeDecision | ChangeDecision | None = None
@@ -112,23 +188,29 @@ def _replay(
     original_root: Path | None = None
     baseline: list[Path] = []
     candidate: list[Path] = []
-    for number in range(1, len(directories) + 1):
+    for number in range(1, rounds + 1):
         directory = root / f"round-{number:03d}"
-        if directory.is_symlink() or not directory.is_dir():
-            raise ValueError("missing or nonregular round directory")
         if last is not None and last.verdict != Verdict.INCONCLUSIVE:
             raise ValueError("round after crossing")
-        path = _file(directory / "decision.json")
+        path = directory / "decision.json"
         model = ChangeDecision if isinstance(rule, ChangeRule) else OutcomeDecision
-        stored = model.model_validate(_object(path))
+        stored = model.model_validate(_object(read(path)))
         if not stored.validate_seal():
             raise ValueError("invalid decision seal")
-        baseline.append(_file(directory / f"baseline.snapshot.{ext}"))
-        candidate.append(_file(directory / f"candidate.snapshot.{ext}"))
+        baseline.append(directory / f"baseline.snapshot.{ext}")
+        candidate.append(directory / f"candidate.snapshot.{ext}")
         replay = (
-            decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor)
+            decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, ChangeRule)
-            else decide_outcomes(rule_path, baseline, candidate, fmt=fmt, previous=predecessor)
+            else decide_outcomes(
+                rule_path,
+                baseline,
+                candidate,
+                fmt=fmt,
+                previous=predecessor,
+                registered=rule,
+                read=read,
+            )
         )
         if (
             replay.last_round_evaluated != number
@@ -201,7 +283,14 @@ def _amount(value: object) -> str:
     return str(Fraction(value))
 
 
-def _spend(lines: list[str], plan: Mapping[str, object], rounds: int) -> Spend | None:
+def _spend(
+    lines: list[str],
+    plan: Mapping[str, object],
+    rounds: int,
+    paths: Sequence[str],
+    manifest: ManifestCheck,
+    failure: LaunchFailure | None,
+) -> Spend | None:
     # Integration emits one BudgetTracker.summary() JSON object after the last admission.
     entries = [
         s.removeprefix("Budget summary: ") for s in lines if s.startswith("Budget summary: ")
@@ -221,14 +310,14 @@ def _spend(lines: list[str], plan: Mapping[str, object], rounds: int) -> Spend |
     ):
         raise ValueError("inconsistent budget registration")
     launches = data.get("launches")
-    if type(launches) is not int or launches != 1 + rounds * 2:
+    if type(launches) is not int or launches != len(paths):
         raise ValueError("inconsistent launch count")
     estimates = data.get("admission_estimates_usd")
     reasons = data.get("reasons")
     if (
         not isinstance(estimates, list)
         or not isinstance(reasons, list)
-        or any(s not in ("launches", "minutes", "cost") for s in reasons)
+        or reasons != [s for s in ("launches", "minutes", "cost") if s in reasons]
     ):
         raise ValueError("invalid admission record")
     spent = data.get("cost_usd")
@@ -240,13 +329,42 @@ def _spend(lines: list[str], plan: Mapping[str, object], rounds: int) -> Spend |
         [_amount(v) for v in estimates],
         reasons,
     )
+    admitted = failure.round if failure else rounds
+    if "max_launches" in caps and (
+        not caps["max_launches"].isdigit()
+        or max(launches, 1 + 2 * admitted) > int(caps["max_launches"])
+    ):
+        raise ValueError("launch cap exceeded")
+    if admitted and "max_minutes" in caps and Fraction(caps["max_minutes"]) == 0:
+        raise ValueError("round admitted with zero time budget")
+    if manifest.costs.keys() - {path + ".json" for path in paths}:
+        raise ValueError("cost for an unrecorded launch")
+    prices = [manifest.costs.get(path + ".json") for path in paths]
+    priced = [price for price in prices if price is not None]
+    actual_cost = str(sum(priced)) if len(priced) == launches else None
+    if summary.cost_usd != actual_cost:
+        raise ValueError("inconsistent actual spend")
     if "max_cost_usd" in caps:
         if (
-            summary.cost_usd is None
-            or plan.get("format") != "claude-plugin-eval"
-            or len(estimates) != rounds + bool(reasons)
+            plan.get("format") != "claude-plugin-eval"
+            or len(estimates) != admitted + bool(reasons)
+            or (summary.cost_usd is None and failure is None)
         ):
             raise ValueError("incomplete cost accounting")
+        spent_before = largest = Fraction(0)
+        for index, price in enumerate(prices):
+            if price is None:
+                if failure is not None and index == launches - 1:
+                    break
+                raise ValueError("missing launch cost")
+            spent_before += price
+            largest = max(largest, price)
+            look = index // 2
+            if index % 2 == 0 and look < len(estimates):
+                if Fraction(estimates[look]) != 2 * largest:
+                    raise ValueError("inconsistent admission estimate")
+                if look < admitted and spent_before + 2 * largest > Fraction(caps["max_cost_usd"]):
+                    raise ValueError("round admitted over cost budget")
     elif estimates:
         raise ValueError("unexpected admission estimate")
     if reasons:
@@ -343,17 +461,17 @@ class Report:
     verdict: str
     exit_code: int
     explanation: str
-    margin: str
+    margin: str | None
     baseline_passes: int
     candidate_passes: int
     pairs: int
     rounds: int
-    cap: int
+    cap: int | None
     stop_reason: str
     budget: Spend | None
     cost_fields: dict[str, int]
-    threshold: str
-    block_threshold: str
+    threshold: str | None
+    block_threshold: str | None
     cluster: str | None
     floor: str | None
     critical_margin: str | None
@@ -371,39 +489,113 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
-    transcript = _file(root / "verdict.txt").read_text(encoding="utf-8")
-    lines = transcript.splitlines()
     manifest: ManifestCheck | None = None
     provenance: dict[str, str] = {}
-    if (root / "manifest.json").exists() or (root / "manifest.json").is_symlink():
-        if not lines:
-            raise ValueError("missing manifest digest")
-        manifest = verify_manifest(root, lines[-1])
+    read: Callable[[Path], bytes] = cache(_read_file)
+    if os.path.lexists(root / "manifest.json"):
+        manifest = verify_manifest(root)
+        evidence = manifest.evidence
+
+        def read_verified(path: Path) -> bytes:
+            try:
+                return evidence[path.relative_to(root).as_posix()]
+            except KeyError as exc:
+                raise ValueError("missing verified evidence") from exc
+
+        read = read_verified
         coverage = (
             "Manifest sizes and digests verified. Launch output is optional "
             "and checked when present."
         )
-        if (root / "provenance.json").exists():
-            provenance = _provenance(root)
+        if "provenance.json" in evidence:
+            provenance = _provenance(evidence["provenance.json"])
     else:
-        if (root / "provenance.json").exists() or (
-            lines and re.fullmatch("[a-f0-9]{64}", lines[-1])
-        ):
-            raise ValueError("missing campaign manifest")
         coverage = (
             "Version 1 verifies the rule, decision chain and scored snapshots. "
             "Launch output and file sizes are not covered. Provenance is unavailable."
         )
-    plan = _object(root / "plan.json")
+    transcript = read(root / "verdict.txt").decode()
+    lines = transcript.splitlines()
+    if manifest is None and (
+        os.path.lexists(root / "provenance.json")
+        or (lines and re.fullmatch("[a-f0-9]{64}", lines[-1]))
+    ):
+        raise ValueError("missing campaign manifest")
+    directories = {
+        p.name
+        for p in root.iterdir()
+        if re.fullmatch(r"round-[0-9]+", p.name) and p.is_dir() and not p.is_symlink()
+    }
+    if directories != {f"round-{n:03d}" for n in range(1, len(directories) + 1)}:
+        raise ValueError("round directories out of sequence")
+    if manifest and "discovery/launch-failure.json" in manifest.evidence:
+        record = _object(manifest.evidence["discovery/launch-failure.json"])
+        if (
+            directories
+            or not provenance
+            or "budget" not in record
+            or any(k in manifest.evidence for k in ("plan.json", "rule.yaml", "rule.sha256"))
+            or manifest.stop_reason != "error"
+            or manifest.verdict_line != "VERDICT: ERROR (exit 3)"
+            or [line for line in lines if line.startswith("VERDICT:")] != [manifest.verdict_line]
+            or CANCELLATION_LINE in lines
+        ):
+            raise ValueError("inconsistent discovery failure")
+        plan = {
+            "budget": record["budget"],
+            "arm_order": [],
+            "format": _object(read(root / "provenance.json")).get("format"),
+        }
+        paths, failure = _launch_history(manifest, plan, 0)
+        spend = _spend(lines, plan, 0, paths, manifest, failure)
+        if not failure or not spend or spend.reasons:
+            raise ValueError("incomplete discovery failure")
+        return Report(
+            schema="arci-change-report/1",
+            verdict="ERROR",
+            exit_code=3,
+            explanation=failure.explain(),
+            margin=None,
+            baseline_passes=0,
+            candidate_passes=0,
+            pairs=0,
+            rounds=0,
+            cap=None,
+            stop_reason="error",
+            budget=spend,
+            cost_fields=manifest.cost_fields,
+            threshold=None,
+            block_threshold=None,
+            cluster=None,
+            floor=None,
+            critical_margin=None,
+            critical_losses={},
+            flags=[],
+            history=[],
+            losses={},
+            assumptions="",
+            coverage=coverage,
+            provenance=provenance,
+            replay="Run `arci change-report .` to verify the discovery failure.",
+        )
+    plan = _object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
-    rule, decision, original, history = _replay(root, plan, redact_task_ids=redact_task_ids)
+    paths, failure = _launch_history(manifest, plan, len(directories)) if manifest else ([], None)
+    completed = len(directories) - int(failure is not None)
+    rule, decision, original, history = _replay(
+        root, plan, completed, read, redact_task_ids=redact_task_ids
+    )
     if isinstance(rule, ChangeRule) and (not manifest or not provenance or "budget" not in plan):
         raise ValueError("incomplete version-2 campaign")
     rounds = decision.last_round_evaluated if decision else 0
-    spend = _spend(lines, plan, rounds) if manifest else None
+    spend = _spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
+    if failure:
+        if verdict != Verdict.INCONCLUSIVE or failure.round > rule.max_rounds:
+            raise ValueError("failed launch after campaign stop")
+        verdict, code = Verdict.ERROR, 3
     line = f"VERDICT: {verdict} (exit {code})"
     if [s for s in lines if s.startswith("VERDICT:")] != [line] or CANCELLATION_LINE in lines:
         raise ValueError("transcript verdict differs from replay")
@@ -417,14 +609,14 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
             if not spend or not spend.reasons:
                 raise ValueError("unconfirmed early stop")
             stop = "budget"
-        if manifest.stop_reason not in {
-            stop,
-            "stopped by budget before any evaluated round"
-            if not rounds
-            else "stopped by budget"
-            if stop == "budget"
-            else stop,
-        } or (bool(spend and spend.reasons) != (stop == "budget")):
+        expected_reasons = {stop}
+        if stop == "budget":
+            expected_reasons.add(
+                "stopped by budget" if rounds else "stopped by budget before any evaluated round"
+            )
+        if manifest.stop_reason not in expected_reasons or bool(spend and spend.reasons) != (
+            stop == "budget"
+        ):
             raise ValueError("inconsistent stop reason")
     elif (
         not isinstance(decision, OutcomeDecision)
@@ -458,6 +650,8 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
             flags = errored_round_flags(decision.history)
         elif not rounds:
             explanation = "Stopped by budget before any evaluated round."
+    if failure:
+        explanation = failure.explain()
     stop_text = stop
     if stop == "budget":
         named = ", ".join(spend.reasons) if spend else ""
@@ -494,7 +688,9 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         assumptions=assumptions(rule.cluster) if isinstance(rule, ChangeRule) else ASSUMPTIONS,
         coverage=coverage,
         provenance=provenance,
-        replay="From the campaign directory, run `arci change-report .` to verify the budget stop."
+        replay="Run `arci change-report .` to verify the failed launch and completed rounds."
+        if failure
+        else "From the campaign directory, run `arci change-report .` to verify the budget stop."
         if not rounds
         else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
@@ -512,7 +708,7 @@ def markdown(r: Report) -> str:
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
         "|---:|---:|---:|---:|---|",
         f"| {r.baseline_passes} | {r.candidate_passes} | {r.pairs} | "
-        f"{r.rounds} / {r.cap} | {r.stop_reason} |",
+        f"{r.rounds} / {r.cap if r.cap is not None else 'unregistered'} | {r.stop_reason} |",
         "",
     ]
     if r.cluster is not None:
@@ -589,6 +785,20 @@ def markdown(r: Report) -> str:
     return "\n".join([*lines, "", r.replay, ""])
 
 
+def _same_destination(first: Path, second: Path) -> bool:
+    a, b = first.resolve(), second.resolve()
+    if a == b or (a.exists() and b.exists() and a.samefile(b)):
+        return True
+    if a.exists() or b.exists() or not a.parent.samefile(b.parent):
+        return False
+    # Probe the destination filesystem's case and Unicode equivalence when
+    # neither entry exists yet, without touching either requested destination.
+    with TemporaryDirectory(dir=a.parent) as directory:
+        probe = Path(directory)
+        (probe / a.name).touch(exist_ok=False)
+        return (probe / b.name).exists()
+
+
 def change_report(
     campaign: Path, markdown_path: Path | None, json_path: Path | None, *, redact_task_ids: bool
 ) -> int:
@@ -610,7 +820,7 @@ def change_report(
         if any(inside_campaign(p) for p in paths):
             print("change-report: output paths must be outside the campaign", file=sys.stderr)
             return 3
-        if len({p.resolve() for p in paths}) != len(paths):
+        if markdown_path and json_path and _same_destination(markdown_path, json_path):
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
         report = build_report(campaign, redact_task_ids=redact_task_ids)
@@ -637,7 +847,11 @@ def change_report(
                     tmp.unlink(missing_ok=True)
         if not paths:
             sys.stdout.write(markdown(report))
+            sys.stdout.flush()
         return report.exit_code
+    except BrokenPipeError:
+        silence_broken_pipe()
+        return 3
     except (OSError, ValueError, ArithmeticError, RecursionError, RuntimeError):
         print(
             "change-report: verification failed or report destination is invalid", file=sys.stderr

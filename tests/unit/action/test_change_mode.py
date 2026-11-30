@@ -56,7 +56,7 @@ def test_command_arguments_remain_literal(tmp_path: Path) -> None:
     value = "s p a c e $x $(touch sentinel) `touch sentinel`; & | * ? ' \""
     env = {k: value for k in STEPS["campaign"]["env"]}
     env.update(
-        CRITICAL=value + "\nsecond",
+        CRITICAL=value + "\n-checkout",
         PATH=str(tmp_path) + ":" + os.environ["PATH"],
         GITHUB_OUTPUT=str(tmp_path / "out"),
     )
@@ -64,9 +64,9 @@ def test_command_arguments_remain_literal(tmp_path: Path) -> None:
     assert outputs(tmp_path / "out") == {"code": "1"}
     argv = json.loads((tmp_path / "argv").read_text())
     assert argv[:2] == ["check-change", "--provenance"]
-    opts = list(zip(argv[2::2], argv[3::2], strict=True))
-    assert opts[-2:] == [("--critical", value), ("--critical", "second")]
-    assert set(opts[:-2]) == {
+    assert argv[-2:] == ["--critical=" + value, "--critical=-checkout"]
+    opts = list(zip(argv[2:-2:2], argv[3:-2:2], strict=True))
+    assert set(opts) == {
         ("--" + k.lower().replace("_", "-"), value)
         for k in STEPS["campaign"]["env"]
         if k != "CRITICAL"
