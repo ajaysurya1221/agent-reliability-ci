@@ -151,8 +151,11 @@ Let the BLOCK family have `m = 1 + [floor set] + (number of critical tasks)` mem
   computed per mode.
 - **Not covered.** Dependence across rounds (an incident lasting several rounds, a cache shared
   between rounds, a provider change mid-campaign) breaks (b2) as it breaks (b1). The report
-  flags rounds whose errored-pair count is more than three times the campaign's median round
-  and states that the error bound does not cover such a campaign; it gives no rerun advice.
+  lists each round whose errored-pair count is more than three times the campaign's median
+  round, in these words: "Round R had X errored pairs, more than three times the campaign
+  median. If these errors reflect dependence across rounds, the campaign's error bound does
+  not apply." A flag alone does not establish dependence (errors within tolerance are scored
+  conservatively and keep the bound), and the report gives no rerun advice.
 - **Arithmetic size.** Round means multiply denominators by `N`. A test at the extreme
   allowed sizes (100000 registered pairs, the largest margin and floor denominators accepted)
   checks run time, formatting and full-prefix replay before release; until it passes, the
