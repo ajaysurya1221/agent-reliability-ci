@@ -132,7 +132,14 @@ Let the BLOCK family have `m = 1 + [floor set] + (number of critical tasks)` mem
   Both hold for every stopping rule, so caps and budgets do not change them.
 - **The floor.** With `--floor 0.8` and both versions at a true 30%, PASS needs the floor PASS
   wealth to cross although its null holds: probability at most `alpha/2`, not zero.
-- **Critical tasks only veto, and slowly.** With `delta_c = 0`, one critical task (`m = 2`,
+- **Registering a floor or critical tasks changes the main test too.** They enlarge the BLOCK
+  family, so the main BLOCK threshold rises from `2/alpha` to `2m/alpha`. On identical
+  outcomes, a campaign that would BLOCK without them can therefore end INCONCLUSIVE or even
+  PASS with them (the engine worker found a 14-task, 6-round example: BLOCK at round 1 without
+  a critical task, PASS at round 4 with one always-tied task registered as critical). The error
+  bounds above hold either way; this is the price of the extra components, and
+  `arci plan change` and the report state the thresholds in force.
+- **A critical task's own test can only veto, and slowly.** With `delta_c = 0`, one critical task (`m = 2`,
   threshold 80) and the registered stakes, the mixture first reaches 80 after **13**
   consecutive losses (12 give 72.149); gains in between lower it. A campaign can also PASS
   before any veto is possible (for example in round 1, when the main and floor wealths cross
