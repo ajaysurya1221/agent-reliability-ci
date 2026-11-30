@@ -1555,7 +1555,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 if key == "json":
                     content = decision.model_dump_json(indent=2) + "\n"
                 elif isinstance(decision, ChangeDecision):
-                    content = render_replay(decision) + "\n"
+                    content = render_replay(decision, markdown=True) + "\n"
                 else:
                     content = render_markdown(decision)
                 _write(path, content)

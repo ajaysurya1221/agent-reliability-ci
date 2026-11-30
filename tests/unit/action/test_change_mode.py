@@ -147,9 +147,63 @@ def test_staging_never_follows_links(tmp_path: Path) -> None:
 
 
 def test_sticky_report_without_artifact(tmp_path: Path) -> None:
-    env = environment(tmp_path) | {"ARCI_ARTIFACT_URL": ""}
+    env = environment(tmp_path) | {"ARCI_ARTIFACT_URL": "", "ARCI_MODE": "check-change"}
     Path(env["ARCI_SUMMARY"]).write_text("## VERDICT: BLOCK (exit 1)\n\nVerified change summary\n")
     api = FakeAPI()
     assert POST(env, api) == "ARCI comment created."
     assert "Verified change summary" in str(api.comments[-1]["body"])
     assert "Download" not in str(api.comments[-1]["body"])
+
+
+def test_action_publishes_verified_error(tmp_path: Path) -> None:
+    from tests.unit.blind.v35.cli_support import Campaign, status
+
+    c = Campaign(tmp_path, ["EE"])
+    status(c.run("--cluster", "none", "--margin", "1/2", "--max-rounds", "10"), 3)
+    env = dict(
+        PATH=str(Path(sys.executable).parent) + ":" + os.environ["PATH"],
+        OUT_DIR=str(c.path),
+        GITHUB_OUTPUT=str(tmp_path / "out"),
+        GITHUB_STEP_SUMMARY=str(tmp_path / "summary"),
+        RUNNER_TEMP=str(tmp_path),
+        CAMPAIGN_CODE="3",
+        REDACT="true",
+    )
+    assert run_step("change_report", tmp_path, env) == 0
+    assert "2 errored pairs" in (tmp_path / "summary").read_text()
+    assert Path(outputs(tmp_path / "out")["report"]).is_file()
+    (c.path / "manifest.json").write_text("{}")
+    (tmp_path / "out").write_text("")
+    assert run_step("change_report", tmp_path, env) == 0
+    assert "report" not in outputs(tmp_path / "out")
+
+
+def test_missing_campaign_skips_artifact_and_publishes_error(tmp_path: Path) -> None:
+    env = dict(
+        PATH=str(Path(sys.executable).parent) + ":" + os.environ["PATH"],
+        BASELINE="old {out}",
+        CANDIDATE="new {out}",
+        FORMAT="csv",
+        MAX_COST_USD="1",
+        OUT_DIR="absent",
+        INCLUDE_OUTPUT="false",
+        GITHUB_OUTPUT=str(tmp_path / "out"),
+        RUNNER_TEMP=str(tmp_path),
+    )
+    assert run_step("campaign", tmp_path, env) == 0
+    assert outputs(tmp_path / "out")["code"] == "3" and not (tmp_path / "absent").exists()
+    assert run_step("stage", tmp_path, env) == 0
+    assert "path" not in outputs(tmp_path / "out")
+    assert "steps.stage.outputs.path != ''" in STEPS["change_artifact"]["if"]
+    assert "always()" in STEPS["change_gate"]["if"]
+    assert run_step("change_gate", tmp_path, env | {"CAMPAIGN_CODE": "3", "REPORT": ""}) == 3
+    assert outputs(tmp_path / "out")["verdict"] == "ERROR"
+
+
+def test_run_comment_requires_artifact_receipt(tmp_path: Path) -> None:
+    env = environment(tmp_path) | {"ARCI_ARTIFACT_URL": "", "ARCI_MODE": "run"}
+    api = FakeAPI()
+    assert POST(env, api) == "ARCI comment created."
+    assert "Report unavailable." in str(api.comments[-1]["body"])
+    for step in ("Update pull request comment", "Update change report comment"):
+        assert STEPS[step]["env"]["ARCI_MODE"] == "${{ inputs.mode }}"

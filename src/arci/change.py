@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Generator, Sequence
-from contextlib import ExitStack, closing, contextmanager, suppress
+from contextlib import ExitStack, closing, contextmanager, nullcontext, suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -53,6 +53,8 @@ from arci.outcomes import (
     input_format,
     load_registered_rule,
     load_rule,
+    outcome_rule_fields,
+    outcome_rule_from_mapping,
     read_outcome_rows,
     rule_from_inventory,
     rule_of,
@@ -642,15 +644,19 @@ def discover_rule(
     fmt: ScoredFormat,
     margin: str,
     max_rounds: int,
+    for_change_rule: bool = False,
 ) -> OutcomeRule:
     """Register the inventory already parsed from the single discovery snapshot."""
     (snapshot,) = snapshots
     input_format(str(snapshot), fmt)
     _verify_digest(snapshot, digest)
-    return rule_from_inventory(tasks, margin=margin, max_rounds=max_rounds)
+    validate = outcome_rule_fields if for_change_rule else outcome_rule_from_mapping
+    return rule_from_inventory(tasks, validate, margin=margin, max_rounds=max_rounds)
 
 
-def _register(discovery: LaunchResult, fmt: ScoredFormat, margin: str, cap: int) -> OutcomeRule:
+def _register(
+    discovery: LaunchResult, fmt: ScoredFormat, margin: str, cap: int, *, v2: bool
+) -> OutcomeRule:
     capture, outcomes = discovery
     discovered = discover_rule(
         [capture.snapshot],
@@ -659,6 +665,7 @@ def _register(discovery: LaunchResult, fmt: ScoredFormat, margin: str, cap: int)
         fmt=fmt,
         margin=margin,
         max_rounds=cap,
+        for_change_rule=v2,
     )
     capture.verify()
     if discovered.tasks != tuple(sorted(outcomes)):
@@ -835,7 +842,7 @@ def _run(
         cap = max(
             default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
         )
-    registered = _register(discovery, campaign.scored_format, margin, cap)
+    registered = _register(discovery, campaign.scored_format, margin, cap, v2=v2)
     if v2:
         registered = extend_rule(registered, cluster or "none", floor, critical, critical_margin)
     rule_path = campaign.root / "rule.yaml"
@@ -1131,76 +1138,107 @@ def check_change(
             print(line, file=transcript, flush=True)
             print(stream_text(line, sys.stdout), flush=True)
 
-        try:
-            with campaign.cancellation.listen():
-                try:
-                    if environment is not None:
-                        campaign.register(
-                            "provenance.json",
-                            json.dumps(environment, sort_keys=True, indent=2) + "\n",
-                        )
-                    code = _run(
-                        campaign,
-                        baseline,
-                        candidate,
-                        margin,
-                        max_rounds,
-                        plan_only,
-                        emit,
-                        cluster,
-                        floor,
-                        critical,
-                        critical_margin,
-                        v2,
-                    )
-                    if plan_only:
-                        _launch_record(campaign, emit)
-                except (_Cancelled, ValueError, OSError) as exc:
-                    # A final evidence check may also fail as a cancelled launch unwinds.
-                    if not (sig := campaign.cancellation.signum):
-                        raise
-                    emit("ERROR: the campaign was cancelled, so there is no verdict.")
-                    if not isinstance(exc, _Cancelled):
-                        emit(escape_terminal(str(exc)))
-                    _launch_record(campaign, emit)
-                    code = 128 + sig
-        except (ValueError, OSError) as exc:
-            campaign.stop_reason = "error"
-            emit("arci check-change verdict")
-            emit(ERROR_SENTENCE)
-            _pass_counts(campaign, emit)
-            emit("VERDICT: ERROR (exit 3)")
-            emit(escape_terminal(str(exc)))
-            _launch_record(campaign, emit)
-            code = 3
-        if tracker and tracker.started:
-            emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
-        emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
-        emit(f"Files in {escape_terminal(str(root))}:")
-
-        index = campaign_index(root, fmt)
-        for position, line in enumerate(index, 1):
-            if position < len(index):
-                emit(line)
-                continue
-            # A complete transcript means the terminal accepted the entire index.
+        def run_campaign() -> int:
             try:
-                print(stream_text(line, sys.stdout), flush=True)
-            except BrokenPipeError:
+                # V1 restores the caller's handlers before writing its index.
+                with nullcontext() if v2 else campaign.cancellation.listen():
+                    try:
+                        if environment is not None:
+                            campaign.register(
+                                "provenance.json",
+                                json.dumps(environment, sort_keys=True, indent=2) + "\n",
+                            )
+                        code = _run(
+                            campaign,
+                            baseline,
+                            candidate,
+                            margin,
+                            max_rounds,
+                            plan_only,
+                            emit,
+                            cluster,
+                            floor,
+                            critical,
+                            critical_margin,
+                            v2,
+                        )
+                        if plan_only:
+                            _launch_record(campaign, emit)
+                    except (_Cancelled, ValueError, OSError) as exc:
+                        # A final evidence check may also fail as a cancelled launch unwinds.
+                        if not (sig := campaign.cancellation.signum):
+                            raise
+                        emit(CANCELLATION_LINE)
+                        if not isinstance(exc, _Cancelled):
+                            emit(escape_terminal(str(exc)))
+                        _launch_record(campaign, emit)
+                        code = 128 + sig
+            except (ValueError, OSError) as exc:
+                campaign.stop_reason = "error"
+                emit("arci check-change verdict")
+                emit(ERROR_SENTENCE)
+                _pass_counts(campaign, emit)
+                emit("VERDICT: ERROR (exit 3)")
+                emit(escape_terminal(str(exc)))
+                _launch_record(campaign, emit)
+                code = 3
+            return code
+
+        try:
+            # V2 keeps the same handlers from the first launch through the digest.
+            with campaign.cancellation.listen() if v2 else nullcontext():
+                code = run_campaign()
+                if tracker and tracker.started:
+                    emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
+                emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
+                emit(f"Files in {escape_terminal(str(root))}:")
+
+                index = campaign_index(root, fmt)
+                for position, line in enumerate(index, 1):
+                    if position < len(index):
+                        emit(line)
+                        continue
+                    # A complete transcript means the terminal accepted the entire index.
+                    try:
+                        print(stream_text(line, sys.stdout), flush=True)
+                    except BrokenPipeError:
+                        silence_broken_pipe()
+                        if v2:
+                            raise
+                        return 3
+                    print(line, file=transcript, flush=True)
+                if v2:
+                    if code > 3:
+                        verdict_line, reason = CANCELLATION_LINE, "cancelled"
+                    elif plan_only and code == 0:
+                        # A registered plan has an inventory, but no evaluated verdict.
+                        verdict_line, reason = "", "plan only"
+                    else:
+                        verdict = (
+                            Verdict.PASS,
+                            Verdict.BLOCK,
+                            Verdict.INCONCLUSIVE,
+                            Verdict.ERROR,
+                        )[code]
+                        verdict_line, reason = (
+                            f"VERDICT: {verdict} (exit {code})",
+                            campaign.stop_reason,
+                        )
+                    digest = write_manifest(root, verdict_line=verdict_line, stop_reason=reason)
+                    emit(digest)
+        except _Cancelled:
+            if not v2:
+                raise
+            emit(CANCELLATION_LINE)
+            return 128 + campaign.cancellation.signum
+        except (OSError, ValueError) as exc:
+            if not v2:
+                raise
+            if isinstance(exc, BrokenPipeError):
                 silence_broken_pipe()
-                return 3
-            print(line, file=transcript, flush=True)
-        if v2:
-            if code > 3:
-                verdict_line, reason = CANCELLATION_LINE, "cancelled"
-            elif plan_only and code == 0:
-                # A registered plan has an inventory, but no evaluated verdict.
-                verdict_line, reason = "", "plan only"
-            else:
-                verdict = (Verdict.PASS, Verdict.BLOCK, Verdict.INCONCLUSIVE, Verdict.ERROR)[code]
-                verdict_line, reason = f"VERDICT: {verdict} (exit {code})", campaign.stop_reason
-            digest = write_manifest(root, verdict_line=verdict_line, stop_reason=reason)
-            emit(digest)
+            emit(f"ERROR: campaign finalization failed: {escape_terminal(str(exc))}")
+            emit("VERDICT: ERROR (exit 3)")
+            return 3
     if example and code in (0, 1, 2):
         from arci.change_report import change_report
 

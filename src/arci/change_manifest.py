@@ -13,6 +13,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from io import BufferedReader
 from pathlib import Path, PurePosixPath
+from tempfile import NamedTemporaryFile
 
 from arci.hashing import hash_bytes
 from arci.importers import loads_json
@@ -119,6 +120,9 @@ def _entry(
 
 def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> str:
     """Hash verdict.txt before its footer. Caller appends the returned digest plus LF."""
+    destination = campaign / "manifest.json"
+    if os.path.lexists(destination):
+        raise FileExistsError("campaign manifest already exists")
     reports_cost = _reports_cost(campaign)
     entries = [_entry(campaign, name, reports_cost) for name in sorted(_names(campaign))]
     manifest = {
@@ -128,8 +132,14 @@ def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> st
         "files": entries,
     }
     raw = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
-    with (campaign / "manifest.json").open("xb") as stream:
-        stream.write(raw)
+    with NamedTemporaryFile(dir=campaign, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write(raw)
+            stream.close()
+            os.replace(tmp, destination)
+        finally:
+            tmp.unlink(missing_ok=True)
     return hash_bytes(raw)
 
 

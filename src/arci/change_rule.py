@@ -111,7 +111,7 @@ def extend_rule(
 
 
 def from_mapping(raw: dict[str, Any]) -> ChangeRule:
-    from arci.outcomes import outcome_rule_from_mapping
+    from arci.outcomes import outcome_rule_fields
 
     clean = dict(raw)
     if clean.pop("schema_version") != "arci-change/2":
@@ -128,7 +128,7 @@ def from_mapping(raw: dict[str, Any]) -> ChangeRule:
         raise ValueError("invalid cluster or critical tasks")
     if not isinstance(dc, str) or (floor is not None and not isinstance(floor, str)):
         raise ValueError("floor and critical_margin must be rational strings")
-    base = outcome_rule_from_mapping({**clean, "schema_version": "arci-outcomes/1"})
+    base = outcome_rule_fields({**clean, "schema_version": "arci-outcomes/1"})
     if not base.fixed_before_runs:
         raise ValueError("v2 requires fixed_before_runs: true")
     if not critical and rate(dc, "critical-margin", zero=True):
@@ -478,9 +478,25 @@ def assumptions(cluster: Cluster) -> str:
     )
 
 
-def render_change(decision: ChangeDecision) -> str:
+def markdown_label(value: str) -> str:
+    # Numeric character references make opaque identifiers inert in GFM table cells,
+    # including embedded pipes, links, mentions and HTML tags.
+    return "".join(
+        c if c.isalnum() or c in " -" else f"&#{ord(c)};" for c in escape_terminal(value)
+    )
+
+
+def render_change(decision: ChangeDecision, *, markdown: bool = False) -> str:
     rule = decision.rule
-    lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})", *decision.reasons]
+    label = markdown_label if markdown else escape_terminal
+    reasons = decision.reasons
+    if markdown:
+        reasons = (
+            decision.history[-1].reasons(rule, label)
+            if rule and decision.history
+            else tuple(label(reason) for reason in reasons)
+        )
+    lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})", *reasons]
     if rule is None:
         return "\n".join(lines)
     lines.extend(
@@ -509,7 +525,7 @@ def render_change(decision: ChangeDecision) -> str:
     losses = {t.task_id: t.counts.minus for t in decision.tasks}
     for component in last.critical_block:
         task = component.task_id
-        show(f"Critical BLOCK {escape_terminal(task)} ({losses[task]} losses)", component)
+        show(f"Critical BLOCK {label(task)} ({losses[task]} losses)", component)
     if rule.critical:
         lines.append("A missing veto is not evidence that the task did not regress.")
     lines.extend(errored_round_flags(decision.history))
@@ -533,6 +549,6 @@ def errored_round_flags(history: Sequence[ChangeLook]) -> list[str]:
     return lines
 
 
-def render_replay(decision: ChangeDecision) -> str:
-    result = render_change(decision)
+def render_replay(decision: ChangeDecision, *, markdown: bool = False) -> str:
+    result = render_change(decision, markdown=markdown)
     return result + "\n" + assumptions(decision.rule.cluster) if decision.rule else result

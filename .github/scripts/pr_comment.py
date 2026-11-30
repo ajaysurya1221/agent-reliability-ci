@@ -113,6 +113,9 @@ def _body(env: Mapping[str, str], repository: str) -> str:
         )
     except ValueError:
         valid_url = False
+    change_mode = env.get("ARCI_MODE") == "check-change"
+    if not change_mode and not valid_url:
+        return prefix + fallback + "Report unavailable.\n"
     try:
         summary = Path(env["ARCI_SUMMARY"]).read_text(encoding="utf-8")
     except (OSError, ValueError, KeyError):
@@ -128,8 +131,13 @@ def _body(env: Mapping[str, str], repository: str) -> str:
         and (not headings or not fallback or headings[0].split()[:2] != ["VERDICT:", verdict])
     ):
         return prefix + fallback + "Report unavailable.\n"
-    suffix = f"\n\n[Download artifact]({artifact_url})\n" if valid_url else "\n"
-    notice = "\n\nSummary truncated at a section boundary."
+    link = "Download artifact" if change_mode else "Download HTML report"
+    suffix = f"\n\n[{link}]({artifact_url})\n" if valid_url else "\n"
+    notice = (
+        "\n\nSummary truncated at a section boundary."
+        if change_mode
+        else "\n\nSummary truncated at a section boundary; see HTML report."
+    )
     budget = 65000 - len(prefix.encode()) - len(suffix.encode()) - len(notice.encode())
     kept: list[str] = []
     size = 0

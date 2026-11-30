@@ -16,7 +16,14 @@ from tempfile import NamedTemporaryFile
 from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
-from arci.change_rule import ChangeDecision, ChangeRule, Component, assumptions, errored_round_flags
+from arci.change_rule import (
+    ChangeDecision,
+    ChangeRule,
+    Component,
+    assumptions,
+    errored_round_flags,
+    markdown_label,
+)
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
@@ -124,8 +131,8 @@ def _replay(
             else decide_outcomes(rule_path, baseline, candidate, fmt=fmt, previous=predecessor)
         )
         if (
-            replay.verdict == Verdict.ERROR
-            or replay.last_round_evaluated != number
+            replay.last_round_evaluated != number
+            or not replay.history
             or len(stored.inputs) != len(replay.inputs)
         ):
             raise ValueError("invalid replay")
@@ -159,7 +166,7 @@ def _complete_v1(
     suffix = "xml" if fmt == "junit" else fmt
     raw, snapshot = ("json", "jsonl") if fmt in FOREIGN_READERS else (suffix, suffix)
     names = {"plan.json", "rule.yaml", "rule.sha256", "verdict.txt"}
-    for n in range(decision.stopped_at_round + 1):
+    for n in range(decision.last_round_evaluated + 1):
         folder = f"round-{n:03d}" if n else "discovery"
         if n:
             names.add(f"{folder}/decision.json")
@@ -393,7 +400,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     rule, decision, original, history = _replay(root, plan, redact_task_ids=redact_task_ids)
     if isinstance(rule, ChangeRule) and (not manifest or not provenance or "budget" not in plan):
         raise ValueError("incomplete version-2 campaign")
-    rounds = decision.stopped_at_round if decision else 0
+    rounds = decision.last_round_evaluated if decision else 0
     spend = _spend(lines, plan, rounds) if manifest else None
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
@@ -401,6 +408,8 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     if [s for s in lines if s.startswith("VERDICT:")] != [line] or CANCELLATION_LINE in lines:
         raise ValueError("transcript verdict differs from replay")
     stop = "crossing" if verdict != Verdict.INCONCLUSIVE else "cap"
+    if verdict == Verdict.ERROR:
+        stop = "error"
     if manifest:
         if manifest.verdict_line != line:
             raise ValueError("manifest verdict differs from replay")
@@ -427,6 +436,10 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         raise ValueError("unconfirmed early stop")
     tasks = decision.tasks if decision else ()
     explanation = {
+        Verdict.ERROR: (
+            f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
+            f"exceeded the registered tolerance of {rule.max_errored_pairs}."
+        ),
         Verdict.PASS: f"Main PASS crossed its threshold for a mean loss below {rule.margin}.",
         Verdict.BLOCK: f"Main BLOCK crossed its threshold for a mean loss above {rule.margin}.",
         Verdict.INCONCLUSIVE: f"No wealth crossed its threshold at the {rule.margin} margin.",
@@ -440,7 +453,8 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         if spend is None:
             raise ValueError("missing version-2 budget summary")
         if isinstance(decision, ChangeDecision):
-            explanation = " ".join(decision.history[-1].reasons(rule, labels.__getitem__))
+            if verdict != Verdict.ERROR:
+                explanation = " ".join(decision.history[-1].reasons(rule, labels.__getitem__))
             flags = errored_round_flags(decision.history)
         elif not rounds:
             explanation = "Stopped by budget before any evaluated round."
@@ -480,16 +494,10 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         assumptions=assumptions(rule.cluster) if isinstance(rule, ChangeRule) else ASSUMPTIONS,
         coverage=coverage,
         provenance=provenance,
-        replay="Run `arci verdict` with the registered rule and both arms' scored snapshots "
+        replay="From the campaign directory, run `arci change-report .` to verify the budget stop."
+        if not rounds
+        else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
-    )
-
-
-def _safe(value: str) -> str:
-    # Numeric character references make opaque identifiers inert in GFM table cells,
-    # including embedded pipes, links, mentions and HTML tags.
-    return "".join(
-        c if c.isalnum() or c in " -" else f"&#{ord(c)};" for c in escape_terminal(value)
     )
 
 
@@ -497,7 +505,7 @@ def markdown(r: Report) -> str:
     lines = [
         f"## VERDICT: {r.verdict} (exit {r.exit_code})",
         "",
-        _safe(r.explanation)
+        markdown_label(r.explanation)
         if r.history and any(c.crossed for c in r.history[-1].critical_block.values())
         else r.explanation,
         "",
@@ -548,7 +556,7 @@ def markdown(r: Report) -> str:
                 for name, c in h.components.items()
             ]
             entries.extend(
-                (f"Critical BLOCK {_safe(t)}", c, r.block_threshold)
+                (f"Critical BLOCK {markdown_label(t)}", c, r.block_threshold)
                 for t, c in h.critical_block.items()
             )
             for name, component, threshold in entries:
@@ -569,13 +577,15 @@ def markdown(r: Report) -> str:
             )
     lines.extend(r.flags)
     lines += ["", "### Tasks lost in two or more rounds", ""]
-    lines.extend([f"- {_safe(t)} ({n} losses)" for t, n in r.losses.items()] or ["None."])
+    lines.extend([f"- {markdown_label(t)} ({n} losses)" for t, n in r.losses.items()] or ["None."])
     if r.critical_losses:
         lines += ["", "### Critical tasks", ""]
-        lines.extend(f"- {_safe(task)} ({n} losses)" for task, n in r.critical_losses.items())
+        lines.extend(
+            f"- {markdown_label(task)} ({n} losses)" for task, n in r.critical_losses.items()
+        )
         lines.append("A missing veto is not evidence that the task did not regress.")
     lines += ["", r.assumptions, "", "### Provenance and replay", "", r.coverage, ""]
-    lines.extend(f"- {_safe(k)}: {_safe(v)}" for k, v in r.provenance.items())
+    lines.extend(f"- {markdown_label(k)}: {markdown_label(v)}" for k, v in r.provenance.items())
     return "\n".join([*lines, "", r.replay, ""])
 
 
@@ -585,12 +595,19 @@ def change_report(
     try:
         root = campaign.resolve()
         paths = [p for p in (markdown_path, json_path) if p is not None]
-        if any(
-            Path(os.path.abspath(p)).is_relative_to(Path(os.path.abspath(campaign)))
-            or p.resolve().is_relative_to(root)
-            or p.parent.resolve().is_relative_to(root)
-            for p in paths
-        ):
+
+        def inside_campaign(path: Path) -> bool:
+            # Check both the entry being replaced and the target of a final symlink.
+            # samefile also recognizes alternate spellings on case-insensitive volumes.
+            for entry in (path.parent.resolve() / path.name, path.resolve()):
+                if entry.is_relative_to(root) or any(
+                    ancestor.exists() and ancestor.samefile(root)
+                    for ancestor in (entry, *entry.parents)
+                ):
+                    return True
+            return Path(os.path.abspath(path)).is_relative_to(Path(os.path.abspath(campaign)))
+
+        if any(inside_campaign(p) for p in paths):
             print("change-report: output paths must be outside the campaign", file=sys.stderr)
             return 3
         if len({p.resolve() for p in paths}) != len(paths):

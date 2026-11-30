@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -125,7 +125,7 @@ def rule_of(rule: OutcomeRule) -> SuiteRule:
     )
 
 
-def outcome_rule_from_mapping(raw: object) -> OutcomeRule:
+def outcome_rule_fields(raw: object) -> OutcomeRule:
     """Validate fields in the ADR's explicit order, before checking the plan."""
     if not isinstance(raw, dict):
         raise ValueError("expected a mapping")
@@ -209,7 +209,7 @@ def outcome_rule_from_mapping(raw: object) -> OutcomeRule:
     unknown = set(values) - set(OutcomeRule.model_fields)
     if unknown:
         raise ValueError(f"unknown rule fields: {', '.join(sorted(str(k) for k in unknown))}")
-    rule = OutcomeRule(
+    return OutcomeRule(
         schema_version=OUTCOMES_SCHEMA_VERSION,
         suite_id=suite_id,
         fixed_before_runs=declaration,
@@ -222,6 +222,10 @@ def outcome_rule_from_mapping(raw: object) -> OutcomeRule:
         score=score,
         pass_at_least=threshold,
     )
+
+
+def outcome_rule_from_mapping(raw: object) -> OutcomeRule:
+    rule = outcome_rule_fields(raw)
     check_rule_plan(rule_of(rule))
     return rule
 
@@ -974,7 +978,12 @@ def discover_rule(
     return rule_from_inventory(tasks, **options)
 
 
-def rule_from_inventory(tasks: Sequence[str], /, **options: object) -> OutcomeRule:
+def rule_from_inventory(
+    tasks: Sequence[str],
+    validate: Callable[[object], OutcomeRule] = outcome_rule_from_mapping,
+    /,
+    **options: object,
+) -> OutcomeRule:
     """Apply discovery's rule checks to an already parsed inventory."""
     values: dict[str, object] = {
         "schema_version": OUTCOMES_SCHEMA_VERSION,
@@ -984,6 +993,6 @@ def rule_from_inventory(tasks: Sequence[str], /, **options: object) -> OutcomeRu
         "fixed_before_runs": False,
     }
     try:
-        return outcome_rule_from_mapping(values)
+        return validate(values)
     except Exception as exc:
         raise OutcomeError(text("E15", reason=str(exc).splitlines()[0])) from None
