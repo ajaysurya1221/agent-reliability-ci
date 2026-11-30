@@ -1301,3 +1301,29 @@ ceiling on each. Plan approved the same evening.
 - The release page text waits for the maintainer to publish it.
 - D-43 fail rule 2 now runs: by 31 Jan 2027 an outside person must report using
   `check-change` or the plugin-eval route on a change of their own, or new feature work stops.
+
+## D-44: ARCI 3.5.0 in 24 hours, the statistical regression gate for existing evaluations (2026-11-30)
+
+- The maintainer approved a 24-hour research and development plan against nine points
+  (identity, Action, gates, dependence, benchmarks, live experiments, economics, onboarding,
+  production readiness) and chose a scoped **3.5.0**: rule v2 with `cluster: round`, a floor
+  and critical tasks (record 0025); `arci change-report`, the Action's check-change mode,
+  budgets, `provenance.json` and `check-change --example` (record 0026); the simulation study
+  Bench-1; the live study Live-1 on released 3.0.0 (local models plus one Claude comparison
+  capped at about US$5). Resume, parallel launches, Windows execution, check-run annotations
+  and the unfamiliar-developer test move to 3.6; the release says plainly that no unfamiliar
+  developer has tried the new path.
+- Positioning: `check-change` is the flagship ("the statistical regression gate for the
+  evaluations you already have"); `realornoise` stays a separate diagnostic utility.
+- Research (deep research, 30 Nov, 111 agents, 20 verified claims, statistics angles only):
+  clustering is large in agent evaluations; the verified valid remedy collapses each
+  independent cluster to one bounded observation; no verified method covers shocks spanning
+  clusters; e-value closed testing and weighted e-value averages keep multi-part gates valid
+  under optional stopping. Nothing was verified about other tools' statistics or about CI,
+  economics or provenance practice, so no page claims anything about them.
+- Measured while drafting 0025: round mode needs about 81 rounds for an all-ties PASS at a
+  10-point margin (at least 35 for any stake), against 81 pairs in version 1. The mode is
+  offered for its validity under within-round dependence, with that price shown up front.
+- Fail rules: a new statistical mode whose simulated wrong-verdict rate exceeds its bound in a
+  regime where its conditions hold is not released; studies are registered before any run and
+  published whole. D-43 fail rule 2 (outside use by 31 Jan 2027) still applies.
