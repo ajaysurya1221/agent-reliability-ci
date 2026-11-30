@@ -1286,3 +1286,18 @@ ceiling on each. Plan approved the same evening.
 - D-43 fail rule 3 does not apply: the Claude Code changelog ends at 2.1.332 (read 30 Nov) and
   adds no version-against-version gate to `claude plugin eval`.
 - The `v3.0.0` tag waits for green CI on `60ae961` and the maintainer's yes.
+
+## Note (2026-11-30): 3.0.0 released
+
+- CI on `60ae961` was green on every job (both Pythons, wheel smoke, SciPy oracle, Action
+  fixture), then the maintainer said yes and the annotated tag `v3.0.0` was pushed on
+  `60ae961`. Release run 46380991674: guard and build, four wheel smoke jobs, and both PyPI
+  publishes succeeded.
+- PyPI checked: the four files equal the run's `SHA256SUMS`, each has a GitHub attestation from
+  `release.yml` in the `pypi` environment, and `realornoise` 3.0.0 requires
+  `agent-reliability-ci==3.0.0`. From an empty folder with `uvx`: `arci demo` held all six
+  steps; `arci logs --example` and `realornoise --example` gave REAL DROP with exit 1, as
+  2.5.0 does; `arci plan change` ran the recipe's scenario.
+- The release page text waits for the maintainer to publish it.
+- D-43 fail rule 2 now runs: by 31 Jan 2027 an outside person must report using
+  `check-change` or the plugin-eval route on a change of their own, or new feature work stops.
