@@ -1269,3 +1269,20 @@ ceiling on each. Plan approved the same evening.
 - D-43 fail rule 1 applies: BLOCK on both models was required and only one model ran. No page or
   release note says that ARCI catches such changes. Pages may state the Gemma result exactly as
   `RESULT-note-0.md` states it, with the Qwen non-admission next to it.
+
+## Note (2026-11-30): 3.0.0 merged to `main`
+
+- Pull request 48 (research and studies, `v3/research`) merged at 04:04 UTC; pull request 49
+  (release 3.0.0, `v3/next`) merged at 06:13 UTC as `60ae961`.
+- CI on pull request 49 found two problems, both fixed on `v3/next` before the merge:
+  1. `9178732`: the Python 3.14 check job was stopped by its 40-minute limit with 94% of the
+     tests run and none failed (`main` already took up to 39 minutes there). The limit is now
+     60 minutes; every test still runs.
+  2. `9e2ed29`: on Python 3.14, JSON nested 30000 levels deep is parsed, so the plugin-eval
+     reader refused it with "input must be an object" instead of "JSON nesting is too deep".
+     The reader now bounds nesting at 64 levels itself (real exports nest 9), with a test
+     written first. The 2.5.0 promptfoo reader keeps its behaviour: it still refuses such
+     input, with the other message, on 3.14.
+- D-43 fail rule 3 does not apply: the Claude Code changelog ends at 2.1.332 (read 30 Nov) and
+  adds no version-against-version gate to `claude plugin eval`.
+- The `v3.0.0` tag waits for green CI on `60ae961` and the maintainer's yes.
