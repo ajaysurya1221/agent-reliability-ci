@@ -1,0 +1,4 @@
+warm-up seconds per task: {"M2": 10.349}
+K=25: projected 25335 s <= 46800 s
+admitted: M2
+cap: 25

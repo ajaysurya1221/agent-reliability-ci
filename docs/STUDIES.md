@@ -2,10 +2,11 @@
 
 Each registration records the question and the rule for reading the result before the study starts. Each result below quotes the study’s own wording. In the numbered runs, PASS means the evidence puts the new version within the allowed drop, or ahead. BLOCK means the drop exceeded the limit. INCONCLUSIVE means the run could not settle the question.
 
-The raw run files published with the studies stay on branch `v2/phase0` at commit [4618a26](https://github.com/ajaysurya1221/agent-reliability-ci/tree/4618a26/plan/exec/v2/study).
+The raw run files published with the studies stay on branch `v2/phase0` at commit [4618a26](https://github.com/ajaysurya1221/agent-reliability-ci/tree/4618a26/plan/exec/v2/study); those of Note-0 are at commit [3a63511](https://github.com/ajaysurya1221/agent-reliability-ci/tree/3a63511/plan/exec/v2/study/note-0).
 
 ## Newest
 
+- **Note-0 (29–30 Nov 2026).** Did released `check-change` tell a harness change that drops the agent's working note from no change at all? “Gemma 4 12B, note dropped: BLOCK at round 1.” and “Gemma 4 12B, identical copy against itself: PASS at round 6.” Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered showcase on both models did not happen. [Result](../plan/exec/v2/study/RESULT-note-0.md) · [Registration](../plan/exec/v2/study/PREREGISTRATION-note-0.md)
 - **Board-0 (27–28 Nov 2026).** Could five local models finish order and calendar tasks when an empty lookup came with a retry instruction or was passed through unchanged? “all five registered criteria hold (K1 and K2 on day 1, K3 and K4 across both days, K5 on the evidence file)” [Result](../plan/exec/v2/study/RESULT-board-0.md) · [Registration](../plan/exec/v2/study/board-0/PREREGISTRATION-board-0.draft.md)
 - **Size-0 (27–28 Nov 2026).** Did larger Qwen builds retry an empty order lookup more often? The 2B build missed the required clean-task check on both days. “The orchestrator withholds the size reading.” [Result](../plan/exec/v2/study/RESULT-size-0.md) · [Registration](../plan/exec/v2/study/size-0/PREREGISTRATION-size-0.draft.md)
 - **Same-0 (28 Nov 2026).** How often did identical copies of an agent score at least ten points apart on the published Size-0 records? “With identical configurations, 0 of 14 three-round comparisons showed the second copy ten points or more behind the first, and 3 of 14 showed it ten points or more ahead.” [Result](../plan/exec/v2/study/RESULT-same-0.md) · [Registration](../plan/exec/v2/study/PREREGISTRATION-same-0.md)
