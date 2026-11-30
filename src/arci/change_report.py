@@ -16,10 +16,11 @@ from tempfile import NamedTemporaryFile
 from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
+from arci.change_rule import ChangeDecision, ChangeRule, Component, assumptions, errored_round_flags
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
-from arci.outcomes import decide_outcomes, load_rule, rule_of, rule_sha256
+from arci.outcomes import decide_change, decide_outcomes, load_registered_rule, rule_of, rule_sha256
 from arci.schema import Verdict
 from arci.suite_schedule import arm_order
 
@@ -67,10 +68,12 @@ def _provenance(root: Path) -> dict[str, str]:
 
 
 def _replay(
-    root: Path, plan: Mapping[str, object]
-) -> tuple[OutcomeRule, OutcomeDecision | None, Path | None]:
+    root: Path, plan: Mapping[str, object], *, redact_task_ids: bool
+) -> tuple[
+    OutcomeRule | ChangeRule, OutcomeDecision | ChangeDecision | None, Path | None, list[Round]
+]:
     rule_path = _file(root / "rule.yaml")
-    rule = load_rule(rule_path)
+    rule = load_registered_rule(rule_path)
     digest = rule_sha256(rule)
     if (
         not rule.fixed_before_runs
@@ -96,7 +99,9 @@ def _replay(
     if len(directories) > rule.max_rounds:
         raise ValueError("too many rounds")
     predecessor: Path | None = None
-    last: OutcomeDecision | None = None
+    last: OutcomeDecision | ChangeDecision | None = None
+    history: list[Round] = []
+    labels = _labels(rule, redact_task_ids)
     original_root: Path | None = None
     baseline: list[Path] = []
     candidate: list[Path] = []
@@ -107,12 +112,17 @@ def _replay(
         if last is not None and last.verdict != Verdict.INCONCLUSIVE:
             raise ValueError("round after crossing")
         path = _file(directory / "decision.json")
-        stored = OutcomeDecision.model_validate(_object(path))
+        model = ChangeDecision if isinstance(rule, ChangeRule) else OutcomeDecision
+        stored = model.model_validate(_object(path))
         if not stored.validate_seal():
             raise ValueError("invalid decision seal")
         baseline.append(_file(directory / f"baseline.snapshot.{ext}"))
         candidate.append(_file(directory / f"candidate.snapshot.{ext}"))
-        replay = decide_outcomes(rule_path, baseline, candidate, fmt=fmt, previous=predecessor)
+        replay = (
+            decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor)
+            if isinstance(rule, ChangeRule)
+            else decide_outcomes(rule_path, baseline, candidate, fmt=fmt, previous=predecessor)
+        )
         if (
             replay.verdict == Verdict.ERROR
             or replay.last_round_evaluated != number
@@ -132,8 +142,9 @@ def _replay(
             exclude={"record_sha256", "inputs"}
         ):
             raise ValueError("sealed decision differs from replay")
+        history.append(_round(replay, labels))
         predecessor, last = path, replay
-    return rule, last, original_root
+    return rule, last, original_root, history
 
 
 def _complete_v1(
@@ -250,6 +261,12 @@ def _spend(lines: list[str], plan: Mapping[str, object], rounds: int) -> Spend |
 
 
 @dataclass(frozen=True)
+class ReportComponent:
+    wealth: str
+    crossed: bool
+
+
+@dataclass(frozen=True)
 class Round:
     round: int
     pairs: int
@@ -257,7 +274,60 @@ class Round:
     gains: int
     pass_wealth: str
     block_wealth: str
-    crossed: str
+    crossed: str  # Main wealths that reached threshold through this round.
+    verdict: str
+    components: dict[str, ReportComponent]
+    critical_block: dict[str, ReportComponent]
+
+
+def _labels(rule: OutcomeRule | ChangeRule, redact: bool) -> dict[str, str]:
+    return {task: f"task-{i:03d}" if redact else task for i, task in enumerate(rule.tasks, 1)}
+
+
+def _wealth(value: str) -> str:
+    return format(Decimal(value), ".4g")
+
+
+def _round(decision: OutcomeDecision | ChangeDecision, labels: dict[str, str]) -> Round:
+    if isinstance(decision, OutcomeDecision):
+        h = decision.history[-1]
+        return Round(
+            h.round,
+            h.pairs,
+            h.counts.minus,
+            h.counts.plus,
+            _wealth(h.pass_wealth),
+            _wealth(h.block_wealth),
+            "PASS" if h.pass_crossed else "BLOCK" if h.block_crossed else "none",
+            h.verdict.value,
+            {},
+            {},
+        )
+    look = decision.history[-1]
+
+    def display(c: Component) -> ReportComponent:
+        return ReportComponent(wealth=_wealth(c.wealth), crossed=c.crossed)
+
+    components = {"Main PASS": display(look.main_pass), "Main BLOCK": display(look.main_block)}
+    if look.floor_pass and look.floor_block:
+        components.update(
+            {"Floor PASS": display(look.floor_pass), "Floor BLOCK": display(look.floor_block)}
+        )
+    return Round(
+        look.round,
+        len(decision.tasks) * look.round,
+        sum(t.counts.minus for t in decision.tasks),
+        sum(t.counts.plus for t in decision.tasks),
+        _wealth(look.main_pass.wealth),
+        _wealth(look.main_block.wealth),
+        ", ".join(
+            name for name, c in (("PASS", look.main_pass), ("BLOCK", look.main_block)) if c.crossed
+        )
+        or "none",
+        look.verdict.value,
+        components,
+        {labels[c.task_id]: display(c) for c in look.critical_block},
+    )
 
 
 @dataclass(frozen=True)
@@ -276,6 +346,12 @@ class Report:
     budget: Spend | None
     cost_fields: dict[str, int]
     threshold: str
+    block_threshold: str
+    cluster: str | None
+    floor: str | None
+    critical_margin: str | None
+    critical_losses: dict[str, int]
+    flags: list[str]
     history: list[Round]
     losses: dict[str, int]
     assumptions: str
@@ -314,7 +390,9 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     plan = _object(root / "plan.json")
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
-    rule, decision, original = _replay(root, plan)
+    rule, decision, original, history = _replay(root, plan, redact_task_ids=redact_task_ids)
+    if isinstance(rule, ChangeRule) and (not manifest or not provenance or "budget" not in plan):
+        raise ValueError("incomplete version-2 campaign")
     rounds = decision.stopped_at_round if decision else 0
     spend = _spend(lines, plan, rounds) if manifest else None
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
@@ -340,7 +418,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         } or (bool(spend and spend.reasons) != (stop == "budget")):
             raise ValueError("inconsistent stop reason")
     elif (
-        not decision
+        not isinstance(decision, OutcomeDecision)
         or not original
         or not _complete_v1(transcript, root, original, decision, str(plan["format"]))
     ):
@@ -353,43 +431,51 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         Verdict.BLOCK: f"Main BLOCK crossed its threshold for a mean loss above {rule.margin}.",
         Verdict.INCONCLUSIVE: f"No wealth crossed its threshold at the {rule.margin} margin.",
     }[verdict]
-    history = [
-        Round(
-            h.round,
-            h.pairs,
-            h.counts.minus,
-            h.counts.plus,
-            format(Decimal(h.pass_wealth), ".4g"),
-            format(Decimal(h.block_wealth), ".4g"),
-            "PASS" if h.pass_crossed else "BLOCK" if h.block_crossed else "none",
-        )
-        for h in (decision.history if decision else ())
-    ]
+    labels = _labels(rule, redact_task_ids)
+    critical_losses: dict[str, int] = {}
+    flags: list[str] = []
+    if isinstance(rule, ChangeRule):
+        losses = {t.task_id: t.counts.minus for t in tasks}
+        critical_losses = {labels[t]: losses.get(t, 0) for t in rule.critical}
+        if spend is None:
+            raise ValueError("missing version-2 budget summary")
+        if isinstance(decision, ChangeDecision):
+            explanation = " ".join(decision.history[-1].reasons(rule, labels.__getitem__))
+            flags = errored_round_flags(decision.history)
+        elif not rounds:
+            explanation = "Stopped by budget before any evaluated round."
+    threshold = "40" if isinstance(rule, ChangeRule) else str(rule_of(rule).threshold)
     return Report(
-        "arci-change-report/1",
-        verdict.value,
-        code,
-        explanation,
-        rule.margin,
-        sum(t.baseline_successes for t in tasks),
-        sum(t.candidate_successes for t in tasks),
-        history[-1].pairs if history else 0,
-        rounds,
-        rule.max_rounds,
-        stop,
-        spend,
-        manifest.cost_fields if manifest else {},
-        str(rule_of(rule).threshold),
-        history,
-        {
-            f"task-{i:03d}" if redact_task_ids else t.task_id: t.counts.minus
-            for i, t in enumerate(tasks, 1)
-            if t.counts.minus >= 2
-        },
-        ASSUMPTIONS,
-        coverage,
-        provenance,
-        "Run `arci verdict` with the registered rule and both arms' scored snapshots "
+        schema="arci-change-report/1",
+        verdict=verdict.value,
+        exit_code=code,
+        explanation=explanation,
+        margin=rule.margin,
+        baseline_passes=sum(t.baseline_successes for t in tasks),
+        candidate_passes=sum(t.candidate_successes for t in tasks),
+        pairs=history[-1].pairs if history else 0,
+        rounds=rounds,
+        cap=rule.max_rounds,
+        stop_reason=stop,
+        budget=spend,
+        cost_fields=manifest.cost_fields if manifest else {},
+        threshold=threshold,
+        block_threshold=str(rule.design.block_threshold)
+        if isinstance(rule, ChangeRule)
+        else threshold,
+        cluster=rule.cluster if isinstance(rule, ChangeRule) else None,
+        floor=rule.floor if isinstance(rule, ChangeRule) else None,
+        critical_margin=rule.critical_margin
+        if critical_losses and isinstance(rule, ChangeRule)
+        else None,
+        critical_losses=critical_losses,
+        flags=flags,
+        history=history,
+        losses={labels[t.task_id]: t.counts.minus for t in tasks if t.counts.minus >= 2},
+        assumptions=assumptions(rule.cluster) if isinstance(rule, ChangeRule) else ASSUMPTIONS,
+        coverage=coverage,
+        provenance=provenance,
+        replay="Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
     )
 
@@ -406,7 +492,9 @@ def markdown(r: Report) -> str:
     lines = [
         f"## VERDICT: {r.verdict} (exit {r.exit_code})",
         "",
-        r.explanation,
+        _safe(r.explanation)
+        if r.history and any(c.crossed for c in r.history[-1].critical_block.values())
+        else r.explanation,
         "",
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
         "|---:|---:|---:|---:|---|",
@@ -414,13 +502,19 @@ def markdown(r: Report) -> str:
         f"{r.rounds} / {r.cap} | {r.stop_reason} |",
         "",
     ]
-    if b := r.budget:
-        lines.extend(
-            [
-                f"Launches: {b.launches}. Elapsed minutes: {b.elapsed_minutes}.",
-                "Caps: " + ", ".join(f"{k} = {v}" for k, v in b.caps.items()) + ".",
-            ]
+    if r.cluster is not None:
+        lines.append(
+            f"Cluster: {r.cluster}. Main margin {r.margin}. PASS threshold {r.threshold}. "
+            f"BLOCK threshold {r.block_threshold}."
         )
+        if r.floor:
+            lines.append(f"Candidate pass-rate floor: {r.floor}.")
+        if r.critical_margin:
+            lines.append(f"Critical-task loss margin: {r.critical_margin}.")
+    if b := r.budget:
+        lines.append(f"Launches: {b.launches}. Elapsed minutes: {b.elapsed_minutes}.")
+        if b.caps:
+            lines.append("Caps: " + ", ".join(f"{k} = {v}" for k, v in b.caps.items()) + ".")
         if b.cost_usd is not None:
             lines.append(
                 f"Actual USD: {b.cost_usd}. Cost uses top-level costUsd when present, "
@@ -432,21 +526,49 @@ def markdown(r: Report) -> str:
             lines.append("Exhausted: " + ", ".join(b.reasons) + ".")
     for field, launches in r.cost_fields.items():
         lines.append(f"Reported cost source: `{field}` ({launches} launches).")
-    lines += [
-        "",
-        "### Evidence by round",
-        "",
-        "| Round | Pairs | Losses | Gains | PASS wealth | BLOCK wealth | Crossing |",
-        "|---:|---:|---:|---:|---:|---:|---|",
-    ]
-    for h in r.history:
-        crossing = h.crossed if h.crossed == "none" else f"{h.crossed} at {r.threshold}"
-        lines.append(
-            f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | "
-            f"{h.pass_wealth} | {h.block_wealth} | {crossing} |"
-        )
+    lines += ["", "### Evidence by round", ""]
+    if r.cluster is not None:
+        lines += ["| Round | Pairs | Losses | Gains | Verdict |", "|---:|---:|---:|---:|---|"]
+        for h in r.history:
+            lines.append(f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | {h.verdict} |")
+        if r.history:
+            lines += [
+                "",
+                "| Round | Component | Wealth | Threshold | Ever crossed |",
+                "|---:|---|---:|---:|---|",
+            ]
+        for h in r.history:
+            entries = [
+                (name, c, r.threshold if name.endswith("PASS") else r.block_threshold)
+                for name, c in h.components.items()
+            ]
+            entries.extend(
+                (f"Critical BLOCK {_safe(t)}", c, r.block_threshold)
+                for t, c in h.critical_block.items()
+            )
+            for name, component, threshold in entries:
+                lines.append(
+                    f"| {h.round} | {name} | {component.wealth} | {threshold} | "
+                    f"{'yes' if component.crossed else 'no'} |"
+                )
+    else:
+        lines += [
+            "| Round | Pairs | Losses | Gains | PASS wealth | BLOCK wealth | Crossing |",
+            "|---:|---:|---:|---:|---:|---:|---|",
+        ]
+        for h in r.history:
+            crossing = h.crossed if h.crossed == "none" else f"{h.crossed} at {r.threshold}"
+            lines.append(
+                f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | "
+                f"{h.pass_wealth} | {h.block_wealth} | {crossing} |"
+            )
+    lines.extend(r.flags)
     lines += ["", "### Tasks lost in two or more rounds", ""]
     lines.extend([f"- {_safe(t)} ({n} losses)" for t, n in r.losses.items()] or ["None."])
+    if r.critical_losses:
+        lines += ["", "### Critical tasks", ""]
+        lines.extend(f"- {_safe(task)} ({n} losses)" for task, n in r.critical_losses.items())
+        lines.append("A missing veto is not evidence that the task did not regress.")
     lines += ["", r.assumptions, "", "### Provenance and replay", "", r.coverage, ""]
     lines.extend(f"- {_safe(k)}: {_safe(v)}" for k, v in r.provenance.items())
     return "\n".join([*lines, "", r.replay, ""])

@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable, Generator, Sequence
 from contextlib import ExitStack, closing, contextmanager, suppress
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from fractions import Fraction
 from io import BufferedReader
@@ -30,6 +30,9 @@ from xml.etree import ElementTree
 
 import yaml
 
+from arci.change_budget import Budget, BudgetTracker
+from arci.change_manifest import write_manifest
+from arci.change_provenance import build_provenance, capture_git
 from arci.change_rule import (
     ChangeDecision,
     ChangeRule,
@@ -333,6 +336,8 @@ class _Campaign:
     commands: dict[Arm, list[str]]
     fmt: ChangeFormat
     timeout: float
+    tracker: BudgetTracker | None = None
+    stop_reason: str = "error"
     cancellation: _Cancellation = field(default_factory=_Cancellation)
     timestamps: dict[Arm, set[Timestamp]] = field(
         default_factory=lambda: {"baseline": set(), "candidate": set()}
@@ -490,13 +495,17 @@ class _Campaign:
             self.verify()
             self.verify_results()
             status = description = "could not start"
+            group_stopped = False
             try:
                 self.cancellation.launch_active = True
                 try:
+                    if self.tracker:
+                        self.tracker.begin_launch()
                     code, timed_out, cleanup_error = _execute(
                         argv, arm, number, fd, self.timeout, self.cancellation, self.fmt
                     )
                     status = str(code)
+                    group_stopped = cleanup_error is None
                 finally:
                     self.cancellation.launch_active = False
                     if sig := self.cancellation.signum:
@@ -518,6 +527,13 @@ class _Campaign:
                     raise ValueError(f"{label}: {description}")
                 if code not in accepted:
                     raise ValueError(f"{label}: exit {code}")
+            except (ValueError, _Cancelled):
+                # A failed or timed-out launch can still leave a priced export. Only
+                # inspect it once cleanup confirms that the group can no longer write.
+                if group_stopped and self.tracker and self.fmt == "claude-plugin-eval":
+                    with suppress(OSError, ValueError), _regular(fd, path.name) as source:
+                        self.tracker.record_cost(claude_plugin_eval.launch_cost(source.read()))
+                raise
             finally:
                 self.record.append(f"{label}: {description}")
                 exit_fd = os.open(
@@ -536,6 +552,12 @@ class _Campaign:
             try:
                 with _regular(fd, path.name) as source_file:
                     raw = source_file.read()
+                if self.tracker:
+                    self.tracker.record_cost(
+                        claude_plugin_eval.launch_cost(raw)
+                        if self.fmt == "claude-plugin-eval"
+                        else None
+                    )
                 original_digest = hash_bytes(raw)
                 content = raw
                 snapshot_digest = original_digest
@@ -708,6 +730,7 @@ def run_rounds(
 ) -> tuple[ChangeDecision, bool]: ...
 
 
+@overload
 def run_rounds(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
@@ -716,12 +739,27 @@ def run_rounds(
     fmt: ScoredFormat,
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
-) -> tuple[OutcomeDecision | ChangeDecision, bool]:
+    tracker: BudgetTracker | None,
+) -> tuple[OutcomeDecision | ChangeDecision | None, bool]: ...
+
+
+def run_rounds(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: OutcomeRule | ChangeRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+    tracker: BudgetTracker | None = None,
+) -> tuple[OutcomeDecision | ChangeDecision | None, bool]:
     prefix: list[dict[Arm, CapturedResult]] = []
     identical = True
     previous = None
     predecessor = None
     for number, arms in enumerate(order, 1):
+        if tracker and not tracker.admit_round()[0]:
+            return previous, identical
         results: dict[Arm, LaunchResult] = {arm: launch(arm, number) for arm in arms}
         a, b = results["baseline"][1], results["candidate"][1]
         count(
@@ -745,8 +783,13 @@ def campaign_format_v2(
     floor: str | None = None,
     critical: Sequence[str] = (),
     critical_margin: str | None = None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    provenance: bool = False,
 ) -> bool:
-    return cluster is not None or floor is not None or bool(critical) or critical_margin is not None
+    options = (cluster, floor, critical_margin, max_launches, max_minutes, max_cost_usd)
+    return any(option is not None for option in options) or bool(critical) or provenance
 
 
 def _run(
@@ -783,6 +826,8 @@ def _run(
             "--margin cannot establish PASS with all ties within 100000 registered pairs"
         )
     _require_exit_observer()
+    if campaign.tracker:
+        campaign.tracker.start()
     discovery = campaign.launch("baseline", 0)
     if cap is None:
         # Each round contributes one pair per task to the all-ties floor.
@@ -812,6 +857,8 @@ def _run(
         rule_sha256=digest,
         arm_order=order,
     )
+    if campaign.tracker:
+        plan["budget"] = campaign.tracker.plan_entry()
     reader = FOREIGN_READERS.get(campaign.fmt)
     if reader:
         plan.update(
@@ -873,10 +920,27 @@ def _run(
         campaign.scored_format,
         campaign.save_decision,
         campaign.count_round,
+        campaign.tracker,
     )
     campaign.verify()
     campaign.verify_results()
     emit("arci check-change verdict")
+    if campaign.tracker and campaign.tracker.reasons:
+        campaign.stop_reason = (
+            "stopped by budget" if decision else "stopped by budget before any evaluated round"
+        )
+        emit(f"{campaign.stop_reason}: {', '.join(campaign.tracker.reasons)}")
+    elif decision:
+        campaign.stop_reason = {
+            Verdict.PASS: "crossing",
+            Verdict.BLOCK: "crossing",
+            Verdict.INCONCLUSIVE: "cap",
+            Verdict.ERROR: "error",
+        }[decision.verdict]
+    if decision is None:
+        emit("VERDICT: INCONCLUSIVE (exit 2)")
+        _launch_record(campaign, emit)
+        return 2
     n_tasks = len(rule.tasks)
     points = 100 * parse_rational(rule.margin)
     loss = rule.margin + (f", {points} points" if points.denominator == 1 else "")
@@ -975,8 +1039,8 @@ def campaign_index(root: Path, fmt: str) -> list[str]:
 
 def check_change(
     *,
-    baseline: str,
-    candidate: str,
+    baseline: str | None,
+    candidate: str | None,
     fmt: ChangeFormat,
     margin: str,
     max_rounds: int | None,
@@ -987,8 +1051,58 @@ def check_change(
     floor: str | None = None,
     critical: Sequence[str] = (),
     critical_margin: str | None = None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    provenance: bool = False,
+    example: bool = False,
+    same: bool = False,
 ) -> int:
     try:
+        if example:
+            if baseline is not None or candidate is not None or plan_only:
+                raise ValueError(
+                    "--example supplies both commands and requires an evaluated campaign"
+                )
+            command = [sys.executable, "-m", "arci.examples.change_fixture"]
+            baseline = shlex.join([*command, "old", "{out}"])
+            candidate = shlex.join([*command, "old" if same else "new", "{out}"])
+            fmt, provenance = "jsonl", True
+        elif same:
+            raise ValueError("--same requires --example")
+        if baseline is None or candidate is None:
+            raise ValueError("--baseline and --candidate are required")
+        v2 = campaign_format_v2(
+            cluster,
+            floor,
+            critical,
+            critical_margin,
+            max_launches,
+            max_minutes,
+            max_cost_usd,
+            provenance,
+        )
+        tracker = None
+        environment = None
+        if v2:
+            try:
+                budget = Budget(
+                    max_launches,
+                    Fraction(max_minutes) if max_minutes is not None else None,
+                    Fraction(max_cost_usd) if max_cost_usd is not None else None,
+                )
+            except ZeroDivisionError as exc:
+                raise ValueError("budget denominator must be nonzero") from exc
+            budget.validate_format(fmt)
+            tracker = BudgetTracker(budget)
+            environment = build_provenance(
+                templates=(baseline, candidate),
+                fmt=fmt,
+                git=capture_git(Path.cwd()),
+                env=os.environ,
+                now=datetime.now(UTC),
+            )
+
         commands: dict[Arm, list[str]] = {
             "baseline": shlex.split(baseline),
             "candidate": shlex.split(candidate),
@@ -1010,8 +1124,7 @@ def check_change(
         print(ERROR_SENTENCE)
         print(escape_terminal(str(exc)))
         return 3
-    v2 = campaign_format_v2(cluster, floor, critical, critical_margin)
-    campaign = _Campaign(root, commands, fmt, timeout_seconds)
+    campaign = _Campaign(root, commands, fmt, timeout_seconds, tracker=tracker)
     with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
 
         def emit(line: str) -> None:
@@ -1021,6 +1134,11 @@ def check_change(
         try:
             with campaign.cancellation.listen():
                 try:
+                    if environment is not None:
+                        campaign.register(
+                            "provenance.json",
+                            json.dumps(environment, sort_keys=True, indent=2) + "\n",
+                        )
                     code = _run(
                         campaign,
                         baseline,
@@ -1047,6 +1165,7 @@ def check_change(
                     _launch_record(campaign, emit)
                     code = 128 + sig
         except (ValueError, OSError) as exc:
+            campaign.stop_reason = "error"
             emit("arci check-change verdict")
             emit(ERROR_SENTENCE)
             _pass_counts(campaign, emit)
@@ -1054,6 +1173,8 @@ def check_change(
             emit(escape_terminal(str(exc)))
             _launch_record(campaign, emit)
             code = 3
+        if tracker and tracker.started:
+            emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
         emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
         emit(f"Files in {escape_terminal(str(root))}:")
 
@@ -1069,4 +1190,19 @@ def check_change(
                 silence_broken_pipe()
                 return 3
             print(line, file=transcript, flush=True)
-        return code
+        if v2:
+            if code > 3:
+                verdict_line, reason = CANCELLATION_LINE, "cancelled"
+            elif plan_only and code == 0:
+                # A registered plan has an inventory, but no evaluated verdict.
+                verdict_line, reason = "", "plan only"
+            else:
+                verdict = (Verdict.PASS, Verdict.BLOCK, Verdict.INCONCLUSIVE, Verdict.ERROR)[code]
+                verdict_line, reason = f"VERDICT: {verdict} (exit {code})", campaign.stop_reason
+            digest = write_manifest(root, verdict_line=verdict_line, stop_reason=reason)
+            emit(digest)
+    if example and code in (0, 1, 2):
+        from arci.change_report import change_report
+
+        return change_report(root, None, None, redact_task_ids=False)
+    return code

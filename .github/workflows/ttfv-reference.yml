@@ -37,7 +37,7 @@ env:
   PACKAGE: ${{ inputs.package }}
   COMMAND: ${{ inputs.command }}
   EXPECTED_EXIT_CODE: ${{ inputs.command == 'arci demo' && '0' || '1' }}
-  SUCCESS_MARKER: "${{ inputs.command == 'arci demo' && 'All six steps held.' || inputs.command == 'arci check-change --example' && 'VERDICT: BLOCK (exit 1)' || 'RESULT: REAL DROP' }}"
+  SUCCESS_MARKER: "${{ inputs.command == 'arci demo' && 'All six steps held.' || inputs.command == 'arci check-change --example' && '## VERDICT: BLOCK (exit 1)' || 'RESULT: REAL DROP' }}"
   UV_NO_PROGRESS: "1"
   COLD_SAMPLES: "5"
   WARM_SAMPLES: "2"

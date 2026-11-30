@@ -1089,8 +1089,8 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
-    change.add_argument("--baseline", required=True, help="baseline command containing {out}")
-    change.add_argument("--candidate", required=True, help="candidate command containing {out}")
+    change.add_argument("--baseline", help="baseline command containing {out}")
+    change.add_argument("--candidate", help="candidate command containing {out}")
     change.add_argument(
         "--format",
         choices=("junit", "csv", "jsonl", "promptfoo", "claude-plugin-eval"),
@@ -1100,6 +1100,14 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--cluster", choices=("round", "none"), help="unit of statistical independence"
     )
+    change.add_argument("--example", action="store_true", help="run the bundled offline comparison")
+    change.add_argument(
+        "--same", action="store_true", help="compare the example baseline to itself"
+    )
+    change.add_argument("--provenance", action="store_true", help="capture campaign provenance")
+    change.add_argument("--max-launches", type=int, help="launch cap including discovery")
+    change.add_argument("--max-minutes", help="elapsed minutes allowed before starting a round")
+    change.add_argument("--max-cost-usd", help="observed cost budget for claude-plugin-eval")
     change.add_argument("--floor", help="minimum candidate pass rate")
     change.add_argument("--critical", action="append", default=[], metavar="TASK_ID")
     change.add_argument("--critical-margin", help="allowed mean loss per critical task (default 0)")
@@ -1235,8 +1243,14 @@ def _dispatch(values: dict[str, object]) -> int:
         from arci.change_rule import Cluster
 
         return check_change(
-            baseline=cast(str, values["baseline"]),
-            candidate=cast(str, values["candidate"]),
+            baseline=cast(str | None, values["baseline"]),
+            candidate=cast(str | None, values["candidate"]),
+            max_launches=cast(int | None, values["max_launches"]),
+            max_minutes=cast(str | None, values["max_minutes"]),
+            max_cost_usd=cast(str | None, values["max_cost_usd"]),
+            provenance=cast(bool, values["provenance"]),
+            example=cast(bool, values["example"]),
+            same=cast(bool, values["same"]),
             fmt=cast(ChangeFormat, values["format"]),
             margin=cast(str, values["margin"]),
             max_rounds=cast(int | None, values["max_rounds"]),

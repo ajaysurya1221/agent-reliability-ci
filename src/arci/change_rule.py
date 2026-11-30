@@ -365,7 +365,9 @@ class ChangeLook(Model):
     critical_block: tuple[CriticalComponent, ...]
     verdict: Verdict
 
-    def reasons(self, rule: ChangeRule) -> tuple[str, ...]:
+    def reasons(
+        self, rule: ChangeRule, task_label: Callable[[str], str] = escape_terminal
+    ) -> tuple[str, ...]:
         if self.verdict is Verdict.ERROR:
             return ("errored pairs exceed max_errored_pairs",)
         if self.verdict is Verdict.BLOCK:
@@ -375,7 +377,7 @@ class ChangeLook(Model):
             if self.floor_block and self.floor_block.crossed:
                 reasons.append(f"The new version's pass rate is below the floor {rule.floor}.")
             reasons.extend(
-                f"Critical task {escape_terminal(w.task_id)} lost more than the margin "
+                f"Critical task {task_label(w.task_id)} lost more than the margin "
                 f"{rule.critical_margin}."
                 for w in self.critical_block
                 if w.crossed
@@ -477,8 +479,6 @@ def assumptions(cluster: Cluster) -> str:
 
 
 def render_change(decision: ChangeDecision) -> str:
-    from statistics import median
-
     rule = decision.rule
     lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})", *decision.reasons]
     if rule is None:
@@ -512,15 +512,25 @@ def render_change(decision: ChangeDecision) -> str:
         show(f"Critical BLOCK {escape_terminal(task)} ({losses[task]} losses)", component)
     if rule.critical:
         lines.append("A missing veto is not evidence that the task did not regress.")
-    typical = median(look.errored_pairs for look in decision.history)
-    for look in decision.history:
+    lines.extend(errored_round_flags(decision.history))
+    return "\n".join(lines)
+
+
+def errored_round_flags(history: Sequence[ChangeLook]) -> list[str]:
+    from statistics import median
+
+    if not history:
+        return []
+    lines: list[str] = []
+    typical = median(look.errored_pairs for look in history)
+    for look in history:
         if look.errored_pairs > 3 * typical:
             lines.append(
                 f"Round {look.round} had {look.errored_pairs} errored pairs, more than "
                 "three times the campaign median. If these errors reflect dependence "
                 "across rounds, the campaign's error bound does not apply."
             )
-    return "\n".join(lines)
+    return lines
 
 
 def render_replay(decision: ChangeDecision) -> str:

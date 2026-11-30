@@ -31,7 +31,7 @@ class BudgetTracker:
         self._start: Fraction | None = None
         self._launches = 0
         self._spent = Fraction(0)
-        self._unknown = False
+        self._priced = 0
         self._largest = Fraction(0)
         self._estimates: list[str] = []
         self._reasons: tuple[str, ...] = ()
@@ -46,13 +46,27 @@ class BudgetTracker:
             raise ValueError("discovery has not started")
         return (Fraction(str(self._clock())) - self._start) / 60
 
-    def record_launch(self, cost: Fraction | None) -> None:
+    @property
+    def started(self) -> bool:
+        return self._start is not None
+
+    @property
+    def reasons(self) -> tuple[str, ...]:
+        return self._reasons
+
+    def begin_launch(self) -> None:
         self._launches += 1
+
+    def record_launch(self, cost: Fraction | None) -> None:
+        self.begin_launch()
+        self.record_cost(cost)
+
+    def record_cost(self, cost: Fraction | None) -> None:
         if cost is None or cost < 0:
-            self._unknown = True
             if self.budget.max_cost_usd is not None:
                 raise ValueError("missing or invalid launch cost")
         else:
+            self._priced += 1
             self._spent += cost
             self._largest = max(self._largest, cost)
 
@@ -64,7 +78,7 @@ class BudgetTracker:
         if budget.max_minutes is not None and self._elapsed() >= budget.max_minutes:
             reasons.append("minutes")
         if budget.max_cost_usd is not None:
-            if self._unknown:
+            if self._priced != self._launches:
                 raise ValueError("missing or invalid launch cost")
             estimate = 2 * self._largest
             self._estimates.append(str(estimate))
@@ -81,7 +95,7 @@ class BudgetTracker:
             "caps": self.plan_entry(),
             "launches": self._launches,
             "elapsed_minutes": str(self._elapsed()),
-            "cost_usd": None if self._unknown else str(self._spent),
+            "cost_usd": None if self._priced != self._launches else str(self._spent),
             "admission_estimates_usd": list(self._estimates),
             "reasons": list(self._reasons),
         }

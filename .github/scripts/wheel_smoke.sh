@@ -172,9 +172,13 @@ for repeat in 1 2; do
     if [ "$version" = old ]; then expected=PASS; code=0; rounds=4; fi
     start=$(now)
     status=0
-    arci check-change --format jsonl --out-dir "$dir" \
-      --baseline 'python -m arci.examples.change_fixture old {out}' \
-      --candidate "python -m arci.examples.change_fixture $version {out}" >"$dir.log" || status=$?
+    if [ "$version" = old ]; then
+      arci check-change --example --same --out-dir "$dir" >"$dir.log" || status=$?
+    else
+      arci check-change --example --out-dir "$dir" >"$dir.log" || status=$?
+    fi
+    grep -Fxq "## VERDICT: $expected (exit $code)" "$dir.log" || fail "change fixture $version report"
+    grep -Fq "Evaluated through round $rounds of " "$dir.log" || fail "change fixture $version stopping round"
     [ "$status" -eq "$code" ] || fail "change fixture $version exit $status"
     grep -Fxq "VERDICT: $expected (exit $code)" "$dir.log" || fail "change fixture $version verdict"
     [ "$(find "$dir" -name decision.json | wc -l)" -eq "$rounds" ] || fail "change fixture $version round"

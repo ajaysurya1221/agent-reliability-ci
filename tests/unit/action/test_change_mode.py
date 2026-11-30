@@ -63,8 +63,8 @@ def test_command_arguments_remain_literal(tmp_path: Path) -> None:
     assert run_step("campaign", tmp_path, env) == 0
     assert outputs(tmp_path / "out") == {"code": "1"}
     argv = json.loads((tmp_path / "argv").read_text())
-    assert argv[0] == "check-change"
-    opts = list(zip(argv[1::2], argv[2::2], strict=True))
+    assert argv[:2] == ["check-change", "--provenance"]
+    opts = list(zip(argv[2::2], argv[3::2], strict=True))
     assert opts[-2:] == [("--critical", value), ("--critical", "second")]
     assert set(opts[:-2]) == {
         ("--" + k.lower().replace("_", "-"), value)

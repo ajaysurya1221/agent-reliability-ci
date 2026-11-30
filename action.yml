@@ -207,7 +207,7 @@ runs:
         MAX_MINUTES: ${{ inputs.max-minutes }}
         MAX_COST_USD: ${{ inputs.max-cost-usd }}
       run: |
-        args=(--baseline "$BASELINE" --candidate "$CANDIDATE" --format "$FORMAT" --out-dir "$OUT_DIR")
+        args=(--provenance --baseline "$BASELINE" --candidate "$CANDIDATE" --format "$FORMAT" --out-dir "$OUT_DIR")
         for key in MARGIN MAX_ROUNDS TIMEOUT_SECONDS CLUSTER FLOOR CRITICAL_MARGIN MAX_LAUNCHES MAX_MINUTES MAX_COST_USD; do
           if [[ -n "${!key}" ]]; then
             flag=$(printf '%s' "$key" | tr '[:upper:]_' '[:lower:]-')

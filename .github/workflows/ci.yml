@@ -400,6 +400,15 @@ jobs:
           grep -Fx "## VERDICT: $EXPECTED (exit $EXPECTED_CODE)" "$REPORT"
           grep -F "| $EXPECTED_ROUND / 20 | crossing |" "$REPORT"
           test "$(find arci-change -name decision.json | wc -l)" -eq "$EXPECTED_ROUND"
+          example_code=0
+          if [[ "$EXPECTED" == PASS ]]; then
+            arci check-change --example --same --out-dir example > example.log || example_code=$?
+          else
+            arci check-change --example --out-dir example > example.log || example_code=$?
+          fi
+          test "$example_code" = "$EXPECTED_CODE"
+          grep -Fx "## VERDICT: $EXPECTED (exit $EXPECTED_CODE)" example.log
+          grep -F "Evaluated through round $EXPECTED_ROUND of " example.log
           # GitHub clears a step's summary file after that step. Exercise the same
           # publisher with a caller-owned summary and compare it to the Action output.
           python - <<'PYTHON'
