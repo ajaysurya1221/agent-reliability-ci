@@ -24,7 +24,9 @@ jobs:
   check:
     name: check / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # The whole suite took up to 39 minutes on Python 3.14 before the 3.0.0 tests were added;
+    # this limit only stops a hung run, so it leaves room for the suite to grow.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
