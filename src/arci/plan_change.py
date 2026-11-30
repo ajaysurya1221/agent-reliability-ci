@@ -1,0 +1,657 @@
+"""Plan the launch budget of a fresh check-change campaign."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, NoReturn
+
+from pydantic import ValidationError
+
+from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
+from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
+from arci.importers import OutcomeError, loads_json
+from arci.outcome_report import escape_terminal, text
+from arci.outcome_schema import OutcomeDecision, OutcomeRule
+from arci.outcomes import decide_outcomes, load_rule, rule_sha256
+from arci.planning import homogeneous_suite_law, projection_work_limit
+from arci.schema import Verdict
+from arci.suite_schedule import arm_order
+from arci.suite_schema import SUITE_MAX_PAIRS, parse_rational
+from arci.suite_stats import (
+    SuitePlanError,
+    SuiteRule,
+    check_rule_plan,
+    default_max_errored_pairs,
+    default_max_rounds,
+    earliest_block_round,
+    earliest_pass_round,
+    never_differs_pass_round,
+    operating_characteristics,
+)
+
+if TYPE_CHECKING:
+    from _typeshed import SupportsWrite
+
+Law = tuple[Fraction, Fraction, Fraction]
+Direction = Literal["PASS", "BLOCK"]
+MAX_RATE_LENGTH = 4000
+ALPHA = Fraction(1, 20)
+STAKES = (Fraction(1, 4), Fraction(1, 2))
+ASSUMPTIONS = (
+    "Tasks and rounds are independent, each task has the same joint law "
+    "in every round; no errors or hard violations. These are model projections, "
+    "not measured live-agent behavior or a guarantee averaged over seeds."
+)
+PILOT_NOTE = (
+    "Every projection assumes future pairs that are error-free, independent and drawn from the "
+    "same per-task laws in every round. Add-one smoothing pulls each task toward one third each; "
+    "pooling removes the differences between tasks. Neither measures the uncertainty of a small "
+    "pilot, nor the selection in a pilot that stopped at a verdict. The pilot campaign cannot "
+    "itself become the decision: a decision needs fresh runs under a rule fixed before them."
+)
+
+
+class _Options(argparse.Namespace):
+    tasks: int | None
+    pilot: Path | None
+    baseline_rate: str | None
+    candidate_rate: list[str]
+    agreement: str | None
+    margin: str
+    max_rounds: list[list[int]]
+    target_verdict: Direction | None
+    target_probability: str | None
+    format: str
+
+
+def _cap_list(value: str) -> list[int]:
+    return [int(item) for item in value.split(",")]
+
+
+def _ascii_text(value: str) -> str:
+    return value.encode("ascii", "backslashreplace").decode("ascii")
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        super().error(_ascii_text(message))
+
+    def print_help(self, file: SupportsWrite[str] | None = None) -> None:
+        # argparse can swallow OSError on an unbuffered write.
+        output = sys.stdout if file is None else file
+        output.write(self.format_help())
+        if output is sys.stdout:
+            sys.stdout.flush()
+
+
+class _RateTooLong(Exception):
+    """A domain refusal (exit 3), including for an overridden option."""
+
+
+def _rate_spelling(value: str) -> str:
+    if len(value) > MAX_RATE_LENGTH:
+        raise _RateTooLong
+    return value
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = _Parser(
+        prog="arci plan change", description="Project verdict probabilities and launch counts."
+    )
+    parser.add_argument("--tasks", type=int, help="number of registered tasks")
+    parser.add_argument(
+        "--baseline-rate", type=_rate_spelling, help="assumed baseline pass probability"
+    )
+    parser.add_argument(
+        "--candidate-rate",
+        type=_rate_spelling,
+        action="append",
+        default=[],
+        help="repeat up to 4 times",
+    )
+    parser.add_argument(
+        "--agreement", type=_rate_spelling, help="within-pair agreement (default: independent arms)"
+    )
+    parser.add_argument("--pilot", type=Path, help="finished check-change campaign directory")
+    parser.add_argument(
+        "--margin", default="1/10", help="allowed loss as a rational (default: 1/10)"
+    )
+    parser.add_argument(
+        "--max-rounds", action="append", type=_cap_list, default=[], metavar="K[,K,...]"
+    )
+    parser.add_argument("--target-verdict", choices=["PASS", "BLOCK"])
+    parser.add_argument(
+        "--target-probability", type=_rate_spelling, help="probability to reach (default: 4/5)"
+    )
+    parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    return parser
+
+
+def _file(path: Path) -> Path:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"missing or non-regular campaign file: {path}")
+    return path
+
+
+def _complete_transcript(transcript: str, root: Path, fmt: str, decision: OutcomeDecision) -> bool:
+    verdict = f"VERDICT: {decision.verdict} (exit {decision.exit_code})"
+    lines = transcript.split("\n")
+    if [line for line in lines if line.startswith("VERDICT:")] != [verdict]:
+        return False
+    if CANCELLATION_LINE in lines:
+        return False
+    footer = f"\n{CAMPAIGN_ASSUMPTIONS}\nFiles in {escape_terminal(str(root))}:\n"
+    _, marker, index = transcript.split(verdict + "\n", 1)[-1].partition(footer)
+    if not marker or not index.endswith("\n"):
+        return False
+    entries = index[:-1].split("\n")
+    if entries != campaign_index(root, fmt):
+        return False
+
+    # Required launch evidence must also survive deletion from both disk and index.
+    suffix = "xml" if fmt == "junit" else fmt
+    snapshot = "jsonl" if fmt in FOREIGN_READERS else suffix
+    original = "json" if fmt in FOREIGN_READERS else suffix
+    required = [Path(name) for name in ("plan.json", "rule.yaml", "rule.sha256", "verdict.txt")]
+    for number in range(decision.last_round_evaluated + 1):
+        folder = Path(f"round-{number:03d}" if number else "discovery")
+        if number:
+            required.append(folder / "decision.json")
+        for arm in ("baseline", "candidate") if number else ("baseline",):
+            for ext in (original, f"snapshot.{snapshot}", "exit", "stdout", "stderr"):
+                required.append(folder / f"{arm}.{ext}")
+    return all((root / path).is_file() for path in required)
+
+
+def _pilot(root: Path) -> OutcomeDecision:
+    # check-change seals absolute snapshot paths. Never open a path supplied by a decision.
+    root = root.absolute()
+    rule_path = _file(root / "rule.yaml")
+    try:
+        rule = load_rule(rule_path)
+    except OutcomeError as exc:
+        # Only schema-owned names may reach stderr. YAML diagnostics, extra
+        # keys and rejected field values may all contain private input.
+        reason = str(exc).removeprefix(text("E15", reason=""))
+        if reason.startswith("unknown rule fields:"):
+            raise ValueError("rule.<extra field>: unknown rule field") from None
+        field = reason.partition(" ")[0].removesuffix(":")
+        location = field if field in OutcomeRule.model_fields else "<root>"
+        raise ValueError(f"rule.{location}: invalid campaign rule") from None
+    digest = rule_sha256(rule)
+    plan = loads_json(_file(root / "plan.json").read_text(encoding="utf-8-sig"))
+    if not isinstance(plan, dict) or (
+        _file(root / "rule.sha256").read_text().strip() != digest
+        or plan.get("rule_sha256") != digest
+        or plan.get("tasks") != list(rule.tasks)
+        or plan.get("margin") != rule.margin
+        or type(plan.get("max_rounds")) is not int
+        or plan["max_rounds"] != rule.max_rounds
+        or plan.get("arm_order")
+        != [list(arm_order(digest, 0, r)) for r in range(1, rule.max_rounds + 1)]
+    ):
+        raise ValueError("campaign registration files disagree")
+    if not rule.fixed_before_runs:
+        raise ValueError("pilot rule must have fixed_before_runs: true")
+    fmt = plan.get("format")
+    if fmt in ("promptfoo", "claude-plugin-eval") and plan.get("scored_format") == "jsonl":
+        fmt = "jsonl"
+    if fmt not in ("csv", "jsonl", "junit"):
+        raise ValueError("unsupported pilot snapshot format")
+    extension = "xml" if fmt == "junit" else fmt
+    directories = list(root.glob("round-*"))
+    numbers: list[int] = []
+    for directory in directories:
+        match = re.fullmatch(r"round-([0-9]+)", directory.name)
+        if not match or directory.is_symlink() or not directory.is_dir():
+            raise ValueError(f"invalid pilot round directory: {directory.name}")
+        number = int(match[1])
+        if directory.name != f"round-{number:03d}":
+            raise ValueError(f"invalid pilot round directory: {directory.name}")
+        numbers.append(number)
+    if sorted(numbers) != list(range(1, len(numbers) + 1)) or len(numbers) > rule.max_rounds:
+        raise ValueError("pilot rounds must be contiguous from 1 and within the registered cap")
+
+    baseline: list[Path] = []
+    candidate: list[Path] = []
+    predecessor = None
+    previous_digest = None
+    last = None
+    for number in range(1, len(numbers) + 1):
+        directory = root / f"round-{number:03d}"
+        decision_path = _file(directory / "decision.json")
+        try:
+            last = OutcomeDecision.model_validate(
+                loads_json(decision_path.read_text(encoding="utf-8-sig"))
+            )
+        except ValidationError as exc:
+            error = exc.errors(include_url=False, include_input=False, include_context=False)[0]
+            loc = error["loc"]
+            if error["type"] == "extra_forbidden":
+                loc = (*loc[:-1], "<extra field>")
+            location = ".".join(map(str, loc)) or "<root>"
+            raise ValueError(f"round {number}: decision.{location}: {error['type']}") from None
+        if not last.validate_seal():
+            raise ValueError(f"round {number}: invalid decision seal")
+        if last.previous_sha256 != previous_digest:
+            raise ValueError(f"round {number}: wrong predecessor")
+        if (last.rule_sha256, last.rounds_supplied, last.last_round_evaluated) != (
+            digest,
+            number,
+            number,
+        ):
+            raise ValueError(f"round {number}: wrong rule or evaluated prefix")
+        if number == 1:
+            # A relative argument containing ".." or a symlink can denote the
+            # original directory under a different spelling. Both candidate roots
+            # come from the caller. Compare spellings without opening a recorded path.
+            canonical = root.resolve()
+            local = canonical / directory.name / f"baseline.snapshot.{extension}"
+            if any(item.path == str(local) for item in last.inputs):
+                root = canonical
+                directory = root / directory.name
+        baseline.append(_file(directory / f"baseline.snapshot.{extension}"))
+        candidate.append(_file(directory / f"candidate.snapshot.{extension}"))
+        replay = decide_outcomes(rule_path, baseline, candidate, fmt=fmt, previous=predecessor)
+        if replay != last:
+            raise ValueError(f"round {number}: decision differs from local snapshot replay")
+        if number < len(numbers) and last.verdict != Verdict.INCONCLUSIVE:
+            raise ValueError(f"round {number}: later round after a terminal verdict")
+        predecessor, previous_digest = decision_path, last.record_sha256
+
+    if last is None or last.last_round_evaluated < 2:
+        raise ValueError("a pilot needs at least two evaluated rounds")
+    if last.verdict == Verdict.ERROR or (
+        last.verdict == Verdict.INCONCLUSIVE and last.last_round_evaluated != rule.max_rounds
+    ):
+        raise ValueError("pilot did not finish with a usable verdict at a registered stop")
+    transcript = _file(root / "verdict.txt").read_text(encoding="utf-8")
+    if not _complete_transcript(transcript, root, plan["format"], last):
+        raise ValueError("pilot transcript does not confirm the final decision")
+    return last
+
+
+@dataclass(frozen=True)
+class _Model:
+    label: str
+    laws: tuple[Law, ...]
+    description: str
+
+
+def _pilot_models(pilot: OutcomeDecision) -> list[_Model]:
+    plugin: list[Law] = []
+    smooth: list[Law] = []
+    minus = zero = plus = 0
+    for task in pilot.tasks:
+        c = task.counts
+        s = c.minus + c.zero + c.plus
+        minus += c.minus
+        zero += c.zero
+        plus += c.plus
+        if s:
+            plugin.append((Fraction(c.minus, s), Fraction(c.zero, s), Fraction(c.plus, s)))
+        smooth.append(
+            (Fraction(c.minus + 1, s + 3), Fraction(c.zero + 1, s + 3), Fraction(c.plus + 1, s + 3))
+        )
+    total = minus + zero + plus
+    pooled = (
+        ((Fraction(minus, total), Fraction(zero, total), Fraction(plus, total)),) if total else ()
+    )
+    return [
+        _Model(
+            "plug-in", tuple(plugin) if len(plugin) == len(smooth) else (), "observed per-task laws"
+        ),
+        _Model("add-one", tuple(smooth), "one observation added to each outcome per task"),
+        _Model("pooled", pooled, "observed-pair-weighted homogeneous scenario"),
+    ]
+
+
+def _probability(value: str) -> Fraction:
+    try:
+        probability = Fraction(value)
+    except (ValueError, ZeroDivisionError):
+        raise ValueError(f"invalid probability: {value}") from None
+    if not 0 <= probability <= 1:
+        raise ValueError(f"probability outside [0, 1]: {value}")
+    return probability
+
+
+def _rate_label(rate: Fraction, source: str) -> str:
+    # Scientific input may expand to thousands of digits in fraction form.
+    return source if rate.denominator.bit_length() > 128 else str(rate)
+
+
+def _exact_fraction(value: Fraction) -> str:
+    # Decimal(int) is exact even beyond Python's int-to-string digit limit.
+    try:
+        return str(value)
+    except ValueError:
+        return f"{Decimal(value.numerator)}/{Decimal(value.denominator)}"
+
+
+def _scenario_models(options: _Options) -> list[_Model]:
+    if options.baseline_rate is None or not options.candidate_rate:
+        raise ValueError("supply --baseline-rate and --candidate-rate, or --pilot")
+    if len(options.candidate_rate) > 4:
+        raise ValueError("at most 4 candidate rates are supported")
+    p = _probability(options.baseline_rate)
+    baseline_label = _rate_label(p, options.baseline_rate)
+    models: list[_Model] = []
+    for candidate in options.candidate_rate:
+        q = _probability(candidate)
+        if options.agreement is None:
+            minus, plus = p * (1 - q), (1 - p) * q
+            law = (minus, 1 - minus - plus, plus)
+            description = "independent arms"
+        else:
+            law = homogeneous_suite_law(options.baseline_rate, candidate, options.agreement)
+            description = f"agreement {_rate_label(law[1], options.agreement)}"
+        models.append(
+            _Model(
+                f"baseline {baseline_label}, candidate {_rate_label(q, candidate)}",
+                (law,),
+                description,
+            )
+        )
+    return models
+
+
+def _rule(n: int, margin: Fraction, cap: int) -> SuiteRule:
+    return SuiteRule(ALPHA, margin, STAKES, n, cap, default_max_errored_pairs(n, cap))
+
+
+@dataclass
+class _Row:
+    cap: int
+    max_launches: int
+    floors: dict[str, int | None]
+    status: str
+    PASS: Fraction | None = None
+    BLOCK: Fraction | None = None
+    INCONCLUSIVE: Fraction | None = None
+    expected_launches: Fraction | None = None
+
+
+def _row(rule: SuiteRule, laws: tuple[Law, ...]) -> _Row:
+    if len(laws) == 1:
+        laws = laws * rule.n_cells
+    limit = projection_work_limit(laws, rule)
+    row = _Row(
+        rule.max_rounds,
+        1 + 2 * rule.max_rounds,
+        {
+            "earliest_pass_round": earliest_pass_round(rule),
+            "earliest_block_round": earliest_block_round(rule),
+            "never_differs_pass_round": never_differs_pass_round(rule),
+        },
+        limit or "exact projection",
+    )
+    if limit is None:
+        oc = operating_characteristics(laws, rule)
+        row.PASS, row.BLOCK, row.INCONCLUSIVE = oc.p_pass, oc.p_block, oc.p_inconclusive
+        row.expected_launches = 1 + 2 * oc.expected_pairs / rule.n_cells
+    return row
+
+
+@dataclass(frozen=True)
+class _Target:
+    status: str
+    cap: int | None
+    message: str
+
+
+def _target(rows: list[_Row], verdict: Direction, probability: Fraction, label: str) -> _Target:
+    threshold = f"P({verdict}) >= {label}"
+    for row in sorted(rows, key=lambda row: row.cap):
+        value = row.PASS if verdict == "PASS" else row.BLOCK
+        if value is None:
+            return _Target(
+                "undetermined", None, f"Target undetermined: cap {row.cap} was not enumerated."
+            )
+        if value >= probability:
+            return _Target(
+                "reached", row.cap, f"Smallest listed cap reaching {threshold}: {row.cap}."
+            )
+    if not rows:
+        return _Target("undetermined", None, "Target undetermined: no registrable cap was tried.")
+    largest = max(row.max_launches for row in rows)
+    return _Target(
+        "not reached",
+        None,
+        f"No listed cap reaches {threshold} under this scenario; "
+        f"the largest tried needs at most {largest} launches.",
+    )
+
+
+@dataclass
+class _Scenario:
+    label: str
+    description: str
+    laws: tuple[Law, ...] | None
+    rows: list[_Row]
+    target: _Target | None
+    refusal: str | None
+
+
+@dataclass(frozen=True)
+class _Plan:
+    schema: str
+    rule: dict[str, object]
+    mode: str
+    scenarios: list[_Scenario]
+    refused_caps: list[dict[str, object]]
+    target: dict[str, object] | None
+    assumptions: str
+    margin_line: str
+    pilot_note: str | None
+    pilot_counts: list[dict[str, object]]
+
+
+def _plan(options: _Options) -> _Plan:
+    n = options.tasks
+    if n is not None and n < 1:
+        raise ValueError("--tasks must be positive")
+    pilot = None
+    if options.pilot is not None:
+        if (
+            options.baseline_rate is not None
+            or options.candidate_rate
+            or options.agreement is not None
+        ):
+            raise ValueError("--pilot cannot be combined with rate or agreement options")
+        pilot = _pilot(options.pilot)
+        if n is not None and n != len(pilot.tasks):
+            raise ValueError("--tasks differs from the pilot inventory")
+        n = len(pilot.tasks)
+        models = _pilot_models(pilot)
+    else:
+        if n is None:
+            raise ValueError("scenario mode requires --tasks")
+        models = _scenario_models(options)
+
+    margin = parse_rational(options.margin)
+    if not 0 < margin < 1:
+        raise ValueError("--margin must be in (0, 1)")
+    min_pairs = never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS))
+    if min_pairs is None:
+        raise ValueError(
+            "--margin cannot establish PASS with all ties within 100000 registered pairs"
+        )
+    caps = [k for group in options.max_rounds for k in group] or [
+        max(default_max_rounds(n), (min_pairs + n - 1) // n)
+    ]
+    if len(caps) > 8 or min(caps) < 1:
+        raise ValueError("supply at most 8 caps, each at least 1")
+    target_source = "4/5" if options.target_probability is None else options.target_probability
+    probability = _probability(target_source)
+    target_label = _rate_label(probability, target_source)
+    if probability == 0 or (
+        options.target_probability is not None and options.target_verdict is None
+    ):
+        raise ValueError("--target-probability needs --target-verdict and a value in (0, 1]")
+
+    rules: list[SuiteRule] = []
+    refused: list[dict[str, object]] = []
+    for cap in caps:
+        try:
+            if n * cap > SUITE_MAX_PAIRS:
+                raise SuitePlanError("registered pairs exceed 100000")
+            rule = _rule(n, margin, cap)
+            check_rule_plan(rule)
+        except SuitePlanError as exc:
+            refused.append({"cap": cap, "message": str(exc)})
+        else:
+            rules.append(rule)
+
+    scenarios: list[_Scenario] = []
+    for model in models:
+        rows = [_row(rule, model.laws) for rule in rules] if model.laws else []
+        target = (
+            _target(rows, options.target_verdict, probability, target_label)
+            if options.target_verdict and model.laws
+            else None
+        )
+        refusal = None if model.laws else "no observed pairs for estimating the law (s = 0)"
+        # Beyond the projection's denominator limit, even printing a derived law
+        # can expand a short exponent into thousands of digits. Its input rates
+        # and agreement remain available in the scenario label and description.
+        oversized = any(
+            math.lcm(*(p.denominator for p in law)).bit_length() > 8192 for law in model.laws
+        )
+        laws = None if oversized else model.laws
+        scenarios.append(_Scenario(model.label, model.description, laws, rows, target, refusal))
+    points = 100 * margin
+    return _Plan(
+        "arci.plan.change.v1",
+        dict(alpha=ALPHA, margin=margin, stakes=STAKES, n_tasks=n, caps=caps),
+        "pilot" if pilot else "scenario",
+        scenarios,
+        refused,
+        dict(verdict=options.target_verdict, probability=target_label)
+        if options.target_verdict
+        else None,
+        ASSUMPTIONS,
+        f"PASS under this rule supports a mean loss in pass probability strictly below {points} "
+        "percentage points across the registered tasks, at the stated error rate. "
+        f"A loss of exactly {points} or more counts as a wrong PASS. "
+        "A smaller loss can end in PASS.",
+        PILOT_NOTE if pilot else None,
+        [
+            dict(task_id=t.task_id, errored=t.counts.errored, s=t.pairs - t.counts.errored)
+            for t in pilot.tasks
+        ]
+        if pilot
+        else [],
+    )
+
+
+def _decimal(value: Fraction | None) -> str:
+    if value is None:
+        return "n/a"
+    units, digits = divmod(value.numerator * 1_000_000 // value.denominator, 1_000_000)
+    return "<0.000001 (positive)" if value and not (units or digits) else f"{units}.{digits:06d}"
+
+
+def _markdown(plan: _Plan) -> str:
+    lines = [
+        "# Change plan",
+        "",
+        f"{plan.rule['n_tasks']} tasks, alpha {ALPHA}, margin {plan.rule['margin']}.",
+        "",
+        plan.margin_line,
+        "",
+        plan.assumptions,
+    ]
+    if plan.pilot_note:
+        lines.extend(["", plan.pilot_note, "", "Pilot pairs by task (s excludes errored pairs):"])
+        lines.extend(
+            f"- {escape_terminal(str(t['task_id']))}: s={t['s']}, errored={t['errored']}"
+            for t in plan.pilot_counts
+        )
+    for refused in plan.refused_caps:
+        lines.extend(["", f"Refused cap {refused['cap']}: {refused['message']}"])
+    lines.extend(["", "Decimals are truncated to six places. Floors are round numbers."])
+    for scenario in plan.scenarios:
+        lines.extend(["", f"## {scenario.label}", "", scenario.description])
+        if scenario.refusal:
+            lines.append(f"Refused: {scenario.refusal}")
+        if scenario.rows:
+            lines.extend(
+                [
+                    "",
+                    "| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | "
+                    "Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |",
+                    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+                ]
+            )
+        for row in scenario.rows:
+            cells = [
+                str(row.cap),
+                *map(_decimal, (row.PASS, row.BLOCK, row.INCONCLUSIVE, row.expected_launches)),
+                str(row.max_launches),
+                *(str(v) if v is not None else "n/a" for v in row.floors.values()),
+                row.status,
+            ]
+            lines.append("| " + " | ".join(cells) + " |")
+        if scenario.target:
+            lines.extend(["", scenario.target.message])
+    return _ascii_text("\n".join(lines))
+
+
+def main(argv: list[str]) -> int:
+    # argparse recognizes negative integers and decimals as values, but treats -1/2
+    # and -1e-3 as flags. Bind those spellings so domain errors get the same exit 3.
+    args: list[str] = []
+    numeric = {
+        "--baseline-rate",
+        "--candidate-rate",
+        "--agreement",
+        "--margin",
+        "--target-probability",
+        "--max-rounds",
+    }
+    for arg in argv:
+        if (
+            args
+            and args[-1] in numeric
+            and (re.match(r"^-[.0-9]", arg) or len(arg) > MAX_RATE_LENGTH)
+        ):
+            args[-1] += "=" + arg
+        else:
+            args.append(arg)
+    try:
+        options = _parser().parse_args(args, namespace=_Options())
+    except BrokenPipeError:
+        silence_broken_pipe()
+        return 3
+    except _RateTooLong:
+        print("error: rate spelling exceeds 4000 characters", file=sys.stderr)
+        return 3
+    except SystemExit as exc:
+        return 0 if exc.code == 0 else 2
+    try:
+        plan = _plan(options)
+        text = (
+            json.dumps(asdict(plan), default=_exact_fraction, indent=2)
+            if options.format == "json"
+            else _markdown(plan)
+        )
+    except (ValueError, OSError) as exc:
+        reason = _ascii_text(escape_terminal(str(exc)))
+        print(f"error: {reason}", file=sys.stderr)
+        return 3
+    try:
+        print(text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        silence_broken_pipe()
+        return 3
+    return 0

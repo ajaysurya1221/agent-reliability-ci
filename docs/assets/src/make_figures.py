@@ -1,9 +1,10 @@
 """Generate the README figures in ``docs/assets/``, each in a light and a dark file.
 
-Standard library only, deterministic, no network. ``--write`` regenerates the ten files;
+Standard library only, deterministic, no network. ``--write`` regenerates the files;
 ``--check`` regenerates them in memory and exits 1 if a committed file is missing or differs.
 
-- ``banner-{light,dark}.svg``: the first picture, the realornoise banner.
+- ``change-{light,dark}.svg``: the first picture, an illustration of paired rounds and a verdict.
+- ``banner-{light,dark}.svg``: the realornoise banner.
 - ``hero-{light,dark}.svg``: the thesis and the evidence card of the seeded retry demo, with one
   dot per trial.
 - ``where-{light,dark}.svg``: where arci sits in a CI pipeline.
@@ -502,7 +503,7 @@ class Canvas:
         return "\n".join(lines) + "\n"
 
 
-def baseline(top: int, line_height: int, size: int) -> int:
+def baseline(top: float, line_height: int, size: int) -> int:
     """Baseline of a single text line centred in a line box (cap height about 0.7 em)."""
     return round(top + line_height / 2 + size * 0.35)
 
@@ -1600,12 +1601,55 @@ def banner(theme: BannerTheme) -> str:
 
 
 # ---------------------------------------------------------------------------------------------
+# Harness change banner
+# ---------------------------------------------------------------------------------------------
+
+
+def change(theme: Theme) -> str:
+    """An illustration of paired rounds, with a filled or hollow square for each result."""
+    canvas = Canvas(
+        640,
+        208,
+        "Paired rounds and a verdict",
+        "Four rounds pair old and new squares row by row. All old squares are filled. "
+        "The last three new squares are hollow. An arrow points to the words PASS, BLOCK and "
+        "INCONCLUSIVE.",
+    )
+    canvas.rect(0, 0, 640, 208, theme.ground, rx=8)
+    old, new = 108, 214
+    for x, label in ((old, "OLD"), (new, "NEW")):
+        require_fit(label, 18, MONO, 94)
+        canvas.text(x, 39, label, size=18, family=MONO, fill=theme.ink, anchor="middle")
+    for row, y in enumerate((64, 98, 132, 166)):
+        canvas.line(old + 10, y, new - 10, y, theme.line, width=2)
+        canvas.rect(old - 9, y - 9, 18, 18, theme.blue, rx=2)
+        fill = theme.orange if row == 0 else theme.ground
+        canvas.rect(new - 9, y - 9, 18, 18, fill, rx=2, stroke=theme.orange, stroke_width=2)
+
+    canvas.arrow(((259, 105), (368, 105)), theme.quiet, width=3)
+    for word, top in (("PASS", 30), ("BLOCK", 84), ("INCONCLUSIVE", 138)):
+        require_fit(word, 22, MONO, 195, weight=600)
+        canvas.text(
+            404,
+            baseline(top, 42, 22),
+            word,
+            size=22,
+            family=MONO,
+            fill=theme.ink,
+            weight=600,
+        )
+    return canvas.render()
+
+
+# ---------------------------------------------------------------------------------------------
 # Command line
 # ---------------------------------------------------------------------------------------------
 
 
 def figures() -> dict[str, str]:
     return {
+        "change-light.svg": change(LIGHT),
+        "change-dark.svg": change(DARK),
         "hero-light.svg": hero(LIGHT),
         "hero-dark.svg": hero(DARK),
         "where-light.svg": where(LIGHT),

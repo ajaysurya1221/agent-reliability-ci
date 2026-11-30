@@ -391,3 +391,13 @@ def test_wrong_returned_promptfoo_digest_with_intact_files(
         assert hash_bytes(path.read_bytes()) == scored[str(path)]
     assert "scored bytes differ" in (root / "verdict.txt").read_text()
     assert not (folder / "decision.json").exists()
+
+
+def test_fx2_released_offset_reuse(tmp_path: Path) -> None:
+    doc = document("e2e-discovery")
+    for name, offset in [("discovery", "+05:60"), ("r1-baseline", "+06:00")]:
+        doc["evalId"] = name
+        doc["results"]["timestamp"] = "2026-11-29T12:00:00" + offset
+        write_export(tmp_path, name, doc)
+    assert campaign(tmp_path) == 3
+    assert "repeated promptfoo timestamp" in (tmp_path / "run/verdict.txt").read_text()

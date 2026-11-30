@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Generator, Sequence
-from contextlib import ExitStack, closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -32,7 +32,7 @@ import yaml
 
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
-from arci.importers import OutcomeValue, junit, promptfoo
+from arci.importers import OutcomeValue, claude_plugin_eval, junit, promptfoo
 from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
@@ -56,7 +56,7 @@ from arci.suite_stats import (
 )
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
-ChangeFormat = ScoredFormat | Literal["promptfoo"]
+ChangeFormat = ScoredFormat | Literal["promptfoo", "claude-plugin-eval"]
 ASSUMPTIONS = """Conditions for the campaign bound:
 Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
 Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
@@ -110,6 +110,12 @@ class _Cancellation:
                 restore.callback(signal.signal, sig, signal.getsignal(sig))
                 signal.signal(sig, self.request)
             yield
+
+
+def silence_broken_pipe() -> None:
+    """Keep a failed buffered stdout write from being retried at interpreter shutdown."""
+    with suppress(OSError, ValueError), open(os.devnull, "wb") as sink:
+        os.dup2(sink.fileno(), sys.stdout.fileno())
 
 
 def _has_waitid() -> bool:
@@ -226,8 +232,8 @@ def _execute(
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise ValueError("launch cleanup requires the default SIGCHLD disposition")
     env = {**os.environ, "ARCI_CHANGE_ARM": arm, "ARCI_CHANGE_ROUND": str(number)}
-    if fmt == "promptfoo":
-        env["PROMPTFOO_FAILED_TEST_EXIT_CODE"] = "100"
+    if reader := FOREIGN_READERS.get(fmt):
+        env.update(reader.env)
     with (
         open(f"{arm}.stdout", "xb", opener=new_file) as stdout,
         open(f"{arm}.stderr", "xb", opener=new_file) as stderr,
@@ -328,13 +334,20 @@ class _Campaign:
     captures: list[CapturedResult] = field(default_factory=list)
     run_ids: set[str] = field(default_factory=set)
     tool_version: str | None = None
+    plugin_discovery: claude_plugin_eval.PluginEvalResult | None = None
+    plugins: dict[Arm, tuple[str, str | None]] = field(default_factory=dict)
+    plugin_times: set[Fraction] = field(default_factory=set)
+    trace_paths: set[str] = field(default_factory=set)
+    source_digests: set[str] = field(default_factory=set)
     completed_pairs: int = 0
     old_passes: int = 0
     new_passes: int = 0
 
     @property
     def scored_format(self) -> ScoredFormat:
-        return "jsonl" if self.fmt == "promptfoo" else self.fmt
+        if self.fmt in ("promptfoo", "claude-plugin-eval"):
+            return "jsonl"
+        return self.fmt
 
     def promptfoo_snapshot(self, raw: bytes, arm: Arm, digest: str) -> bytes:
         result = promptfoo.read(raw)
@@ -358,7 +371,53 @@ class _Campaign:
         self.run_ids.add(result.run_id)
         self.timestamps[arm].add(stamp)
         self.tool_version = result.tool_version
-        return neutral_jsonl(result, digest)
+        return neutral_jsonl(result, digest, promptfoo.READER)
+
+    def plugin_snapshot(self, raw: bytes, arm: Arm, digest: str) -> bytes:
+        if digest in self.source_digests:
+            raise ValueError("repeated claude plugin eval file bytes")
+        result = claude_plugin_eval.read(raw, arm="with")
+        if result.ablation != "none" or result.has_without:
+            raise ValueError("check-change requires --ablation none")
+        if any(row.round is not None for row in result.rows):
+            raise ValueError("check-change requires --runs 1")
+        if result.threshold != 0:
+            raise ValueError("check-change requires --threshold 0")
+        if not result.model or not result.judge_model:
+            raise ValueError("check-change requires --model and --judge-model")
+        if result.has_baseline_grader:
+            raise ValueError("a baseline grader uses an external reference")
+        if first := self.plugin_discovery:
+            if result.tool_version != first.tool_version:
+                raise ValueError("tool version differs from discovery")
+            if (result.model, result.judge_model) != (first.model, first.judge_model):
+                raise ValueError("--model or --judge-model differs from discovery")
+            for task, definition in result.case_digests.items():
+                if task not in first.case_digests:
+                    raise ValueError("case name absent from discovery")
+                if definition != first.case_digests[task]:
+                    raise ValueError("case definition differs from discovery")
+        if arm in self.plugins and self.plugins[arm] != result.plugin:
+            raise ValueError(f"{arm} plugin name or version changed")
+        times = {result.started_at, *result.run_times}
+        if self.plugin_times & times:
+            raise ValueError("repeated claude plugin eval startedAt")
+        paths = set(result.trace_paths)
+        if self.trace_paths & paths:
+            raise ValueError("repeated claude plugin eval tracePath")
+        if self.plugin_discovery is None:
+            self.plugin_discovery = result
+        if arm not in self.plugins:
+            identity = json.dumps(result.plugin, ensure_ascii=False)
+            self.record[-1] += f", plugin {escape_terminal(identity)}"
+        if result.problem_notice is not None:
+            self.record.append(result.problem_notice)
+        self.plugins[arm] = result.plugin
+        self.source_digests.add(digest)
+        self.plugin_times.update(times)
+        self.trace_paths.update(paths)
+        self.tool_version = result.tool_version
+        return neutral_jsonl(result, digest, claude_plugin_eval.READER)
 
     def register(self, name: str, content: str) -> None:
         path = self.root / name
@@ -405,7 +464,8 @@ class _Campaign:
     def launch(self, arm: Arm, number: int) -> LaunchResult:
         directory = self.root / (f"round-{number:03d}" if number else "discovery")
         directory.mkdir(exist_ok=True)
-        suffix = {"junit": "xml", "promptfoo": "json"}.get(self.fmt, self.fmt)
+        reader = FOREIGN_READERS.get(self.fmt)
+        suffix = reader.suffix if reader else {"junit": "xml"}.get(self.fmt, self.fmt)
         path = directory / f"{arm}.{suffix}"
         argv = [arg.replace("{out}", str(path)) for arg in self.commands[arm]]
         label = f"{directory.name}/{arm}"
@@ -435,7 +495,7 @@ class _Campaign:
                     status = f"timeout (exit {code})"
                     description = status
                     raise ValueError(f"{label}: {status}")
-                accepted = (0, 100) if self.fmt == "promptfoo" else (0, 1)
+                accepted = reader.exit_codes if reader else (0, 1)
                 if code < 0:
                     description = f"terminated by signal {-code} (exit {code})"
                 elif code in accepted:
@@ -457,9 +517,7 @@ class _Campaign:
                 self.verify()
             if not os.path.samestat(os.fstat(fd), directory.lstat()):
                 raise ValueError(f"launch directory replaced: {directory}")
-            snapshot = path.with_suffix(
-                f".snapshot.{'jsonl' if self.fmt == 'promptfoo' else suffix}"
-            )
+            snapshot = path.with_suffix(f".snapshot.{'jsonl' if reader else suffix}")
 
             def new_snapshot(name: str, flags: int) -> int:
                 return os.open(name, flags, 0o600, dir_fd=fd)
@@ -470,9 +528,9 @@ class _Campaign:
                 original_digest = hash_bytes(raw)
                 content = raw
                 snapshot_digest = original_digest
-                if self.fmt == "promptfoo":
+                if reader:
                     try:
-                        content = self.promptfoo_snapshot(raw, arm, original_digest)
+                        content = reader.snapshot(self, raw, arm, original_digest)
                     except ValueError as exc:
                         raise ValueError(f"{label}: {exc}") from exc
                     snapshot_digest = hash_bytes(content)
@@ -509,6 +567,38 @@ class _Campaign:
         except Exception as exc:
             raise ValueError(f"{label}: {exc}") from exc
         return capture, {row.task_id: row.outcome for row in parsed.rows}
+
+
+@dataclass(frozen=True)
+class _ForeignReader:
+    name: str
+    tool: str
+    versions: tuple[str, ...]
+    suffix: str
+    exit_codes: tuple[int, ...]
+    snapshot: Callable[[_Campaign, bytes, Arm, str], bytes]
+    env: dict[str, str] = field(default_factory=dict)
+
+
+FOREIGN_READERS = {
+    "promptfoo": _ForeignReader(
+        promptfoo.READER,
+        "promptfoo",
+        promptfoo.TESTED_VERSIONS,
+        "json",
+        (0, 100),
+        _Campaign.promptfoo_snapshot,
+        {"PROMPTFOO_FAILED_TEST_EXIT_CODE": "100"},
+    ),
+    "claude-plugin-eval": _ForeignReader(
+        claude_plugin_eval.READER,
+        "claude plugin eval",
+        claude_plugin_eval.TESTED_VERSIONS,
+        "json",
+        (0,),
+        _Campaign.plugin_snapshot,
+    ),
+}
 
 
 def discover_rule(
@@ -658,7 +748,7 @@ def _run(
     stats = rule_of(rule)
     warnings = check_rule_plan(stats)
     order = [arm_order(digest, 0, r) for r in range(1, rule.max_rounds + 1)]
-    plan = dict(
+    plan: dict[str, object] = dict(
         baseline=baseline,
         candidate=candidate,
         format=campaign.fmt,
@@ -669,11 +759,19 @@ def _run(
         rule_sha256=digest,
         arm_order=order,
     )
-    if campaign.tool_version is not None:
+    reader = FOREIGN_READERS.get(campaign.fmt)
+    if reader:
         plan.update(
-            reader=promptfoo.READER,
+            reader=reader.name,
             scored_format=campaign.scored_format,
             tool_version=campaign.tool_version,
+        )
+    if first := campaign.plugin_discovery:
+        plan.update(
+            model=first.model,
+            judge_model=first.judge_model,
+            case_digests=first.case_digests,
+            baseline_plugin=first.plugin,
         )
     campaign.register("plan.json", json.dumps(plan, indent=2) + "\n")
     emit(
@@ -733,11 +831,12 @@ def _run(
     emit(block_text)
     if re.search(r"^\d+" + re.escape(TERMINAL_TASK_OVERFLOW.format(n="")) + "$", block_text, re.M):
         emit(f"Full task table: round-{decision.last_round_evaluated:03d}/decision.json")
-    if campaign.tool_version is not None:
+    if reader and campaign.tool_version is not None:
         version = escape_terminal(campaign.tool_version)
         emit(
-            f"Results from promptfoo {version}, read by {promptfoo.READER}. "
-            "To check one: arci convert --from promptfoo round-001/baseline.json --out check.jsonl"
+            f"Results from {reader.tool} {version}, read by {reader.name}. "
+            f"To check one: arci convert --from {campaign.fmt} "
+            "round-001/baseline.json --out check.jsonl"
         )
     _launch_record(campaign, emit)
     emit(
@@ -757,6 +856,7 @@ def _run(
     return decision.exit_code
 
 
+CANCELLATION_LINE = "ERROR: the campaign was cancelled, so there is no verdict."
 ERROR_SENTENCE = "ERROR: the campaign could not be completed, so there is no verdict."
 
 
@@ -770,12 +870,31 @@ def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:
 
 
 def _launch_record(campaign: _Campaign, emit: Callable[[str], None]) -> None:
-    if campaign.tool_version is not None and campaign.tool_version not in promptfoo.TESTED_VERSIONS:
+    reader = FOREIGN_READERS.get(campaign.fmt)
+    if (
+        reader
+        and campaign.tool_version is not None
+        and campaign.tool_version not in reader.versions
+    ):
         version = escape_terminal(campaign.tool_version)
-        emit(f"Notice: {promptfoo.READER} was not tested with promptfoo version {version}.")
+        emit(f"Notice: {reader.name} was not tested with {reader.tool} version {version}.")
     emit("Launch record (discovery excluded from scoring):")
     for entry in campaign.record:
         emit("  " + entry)
+
+
+def campaign_index(root: Path, fmt: str) -> list[str]:
+    """Format relative file names in the released transcript order."""
+
+    def index_order(path: Path) -> tuple[str, int, Path]:
+        folder = path.parts[0]
+        if match := re.fullmatch(r"round-([0-9]+)", folder):
+            return "round-", int(match[1]), path
+        return folder, 0, path
+
+    paths = (p.relative_to(root) for p in root.rglob("*") if not p.is_dir())
+    ordered = sorted(paths, key=index_order if fmt in FOREIGN_READERS else None)
+    return ["  " + escape_terminal(str(path)) for path in ordered]
 
 
 def check_change(
@@ -844,13 +963,16 @@ def check_change(
         emit(ASSUMPTIONS)
         emit(f"Files in {escape_terminal(str(root))}:")
 
-        def index_order(path: Path) -> tuple[str, int, Path]:
-            folder = path.relative_to(root).parts[0]
-            if match := re.fullmatch(r"round-([0-9]+)", folder):
-                return "round-", int(match[1]), path
-            return folder, 0, path
-
-        for path in sorted(root.rglob("*"), key=index_order if fmt == "promptfoo" else None):
-            if not path.is_dir():
-                emit("  " + escape_terminal(str(path.relative_to(root))))
+        index = campaign_index(root, fmt)
+        for position, line in enumerate(index, 1):
+            if position < len(index):
+                emit(line)
+                continue
+            # A complete transcript means the terminal accepted the entire index.
+            try:
+                print(stream_text(line, sys.stdout), flush=True)
+            except BrokenPipeError:
+                silence_broken_pipe()
+                return 3
+            print(line, file=transcript, flush=True)
         return code

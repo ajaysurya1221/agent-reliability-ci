@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import TextIO
 
 from arci.hashing import canonical_json, hash_bytes
-from arci.importers.promptfoo import READER, TESTED_VERSIONS, PromptfooError, PromptfooResult, read
+from arci.importers import claude_plugin_eval, promptfoo
+from arci.importers.promptfoo import PromptfooError, PromptfooResult
 from arci.outcome_report import escape_terminal
 
 _EXISTING_RESULTS = (
@@ -20,13 +21,23 @@ _EXISTING_RESULTS = (
 )
 
 
-def neutral_jsonl(result: PromptfooResult, source_sha256: str) -> bytes:
+def neutral_jsonl(
+    result: PromptfooResult | claude_plugin_eval.PluginEvalResult,
+    source_sha256: str,
+    reader: str | None = None,
+) -> bytes:
+    if reader is None:
+        reader = (
+            claude_plugin_eval.READER
+            if isinstance(result, claude_plugin_eval.PluginEvalResult)
+            else promptfoo.READER
+        )
     lines: list[bytes] = []
     for row in result.rows:
         record: dict[str, object] = {
             "task_id": row.task_id,
             "outcome": row.outcome,
-            "reader": READER,
+            "reader": reader,
             "source_sha256": source_sha256,
         }
         if row.round is not None:
@@ -81,7 +92,13 @@ def stream_text(text: str, stream: TextIO) -> str:
 
 
 def convert(
-    source: Path, out: Path, *, prompt: int | None = None, provider: str | None = None
+    source: Path,
+    out: Path,
+    *,
+    fmt: str = "promptfoo",
+    prompt: int | None = None,
+    provider: str | None = None,
+    arm: str | None = None,
 ) -> int:
     try:
         if not out.name.endswith(".jsonl"):
@@ -94,30 +111,56 @@ def convert(
             raw = source.read_bytes()
         except OSError as exc:
             raise PromptfooError("cannot read source file") from exc
-        result = read(raw, prompt=prompt, provider=provider)
+        notices: list[str] = []
+        if fmt == "promptfoo":
+            if arm is not None:
+                raise PromptfooError("--arm is only available for claude-plugin-eval")
+            result = promptfoo.read(raw, prompt=prompt, provider=provider)
+            reader, versions, tool = promptfoo.READER, promptfoo.TESTED_VERSIONS, "promptfoo"
+            selection = f"selected cell: {escape_terminal(str(result.selected_cell))}"
+            if result.cache is True:
+                notices.append(
+                    "Notice: the cache was on, so answers may come from earlier runs "
+                    "that the file cannot show."
+                )
+        elif fmt == "claude-plugin-eval":
+            if prompt is not None or provider is not None:
+                raise ValueError("--prompt and --provider are only available for promptfoo")
+            result = claude_plugin_eval.read(raw, arm=arm)
+            reader, versions, tool = (
+                claude_plugin_eval.READER,
+                claude_plugin_eval.TESTED_VERSIONS,
+                "claude plugin eval",
+            )
+            selection = f"selected arm: {result.arm}"
+            if result.problem_notice is not None:
+                notices.append(result.problem_notice)
+            if result.paired:
+                notices.append(
+                    "Both arms come from one run of claude plugin eval. "
+                    "Pairing is by case and run position."
+                )
+        else:
+            raise ValueError("unknown source format")
         digest = hash_bytes(raw)
-        leftover = _write_new(out, neutral_jsonl(result, digest))
-    except (PromptfooError, OSError) as exc:
+        leftover = _write_new(out, neutral_jsonl(result, digest, reader))
+    except (ValueError, OSError) as exc:
         print(stream_text(f"convert: {escape_terminal(str(exc))}", sys.stderr), file=sys.stderr)
         return 3
 
     version = escape_terminal(result.tool_version or "unknown")
     counts = Counter(row.outcome for row in result.rows)
     lines = [
-        f"reader: {READER}",
+        f"reader: {reader}",
         f"tool version: {version}",
         f"source_sha256: {digest}",
-        f"selected cell: {escape_terminal(str(result.selected_cell))}",
+        selection,
         f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
         f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
     ]
-    if result.tool_version not in TESTED_VERSIONS:
-        lines.append(f"Notice: {READER} was not tested with promptfoo version {version}.")
-    if result.cache is True:
-        lines.append(
-            "Notice: the cache was on, so answers may come from earlier runs "
-            "that the file cannot show."
-        )
+    if result.tool_version not in versions:
+        lines.append(f"Notice: {reader} was not tested with {tool} version {version}.")
+    lines.extend(notices)
     lines.append(_EXISTING_RESULTS)
     if leftover is not None:
         lines.append(f"Notice: could not remove temporary file {escape_terminal(leftover)}")

@@ -1,0 +1,394 @@
+"""Read one arm of a Claude Code plugin eval JSON export (ADR 0022)."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+from typing import Any, cast
+
+from arci.hashing import hash_bytes
+from arci.importers import OutcomeValue
+from arci.importers.promptfoo import PromptfooRow as ExportRow
+from arci.timestamps import parsed_timestamp
+
+READER = "claude-plugin-eval/1"
+TESTED_VERSIONS = ("2.1.322",)
+PROBLEM_CODES = ("identity_unverified", "archive_not_probed")
+UNKNOWN_PROBLEM = "plugin reported a problem ARCI does not recognise"
+# Real exports nest 9 levels. Python's own limit differs by version (3.14 parses 30000 nested
+# arrays), so the reader bounds depth itself and the refusal is the same everywhere.
+MAX_DEPTH = 64
+
+
+class PluginEvalError(ValueError):
+    """A fixed reason for refusing an export."""
+
+
+@dataclass(frozen=True)
+class PluginEvalResult:
+    rows: tuple[ExportRow, ...]
+    tool_version: str
+    started_at: Fraction
+    run_times: tuple[Fraction, ...]
+    trace_paths: tuple[str, ...]
+    plugin: tuple[str, str | None]
+    problem: str | None
+    case_digests: dict[str, str]
+    has_baseline_grader: bool
+    arm: str
+    has_without: bool
+    paired: bool
+    ablation: str | None
+    model: str | None
+    judge_model: str | None
+    threshold: int | Decimal
+
+    @property
+    def problem_notice(self) -> str | None:
+        if self.problem is None:
+            return None
+        if self.problem in PROBLEM_CODES:
+            return f"Notice: plugin problem: {self.problem}"
+        return f"Notice: {UNKNOWN_PROBLEM}"
+
+
+def _object(value: object, key: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise PluginEvalError(f"{key} must be an object")
+    return value
+
+
+def _array(value: object, key: str) -> list[Any]:
+    if not isinstance(value, list):
+        raise PluginEvalError(f"{key} must be a list")
+    return value
+
+
+def _string(value: object, key: str, *, nonempty: bool = False) -> str:
+    if not isinstance(value, str) or (nonempty and not value):
+        requirement = "a non-empty string" if nonempty else "a string"
+        raise PluginEvalError(f"{key} must be {requirement}")
+    return value
+
+
+def _optional_string(value: object) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _boolean(obj: dict[str, Any], key: str) -> bool:
+    value = obj.get(key)
+    if type(value) is not bool:
+        raise PluginEvalError(f"{key} must be a boolean")
+    return value
+
+
+def _number(value: object, key: str) -> int | Decimal:
+    if not isinstance(value, int | Decimal) or isinstance(value, bool):
+        raise PluginEvalError(f"{key} must be a number")
+    return value
+
+
+def _definitions(case: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    definitions: dict[str, dict[str, Any]] = {}
+    for entry in _array(case.get("graders"), "case.graders"):
+        grade = _object(entry, "grader definition")
+        name = _string(grade.get("name"), "grader name")
+        if name in definitions:
+            raise PluginEvalError("duplicate grader definition name")
+        _string(grade.get("type"), "grader type", nonempty=True)
+        _number(grade.get("weight"), "grader weight")
+        _object(grade.get("config"), "grader config")
+        if "graderMarkdown" in grade:
+            _string(grade["graderMarkdown"], "graderMarkdown")
+        definitions[name] = {
+            k: grade[k]
+            for k in ("name", "type", "weight", "config", "graderMarkdown", "arm")
+            if k in grade
+        }
+    return definitions
+
+
+def _scored_graders(
+    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
+) -> list[dict[str, Any]]:
+    seen: set[str] = set()
+    scored: list[dict[str, Any]] = []
+    for entry in _array(run.get("graders"), "run.graders"):
+        grader = _object(entry, "grader result")
+        name = _string(grader.get("name"), "grader name")
+        if name in seen or name not in definitions:
+            raise PluginEvalError("unknown or duplicate grader result name")
+        seen.add(name)
+        if _number(grader.get("weight"), "grader weight") != definitions[name]["weight"]:
+            raise PluginEvalError("grader weight differs from definition")
+        _boolean(grader, "passed")
+        if "explanation" in grader:
+            _string(grader["explanation"], "grader explanation")
+        if "judgeVotes" in grader:
+            votes = _array(grader["judgeVotes"], "judgeVotes")
+            if any(type(v) is not bool for v in votes):
+                raise PluginEvalError("judgeVotes must contain only booleans")
+        definition = definitions[name]
+        config = definition["config"]
+        with_only = definition.get("arm") == "with-only" or (
+            definition["type"] == "tool_used" and config.get("tool") == "Skill"
+        )
+        if "withOnly" in grader and _boolean(grader, "withOnly") != with_only:
+            raise PluginEvalError("withOnly contradicts grader eligibility")
+        eligible = not (exclude_with_only and with_only)
+        if _boolean(grader, "scored") != eligible:
+            raise PluginEvalError("scored contradicts grader eligibility for this arm")
+        if grader["scored"]:
+            scored.append(grader)
+    if seen != definitions.keys():
+        raise PluginEvalError("missing grader result")
+    return scored
+
+
+def _outcome(
+    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
+) -> OutcomeValue:
+    if "error" not in run or (run["error"] is not None and not isinstance(run["error"], str)):
+        raise PluginEvalError("error must be a string or null")
+    if "aborted" in run:
+        aborted = _object(run["aborted"], "aborted")
+        for key in ("server", "tool", "reason"):
+            _string(aborted.get(key), f"aborted.{key}")
+    skipped = _boolean(run, "skippedPaidGraders")
+    passed = _boolean(run, "passed")
+    scored = _scored_graders(run, definitions, exclude_with_only)
+    if run["error"] is not None or "aborted" in run or skipped or not scored:
+        return "error"
+    if any(g.get("explanation", "").startswith("grader threw:") for g in scored):
+        return "error"
+    disagreement = False
+    for g in scored:
+        if definitions[g["name"]]["type"] in ("llm", "baseline"):
+            votes = g.get("judgeVotes", [])
+            if len(votes) != 3:
+                raise PluginEvalError("scored judge requires three judgeVotes")
+            if g["passed"] != (sum(votes) >= 2):
+                disagreement = True
+    if disagreement:
+        return "error"
+    if passed != all(g["passed"] for g in scored):
+        raise PluginEvalError("run passed contradicts scored graders")
+    return "pass" if passed else "fail"
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise PluginEvalError("duplicate JSON key")
+    return obj
+
+
+def _finite(token: str) -> Decimal:
+    # Preserve 0020's overflow refusal while retaining the exact decimal value.
+    if not math.isfinite(float(token)):
+        raise PluginEvalError("non-finite JSON number")
+    return Decimal(token)
+
+
+def _canonical(value: object) -> str:
+    # Decimal must be emitted as a JSON number. Quoting it would collide with strings.
+    if isinstance(value, Decimal):
+        if value.is_zero():
+            return "0"
+        # Use ordinary JSON notation down to 1e-6. Explicit E formatting keeps
+        # tiny values compact and independent of the ambient decimal context.
+        spelling = format(value, "E" if value.adjusted() < -6 else "f")
+        coefficient, separator, exponent = spelling.partition("E")
+        if "." in coefficient:
+            coefficient = coefficient.rstrip("0").rstrip(".")
+        return coefficient + separator + exponent
+    if isinstance(value, list):
+        return "[" + ",".join(_canonical(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return (
+            "{" + ",".join(_canonical(k) + ":" + _canonical(value[k]) for k in sorted(value)) + "}"
+        )
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _instant(value: object, field: str) -> Fraction:
+    stamp = _string(value, field, nonempty=True)
+    try:
+        return parsed_timestamp(stamp)
+    except ValueError as exc:
+        raise PluginEvalError(
+            f"{field} must be an unambiguous ISO timestamp with UTC offset"
+        ) from exc
+
+
+def _trace_identities(value: object) -> set[str]:
+    path = _string(value, "run.tracePath", nonempty=True)
+    if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", path) or "/" not in path:
+        return {path}
+
+    if not os.path.isabs(path):
+        raise PluginEvalError("path-like run.tracePath must be absolute")
+
+    def normalized(raw: str) -> str:
+        clean = os.path.normpath(raw).casefold()
+        if clean.startswith(("/private/tmp/", "/private/var/")):
+            return clean.removeprefix("/private")
+        return clean
+
+    return {normalized(path), normalized(os.path.realpath(path))}
+
+
+def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
+    try:
+        text = source.decode("utf-8") if isinstance(source, bytes) else source
+        doc = json.loads(
+            text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
+        )
+        _bounded_depth(doc)
+        # Includes unknown fields, keys, and strings in the unselected arm.
+        json.dumps(doc, ensure_ascii=False, default=str).encode("utf-8")
+        return _read_export(_object(doc, "input"), arm)
+    except PluginEvalError:
+        raise
+    except UnicodeEncodeError as exc:
+        raise PluginEvalError("lone surrogate in JSON string") from exc
+    except RecursionError as exc:
+        raise PluginEvalError("JSON nesting is too deep") from exc
+    except (ValueError, InvalidOperation) as exc:
+        raise PluginEvalError("input is not valid UTF-8 JSON") from exc
+
+
+def _bounded_depth(doc: object) -> None:
+    pending: list[tuple[object, int]] = [(doc, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if isinstance(value, dict):
+            children: list[object] = list(cast("dict[str, object]", value).values())
+        elif isinstance(value, list):
+            children = list(cast("list[object]", value))
+        else:
+            continue
+        if depth > MAX_DEPTH:
+            raise PluginEvalError("JSON nesting is too deep")
+        pending.extend((child, depth + 1) for child in children)
+
+
+def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
+    if type(doc.get("schemaVersion")) is not int or doc["schemaVersion"] != 1:
+        raise PluginEvalError("schemaVersion must be the integer 1")
+    if _boolean(doc, "partial"):
+        raise PluginEvalError("partial must be false")
+    version = _string(doc.get("claudeVersion"), "claudeVersion", nonempty=True)
+    started = _instant(doc.get("startedAt"), "startedAt")
+    suite = _object(doc.get("suite"), "suite")
+    threshold = _number(suite.get("threshold"), "suite.threshold")
+    plugins = _array(suite.get("plugins"), "suite.plugins")
+    if len(plugins) != 1:
+        raise PluginEvalError("suite.plugins must contain exactly one plugin")
+    plugin = _object(plugins[0], "plugin")
+    name = _string(plugin.get("name"), "plugin name", nonempty=True)
+    problem = plugin.get("problem")
+    if problem in ("manifest_invalid", "disabled_by_default", "will_not_load"):
+        raise PluginEvalError(f"plugin did not load: {problem}")
+    if problem is not None and problem not in PROBLEM_CODES:
+        problem = UNKNOWN_PROBLEM
+    cases = _array(doc.get("cases"), "cases")
+    if not cases:
+        raise PluginEvalError("cases must not be empty")
+    aggregates = _object(doc.get("aggregates", {}), "aggregates")
+    if "casesTotal" in aggregates and (
+        type(aggregates["casesTotal"]) is not int or aggregates["casesTotal"] != len(cases)
+    ):
+        raise PluginEvalError("aggregates.casesTotal differs from case count")
+    if arm not in (None, "with", "without"):
+        raise PluginEvalError("--arm must be with or without")
+    selected = arm or "with"
+    count = None
+    rows: list[ExportRow] = []
+    times: list[Fraction] = []
+    paths: set[str] = set()
+    repeated_path = False
+    paired = True
+    digests: dict[str, str] = {}
+    baseline_grader = has_without = False
+    for value in cases:
+        case = _object(value, "case")
+        task = _string(case.get("name"), "case name", nonempty=True)
+        if task in digests:
+            raise PluginEvalError("duplicate case name")
+        definitions = _definitions(case)
+        definition: dict[str, Any] = {"name": task}
+        for key in ("promptMarkdown", "timeoutSeconds", "maxTurns"):
+            if key not in case:
+                raise PluginEvalError(f"missing case definition field {key}")
+            definition[key] = case[key]
+        digests[task] = hash_bytes(
+            _canonical({**definition, "graders": list(definitions.values())}).encode()
+        )
+        baseline_grader |= any(d["type"] == "baseline" for d in definitions.values())
+        arms = _object(case.get("arms"), "arms")
+        with_runs = _array(arms.get("with", []), "with arm")
+        without_runs = _array(arms.get("without", []), "without arm")
+        if not with_runs:
+            raise PluginEvalError("with arm missing or empty for suite.ablation")
+        expected_ablation = "with-without" if without_runs else "none"
+        if suite.get("ablation") != expected_ablation:
+            raise PluginEvalError(
+                f"suite.ablation disagrees with arms: expected --ablation {expected_ablation}"
+            )
+        has_without |= bool(without_runs)
+        if arm is None and has_without:
+            raise PluginEvalError("select --arm with or without for a with-without export")
+        runs = _array(arms.get(selected), f"{selected} arm")
+        if not runs:
+            raise PluginEvalError("selected arm is empty")
+        if count is not None and len(runs) != count:
+            raise PluginEvalError("unequal run counts")
+        count = len(runs)
+        other = "without" if selected == "with" else "with"
+        paired &= len(_array(arms.get(other, []), f"{other} arm")) == count
+        for i, entry in enumerate(runs, 1):
+            run = _object(entry, "run")
+            rows.append(
+                ExportRow(
+                    task,
+                    _outcome(run, definitions, selected == "without"),
+                    i if count > 1 else None,
+                )
+            )
+        for side in ("with", "without"):
+            for entry in _array(arms.get(side, []), f"{side} arm"):
+                run = _object(entry, "run")
+                times.append(_instant(run.get("startedAt"), "run.startedAt"))
+                identities = _trace_identities(run.get("tracePath"))
+                repeated_path |= not paths.isdisjoint(identities)
+                paths.update(identities)
+
+    if len(set(times)) != len(times):
+        raise PluginEvalError("repeated claude plugin eval startedAt within export")
+    if repeated_path:
+        raise PluginEvalError("repeated claude plugin eval tracePath within export")
+
+    return PluginEvalResult(
+        rows=tuple(rows),
+        tool_version=version,
+        started_at=started,
+        run_times=tuple(times),
+        trace_paths=tuple(sorted(paths)),
+        plugin=(name, _optional_string(plugin.get("version"))),
+        problem=problem,
+        case_digests=digests,
+        has_baseline_grader=baseline_grader,
+        arm=selected,
+        has_without=has_without,
+        paired=paired,
+        ablation=_optional_string(suite.get("ablation")),
+        model=_optional_string(suite.get("modelOverride")),
+        judge_model=_optional_string(suite.get("judgeModel")),
+        threshold=threshold,
+    )

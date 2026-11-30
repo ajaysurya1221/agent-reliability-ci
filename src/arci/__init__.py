@@ -1,3 +1,3 @@
 """agent-reliability-ci: regression testing for stochastic AI agents."""
 
-__version__ = "2.5.0"
+__version__ = "3.0.0"

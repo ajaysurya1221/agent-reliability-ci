@@ -64,6 +64,7 @@ from arci.stats import clopper_pearson_tail, difference_bounds
 from arci.suite_schedule import suite_cells
 from arci.suite_schema import SuiteManifest
 from arci.suite_stats import (
+    SuiteRule,
     check_suite_plan,
     earliest_block_round,
     earliest_pass_round,
@@ -149,6 +150,48 @@ def _suite_file_laws(
     return tuple(rows[key] for key in keys)
 
 
+def projection_work_limit(
+    laws: Sequence[tuple[Fraction, Fraction, Fraction]], rule: SuiteRule
+) -> str | None:
+    """Explain why the exact projection exceeds its budget, or admit it."""
+    # Bound packed-integer work, rather than rejecting ordinary default budgets
+    # just above 400 pairs. Zero-probability outcomes remove a state dimension
+    # (common homogeneous agreement models have only two outcomes).
+    pairs = rule.n_cells * rule.max_rounds
+    bits = (
+        sum(math.lcm(*(p.denominator for p in law)).bit_length() for law in laws) * rule.max_rounds
+    )
+    minus = any(law[0] for law in laws)
+    plus = any(law[2] for law in laws)
+    dimensions = int(minus) + int(plus)
+    states_work = (
+        (pairs + 1) * (pairs + 2) * (2 * pairs + 3) // 6 - 1
+        if dimensions == 2
+        else (pairs + 1) * (pairs + 2) // 2 - 1
+        if dimensions == 1
+        else pairs
+    )
+    bit_work = states_work * (bits + 1)
+    # Calibrated against the exact kernel; this is a conservative admission
+    # estimate, not a wall-clock guarantee. Boundary construction also costs
+    # O(sum(round_pairs**2)) regardless of outcome support.
+    boundary_work = (
+        rule.n_cells**2 * rule.max_rounds * (rule.max_rounds + 1) * (2 * rule.max_rounds + 1) // 6
+    )
+    if bits > 8192:
+        return (
+            f"rational precision too large to enumerate: {bits} denominator bits "
+            "exceeds limit 8192; floors only"
+        )
+    if bit_work > 100_000_000_000 or boundary_work > 100_000_000:
+        return (
+            f"estimated work too large to enumerate: {bit_work} packed bit-operations "
+            f"(limit 100000000000), {boundary_work} boundary states "
+            "(limit 100000000); floors only"
+        )
+    return None
+
+
 def suite_plan(
     manifest: SuiteManifest,
     *,
@@ -183,46 +226,9 @@ def suite_plan(
     projection: dict[str, str] | None = None
     status = "floors only: no model supplied"
     if laws is not None:
-        # Bound packed-integer work, rather than rejecting ordinary default budgets
-        # just above 400 pairs. Zero-probability outcomes remove a state dimension
-        # (common homogeneous agreement models have only two outcomes).
-        pairs = manifest.registered_pairs
-        bits = (
-            sum(math.lcm(*(p.denominator for p in law)).bit_length() for law in laws)
-            * rule.max_rounds
-        )
-        minus = any(law[0] for law in laws)
-        plus = any(law[2] for law in laws)
-        dimensions = int(minus) + int(plus)
-        states_work = (
-            (pairs + 1) * (pairs + 2) * (2 * pairs + 3) // 6 - 1
-            if dimensions == 2
-            else (pairs + 1) * (pairs + 2) // 2 - 1
-            if dimensions == 1
-            else pairs
-        )
-        bit_work = states_work * (bits + 1)
-        # Calibrated against the exact kernel; this is a conservative admission
-        # estimate, not a wall-clock guarantee. Boundary construction also costs
-        # O(sum(round_pairs**2)) regardless of outcome support.
-        boundary_work = (
-            rule.n_cells**2
-            * rule.max_rounds
-            * (rule.max_rounds + 1)
-            * (2 * rule.max_rounds + 1)
-            // 6
-        )
-        if bits > 8192:
-            status = (
-                f"rational precision too large to enumerate: {bits} denominator bits "
-                "exceeds limit 8192; floors only"
-            )
-        elif bit_work > 100_000_000_000 or boundary_work > 100_000_000:
-            status = (
-                f"estimated work too large to enumerate: {bit_work} packed bit-operations "
-                f"(limit 100000000000), {boundary_work} boundary states "
-                "(limit 100000000); floors only"
-            )
+        limit = projection_work_limit(laws, rule)
+        if limit is not None:
+            status = limit
         else:
             oc = operating_characteristics(laws, rule)
             projection = {

@@ -9,13 +9,39 @@ registered tasks falls above or below that margin. Each task gets equal weight.
 
 Suppose your tests read a prompt from the file named by `AGENT_PROMPT`. Keep both prompt
 files in the current checkout. Each test should run the agent afresh and check its answer.
-Run this from the directory containing the tests.
+For this example, assume 20 tests, a 95% pass probability for each version and independent arm outcomes. From the directory containing the tests, check what a cap of 20 rounds would buy under those assumptions.
+
+```sh
+arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --max-rounds 20
+```
+
+```text
+# Change plan
+
+20 tasks, alpha 1/20, margin 1/10.
+
+PASS under this rule supports a mean loss in pass probability strictly below 10 percentage points across the registered tasks, at the stated error rate. A loss of exactly 10 or more counts as a wrong PASS. A smaller loss can end in PASS.
+
+Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
+
+Decimals are truncated to six places. Floors are round numbers.
+
+## baseline 19/20, candidate 19/20
+
+independent arms
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 20 | 0.999461 | <0.000001 (positive) | 0.000538 | 13.586342 | 41 | 1 | 1 | 4 | exact projection |
+```
+
+The cap allows 41 launches including discovery. If that fits your budget, register it when you start the campaign.
 
 ```sh
 arci check-change \
   --baseline 'env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
   --candidate 'env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
-  --out-dir prompt-comparison
+  --max-rounds 20 --out-dir prompt-comparison
 ```
 
 The baseline runs once for discovery. Its JUnit case names (`classname::name`) become the

@@ -1,10 +1,38 @@
 # Changelog
 
-## Unreleased
+## v3.0.0 (2026-11-30)
 
+- `arci check-change --format claude-plugin-eval` compares two plugin versions on fresh paired rounds.
+  `arci convert --from claude-plugin-eval` reads a saved export. [Plugin recipe](docs/recipes/claude-plugin-eval.md)
+- The plugin reader requires timestamps with seconds and a valid UTC offset or `Z`. It refuses
+  repeated run instants or trace paths within an export and checks for reuse across launches.
+  Equivalent timestamp spellings count as one instant. For filesystem traces, the reader refuses
+  relative paths and compares resolved, case-folded paths as a best-effort check for reuse.
+  The reader refuses an ablation setting that disagrees with the arms
+  present or a scored result that disagrees with its grader definition. Grader weights and changes
+  to case definitions are checked using exact decimal values.
+- `arci plan change` projects verdict probabilities and launch counts from assumed rates or a
+  finished pilot. It refuses duplicate keys in pilot JSON and JSONL, a missing assumptions block,
+  and a file index that differs from the campaign files or their expected order. A cancellation
+  line or an error verdict disqualifies the pilot. A task name containing `VERDICT: ERROR` is valid.
+  Rate spellings over 4,000 characters are refused. Invalid decision values stay out of refusal messages.
+  When a derived law exceeds the denominator limit, the planner reports the limit and retains the
+  launch cap and round floors. [Planning recipe](docs/recipes/plan-change.md)
+- If the output pipe closes, `arci plan change` exits 3. When SIGINT arrives just before the first
+  evaluated promptfoo launch, stdout and `verdict.txt` contain the same bytes. Converted rows identify the reader
+  that produced them (`claude-plugin-eval/1` or `promptfoo/1`).
+- `check-change` signal handling is unchanged from 2.5.0. One change in its output: the final
+  index entry is printed and flushed before it is written to `verdict.txt`; if that write fails
+  on a broken pipe, the command exits 3 without a traceback and `verdict.txt` lacks the entry,
+  so `arci plan change --pilot` refuses the campaign. A signal while the file index is being
+  printed can leave it shorter than 2.5.0 printed at the same moment. Without a file named
+  `change` in the current folder, `arci plan change`, including `--help`, selects the new
+  planner; a manifest file named `change` keeps its previous dispatch. The statistical rules and
+  record formats keep their meaning.
 - **Docs:** the readers are checked against Claude Code 2.1.332 and Codex CLI 0.172.0, one
   short session each, read alone by the released 2.5.0 reader. `docs/LOG_FORMATS.md` names
   both versions and the keys that were new, none of which the reader reads. No code change.
+- Known limits are listed in [the 3.0.0 release record](docs/design/0024-v3.0.0-release.md).
 
 ## v2.5.0 (2026-11-28)
 
