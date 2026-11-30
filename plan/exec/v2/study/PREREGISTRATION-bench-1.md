@@ -105,3 +105,8 @@ bounds of the cell:
 
 A bug found after the run that changes any number voids that table; the corrected run is
 published next to the voided one with the fix. Nothing is rerun to change a seed.
+
+## Code fixed for the run
+
+`bench/compare_gates.py` and `bench/count_bench.py` at commit `2b03f47e1bf75b0fce578331aa412c5be2010298` on branch
+`v3/35-bench`, pushed before the first full run.
