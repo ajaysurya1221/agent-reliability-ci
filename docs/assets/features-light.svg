@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc">
+<title id="title">arci features</title>
+<desc id="desc">Your tests, not a new framework. Any test command that writes JUnit XML, CSV or JSONL rows with task_id and outcome, or a supported promptfoo JSON export. Sealed before scoring. After one discovery run, ARCI fingerprints the rule and the task list before round 1, before either version is scored. Stops as soon as it can. It checks after every complete round and stops at the first one that decides. The run above stopped at round 11 of 20. An answer CI understands. PASS exits 0, BLOCK 1, INCONCLUSIVE 2. A finished round's verdict can be recomputed from its rule and saved snapshots.</desc>
+<rect x="0.5" y="0.5" width="471" height="161" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<g transform="translate(20 17)">
+<rect x="0" y="0" width="44" height="44" rx="9" fill="#1F6FEB" fill-opacity="0.1"/>
+<path d="M11 14h22v16H11z M15 19l4 3-4 3 M22 25h5" stroke="#1F6FEB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="46" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#10161D" font-weight="700">Your tests, not a new framework</text>
+<text x="20" y="89" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">Any test command that writes JUnit XML, CSV or</text>
+<text x="20" y="112" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">JSONL rows with task_id and outcome, or a</text>
+<text x="20" y="135" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">supported promptfoo JSON export.</text>
+<rect x="488.5" y="0.5" width="471" height="161" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<g transform="translate(508 17)">
+<rect x="0" y="0" width="44" height="44" rx="9" fill="#1F6FEB" fill-opacity="0.1"/>
+<path d="M12 20h20v13H12z M16 20v-5a6 6 0 0 1 12 0v5 M22 25v3" stroke="#1F6FEB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="566" y="46" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#10161D" font-weight="700">Sealed before scoring</text>
+<text x="508" y="89" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">After one discovery run, ARCI fingerprints the rule</text>
+<text x="508" y="112" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">and the task list before round 1, before either</text>
+<text x="508" y="135" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">version is scored.</text>
+<rect x="0.5" y="178.5" width="471" height="161" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<g transform="translate(20 195)">
+<rect x="0" y="0" width="44" height="44" rx="9" fill="#E8590C" fill-opacity="0.12"/>
+<path d="M22 14a10 10 0 1 1 0 20a10 10 0 1 1 0-20z M22 14v-4 M18 10h8 M29 16l3-3 M22 24l4-5" stroke="#E8590C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#10161D" font-weight="700">Stops as soon as it can</text>
+<text x="20" y="267" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">It checks after every complete round and stops at</text>
+<text x="20" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">the first one that decides. The run above stopped at</text>
+<text x="20" y="313" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">round 11 of 20.</text>
+<rect x="488.5" y="178.5" width="471" height="161" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<g transform="translate(508 195)">
+<rect x="0" y="0" width="44" height="44" rx="9" fill="#E8590C" fill-opacity="0.12"/>
+<path d="M12 12h20v20H12z M16 22l4 4 8-9" stroke="#E8590C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="566" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#10161D" font-weight="700">An answer CI understands</text>
+<text x="508" y="267" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">PASS exits 0, BLOCK 1, INCONCLUSIVE 2. A</text>
+<text x="508" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">finished round's verdict can be recomputed from its</text>
+<text x="508" y="313" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#57606A">rule and saved snapshots.</text>
+</svg>

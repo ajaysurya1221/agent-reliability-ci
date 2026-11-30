@@ -20,9 +20,9 @@ def test_all_action_descriptions_are_literal() -> None:
     assert all("${{" not in description for description in descriptions)
 
 
-def test_readme_documents_comment_setup() -> None:
-    readme = Path("README.md").read_text()
-    action = readme.split("### GitHub Actions\n", 1)[1].split("\n##", 1)[0]
+def test_reference_documents_comment_setup() -> None:
+    reference = Path("docs/REFERENCE.md").read_text()
+    action = reference.split("### GitHub Actions\n", 1)[1].split("\n##", 1)[0]
     for text in (
         "pr-comment",
         "comment-id",
@@ -33,7 +33,8 @@ def test_readme_documents_comment_setup() -> None:
         "matrix",
     ):
         assert text in action
-    assert "no HTML report yet" not in readme
+    assert "no HTML report yet" not in reference
+    assert "no HTML report yet" not in Path("README.md").read_text()
 
 
 def test_explicit_comment_id_still_scopes_to_job(tmp_path: Path) -> None:

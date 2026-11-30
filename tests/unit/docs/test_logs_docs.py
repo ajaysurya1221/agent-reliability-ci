@@ -25,7 +25,8 @@ NEW_DOCS = (
     "docs/recipes/logs.md",
     "docs/THREAT_MODEL_LOGS.md",
 )
-README_SECTIONS = (
+REFERENCE = "docs/REFERENCE.md"
+REFERENCE_SECTIONS = (
     "New in 2.4: compare the setting you use now",
     "Controlled trials: arci run",
     "Related tools",
@@ -53,14 +54,13 @@ def test_first_screen_word_count() -> None:
         text=True,
         check=False,
     )
-    # The script still exits 1 above its old 200-word limit; use the printed count.
-    assert result.returncode in (0, 1) and not result.stderr
+    assert result.returncode == 0 and not result.stderr
     match = re.fullmatch(r"first screen: (\d+) words \(limit 200\)\n", result.stdout)
-    assert match is not None and int(match.group(1)) <= 250
+    assert match is not None and int(match.group(1)) <= 200
 
 
-def test_new_readme_section_length() -> None:
-    body = section(read("README.md"), README_SECTIONS[0]).strip()
+def test_reference_section_length() -> None:
+    body = section(read(REFERENCE), REFERENCE_SECTIONS[0]).strip()
     assert 12 <= len(body.splitlines()) <= 20
 
 
@@ -92,10 +92,10 @@ def test_new_document_links_exist(document: str) -> None:
         assert path.resolve().exists(), f"{document}: {path}"
 
 
-def test_new_readme_links_exist() -> None:
-    text = read("README.md")
-    added = first_screen(text) + "\n".join(section(text, name) for name in README_SECTIONS)
-    for path in linked_paths("README.md", added):
+def test_reference_links_exist() -> None:
+    text = read(REFERENCE)
+    added = first_screen(text) + "\n".join(section(text, name) for name in REFERENCE_SECTIONS)
+    for path in linked_paths(REFERENCE, added):
         assert path.resolve().exists(), str(path)
 
 
@@ -111,7 +111,7 @@ def test_percentages_have_a_source() -> None:
     percentages = {Decimal(value) for value in re.findall(r"(\d+(?:\.\d+)?)%", source)}
     # The self-check prints rates as proportions; retain their full decimal precision.
     percentages.update(Decimal(value) * 100 for value in re.findall(r"\b0\.\d+\b", source))
-    text = section(read("README.md"), README_SECTIONS[0])
+    text = section(read(REFERENCE), REFERENCE_SECTIONS[0])
     # The required example's -46% is generated data, not a simulation rate.
     # Its full row is checked against the live packaged example below.
     text = re.sub(r"```text\n.*?```", "", text, flags=re.DOTALL)
@@ -136,8 +136,8 @@ def test_published_selfcheck_tables_are_copied_without_rounding() -> None:
         for line in section(source, heading).splitlines():
             if line.startswith("|"):
                 assert line in text, f"missing or changed measured row: {line}"
-    # README rates must keep the design, variant and count used by these source rows.
-    summary = section(read("README.md"), README_SECTIONS[0])
+    # Reference rates must keep the design, variant and count used by these source rows.
+    summary = section(read(REFERENCE), REFERENCE_SECTIONS[0])
     for design in ("5/10", "7/21", "14/42"):
         rows = [
             line
@@ -210,8 +210,8 @@ def test_example_output_is_real_and_labelled(tmp_path: Path) -> None:
     assert captured.group(1) == output
     assert "Example data, generated. Not anyone's logs." in captured.group(1)
     row = next(line for line in output.splitlines() if line.startswith("reasoning tokens"))
-    readme = read("README.md")
-    for text in (first_screen(readme), section(readme, README_SECTIONS[0])):
+    reference = read(REFERENCE)
+    for text in (first_screen(reference), section(reference, REFERENCE_SECTIONS[0])):
         assert "RESULT: REAL DROP\n" + row in text
         assert "example data" in text.lower()
 
@@ -468,7 +468,7 @@ def assert_document_figures_sourced(document: str, text: str, rows: list[dict[st
 
 
 @pytest.mark.parametrize(
-    "document", ("docs/STATISTICS_LOGS.md", "README.md", "docs/recipes/logs.md", "CHANGELOG.md")
+    "document", ("docs/STATISTICS_LOGS.md", REFERENCE, "docs/recipes/logs.md", "CHANGELOG.md")
 )
 def test_every_rate_figure_has_matching_source_row(document: str) -> None:
     rows = selfcheck_rows(read("docs/results/logs-selfcheck.md"))
@@ -477,7 +477,7 @@ def test_every_rate_figure_has_matching_source_row(document: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "document", ("docs/STATISTICS_LOGS.md", "README.md", "docs/recipes/logs.md", "CHANGELOG.md")
+    "document", ("docs/STATISTICS_LOGS.md", REFERENCE, "docs/recipes/logs.md", "CHANGELOG.md")
 )
 def test_document_provenance_requires_a_figure(document: str) -> None:
     text = FIGURE.sub("figure omitted", read(document))

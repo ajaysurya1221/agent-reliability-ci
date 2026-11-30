@@ -51,16 +51,20 @@ def test_every_release_version_matches() -> None:
         assert pins, relative
         assert all(pin == __version__ for pin in pins), relative
         versions[relative] = pins[0]
-    readme = (ROOT / "README.md").read_text()
+    reference = (ROOT / "docs/REFERENCE.md").read_text()
+    install = r"agent-reliability-ci(?:\[[^\]]+\])?==([0-9.]+)"
     for pattern in (
         r"v([0-9.]+) is the current release",
         r"pins `v([0-9.]+)`, the current release",
         r"agent-reliability-ci@v([0-9.]+)",
-        r"agent-reliability-ci(?:\[[^\]]+\])?==([0-9.]+)",
+        install,
     ):
-        found = re.findall(pattern, readme)
+        found = re.findall(pattern, reference)
         assert found and all(version == __version__ for version in found), pattern
-    versions["README.md"] = __version__
+    versions["docs/REFERENCE.md"] = __version__
+    front_pins = re.findall(install, (ROOT / "README.md").read_text())
+    assert front_pins and all(pin == __version__ for pin in front_pins)
+    versions["README.md"] = front_pins[0]
     assert {path: value for path, value in versions.items() if value != __version__} == {}
     documented = (ROOT / "docs/RELEASING.md").read_text()
     assert all(path.removesuffix(" dependency") in documented for path in versions)

@@ -1,0 +1,153 @@
+"""Offline checks for the front page on GitHub and PyPI, and its full reference."""
+
+from __future__ import annotations
+
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from plan.exec.scripts.first_screen_words import count_words, first_screen
+
+ROOT = Path(__file__).resolve().parents[3]
+README = ROOT / "README.md"
+REFERENCE = ROOT / "docs/REFERENCE.md"
+ASSETS = ROOT / "docs/assets"
+REPO = "/ajaysurya1221/agent-reliability-ci/"
+MAIN_PATHS = {"github.com": REPO + "blob/main/", "raw.githubusercontent.com": REPO + "main/"}
+
+
+class PageHTML(HTMLParser):
+    """Collect HTML URLs and keep the children of each picture together."""
+
+    def __init__(self, prose: str) -> None:
+        super().__init__()
+        self.urls: list[str] = []
+        self.pictures: list[list[tuple[str, dict[str, str]]]] = []
+        self.in_picture = False
+        self.feed(prose)
+        self.close()
+        assert not self.in_picture, "unclosed picture"
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = {key: value or "" for key, value in attrs}
+        if tag == "picture":
+            assert not self.in_picture, "nested picture"
+            self.pictures.append([])
+            self.in_picture = True
+        elif self.in_picture:
+            self.pictures[-1].append((tag, attributes))
+        for key in ("href", "src"):
+            if key in attributes:
+                self.urls.append(attributes[key])
+        if "srcset" in attributes:
+            for candidate in attributes["srcset"].split(","):
+                words = candidate.split()
+                assert words, "empty srcset candidate"
+                self.urls.append(words[0])
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "picture":
+            assert self.in_picture, "unexpected closing picture"
+            self.in_picture = False
+
+
+def prose_of(path: Path) -> str:
+    return re.sub(
+        r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$",
+        "",
+        path.read_text("utf-8"),
+        flags=re.M | re.S,
+    )
+
+
+def urls(prose: str) -> list[str]:
+    # Starting at ]( finds both destinations in a linked image, including badges.
+    links = re.findall(r"""\]\(\s*(?:<([^>]*)>|([^\s)]*))""", prose)
+    definitions = re.findall(r"^ {0,3}\[[^\]]+\]:\s*(?:<([^>]+)>|(\S+))", prose, re.M)
+    autolinks = re.findall(r"<([a-zA-Z][\w+.-]*:[^\s<>]+)>", prose)
+    # GitHub also turns bare HTTP(S) addresses in prose into links.
+    plain = re.sub(r"<[^>]+>|\]\([^)]*\)|`[^`\n]*`", " ", prose)
+    autolinks.extend(
+        match.rstrip(".,;:!?)") for match in re.findall(r"https?://[^\s<>\]]+", plain, re.I)
+    )
+    return [angle or bare for angle, bare in links + definitions] + autolinks + PageHTML(prose).urls
+
+
+def main_target(url: str) -> Path | None:
+    parsed = urlsplit(url)
+    prefix = MAIN_PATHS.get(parsed.netloc)
+    if prefix is None or not parsed.path.startswith(prefix):
+        return None
+    return (ROOT / unquote(parsed.path.removeprefix(prefix))).resolve()
+
+
+def check_destination(path: Path, url: str) -> None:
+    assert path.is_relative_to(ROOT) and path.exists(), url
+    fragment = unquote(urlsplit(url).fragment)
+    if fragment:
+        assert path.is_file(), url
+        anchors: set[str] = set()
+        for title in re.findall(r"^ {0,3}#{1,6}\s+([^\n]+)", prose_of(path), flags=re.M):
+            title = re.sub(r"\s+#+\s*$", "", title.strip())
+            base = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+            slug = base
+            index = 0
+            while slug in anchors:
+                index += 1
+                slug = f"{base}-{index}"
+            anchors.add(slug)
+        assert fragment in anchors, (url, path)
+
+
+def test_front_page_links_and_images() -> None:
+    for url in urls(prose_of(README)):
+        if url.startswith("#"):
+            assert len(url) > 1
+            check_destination(README, url)
+        else:
+            assert url.startswith("https://") and urlsplit(url).hostname, url
+            target = main_target(url)
+            if target is not None:
+                check_destination(target, url)
+
+
+def test_reference_relative_links() -> None:
+    for url in urls(prose_of(REFERENCE)):
+        parsed = urlsplit(url)
+        if not parsed.scheme and not parsed.netloc:
+            assert url
+            target = REFERENCE.parent / unquote(parsed.path) if parsed.path else REFERENCE
+            check_destination(target.resolve(), url)
+
+
+def test_first_screen_fits_200_words() -> None:
+    assert count_words(first_screen(README.read_text("utf-8"))) <= 200
+
+
+def test_no_exclusivity_claims() -> None:
+    text = " ".join(README.read_text("utf-8").casefold().split())
+    for phrase in ("first tool", "only tool", "unique", "lacks statistics", "arci catches"):
+        assert phrase not in text, phrase
+    # The permitted use qualifies the statistical guarantee.
+    text = text.replace("the error bound holds only under them.", "")
+    assert re.search(r"\bonly\b", text) is None
+
+
+def test_pictures_pair_dark_and_light_assets() -> None:
+    pictures = PageHTML(prose_of(README)).pictures
+    assert pictures
+    for children in pictures:
+        (dark,) = [
+            attrs
+            for tag, attrs in children
+            if tag == "source" and attrs.get("media") == "(prefers-color-scheme: dark)"
+        ]
+        (light,) = [attrs for tag, attrs in children if tag == "img"]
+        assert light.get("alt", "").strip()
+        light_path = main_target(light["src"])
+        assert light_path is not None and light_path.parent == ASSETS and light_path.is_file()
+        assert light_path.name.endswith("-light.svg")
+        dark_path = main_target(dark["srcset"])
+        assert dark_path is not None and dark_path.is_file()
+        assert dark_path == ASSETS / light_path.name.replace("-light.svg", "-dark.svg")

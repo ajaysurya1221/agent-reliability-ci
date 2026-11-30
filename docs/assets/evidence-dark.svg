@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+<title id="title">Evidence after each round, same run</title>
+<desc id="desc">Log scale. Both scores start at 1; a score that reaches 40 decides. Orange: BLOCK score, evidence the mean loss is above the margin. Blue: PASS score, evidence it is below the margin. Round 1: BLOCK score 1.48593, PASS score 0.469005. Round 2: BLOCK score 2.23439, PASS score 0.245135. Round 3: BLOCK score 3.3986, PASS score 0.138578. Round 4: BLOCK score 5.22565, PASS score 0.0822365. Round 5: BLOCK score 8.11554, PASS score 0.050144. Round 6: BLOCK score 12.718, PASS score 0.0310162. Round 7: BLOCK score 20.0914, PASS score 0.0193256. Round 8: BLOCK score 25.528, PASS score 0.0111941. Round 9: BLOCK score 22.7198, PASS score 0.00891492. Round 10: BLOCK score 35.9824, PASS score 0.0055908. Round 11: BLOCK score 57.3692, PASS score 0.00350762. 57.4 · BLOCK at round 11. Final PASS score 0.0035. Decision bar 40. Round (cap 20), ticks 1, 5, 11, 15 and 20; later rounds not needed. Grid from 0.001 through 0.01, 0.1, 1 and 10 to 100.</desc>
+<rect x="0.5" y="0.5" width="959" height="499" rx="14" fill="#0D1117" stroke="#2A3646" stroke-width="1"/>
+<text x="36" y="53" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" fill="#F2F6FA" font-weight="700">Evidence after each round, same run</text>
+<text x="36" y="86" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#9BA7B4">Log scale. Both scores start at 1; a score that reaches 40 decides.</text>
+<line x1="690" y1="42" x2="718" y2="42" stroke="#E0702A" stroke-width="3" stroke-linecap="round"/>
+<text x="730" y="47" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#F2F6FA">BLOCK score</text>
+<line x1="690" y1="73" x2="718" y2="73" stroke="#4493F8" stroke-width="3" stroke-linecap="round"/>
+<text x="730" y="78" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#F2F6FA">PASS score</text>
+<rect x="541.2" y="137" width="370.8" height="271" fill="#151C26"/>
+<line x1="88" y1="408.0" x2="912" y2="408.0" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="413" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">0.001</text>
+<line x1="88" y1="353.8" x2="912" y2="353.8" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="359" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">0.01</text>
+<line x1="88" y1="299.6" x2="912" y2="299.6" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="305" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">0.1</text>
+<line x1="88" y1="245.4" x2="912" y2="245.4" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="250" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">1</text>
+<line x1="88" y1="191.2" x2="912" y2="191.2" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="196" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">10</text>
+<line x1="88" y1="137.0" x2="912" y2="137.0" stroke="#2A3646" stroke-width="1"/>
+<text x="75" y="142" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#9BA7B4" text-anchor="end">100</text>
+<line x1="129.2" y1="408" x2="129.2" y2="414" stroke="#2A3646" stroke-width="1"/>
+<text x="129" y="434" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">1</text>
+<line x1="294.0" y1="408" x2="294.0" y2="414" stroke="#2A3646" stroke-width="1"/>
+<text x="294" y="434" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">5</text>
+<line x1="541.2" y1="408" x2="541.2" y2="414" stroke="#2A3646" stroke-width="1"/>
+<text x="541" y="434" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">11</text>
+<line x1="706.0" y1="408" x2="706.0" y2="414" stroke="#2A3646" stroke-width="1"/>
+<text x="706" y="434" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">15</text>
+<line x1="912.0" y1="408" x2="912.0" y2="414" stroke="#2A3646" stroke-width="1"/>
+<text x="912" y="434" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">20</text>
+<text x="500" y="474" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#F2F6FA" text-anchor="middle">round (cap 20)</text>
+<text x="727" y="263" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#9BA7B4" text-anchor="middle">not needed</text>
+<line x1="88" y1="158.568" x2="912" y2="158.568" stroke="#F2F6FA" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="100" y="153" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#F2F6FA">decision bar 40</text>
+<path d="M88.0 245.4 L129.2 263.222 L170.4 278.494 L211.6 291.92 L252.8 304.203 L294.0 315.848 L335.2 327.156 L376.4 338.292 L417.6 351.145 L458.8 356.504 L500.0 367.487 L541.2 378.46" fill="none" stroke="#4493F8" stroke-width="2"/>
+<circle cx="88.0" cy="245.4" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="129.2" cy="263.222" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="170.4" cy="278.494" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="211.6" cy="291.92" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="252.8" cy="304.203" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="294.0" cy="315.848" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="335.2" cy="327.156" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="376.4" cy="338.292" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="417.6" cy="351.145" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="458.8" cy="356.504" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="500.0" cy="367.487" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<circle cx="541.2" cy="378.46" r="4" fill="#4493F8" stroke="#0D1117" stroke-width="2"/>
+<path d="M88.0 245.4 L129.2 236.078 L170.4 226.476 L211.6 216.604 L252.8 206.477 L294.0 196.115 L335.2 185.54 L376.4 174.777 L417.6 169.14 L458.8 171.883 L500.0 161.06 L541.2 150.08" fill="none" stroke="#E0702A" stroke-width="2"/>
+<circle cx="88.0" cy="245.4" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="129.2" cy="236.078" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="170.4" cy="226.476" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="211.6" cy="216.604" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="252.8" cy="206.477" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="294.0" cy="196.115" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="335.2" cy="185.54" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="376.4" cy="174.777" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="417.6" cy="169.14" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="458.8" cy="171.883" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="500.0" cy="161.06" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="541.2" cy="150.08" r="4" fill="#E0702A" stroke="#0D1117" stroke-width="2"/>
+<circle cx="541.2" cy="150.08" r="8" fill="none" stroke="#E0702A" stroke-width="2"/>
+<text x="559" y="152" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#F2F6FA" font-weight="600">57.4 · BLOCK at round 11</text>
+<text x="559" y="380" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#F2F6FA" font-weight="600">0.0035</text>
+</svg>
