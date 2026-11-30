@@ -62,7 +62,11 @@ def test_every_release_version_matches() -> None:
         found = re.findall(pattern, reference)
         assert found and all(version == __version__ for version in found), pattern
     versions["docs/REFERENCE.md"] = __version__
-    front_pins = re.findall(install, (ROOT / "README.md").read_text())
+    # Since 3.5.0 the README's CI step pins the Action tag instead of a pip install.
+    readme = (ROOT / "README.md").read_text()
+    front_pins = re.findall(install, readme) + re.findall(
+        r"agent-reliability-ci@v([0-9.]+)", readme
+    )
     assert front_pins and all(pin == __version__ for pin in front_pins)
     versions["README.md"] = front_pins[0]
     assert {path: value for path, value in versions.items() if value != __version__} == {}
