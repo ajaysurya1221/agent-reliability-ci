@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import io
 import json
+import math
 import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import UTC, datetime
 from fractions import Fraction
 from pathlib import Path
@@ -19,7 +22,7 @@ from arci.logs import cli as logs_cli
 
 REPO = Path(__file__).resolve().parents[3]
 GENERATOR = REPO / "docs" / "assets" / "src" / "make_figures.py"
-FIGURES = (
+LEGACY_FIGURES = (
     "hero-light.svg",
     "hero-dark.svg",
     "where-light.svg",
@@ -31,6 +34,19 @@ FIGURES = (
     "banner-light.svg",
     "banner-dark.svg",
 )
+NEW_FIGURES = (
+    "mark.svg",
+    "wordmark-light.svg",
+    "wordmark-dark.svg",
+    "replay-light.svg",
+    "replay-dark.svg",
+    "evidence-light.svg",
+    "evidence-dark.svg",
+    "features-light.svg",
+    "features-dark.svg",
+    "social-preview.svg",
+)
+FIGURES = LEGACY_FIGURES + NEW_FIGURES
 
 
 def _load_generator():
@@ -57,6 +73,8 @@ def test_generator_check_passes() -> None:
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
+    generated = completed.stdout.strip().removeprefix("figures are current: ").split(", ")
+    assert set(FIGURES) <= set(generated)
 
 
 @pytest.mark.parametrize("name", FIGURES)
@@ -67,7 +85,15 @@ def test_figure_is_text_only_svg(name: str) -> None:
     assert "<desc" in text
     for forbidden in ("<style", "<script", "<image", "<foreignObject", "href=", "@import", "url("):
         assert forbidden not in text, forbidden
-    assert re.search(r"<text\b", text)
+    if name != "mark.svg":
+        assert re.search(r"<text\b", text)
+    if name in NEW_FIGURES:
+        tags = {node.tag.removeprefix(SVG) for node in _svg(name).iter()}
+        allowed = {"svg", "title", "desc", "text", "rect", "circle", "line", "path", "g"}
+        if name.startswith("replay-"):
+            allowed |= {"set", "animate"}
+            assert tags & {"set", "animate"}
+        assert tags <= allowed
 
 
 def test_banner_values_match_packaged_example(tmp_path: Path) -> None:
@@ -132,6 +158,8 @@ PALETTE = {
         "#F2F6FA",  # ink
         "#6CB6FF",  # blue, also for small text
         "#FF9F45",  # orange, also for small text
+        "#4493F8",  # paired old result
+        "#E0702A",  # paired new result
     },
 }
 # Shades the banner already had before the theme was applied to every figure.
@@ -141,7 +169,11 @@ BANNER_EXTRA = {
 }
 SANS = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
-PAIRS = sorted({name.rsplit("-", 1)[0] for name in FIGURES})
+PAIRS = sorted(
+    {name.rsplit("-", 1)[0] for name in FIGURES if name.endswith(("-light.svg", "-dark.svg"))}
+)
+MARK_PALETTE = {"#0D1117", "#3D444D", "#4493F8", "#E0702A"}
+STAGE_PALETTE = MARK_PALETTE | {"#F0F6FC", "#9198A1", "#30363D"}
 
 
 def _svg(name: str) -> ET.Element:
@@ -155,7 +187,16 @@ def _mode(name: str) -> str:
 @pytest.mark.parametrize("name", FIGURES)
 def test_figure_colours_belong_to_the_theme(name: str) -> None:
     text = (REPO / "docs" / "assets" / name).read_text("utf-8")
-    allowed = set(PALETTE[_mode(name)])
+    if name == "mark.svg":
+        allowed = MARK_PALETTE
+    elif name.startswith("replay-"):
+        allowed = STAGE_PALETTE
+    elif name == "social-preview.svg":
+        allowed = STAGE_PALETTE | PALETTE["dark"]
+    else:
+        allowed = set(PALETTE[_mode(name)])
+        if name.startswith("wordmark-"):
+            allowed |= MARK_PALETTE
     if name.startswith("banner-"):
         allowed |= BANNER_EXTRA[_mode(name)]
     used = {colour.upper() for colour in re.findall(r"#[0-9A-Fa-f]{3,8}\b", text)}
@@ -234,10 +275,10 @@ def test_hero_shows_one_dot_per_trial(mode: str) -> None:
     assert "B 132/200" in texts
 
 
-def _readme_cell(pair: str, column: str) -> list[Fraction]:
-    readme = (REPO / "README.md").read_text("utf-8")
-    header = next(line for line in readme.splitlines() if line.startswith("| baseline -> "))
-    row = next(line for line in readme.splitlines() if line.startswith(f"| {pair} |"))
+def _reference_cell(pair: str, column: str) -> list[Fraction]:
+    reference = (REPO / "docs/REFERENCE.md").read_text("utf-8")
+    header = next(line for line in reference.splitlines() if line.startswith("| baseline -> "))
+    row = next(line for line in reference.splitlines() if line.startswith(f"| {pair} |"))
     columns = [cell.strip() for cell in header.strip("|").split("|")]
     cells = [cell.strip() for cell in row.strip("|").split("|")]
     return [Fraction(value) for value in cells[columns.index(column)].split(" / ")]
@@ -272,7 +313,7 @@ def test_gate_bars_are_to_scale(mode: str) -> None:
     assert len(rows) == len(GATE_ROWS)
     texts = _texts(root)
     for (pair, column), y in zip(GATE_ROWS, sorted(rows), strict=True):
-        probabilities = _readme_cell(pair, column)
+        probabilities = _reference_cell(pair, column)
         segments = sorted(rows[y], key=lambda rect: float(rect.get("x", "0")))
         widths = [float(rect.get("width", "0")) for rect in segments]
         xs = [float(rect.get("x", "0")) for rect in segments]
@@ -354,7 +395,7 @@ TINTS = {
     "light": {"#1F6FEB": "0.1", "#E8590C": "0.12"},
     "dark": {"#6CB6FF": "0.14", "#FF9F45": "0.16"},
 }
-THEMED = [name for name in FIGURES if not name.startswith("banner-")]
+THEMED = [name for name in LEGACY_FIGURES if not name.startswith("banner-")]
 VERDICT_WORD = re.compile(r"\b(PASS|BLOCK|INCONCLUSIVE|ERROR|REPRODUCED)\b")
 
 
@@ -392,3 +433,155 @@ def test_tints_use_the_theme_opacities(name: str) -> None:
         opacity = element.get("fill-opacity")
         if opacity is not None:
             assert TINTS[mode].get(element.get("fill", "")) == opacity, (name, element.attrib)
+
+
+@pytest.fixture
+def plugin_table() -> tuple[list[dict[str, str]], Fraction]:
+    """Read the printed columns by name, independently of the generator."""
+    report = (REPO / "docs/results/plugin-eval-2026-11-30/v1-v3-report.txt").read_text("utf-8")
+    table = report[report.index("| Round |") :].split("\n\n", 1)[0]
+    reader = csv.reader((line.strip("|") for line in table.splitlines()), delimiter="|")
+    keys = [key.strip() for key in next(reader)]
+    rows = [dict(zip(keys, (cell.strip() for cell in row), strict=True)) for row in reader]
+    assert [int(row["Round"]) for row in rows] == list(range(1, 12))
+    alpha = re.search(r"at alpha = ([\d/]+),", report)
+    assert alpha is not None
+    bar = 2 / Fraction(alpha[1])
+    assert bar == 40
+    assert [row["Round"] for row in rows if float(row["BLOCK wealth"]) >= bar] == ["11"]
+    assert all(float(row["PASS wealth"]) < bar for row in rows)
+    assert float(rows[-1]["BLOCK wealth"]) == 57.3692
+    assert float(rows[-1]["PASS wealth"]) == 0.00350762
+    return rows, bar
+
+
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_replay_rounds_and_final_state(
+    mode: str, plugin_table: tuple[list[dict[str, str]], Fraction]
+) -> None:
+    rows, bar = plugin_table
+    root = _svg(f"replay-{mode}.svg")
+    for node in root.iter():
+        assert "repeatCount" not in node.attrib
+        if node.tag in (f"{SVG}set", f"{SVG}animate"):
+            assert node.get("fill") != "freeze"
+            assert float(node.attrib["end"].removesuffix("s")) <= 9
+
+    grid = root.findall(f".//{SVG}g[@id='round-grid']/{SVG}rect")
+    columns: dict[int, list[ET.Element]] = {}
+    for cell in grid:
+        columns.setdefault(int(cell.attrib["x"]), []).append(cell)
+    assert len(columns) == 20
+    totals = Counter(cell.attrib["fill"] for cell in grid)
+    assert totals == {"#E0702A": 23, "#4493F8": 2, "#3D444D": 41, "none": 54}
+    for i, (_, cells) in enumerate(sorted(columns.items())):
+        cells.sort(key=lambda cell: int(cell.attrib["y"]))
+        assert len(cells) == 6
+        if i >= len(rows):
+            assert all(
+                c.get("fill") == "none" and c.get("stroke-dasharray") and not len(c) for c in cells
+            )
+            continue
+        expected: list[str] = []
+        for key, colour in (("Minus", "#E0702A"), ("Zero", "#3D444D"), ("Plus", "#4493F8")):
+            count = int(rows[i][key]) - (int(rows[i - 1][key]) if i else 0)
+            expected.extend([colour] * count)
+        assert [c.get("fill") for c in cells] == expected
+        for cell in cells:
+            step = cell.find(f"{SVG}set")
+            assert cell.get("stroke") and not cell.get("stroke-dasharray")
+            assert (
+                step is not None
+                # fill-opacity: Chrome ignores a timed set of fill to "none".
+                and step.get("attributeName") == "fill-opacity"
+                and step.get("to") == "0"
+            )
+            assert (step.get("begin"), step.get("end")) == ("0s", f"{0.8 + 0.65 * i:g}s")
+
+    values = root.findall(f".//{SVG}g[@id='meter-values']/{SVG}g")
+    scores = [1.0, *(float(row["BLOCK wealth"]) for row in rows)]
+    times = ["0s", *(f"{0.8 + 0.65 * i:g}s" for i in range(len(rows)))]
+    for i, (group, score) in enumerate(zip(values, scores, strict=True)):
+        assert _texts(group) == [f"{score:.1f}"]
+        step = group.find(f"{SVG}set")
+        assert step is not None and step.get("attributeName") == "visibility"
+        if i < len(rows):
+            assert group.get("visibility") == "hidden" and step.get("to") == "visible"
+            assert (step.get("begin"), step.get("end")) == (times[i], times[i + 1])
+            opacity = group.find(f"{SVG}set[@attributeName='opacity']")
+            assert group.get("opacity") == "0" and opacity is not None
+            assert (opacity.get("to"), opacity.get("begin"), opacity.get("end")) == (
+                "1",
+                times[i],
+                times[i + 1],
+            )
+        else:
+            assert group.get("visibility", "visible") == "visible" and step.get("to") == "hidden"
+            assert (step.get("begin"), step.get("end")) == ("0s", times[-1])
+
+    meter = root.find(f".//{SVG}g[@id='meter']")
+    assert meter is not None
+    track, fill = meter.iter(f"{SVG}rect")
+    height = float(track.attrib["height"])
+    steps = fill.findall(f"{SVG}set")
+    for i, step in enumerate(steps):
+        assert step.get("attributeName") == "height"
+        assert (step.get("begin"), step.get("end")) == (times[i], times[i + 1])
+    drawn = [float(step.attrib["to"]) for step in steps] + [float(fill.attrib["height"])]
+    assert drawn == pytest.approx([height * math.log(score, 100) for score in scores], abs=0.001)
+    threshold = meter.find(f"{SVG}line")
+    assert threshold is not None
+    assert float(threshold.attrib["y1"]) == pytest.approx(
+        float(track.attrib["y"]) + height * (1 - math.log(bar, 100)), abs=0.001
+    )
+    assert f"BLOCK bar: {bar}" in _texts(root)
+    verdict = next(group for group in root.findall(f"{SVG}g") if "BLOCK" in _texts(group))
+    reveal = verdict.find(f"{SVG}set")
+    assert reveal is not None and reveal.get("attributeName") == "visibility"
+    assert (reveal.get("to"), reveal.get("begin"), reveal.get("end")) == (
+        "hidden",
+        "0s",
+        f"{0.8 + 0.65 * len(rows):g}s",
+    )
+    assert _texts(verdict) == [
+        "BLOCK",
+        "exit 1 · stopped at round 11 of 20",
+        "Old version passed 64 of 66 task runs · New version passed 43 of 66 · "
+        "VERDICT: BLOCK (exit 1)",
+    ]
+
+
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_evidence_points_and_lines_match_report(
+    mode: str, plugin_table: tuple[list[dict[str, str]], Fraction]
+) -> None:
+    rows, bar = plugin_table
+    root = _svg(f"evidence-{mode}.svg")
+    grid = [
+        line
+        for line in root.iter(f"{SVG}line")
+        if line.get("x1") != line.get("x2") and line.get("stroke-width") == "1"
+    ]
+    assert len(grid) == 6
+    top, bottom = min(float(g.attrib["y1"]) for g in grid), max(float(g.attrib["y1"]) for g in grid)
+    left, right = (float(grid[0].attrib[key]) for key in ("x1", "x2"))
+    threshold = next(line for line in root.iter(f"{SVG}line") if line.get("stroke-dasharray"))
+    assert float(threshold.attrib["y1"]) == pytest.approx(
+        bottom - (bottom - top) * math.log10(float(bar) * 1000) / 5, abs=0.001
+    )
+    old, new = ("#1F6FEB", "#E8590C") if mode == "light" else ("#4493F8", "#E0702A")
+    for key, colour in (("PASS wealth", old), ("BLOCK wealth", new)):
+        scores = [1.0, *(float(row[key]) for row in rows)]
+        markers = [c for c in root.iter(f"{SVG}circle") if c.get("fill") == colour]
+        path = next(p for p in root.iter(f"{SVG}path") if p.get("stroke") == colour)
+        points = re.findall(r"[ML]([\d.]+) ([\d.]+)", path.attrib["d"])
+        for i, (marker, (x, y), score) in enumerate(zip(markers, points, scores, strict=True)):
+            assert (marker.get("cx"), marker.get("cy")) == (x, y)
+            assert float(x) == pytest.approx(left + (right - left) * i / 20, abs=0.001)
+            assert float(y) == pytest.approx(
+                bottom - (bottom - top) * math.log10(score * 1000) / 5, abs=0.001
+            )
+    labels = _texts(root)
+    assert f"decision bar {bar}" in labels
+    assert f"{float(rows[-1]['BLOCK wealth']):.1f} · BLOCK at round {len(rows)}" in labels
+    assert f"{float(rows[-1]['PASS wealth']):.4f}" in labels

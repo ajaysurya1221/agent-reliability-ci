@@ -10,11 +10,14 @@ from textwrap import dedent
 from urllib.parse import unquote, urlsplit
 
 import pytest
+import yaml
 
+from arci import __version__
 from arci.cli import main
 
 ROOT = Path(__file__).resolve().parents[3]
 README = ROOT / "README.md"
+REFERENCE = ROOT / "docs/REFERENCE.md"
 NEIGHBOURS = ROOT / "docs/NEIGHBOURS.md"
 RECIPES = ROOT / "docs/recipes"
 PLUGIN = RECIPES / "claude-plugin-eval.md"
@@ -25,7 +28,7 @@ PLANNER = (
 FENCE = re.compile(r"^ *```([\w-]*) *\n(.*?)^ *``` *$", re.MULTILINE | re.DOTALL)
 
 
-@pytest.mark.parametrize("path", (README, NEIGHBOURS, PLUGIN))
+@pytest.mark.parametrize("path", (README, REFERENCE, NEIGHBOURS, PLUGIN))
 def test_relative_links(path: Path) -> None:
     prose = FENCE.sub("", path.read_text("utf-8"))
     targets = re.findall(r'\]\(<?([^\s)>]+)>?(?:\s+"[^"]*")?\)', prose)
@@ -69,7 +72,7 @@ def test_commands_have_a_recipe() -> None:
     examples.append(PLANNER)
     # Match whole argument lists, including the quoted baseline and candidate templates.
     reference = [shlex.split(example) for example in examples]
-    for section in (README.read_text("utf-8").split("\n## ", 1)[0], real_runs()):
+    for section in (REFERENCE.read_text("utf-8").split("\n## ", 1)[0], real_runs()):
         blocks = shell_blocks(section)
         assert blocks
         for cmd in blocks:
@@ -90,7 +93,7 @@ def test_real_runs_show_actual_planner_output(capsys: pytest.CaptureFixture[str]
     assert [m[2] for m in FENCE.finditer(section) if m[1] == "text"] == [capsys.readouterr().out]
 
 
-@pytest.mark.parametrize("path", (README, NEIGHBOURS, PLUGIN, ROOT / "CHANGELOG.md"))
+@pytest.mark.parametrize("path", (README, REFERENCE, NEIGHBOURS, PLUGIN, ROOT / "CHANGELOG.md"))
 def test_bounded_claims(path: Path) -> None:
     text = " ".join(path.read_text("utf-8").casefold().split())
     for phrase in (
@@ -112,6 +115,37 @@ def test_change_banner(mode: str) -> None:
     labels = ["".join(node.itertext()) for node in svg.findall(".//{*}text")]
     assert {"PASS", "BLOCK", "INCONCLUSIVE"} <= set(labels)
     assert len(" ".join(labels).split()) <= 11
+
+    # The short front page opens with the wordmark. Its accessible name matches
+    # both the visible lettering and the SVG title in either colour scheme.
+    name = f"wordmark-{mode}.svg"
+    wordmark = ET.parse(ROOT / "docs/assets" / name).getroot()
+    assert wordmark.tag == "{http://www.w3.org/2000/svg}svg"
+    assert [node.text for node in wordmark.findall(".//{*}text")] == ["arci"]
+    assert wordmark.findtext("{*}title") == "arci"
     screen = README.read_text("utf-8").split("\n## ", 1)[0]
     assert f"/main/docs/assets/{name}" in screen
-    assert f'alt="{svg.findtext("{*}desc")}"' in screen
+    assert f'alt="{wordmark.findtext("{*}title")}"' in screen
+
+
+def test_quickstart_commands_match_the_recipe() -> None:
+    quickstart = README.read_text("utf-8").split("\n## Quickstart\n")[1].split("\n## ", 1)[0]
+    console, shell, workflow = FENCE.findall(quickstart)
+    assert console == (
+        "console",
+        "$ uvx --from agent-reliability-ci arci demo\nAll six steps held.\n",
+    )
+    assert shell[0] == "sh" and workflow[0] == "yaml"
+    install, plan, compare = shell[1].replace("\\\n", "").strip().splitlines()
+    assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
+    assert shlex.split(plan) == shlex.split(
+        "arci plan change --tasks 20 --baseline-rate .90 --candidate-rate .90 --max-rounds 10,20"
+    )
+    recipe = shell_blocks((RECIPES / "check-change.md").read_text("utf-8"))
+    assert shlex.split(compare) in [shlex.split(cmd) for cmd in recipe]
+    # The CI step installs the pinned release into the job's own environment (so the tests'
+    # `python` keeps the project's dependencies), then runs the recipe's command unchanged.
+    (step,) = yaml.safe_load(workflow[1])
+    ci_install, ci_compare = step["run"].replace("\\\n", "").strip().splitlines()
+    assert shlex.split(ci_install) == ["pip", "install", f"agent-reliability-ci=={__version__}"]
+    assert shlex.split(ci_compare) == shlex.split(compare)

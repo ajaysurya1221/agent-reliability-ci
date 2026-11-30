@@ -1,4 +1,4 @@
-"""Generate the README figures in ``docs/assets/``, each in a light and a dark file.
+"""Generate the README figures in ``docs/assets/``.
 
 Standard library only, deterministic, no network. ``--write`` regenerates the files;
 ``--check`` regenerates them in memory and exits 1 if a committed file is missing or differs.
@@ -10,6 +10,13 @@ Standard library only, deterministic, no network. ``--write`` regenerates the fi
 - ``where-{light,dark}.svg``: where arci sits in a CI pipeline.
 - ``decision-{light,dark}.svg``: agents that use a decision model (the harness-owned boundary).
 - ``gate-{light,dark}.svg``: the gate's verdict probabilities, measured against itself.
+- ``mark.svg``: a passed old result connected to a failed new result.
+- ``wordmark-{light,dark}.svg``: the mark and the arci name on transparent ground.
+- ``replay-{light,dark}.svg``: the plugin comparison round by round on a dark stage.
+  Temporary SMIL sets play once; the base drawing is the completed run.
+- ``evidence-{light,dark}.svg``: both evidence scores from that run on a log scale.
+- ``features-{light,dark}.svg``: four cards on importing, sealing, stopping and exit codes.
+- ``social-preview.svg``: a dark sharing image with an illustrative strip of paired results.
 
 All of them share one theme, the banner's: a neutral ground, blue for the reference or the good
 outcome (baseline, agent A, PASS, REPRODUCED), orange for the thing in question or the bad outcome
@@ -27,6 +34,8 @@ Every number and every name shown traces to a committed file, and both modes fir
 exact strings below are still present in those files (``SOURCES``), so the figures cannot drift
 from the evidence silently:
 
+- ``docs/results/plugin-eval-2026-11-30/v1-v3-report.txt``: the registered plan, per-round
+  cumulative counts and evidence, absolute pass totals, verdict and directional error bound.
 - ``docs/results/retry-demo-n200.md``: 200 trials per arm (``n_per_arm`` 200), A 192/200,
   B 132/200, bounds on the difference [-0.405, -0.183], margin (``delta``) 0.10,
   BLOCK with exit 1.
@@ -42,10 +51,11 @@ from the evidence silently:
 - ``src/arci/perturb.py``: the two decision faults ``decision_low_confidence`` and
   ``decision_unavailable``.
 - ``src/arci/cli.py``: the commands ``gate``, ``replay``, ``preflight`` and ``report``.
-- ``README.md``: what ``arci preflight`` and ``arci report`` check and show, that the official SDKs
-  run unchanged, the gate figure's settings (``alpha`` 0.05, ``delta`` 0.10, one condition) and
-  the rows of the table under "The gate, measured against itself" that the gate figure draws
-  (``GATE_TABLE``); the bar widths and the percentages are both computed from those row strings.
+- ``docs/REFERENCE.md``: what ``arci preflight`` and ``arci report`` check and show, that the
+  official SDKs run unchanged, the gate figure's settings (``alpha`` 0.05, ``delta`` 0.10, one
+  condition) and the rows of the table under "The gate, measured against itself" that the gate
+  figure draws (``GATE_TABLE``); the bar widths and the percentages are both computed from those
+  row strings.
 
 The pipeline figure contains no measured numbers.
 
@@ -71,6 +81,10 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent
 REPO = ASSETS.parent.parent
+PLUGIN_DIR = "docs/results/plugin-eval-2026-11-30"
+PLUGIN_REPORT = f"{PLUGIN_DIR}/v1-v3-report.txt"
+PLUGIN_TOTALS = "Old version passed 64 of 66 task runs. New version passed 43 of 66."
+PLUGIN_VERDICT = "VERDICT: BLOCK (exit 1)"
 
 GATE_TABLE_HEADER = "| baseline -> candidate | N=20 | N=100 | N=200 | N=400 |"
 GATE_TABLE: dict[str, str] = {
@@ -89,6 +103,16 @@ GATE_TABLE: dict[str, str] = {
 }
 
 SOURCES: tuple[tuple[str, str], ...] = (
+    (PLUGIN_REPORT, "6 tasks, 20 rounds"),
+    (PLUGIN_REPORT, "allowed loss of 1/10"),
+    (PLUGIN_REPORT, PLUGIN_TOTALS),
+    (PLUGIN_REPORT, PLUGIN_VERDICT),
+    (
+        PLUGIN_REPORT,
+        "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40",
+    ),
+    (f"{PLUGIN_DIR}/README.md", "Plugin comparisons of 30 Nov 2026"),
+    (f"{PLUGIN_DIR}/README.md", "v3 deleted the INCONCLUSIVE instruction"),
     (
         "docs/results/retry-demo-n200.md",
         "| B (retry removed) | 192/200 | 132/200 | [-0.405, -0.183] | BLOCK | 1 |",
@@ -131,20 +155,23 @@ SOURCES: tuple[tuple[str, str], ...] = (
     ("src/arci/cli.py", 'commands.add_parser("preflight", '),
     ("src/arci/cli.py", 'commands.add_parser("report", '),
     (
-        "README.md",
+        "docs/REFERENCE.md",
         "the official Python and JavaScript SDKs are exercised\nunchanged by the acceptance tests.",
     ),
-    ("README.md", "`arci preflight` checks key, endpoint, pinned model and one\nsmoke decision"),
-    ("README.md", "# gate, failure clusters, tokens, estimated cost"),
-    # The gate figure.
-    ("README.md", "by exact enumeration (`alpha` 0.05, `delta` 0.10, one condition)"),
     (
-        "README.md",
+        "docs/REFERENCE.md",
+        "`arci preflight` checks key, endpoint, pinned model and one\nsmoke decision",
+    ),
+    ("docs/REFERENCE.md", "# gate, failure clusters, tokens, estimated cost"),
+    # The gate figure.
+    ("docs/REFERENCE.md", "by exact enumeration (`alpha` 0.05, `delta` 0.10, one condition)"),
+    (
+        "docs/REFERENCE.md",
         "- False PASS at the margin and false BLOCK under no change are both far below `alpha`",
     ),
-    ("README.md", "- **Twenty runs decide almost nothing.**"),
-    ("README.md", GATE_TABLE_HEADER),
-    *(("README.md", row) for row in GATE_TABLE.values()),
+    ("docs/REFERENCE.md", "- **Twenty runs decide almost nothing.**"),
+    ("docs/REFERENCE.md", GATE_TABLE_HEADER),
+    *(("docs/REFERENCE.md", row) for row in GATE_TABLE.values()),
 )
 
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
@@ -259,6 +286,8 @@ class Theme:
     orange_tint: float
     on_blue: str  # text on a filled blue bar
     on_orange: str
+    old: str  # series colours for the plugin comparison and paired-result mark
+    new: str
 
 
 LIGHT = Theme(
@@ -277,6 +306,8 @@ LIGHT = Theme(
     orange_tint=0.12,
     on_blue="#FFFFFF",
     on_orange="#10161D",
+    old="#1F6FEB",
+    new="#E8590C",
 )
 
 DARK = Theme(
@@ -295,11 +326,13 @@ DARK = Theme(
     orange_tint=0.16,
     on_blue="#0D1117",
     on_orange="#0D1117",
+    old="#4493F8",
+    new="#E0702A",
 )
 
 
 def palette(theme: Theme) -> frozenset[str]:
-    """Every colour literal a non-banner figure in this theme may use."""
+    """Grounds, text and series colours in this theme."""
     return frozenset(
         {
             theme.ground,
@@ -314,6 +347,8 @@ def palette(theme: Theme) -> frozenset[str]:
             theme.neutral,
             theme.on_blue,
             theme.on_orange,
+            theme.old,
+            theme.new,
         }
     )
 
@@ -369,17 +404,21 @@ class Canvas:
         w: float,
         h: float,
         fill: str,
-        rx: int = 0,
+        rx: float = 0,
         stroke: str | None = None,
-        stroke_width: int = 1,
+        stroke_width: float = 1,
         fill_opacity: float | None = None,
+        dasharray: str | None = None,
+        children: str = "",
     ) -> None:
         extra = f' stroke="{stroke}" stroke-width="{stroke_width}"' if stroke else ""
         radius = f' rx="{rx}"' if rx else ""
         opacity = f' fill-opacity="{fill_opacity}"' if fill_opacity is not None else ""
+        dash = f' stroke-dasharray="{dasharray}"' if dasharray else ""
+        end = f">{children}</rect>" if children else "/>"
         self.body.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}"{radius} fill="{fill}"'
-            f"{extra}{opacity}/>"
+            f"{extra}{opacity}{dash}{end}"
         )
 
     def panel(self, x: float, y: float, w: float, h: float, theme: Theme) -> None:
@@ -387,8 +426,18 @@ class Canvas:
         # Half-pixel offsets keep the 1px border crisp.
         self.rect(x + 0.5, y + 0.5, w - 1, h - 1, theme.panel, rx=4, stroke=theme.line)
 
-    def circle(self, cx: float, cy: float, r: float, fill: str) -> None:
-        self.body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
+    def circle(
+        self,
+        cx: float,
+        cy: float,
+        r: float,
+        fill: str,
+        *,
+        stroke: str | None = None,
+        stroke_width: int = 1,
+    ) -> None:
+        edge = f' stroke="{stroke}" stroke-width="{stroke_width}"' if stroke else ""
+        self.body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"{edge}/>')
 
     def ring(self, cx: float, cy: float, r: float, stroke: str, width: float = 1.5) -> None:
         self.body.append(
@@ -465,6 +514,34 @@ class Canvas:
             else:
                 inner.append(content)
         self.body.append(f"<text {' '.join(attrs)}>{''.join(inner)}</text>")
+
+    def label(
+        self,
+        x: int,
+        y: int,
+        value: str,
+        room: float,
+        size: int,
+        fill: str,
+        *,
+        family: str = SANS,
+        weight: int = 400,
+        anchor: str = "start",
+        spacing: float = 0,
+    ) -> None:
+        """Draw a single measured line in its allotted horizontal space."""
+        require_fit(value, size, family, room, weight=weight, spacing=spacing)
+        self.text(
+            x,
+            y,
+            value,
+            size=size,
+            fill=fill,
+            family=family,
+            weight=weight,
+            anchor=anchor,
+            spacing=str(spacing) if spacing else None,
+        )
 
     def arrow(self, points: Sequence[tuple[int, int]], color: str, width: int = 2) -> None:
         """A polyline with a filled triangular head at its last point."""
@@ -1316,7 +1393,7 @@ GATE_BAR_W = GATE_W - MARGIN - GATE_BAR_X
 
 
 def gate_probabilities(pair: str, n: int) -> tuple[Fraction, Fraction, Fraction]:
-    """PASS / BLOCK / INCONCLUSIVE for one cell of the README table, from its row string."""
+    """PASS / BLOCK / INCONCLUSIVE from one table row in docs/REFERENCE.md."""
     header_cells = [cell.strip() for cell in GATE_TABLE_HEADER.strip("|").split("|")]
     cells = [cell.strip() for cell in GATE_TABLE[pair].strip("|").split("|")]
     if cells[0] != pair:
@@ -1642,12 +1719,438 @@ def change(theme: Theme) -> str:
 
 
 # ---------------------------------------------------------------------------------------------
+# Plugin comparison and paired-result mark
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PluginRound:
+    worse: int
+    same: int
+    better: int
+    pass_score: float
+    block_score: float
+
+
+@dataclass(frozen=True)
+class PluginRun:
+    tasks: int
+    cap: int
+    loss_points: Fraction
+    bar: Fraction
+    rounds: tuple[PluginRound, ...]
+
+
+def read_plugin_run() -> PluginRun:
+    report = (REPO / PLUGIN_REPORT).read_text("utf-8")
+    plan = re.search(r"plan: (\d+) tasks, (\d+) rounds,", report)
+    loss = re.search(r"allowed loss of (\d+/\d+),", report)
+    alpha = re.search(r"at alpha = (\d+/\d+),", report)
+    if not (plan and loss and alpha):
+        raise ValueError(f"{PLUGIN_REPORT}: missing registered plan, margin or alpha")
+    tasks, cap = map(int, plan.groups())
+    header = (
+        "| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth |"
+        " PASS crossed | BLOCK crossed | Verdict |"
+    )
+    lines = report.splitlines()
+    rounds: list[PluginRound] = []
+    previous_minus = previous_plus = previous_zero = 0
+    for line in lines[lines.index(header) + 1 :]:
+        if not line.startswith("|"):
+            break
+        index, pairs, minus, zero, plus, errors, passed, blocked, _, _, _ = (
+            cell.strip() for cell in line.strip("|").split("|")
+        )
+        number = len(rounds) + 1
+        worse, better = int(minus) - previous_minus, int(plus) - previous_plus
+        same = tasks - worse - better
+        if (
+            int(index) != number
+            or int(pairs) != tasks * number
+            or int(errors) != 0
+            or min(worse, better, same) < 0
+            or int(zero) - previous_zero != same
+        ):
+            raise ValueError(f"{PLUGIN_REPORT}: inconsistent counts at round {number}")
+        rounds.append(PluginRound(worse, same, better, float(passed), float(blocked)))
+        previous_minus, previous_plus, previous_zero = int(minus), int(plus), int(zero)
+    if not 0 < len(rounds) <= cap:
+        raise ValueError(f"{PLUGIN_REPORT}: missing rounds or table exceeds the registered cap")
+    return PluginRun(tasks, cap, 100 * Fraction(loss[1]), 2 / Fraction(alpha[1]), tuple(rounds))
+
+
+STAGE_INK, STAGE_MUTED, STAGE_LINE, STAGE_EDGE = "#F0F6FC", "#9198A1", "#30363D", "#3D444D"
+MARK_DESC = "A filled blue old result (passed) connects to a hollow orange new result (failed)."
+
+
+def draw_mark(canvas: Canvas, x: int, y: int, size: int) -> None:
+    canvas.body.append(f'<g transform="translate({x} {y}) scale({size / 56:.9g})">')
+    canvas.rect(0, 0, 56, 56, DARK.ground, rx=14)
+    canvas.rect(19, 10, 18, 15, DARK.old, rx=3)
+    canvas.body.append(
+        f'<path d="M28 26v5" stroke="{STAGE_EDGE}" stroke-width="2.5" stroke-linecap="round"/>'
+    )
+    canvas.rect(20.25, 32.25, 15.5, 12.5, "none", rx=2.5, stroke=DARK.new, stroke_width=2.5)
+    canvas.body.append("</g>")
+
+
+def mark() -> str:
+    canvas = Canvas(56, 56, "arci", MARK_DESC)
+    draw_mark(canvas, 0, 0, 56)
+    return canvas.render()
+
+
+def wordmark(theme: Theme) -> str:
+    canvas = Canvas(280, 80, "arci", f"{MARK_DESC} Beside the mark is the name arci.")
+    draw_mark(canvas, 8, 8, 64)
+    canvas.label(88, 60, "arci", 184, 56, theme.ink, weight=700, spacing=-2)
+    return canvas.render()
+
+
+def timed_set(attribute: str, value: str, start: float, end: float) -> str:
+    return f'<set attributeName="{attribute}" to="{value}" begin="{start:g}s" end="{end:g}s"/>'
+
+
+def replay_time(index: int) -> float:
+    """Reveal round one at 0.8 seconds, then reveal one column every 0.65 seconds."""
+    return 0.8 + index * 0.65
+
+
+def replay_grid(canvas: Canvas, run: PluginRun) -> None:
+    canvas.body.append('<g id="round-grid">')
+    for col in range(run.cap):
+        x = 36 + col * 24
+        if col < len(run.rounds):
+            row = run.rounds[col]
+            fills = [DARK.new] * row.worse + [STAGE_EDGE] * row.same + [DARK.old] * row.better
+            for task, fill in enumerate(fills):
+                canvas.rect(
+                    x,
+                    211 + task * 26,
+                    19,
+                    19,
+                    fill,
+                    rx=3,
+                    stroke=STAGE_LINE,
+                    # fill-opacity, not fill="none": Chrome ignores a timed set of fill to none.
+                    children=timed_set("fill-opacity", "0", 0, replay_time(col)),
+                )
+        else:
+            for task in range(run.tasks):
+                canvas.rect(
+                    x, 211 + task * 26, 19, 19, "none", rx=3, stroke=STAGE_EDGE, dasharray="3 3"
+                )
+    canvas.body.append("</g>")
+    canvas.label(36, 388, "round 1", 110, 15, STAGE_MUTED, family=MONO)
+    canvas.label(511, 388, f"round {run.cap}", 110, 15, STAGE_MUTED, family=MONO, anchor="end")
+    for x, text, fill, room in (
+        (36, "new worse", DARK.new, 102),
+        (158, "new better", DARK.old, 102),
+        (281, "same result", STAGE_EDGE, 106),
+        (408, "not needed", "none", 105),
+    ):
+        canvas.rect(
+            x,
+            427,
+            12,
+            12,
+            fill,
+            rx=2,
+            stroke=STAGE_EDGE if fill == "none" else None,
+            dasharray="3 2" if fill == "none" else None,
+        )
+        canvas.label(x + 18, 438, text, room, 14, STAGE_MUTED)
+
+
+def replay_meter(canvas: Canvas, run: PluginRun) -> None:
+    scores = [1.0, *(row.block_score for row in run.rounds)]
+    bottom, height = 422, 276
+    # The bar grows upwards in this local coordinate system; only its height changes.
+    heights = [f"{height * math.log10(score) / 2:.3f}" for score in scores]
+    canvas.body.append('<g id="meter">')
+    canvas.rect(563, bottom - height, 24, height, STAGE_LINE, rx=3)
+    canvas.body.append(f'<g transform="translate(0 {bottom}) scale(1 -1)">')
+    times = [0.0, *(replay_time(i) for i in range(len(run.rounds)))]
+    steps = "".join(
+        timed_set("height", h, begin, end)
+        for h, begin, end in zip(heights[:-1], times[:-1], times[1:], strict=True)
+    )
+    canvas.rect(563, 0, 24, float(heights[-1]), DARK.new, rx=3, children=steps)
+    canvas.body.append("</g>")
+    bar_y = round(bottom - height * math.log10(run.bar) / 2, 3)
+    canvas.line(556, bar_y, 594, bar_y, STAGE_INK, width=2)
+    for y, tick in ((136, "100"), (443, "1")):
+        canvas.label(575, y, tick, 65, 14, STAGE_MUTED, family=MONO, anchor="middle")
+    canvas.body.append('<g id="meter-values">')
+    for i, score in enumerate(scores):
+        if i == len(scores) - 1:
+            canvas.body.append("<g>" + timed_set("visibility", "hidden", 0, times[i]))
+        else:
+            # CoreSVG ignores group visibility when rasterizing. Opacity keeps the same
+            # final frame there; both temporary overrides expire together in browsers.
+            canvas.body.append(
+                '<g visibility="hidden" opacity="0">'
+                + timed_set("visibility", "visible", times[i], times[i + 1])
+                + timed_set("opacity", "1", times[i], times[i + 1])
+            )
+        canvas.label(616, 285, f"{score:.1f}", 306, 72, STAGE_INK, weight=700, spacing=-2)
+        canvas.body.append("</g>")
+    canvas.body.append("</g></g>")
+
+
+def replay(theme: Theme, run: PluginRun) -> str:
+    title = "One rule deleted from a Claude Code plugin"
+    subtitle = (
+        f"Replay of a real run · 30 Nov 2026 · {run.tasks} tasks · cap {run.cap} rounds"
+        f" · allowed loss {run.loss_points} points"
+    )
+    grid_label = (
+        f"Each column is one round: the new version against the old on all {run.tasks} tasks"
+    )
+    meter_label = "BLOCK score: mean loss above the margin"
+    bar = f"BLOCK bar: {run.bar}"
+    stopped = f"exit 1 · stopped at round {len(run.rounds)} of {run.cap}"
+    summary = PLUGIN_TOTALS.rstrip(".").replace(". ", " · ") + f" · {PLUGIN_VERDICT}"
+    detail = " ".join(
+        f"Round {i}: {r.worse} new worse, {r.same} same result, {r.better} new better;"
+        f" BLOCK evidence {r.block_score:.1f}."
+        for i, r in enumerate(run.rounds, 1)
+    )
+    desc = (
+        f"{subtitle}. {grid_label}. Round 1 to round {run.cap}, sorted within each column. "
+        f"{meter_label}, log scale 1 to 100. {bar}. {detail} Dashed cells: not needed. "
+        f"BLOCK, {stopped}. {summary}."
+    )
+    canvas = Canvas(960, 560, title, desc)
+    canvas.rect(
+        0.5, 0.5, 959, 559, DARK.ground, rx=14, stroke=STAGE_EDGE if theme == DARK else None
+    )
+    canvas.label(36, 58, title, 888, 35, STAGE_INK, weight=700)
+    canvas.label(36, 91, subtitle, 888, 19, STAGE_MUTED)
+    canvas.line(36, 112, 924, 112, STAGE_LINE, width=1)
+    canvas.line(536, 142, 536, 450, STAGE_LINE, width=1)
+    for i, line in enumerate(wrap(grid_label, 494, 18, SANS, weight=600)):
+        canvas.label(36, 157 + i * 24, line, 494, 18, STAGE_INK, weight=600)
+    replay_grid(canvas, run)
+    for i, line in enumerate(wrap(meter_label, 306, 21, SANS, weight=600)):
+        canvas.label(616, 168 + i * 26, line, 306, 21, STAGE_INK, weight=600)
+    replay_meter(canvas, run)
+    canvas.label(619, 319, bar, 305, 19, STAGE_MUTED, family=MONO)
+    canvas.body.append("<g>" + timed_set("visibility", "hidden", 0, replay_time(len(run.rounds))))
+    canvas.rect(618, 347, 155, 53, "none", rx=8, stroke=DARK.new, stroke_width=2)
+    canvas.label(696, 384, "BLOCK", 155, 32, STAGE_INK, family=MONO, weight=700, anchor="middle")
+    canvas.label(618, 435, stopped, 308, 16, STAGE_MUTED)
+    canvas.line(36, 477, 924, 477, STAGE_LINE, width=1)
+    canvas.label(36, 523, summary, 888, 17, STAGE_INK, weight=600)
+    canvas.body.append("</g>")
+    return canvas.render()
+
+
+def evidence(theme: Theme, run: PluginRun) -> str:
+    title = "Evidence after each round, same run"
+    subtitle = f"Log scale. Both scores start at 1; a score that reaches {run.bar} decides."
+    stop = len(run.rounds)
+    final = run.rounds[-1]
+    block_label = f"{final.block_score:.1f} · BLOCK at round {stop}"
+    pass_label = f"{final.pass_score:.4f}"
+    detail = " ".join(
+        f"Round {i}: BLOCK score {r.block_score:g}, PASS score {r.pass_score:g}."
+        for i, r in enumerate(run.rounds, 1)
+    )
+    desc = (
+        f"{subtitle} Orange: BLOCK score, evidence the mean loss is above the margin. "
+        f"Blue: PASS score, evidence it is below the margin. {detail} "
+        f"{block_label}. Final PASS score {pass_label}. Decision bar {run.bar}. "
+        f"Round (cap {run.cap}), ticks 1, 5, {stop}, 15 and {run.cap}; later rounds not needed. "
+        "Grid from 0.001 through 0.01, 0.1, 1 and 10 to 100."
+    )
+    canvas = Canvas(960, 500, title, desc)
+    # The "not needed" band must read as greyed out: in the light theme the card is the lighter
+    # panel tone and the band the ground tone; in the dark theme the other way round.
+    card, band = (theme.panel, theme.ground) if theme is LIGHT else (theme.ground, theme.panel)
+    canvas.rect(0.5, 0.5, 959, 499, card, rx=14, stroke=theme.line)
+    canvas.label(36, 53, title, 640, 31, theme.ink, weight=700)
+    canvas.label(36, 86, subtitle, 640, 18, theme.quiet)
+    for y, colour, label in (
+        (42, theme.new, "BLOCK score"),
+        (73, theme.old, "PASS score"),
+    ):
+        canvas.line(690, y, 718, y, colour, width=3, linecap="round")
+        canvas.label(730, y + 5, label, 204, 16, theme.ink)
+
+    left, right, top, bottom = 88, 912, 137, 408
+
+    def plot_x(number: int) -> float:
+        return round(left + (right - left) * number / run.cap, 3)
+
+    def plot_y(score: float) -> float:
+        return round(top + (2 - math.log10(score)) / 5 * (bottom - top), 3)
+
+    stop_x = plot_x(stop)
+    canvas.rect(stop_x, top, round(right - stop_x, 3), bottom - top, band)
+    for exponent in range(-3, 3):
+        tick = 10.0**exponent
+        y = plot_y(tick)
+        canvas.line(left, y, right, y, theme.line, width=1)
+        canvas.label(
+            left - 13,
+            round(y) + 5,
+            f"{tick:g}",
+            left - 16,
+            14,
+            theme.quiet,
+            family=MONO,
+            anchor="end",
+        )
+    for number in (1, 5, stop, 15, run.cap):
+        x = plot_x(number)
+        canvas.line(x, bottom, x, bottom + 6, theme.line, width=1)
+        canvas.label(
+            round(x), bottom + 26, str(number), 65, 15, theme.quiet, family=MONO, anchor="middle"
+        )
+    canvas.label(
+        (left + right) // 2, 474, f"round (cap {run.cap})", 227, 17, theme.ink, anchor="middle"
+    )
+    canvas.label(
+        round((stop_x + right) / 2),
+        (bottom + top) // 2 - 9,
+        "not needed",
+        right - stop_x,
+        15,
+        theme.quiet,
+        family=MONO,
+        anchor="middle",
+    )
+    threshold = plot_y(float(run.bar))
+    canvas.line(left, threshold, right, threshold, theme.ink, width=1.5, dasharray="6 5")
+    canvas.label(left + 12, round(threshold) - 6, f"decision bar {run.bar}", 222, 14, theme.ink)
+
+    for colour, scores in (
+        (theme.old, [r.pass_score for r in run.rounds]),
+        (theme.new, [r.block_score for r in run.rounds]),
+    ):
+        points = [(plot_x(i), plot_y(value)) for i, value in enumerate([1.0, *scores])]
+        path = " ".join(f"{'L' if i else 'M'}{x} {y}" for i, (x, y) in enumerate(points))
+        canvas.body.append(f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="2"/>')
+        for x, y in points:
+            canvas.circle(x, y, 4, colour, stroke=card, stroke_width=2)
+    canvas.ring(stop_x, plot_y(final.block_score), 8, theme.new, 2)
+    for score, label in ((final.block_score, block_label), (final.pass_score, pass_label)):
+        canvas.label(
+            round(stop_x) + 18,
+            round(plot_y(score)) + 2,
+            label,
+            right - stop_x - 18,
+            17,
+            theme.ink,
+            weight=600,
+        )
+    return canvas.render()
+
+
+def features(theme: Theme, run: PluginRun) -> str:
+    # Icons are drawn in a local 44px tile. Exit codes are checked against schema.py in SOURCES.
+    cards = (
+        (
+            "Your tests, not a new framework",
+            "Any test command that writes JUnit XML, CSV or JSONL rows with task_id and "
+            "outcome, or a supported promptfoo JSON export.",
+            "M11 14h22v16H11z M15 19l4 3-4 3 M22 25h5",
+            theme.old,
+        ),
+        (
+            "Sealed before scoring",
+            "After one discovery run, ARCI fingerprints the rule and the task list before "
+            "round 1, before either version is scored.",
+            "M12 20h20v13H12z M16 20v-5a6 6 0 0 1 12 0v5 M22 25v3",
+            theme.old,
+        ),
+        (
+            "Stops as soon as it can",
+            "It checks after every complete round and stops at the first one that decides. "
+            f"The run above stopped at round {len(run.rounds)} of {run.cap}.",
+            "M22 14a10 10 0 1 1 0 20a10 10 0 1 1 0-20z M22 14v-4 M18 10h8 M29 16l3-3 M22 24l4-5",
+            theme.new,
+        ),
+        (
+            "An answer CI understands",
+            "PASS exits 0, BLOCK 1, INCONCLUSIVE 2. A finished round's verdict can be "
+            "recomputed from its rule and saved snapshots.",
+            "M12 12h20v20H12z M16 22l4 4 8-9",
+            theme.new,
+        ),
+    )
+    desc = " ".join(f"{title}. {body}" for title, body, _, _ in cards)
+    canvas = Canvas(960, 340, "arci features", desc)
+    for i, (title, body, path, colour) in enumerate(cards):
+        x, y = (i % 2) * 488, (i // 2) * 178
+        canvas.rect(x + 0.5, y + 0.5, 471, 161, theme.panel, rx=12, stroke=theme.line)
+        canvas.body.append(f'<g transform="translate({x + 20} {y + 17})">')
+        canvas.rect(
+            0,
+            0,
+            44,
+            44,
+            colour,
+            rx=9,
+            fill_opacity=theme.blue_tint if colour == theme.old else theme.orange_tint,
+        )
+        canvas.body.append(
+            f'<path d="{path}" stroke="{colour}" stroke-width="2" fill="none"'
+            ' stroke-linecap="round" stroke-linejoin="round"/></g>'
+        )
+        canvas.label(x + 78, y + 46, title, 385, 21, theme.ink, weight=700)
+        for j, line in enumerate(wrap(body, 440, 17, SANS)):
+            canvas.label(x + 20, y + 89 + j * 23, line, 440, 17, theme.quiet)
+    return canvas.render()
+
+
+def social_preview() -> str:
+    headline = "Did your change make your agent worse?"
+    subtitle = ("Paired rounds on your own tests.", "A sealed verdict, as an exit code.")
+    command = "pip install agent-reliability-ci"
+    tokens = ("PASS 0", "BLOCK 1", "INCONCLUSIVE 2")
+    desc = (
+        f"arci. {headline} {' '.join(subtitle)} {command}. The OLD/NEW strip is an illustration, "
+        "not data. Nine old results are filled except the fifth. New results 1, 3, 6 and 8 "
+        f"are filled. {', '.join(tokens)}."
+    )
+    canvas = Canvas(1280, 640, headline, desc)
+    canvas.rect(0, 0, 1280, 640, DARK.ground)
+    draw_mark(canvas, 52, 40, 60)
+    canvas.label(125, 87, "arci", 180, 48, DARK.ink, weight=700, spacing=-2)
+    for i, line in enumerate(wrap(headline, 665, 64, SANS, weight=700)):
+        canvas.label(60, 208 + i * 72, line, 665, 64, DARK.ink, weight=700)
+    for i, line in enumerate(subtitle):
+        canvas.label(61, 419 + i * 33, line, 653, 24, DARK.quiet)
+    canvas.rect(60, 531, 451, 55, DARK.panel, rx=9, stroke=STAGE_EDGE)
+    canvas.label(81, 566, command, 424, 20, DARK.ink, family=MONO)
+    canvas.line(719, 161, 719, 475, STAGE_LINE, width=1)
+    for y, label in ((225, "OLD"), (317, "NEW")):
+        canvas.label(752, y + 20, label, 66, 16, DARK.quiet, family=MONO, weight=600)
+    for col in range(1, 10):
+        x = 816 + (col - 1) * 46
+        canvas.line(x + 14, 253, x + 14, 317, STAGE_EDGE, width=2)
+        for y, colour, filled in ((225, DARK.old, col != 5), (317, DARK.new, col in (1, 3, 6, 8))):
+            canvas.rect(
+                x, y, 28, 28, colour if filled else "none", rx=4, stroke=colour, stroke_width=2
+            )
+    for i, token in enumerate(tokens):
+        x = 752 + i * 159
+        canvas.rect(x, 406, 151, 45, "none", rx=8, stroke=STAGE_EDGE)
+        canvas.label(x + 75, 434, token, 151, 14, DARK.ink, family=MONO, anchor="middle")
+    return canvas.render()
+
+
+# ---------------------------------------------------------------------------------------------
 # Command line
 # ---------------------------------------------------------------------------------------------
 
 
 def figures() -> dict[str, str]:
-    return {
+    run = read_plugin_run()
+    result = {
         "change-light.svg": change(LIGHT),
         "change-dark.svg": change(DARK),
         "hero-light.svg": hero(LIGHT),
@@ -1660,7 +2163,15 @@ def figures() -> dict[str, str]:
         "gate-dark.svg": gate(DARK),
         "banner-light.svg": banner(BANNER_LIGHT),
         "banner-dark.svg": banner(BANNER_DARK),
+        "mark.svg": mark(),
+        "social-preview.svg": social_preview(),
     }
+    for theme in (LIGHT, DARK):
+        result[f"wordmark-{theme.name}.svg"] = wordmark(theme)
+        result[f"replay-{theme.name}.svg"] = replay(theme, run)
+        result[f"evidence-{theme.name}.svg"] = evidence(theme, run)
+        result[f"features-{theme.name}.svg"] = features(theme, run)
+    return result
 
 
 def check_sources() -> list[str]:
@@ -1688,7 +2199,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     stale: list[str] = []
-    for name, content in figures().items():
+    generated = figures()
+    for name, content in generated.items():
         path = ASSETS / name
         data = content.encode("utf-8")
         if args.write:
@@ -1702,7 +2214,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("run: python docs/assets/src/make_figures.py --write", file=sys.stderr)
         return 1
     if args.check:
-        print("figures are current: " + ", ".join(sorted(figures())))
+        print("figures are current: " + ", ".join(sorted(generated)))
     return 0
 
 

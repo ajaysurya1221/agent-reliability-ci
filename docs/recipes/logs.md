@@ -310,7 +310,7 @@ nothing itself.
 ## Stronger evidence
 
 Use [`arci verdict`](verdict.md) when you have repeated pass/fail results for a baseline
-and candidate. Use [`arci run`](../../README.md#controlled-trials-arci-run) to run both on
+and candidate. Use [`arci run`](../REFERENCE.md#controlled-trials-arci-run) to run both on
 the same predeclared tasks and faults with an independent checker. These answer controlled
 comparison questions that observational session logs cannot answer.
 
