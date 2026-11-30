@@ -1,0 +1,5 @@
+[
+  {"label": "G-CONTROL", "model": "gemma4:12b-mlx-ctx32k", "kind": "CONTROL", "cap": 11},
+  {"label": "G-SUBTLE", "model": "gemma4:12b-mlx-ctx32k", "kind": "SUBTLE", "cap": 50},
+  {"label": "G-MIXED", "model": "gemma4:12b-mlx-ctx32k", "kind": "MIXED", "cap": 50}
+]
