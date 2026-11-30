@@ -78,7 +78,9 @@ def test_every_workflow_action_is_pinned_to_a_commit_or_local() -> None:
     for path in sorted(WORKFLOWS.glob("*.yml")):
         doc = yaml.safe_load(path.read_text())
         for uses in _iter_uses(doc):
-            if uses.startswith("./"):
+            # `$/` (this repository, resolved at the running commit) and `./` are not remote
+            # references, so they need no SHA pin; the self-repository test bans `./`.
+            if uses.startswith(("$/", "./")):
                 continue
             ref = uses.rsplit("@", 1)[-1] if "@" in uses else ""
             if not _FULL_SHA.fullmatch(ref):
@@ -137,6 +139,20 @@ def test_dependabot_watches_github_actions() -> None:
     doc = yaml.safe_load((GITHUB / "dependabot.yml").read_text())
     ecosystems = {update.get("package-ecosystem") for update in doc.get("updates", [])}
     assert "github-actions" in ecosystems
+
+
+def test_dependabot_waits_a_week_before_proposing_a_release() -> None:
+    # zizmor's dependabot-cooldown audit: a compromised release is usually caught within days.
+    doc = yaml.safe_load((GITHUB / "dependabot.yml").read_text())
+    for update in doc.get("updates", []):
+        assert update.get("cooldown", {}).get("default-days", 0) >= 7, update
+
+
+def test_workflows_reference_this_repository_with_the_self_repository_form() -> None:
+    # zizmor's self-repository audit: `$/` runs this repository's own action at the running
+    # commit; `./` runs whatever an earlier step left in the workspace.
+    for path in sorted((GITHUB / "workflows").glob("*.yml")):
+        assert not re.search(r"^\s*(?:-\s+)?uses:\s*['\"]?\./", path.read_text(), re.M), path.name
 
 
 def _checkbox_options(doc: dict[str, Any]) -> Iterator[dict[str, Any]]:
