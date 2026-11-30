@@ -211,6 +211,35 @@ versions, run launches in parallel, resume an interrupted campaign or add new st
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
 
+## Choose a rule before evaluation (3.5)
+
+The examples above use the 3.0.0 rule. For a new campaign, register any of the following
+options before either version is scored. Each selects the version-2 campaign format.
+
+| Option | What the verdict can say |
+| --- | --- |
+| `--floor 0.8` | PASS also requires evidence that the new version's mean pass probability exceeds 80%, weighting each registered task equally. Evidence that it falls below 80% can BLOCK even if the old version does just as poorly. Choose a floor strictly between 0 and 1. |
+| `--critical TASK_ID` | Give a named task its own BLOCK test. It can veto when the evidence puts that task's mean loss above `--critical-margin` (default zero). Repeat the flag for up to 32 distinct discovered IDs. The common critical margin must be at least 0 and below 1. |
+| `--cluster round` | Count each completed round as one observation of the suite mean. Task outcomes may depend on one another within a round. With the default pair mode (`--cluster none`), pairs must be independent across tasks and rounds. |
+
+At the registered level of 1/20, every PASS score needs to reach **40**. Every BLOCK score,
+including the main test of mean loss, needs to reach **40 × m**, where m counts the main test,
+one more for a floor and one for each critical task. For example, registering a floor and
+one critical task raises the main BLOCK threshold from 40 to 120. With identical outcomes,
+a comparison that would have blocked at 40 can now finish INCONCLUSIVE or even PASS.
+
+ARCI checks for ERROR before reading the scores. At a complete round end, any BLOCK crossing
+wins. Otherwise PASS requires both the main PASS crossing and, if registered, the floor PASS
+crossing. They can happen in different rounds. A critical task's own test can only veto.
+With one critical task, zero critical margin and no floor, it takes 13 consecutive losses
+from the start to reach 80. A suite can PASS earlier. A missing veto supplies no evidence
+that the critical task stayed within its margin.
+
+With 20 tasks, a 10-point margin and no floor, all ties reach PASS after four rounds in
+pair mode. Round mode needs 79 rounds regardless of the number of tasks. Both modes require
+independent rounds. An incident spanning rounds can invalidate the error bound even in round
+mode. [Statistical contract](../STATISTICS_CHANGE.md)
+
 ## Run the gate in GitHub Actions
 
 After checking out the trusted repository and setting up Python, a workflow testing this
@@ -242,6 +271,8 @@ campaign as an artifact. Evidence includes the command templates and scored snap
 (which can contain full JUnit XML). Adding `include-launch-output: 'true'` also uploads
 raw exports, stdout and stderr. These files can expose credentials, prompts, model text
 and home paths. Task redaction applies only to the report.
+
+### Forks and secrets
 
 Use a secretless job for fork pull requests, with fixtures or a free local suite.
 GitHub withholds secrets from fork `pull_request` jobs even when a maintainer adds a label.
@@ -278,3 +309,25 @@ has no provenance. Version 2 also verifies the manifest. Its entry for `verdict.
 covers every byte up to the final digest line. That line contains the digest of the manifest
 itself. Evidence files must be present. Launch output may be omitted from an artifact and
 is checked when present.
+
+### What the report verifies and publishes
+
+For a finished 3.0.0 campaign, `change-report` checks the rule digest, the chain of sealed
+decisions and the snapshot hashes those decisions name. For either campaign format it replays
+the scored snapshots and checks that the verdict, stopping round and evidence scores agree
+with the sealed decisions. A round-1 BLOCK is reportable. So is a version-2 INCONCLUSIVE
+that stopped on budget before the cap. An unfinished campaign or a verification mismatch
+returns exit 3.
+
+For a 3.5.0 campaign using the version-2 format, the manifest also binds the byte size and
+SHA-256 of each evidence file, including provenance. Any retained launch output must match
+its recorded size and digest too. A 3.5.0 run using the original options gets the same
+verification as a 3.0.0 campaign.
+
+The Markdown and JSON reports use an allowlist. They show the verdict and exit code, rule
+settings and thresholds, counts, rates, round numbers, evidence scores, budget figures and
+task IDs. Shared provenance fields are the ARCI version, Python implementation and version,
+operating system, release and machine, and, on GitHub Actions, `GITHUB_REPOSITORY`,
+`GITHUB_SHA`, `GITHUB_RUN_ID` and `GITHUB_RUN_ATTEMPT`. Use `--redact-task-ids` to replace
+names with labels such as `task-001`. Command templates, file paths, stdout, stderr,
+exported prompts and model text stay out of the report.

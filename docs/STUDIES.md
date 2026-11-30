@@ -2,6 +2,8 @@
 
 Each registration records the question and the rule for reading the result before the study starts. Each result below quotes the study’s own wording. In the numbered runs, PASS means the evidence puts the new version within the allowed drop, or ahead. BLOCK means the drop exceeded the limit. INCONCLUSIVE means the run could not settle the question.
 
+For a 3.5.0 campaign with a floor or critical tasks, read the component named in a BLOCK verdict. It can identify a below-floor pass rate or a loss on a registered critical task even when the suite's mean loss stays within its margin. [Rule v2](STATISTICS_CHANGE.md)
+
 The raw run files published with the studies stay on branch `v2/phase0` at commit [4618a26](https://github.com/ajaysurya1221/agent-reliability-ci/tree/4618a26/plan/exec/v2/study); those of Note-0 are at commit [3a63511](https://github.com/ajaysurya1221/agent-reliability-ci/tree/3a63511/plan/exec/v2/study/note-0).
 
 ## Newest

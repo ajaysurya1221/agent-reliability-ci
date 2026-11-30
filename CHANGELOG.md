@@ -1,5 +1,32 @@
 # Changelog
 
+## v3.5.0 (2026-12-01)
+
+- `arci check-change --example` runs a bundled 20-task comparison offline and prints a verified
+  report. The example gives BLOCK in round 1. Add `--same` to compare the old version to itself
+  and see PASS in round 4.
+- `--floor` adds an absolute pass-rate requirement and `--critical` gives named tasks a veto
+  at a shared `--critical-margin`. Either raises the evidence threshold for every BLOCK claim.
+  `--cluster round` allows dependence among tasks within a round. The scenario planner can
+  estimate outcomes for a floor or round mode under independent simulated tasks and rounds.
+  [Statistical contract](docs/STATISTICS_CHANGE.md)
+- `--max-launches`, `--max-minutes` and, for Claude plugin eval, `--max-cost-usd` govern
+  admission to the next round. `--provenance` records the execution environment.
+  `arci change-report` verifies finished campaigns and writes Markdown or JSON with optional
+  task-ID redaction. The GitHub Action's `mode: check-change` puts the verified report in the
+  job summary. Evidence uploads are opt-in. [CI recipe](docs/recipes/check-change.md)
+- **Compatibility.** Without the new options, `check-change` produces the same verdict, stdout
+  and campaign files as 3.0.0 for the same inputs at the same absolute path. Explicit cluster,
+  floor, critical-task, budget or provenance options select the version-2 campaign format,
+  with a versioned rule and decision chain, provenance and a file manifest. The offline
+  example and the Action's check-change mode use this format.
+- **Known limits.** Windows support for this path covers installation and `--help` only.
+  Campaigns run launches serially and cannot resume after interruption. Round mode still
+  requires independent rounds, so its error bound does not cover incidents spanning rounds.
+  The cost cap is a stopping rule based on observed spend. An admitted round can take the
+  total above the cap. No unfamiliar developer has tried the new path yet.
+  [Release record](docs/design/0027-v3.5.0-release.md)
+
 ## v3.0.0 (2026-11-30)
 
 - `arci check-change --format claude-plugin-eval` compares two plugin versions on fresh paired rounds.
