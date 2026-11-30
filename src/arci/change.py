@@ -25,19 +25,30 @@ from fractions import Fraction
 from io import BufferedReader
 from pathlib import Path
 from types import FrameType
-from typing import Literal
+from typing import Literal, overload
 from xml.etree import ElementTree
 
 import yaml
 
+from arci.change_rule import (
+    ChangeDecision,
+    ChangeRule,
+    Cluster,
+    assumptions,
+    extend_rule,
+    render_change,
+    rule_fields,
+)
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, claude_plugin_eval, junit, promptfoo
 from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
+    decide_change,
     decide_outcomes,
     input_format,
+    load_registered_rule,
     load_rule,
     read_outcome_rows,
     rule_from_inventory,
@@ -634,13 +645,13 @@ def _register(discovery: LaunchResult, fmt: ScoredFormat, margin: str, cap: int)
 
 
 def _assess_prefix(
-    rule: OutcomeRule,
+    rule: OutcomeRule | ChangeRule,
     rule_path: Path,
     fmt: ScoredFormat,
     prefix: list[dict[Arm, CapturedResult]],
-    previous: OutcomeDecision | None,
+    previous: OutcomeDecision | ChangeDecision | None,
     predecessor: Path | None,
-) -> OutcomeDecision:
+) -> OutcomeDecision | ChangeDecision:
     paths: dict[Arm, list[Path]] = {"baseline": [], "candidate": []}
     digests: dict[str, str] = {}
     for pair in prefix:
@@ -648,9 +659,14 @@ def _assess_prefix(
             capture.verify()
             paths[arm].append(capture.snapshot)
             digests[str(capture.snapshot)] = capture.digest
-    decision = decide_outcomes(
-        rule_path, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
-    )
+    if isinstance(rule, ChangeRule):
+        decision = decide_change(
+            rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
+        )
+    else:
+        decision = decide_outcomes(
+            rule_path, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
+        )
     if not decision.history:
         raise ValueError(" ".join(decision.reasons))
     if (
@@ -668,6 +684,7 @@ def _assess_prefix(
     return decision
 
 
+@overload
 def run_rounds(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
@@ -676,7 +693,30 @@ def run_rounds(
     fmt: ScoredFormat,
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
-) -> tuple[OutcomeDecision, bool]:
+) -> tuple[OutcomeDecision, bool]: ...
+
+
+@overload
+def run_rounds(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: ChangeRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+) -> tuple[ChangeDecision, bool]: ...
+
+
+def run_rounds(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: OutcomeRule | ChangeRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+) -> tuple[OutcomeDecision | ChangeDecision, bool]:
     prefix: list[dict[Arm, CapturedResult]] = []
     identical = True
     previous = None
@@ -700,6 +740,15 @@ def run_rounds(
     raise ValueError("empty round plan")
 
 
+def campaign_format_v2(
+    cluster: Cluster | None = None,
+    floor: str | None = None,
+    critical: Sequence[str] = (),
+    critical_margin: str | None = None,
+) -> bool:
+    return cluster is not None or floor is not None or bool(critical) or critical_margin is not None
+
+
 def _run(
     campaign: _Campaign,
     baseline: str,
@@ -708,6 +757,11 @@ def _run(
     cap: int | None,
     plan_only: bool,
     emit: Callable[[str], None],
+    cluster: Cluster | None,
+    floor: str | None,
+    critical: Sequence[str],
+    critical_margin: str | None,
+    v2: bool,
 ) -> int:
     if cap is not None and not 1 <= cap <= SUITE_MAX_PAIRS:
         raise ValueError("--max-rounds must be between 1 and 100000")
@@ -733,20 +787,19 @@ def _run(
     if cap is None:
         # Each round contributes one pair per task to the all-ties floor.
         n = len(discovery[1])
-        cap = max(default_max_rounds(n), (min_pairs + n - 1) // n)
+        cap = max(
+            default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
+        )
     registered = _register(discovery, campaign.scored_format, margin, cap)
+    if v2:
+        registered = extend_rule(registered, cluster or "none", floor, critical, critical_margin)
     rule_path = campaign.root / "rule.yaml"
-    campaign.register(
-        rule_path.name,
-        yaml.safe_dump(registered.model_dump(mode="json", exclude_none=True), sort_keys=False),
-    )
-    rule = load_rule(rule_path)
+    campaign.register(rule_path.name, yaml.safe_dump(rule_fields(registered), sort_keys=False))
+    rule = load_registered_rule(rule_path) if v2 else load_rule(rule_path)
     if rule != registered:
         raise ValueError("registered rule differs from captured discovery rule")
     digest = rule_sha256(rule)
     campaign.register("rule.sha256", digest + "\n")
-    stats = rule_of(rule)
-    warnings = check_rule_plan(stats)
     order = [arm_order(digest, 0, r) for r in range(1, rule.max_rounds + 1)]
     plan: dict[str, object] = dict(
         baseline=baseline,
@@ -778,16 +831,34 @@ def _run(
         f"arci check-change plan: {len(rule.tasks)} tasks, {rule.max_rounds} rounds, "
         f"at most {1 + 2 * rule.max_rounds} launches including discovery."
     )
-    emit(f"Earliest PASS: round {earliest_pass_round(stats)} (all wins).")
-    block = earliest_block_round(stats)
-    when = "unreachable within cap" if block is None else f"round {block}"
-    emit(f"Earliest BLOCK: {when} (all losses).")
-    emit(
-        f"PASS with all ties: round {never_differs_pass_round(stats)}. "
-        "These are extremes, not estimates."
-    )
-    for warning in warnings:
-        emit(warning)
+    if isinstance(rule, ChangeRule):
+        floors = rule.design.floors(cap)
+        emit(
+            f"Cluster: {rule.cluster}. PASS threshold 40. "
+            f"BLOCK threshold {rule.design.block_threshold}."
+        )
+        for label, value in zip(
+            ("Earliest PASS", "Earliest BLOCK", "PASS with all ties (both pass)"),
+            floors.values(),
+            strict=True,
+        ):
+            when = "unreachable within cap" if value is None else f"round {value}"
+            emit(f"{label}: {when}.")
+        if cap < 3:
+            emit("max_rounds below 3: few looks")
+    else:
+        stats = rule_of(rule)
+        warnings = check_rule_plan(stats)
+        emit(f"Earliest PASS: round {earliest_pass_round(stats)} (all wins).")
+        block = earliest_block_round(stats)
+        when = "unreachable within cap" if block is None else f"round {block}"
+        emit(f"Earliest BLOCK: {when} (all losses).")
+        emit(
+            f"PASS with all ties: round {never_differs_pass_round(stats)}. "
+            "These are extremes, not estimates."
+        )
+        for warning in warnings:
+            emit(warning)
     campaign.verify()
     if plan_only:
         campaign.verify_results()
@@ -809,7 +880,9 @@ def _run(
     n_tasks = len(rule.tasks)
     points = 100 * parse_rational(rule.margin)
     loss = rule.margin + (f", {points} points" if points.denominator == 1 else "")
-    if decision.verdict is Verdict.PASS:
+    if isinstance(decision, ChangeDecision):
+        emit(render_change(decision))
+    elif decision.verdict is Verdict.PASS:
         emit(
             f"PASS: on these {n_tasks} tasks the new version is not worse than the old one by "
             f"more than the allowed loss of {loss}. It does not say the new version is better."
@@ -827,10 +900,13 @@ def _run(
     else:
         emit(ERROR_SENTENCE)
     _pass_counts(campaign, emit)
-    block_text = render_terminal(decision).rstrip("\n")
-    emit(block_text)
-    if re.search(r"^\d+" + re.escape(TERMINAL_TASK_OVERFLOW.format(n="")) + "$", block_text, re.M):
-        emit(f"Full task table: round-{decision.last_round_evaluated:03d}/decision.json")
+    if isinstance(decision, OutcomeDecision):
+        block_text = render_terminal(decision).rstrip("\n")
+        emit(block_text)
+        if re.search(
+            r"^\d+" + re.escape(TERMINAL_TASK_OVERFLOW.format(n="")) + "$", block_text, re.M
+        ):
+            emit(f"Full task table: round-{decision.last_round_evaluated:03d}/decision.json")
     if reader and campaign.tool_version is not None:
         version = escape_terminal(campaign.tool_version)
         emit(
@@ -843,7 +919,7 @@ def _run(
         f"Absolute passes: baseline {sum(t.baseline_successes for t in decision.tasks)}, "
         f"candidate {sum(t.candidate_successes for t in decision.tasks)}."
     )
-    if identical:
+    if identical and (not isinstance(rule, ChangeRule) or rule.floor is None):
         emit(
             "Warning: identical outcomes for every task in every evaluated round. "
             "A deterministic command can reach PASS even when both sides always fail."
@@ -907,6 +983,10 @@ def check_change(
     timeout_seconds: float,
     out_dir: str | None,
     plan_only: bool,
+    cluster: Cluster | None = None,
+    floor: str | None = None,
+    critical: Sequence[str] = (),
+    critical_margin: str | None = None,
 ) -> int:
     try:
         commands: dict[Arm, list[str]] = {
@@ -930,6 +1010,7 @@ def check_change(
         print(ERROR_SENTENCE)
         print(escape_terminal(str(exc)))
         return 3
+    v2 = campaign_format_v2(cluster, floor, critical, critical_margin)
     campaign = _Campaign(root, commands, fmt, timeout_seconds)
     with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
 
@@ -940,7 +1021,20 @@ def check_change(
         try:
             with campaign.cancellation.listen():
                 try:
-                    code = _run(campaign, baseline, candidate, margin, max_rounds, plan_only, emit)
+                    code = _run(
+                        campaign,
+                        baseline,
+                        candidate,
+                        margin,
+                        max_rounds,
+                        plan_only,
+                        emit,
+                        cluster,
+                        floor,
+                        critical,
+                        critical_margin,
+                        v2,
+                    )
                     if plan_only:
                         _launch_record(campaign, emit)
                 except (_Cancelled, ValueError, OSError) as exc:
@@ -960,7 +1054,7 @@ def check_change(
             emit(escape_terminal(str(exc)))
             _launch_record(campaign, emit)
             code = 3
-        emit(ASSUMPTIONS)
+        emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
         emit(f"Files in {escape_terminal(str(root))}:")
 
         index = campaign_index(root, fmt)

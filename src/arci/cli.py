@@ -1097,6 +1097,12 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         default="junit",
     )
     change.add_argument("--margin", default="1/10", help="allowed mean loss as a rational")
+    change.add_argument(
+        "--cluster", choices=("round", "none"), help="unit of statistical independence"
+    )
+    change.add_argument("--floor", help="minimum candidate pass rate")
+    change.add_argument("--critical", action="append", default=[], metavar="TASK_ID")
+    change.add_argument("--critical-margin", help="allowed mean loss per critical task (default 0)")
     change.add_argument("--max-rounds", type=int, help="cap on evaluated rounds")
     change.add_argument("--timeout-seconds", type=float, default=600, help="per launch")
     change.add_argument("--out-dir", help="create this new campaign directory")
@@ -1207,6 +1213,7 @@ def _dispatch(values: dict[str, object]) -> int:
         )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change
+        from arci.change_rule import Cluster
 
         return check_change(
             baseline=cast(str, values["baseline"]),
@@ -1217,6 +1224,10 @@ def _dispatch(values: dict[str, object]) -> int:
             timeout_seconds=cast(float, values["timeout_seconds"]),
             out_dir=cast(str | None, values["out_dir"]),
             plan_only=cast(bool, values["plan_only"]),
+            cluster=cast(Cluster | None, values["cluster"]),
+            floor=cast(str | None, values["floor"]),
+            critical=cast(list[str], values["critical"]),
+            critical_margin=cast(str | None, values["critical_margin"]),
         )
     if command == "run":
         return _cmd_run(
@@ -1447,9 +1458,10 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
+    from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
-    from arci.outcomes import decide_outcomes, empty_decision
+    from arci.outcomes import decide_change, decide_outcomes, empty_decision, load_registered_rule
 
     rule = cast(str | None, values["rule"])
     if values["example"]:
@@ -1480,30 +1492,50 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     elif rule is None:
         decision = empty_decision(text("E15", reason="a rule file is required"))
     else:
-        decision = decide_outcomes(
-            rule,
-            cast(list[str], values["baseline"]),
-            cast(list[str], values["candidate"]),
-            fmt=cast(str, values["format"]),
-            previous=cast(str | None, values["previous"]),
-        )
+        try:
+            registered = load_registered_rule(rule)
+        except InvalidChangeRule as exc:
+            decision = ChangeDecision.create(
+                verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
+            )
+        except OutcomeError as exc:
+            decision = empty_decision(exc.reason)
+        else:
+            baseline, candidate = (
+                cast(list[str], values["baseline"]),
+                cast(list[str], values["candidate"]),
+            )
+            fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
+            if isinstance(registered, ChangeRule):
+                decision = decide_change(
+                    registered, baseline, candidate, fmt=fmt, previous=previous
+                )
+            else:
+                decision = decide_outcomes(
+                    rule, baseline, candidate, fmt=fmt, previous=previous, registered=registered
+                )
     # The order is part of the contract: a later failure leaves earlier bytes intact.
     for key in ("json", "markdown"):
         path = cast(str | None, values[key])
         if path is not None:
             try:
-                content = (
-                    decision.model_dump_json(indent=2) + "\n"
-                    if key == "json"
-                    else render_markdown(decision)
-                )
+                if key == "json":
+                    content = decision.model_dump_json(indent=2) + "\n"
+                elif isinstance(decision, ChangeDecision):
+                    content = render_replay(decision) + "\n"
+                else:
+                    content = render_markdown(decision)
                 _write(path, content)
             except Exception:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
         _outcome_error(decision.reasons[0])
     else:
-        _print(render_terminal(decision))
+        _print(
+            render_replay(decision)
+            if isinstance(decision, ChangeDecision)
+            else render_terminal(decision)
+        )
     return decision.exit_code
 
 
