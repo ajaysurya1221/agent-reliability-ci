@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 550">
+<title>Wrong-verdict rates by regime and target difference</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="12" fill="#172333">
+<text x="20" y="24" font-size="18">Wrong PASS or wrong BLOCK, by regime</text>
+<text x="20" y="47">Horizontal axis: target θ (percentage points). At the margin both verdicts count. R4 is descriptive.</text>
+<path d="M20 71h20" stroke="#004488" stroke-width="3"/><text x="45" y="75">ARCI default</text>
+<path d="M355 71h20" stroke="#dd8800" stroke-width="3"/><text x="380" y="75">ARCI round</text>
+<path d="M690 71h20" stroke="#228833" stroke-width="3"/><text x="715" y="75">Tango</text>
+<path d="M20 89h20" stroke="#bb3366" stroke-width="3"/><text x="45" y="93">Paired round bootstrap</text>
+<path d="M355 89h20" stroke="#663399" stroke-width="3"/><text x="380" y="93">Bayesian sequential (working model)</text>
+<path d="M690 89h20" stroke="#555555" stroke-width="3"/><text x="715" y="93">O'Brien-Fleming</text>
+<text x="44" y="128" font-weight="bold">R1</text>
+<path d="M44 285.0h270" stroke="#ccc"/><text x="39" y="289.0" text-anchor="end">0%</text>
+<path d="M44 212.5h270" stroke="#ccc"/><text x="39" y="216.5" text-anchor="end">50%</text>
+<path d="M44 140.0h270" stroke="#ccc"/><text x="39" y="144.0" text-anchor="end">100%</text>
+<text x="44.0" y="302" text-anchor="middle">0</text>
+<text x="84.5" y="302" text-anchor="middle">-3</text>
+<text x="111.5" y="302" text-anchor="middle">-5</text>
+<text x="179.0" y="302" text-anchor="middle">-10</text>
+<text x="314.0" y="302" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="44.00,285.00 84.50,285.00 111.50,285.00 179.00,280.56 314.00,285.00"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="44.00,285.00 84.50,285.00 111.50,285.00 179.00,285.00 314.00,285.00"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="44.00,285.00 84.50,285.00 111.50,285.00 179.00,277.31 314.00,285.00"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="44.00,285.00 84.50,285.00 111.50,285.00 179.00,277.10 314.00,285.00"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="44.00,284.86 84.50,284.64 111.50,284.42 179.00,236.57 314.00,284.56"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="44.00,285.00 84.50,285.00 111.50,285.00 179.00,276.15 314.00,285.00"><title>O'Brien-Fleming</title></polyline>
+<text x="379" y="128" font-weight="bold">R2a</text>
+<path d="M379 285.0h270" stroke="#ccc"/><text x="374" y="289.0" text-anchor="end">0%</text>
+<path d="M379 212.5h270" stroke="#ccc"/><text x="374" y="216.5" text-anchor="end">50%</text>
+<path d="M379 140.0h270" stroke="#ccc"/><text x="374" y="144.0" text-anchor="end">100%</text>
+<text x="379.0" y="302" text-anchor="middle">0</text>
+<text x="419.5" y="302" text-anchor="middle">-3</text>
+<text x="446.5" y="302" text-anchor="middle">-5</text>
+<text x="514.0" y="302" text-anchor="middle">-10</text>
+<text x="649.0" y="302" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="379.00,285.00 419.50,285.00 446.50,285.00 514.00,279.39 649.00,285.00"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="379.00,285.00 419.50,285.00 446.50,285.00 514.00,285.00 649.00,285.00"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="379.00,285.00 419.50,285.00 446.50,285.00 514.00,276.08 649.00,285.00"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="379.00,285.00 419.50,285.00 446.50,285.00 514.00,276.95 649.00,285.00"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="379.00,284.93 419.50,284.86 446.50,284.35 514.00,246.79 649.00,283.99"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="379.00,285.00 419.50,285.00 446.50,285.00 514.00,276.01 649.00,285.00"><title>O'Brien-Fleming</title></polyline>
+<text x="714" y="128" font-weight="bold">R2b</text>
+<path d="M714 285.0h270" stroke="#ccc"/><text x="709" y="289.0" text-anchor="end">0%</text>
+<path d="M714 212.5h270" stroke="#ccc"/><text x="709" y="216.5" text-anchor="end">50%</text>
+<path d="M714 140.0h270" stroke="#ccc"/><text x="709" y="144.0" text-anchor="end">100%</text>
+<text x="714.0" y="302" text-anchor="middle">0</text>
+<text x="754.5" y="302" text-anchor="middle">-3</text>
+<text x="781.5" y="302" text-anchor="middle">-5</text>
+<text x="849.0" y="302" text-anchor="middle">-10</text>
+<text x="984.0" y="302" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="714.00,276.66 754.50,274.42 781.50,270.79 849.00,212.96 984.00,278.11"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="714.00,285.00 754.50,285.00 781.50,285.00 849.00,284.99 984.00,285.00"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="714.00,285.00 754.50,285.00 781.50,284.71 849.00,242.88 984.00,285.00"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="714.00,285.00 754.50,285.00 781.50,285.00 849.00,275.43 984.00,285.00"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="714.00,273.04 754.50,269.34 781.50,265.21 849.00,161.82 984.00,273.11"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="714.00,285.00 754.50,285.00 781.50,285.00 849.00,277.31 984.00,285.00"><title>O'Brien-Fleming</title></polyline>
+<text x="44" y="338" font-weight="bold">R3-0.25</text>
+<path d="M44 495.0h270" stroke="#ccc"/><text x="39" y="499.0" text-anchor="end">0%</text>
+<path d="M44 422.5h270" stroke="#ccc"/><text x="39" y="426.5" text-anchor="end">50%</text>
+<path d="M44 350.0h270" stroke="#ccc"/><text x="39" y="354.0" text-anchor="end">100%</text>
+<text x="44.0" y="512" text-anchor="middle">0</text>
+<text x="84.5" y="512" text-anchor="middle">-3</text>
+<text x="111.5" y="512" text-anchor="middle">-5</text>
+<text x="179.0" y="512" text-anchor="middle">-10</text>
+<text x="314.0" y="512" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="44.00,495.00 84.50,495.00 111.50,495.00 179.00,481.82 314.00,494.93"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="44.00,495.00 84.50,495.00 111.50,495.00 179.00,495.00 314.00,495.00"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="44.00,495.00 84.50,495.00 111.50,495.00 179.00,481.95 314.00,495.00"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="44.00,495.00 84.50,495.00 111.50,495.00 179.00,486.88 314.00,495.00"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="44.00,495.00 84.50,494.49 111.50,493.77 179.00,431.63 314.00,493.12"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="44.00,495.00 84.50,495.00 111.50,495.00 179.00,486.23 314.00,495.00"><title>O'Brien-Fleming</title></polyline>
+<text x="379" y="338" font-weight="bold">R3-0.6</text>
+<path d="M379 495.0h270" stroke="#ccc"/><text x="374" y="499.0" text-anchor="end">0%</text>
+<path d="M379 422.5h270" stroke="#ccc"/><text x="374" y="426.5" text-anchor="end">50%</text>
+<path d="M379 350.0h270" stroke="#ccc"/><text x="374" y="354.0" text-anchor="end">100%</text>
+<text x="379.0" y="512" text-anchor="middle">0</text>
+<text x="419.5" y="512" text-anchor="middle">-3</text>
+<text x="446.5" y="512" text-anchor="middle">-5</text>
+<text x="514.0" y="512" text-anchor="middle">-10</text>
+<text x="649.0" y="512" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="379.00,495.00 419.50,495.00 446.50,494.93 514.00,453.83 649.00,494.06"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="379.00,495.00 419.50,495.00 446.50,495.00 514.00,495.00 649.00,495.00"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="379.00,495.00 419.50,495.00 446.50,495.00 514.00,469.77 649.00,495.00"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="379.00,495.00 419.50,495.00 446.50,495.00 514.00,487.39 649.00,495.00"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="379.00,495.00 419.50,494.49 446.50,493.69 514.00,405.68 649.00,482.75"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="379.00,495.00 419.50,495.00 446.50,495.00 514.00,485.00 649.00,495.00"><title>O'Brien-Fleming</title></polyline>
+<text x="714" y="338" font-weight="bold">R4</text>
+<path d="M714 495.0h270" stroke="#ccc"/><text x="709" y="499.0" text-anchor="end">0%</text>
+<path d="M714 422.5h270" stroke="#ccc"/><text x="709" y="426.5" text-anchor="end">50%</text>
+<path d="M714 350.0h270" stroke="#ccc"/><text x="709" y="354.0" text-anchor="end">100%</text>
+<text x="714.0" y="512" text-anchor="middle">0</text>
+<text x="754.5" y="512" text-anchor="middle">-3</text>
+<text x="781.5" y="512" text-anchor="middle">-5</text>
+<text x="849.0" y="512" text-anchor="middle">-10</text>
+<text x="984.0" y="512" text-anchor="middle">-20</text>
+<polyline fill="none" stroke="#004488" stroke-width="1.8" points="714.00,472.67 754.50,458.89 781.50,445.63 849.00,358.05 984.00,472.81"><title>ARCI default</title></polyline>
+<polyline fill="none" stroke="#dd8800" stroke-width="1.8" points="714.00,494.93 754.50,494.78 781.50,494.71 849.00,482.60 984.00,494.93"><title>ARCI round</title></polyline>
+<polyline fill="none" stroke="#228833" stroke-width="1.8" points="714.00,492.61 754.50,488.33 781.50,480.57 849.00,398.65 984.00,493.26"><title>Tango</title></polyline>
+<polyline fill="none" stroke="#bb3366" stroke-width="1.8" points="714.00,494.71 754.50,494.13 781.50,491.52 849.00,454.40 984.00,494.86"><title>Paired round bootstrap</title></polyline>
+<polyline fill="none" stroke="#663399" stroke-width="1.8" points="714.00,481.01 754.50,470.42 781.50,457.88 849.00,351.38 984.00,478.54"><title>Bayesian sequential (working model)</title></polyline>
+<polyline fill="none" stroke="#555555" stroke-width="1.8" points="714.00,494.56 754.50,493.99 781.50,490.14 849.00,445.77 984.00,494.71"><title>O'Brien-Fleming</title></polyline>
+</g></svg>
