@@ -290,7 +290,8 @@ jobs:
       - name: Run the Action on the committed A-vs-B fixture
         id: gate
         continue-on-error: true
-        uses: ./
+        # `$/` runs this repository's own action at the commit under test (runner 2.336.0+).
+        uses: $/
         with:
           manifest: examples/action_fixture/manifest.json
           workers: "4"

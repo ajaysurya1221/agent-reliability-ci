@@ -10,6 +10,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Wait a week after a release before proposing it: a compromised release is usually
+    # found and withdrawn within days (zizmor's dependabot-cooldown audit).
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:
