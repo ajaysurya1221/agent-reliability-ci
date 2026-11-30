@@ -26,6 +26,11 @@
   The cost cap is a stopping rule based on observed spend. An admitted round can take the
   total above the cap. No unfamiliar developer has tried the new path yet.
   [Release record](docs/design/0027-v3.5.0-release.md)
+- **Studies.** Bench-1 compared the rule with six other methods in simulation: the default
+  rule kept its error bound with independent outcomes and broke under one-arm outages and
+  correlation within a round; round mode kept it there at a large launch cost. Live-1 runs
+  the released 3.0.0 on a local model and one Claude plugin comparison; its status at release
+  is in the release record, with every campaign to be published.
 
 ## v3.0.0 (2026-11-30)
 

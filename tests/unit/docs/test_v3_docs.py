@@ -165,6 +165,4 @@ def test_v35_release_record_link() -> None:
     section = changelog.split("## v3.5.0 (2026-12-01)\n", 1)[1].split("\n## ", 1)[0]
     record = "docs/design/0027-v3.5.0-release.md"
     assert f"]({record})" in section
-    if not (ROOT / record).exists():
-        pytest.xfail("The release orchestrator adds record 0027 during release assembly")
     assert (ROOT / record).is_file()
