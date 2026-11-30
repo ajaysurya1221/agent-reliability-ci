@@ -19,7 +19,7 @@ on:
         default: agent-reliability-ci
         type: string
       command:
-        description: "Command to time; examples expect exit 1 and RESULT: REAL DROP"
+        description: "Command to time on the selected package"
         required: true
         default: arci demo
         type: choice
@@ -27,6 +27,7 @@ on:
           - arci demo
           - realornoise --example
           - arci logs --example
+          - arci check-change --example
 
 permissions:
   contents: read
@@ -36,7 +37,7 @@ env:
   PACKAGE: ${{ inputs.package }}
   COMMAND: ${{ inputs.command }}
   EXPECTED_EXIT_CODE: ${{ inputs.command == 'arci demo' && '0' || '1' }}
-  SUCCESS_MARKER: "${{ inputs.command == 'arci demo' && 'All six steps held.' || 'RESULT: REAL DROP' }}"
+  SUCCESS_MARKER: "${{ inputs.command == 'arci demo' && 'All six steps held.' || inputs.command == 'arci check-change --example' && 'VERDICT: BLOCK (exit 1)' || 'RESULT: REAL DROP' }}"
   UV_NO_PROGRESS: "1"
   COLD_SAMPLES: "5"
   WARM_SAMPLES: "2"
@@ -229,6 +230,7 @@ jobs:
               log = OUT_DIR / f"sample-{n}.log"
               # Whole seconds, rounded down, so "budget" is exactly timeout_seconds < SAMPLE_TIMEOUT.
               timeout = max(0, min(SAMPLE_TIMEOUT, int(DEADLINE - time.monotonic())))
+              sample_start = time.monotonic()
               start = stamp()
               if timeout < 1:
                   message = f"{start} [ttfv-reference] not started: timing budget used up\n"
@@ -243,7 +245,9 @@ jobs:
               reason = None
               if timed_out:
                   reason = "sample" if timeout >= SAMPLE_TIMEOUT else "budget"
+              elapsed = round(time.monotonic() - sample_start, 3)
               record = {
+                  "elapsed_seconds": elapsed,
                   "sample": n,
                   "uv_cache": kind,
                   "uv_cache_entries_at_start": entries,
@@ -264,7 +268,7 @@ jobs:
                   state = f"timed out after {timeout} s ({cause})"
               else:
                   state = f"exit {code}"
-              print(f"sample {n} ({kind}): {state}", flush=True)
+              print(f"sample {n} ({kind}): {state}, {elapsed:.3f} seconds", flush=True)
 
           timing["sampling_seconds"] = round(time.monotonic() - loop_start)
           left = JOB_TIMEOUT - (time.time() - JOB_START)
@@ -380,6 +384,7 @@ jobs:
                       samples.append(
                           {
                               "sample": n,
+                              "elapsed_seconds": record.get("elapsed_seconds"),
                               "uv_cache": record.get("uv_cache"),
                               "command_start": record.get("command_start"),
                               **stamps,
@@ -509,6 +514,11 @@ jobs:
               return [s.get("sample") for s in samples if test(s)]
 
 
+          if os.environ["COMMAND"] == "arci check-change --example":
+              for sample in samples:
+                  elapsed = sample.get("elapsed_seconds")
+                  met = held(sample) and isinstance(elapsed, (int, float)) and elapsed <= 120
+                  print(f"Sample {sample['sample']}: {elapsed} seconds; two-minute target {'met' if met else 'missed'}")
           bad = which(lambda s: not held(s))
           # A hang killed at the per-sample limit, a sample cut short by the loop budget, and a
           # sample never started are reported apart; all three are failures.

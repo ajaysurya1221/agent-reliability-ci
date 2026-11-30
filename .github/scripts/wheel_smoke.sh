@@ -162,6 +162,26 @@ timed "installed trace-check statuses and read-only stores" \
 timed "installed triage gate exits, JSON contract and read-only stores" \
   "$venv/bin/python" -P "$triage_smoke" "$root/demo"
 
+timed "plan the change fixture" arci plan change --tasks 20 --baseline-rate .9 --candidate-rate .9 --max-rounds 10
+
+# Exercise both stopping boundaries twice with the installed console script and fixture.
+for repeat in 1 2; do
+  for version in old new; do
+    dir="$root/change-$version-$repeat"
+    expected=BLOCK; code=1; rounds=1
+    if [ "$version" = old ]; then expected=PASS; code=0; rounds=4; fi
+    start=$(now)
+    status=0
+    arci check-change --format jsonl --out-dir "$dir" \
+      --baseline 'python -m arci.examples.change_fixture old {out}' \
+      --candidate "python -m arci.examples.change_fixture $version {out}" >"$dir.log" || status=$?
+    [ "$status" -eq "$code" ] || fail "change fixture $version exit $status"
+    grep -Fxq "VERDICT: $expected (exit $code)" "$dir.log" || fail "change fixture $version verdict"
+    [ "$(find "$dir" -name decision.json | wc -l)" -eq "$rounds" ] || fail "change fixture $version round"
+    record "check-change old vs $version ($repeat)" "$start" "$(now)"
+  done
+done
+
 leftover="$(ls -A "$work")"
 [ -z "$leftover" ] || fail "the working directory is not empty after the demo: $leftover"
 

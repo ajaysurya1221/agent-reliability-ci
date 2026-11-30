@@ -1,0 +1,87 @@
+"""Round admission for check-change. Discovery counts as one launch."""
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from fractions import Fraction
+
+
+@dataclass(frozen=True)
+class Budget:
+    max_launches: int | None = None
+    max_minutes: Fraction | None = None
+    max_cost_usd: Fraction | None = None
+
+    def __post_init__(self) -> None:
+        if self.max_launches is not None and self.max_launches < 1:
+            raise ValueError("max-launches must allow discovery")
+        for value in (self.max_minutes, self.max_cost_usd):
+            if value is not None and value < 0:
+                raise ValueError("budget must be nonnegative")
+
+    def validate_format(self, fmt: str) -> None:
+        if self.max_cost_usd is not None and fmt != "claude-plugin-eval":
+            raise ValueError("results in this format do not report cost")
+
+
+class BudgetTracker:
+    def __init__(self, budget: Budget, clock: Callable[[], float] = time.monotonic):
+        self.budget = budget
+        self._clock = clock
+        self._start: Fraction | None = None
+        self._launches = 0
+        self._spent = Fraction(0)
+        self._unknown = False
+        self._largest = Fraction(0)
+        self._estimates: list[str] = []
+        self._reasons: tuple[str, ...] = ()
+
+    def start(self) -> None:
+        if self._start is not None:
+            raise ValueError("discovery has already started")
+        self._start = Fraction(str(self._clock()))
+
+    def _elapsed(self) -> Fraction:
+        if self._start is None:
+            raise ValueError("discovery has not started")
+        return (Fraction(str(self._clock())) - self._start) / 60
+
+    def record_launch(self, cost: Fraction | None) -> None:
+        self._launches += 1
+        if cost is None or cost < 0:
+            self._unknown = True
+            if self.budget.max_cost_usd is not None:
+                raise ValueError("missing or invalid launch cost")
+        else:
+            self._spent += cost
+            self._largest = max(self._largest, cost)
+
+    def admit_round(self) -> tuple[bool, tuple[str, ...]]:
+        reasons: list[str] = []
+        budget = self.budget
+        if budget.max_launches is not None and self._launches + 2 > budget.max_launches:
+            reasons.append("launches")
+        if budget.max_minutes is not None and self._elapsed() >= budget.max_minutes:
+            reasons.append("minutes")
+        if budget.max_cost_usd is not None:
+            if self._unknown:
+                raise ValueError("missing or invalid launch cost")
+            estimate = 2 * self._largest
+            self._estimates.append(str(estimate))
+            if self._spent + estimate > budget.max_cost_usd:
+                reasons.append("cost")
+        self._reasons = tuple(reasons)
+        return not reasons, self._reasons
+
+    def plan_entry(self) -> dict[str, str]:
+        return {key: str(value) for key, value in vars(self.budget).items() if value is not None}
+
+    def summary(self) -> dict[str, object]:
+        return {
+            "caps": self.plan_entry(),
+            "launches": self._launches,
+            "elapsed_minutes": str(self._elapsed()),
+            "cost_usd": None if self._unknown else str(self._spent),
+            "admission_estimates_usd": list(self._estimates),
+            "reasons": list(self._reasons),
+        }

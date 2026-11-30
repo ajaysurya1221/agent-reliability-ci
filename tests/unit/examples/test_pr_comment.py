@@ -145,11 +145,18 @@ def test_action_keeps_gate_exit_and_comment_opt_in() -> None:
     assert "code=${PIPESTATUS[0]}" in gate["run"]
     assert 'exit "$code"' in gate["run"]
     assert "continue-on-error" not in gate
-    for step in steps[3:]:
+    for step in (
+        s
+        for s in steps
+        if s.get("id") in ("report", "artifact") or s["name"] == "Update pull request comment"
+    ):
         assert "always()" in step["if"] and step["continue-on-error"] is True
     upload = next(s for s in steps if s.get("id") == "artifact")
     assert len(upload["uses"].split("@")[1]) == 40
-    assert "inputs.pr-comment == 'true'" in steps[-1]["if"]
+    assert (
+        "inputs.pr-comment == 'true'"
+        in next(s for s in steps if s["name"] == "Update pull request comment")["if"]
+    )
 
 
 def test_prepare_report_uses_exact_run_and_keeps_stored_evidence(
@@ -254,23 +261,26 @@ def test_racing_duplicates_are_refreshed_oldest_first_without_deletion(tmp_path:
 def test_default_effective_steps_and_output_match_pre_p4() -> None:
     action = yaml.safe_load(Path("action.yml").read_text())
     before = yaml.safe_load(Path(__file__).with_name("action_before_p4.yml").read_text())
-    effective = []
-    for step in action["runs"]["steps"]:
-        condition = step.get("if", "")
-        if "inputs.pr-comment == 'true'" in condition:
-            continue
-        effective.append({key: value for key, value in step.items() if key != "if"})
-    assert effective == before["runs"]["steps"]
-    outputs = action["outputs"]
+    assert action["inputs"]["mode"]["default"] == "run"
+    steps = action["runs"]["steps"]
+    gate = next(s for s in steps if s.get("id") == "gate")
+    assert {k: v for k, v in gate.items() if k != "if"} == before["runs"]["steps"][1]
+    assert "inputs.mode == 'run'" in gate["if"] and "inputs.pr-comment != 'true'" in gate["if"]
+    install = next(s for s in steps if s["name"] == "Install arci")
+    assert install["env"]["ARCI_ACTION_PATH"] == "${{ github.action_path }}"
     assert (
-        outputs["verdict"]["value"]
-        == "${{ steps.gate.outputs.verdict || steps.comment_gate.outputs.verdict }}"
+        install["run"].replace("$ARCI_ACTION_PATH", "${{ github.action_path }}")
+        == before["runs"]["steps"][0]["run"]
     )
-    # The disabled comment gate has no outputs; the default verdict is the original gate output.
-    outputs["verdict"]["value"] = outputs["verdict"]["value"].replace(
-        " || steps.comment_gate.outputs.verdict", ""
+    assert steps[0]["name"] == "Validate mode and required inputs"
+    assert all(
+        "inputs.mode == 'check-change'" in s["if"]
+        for s in steps[steps.index(next(s for s in steps if s.get("id") == "campaign")) :]
     )
-    assert outputs == before["outputs"]
+    assert action["outputs"]["verdict"]["value"] == (
+        "${{ steps.gate.outputs.verdict || steps.comment_gate.outputs.verdict || "
+        "steps.change_gate.outputs.verdict }}"
+    )
     assert "concurrency group" in action["inputs"]["pr-comment"]["description"]
     assert "cancel-in-progress: false" in action["inputs"]["pr-comment"]["description"]
 
