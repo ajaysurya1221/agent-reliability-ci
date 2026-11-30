@@ -1,5 +1,7 @@
 # Results: a prompt regression in a local LLM agent
 
+[Study results and registrations](../STUDIES.md) · [Research on testing harness changes, 29 Nov 2026](../research/2026-11-29-harness-change-needs.md)
+
 Exploratory evidence from one machine (Apple M5 Pro, 24 GB), one small local model
 (`qwen3.5:4b-mlx` through Ollama, temperature 0.7, loopback only, zero API cost), one task. Read it
 as a worked example of the method, not as a benchmark.
