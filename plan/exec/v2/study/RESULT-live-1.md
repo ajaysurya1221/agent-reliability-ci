@@ -50,12 +50,12 @@ All four ran released check-change 3.0.0 with margin 1/10 and alpha 1/20 and a l
 complete round. The three local campaigns ran one after another in the registered order, under
 one 10-hour clock, one Ollama request at a time.
 
-| Campaign | Verdict | Stopped at round (cap) | Launches | Wall time, 30 Nov (UTC) | Old passes | New passes | Errored pairs (limit 4) |
+| Campaign | Verdict | Stopped at round (cap) | Launches | Wall time, 30 Nov (UTC) | Old passes | New passes | Errored pairs (registered limit) |
 |---|---|---:|---:|---|---:|---:|---:|
-| G-CONTROL (base vs base) | **PASS**, exit 0 | 6 (11) | 13 | 16:19:16 to 16:48:40 | 90 of 96 | 90 of 96 | 1 |
-| G-SUBTLE (base vs subtle) | **PASS**, exit 0 | 11 (50) | 23 | 16:48:40 to 17:39:30 | 165 of 176 | 160 of 176 | 1 |
-| G-MIXED (base vs mixed) | **INCONCLUSIVE**, exit 2 | 50, cap reached (50) | 101 | 17:39:30 to 21:05:01 | 750 of 800 | 650 of 800 | 2 |
-| Claude (v1 vs one sentence removed) | **PASS**, exit 0 | 23 (60) | 47 | 16:19:23 to 16:58:31 | 117 of 138 | 120 of 138 | 0 |
+| G-CONTROL (base vs base) | **PASS**, exit 0 | 6 (11) | 13 | 16:19:16 to 16:48:40 | 90 of 96 | 90 of 96 | 1 (2) |
+| G-SUBTLE (base vs subtle) | **PASS**, exit 0 | 11 (50) | 23 | 16:48:40 to 17:39:30 | 165 of 176 | 160 of 176 | 1 (8) |
+| G-MIXED (base vs mixed) | **INCONCLUSIVE**, exit 2 | 50, cap reached (50) | 101 | 17:39:30 to 21:05:01 | 750 of 800 | 650 of 800 | 2 (8) |
+| Claude (v1 vs one sentence removed) | **PASS**, exit 0 | 23 (60) | 47 | 16:19:23 to 16:58:31 | 117 of 138 | 120 of 138 | 0 (4) |
 
 Local machine time: 4 h 45 min of the 10-hour budget. Discovery launches are not scored.
 
