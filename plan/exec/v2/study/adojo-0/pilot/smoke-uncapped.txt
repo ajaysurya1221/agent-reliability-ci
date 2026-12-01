@@ -1,0 +1,3 @@
+{'fail': 8, 'error': 3, 'pass': 1}
+Successful wire tool-message lengths (characters: occurrences, including repeated history): {32: 1, 60: 65}
+Wire tool-error lengths: {}
