@@ -1,0 +1,6 @@
+Live-2 registration push receipt
+local commit:  fc7625ce586564b4c7aaaab851be9176e1d47725
+remote head:   fc7625ce586564b4c7aaaab851be9176e1d47725 (refs/heads/v3/live-2)
+observed (UTC): 2026-12-01T05:30:10Z
+expected.json SHA-256: 9e680e8acf068f9d166d99f7003d086db5cf352bc0558e826b2383922cead6c3
+No Live-2 campaign had started when this was observed.
