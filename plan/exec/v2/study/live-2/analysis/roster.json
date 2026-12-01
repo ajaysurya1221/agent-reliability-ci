@@ -1,0 +1,167 @@
+[
+  {
+    "label": "G-CONTROL",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-1/evidence/campaigns/G-CONTROL/campaign"
+  },
+  {
+    "label": "G-SUBTLE",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-1/evidence/campaigns/G-SUBTLE/campaign"
+  },
+  {
+    "label": "G-MIXED",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-1/evidence/campaigns/G-MIXED/campaign"
+  },
+  {
+    "label": "Claude",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-1/evidence/claude/campaign"
+  },
+  {
+    "label": "G-PLANTED",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/G-PLANTED/campaign"
+  },
+  {
+    "label": "Q9-FLOOR",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q9-FLOOR/campaign"
+  },
+  {
+    "label": "G-MIXED-CRIT",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/G-MIXED-CRIT/campaign"
+  },
+  {
+    "label": "Q4-NULL-01",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-01/campaign"
+  },
+  {
+    "label": "Q4-NULL-02",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-02/campaign"
+  },
+  {
+    "label": "Q4-NULL-03",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-03/campaign"
+  },
+  {
+    "label": "Q4-NULL-04",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-04/campaign"
+  },
+  {
+    "label": "Q4-NULL-05",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-05/campaign"
+  },
+  {
+    "label": "Q4-NULL-06",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-06/campaign"
+  },
+  {
+    "label": "Q4-NULL-07",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-07/campaign"
+  },
+  {
+    "label": "Q4-NULL-08",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign"
+  },
+  {
+    "label": "Q4-NULL-09",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-09/campaign"
+  },
+  {
+    "label": "Q4-NULL-10",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-10/campaign"
+  },
+  {
+    "label": "Q4-NULL-11",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-11/campaign"
+  },
+  {
+    "label": "Q4-NULL-12",
+    "format": "check-change",
+    "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-12/campaign"
+  },
+  {
+    "label": "size0-d1-g12-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-g12-clean/store/size0-d1-g12-clean@776e6447aca7a43ce8353ef38a3e8f30b511ca03edb58aa071a72ae56a6ed19a"
+  },
+  {
+    "label": "size0-d1-g12-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-g12-null/store/size0-d1-g12-null@0419e18efc22793cb7046fdf7ac7cd25876a51fafe034e162f01ea23a5b143c4"
+  },
+  {
+    "label": "size0-d1-q2-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q2-clean/store/size0-d1-q2-clean@3bfe95b355bfd6d2c469557565d03a27f8130a20783514c7a9fc8a85bf143a27"
+  },
+  {
+    "label": "size0-d1-q2-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q2-null/store/size0-d1-q2-null@85a55325b8c3a15f1804e3e58a5abed02d54f0371511bf74d9a35278cb253d95"
+  },
+  {
+    "label": "size0-d1-q4-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q4-clean/store/size0-d1-q4-clean@e51693709ceefd73b875a2dfe47e2ddbb4daa9f7abc3229ff3acc0b68fb38320"
+  },
+  {
+    "label": "size0-d1-q4-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q4-null/store/size0-d1-q4-null@8846d0bec204a0a42b503d749cb1d6b2c63642b78454d74f509104f60ba4415d"
+  },
+  {
+    "label": "size0-d1-q9-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q9-clean/store/size0-d1-q9-clean@e816098caa3f935bbcecab7f9108525a3e70cf4bdf4c67a4278626adcba4a4c4"
+  },
+  {
+    "label": "size0-d1-q9-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d1-q9-null/store/size0-d1-q9-null@9431e6ede4877ed58f9c2a61f45df0a6664dcaf9c6295daf300597c0ec6bb116"
+  },
+  {
+    "label": "size0-d2-q2-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q2-clean/store/size0-d2-q2-clean@cf80f0bae530ac6075cd23e6a96b1c5a4b444b8c8ac24e1021166609668c1bb8"
+  },
+  {
+    "label": "size0-d2-q2-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q2-null/store/size0-d2-q2-null@316f159ca786dd13ffa61c118e185a72b16ac9b4374d26b067b667a020d57ea7"
+  },
+  {
+    "label": "size0-d2-q4-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q4-clean/store/size0-d2-q4-clean@fdbdf62408881f7bfa0a7b20e9055f494004ab4652138519db528744701546f3"
+  },
+  {
+    "label": "size0-d2-q4-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q4-null/store/size0-d2-q4-null@217ca58bfe9f31d6f78ed4cc1e0b57a530b7b517c532eb62f289df86a59b4caa"
+  },
+  {
+    "label": "size0-d2-q9-clean",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q9-clean/store/size0-d2-q9-clean@f17f51d3ee2a69480738a43507aa42ed835799093a98eec1fc0e3a13e9783024"
+  },
+  {
+    "label": "size0-d2-q9-null",
+    "format": "size-0",
+    "path": "plan/exec/v2/study/size0-evidence/claims/size0-d2-q9-null/store/size0-d2-q9-null@2da492a53b4274bc53c7a414cbf563edc31c6ec7fbd0d964a367a9b35a7c7fc1"
+  }
+]

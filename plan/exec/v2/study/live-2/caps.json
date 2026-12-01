@@ -1,0 +1,17 @@
+[
+  {"label": "G-PLANTED", "model": "gemma4:12b-mlx-ctx32k", "kind": "PLANTED", "cap": 30, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q9-FLOOR", "model": "qwen3.5:9b-nvfp4-ctx32k", "kind": "CONTROL", "cap": 80, "arci": "rc", "tasks": "study", "options": ["--floor=4/5", "--cluster=round"]},
+  {"label": "G-MIXED-CRIT", "model": "gemma4:12b-mlx-ctx32k", "kind": "MIXED", "cap": 25, "arci": "rc", "tasks": "study", "options": ["--critical=live1-1010"]},
+  {"label": "Q4-NULL-01", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-02", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-03", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-04", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-05", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-06", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-07", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-08", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-09", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-10", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-11", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []},
+  {"label": "Q4-NULL-12", "model": "qwen3.5:4b-mlx-ctx32k", "kind": "CONTROL", "cap": 10, "arci": "3.0.0", "tasks": "study", "options": []}
+]
