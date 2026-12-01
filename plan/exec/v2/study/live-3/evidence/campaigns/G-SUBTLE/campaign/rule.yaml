@@ -1,0 +1,27 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- live1-1001
+- live1-1002
+- live1-1003
+- live1-1004
+- live1-1005
+- live1-1006
+- live1-1007
+- live1-1008
+- live1-1009
+- live1-1010
+- live1-1011
+- live1-1012
+- live1-1013
+- live1-1014
+- live1-1015
+- live1-1016
+alpha: 1/20
+margin: 1/20
+stakes:
+- 1/4
+- 1/2
+max_rounds: 60
+max_errored_pairs: 10
+fixed_before_runs: true

@@ -1,0 +1,9 @@
+warmup start 2026-12-01T14:18:47Z
+G: environment differs from the registration; stop
+warmup exit 3
+G admission: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;print(json.load(open("warmup.json"))["G"]["admission"])
+                                ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'warmup.json'
+G not admitted; no campaigns
