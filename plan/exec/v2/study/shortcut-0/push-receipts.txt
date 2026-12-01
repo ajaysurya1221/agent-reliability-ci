@@ -1,0 +1,2 @@
+registration push: remote refs/heads/v3/live-2 = 33f1f9687d8af935ff3474c711f05b245d25916d at 2026-12-01T12:35:50Z (git ls-remote after push)
+no Shortcut-0 count had run on any record before this push
