@@ -1,0 +1,15 @@
+{
+  "arci_version": "3.5.0",
+  "format": "jsonl",
+  "machine": "arm64",
+  "python_implementation": "CPython",
+  "python_version": "3.14.6",
+  "release": "27.2.0",
+  "schema": "arci-provenance/1",
+  "started_at": "2026-12-01T06:26:35.462519+00:00",
+  "system": "Darwin",
+  "template_sha256": {
+    "baseline": "193ca23fcefed0f599a5f2e3b785be294a4380228b3d1e27f662bc1facc53f97",
+    "candidate": "12977c2f6379218310c3d63f06ea4b620e9ed7df61dfb4caf29952aab360495b"
+  }
+}

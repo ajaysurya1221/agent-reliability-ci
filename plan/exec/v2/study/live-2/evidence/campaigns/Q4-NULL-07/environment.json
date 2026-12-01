@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-01T09:40:46.267467+00:00",
+  "interpreter": "3.14.7",
+  "server_version": "0.32.14",
+  "models": {
+    "gemma4:12b-mlx-ctx32k": "a5c533115db870b8db2e39657686a8742a5e7182bd00403b851dd1af28e4efbc",
+    "qwen3.5:9b-nvfp4-ctx32k": "a798a1bd5ff3a100f02a8e64f209165498fced13219300646b50a560c21c2d65",
+    "qwen3.5:4b-mlx-ctx32k": "c01efed5a36459ab6ffffa0b158636a014d8b30b4d5493167cba9916ed558430"
+  },
+  "harness_sha256": {
+    "README.md": "39725d7a5faeb47dfe18c61d61c4fd17224727e802eb1088ef5072b5ac49622c",
+    "blind_extract.py": "71af732eed8b48f3c434c3290616173d82de4b46d9011ced670989714b9c6152",
+    "campaign_config.py": "138d0ea64f880468f99bc407c4324f91a0b30b68809e0701106fc01a74dedd98",
+    "caps.json": "8070ddd9368ecab25ae7745653c72329d119b526f554f18fedc3338818a3f2f1",
+    "env_record.py": "63b9405167fa230cb55b2fe0bb50f7b8a7a3798a04ca35d038172009f941075e",
+    "grade.py": "3568961e2a94fa46d14f8cf2481f54f488f9a5fac4b75594ac9713ad0b293ace",
+    "live2_agent.py": "5f957c03f08fd1a2108130c4a3e88564d439457846cf20a06c9284c7548ce506",
+    "privacy_scan.py": "d36376b4bc5e364297161a4b176fee372746c433be36c89b48b99f864f60a04a",
+    "recount.py": "a5eb9d087a87b10fccfc26d52ba2ebb3bb0b5023d3846e56ae8416854d280fab",
+    "recount_package.py": "745007840cf57177681ef85ae5d770f2b83698f245d718f349ff45a4ee13ee1d",
+    "run-campaign.sh": "eef0fc0b206866ab080718d00e8870db253042e1c448836b0588f1685eb4d3d1",
+    "run_study.py": "610e7ea9961b1fd687417dcf8f7396fce88d2234a3d918f575ceac387517b016",
+    "tasks.json": "0a29efab23f9206645f52a886ba8c57f3ae82f6e4c431478c9979743b4aecad5",
+    "tasks.py": "6c43715bded2e2c9bd4a62bf7869669cfd4de7d170c023a577bd9486aabf307c",
+    "tests/conftest.py": "29de1738e6a50e2fa66d2fd87277363d6b2cab1442e9c649c162e000be35dc36",
+    "tests/test_harness.py": "d472558bbf48848c93527ae1be669af1d22e09999a7f2d11ecbd2df6a2dce8b6",
+    "tests/test_operations.py": "8e127177858db73dd7c044b6bbb64ec78c468a011be70f0d381dd320ab4bf7fb",
+    "tests/test_rc_report.py": "35c8c364defa1ff7529f14cdbade202430814f1c9016a6e8310b638b9d187a12",
+    "tests/test_study.py": "87284923fedf34de25c8c0b7d1ad546a838da17bd0a9817df33600763ec90c13",
+    "world.py": "e3f041e24b35b58294a248721453996ef412d804352e24a2c32d553259c4c98f"
+  }
+}

@@ -1,0 +1,7221 @@
+{
+  "campaigns": [
+    {
+      "label": "G-CONTROL",
+      "study": "Live-1",
+      "condition": "identical configuration",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 6,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 15,
+              "excluded": 1,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 6,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 6
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 47,
+              "excluded": 1,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "G-SUBTLE",
+      "study": "Live-1",
+      "condition": "other changes",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 11,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 15,
+              "excluded": 1,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 11,
+              "end": 11,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 11,
+            "observed_drop": 5,
+            "empty": 0,
+            "eligible": 11
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 47,
+              "excluded": 1,
+              "gap": "-2/47",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 2,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 3,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "G-MIXED",
+      "study": "Live-1",
+      "condition": "other changes",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 50,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 11,
+              "end": 11,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 12,
+              "end": 12,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 13,
+              "end": 13,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 14,
+              "end": 14,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 15,
+              "end": 15,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 16,
+              "end": 16,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 17,
+              "end": 17,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 18,
+              "end": 18,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 19,
+              "end": 19,
+              "retained": 15,
+              "excluded": 1,
+              "gap": "-2/15",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 21,
+              "end": 21,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 24,
+              "end": 24,
+              "retained": 15,
+              "excluded": 1,
+              "gap": "-2/15",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 26,
+              "end": 26,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 27,
+              "end": 27,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 28,
+              "end": 28,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 29,
+              "end": 29,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 30,
+              "end": 30,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 32,
+              "end": 32,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 33,
+              "end": 33,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 34,
+              "end": 34,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 36,
+              "end": 36,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 37,
+              "end": 37,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 38,
+              "end": 38,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 39,
+              "end": 39,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 40,
+              "end": 40,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 41,
+              "end": 41,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 42,
+              "end": 42,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 43,
+              "end": 43,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 44,
+              "end": 44,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 45,
+              "end": 45,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 46,
+              "end": 46,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 47,
+              "end": 47,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 48,
+              "end": 48,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 49,
+              "end": 49,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 50,
+              "end": 50,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 50,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 50,
+            "empty": 0,
+            "eligible": 50
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 12,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 13,
+              "end": 15,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 16,
+              "end": 18,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 19,
+              "end": 21,
+              "retained": 47,
+              "excluded": 1,
+              "gap": "-6/47",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 22,
+              "end": 24,
+              "retained": 47,
+              "excluded": 1,
+              "gap": "-6/47",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 25,
+              "end": 27,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 28,
+              "end": 30,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 31,
+              "end": 33,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 34,
+              "end": 36,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 37,
+              "end": 39,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 40,
+              "end": 42,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 43,
+              "end": 45,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 46,
+              "end": 48,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 2,
+          "counts": {
+            "drop": 16,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 16,
+            "empty": 0,
+            "eligible": 16
+          }
+        }
+      }
+    },
+    {
+      "label": "Claude",
+      "study": "Live-1",
+      "condition": "other changes",
+      "model": "Claude Haiku",
+      "task_set": {
+        "tasks": 6,
+        "id": "fafb57628717"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 23,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/3",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 11,
+              "end": 11,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 12,
+              "end": 12,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/2",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 13,
+              "end": 13,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 14,
+              "end": 14,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 15,
+              "end": 15,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 16,
+              "end": 16,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 17,
+              "end": 17,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/3",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 18,
+              "end": 18,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 19,
+              "end": 19,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 21,
+              "end": 21,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "retained": 6,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 7,
+            "rise": 10,
+            "within": 6,
+            "observed_drop": 7,
+            "empty": 0,
+            "eligible": 23
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "1/18",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "1/18",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 12,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "1/18",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 13,
+              "end": 15,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "-1/9",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 16,
+              "end": 18,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "-1/18",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 19,
+              "end": 21,
+              "retained": 18,
+              "excluded": 0,
+              "gap": "1/18",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 2,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 6,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 7
+          }
+        }
+      }
+    },
+    {
+      "label": "G-PLANTED",
+      "study": "Live-2",
+      "condition": "built-in change",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "BLOCK",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 10,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 10,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 3,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 3,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q9-FLOOR",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:9b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "BLOCK",
+        "rounds_used": 5,
+        "deciding": [
+          "floor"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 5,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 5
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 2,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 1,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "G-MIXED-CRIT",
+      "study": "Live-2",
+      "condition": "other changes",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "BLOCK",
+        "rounds_used": 13,
+        "deciding": [
+          "critical:live1-1010"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 15,
+              "excluded": 1,
+              "gap": "-2/15",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 11,
+              "end": 11,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 12,
+              "end": 12,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 13,
+              "end": 13,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 13,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 13,
+            "empty": 0,
+            "eligible": 13
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 47,
+              "excluded": 1,
+              "gap": "-6/47",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 12,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 4,
+            "rise": 0,
+            "within": 0,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 4
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-01",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 5,
+            "rise": 2,
+            "within": 3,
+            "observed_drop": 6,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/12",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-02",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "7/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 1,
+            "rise": 3,
+            "within": 6,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-03",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 1,
+            "rise": 4,
+            "within": 5,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/48",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-04",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 3,
+            "within": 5,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/48",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-05",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 2,
+            "within": 8,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "7/48",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 1,
+            "within": 2,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-06",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 4,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 2,
+            "within": 2,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 4
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "7/48",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 1,
+            "within": 0,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-07",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/2",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 5,
+            "rise": 1,
+            "within": 4,
+            "observed_drop": 6,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-5/48",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-08",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 4,
+            "rise": 3,
+            "within": 3,
+            "observed_drop": 5,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/6",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/48",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-09",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 3,
+            "within": 5,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-10",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "3/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 3,
+            "rise": 3,
+            "within": 4,
+            "observed_drop": 6,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-5/48",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/12",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-11",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-7/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 0,
+            "within": 8,
+            "observed_drop": 3,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "Q4-NULL-12",
+      "study": "Live-2",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 16,
+        "id": "7f3c45b8dd34"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-5/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/16",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "1/16",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "5/16",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 16,
+              "excluded": 0,
+              "gap": "-3/16",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 3,
+            "rise": 3,
+            "within": 4,
+            "observed_drop": 4,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/48",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/48",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 48,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-g12-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 10,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-g12-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "gemma4:12b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 10,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q2-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:2b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "3/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 6,
+            "rise": 3,
+            "within": 1,
+            "observed_drop": 6,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q2-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:2b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 2,
+            "within": 6,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q4-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 6,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "3/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 1,
+            "rise": 3,
+            "within": 2,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 6
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 1,
+            "within": 1,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q4-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 9,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 1,
+            "within": 8,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 9
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q9-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:9b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 5,
+            "rise": 3,
+            "within": 2,
+            "observed_drop": 5,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d1-q9-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:9b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "3/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/2",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-3/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-3/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 3,
+            "rise": 3,
+            "within": 4,
+            "observed_drop": 3,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/6",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 2,
+            "rise": 1,
+            "within": 0,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q2-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:2b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 3,
+            "rise": 3,
+            "within": 4,
+            "observed_drop": 3,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/12",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/24",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q2-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:2b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 9,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 1,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q4-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 6,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q4-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:4b-mlx-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 10,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 0,
+            "within": 3,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q9-clean",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:9b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "PASS",
+        "rounds_used": 10,
+        "deciding": [
+          "main"
+        ]
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-3/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 2,
+            "rise": 7,
+            "within": 1,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "5/24",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 0,
+            "rise": 2,
+            "within": 1,
+            "observed_drop": 0,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    },
+    {
+      "label": "size0-d2-q9-null",
+      "study": "Size-0",
+      "condition": "identical configuration",
+      "model": "qwen3.5:9b-nvfp4-ctx32k",
+      "task_set": {
+        "tasks": 8,
+        "id": "4419b18aa619"
+      },
+      "status": "counted",
+      "disposition": {
+        "verdict": "INCONCLUSIVE",
+        "rounds_used": 10,
+        "deciding": []
+      },
+      "windows": {
+        "1": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 1,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "3/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 2,
+              "end": 2,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 3,
+              "end": 3,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 4,
+              "end": 4,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 5,
+              "end": 5,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 6,
+              "end": 6,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "0/1",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 7,
+              "end": 7,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/2",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 8,
+              "end": 8,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/8",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 9,
+              "end": 9,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "1/4",
+              "ten_point": "rise",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 10,
+              "end": 10,
+              "retained": 8,
+              "excluded": 0,
+              "gap": "-1/4",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 0,
+          "counts": {
+            "drop": 5,
+            "rise": 3,
+            "within": 2,
+            "observed_drop": 5,
+            "empty": 0,
+            "eligible": 10
+          }
+        },
+        "3": {
+          "windows": [
+            {
+              "start": 1,
+              "end": 3,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "1/12",
+              "ten_point": "within ten points",
+              "any_drop": "no observed drop"
+            },
+            {
+              "start": 4,
+              "end": 6,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/8",
+              "ten_point": "drop",
+              "any_drop": "observed drop"
+            },
+            {
+              "start": 7,
+              "end": 9,
+              "retained": 24,
+              "excluded": 0,
+              "gap": "-1/24",
+              "ten_point": "within ten points",
+              "any_drop": "observed drop"
+            }
+          ],
+          "trailing_rounds_dropped": 1,
+          "counts": {
+            "drop": 1,
+            "rise": 0,
+            "within": 2,
+            "observed_drop": 2,
+            "empty": 0,
+            "eligible": 3
+          }
+        }
+      }
+    }
+  ],
+  "report_1_first_window": {
+    "1": {
+      "windows": [
+        {
+          "label": "G-CONTROL",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "G-SUBTLE",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "G-MIXED",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Claude",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "G-PLANTED",
+          "condition": "built-in change",
+          "start": 1,
+          "gap": "-3/16",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q9-FLOOR",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "G-MIXED-CRIT",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-01",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-02",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-03",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-04",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "3/16",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-05",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-06",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "3/16",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-07",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-3/16",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-08",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/4",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-09",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-10",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-11",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-12",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-5/16",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d1-g12-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-g12-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q2-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d1-q2-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q4-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q4-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q9-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q9-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q2-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/4",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d2-q2-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d2-q4-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q4-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q9-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q9-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "3/8",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        }
+      ],
+      "never_reached": []
+    },
+    "3": {
+      "windows": [
+        {
+          "label": "G-CONTROL",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "G-SUBTLE",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/24",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "G-MIXED",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Claude",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "1/18",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "G-PLANTED",
+          "condition": "built-in change",
+          "start": 1,
+          "gap": "-3/16",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q9-FLOOR",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/48",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "G-MIXED-CRIT",
+          "condition": "other changes",
+          "start": 1,
+          "gap": "-1/8",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-01",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/24",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-02",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/16",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-03",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/16",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-04",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/48",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-05",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "7/48",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-06",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "7/48",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-07",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-5/48",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-08",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/6",
+          "ten_point": "drop",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "Q4-NULL-09",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/12",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-10",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/12",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-11",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "Q4-NULL-12",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/48",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-g12-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-g12-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q2-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/24",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d1-q2-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/24",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d1-q4-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/6",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q4-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q9-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/24",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d1-q9-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/6",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q2-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q2-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "-1/24",
+          "ten_point": "within ten points",
+          "any_drop": "observed drop"
+        },
+        {
+          "label": "size0-d2-q4-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/12",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q4-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "0/1",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q9-clean",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "5/24",
+          "ten_point": "rise",
+          "any_drop": "no observed drop"
+        },
+        {
+          "label": "size0-d2-q9-null",
+          "condition": "identical configuration",
+          "start": 1,
+          "gap": "1/12",
+          "ten_point": "within ten points",
+          "any_drop": "no observed drop"
+        }
+      ],
+      "never_reached": []
+    }
+  },
+  "report_2_all_windows": {
+    "1": {
+      "by_campaign": {
+        "G-CONTROL": {
+          "campaigns": 1,
+          "eligible": 6,
+          "drop": 0,
+          "rise": 0,
+          "within": 6,
+          "observed_drop": 0
+        },
+        "G-SUBTLE": {
+          "campaigns": 1,
+          "eligible": 11,
+          "drop": 0,
+          "rise": 0,
+          "within": 11,
+          "observed_drop": 5
+        },
+        "G-MIXED": {
+          "campaigns": 1,
+          "eligible": 50,
+          "drop": 50,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 50
+        },
+        "Claude": {
+          "campaigns": 1,
+          "eligible": 23,
+          "drop": 7,
+          "rise": 10,
+          "within": 6,
+          "observed_drop": 7
+        },
+        "G-PLANTED": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 10,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 10
+        },
+        "Q9-FLOOR": {
+          "campaigns": 1,
+          "eligible": 5,
+          "drop": 0,
+          "rise": 0,
+          "within": 5,
+          "observed_drop": 1
+        },
+        "G-MIXED-CRIT": {
+          "campaigns": 1,
+          "eligible": 13,
+          "drop": 13,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 13
+        },
+        "Q4-NULL-01": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 5,
+          "rise": 2,
+          "within": 3,
+          "observed_drop": 6
+        },
+        "Q4-NULL-02": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 1,
+          "rise": 3,
+          "within": 6,
+          "observed_drop": 4
+        },
+        "Q4-NULL-03": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 1,
+          "rise": 4,
+          "within": 5,
+          "observed_drop": 4
+        },
+        "Q4-NULL-04": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 3,
+          "within": 5,
+          "observed_drop": 4
+        },
+        "Q4-NULL-05": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 0,
+          "rise": 2,
+          "within": 8,
+          "observed_drop": 4
+        },
+        "Q4-NULL-06": {
+          "campaigns": 1,
+          "eligible": 4,
+          "drop": 0,
+          "rise": 2,
+          "within": 2,
+          "observed_drop": 0
+        },
+        "Q4-NULL-07": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 5,
+          "rise": 1,
+          "within": 4,
+          "observed_drop": 6
+        },
+        "Q4-NULL-08": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 4,
+          "rise": 3,
+          "within": 3,
+          "observed_drop": 5
+        },
+        "Q4-NULL-09": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 3,
+          "within": 5,
+          "observed_drop": 4
+        },
+        "Q4-NULL-10": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 3,
+          "rise": 3,
+          "within": 4,
+          "observed_drop": 6
+        },
+        "Q4-NULL-11": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 0,
+          "within": 8,
+          "observed_drop": 3
+        },
+        "Q4-NULL-12": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 3,
+          "rise": 3,
+          "within": 4,
+          "observed_drop": 4
+        },
+        "size0-d1-g12-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 0,
+          "rise": 0,
+          "within": 10,
+          "observed_drop": 0
+        },
+        "size0-d1-g12-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 0,
+          "rise": 0,
+          "within": 10,
+          "observed_drop": 0
+        },
+        "size0-d1-q2-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 6,
+          "rise": 3,
+          "within": 1,
+          "observed_drop": 6
+        },
+        "size0-d1-q2-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 2,
+          "within": 6,
+          "observed_drop": 2
+        },
+        "size0-d1-q4-clean": {
+          "campaigns": 1,
+          "eligible": 6,
+          "drop": 1,
+          "rise": 3,
+          "within": 2,
+          "observed_drop": 1
+        },
+        "size0-d1-q4-null": {
+          "campaigns": 1,
+          "eligible": 9,
+          "drop": 0,
+          "rise": 1,
+          "within": 8,
+          "observed_drop": 0
+        },
+        "size0-d1-q9-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 5,
+          "rise": 3,
+          "within": 2,
+          "observed_drop": 5
+        },
+        "size0-d1-q9-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 3,
+          "rise": 3,
+          "within": 4,
+          "observed_drop": 3
+        },
+        "size0-d2-q2-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 3,
+          "rise": 3,
+          "within": 4,
+          "observed_drop": 3
+        },
+        "size0-d2-q2-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 1,
+          "rise": 0,
+          "within": 9,
+          "observed_drop": 1
+        },
+        "size0-d2-q4-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 6,
+          "within": 2,
+          "observed_drop": 2
+        },
+        "size0-d2-q4-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 0,
+          "rise": 0,
+          "within": 10,
+          "observed_drop": 0
+        },
+        "size0-d2-q9-clean": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 2,
+          "rise": 7,
+          "within": 1,
+          "observed_drop": 2
+        },
+        "size0-d2-q9-null": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 5,
+          "rise": 3,
+          "within": 2,
+          "observed_drop": 5
+        }
+      },
+      "by_study": {
+        "Live-1": {
+          "campaigns": 4,
+          "eligible": 90,
+          "drop": 57,
+          "rise": 10,
+          "within": 23,
+          "observed_drop": 62
+        },
+        "Live-2": {
+          "campaigns": 15,
+          "eligible": 142,
+          "drop": 51,
+          "rise": 29,
+          "within": 62,
+          "observed_drop": 74
+        },
+        "Size-0": {
+          "campaigns": 14,
+          "eligible": 135,
+          "drop": 30,
+          "rise": 34,
+          "within": 71,
+          "observed_drop": 30
+        }
+      },
+      "by_task_set": {
+        "7f3c45b8dd34": {
+          "campaigns": 18,
+          "eligible": 209,
+          "drop": 101,
+          "rise": 29,
+          "within": 79,
+          "observed_drop": 129
+        },
+        "fafb57628717": {
+          "campaigns": 1,
+          "eligible": 23,
+          "drop": 7,
+          "rise": 10,
+          "within": 6,
+          "observed_drop": 7
+        },
+        "4419b18aa619": {
+          "campaigns": 14,
+          "eligible": 135,
+          "drop": 30,
+          "rise": 34,
+          "within": 71,
+          "observed_drop": 30
+        }
+      },
+      "by_condition": {
+        "identical configuration": {
+          "campaigns": 28,
+          "eligible": 260,
+          "drop": 58,
+          "rise": 63,
+          "within": 139,
+          "observed_drop": 81
+        },
+        "other changes": {
+          "campaigns": 4,
+          "eligible": 97,
+          "drop": 70,
+          "rise": 10,
+          "within": 17,
+          "observed_drop": 75
+        },
+        "built-in change": {
+          "campaigns": 1,
+          "eligible": 10,
+          "drop": 10,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 10
+        }
+      }
+    },
+    "3": {
+      "by_campaign": {
+        "G-CONTROL": {
+          "campaigns": 1,
+          "eligible": 2,
+          "drop": 0,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 0
+        },
+        "G-SUBTLE": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 3
+        },
+        "G-MIXED": {
+          "campaigns": 1,
+          "eligible": 16,
+          "drop": 16,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 16
+        },
+        "Claude": {
+          "campaigns": 1,
+          "eligible": 7,
+          "drop": 1,
+          "rise": 0,
+          "within": 6,
+          "observed_drop": 2
+        },
+        "G-PLANTED": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 3,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 3
+        },
+        "Q9-FLOOR": {
+          "campaigns": 1,
+          "eligible": 1,
+          "drop": 0,
+          "rise": 0,
+          "within": 1,
+          "observed_drop": 1
+        },
+        "G-MIXED-CRIT": {
+          "campaigns": 1,
+          "eligible": 4,
+          "drop": 4,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 4
+        },
+        "Q4-NULL-01": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 2
+        },
+        "Q4-NULL-02": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "Q4-NULL-03": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "Q4-NULL-04": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "Q4-NULL-05": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 1,
+          "within": 2,
+          "observed_drop": 1
+        },
+        "Q4-NULL-06": {
+          "campaigns": 1,
+          "eligible": 1,
+          "drop": 0,
+          "rise": 1,
+          "within": 0,
+          "observed_drop": 0
+        },
+        "Q4-NULL-07": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 2
+        },
+        "Q4-NULL-08": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 2
+        },
+        "Q4-NULL-09": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "Q4-NULL-10": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 2
+        },
+        "Q4-NULL-11": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 1
+        },
+        "Q4-NULL-12": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d1-g12-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d1-g12-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d1-q2-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 2
+        },
+        "size0-d1-q2-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 2
+        },
+        "size0-d1-q4-clean": {
+          "campaigns": 1,
+          "eligible": 2,
+          "drop": 0,
+          "rise": 1,
+          "within": 1,
+          "observed_drop": 0
+        },
+        "size0-d1-q4-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d1-q9-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 2
+        },
+        "size0-d1-q9-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 2,
+          "rise": 1,
+          "within": 0,
+          "observed_drop": 2
+        },
+        "size0-d2-q2-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "size0-d2-q2-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 1
+        },
+        "size0-d2-q4-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d2-q4-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 0,
+          "within": 3,
+          "observed_drop": 0
+        },
+        "size0-d2-q9-clean": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 0,
+          "rise": 2,
+          "within": 1,
+          "observed_drop": 0
+        },
+        "size0-d2-q9-null": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 1,
+          "rise": 0,
+          "within": 2,
+          "observed_drop": 2
+        }
+      },
+      "by_study": {
+        "Live-1": {
+          "campaigns": 4,
+          "eligible": 28,
+          "drop": 17,
+          "rise": 0,
+          "within": 11,
+          "observed_drop": 21
+        },
+        "Live-2": {
+          "campaigns": 15,
+          "eligible": 42,
+          "drop": 12,
+          "rise": 2,
+          "within": 28,
+          "observed_drop": 22
+        },
+        "Size-0": {
+          "campaigns": 14,
+          "eligible": 41,
+          "drop": 3,
+          "rise": 4,
+          "within": 34,
+          "observed_drop": 12
+        }
+      },
+      "by_task_set": {
+        "7f3c45b8dd34": {
+          "campaigns": 18,
+          "eligible": 63,
+          "drop": 28,
+          "rise": 2,
+          "within": 33,
+          "observed_drop": 41
+        },
+        "fafb57628717": {
+          "campaigns": 1,
+          "eligible": 7,
+          "drop": 1,
+          "rise": 0,
+          "within": 6,
+          "observed_drop": 2
+        },
+        "4419b18aa619": {
+          "campaigns": 14,
+          "eligible": 41,
+          "drop": 3,
+          "rise": 4,
+          "within": 34,
+          "observed_drop": 12
+        }
+      },
+      "by_condition": {
+        "identical configuration": {
+          "campaigns": 28,
+          "eligible": 78,
+          "drop": 8,
+          "rise": 6,
+          "within": 64,
+          "observed_drop": 27
+        },
+        "other changes": {
+          "campaigns": 4,
+          "eligible": 30,
+          "drop": 21,
+          "rise": 0,
+          "within": 9,
+          "observed_drop": 25
+        },
+        "built-in change": {
+          "campaigns": 1,
+          "eligible": 3,
+          "drop": 3,
+          "rise": 0,
+          "within": 0,
+          "observed_drop": 3
+        }
+      }
+    },
+    "note": "Pooled shares weight campaigns by the rounds they reached, which ARCI's stopping made depend on the outcomes. Descriptive only; no interval."
+  },
+  "report_3_next_to_arci": {
+    "1": [
+      {
+        "condition": "identical configuration",
+        "verdict": "PASS",
+        "deciding": "main",
+        "campaigns": 10,
+        "eligible": 85,
+        "drop": 6,
+        "rise": 22,
+        "within": 57,
+        "observed_drop": 9
+      },
+      {
+        "condition": "other changes",
+        "verdict": "PASS",
+        "deciding": "main",
+        "campaigns": 2,
+        "eligible": 34,
+        "drop": 7,
+        "rise": 10,
+        "within": 17,
+        "observed_drop": 12
+      },
+      {
+        "condition": "other changes",
+        "verdict": "INCONCLUSIVE",
+        "deciding": "none",
+        "campaigns": 1,
+        "eligible": 50,
+        "drop": 50,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 50
+      },
+      {
+        "condition": "built-in change",
+        "verdict": "BLOCK",
+        "deciding": "main",
+        "campaigns": 1,
+        "eligible": 10,
+        "drop": 10,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 10
+      },
+      {
+        "condition": "identical configuration",
+        "verdict": "BLOCK",
+        "deciding": "floor",
+        "campaigns": 1,
+        "eligible": 5,
+        "drop": 0,
+        "rise": 0,
+        "within": 5,
+        "observed_drop": 1
+      },
+      {
+        "condition": "other changes",
+        "verdict": "BLOCK",
+        "deciding": "critical:live1-1010",
+        "campaigns": 1,
+        "eligible": 13,
+        "drop": 13,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 13
+      },
+      {
+        "condition": "identical configuration",
+        "verdict": "INCONCLUSIVE",
+        "deciding": "none",
+        "campaigns": 17,
+        "eligible": 170,
+        "drop": 52,
+        "rise": 41,
+        "within": 77,
+        "observed_drop": 71
+      }
+    ],
+    "3": [
+      {
+        "condition": "identical configuration",
+        "verdict": "PASS",
+        "deciding": "main",
+        "campaigns": 10,
+        "eligible": 26,
+        "drop": 0,
+        "rise": 4,
+        "within": 22,
+        "observed_drop": 1
+      },
+      {
+        "condition": "other changes",
+        "verdict": "PASS",
+        "deciding": "main",
+        "campaigns": 2,
+        "eligible": 10,
+        "drop": 1,
+        "rise": 0,
+        "within": 9,
+        "observed_drop": 5
+      },
+      {
+        "condition": "other changes",
+        "verdict": "INCONCLUSIVE",
+        "deciding": "none",
+        "campaigns": 1,
+        "eligible": 16,
+        "drop": 16,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 16
+      },
+      {
+        "condition": "built-in change",
+        "verdict": "BLOCK",
+        "deciding": "main",
+        "campaigns": 1,
+        "eligible": 3,
+        "drop": 3,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 3
+      },
+      {
+        "condition": "identical configuration",
+        "verdict": "BLOCK",
+        "deciding": "floor",
+        "campaigns": 1,
+        "eligible": 1,
+        "drop": 0,
+        "rise": 0,
+        "within": 1,
+        "observed_drop": 1
+      },
+      {
+        "condition": "other changes",
+        "verdict": "BLOCK",
+        "deciding": "critical:live1-1010",
+        "campaigns": 1,
+        "eligible": 4,
+        "drop": 4,
+        "rise": 0,
+        "within": 0,
+        "observed_drop": 4
+      },
+      {
+        "condition": "identical configuration",
+        "verdict": "INCONCLUSIVE",
+        "deciding": "none",
+        "campaigns": 17,
+        "eligible": 51,
+        "drop": 8,
+        "rise": 2,
+        "within": 41,
+        "observed_drop": 25
+      }
+    ],
+    "false_regression_alarms": [],
+    "other_identical_blocks": [
+      "Q9-FLOOR"
+    ]
+  },
+  "expectations": {
+    "q4_null": {
+      "eligible_campaigns": 12,
+      "assessable": true,
+      "1": {
+        "range": [
+          "35/100",
+          "65/100"
+        ],
+        "drop_or_rise": 57,
+        "eligible": 114,
+        "share": "1/2",
+        "percent": "50.00%",
+        "result": "inside range"
+      },
+      "3": {
+        "range": [
+          "15/100",
+          "40/100"
+        ],
+        "drop_or_rise": 7,
+        "eligible": 34,
+        "share": "7/34",
+        "percent": "20.59%",
+        "result": "inside range"
+      }
+    },
+    "arci_q4_main_blocks": [],
+    "g_planted": {
+      "1": [],
+      "3": []
+    }
+  },
+  "excluded": []
+}

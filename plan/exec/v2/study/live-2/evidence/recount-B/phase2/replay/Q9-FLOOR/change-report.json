@@ -1,0 +1,188 @@
+{
+  "schema": "arci-change-report/1",
+  "verdict": "BLOCK",
+  "exit_code": 1,
+  "explanation": "The new version's pass rate is below the floor 4/5.",
+  "margin": "1/10",
+  "baseline_passes": 1,
+  "candidate_passes": 1,
+  "pairs": 80,
+  "rounds": 5,
+  "cap": 80,
+  "stop_reason": "crossing",
+  "budget": {
+    "launches": 11,
+    "elapsed_minutes": "491656638583/30000000000",
+    "cost_usd": null,
+    "caps": {},
+    "admission_estimates_usd": [],
+    "reasons": []
+  },
+  "cost_fields": {},
+  "threshold": "40",
+  "block_threshold": "80",
+  "cluster": "round",
+  "floor": "4/5",
+  "critical_margin": null,
+  "critical_losses": {},
+  "flags": [],
+  "history": [
+    {
+      "round": 1,
+      "pairs": 16,
+      "losses": 1,
+      "gains": 0,
+      "pass_wealth": "1.016",
+      "block_wealth": "0.9872",
+      "crossed": "none",
+      "verdict": "INCONCLUSIVE",
+      "components": {
+        "Main PASS": {
+          "wealth": "1.016",
+          "crossed": false
+        },
+        "Main BLOCK": {
+          "wealth": "0.9872",
+          "crossed": false
+        },
+        "Floor PASS": {
+          "wealth": "0.6250",
+          "crossed": false
+        },
+        "Floor BLOCK": {
+          "wealth": "2.500",
+          "crossed": false
+        }
+      },
+      "critical_block": {}
+    },
+    {
+      "round": 2,
+      "pairs": 32,
+      "losses": 1,
+      "gains": 0,
+      "pass_wealth": "1.058",
+      "block_wealth": "0.9536",
+      "crossed": "none",
+      "verdict": "INCONCLUSIVE",
+      "components": {
+        "Main PASS": {
+          "wealth": "1.058",
+          "crossed": false
+        },
+        "Main BLOCK": {
+          "wealth": "0.9536",
+          "crossed": false
+        },
+        "Floor PASS": {
+          "wealth": "0.4062",
+          "crossed": false
+        },
+        "Floor BLOCK": {
+          "wealth": "6.500",
+          "crossed": false
+        }
+      },
+      "critical_block": {}
+    },
+    {
+      "round": 3,
+      "pairs": 48,
+      "losses": 1,
+      "gains": 0,
+      "pass_wealth": "1.102",
+      "block_wealth": "0.9213",
+      "crossed": "none",
+      "verdict": "INCONCLUSIVE",
+      "components": {
+        "Main PASS": {
+          "wealth": "1.102",
+          "crossed": false
+        },
+        "Main BLOCK": {
+          "wealth": "0.9213",
+          "crossed": false
+        },
+        "Floor PASS": {
+          "wealth": "0.2734",
+          "crossed": false
+        },
+        "Floor BLOCK": {
+          "wealth": "17.50",
+          "crossed": false
+        }
+      },
+      "critical_block": {}
+    },
+    {
+      "round": 4,
+      "pairs": 64,
+      "losses": 1,
+      "gains": 1,
+      "pass_wealth": "1.178",
+      "block_wealth": "0.8707",
+      "crossed": "none",
+      "verdict": "INCONCLUSIVE",
+      "components": {
+        "Main PASS": {
+          "wealth": "1.178",
+          "crossed": false
+        },
+        "Main BLOCK": {
+          "wealth": "0.8707",
+          "crossed": false
+        },
+        "Floor PASS": {
+          "wealth": "0.1960",
+          "crossed": false
+        },
+        "Floor BLOCK": {
+          "wealth": "46.08",
+          "crossed": false
+        }
+      },
+      "critical_block": {}
+    },
+    {
+      "round": 5,
+      "pairs": 80,
+      "losses": 1,
+      "gains": 1,
+      "pass_wealth": "1.228",
+      "block_wealth": "0.8415",
+      "crossed": "none",
+      "verdict": "BLOCK",
+      "components": {
+        "Main PASS": {
+          "wealth": "1.228",
+          "crossed": false
+        },
+        "Main BLOCK": {
+          "wealth": "0.8415",
+          "crossed": false
+        },
+        "Floor PASS": {
+          "wealth": "0.1386",
+          "crossed": false
+        },
+        "Floor BLOCK": {
+          "wealth": "130.5",
+          "crossed": true
+        }
+      },
+      "critical_block": {}
+    }
+  ],
+  "losses": {},
+  "assumptions": "Conditions for the campaign bound:\nFix the rule, tasks, inputs, versions, common grading criterion and retry policy before evaluation.\nUse fresh answers, fixed task laws and the registered pairing and order. Never omit or replace rounds. Label infrastructure failures as errors.\nRounds must be independent; tasks within a round may be dependent. Launch order must have no effect.\nUnder these conditions, a wrong PASS has probability at most 2.5%. Naming any false BLOCK component has probability at most 2.5%.",
+  "coverage": "Manifest sizes and digests verified. Launch output is optional and checked when present.",
+  "provenance": {
+    "arci_version": "3.5.0",
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64",
+    "python_implementation": "CPython",
+    "python_version": "3.14.6"
+  },
+  "replay": "Run `arci verdict` with the registered rule and both arms' scored snapshots in round order. Exclude discovery."
+}

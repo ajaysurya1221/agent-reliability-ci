@@ -1,0 +1,661 @@
+{
+  "record_sha256": "0bf1aec868e21cea9754d7f529977255456b13d9a3bc52f5514c917e6554daaf",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "f003b5a745d0b68835eb1a89e42478a73f4d81292de1406717c171719bc1bd96",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "live1-1001",
+      "live1-1002",
+      "live1-1003",
+      "live1-1004",
+      "live1-1005",
+      "live1-1006",
+      "live1-1007",
+      "live1-1008",
+      "live1-1009",
+      "live1-1010",
+      "live1-1011",
+      "live1-1012",
+      "live1-1013",
+      "live1-1014",
+      "live1-1015",
+      "live1-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 10,
+    "max_errored_pairs": 2,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "phase2/Q4-NULL-04/round-001/baseline.snapshot.jsonl",
+      "sha256": "05a61575824a0caaaad462b94c297fcb1f0f3f9ed37e5889770424ff4e09cb91",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-002/baseline.snapshot.jsonl",
+      "sha256": "34b7bb83ec9b79bcaba2388db3bbad1245d76489217c8a35e5fad9e341463a9a",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-003/baseline.snapshot.jsonl",
+      "sha256": "ac83b3d0b459dd9189e6ce1099ec3638dd7ae0342c0af717ce7ca67691d0ded0",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-004/baseline.snapshot.jsonl",
+      "sha256": "23553d551837c613dc580b211328334bf73f68a06afcde07b1ea9a22d91714de",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-005/baseline.snapshot.jsonl",
+      "sha256": "1ac82ecf32d79268f766771f4019201b9041ce1d920c51ac95766c3ce4a5ac7b",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-006/baseline.snapshot.jsonl",
+      "sha256": "1ed33aa644c3f065bf173025189f24736176e3e53a27d2c7e4b4d86ab5b5a51e",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-007/baseline.snapshot.jsonl",
+      "sha256": "14fb0e086ad2accc12c91091d9ff54a5ad417b3f7120b599eb80c8e6925dc8cc",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-008/baseline.snapshot.jsonl",
+      "sha256": "168f579c1c0b99cf3fb45f55085a87eaf13e57b806c7356d396b0e8eb31dbda8",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-009/baseline.snapshot.jsonl",
+      "sha256": "3b1449d8775eccee0dec2b256607aba3563cc14c8524799a6b9d24216d92fa55",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-010/baseline.snapshot.jsonl",
+      "sha256": "dc9f285d53d30386f2020f65a1171d6d750c7af79f7790ba1844ad021a32578e",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-001/candidate.snapshot.jsonl",
+      "sha256": "3fd303905ae4b7d8e9d7d40473ccc4a71198a14fdba5030cea672d897fb50e2f",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-002/candidate.snapshot.jsonl",
+      "sha256": "5c907df388177632323c7006f530b48e8c36f47e06c1d1a6aadcdce3c494ad93",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-003/candidate.snapshot.jsonl",
+      "sha256": "bf5bc14f80b98c89ad7115b3ea172ed556a0ab208d8664a5ef55e2cc14c8e039",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-004/candidate.snapshot.jsonl",
+      "sha256": "7d55a9d465e9463cae9cc579274b71356bb22f09c358eb7c5a469f23d7437bb9",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-005/candidate.snapshot.jsonl",
+      "sha256": "c6a393ed4d9ed2852e5d696215f1fa6c3d56202ea3b8ca974e1cde990184227f",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-006/candidate.snapshot.jsonl",
+      "sha256": "618431537fa54110f0167c550250365cd693ad757f86d7d4b49c178e6f193400",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-007/candidate.snapshot.jsonl",
+      "sha256": "076bdb7114f012282273b307eca8f8bd5a6c050a7052bc4e4d649981895522d3",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-008/candidate.snapshot.jsonl",
+      "sha256": "c86a8cc4d35c4a885ed65587858e75c73be3d91189a1a17bb2eb94431e721313",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-009/candidate.snapshot.jsonl",
+      "sha256": "3afd8a464cfae785d0a98985a1d969be8e6eaf2483adfe06359a6cc5ba51569a",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "phase2/Q4-NULL-04/round-010/candidate.snapshot.jsonl",
+      "sha256": "ce78a46f35abe346e67e25cc3557266ef08bce6373f3f8d0fe718804f6ad4ae3",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    }
+  ],
+  "rounds_registered": 10,
+  "rounds_supplied": 10,
+  "last_round_evaluated": 10,
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "d856f3675f41221379483c1654fb712c24df1b577a790ac9ad703511b851e99d"
+    },
+    {
+      "round": 2,
+      "outcomes_sha256": "b76999e8d1c7d38b5a5b41d83629b17c8995eb45fd0392e97759adc43536392f"
+    },
+    {
+      "round": 3,
+      "outcomes_sha256": "7bafa7ff5460ebcfe81257569bdc8ea0bab14c6007e40f94b151c232dbf56f43"
+    },
+    {
+      "round": 4,
+      "outcomes_sha256": "1dc77d84df22a01170f512baaf9d16bcd9f90a49f18d3214f332f2dfa9a50a2c"
+    },
+    {
+      "round": 5,
+      "outcomes_sha256": "da8285522334404c59d86a3ecd489462ef29ceba7761742451f35930c03b3679"
+    },
+    {
+      "round": 6,
+      "outcomes_sha256": "7753d72a8c7ae40e63abf609831af3480c6c29fbf53139e96fb4563af428da26"
+    },
+    {
+      "round": 7,
+      "outcomes_sha256": "00af74fa57fe8a56bab00ace7e0dc9dda053cc9238ec56e5271175501feb852d"
+    },
+    {
+      "round": 8,
+      "outcomes_sha256": "a95e62c109ee890ea074102eaaebdfbb9654c07a14e593c3cf20d8486d198c0f"
+    },
+    {
+      "round": 9,
+      "outcomes_sha256": "7e8888a9c45e76bfd602b7e095888a43fb4b1fef6eff9d7399fd7ad4e994c3e8"
+    },
+    {
+      "round": 10,
+      "outcomes_sha256": "f8804fab6b8662c36c57f15158d13376c620483560ea2540da591f96efcf09c8"
+    }
+  ],
+  "history": [
+    {
+      "round": 1,
+      "pairs": 16,
+      "counts": {
+        "minus": 3,
+        "zero": 7,
+        "plus": 6,
+        "errored": 0
+      },
+      "pass_wealth": "2.86126e+00",
+      "block_wealth": "1.48191e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 2,
+      "pairs": 32,
+      "counts": {
+        "minus": 8,
+        "zero": 13,
+        "plus": 11,
+        "errored": 0
+      },
+      "pass_wealth": "2.09125e+00",
+      "block_wealth": "7.14845e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 3,
+      "pairs": 48,
+      "counts": {
+        "minus": 12,
+        "zero": 23,
+        "plus": 13,
+        "errored": 0
+      },
+      "pass_wealth": "1.16079e+00",
+      "block_wealth": "6.65970e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 4,
+      "pairs": 64,
+      "counts": {
+        "minus": 15,
+        "zero": 33,
+        "plus": 16,
+        "errored": 0
+      },
+      "pass_wealth": "1.36292e+00",
+      "block_wealth": "3.85482e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 5,
+      "pairs": 80,
+      "counts": {
+        "minus": 20,
+        "zero": 40,
+        "plus": 20,
+        "errored": 0
+      },
+      "pass_wealth": "1.03946e+00",
+      "block_wealth": "2.62097e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 6,
+      "pairs": 96,
+      "counts": {
+        "minus": 22,
+        "zero": 49,
+        "plus": 25,
+        "errored": 0
+      },
+      "pass_wealth": "2.93490e+00",
+      "block_wealth": "7.32075e-03",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 7,
+      "pairs": 112,
+      "counts": {
+        "minus": 26,
+        "zero": 59,
+        "plus": 27,
+        "errored": 0
+      },
+      "pass_wealth": "1.97226e+00",
+      "block_wealth": "6.88764e-03",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 8,
+      "pairs": 128,
+      "counts": {
+        "minus": 30,
+        "zero": 68,
+        "plus": 30,
+        "errored": 0
+      },
+      "pass_wealth": "1.74332e+00",
+      "block_wealth": "4.97310e-03",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 9,
+      "pairs": 144,
+      "counts": {
+        "minus": 33,
+        "zero": 76,
+        "plus": 35,
+        "errored": 0
+      },
+      "pass_wealth": "3.47620e+00",
+      "block_wealth": "1.71588e-03",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 10,
+      "pairs": 160,
+      "counts": {
+        "minus": 36,
+        "zero": 86,
+        "plus": 38,
+        "errored": 0
+      },
+      "pass_wealth": "4.27086e+00",
+      "block_wealth": "1.00529e-03",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "live1-1001",
+      "pairs": 10,
+      "baseline_successes": 6,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 4,
+        "zero": 3,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1002",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 7,
+      "counts": {
+        "minus": 1,
+        "zero": 6,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1003",
+      "pairs": 10,
+      "baseline_successes": 3,
+      "candidate_successes": 6,
+      "counts": {
+        "minus": 2,
+        "zero": 3,
+        "plus": 5,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1004",
+      "pairs": 10,
+      "baseline_successes": 7,
+      "candidate_successes": 6,
+      "counts": {
+        "minus": 2,
+        "zero": 7,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1005",
+      "pairs": 10,
+      "baseline_successes": 4,
+      "candidate_successes": 8,
+      "counts": {
+        "minus": 2,
+        "zero": 2,
+        "plus": 6,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1006",
+      "pairs": 10,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 1,
+        "zero": 8,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1007",
+      "pairs": 10,
+      "baseline_successes": 8,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 5,
+        "zero": 3,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1008",
+      "pairs": 10,
+      "baseline_successes": 7,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 4,
+        "zero": 4,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1009",
+      "pairs": 10,
+      "baseline_successes": 3,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 2,
+        "zero": 5,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1010",
+      "pairs": 10,
+      "baseline_successes": 0,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 0,
+        "zero": 10,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1011",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 2,
+      "counts": {
+        "minus": 4,
+        "zero": 5,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1012",
+      "pairs": 10,
+      "baseline_successes": 3,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 2,
+        "zero": 5,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1013",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 7,
+      "counts": {
+        "minus": 2,
+        "zero": 4,
+        "plus": 4,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1014",
+      "pairs": 10,
+      "baseline_successes": 2,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 2,
+        "zero": 8,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1015",
+      "pairs": 10,
+      "baseline_successes": 4,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 1,
+        "zero": 7,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1016",
+      "pairs": 10,
+      "baseline_successes": 2,
+      "candidate_successes": 2,
+      "counts": {
+        "minus": 2,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      }
+    }
+  ],
+  "stopped_at_round": 10,
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "no test crossed"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.",
+    "The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.",
+    "ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 10. It did not verify execution or any of those conditions.",
+    "Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.",
+    "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  ],
+  "notices": [
+    "rounds were assigned from the order of the files given",
+    "10 of 10 registered rounds supplied",
+    "if every further pair is a non-errored tie, PASS is not reached inside the registered rounds"
+  ],
+  "previous_sha256": "a4a6179cdc7782560073c12fde98876a2984d971d36ac4ce399f9863602764eb"
+}

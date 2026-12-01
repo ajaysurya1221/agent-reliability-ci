@@ -1,0 +1,69 @@
+{
+  "baseline": "/opt/homebrew/opt/python@3.14/bin/python3.14 /private/var/tmp/arci-live2/run/harness/live2_agent.py --model qwen3.5:4b-mlx-ctx32k --arm base --tasks study --out '{out}' --receipts /private/var/tmp/arci-live2/run/campaigns/Q4-NULL-01/receipts --campaign=Q4-NULL-01",
+  "candidate": "/opt/homebrew/opt/python@3.14/bin/python3.14 /private/var/tmp/arci-live2/run/harness/live2_agent.py --model qwen3.5:4b-mlx-ctx32k --arm base --tasks study --out '{out}' --receipts /private/var/tmp/arci-live2/run/campaigns/Q4-NULL-01/receipts --campaign=Q4-NULL-01",
+  "format": "jsonl",
+  "margin": "1/10",
+  "max_rounds": 10,
+  "timeout_seconds": 7200.0,
+  "tasks": [
+    "live1-1001",
+    "live1-1002",
+    "live1-1003",
+    "live1-1004",
+    "live1-1005",
+    "live1-1006",
+    "live1-1007",
+    "live1-1008",
+    "live1-1009",
+    "live1-1010",
+    "live1-1011",
+    "live1-1012",
+    "live1-1013",
+    "live1-1014",
+    "live1-1015",
+    "live1-1016"
+  ],
+  "rule_sha256": "f003b5a745d0b68835eb1a89e42478a73f4d81292de1406717c171719bc1bd96",
+  "arm_order": [
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ]
+  ]
+}

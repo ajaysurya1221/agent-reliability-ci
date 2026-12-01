@@ -1,0 +1,651 @@
+{
+  "record_sha256": "ae97600155f2f9f1fe40280673deadd0da754e40ea037c7e33998b93e0d08b14",
+  "schema_version": "arci-change-decision/2",
+  "rule": {
+    "schema_version": "arci-change/2",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "live1-1001",
+      "live1-1002",
+      "live1-1003",
+      "live1-1004",
+      "live1-1005",
+      "live1-1006",
+      "live1-1007",
+      "live1-1008",
+      "live1-1009",
+      "live1-1010",
+      "live1-1011",
+      "live1-1012",
+      "live1-1013",
+      "live1-1014",
+      "live1-1015",
+      "live1-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 25,
+    "max_errored_pairs": 4,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true,
+    "cluster": "none",
+    "floor": null,
+    "critical": [
+      "live1-1010"
+    ],
+    "critical_margin": "0"
+  },
+  "rule_sha256": "f153eec8290e748f8b6fcccdf966690eeb7e201589eb601d16b2195f418b9d77",
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "phase2/G-MIXED-CRIT/round-001/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-002/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-003/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-004/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-005/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-006/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-007/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-008/baseline.snapshot.jsonl",
+      "sha256": "1f002e15c43efa39656316160bc6a44d977e58843aba64d1040918995eed1700",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-009/baseline.snapshot.jsonl",
+      "sha256": "7b43bd1ab6c92b7092242b9041c6d2cfe0ecdf044b9dc4eed6cadbd12cbb271f",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-001/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-002/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-003/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-004/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-005/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-006/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-007/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-008/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "phase2/G-MIXED-CRIT/round-009/candidate.snapshot.jsonl",
+      "sha256": "f4f4b1dee229b54c984f0d1803adc756c88eef621f6b987a331acff269b71da4",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    }
+  ],
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 2,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 3,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 4,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 5,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 6,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 7,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 8,
+      "outcomes_sha256": "f5064a4a4382933ce39b39cfcdd61e8ebb895a6ca1cea80bed00947b785e2849"
+    },
+    {
+      "round": 9,
+      "outcomes_sha256": "fa100807f20843eb7b4dfa1687677b56b48165c292b36e3bcf936367b144be0c"
+    }
+  ],
+  "rounds_registered": 25,
+  "rounds_supplied": 9,
+  "last_round_evaluated": 9,
+  "stopped_at_round": 9,
+  "history": [
+    {
+      "round": 1,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "6.79213e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.04342e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "1.37500e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 2,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "4.82727e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.08880e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "1.90625e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 3,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "3.56940e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.13623e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "2.66406e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 4,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "2.72509e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.18579e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "3.75195e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 5,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "2.13154e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.23760e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "5.32275e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 6,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.69667e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.29174e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "7.60266e+00",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 7,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.36707e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.34834e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "1.09271e+01",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 8,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.11064e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.40751e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "1.57946e+01",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 9,
+      "errored_pairs": 1,
+      "main_pass": {
+        "wealth": "6.57650e-02",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "9.61317e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [
+        {
+          "wealth": "2.29469e+01",
+          "crossed": false,
+          "task_id": "live1-1010"
+        }
+      ],
+      "verdict": "INCONCLUSIVE"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "live1-1001",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1002",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1003",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1004",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1005",
+      "pairs": 9,
+      "baseline_successes": 0,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 0,
+        "zero": 8,
+        "plus": 0,
+        "errored": 1
+      }
+    },
+    {
+      "task_id": "live1-1006",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1007",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1008",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1009",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1010",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 9,
+        "zero": 0,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1011",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1012",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1013",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1014",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1015",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 9,
+        "zero": 0,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1016",
+      "pairs": 9,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 0,
+        "zero": 9,
+        "plus": 0,
+        "errored": 0
+      }
+    }
+  ],
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "Still below the required threshold: main PASS. No BLOCK crossing."
+  ],
+  "previous_sha256": "58c09774c7b78d15cba3d294375d93ec65b0d3e43886cc8389d685d32a78a4a4"
+}

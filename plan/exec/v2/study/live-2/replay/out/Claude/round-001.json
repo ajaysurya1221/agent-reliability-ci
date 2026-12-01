@@ -1,0 +1,161 @@
+{
+  "record_sha256": "24e9c8911ae7b015bbba35166cfada89803772153e1eabd9a36e7b29ddd2af2a",
+  "schema_version": "arci-change-decision/2",
+  "rule": {
+    "schema_version": "arci-change/2",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "block-big-drop",
+      "block-close",
+      "inconclusive-cap",
+      "inconclusive-few",
+      "pass-equal",
+      "pass-small-gap"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 80,
+    "max_errored_pairs": 5,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true,
+    "cluster": "round",
+    "floor": null,
+    "critical": [],
+    "critical_margin": "0"
+  },
+  "rule_sha256": "af941096e9480ab73167bfda9576de2d27da961de213b408307b9cb2f0487106",
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "plan/exec/v2/study/live-1/evidence/claude/campaign/round-001/baseline.snapshot.jsonl",
+      "sha256": "74fc80d0bf0a262c611e70ec9018343beda6c63b3e778b658a7ca894545b4019",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-1/evidence/claude/campaign/round-001/candidate.snapshot.jsonl",
+      "sha256": "1807b9759c8fec65fb4b41ce528a6f348fcfd15c4cc30fdc845cdd8a2cbb301f",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    }
+  ],
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "4f9b714b2e1565a60f8880e59f9736497a43d5a24f74307839bb06f5e1681405"
+    }
+  ],
+  "rounds_registered": 80,
+  "rounds_supplied": 1,
+  "last_round_evaluated": 1,
+  "stopped_at_round": 1,
+  "history": [
+    {
+      "round": 1,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.04166e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "9.65909e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "block-big-drop",
+      "pairs": 1,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "block-close",
+      "pairs": 1,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "inconclusive-cap",
+      "pairs": 1,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "inconclusive-few",
+      "pairs": 1,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "pass-equal",
+      "pairs": 1,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "pass-small-gap",
+      "pairs": 1,
+      "baseline_successes": 0,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 0,
+        "zero": 1,
+        "plus": 0,
+        "errored": 0
+      }
+    }
+  ],
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "Still below the required threshold: main PASS. No BLOCK crossing."
+  ],
+  "previous_sha256": null
+}

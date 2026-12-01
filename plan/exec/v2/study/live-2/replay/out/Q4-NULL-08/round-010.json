@@ -1,0 +1,633 @@
+{
+  "record_sha256": "cab322792af3c6b34534a83bda8919302641ffbb2f2ffa498f1d1ec6298df358",
+  "schema_version": "arci-change-decision/2",
+  "rule": {
+    "schema_version": "arci-change/2",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "live1-1001",
+      "live1-1002",
+      "live1-1003",
+      "live1-1004",
+      "live1-1005",
+      "live1-1006",
+      "live1-1007",
+      "live1-1008",
+      "live1-1009",
+      "live1-1010",
+      "live1-1011",
+      "live1-1012",
+      "live1-1013",
+      "live1-1014",
+      "live1-1015",
+      "live1-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 80,
+    "max_errored_pairs": 13,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true,
+    "cluster": "round",
+    "floor": null,
+    "critical": [],
+    "critical_margin": "0"
+  },
+  "rule_sha256": "17f936bb942f754a7a831d6aa4ee0608c14fbdf95180d3c752445d6395c8a073",
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-001/baseline.snapshot.jsonl",
+      "sha256": "ed0d3b5d0548057cad179a79900820ff63cb67f4c17b7426caf1a0b98e2ea560",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-002/baseline.snapshot.jsonl",
+      "sha256": "0fe56f6aed354e0d735ad9b2aa12961b89aa4a5829f1227047fdbf0000464e74",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-003/baseline.snapshot.jsonl",
+      "sha256": "ebe71668a181b187f7828ae789c313fd8bd02a32bd9ee59a191e7d8141ee81ec",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-004/baseline.snapshot.jsonl",
+      "sha256": "3c48f9cdb92de5e14c72a9c98a1a3d5c725bf1554e8f6a247ebdfedb199cda76",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-005/baseline.snapshot.jsonl",
+      "sha256": "4b26aa4af921e40a24ab748a6ca24a6609388b04852b5a91aaa3cf09f646959a",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-006/baseline.snapshot.jsonl",
+      "sha256": "389d0986a2afc1e2b45d592130f3fb79f1505a7e6bd54d08888b5aacf8063a00",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-007/baseline.snapshot.jsonl",
+      "sha256": "f684d6eafafe4032c458ba0cdbbd866fe6c2c85107c4d0f1b88a7d75c39cff5a",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-008/baseline.snapshot.jsonl",
+      "sha256": "356d366c430f96b7119aaea1d57dd3b34bb66986cd0292ba5e0eb4d647c1bb79",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-009/baseline.snapshot.jsonl",
+      "sha256": "f4156310e5fcc1cc475b9b6336a138a3c899a05c5708360b5335c6f30545ebfb",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-010/baseline.snapshot.jsonl",
+      "sha256": "99607e73fe0b279401d40a78edeb77e87c379631809ff882256ff2f4ee3154a1",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-001/candidate.snapshot.jsonl",
+      "sha256": "c1acf705a0459df5d7f5d998e30cc0b751fb86c130e42788c1b658aacba699a7",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-002/candidate.snapshot.jsonl",
+      "sha256": "1a00f39cd289d7f8dd2cfc67cd24626866816b371aa81d5fdb4320001ac566ba",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-003/candidate.snapshot.jsonl",
+      "sha256": "bd6573f1e0f789810027fa011494a4f80319ba9f8255d98d2367d2696501c2ca",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-004/candidate.snapshot.jsonl",
+      "sha256": "85c6e4a581969137b40b4fc53bac481a48d26adf7ea1d8f39e4291c976661354",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-005/candidate.snapshot.jsonl",
+      "sha256": "8299133cf012399b981fc4f46cb0fb7f3731a019e4cdb6f7772cb9d1e63faeb3",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-006/candidate.snapshot.jsonl",
+      "sha256": "9f95ecc7985d81a82d7b99f3ea998a5c72a8952ad97262e17387c9dc7810748f",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-007/candidate.snapshot.jsonl",
+      "sha256": "497177159bc587534b70269bfd46c98b907960c503754260f2c2b8d5f3722c5d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-008/candidate.snapshot.jsonl",
+      "sha256": "fb999c93fd93b7d133a76a757cd0d8b6ea033db8fc0e493dc27eeb8f75900048",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-009/candidate.snapshot.jsonl",
+      "sha256": "ff25c04a661ee2f9c3eb44b039bab0761c239c142f02f16e04dd70d8221e4822",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "plan/exec/v2/study/live-2/evidence/campaigns/Q4-NULL-08/campaign/round-010/candidate.snapshot.jsonl",
+      "sha256": "5c76993b9b034feeba6560699f961c7d54467f37df97e3d57534d26fc6245035",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    }
+  ],
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "1a9ac20cea73be81d21788618679f5a681bbadcb80671fa719ac336a86faf427"
+    },
+    {
+      "round": 2,
+      "outcomes_sha256": "dbb5522e05cdc50e95d5a2919ffba1ecffcf65c3914c90af1168dfeb3a1c7915"
+    },
+    {
+      "round": 3,
+      "outcomes_sha256": "60128251be04b71068b18ac97a55c98147e7fff5b970713a1ef5de96aa411052"
+    },
+    {
+      "round": 4,
+      "outcomes_sha256": "b0be93b602f8204108647446d7617b6560c63a4592624f0f4ab8eee861d93bcc"
+    },
+    {
+      "round": 5,
+      "outcomes_sha256": "5cafd9fbc84ef0030c062fb490107043088b16c2e72c1c8beef87375b19b3193"
+    },
+    {
+      "round": 6,
+      "outcomes_sha256": "59483c7c6ba0c428b7e18f1c000f5ea05c6510ddae556e1e8ee1abc2d4d4f3a1"
+    },
+    {
+      "round": 7,
+      "outcomes_sha256": "a398b6a480de2727a6c9af7427212f7e8e03018779997192f52589d1d181e564"
+    },
+    {
+      "round": 8,
+      "outcomes_sha256": "93743432feab64186e96dc79e56183254c57f1ada76b2c3a7419b9c6907c175e"
+    },
+    {
+      "round": 9,
+      "outcomes_sha256": "1de0c7064f9cec30d8c6c57159d5e2055b936211d3e7fa73b440785932ca12ea"
+    },
+    {
+      "round": 10,
+      "outcomes_sha256": "01dbf43dacee837c48b80f8cd2e9895f56642cea2775fc46638c2c20b91bf84f"
+    }
+  ],
+  "rounds_registered": 80,
+  "rounds_supplied": 10,
+  "last_round_evaluated": 10,
+  "stopped_at_round": 10,
+  "history": [
+    {
+      "round": 1,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "9.37500e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.05113e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 2,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "9.52039e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.03762e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 3,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "9.17527e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.06870e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 4,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.00269e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "9.86137e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 5,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "9.66151e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.01549e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 6,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.00622e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "9.80833e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 7,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "9.69543e-01",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "1.01001e+00",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 8,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.08518e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "9.10972e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 9,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.18768e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "8.41907e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "round": 10,
+      "errored_pairs": 0,
+      "main_pass": {
+        "wealth": "1.23801e+00",
+        "crossed": false
+      },
+      "main_block": {
+        "wealth": "8.13803e-01",
+        "crossed": false
+      },
+      "floor_pass": null,
+      "floor_block": null,
+      "critical_block": [],
+      "verdict": "INCONCLUSIVE"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "live1-1001",
+      "pairs": 10,
+      "baseline_successes": 6,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 3,
+        "zero": 6,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1002",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 3,
+      "counts": {
+        "minus": 3,
+        "zero": 6,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1003",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 2,
+      "counts": {
+        "minus": 3,
+        "zero": 7,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1004",
+      "pairs": 10,
+      "baseline_successes": 8,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 4,
+        "zero": 5,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1005",
+      "pairs": 10,
+      "baseline_successes": 4,
+      "candidate_successes": 3,
+      "counts": {
+        "minus": 2,
+        "zero": 7,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1006",
+      "pairs": 10,
+      "baseline_successes": 1,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 1,
+        "zero": 8,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1007",
+      "pairs": 10,
+      "baseline_successes": 5,
+      "candidate_successes": 5,
+      "counts": {
+        "minus": 2,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1008",
+      "pairs": 10,
+      "baseline_successes": 2,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 1,
+        "zero": 6,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1009",
+      "pairs": 10,
+      "baseline_successes": 1,
+      "candidate_successes": 3,
+      "counts": {
+        "minus": 1,
+        "zero": 6,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1010",
+      "pairs": 10,
+      "baseline_successes": 0,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 0,
+        "zero": 10,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1011",
+      "pairs": 10,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 3,
+        "zero": 4,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1012",
+      "pairs": 10,
+      "baseline_successes": 4,
+      "candidate_successes": 4,
+      "counts": {
+        "minus": 2,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1013",
+      "pairs": 10,
+      "baseline_successes": 3,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 2,
+        "zero": 8,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1014",
+      "pairs": 10,
+      "baseline_successes": 3,
+      "candidate_successes": 3,
+      "counts": {
+        "minus": 2,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1015",
+      "pairs": 10,
+      "baseline_successes": 6,
+      "candidate_successes": 7,
+      "counts": {
+        "minus": 2,
+        "zero": 5,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "live1-1016",
+      "pairs": 10,
+      "baseline_successes": 1,
+      "candidate_successes": 2,
+      "counts": {
+        "minus": 1,
+        "zero": 7,
+        "plus": 2,
+        "errored": 0
+      }
+    }
+  ],
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "Still below the required threshold: main PASS. No BLOCK crossing."
+  ],
+  "previous_sha256": "9533ffe590e60dc2104ccfe5864cf162ca481ed0dba8ef1f0489fe818fab7140"
+}

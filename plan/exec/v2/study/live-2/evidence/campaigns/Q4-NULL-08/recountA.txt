@@ -1,0 +1,22 @@
+canonical_rule_source=3.0.0
+discovery_audited=16 scored=320 delivery_errors=0
+campaign=Q4-NULL-08 round=1 side=baseline passes=7/16
+campaign=Q4-NULL-08 round=1 side=candidate passes=3/16
+campaign=Q4-NULL-08 round=2 side=baseline passes=8/16
+campaign=Q4-NULL-08 round=2 side=candidate passes=7/16
+campaign=Q4-NULL-08 round=3 side=baseline passes=5/16
+campaign=Q4-NULL-08 round=3 side=candidate passes=2/16
+campaign=Q4-NULL-08 round=4 side=baseline passes=5/16
+campaign=Q4-NULL-08 round=4 side=candidate passes=7/16
+campaign=Q4-NULL-08 round=5 side=baseline passes=6/16
+campaign=Q4-NULL-08 round=5 side=candidate passes=3/16
+campaign=Q4-NULL-08 round=6 side=baseline passes=5/16
+campaign=Q4-NULL-08 round=6 side=candidate passes=5/16
+campaign=Q4-NULL-08 round=7 side=baseline passes=7/16
+campaign=Q4-NULL-08 round=7 side=candidate passes=4/16
+campaign=Q4-NULL-08 round=8 side=baseline passes=4/16
+campaign=Q4-NULL-08 round=8 side=candidate passes=7/16
+campaign=Q4-NULL-08 round=9 side=baseline passes=5/16
+campaign=Q4-NULL-08 round=9 side=candidate passes=7/16
+campaign=Q4-NULL-08 round=10 side=baseline passes=6/16
+campaign=Q4-NULL-08 round=10 side=candidate passes=6/16

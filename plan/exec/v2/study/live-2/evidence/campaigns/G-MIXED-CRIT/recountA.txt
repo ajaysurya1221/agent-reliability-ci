@@ -1,0 +1,32 @@
+canonical_rule_source=rc
+discovery_audited=16 scored=416 delivery_errors=0
+campaign=G-MIXED-CRIT round=1 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=1 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=2 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=2 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=3 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=3 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=4 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=4 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=5 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=5 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=6 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=6 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=7 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=7 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=8 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=8 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=9 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=9 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=10 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=10 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=11 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=11 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=12 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=12 side=candidate passes=13/16
+campaign=G-MIXED-CRIT round=13 side=baseline passes=15/16
+campaign=G-MIXED-CRIT round=13 side=candidate passes=13/16
+campaign=G-MIXED-CRIT side=baseline family_passes last=91 not_last=104
+campaign=G-MIXED-CRIT side=candidate family_passes last=91 not_last=78
+verified_verdict=BLOCK crossed=Critical BLOCK live1-1010
+Critical task live1-1010 lost more than the margin 0.

@@ -1,0 +1,57 @@
+{
+  "record_sha256": "d8a9aa6e44589fe64a28df3cc4a1eb9c5eaa6cdf4f8695ed33d488a4ad5638cd",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "b2d49b9452dfcecdcb5afb8eee8c972ee854e88d8f7642f096d47cdd517ca077",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "live1-1001",
+      "live1-1002",
+      "live1-1003",
+      "live1-1004",
+      "live1-1005",
+      "live1-1006",
+      "live1-1007",
+      "live1-1008",
+      "live1-1009",
+      "live1-1010",
+      "live1-1011",
+      "live1-1012",
+      "live1-1013",
+      "live1-1014",
+      "live1-1015",
+      "live1-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 30,
+    "max_errored_pairs": 5,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [],
+  "rounds_registered": 0,
+  "rounds_supplied": 0,
+  "last_round_evaluated": 0,
+  "round_digests": [],
+  "history": [],
+  "tasks": [],
+  "stopped_at_round": 0,
+  "verdict": "ERROR",
+  "exit_code": 3,
+  "reasons": [
+    "round 1 differs from the previous decision"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay."
+  ],
+  "notices": [],
+  "previous_sha256": null
+}

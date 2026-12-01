@@ -1,0 +1,102 @@
+arci check-change plan: 16 tasks, 80 rounds, at most 161 launches including discovery.
+Cluster: round. PASS threshold 40. BLOCK threshold 80.
+Earliest PASS: round 37.
+Earliest BLOCK: round 5.
+PASS with all ties (both pass): round 79.
+arci check-change verdict
+VERDICT: BLOCK (exit 1)
+The new version's pass rate is below the floor 4/5.
+Rule SHA-256: ffbb2768bd50fb38d330e28f2d7048b6efbbcfcabc9e540181f5269b53d41799
+Cluster: round. PASS threshold 40. BLOCK threshold 80.
+Evaluated through round 5 of 80. Crossings include earlier complete round ends.
+Main PASS: wealth 1.22774e+00, crossed False.
+Main BLOCK: wealth 8.41496e-01, crossed False.
+Floor PASS (4/5): wealth 1.38587e-01, crossed False.
+Floor BLOCK (4/5): wealth 1.30546e+02, crossed True.
+Old version passed 1 of 80 task runs. New version passed 1 of 80.
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0)
+  round-001/baseline: success (exit 0)
+  round-001/candidate: success (exit 0)
+  round-002/candidate: success (exit 0)
+  round-002/baseline: success (exit 0)
+  round-003/baseline: success (exit 0)
+  round-003/candidate: success (exit 0)
+  round-004/baseline: success (exit 0)
+  round-004/candidate: success (exit 0)
+  round-005/candidate: success (exit 0)
+  round-005/baseline: success (exit 0)
+Absolute passes: baseline 1, candidate 1.
+Budget summary: {"admission_estimates_usd": [], "caps": {}, "cost_usd": null, "elapsed_minutes": "491656638583/30000000000", "launches": 11, "reasons": []}
+Conditions for the campaign bound:
+Fix the rule, tasks, inputs, versions, common grading criterion and retry policy before evaluation.
+Use fresh answers, fixed task laws and the registered pairing and order. Never omit or replace rounds. Label infrastructure failures as errors.
+Rounds must be independent; tasks within a round may be dependent. Launch order must have no effect.
+Under these conditions, a wrong PASS has probability at most 2.5%. Naming any false BLOCK component has probability at most 2.5%.
+Files in /private/var/tmp/arci-live2/run/campaigns/Q9-FLOOR/campaign:
+  discovery/baseline.exit
+  discovery/baseline.jsonl
+  discovery/baseline.snapshot.jsonl
+  discovery/baseline.stderr
+  discovery/baseline.stdout
+  plan.json
+  provenance.json
+  round-001/baseline.exit
+  round-001/baseline.jsonl
+  round-001/baseline.snapshot.jsonl
+  round-001/baseline.stderr
+  round-001/baseline.stdout
+  round-001/candidate.exit
+  round-001/candidate.jsonl
+  round-001/candidate.snapshot.jsonl
+  round-001/candidate.stderr
+  round-001/candidate.stdout
+  round-001/decision.json
+  round-002/baseline.exit
+  round-002/baseline.jsonl
+  round-002/baseline.snapshot.jsonl
+  round-002/baseline.stderr
+  round-002/baseline.stdout
+  round-002/candidate.exit
+  round-002/candidate.jsonl
+  round-002/candidate.snapshot.jsonl
+  round-002/candidate.stderr
+  round-002/candidate.stdout
+  round-002/decision.json
+  round-003/baseline.exit
+  round-003/baseline.jsonl
+  round-003/baseline.snapshot.jsonl
+  round-003/baseline.stderr
+  round-003/baseline.stdout
+  round-003/candidate.exit
+  round-003/candidate.jsonl
+  round-003/candidate.snapshot.jsonl
+  round-003/candidate.stderr
+  round-003/candidate.stdout
+  round-003/decision.json
+  round-004/baseline.exit
+  round-004/baseline.jsonl
+  round-004/baseline.snapshot.jsonl
+  round-004/baseline.stderr
+  round-004/baseline.stdout
+  round-004/candidate.exit
+  round-004/candidate.jsonl
+  round-004/candidate.snapshot.jsonl
+  round-004/candidate.stderr
+  round-004/candidate.stdout
+  round-004/decision.json
+  round-005/baseline.exit
+  round-005/baseline.jsonl
+  round-005/baseline.snapshot.jsonl
+  round-005/baseline.stderr
+  round-005/baseline.stdout
+  round-005/candidate.exit
+  round-005/candidate.jsonl
+  round-005/candidate.snapshot.jsonl
+  round-005/candidate.stderr
+  round-005/candidate.stdout
+  round-005/decision.json
+  rule.sha256
+  rule.yaml
+  verdict.txt
+0d6ffa4ba1c5c6a3522ffcf7e01bd225961b47a3ad58ccf5ad1a4c8243ad3b0f

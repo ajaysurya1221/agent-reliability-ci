@@ -1,0 +1,25 @@
+{
+  "schema_version": "arci-change/2",
+  "suite_id": "imported-outcomes",
+  "tasks": [
+    "block-big-drop",
+    "block-close",
+    "inconclusive-cap",
+    "inconclusive-few",
+    "pass-equal",
+    "pass-small-gap"
+  ],
+  "alpha": "1/20",
+  "margin": "1/10",
+  "stakes": [
+    "1/4",
+    "1/2"
+  ],
+  "max_rounds": 80,
+  "max_errored_pairs": 5,
+  "fixed_before_runs": true,
+  "cluster": "round",
+  "critical": [],
+  "critical_margin": "0",
+  "floor": null
+}

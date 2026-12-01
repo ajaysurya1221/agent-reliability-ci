@@ -1,0 +1,57 @@
+{
+  "record_sha256": "d54750fa4ed1aef4e237b7ead27476272c12d0a70687a4f92b26a24854110e16",
+  "schema_version": "arci-change-decision/2",
+  "rule": {
+    "schema_version": "arci-change/2",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "live1-1001",
+      "live1-1002",
+      "live1-1003",
+      "live1-1004",
+      "live1-1005",
+      "live1-1006",
+      "live1-1007",
+      "live1-1008",
+      "live1-1009",
+      "live1-1010",
+      "live1-1011",
+      "live1-1012",
+      "live1-1013",
+      "live1-1014",
+      "live1-1015",
+      "live1-1016"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 80,
+    "max_errored_pairs": 13,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true,
+    "cluster": "round",
+    "floor": "4/5",
+    "critical": [],
+    "critical_margin": "0"
+  },
+  "rule_sha256": "ffbb2768bd50fb38d330e28f2d7048b6efbbcfcabc9e540181f5269b53d41799",
+  "normalisation": 1,
+  "inputs": [],
+  "round_digests": [],
+  "rounds_registered": 80,
+  "rounds_supplied": 0,
+  "last_round_evaluated": 0,
+  "stopped_at_round": 0,
+  "history": [],
+  "tasks": [],
+  "verdict": "ERROR",
+  "exit_code": 3,
+  "reasons": [
+    "the previous decision is not a usable arci-outcomes/1 decision: invalid v2 predecessor"
+  ],
+  "previous_sha256": null
+}

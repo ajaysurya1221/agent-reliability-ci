@@ -1,0 +1,30 @@
+{"cap": 30, "label": "G-PLANTED", "phase": "campaigns", "state": "start", "utc": "2026-12-01T05:30:32.382055+00:00"}
+{"check_change_status": "1", "label": "G-PLANTED", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T06:10:09.948651+00:00", "wrapper_status": 0}
+{"cap": 80, "label": "Q9-FLOOR", "phase": "campaigns", "state": "start", "utc": "2026-12-01T06:10:09.951625+00:00"}
+{"check_change_status": "1", "label": "Q9-FLOOR", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T06:26:34.765577+00:00", "wrapper_status": 0}
+{"cap": 25, "label": "G-MIXED-CRIT", "phase": "campaigns", "state": "start", "utc": "2026-12-01T06:26:34.768156+00:00"}
+{"check_change_status": "1", "label": "G-MIXED-CRIT", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T07:20:24.484995+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-01", "phase": "campaigns", "state": "start", "utc": "2026-12-01T07:20:24.487763+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-01", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T07:44:50.286937+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-02", "phase": "campaigns", "state": "start", "utc": "2026-12-01T07:44:50.287748+00:00"}
+{"check_change_status": "0", "label": "Q4-NULL-02", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T08:09:13.334720+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-03", "phase": "campaigns", "state": "start", "utc": "2026-12-01T08:09:13.335402+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-03", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T08:34:40.982424+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-04", "phase": "campaigns", "state": "start", "utc": "2026-12-01T08:34:40.983803+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-04", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T09:01:46.624516+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-05", "phase": "campaigns", "state": "start", "utc": "2026-12-01T09:01:46.625378+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-05", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T09:29:08.285245+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-06", "phase": "campaigns", "state": "start", "utc": "2026-12-01T09:29:08.287122+00:00"}
+{"check_change_status": "0", "label": "Q4-NULL-06", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T09:40:46.028305+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-07", "phase": "campaigns", "state": "start", "utc": "2026-12-01T09:40:46.028749+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-07", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T10:07:38.761275+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-08", "phase": "campaigns", "state": "start", "utc": "2026-12-01T10:07:38.761770+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-08", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T10:34:43.987486+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-09", "phase": "campaigns", "state": "start", "utc": "2026-12-01T10:34:43.988142+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-09", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T11:02:04.545538+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-10", "phase": "campaigns", "state": "start", "utc": "2026-12-01T11:02:04.546237+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-10", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T11:28:56.097915+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-11", "phase": "campaigns", "state": "start", "utc": "2026-12-01T11:28:56.098911+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-11", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T11:55:19.270830+00:00", "wrapper_status": 0}
+{"cap": 10, "label": "Q4-NULL-12", "phase": "campaigns", "state": "start", "utc": "2026-12-01T11:55:19.271657+00:00"}
+{"check_change_status": "2", "label": "Q4-NULL-12", "phase": "campaigns", "state": "finished", "utc": "2026-12-01T12:21:29.084425+00:00", "wrapper_status": 0}

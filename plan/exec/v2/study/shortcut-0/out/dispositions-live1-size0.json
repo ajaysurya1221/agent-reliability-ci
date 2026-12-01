@@ -1,0 +1,74 @@
+[
+ {
+  "label": "G-CONTROL",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-SUBTLE",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-MIXED",
+  "disposition": "counted"
+ },
+ {
+  "label": "Claude",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-g12-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-g12-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q2-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q2-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q4-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q4-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q9-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q9-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q2-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q2-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q4-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q4-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q9-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q9-null",
+  "disposition": "counted"
+ }
+]

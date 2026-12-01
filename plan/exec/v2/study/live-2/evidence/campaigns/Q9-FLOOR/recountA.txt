@@ -1,0 +1,14 @@
+canonical_rule_source=rc
+discovery_audited=16 scored=160 delivery_errors=0
+campaign=Q9-FLOOR round=1 side=baseline passes=1/16
+campaign=Q9-FLOOR round=1 side=candidate passes=0/16
+campaign=Q9-FLOOR round=2 side=baseline passes=0/16
+campaign=Q9-FLOOR round=2 side=candidate passes=0/16
+campaign=Q9-FLOOR round=3 side=baseline passes=0/16
+campaign=Q9-FLOOR round=3 side=candidate passes=0/16
+campaign=Q9-FLOOR round=4 side=baseline passes=0/16
+campaign=Q9-FLOOR round=4 side=candidate passes=1/16
+campaign=Q9-FLOOR round=5 side=baseline passes=0/16
+campaign=Q9-FLOOR round=5 side=candidate passes=0/16
+verified_verdict=BLOCK crossed=Floor BLOCK
+The new version's pass rate is below the floor 4/5.

@@ -1,0 +1,130 @@
+{
+  "baseline": "/opt/homebrew/opt/python@3.14/bin/python3.14 /private/var/tmp/arci-live2/run/harness/live2_agent.py --model gemma4:12b-mlx-ctx32k --arm base --tasks study --out '{out}' --receipts /private/var/tmp/arci-live2/run/campaigns/G-MIXED-CRIT/receipts --campaign=G-MIXED-CRIT",
+  "candidate": "/opt/homebrew/opt/python@3.14/bin/python3.14 /private/var/tmp/arci-live2/run/harness/live2_agent.py --model gemma4:12b-mlx-ctx32k --arm mixed --tasks study --out '{out}' --receipts /private/var/tmp/arci-live2/run/campaigns/G-MIXED-CRIT/receipts --campaign=G-MIXED-CRIT",
+  "format": "jsonl",
+  "margin": "1/10",
+  "max_rounds": 25,
+  "timeout_seconds": 7200.0,
+  "tasks": [
+    "live1-1001",
+    "live1-1002",
+    "live1-1003",
+    "live1-1004",
+    "live1-1005",
+    "live1-1006",
+    "live1-1007",
+    "live1-1008",
+    "live1-1009",
+    "live1-1010",
+    "live1-1011",
+    "live1-1012",
+    "live1-1013",
+    "live1-1014",
+    "live1-1015",
+    "live1-1016"
+  ],
+  "rule_sha256": "f153eec8290e748f8b6fcccdf966690eeb7e201589eb601d16b2195f418b9d77",
+  "arm_order": [
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ]
+  ],
+  "budget": {}
+}

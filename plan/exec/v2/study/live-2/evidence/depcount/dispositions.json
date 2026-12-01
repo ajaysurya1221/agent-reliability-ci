@@ -1,0 +1,134 @@
+[
+ {
+  "label": "G-CONTROL",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-SUBTLE",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-MIXED",
+  "disposition": "counted"
+ },
+ {
+  "label": "Claude",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-PLANTED",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q9-FLOOR",
+  "disposition": "counted"
+ },
+ {
+  "label": "G-MIXED-CRIT",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-01",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-02",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-03",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-04",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-05",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-06",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-07",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-08",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-09",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-10",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-11",
+  "disposition": "counted"
+ },
+ {
+  "label": "Q4-NULL-12",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-g12-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-g12-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q2-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q2-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q4-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q4-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q9-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d1-q9-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q2-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q2-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q4-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q4-null",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q9-clean",
+  "disposition": "counted"
+ },
+ {
+  "label": "size0-d2-q9-null",
+  "disposition": "counted"
+ }
+]
