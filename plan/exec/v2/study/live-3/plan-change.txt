@@ -1,0 +1,78 @@
+$ arci plan change --tasks 16 --baseline-rate 15/16 --candidate-rate 13/16 --agreement 7/8 --margin 1/20 --max-rounds 10,15,20,30,40 --target-verdict BLOCK
+# Change plan
+
+16 tasks, alpha 1/20, margin 1/20.
+
+PASS under this rule supports a mean loss in pass probability strictly below 5 percentage points across the registered tasks, at the stated error rate. A loss of exactly 5 or more counts as a wrong PASS. A smaller loss can end in PASS.
+
+Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
+
+Refused cap 10: budget cannot establish PASS for a candidate that never differs
+
+Decimals are truncated to six places. Floors are round numbers.
+
+## baseline 15/16, candidate 13/16
+
+agreement 7/8
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 15 | <0.000001 (positive) | 0.824610 | 0.175389 | 22.914178 | 31 | 1 | 1 | 11 | exact projection |
+| 20 | <0.000001 (positive) | 0.969612 | 0.030387 | 23.978108 | 41 | 1 | 1 | 11 | exact projection |
+| 30 | <0.000001 (positive) | 0.998951 | 0.001048 | 24.183699 | 61 | 1 | 1 | 11 | exact projection |
+| 40 | <0.000001 (positive) | 0.999966 | 0.000033 | 24.190680 | 81 | 1 | 1 | 11 | exact projection |
+
+Smallest listed cap reaching P(BLOCK) >= 4/5: 15.
+exit 0
+
+$ arci plan change --tasks 16 --baseline-rate 15/16 --candidate-rate 15/16 --agreement 49/50 --margin 1/20 --max-rounds 10,15,20,30 --target-verdict PASS
+# Change plan
+
+16 tasks, alpha 1/20, margin 1/20.
+
+PASS under this rule supports a mean loss in pass probability strictly below 5 percentage points across the registered tasks, at the stated error rate. A loss of exactly 5 or more counts as a wrong PASS. A smaller loss can end in PASS.
+
+Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
+
+Refused cap 10: budget cannot establish PASS for a candidate that never differs
+
+Decimals are truncated to six places. Floors are round numbers.
+
+## baseline 15/16, candidate 15/16
+
+agreement 49/50
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 15 | 0.850366 | <0.000001 (positive) | 0.149633 | 24.529965 | 31 | 1 | 1 | 11 | exact projection |
+| 20 | 0.980882 | <0.000001 (positive) | 0.019117 | 25.300520 | 41 | 1 | 1 | 11 | exact projection |
+| 30 | n/a | n/a | n/a | n/a | 61 | 1 | 1 | 11 | estimated work too large to enumerate: 125064961040 packed bit-operations (limit 100000000000), 2420480 boundary states (limit 100000000); floors only |
+
+Smallest listed cap reaching P(PASS) >= 4/5: 15.
+exit 0
+
+$ arci plan change --tasks 16 --baseline-rate 165/176 --candidate-rate 160/176 --agreement 24/25 --margin 1/20 --max-rounds 20,30,45,60 --target-verdict PASS
+# Change plan
+
+16 tasks, alpha 1/20, margin 1/20.
+
+PASS under this rule supports a mean loss in pass probability strictly below 5 percentage points across the registered tasks, at the stated error rate. A loss of exactly 5 or more counts as a wrong PASS. A smaller loss can end in PASS.
+
+Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
+
+Decimals are truncated to six places. Floors are round numbers.
+
+## baseline 15/16, candidate 10/11
+
+agreement 24/25
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 20 | 0.139046 | <0.000001 (positive) | 0.860952 | 39.816763 | 41 | 1 | 1 | 11 | exact projection |
+| 30 | n/a | n/a | n/a | n/a | 61 | 1 | 1 | 11 | estimated work too large to enumerate: 250092711440 packed bit-operations (limit 100000000000), 2420480 boundary states (limit 100000000); floors only |
+| 45 | n/a | n/a | n/a | n/a | 91 | 1 | 1 | 11 | rational precision too large to enumerate: 10080 denominator bits exceeds limit 8192; floors only |
+| 60 | n/a | n/a | n/a | n/a | 121 | 1 | 1 | 11 | rational precision too large to enumerate: 13440 denominator bits exceeds limit 8192; floors only |
+
+Target undetermined: cap 30 was not enumerated.
+exit 0
+
