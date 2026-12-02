@@ -1,0 +1,8578 @@
+{
+ "cap": 30,
+ "margin": "1/10",
+ "null_streams": 100000,
+ "part1": [
+  {
+   "margin": "1/10",
+   "path": "All ties",
+   "rounds": {
+    "A": 7,
+    "G": 5,
+    "H": 5,
+    "I": 5,
+    "J": 4,
+    "L1": 5,
+    "L2": 5,
+    "M1": 4,
+    "M2": 4
+   },
+   "tasks": 12
+  },
+  {
+   "margin": "1/10",
+   "path": "All ties",
+   "rounds": {
+    "A": 5,
+    "G": 4,
+    "H": 4,
+    "I": 4,
+    "J": 3,
+    "L1": 4,
+    "L2": 4,
+    "M1": 3,
+    "M2": 3
+   },
+   "tasks": 16
+  },
+  {
+   "margin": "1/20",
+   "path": "All ties",
+   "rounds": {
+    "A": 11,
+    "G": 8,
+    "H": 8,
+    "I": 7,
+    "J": 7,
+    "L1": 7,
+    "L2": 8,
+    "M1": 7,
+    "M2": 6
+   },
+   "tasks": 16
+  },
+  {
+   "margin": "1/10",
+   "path": "All ties",
+   "rounds": {
+    "A": 14,
+    "G": 10,
+    "H": 10,
+    "I": 9,
+    "J": 8,
+    "L1": 9,
+    "L2": 10,
+    "M1": 8,
+    "M2": 8
+   },
+   "tasks": 6
+  },
+  {
+   "margin": "1/10",
+   "path": "All ties",
+   "rounds": {
+    "A": 79,
+    "G": 57,
+    "H": 53,
+    "I": 49,
+    "J": 48,
+    "L1": 47,
+    "L2": 54,
+    "M1": 48,
+    "M2": 44
+   },
+   "tasks": 1
+  },
+  {
+   "margin": "1/10",
+   "path": "One loss",
+   "rounds": {
+    "A": 8,
+    "G": 7,
+    "H": 7,
+    "I": 7,
+    "J": 7,
+    "L1": 7,
+    "L2": 7,
+    "M1": 7,
+    "M2": 6
+   },
+   "tasks": 12
+  },
+  {
+   "margin": "1/10",
+   "path": "All losses",
+   "rounds": {
+    "A": 2,
+    "G": 1,
+    "H": 2,
+    "I": 1,
+    "J": 1,
+    "L1": 2,
+    "L2": 2,
+    "M1": 1,
+    "M2": 1
+   },
+   "tasks": 12
+  }
+ ],
+ "part2": {
+  "H1": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 9.0129,
+     "median_round": 9.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 180258
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.339505,
+       -1.300195
+      ],
+      "mean": -1.31985
+     },
+     "mean_round": 7.69305,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 153861
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.463277,
+       -0.425823
+      ],
+      "mean": -0.44455
+     },
+     "mean_round": 8.56835,
+     "median_round": 8.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 171367
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.329451,
+       -1.278349
+      ],
+      "mean": -1.3039
+     },
+     "mean_round": 7.709,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 154180
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.011283,
+       -0.953317
+      ],
+      "mean": -0.9823
+     },
+     "mean_round": 8.0306,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 160612
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.458666,
+       -0.404434
+      ],
+      "mean": -0.43155
+     },
+     "mean_round": 8.58135,
+     "median_round": 8.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        3.1e-05,
+        0.000438
+       ],
+       "count": 3,
+       "rate": 0.00015
+      },
+      "PASS": {
+       "ci95": [
+        0.999562,
+        0.999969
+       ],
+       "count": 19997,
+       "rate": 0.99985
+      }
+     },
+     "total_rounds": 171627
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.321791,
+       -0.280109
+      ],
+      "mean": -0.30095
+     },
+     "mean_round": 8.71195,
+     "median_round": 8.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 174239
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.015334,
+       -0.957566
+      ],
+      "mean": -0.98645
+     },
+     "mean_round": 8.02645,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 160529
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.330183,
+       -1.274317
+      ],
+      "mean": -1.30225
+     },
+     "mean_round": 7.71065,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 154213
+    }
+   },
+   "streams": 20000
+  },
+  "H2": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 14.99955,
+     "median_round": 13.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.076472,
+        0.08405
+       ],
+       "count": 1604,
+       "rate": 0.0802
+      },
+      "PASS": {
+       "ci95": [
+        0.91595,
+        0.923528
+       ],
+       "count": 18396,
+       "rate": 0.9198
+      }
+     },
+     "total_rounds": 299991
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.518113,
+       0.597087
+      ],
+      "mean": 0.5576
+     },
+     "mean_round": 15.55715,
+     "median_round": 14.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.102454,
+        0.111061
+       ],
+       "count": 2134,
+       "rate": 0.1067
+      },
+      "PASS": {
+       "ci95": [
+        0.888939,
+        0.897546
+       ],
+       "count": 17866,
+       "rate": 0.8933
+      }
+     },
+     "total_rounds": 311143
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.919578,
+       0.989322
+      ],
+      "mean": 0.95445
+     },
+     "mean_round": 15.954,
+     "median_round": 15.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.098575,
+        0.107041
+       ],
+       "count": 2055,
+       "rate": 0.10275
+      },
+      "PASS": {
+       "ci95": [
+        0.892959,
+        0.901425
+       ],
+       "count": 17945,
+       "rate": 0.89725
+      }
+     },
+     "total_rounds": 319080
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       1.264062,
+       1.358538
+      ],
+      "mean": 1.3113
+     },
+     "mean_round": 16.31085,
+     "median_round": 15.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.119118,
+        0.128292
+       ],
+       "count": 2473,
+       "rate": 0.12365
+      },
+      "PASS": {
+       "ci95": [
+        0.871708,
+        0.880882
+       ],
+       "count": 17527,
+       "rate": 0.87635
+      }
+     },
+     "total_rounds": 326217
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       2.269408,
+       2.383692
+      ],
+      "mean": 2.32655
+     },
+     "mean_round": 17.3261,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.142513,
+        0.152389
+       ],
+       "count": 2948,
+       "rate": 0.1474
+      },
+      "PASS": {
+       "ci95": [
+        0.847611,
+        0.857487
+       ],
+       "count": 17052,
+       "rate": 0.8526
+      }
+     },
+     "total_rounds": 346522
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.754851,
+       2.883449
+      ],
+      "mean": 2.81915
+     },
+     "mean_round": 17.8187,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.15677,
+        0.167029
+       ],
+       "count": 3237,
+       "rate": 0.16185
+      },
+      "PASS": {
+       "ci95": [
+        0.832971,
+        0.84323
+       ],
+       "count": 16763,
+       "rate": 0.83815
+      }
+     },
+     "total_rounds": 356374
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       2.356428,
+       2.469172
+      ],
+      "mean": 2.4128
+     },
+     "mean_round": 17.41235,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.136007,
+        0.145698
+       ],
+       "count": 2816,
+       "rate": 0.1408
+      },
+      "PASS": {
+       "ci95": [
+        0.854302,
+        0.863993
+       ],
+       "count": 17184,
+       "rate": 0.8592
+      }
+     },
+     "total_rounds": 348247
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.245075,
+       2.358925
+      ],
+      "mean": 2.302
+     },
+     "mean_round": 17.30155,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.141626,
+        0.151477
+       ],
+       "count": 2930,
+       "rate": 0.1465
+      },
+      "PASS": {
+       "ci95": [
+        0.848523,
+        0.858374
+       ],
+       "count": 17070,
+       "rate": 0.8535
+      }
+     },
+     "total_rounds": 346031
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       2.066979,
+       2.185921
+      ],
+      "mean": 2.12645
+     },
+     "mean_round": 17.126,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.148283,
+        0.158318
+       ],
+       "count": 3065,
+       "rate": 0.15325
+      },
+      "PASS": {
+       "ci95": [
+        0.841682,
+        0.851717
+       ],
+       "count": 16935,
+       "rate": 0.84675
+      }
+     },
+     "total_rounds": 342520
+    }
+   },
+   "streams": 20000
+  },
+  "H3": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 21.09415,
+     "median_round": 21.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.145669,
+        0.155633
+       ],
+       "count": 3012,
+       "rate": 0.1506
+      },
+      "PASS": {
+       "ci95": [
+        0.844367,
+        0.854331
+       ],
+       "count": 16988,
+       "rate": 0.8494
+      }
+     },
+     "total_rounds": 421883
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.46505,
+       0.53365
+      ],
+      "mean": 0.49935
+     },
+     "mean_round": 21.5935,
+     "median_round": 22.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.1703,
+        0.180895
+       ],
+       "count": 3511,
+       "rate": 0.17555
+      },
+      "PASS": {
+       "ci95": [
+        0.819105,
+        0.8297
+       ],
+       "count": 16489,
+       "rate": 0.82445
+      }
+     },
+     "total_rounds": 431870
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.428585,
+       0.478115
+      ],
+      "mean": 0.45335
+     },
+     "mean_round": 21.5475,
+     "median_round": 22.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.157905,
+        0.168193
+       ],
+       "count": 3260,
+       "rate": 0.163
+      },
+      "PASS": {
+       "ci95": [
+        0.831807,
+        0.842095
+       ],
+       "count": 16740,
+       "rate": 0.837
+      }
+     },
+     "total_rounds": 430950
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       1.347284,
+       1.426516
+      ],
+      "mean": 1.3869
+     },
+     "mean_round": 22.48105,
+     "median_round": 24.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.267728,
+        0.280138
+       ],
+       "count": 5478,
+       "rate": 0.2739
+      },
+      "PASS": {
+       "ci95": [
+        0.719862,
+        0.732272
+       ],
+       "count": 14522,
+       "rate": 0.7261
+      }
+     },
+     "total_rounds": 449621
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       2.66464,
+       2.77026
+      ],
+      "mean": 2.71745
+     },
+     "mean_round": 23.8116,
+     "median_round": 27.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.337962,
+        0.351183
+       ],
+       "count": 6891,
+       "rate": 0.34455
+      },
+      "PASS": {
+       "ci95": [
+        0.648817,
+        0.662038
+       ],
+       "count": 13109,
+       "rate": 0.65545
+      }
+     },
+     "total_rounds": 476232
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.019618,
+       1.094282
+      ],
+      "mean": 1.05695
+     },
+     "mean_round": 22.1511,
+     "median_round": 23.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.190567,
+        0.201621
+       ],
+       "count": 3921,
+       "rate": 0.19605
+      },
+      "PASS": {
+       "ci95": [
+        0.798379,
+        0.809433
+       ],
+       "count": 16079,
+       "rate": 0.80395
+      }
+     },
+     "total_rounds": 443022
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.753955,
+       0.814645
+      ],
+      "mean": 0.7843
+     },
+     "mean_round": 21.87845,
+     "median_round": 22.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.169905,
+        0.18049
+       ],
+       "count": 3503,
+       "rate": 0.17515
+      },
+      "PASS": {
+       "ci95": [
+        0.81951,
+        0.830095
+       ],
+       "count": 16497,
+       "rate": 0.82485
+      }
+     },
+     "total_rounds": 437569
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.519796,
+       2.622804
+      ],
+      "mean": 2.5713
+     },
+     "mean_round": 23.66545,
+     "median_round": 26.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.286996,
+        0.299664
+       ],
+       "count": 5866,
+       "rate": 0.2933
+      },
+      "PASS": {
+       "ci95": [
+        0.700336,
+        0.713004
+       ],
+       "count": 14134,
+       "rate": 0.7067
+      }
+     },
+     "total_rounds": 473309
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.886883,
+       1.999217
+      ],
+      "mean": 1.94305
+     },
+     "mean_round": 23.0372,
+     "median_round": 26.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.285009,
+        0.297652
+       ],
+       "count": 5826,
+       "rate": 0.2913
+      },
+      "PASS": {
+       "ci95": [
+        0.702348,
+        0.714991
+       ],
+       "count": 14174,
+       "rate": 0.7087
+      }
+     },
+     "total_rounds": 460744
+    }
+   },
+   "streams": 20000
+  },
+  "HK": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 19.0,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 380000
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 17.0,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 340000
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.0,
+       -1.0
+      ],
+      "mean": -1.0
+     },
+     "mean_round": 18.0,
+     "median_round": 18.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 360000
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 17.0,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 340000
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.0,
+       -1.0
+      ],
+      "mean": -1.0
+     },
+     "mean_round": 18.0,
+     "median_round": 18.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 360000
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.0,
+       -1.0
+      ],
+      "mean": -1.0
+     },
+     "mean_round": 18.0,
+     "median_round": 18.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 360000
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 19.0,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 380000
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.0,
+       -1.0
+      ],
+      "mean": -1.0
+     },
+     "mean_round": 18.0,
+     "median_round": 18.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 360000
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 17.0,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 340000
+    }
+   },
+   "streams": 20000
+  },
+  "HN1": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 29.9961,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999572,
+        0.999798
+       ],
+       "count": 99970,
+       "rate": 0.9997
+      },
+      "PASS": {
+       "ci95": [
+        0.000202,
+        0.000428
+       ],
+       "count": 30,
+       "rate": 0.0003
+      }
+     },
+     "total_rounds": 2999610
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.005762,
+       -0.001758
+      ],
+      "mean": -0.00376
+     },
+     "mean_round": 29.99234,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999455,
+        0.999714
+       ],
+       "count": 99960,
+       "rate": 0.9996
+      },
+      "PASS": {
+       "ci95": [
+        0.000286,
+        0.000545
+       ],
+       "count": 40,
+       "rate": 0.0004
+      }
+     },
+     "total_rounds": 2999234
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.003465,
+       0.000105
+      ],
+      "mean": -0.00168
+     },
+     "mean_round": 29.99442,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999572,
+        0.999798
+       ],
+       "count": 99970,
+       "rate": 0.9997
+      },
+      "PASS": {
+       "ci95": [
+        0.000202,
+        0.000428
+       ],
+       "count": 30,
+       "rate": 0.0003
+      }
+     },
+     "total_rounds": 2999442
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.004817,
+       -0.000923
+      ],
+      "mean": -0.00287
+     },
+     "mean_round": 29.99323,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999525,
+        0.999765
+       ],
+       "count": 99966,
+       "rate": 0.99966
+      },
+      "PASS": {
+       "ci95": [
+        0.000235,
+        0.000475
+       ],
+       "count": 34,
+       "rate": 0.00034
+      }
+     },
+     "total_rounds": 2999323
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.019092,
+       -0.010808
+      ],
+      "mean": -0.01495
+     },
+     "mean_round": 29.98115,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999027,
+        0.999383
+       ],
+       "count": 99922,
+       "rate": 0.99922
+      },
+      "PASS": {
+       "ci95": [
+        0.000617,
+        0.000973
+       ],
+       "count": 78,
+       "rate": 0.00078
+      }
+     },
+     "total_rounds": 2998115
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.003569,
+       0.000129
+      ],
+      "mean": -0.00172
+     },
+     "mean_round": 29.99438,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999584,
+        0.999806
+       ],
+       "count": 99971,
+       "rate": 0.99971
+      },
+      "PASS": {
+       "ci95": [
+        0.000194,
+        0.000416
+       ],
+       "count": 29,
+       "rate": 0.00029
+      }
+     },
+     "total_rounds": 2999438
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.003589,
+       0.000109
+      ],
+      "mean": -0.00174
+     },
+     "mean_round": 29.99436,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999584,
+        0.999806
+       ],
+       "count": 99971,
+       "rate": 0.99971
+      },
+      "PASS": {
+       "ci95": [
+        0.000194,
+        0.000416
+       ],
+       "count": 29,
+       "rate": 0.00029
+      }
+     },
+     "total_rounds": 2999436
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.019092,
+       -0.010808
+      ],
+      "mean": -0.01495
+     },
+     "mean_round": 29.98115,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999027,
+        0.999383
+       ],
+       "count": 99922,
+       "rate": 0.99922
+      },
+      "PASS": {
+       "ci95": [
+        0.000617,
+        0.000973
+       ],
+       "count": 78,
+       "rate": 0.00078
+      }
+     },
+     "total_rounds": 2998115
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.023736,
+       -0.014704
+      ],
+      "mean": -0.01922
+     },
+     "mean_round": 29.97688,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.998839,
+        0.999231
+       ],
+       "count": 99905,
+       "rate": 0.99905
+      },
+      "PASS": {
+       "ci95": [
+        0.000769,
+        0.001161
+       ],
+       "count": 95,
+       "rate": 0.00095
+      }
+     },
+     "total_rounds": 2997688
+    }
+   },
+   "streams": 100000
+  },
+  "HN2": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 30.0,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.999963,
+        1.0
+       ],
+       "count": 100000,
+       "rate": 1.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 3000000
+    }
+   },
+   "streams": 100000
+  },
+  "K1": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 28.905,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.124236,
+        0.133572
+       ],
+       "count": 2577,
+       "rate": 0.12885
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.866022,
+        0.87537
+       ],
+       "count": 17415,
+       "rate": 0.87075
+      },
+      "PASS": {
+       "ci95": [
+        0.000173,
+        0.000788
+       ],
+       "count": 8,
+       "rate": 0.0004
+      }
+     },
+     "total_rounds": 578100
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.750049,
+       -0.670351
+      ],
+      "mean": -0.7102
+     },
+     "mean_round": 28.1948,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.154993,
+        0.165206
+       ],
+       "count": 3201,
+       "rate": 0.16005
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.833883,
+        0.844118
+       ],
+       "count": 16781,
+       "rate": 0.83905
+      },
+      "PASS": {
+       "ci95": [
+        0.000533,
+        0.001422
+       ],
+       "count": 18,
+       "rate": 0.0009
+      }
+     },
+     "total_rounds": 563896
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.090776,
+       0.127124
+      ],
+      "mean": 0.10895
+     },
+     "mean_round": 29.01395,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.101717,
+        0.110298
+       ],
+       "count": 2119,
+       "rate": 0.10595
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.889193,
+        0.897792
+       ],
+       "count": 17871,
+       "rate": 0.89355
+      },
+      "PASS": {
+       "ci95": [
+        0.00024,
+        0.000919
+       ],
+       "count": 10,
+       "rate": 0.0005
+      }
+     },
+     "total_rounds": 580279
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.789509,
+       -0.702191
+      ],
+      "mean": -0.74585
+     },
+     "mean_round": 28.15915,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.148481,
+        0.15852
+       ],
+       "count": 3069,
+       "rate": 0.15345
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.840618,
+        0.850681
+       ],
+       "count": 16914,
+       "rate": 0.8457
+      },
+      "PASS": {
+       "ci95": [
+        0.000495,
+        0.001361
+       ],
+       "count": 17,
+       "rate": 0.00085
+      }
+     },
+     "total_rounds": 563183
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.6564,
+       -0.571
+      ],
+      "mean": -0.6137
+     },
+     "mean_round": 28.2913,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.132115,
+        0.141691
+       ],
+       "count": 2737,
+       "rate": 0.13685
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.856432,
+        0.866062
+       ],
+       "count": 17226,
+       "rate": 0.8613
+      },
+      "PASS": {
+       "ci95": [
+        0.001303,
+        0.002549
+       ],
+       "count": 37,
+       "rate": 0.00185
+      }
+     },
+     "total_rounds": 565826
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.163946,
+       0.213954
+      ],
+      "mean": 0.18895
+     },
+     "mean_round": 29.09395,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.082444,
+        0.090277
+       ],
+       "count": 1726,
+       "rate": 0.0863
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.909162,
+        0.917018
+       ],
+       "count": 18263,
+       "rate": 0.91315
+      },
+      "PASS": {
+       "ci95": [
+        0.000275,
+        0.000984
+       ],
+       "count": 11,
+       "rate": 0.00055
+      }
+     },
+     "total_rounds": 581879
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.366197,
+       0.417903
+      ],
+      "mean": 0.39205
+     },
+     "mean_round": 29.29705,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.071191,
+        0.078533
+       ],
+       "count": 1496,
+       "rate": 0.0748
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.920956,
+        0.92832
+       ],
+       "count": 18494,
+       "rate": 0.9247
+      },
+      "PASS": {
+       "ci95": [
+        0.00024,
+        0.000919
+       ],
+       "count": 10,
+       "rate": 0.0005
+      }
+     },
+     "total_rounds": 585941
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.6564,
+       -0.571
+      ],
+      "mean": -0.6137
+     },
+     "mean_round": 28.2913,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.132115,
+        0.141691
+       ],
+       "count": 2737,
+       "rate": 0.13685
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.856432,
+        0.866062
+       ],
+       "count": 17226,
+       "rate": 0.8613
+      },
+      "PASS": {
+       "ci95": [
+        0.001303,
+        0.002549
+       ],
+       "count": 37,
+       "rate": 0.00185
+      }
+     },
+     "total_rounds": 565826
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.074894,
+       -0.968506
+      ],
+      "mean": -1.0217
+     },
+     "mean_round": 27.8833,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.156523,
+        0.166775
+       ],
+       "count": 3232,
+       "rate": 0.1616
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.830845,
+        0.841157
+       ],
+       "count": 16721,
+       "rate": 0.83605
+      },
+      "PASS": {
+       "ci95": [
+        0.001727,
+        0.003124
+       ],
+       "count": 47,
+       "rate": 0.00235
+      }
+     },
+     "total_rounds": 557666
+    }
+   },
+   "streams": 20000
+  },
+  "K2": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 17.1273,
+     "median_round": 16.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.847661,
+        0.857536
+       ],
+       "count": 17053,
+       "rate": 0.85265
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.142464,
+        0.152339
+       ],
+       "count": 2947,
+       "rate": 0.14735
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 342546
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.218599,
+       0.300801
+      ],
+      "mean": 0.2597
+     },
+     "mean_round": 17.387,
+     "median_round": 16.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.815059,
+        0.825747
+       ],
+       "count": 16409,
+       "rate": 0.82045
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.174203,
+        0.18489
+       ],
+       "count": 3590,
+       "rate": 0.1795
+      },
+      "PASS": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      }
+     },
+     "total_rounds": 347740
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       1.078645,
+       1.153855
+      ],
+      "mean": 1.11625
+     },
+     "mean_round": 18.24355,
+     "median_round": 17.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.812683,
+        0.823425
+       ],
+       "count": 16362,
+       "rate": 0.8181
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.176575,
+        0.187317
+       ],
+       "count": 3638,
+       "rate": 0.1819
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 364871
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.788867,
+       0.892033
+      ],
+      "mean": 0.84045
+     },
+     "mean_round": 17.96775,
+     "median_round": 18.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.792671,
+        0.803843
+       ],
+       "count": 15966,
+       "rate": 0.7983
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.196059,
+        0.207228
+       ],
+       "count": 4032,
+       "rate": 0.2016
+      },
+      "PASS": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      }
+     },
+     "total_rounds": 359355
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       1.83564,
+       1.95696
+      ],
+      "mean": 1.8963
+     },
+     "mean_round": 19.0236,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.756539,
+        0.768384
+       ],
+       "count": 15250,
+       "rate": 0.7625
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.231517,
+        0.24336
+       ],
+       "count": 4748,
+       "rate": 0.2374
+      },
+      "PASS": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      }
+     },
+     "total_rounds": 380472
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       3.113227,
+       3.249673
+      ],
+      "mean": 3.18145
+     },
+     "mean_round": 20.30875,
+     "median_round": 21.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.720013,
+        0.732421
+       ],
+       "count": 14525,
+       "rate": 0.72625
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.267579,
+        0.279987
+       ],
+       "count": 5475,
+       "rate": 0.27375
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 406175
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       3.105341,
+       3.231659
+      ],
+      "mean": 3.1685
+     },
+     "mean_round": 20.2958,
+     "median_round": 21.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.736582,
+        0.748748
+       ],
+       "count": 14854,
+       "rate": 0.7427
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.251252,
+        0.263418
+       ],
+       "count": 5146,
+       "rate": 0.2573
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 405916
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.772772,
+       1.892728
+      ],
+      "mean": 1.83275
+     },
+     "mean_round": 18.96005,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.758455,
+        0.770268
+       ],
+       "count": 15288,
+       "rate": 0.7644
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.229633,
+        0.241444
+       ],
+       "count": 4710,
+       "rate": 0.2355
+      },
+      "PASS": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      }
+     },
+     "total_rounds": 379201
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.328482,
+       1.455718
+      ],
+      "mean": 1.3921
+     },
+     "mean_round": 18.5194,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.755329,
+        0.767195
+       ],
+       "count": 15226,
+       "rate": 0.7613
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.232607,
+        0.244469
+       ],
+       "count": 4770,
+       "rate": 0.2385
+      },
+      "PASS": {
+       "ci95": [
+        5.4e-05,
+        0.000512
+       ],
+       "count": 4,
+       "rate": 0.0002
+      }
+     },
+     "total_rounds": 370388
+    }
+   },
+   "streams": 20000
+  },
+  "K3": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 2.269,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 45380
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.317815,
+       -0.304885
+      ],
+      "mean": -0.31135
+     },
+     "mean_round": 1.95765,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 39153
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.125349,
+       0.134951
+      ],
+      "mean": 0.13015
+     },
+     "mean_round": 2.39915,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 47983
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.527086,
+       -0.512714
+      ],
+      "mean": -0.5199
+     },
+     "mean_round": 1.7491,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 34982
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.527086,
+       -0.512714
+      ],
+      "mean": -0.5199
+     },
+     "mean_round": 1.7491,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 34982
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.257113,
+       0.269987
+      ],
+      "mean": 0.26355
+     },
+     "mean_round": 2.53255,
+     "median_round": 3.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 50651
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.461048,
+       0.475052
+      ],
+      "mean": 0.46805
+     },
+     "mean_round": 2.73705,
+     "median_round": 3.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 54741
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.527086,
+       -0.512714
+      ],
+      "mean": -0.5199
+     },
+     "mean_round": 1.7491,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 34982
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.544767,
+       -0.530333
+      ],
+      "mean": -0.53755
+     },
+     "mean_round": 1.73145,
+     "median_round": 2.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      }
+     },
+     "total_rounds": 34629
+    }
+   },
+   "streams": 20000
+  },
+  "N1": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 29.83922,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.004066,
+        0.004903
+       ],
+       "count": 447,
+       "rate": 0.00447
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.984935,
+        0.986417
+       ],
+       "count": 98569,
+       "rate": 0.98569
+      },
+      "PASS": {
+       "ci95": [
+        0.009237,
+        0.010471
+       ],
+       "count": 984,
+       "rate": 0.00984
+      }
+     },
+     "total_rounds": 2983922
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.151721,
+       -0.129899
+      ],
+      "mean": -0.14081
+     },
+     "mean_round": 29.69841,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007795,
+        0.008933
+       ],
+       "count": 835,
+       "rate": 0.00835
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.979052,
+        0.9808
+       ],
+       "count": 97994,
+       "rate": 0.97994
+      },
+      "PASS": {
+       "ci95": [
+        0.011052,
+        0.012396
+       ],
+       "count": 1171,
+       "rate": 0.01171
+      }
+     },
+     "total_rounds": 2969841
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.022807,
+       -0.007013
+      ],
+      "mean": -0.01491
+     },
+     "mean_round": 29.82431,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.003143,
+        0.003886
+       ],
+       "count": 350,
+       "rate": 0.0035
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.986802,
+        0.988189
+       ],
+       "count": 98751,
+       "rate": 0.98751
+      },
+      "PASS": {
+       "ci95": [
+        0.008414,
+        0.009594
+       ],
+       "count": 899,
+       "rate": 0.00899
+      }
+     },
+     "total_rounds": 2982431
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.147464,
+       -0.124216
+      ],
+      "mean": -0.13584
+     },
+     "mean_round": 29.70338,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.00795,
+        0.009099
+       ],
+       "count": 851,
+       "rate": 0.00851
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.980901,
+        0.982571
+       ],
+       "count": 98175,
+       "rate": 0.98175
+      },
+      "PASS": {
+       "ci95": [
+        0.009141,
+        0.010368
+       ],
+       "count": 974,
+       "rate": 0.00974
+      }
+     },
+     "total_rounds": 2970338
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.194758,
+       -0.165022
+      ],
+      "mean": -0.17989
+     },
+     "mean_round": 29.65933,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.006724,
+        0.007785
+       ],
+       "count": 724,
+       "rate": 0.00724
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.981208,
+        0.982864
+       ],
+       "count": 98205,
+       "rate": 0.98205
+      },
+      "PASS": {
+       "ci95": [
+        0.010081,
+        0.011367
+       ],
+       "count": 1071,
+       "rate": 0.01071
+      }
+     },
+     "total_rounds": 2965933
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.014983,
+       0.003323
+      ],
+      "mean": -0.00583
+     },
+     "mean_round": 29.83339,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.002586,
+        0.003264
+       ],
+       "count": 291,
+       "rate": 0.00291
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.989148,
+        0.990404
+       ],
+       "count": 98979,
+       "rate": 0.98979
+      },
+      "PASS": {
+       "ci95": [
+        0.006782,
+        0.007847
+       ],
+       "count": 730,
+       "rate": 0.0073
+      }
+     },
+     "total_rounds": 2983339
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.001954,
+       0.015054
+      ],
+      "mean": 0.00655
+     },
+     "mean_round": 29.84577,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.001714,
+        0.002275
+       ],
+       "count": 198,
+       "rate": 0.00198
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.989725,
+        0.990947
+       ],
+       "count": 99035,
+       "rate": 0.99035
+      },
+      "PASS": {
+       "ci95": [
+        0.007139,
+        0.00823
+       ],
+       "count": 767,
+       "rate": 0.00767
+      }
+     },
+     "total_rounds": 2984577
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.196256,
+       -0.166564
+      ],
+      "mean": -0.18141
+     },
+     "mean_round": 29.65781,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.006724,
+        0.007785
+       ],
+       "count": 724,
+       "rate": 0.00724
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.980799,
+        0.982473
+       ],
+       "count": 98165,
+       "rate": 0.98165
+      },
+      "PASS": {
+       "ci95": [
+        0.01047,
+        0.011779
+       ],
+       "count": 1111,
+       "rate": 0.01111
+      }
+     },
+     "total_rounds": 2965781
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.331218,
+       -0.295642
+      ],
+      "mean": -0.31343
+     },
+     "mean_round": 29.52579,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.00949,
+        0.010739
+       ],
+       "count": 1010,
+       "rate": 0.0101
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.974431,
+        0.976361
+       ],
+       "count": 97541,
+       "rate": 0.97541
+      },
+      "PASS": {
+       "ci95": [
+        0.013758,
+        0.01525
+       ],
+       "count": 1449,
+       "rate": 0.01449
+      }
+     },
+     "total_rounds": 2952579
+    }
+   },
+   "streams": 100000
+  },
+  "N2": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 29.59995,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.010402,
+        0.011707
+       ],
+       "count": 1104,
+       "rate": 0.01104
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.976032,
+        0.977901
+       ],
+       "count": 97698,
+       "rate": 0.97698
+      },
+      "PASS": {
+       "ci95": [
+        0.011315,
+        0.012674
+       ],
+       "count": 1198,
+       "rate": 0.01198
+      }
+     },
+     "total_rounds": 2959995
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.061086,
+       -0.035454
+      ],
+      "mean": -0.04827
+     },
+     "mean_round": 29.55168,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.010237,
+        0.011532
+       ],
+       "count": 1087,
+       "rate": 0.01087
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.976796,
+        0.978636
+       ],
+       "count": 97773,
+       "rate": 0.97773
+      },
+      "PASS": {
+       "ci95": [
+        0.010751,
+        0.012077
+       ],
+       "count": 1140,
+       "rate": 0.0114
+      }
+     },
+     "total_rounds": 2955168
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.09534,
+       0.11402
+      ],
+      "mean": 0.10468
+     },
+     "mean_round": 29.70463,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007004,
+        0.008085
+       ],
+       "count": 753,
+       "rate": 0.00753
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.982466,
+        0.984066
+       ],
+       "count": 98328,
+       "rate": 0.98328
+      },
+      "PASS": {
+       "ci95": [
+        0.008608,
+        0.009801
+       ],
+       "count": 919,
+       "rate": 0.00919
+      }
+     },
+     "total_rounds": 2970463
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.03337,
+       -0.00285
+      ],
+      "mean": -0.01811
+     },
+     "mean_round": 29.58184,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.009577,
+        0.010832
+       ],
+       "count": 1019,
+       "rate": 0.01019
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.979317,
+        0.981055
+       ],
+       "count": 98020,
+       "rate": 0.9802
+      },
+      "PASS": {
+       "ci95": [
+        0.009015,
+        0.010234
+       ],
+       "count": 961,
+       "rate": 0.00961
+      }
+     },
+     "total_rounds": 2958184
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       0.065968,
+       0.097692
+      ],
+      "mean": 0.08183
+     },
+     "mean_round": 29.68178,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007206,
+        0.008303
+       ],
+       "count": 774,
+       "rate": 0.00774
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.984504,
+        0.986008
+       ],
+       "count": 98527,
+       "rate": 0.98527
+      },
+      "PASS": {
+       "ci95": [
+        0.006483,
+        0.007526
+       ],
+       "count": 699,
+       "rate": 0.00699
+      }
+     },
+     "total_rounds": 2968178
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.180856,
+       0.206644
+      ],
+      "mean": 0.19375
+     },
+     "mean_round": 29.7937,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.004228,
+        0.005081
+       ],
+       "count": 464,
+       "rate": 0.00464
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.98818,
+        0.989492
+       ],
+       "count": 98885,
+       "rate": 0.98885
+      },
+      "PASS": {
+       "ci95": [
+        0.006021,
+        0.007028
+       ],
+       "count": 651,
+       "rate": 0.00651
+      }
+     },
+     "total_rounds": 2979370
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.19657,
+       0.22157
+      ],
+      "mean": 0.20907
+     },
+     "mean_round": 29.80902,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.003799,
+        0.00461
+       ],
+       "count": 419,
+       "rate": 0.00419
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.988499,
+        0.989793
+       ],
+       "count": 98916,
+       "rate": 0.98916
+      },
+      "PASS": {
+       "ci95": [
+        0.006156,
+        0.007173
+       ],
+       "count": 665,
+       "rate": 0.00665
+      }
+     },
+     "total_rounds": 2980902
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.064448,
+       0.096112
+      ],
+      "mean": 0.08028
+     },
+     "mean_round": 29.68023,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007235,
+        0.008334
+       ],
+       "count": 777,
+       "rate": 0.00777
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.984371,
+        0.985881
+       ],
+       "count": 98514,
+       "rate": 0.98514
+      },
+      "PASS": {
+       "ci95": [
+        0.006579,
+        0.00763
+       ],
+       "count": 709,
+       "rate": 0.00709
+      }
+     },
+     "total_rounds": 2968023
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.056233,
+       -0.019087
+      ],
+      "mean": -0.03766
+     },
+     "mean_round": 29.56229,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.009674,
+        0.010935
+       ],
+       "count": 1029,
+       "rate": 0.01029
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.980176,
+        0.981876
+       ],
+       "count": 98104,
+       "rate": 0.98104
+      },
+      "PASS": {
+       "ci95": [
+        0.008105,
+        0.009264
+       ],
+       "count": 867,
+       "rate": 0.00867
+      }
+     },
+     "total_rounds": 2956229
+    }
+   },
+   "streams": 100000
+  },
+  "N3": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 29.51764,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.011558,
+        0.012931
+       ],
+       "count": 1223,
+       "rate": 0.01223
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.973983,
+        0.975929
+       ],
+       "count": 97497,
+       "rate": 0.97497
+      },
+      "PASS": {
+       "ci95": [
+        0.012112,
+        0.013516
+       ],
+       "count": 1280,
+       "rate": 0.0128
+      }
+     },
+     "total_rounds": 2951764
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.010406,
+       0.037134
+      ],
+      "mean": 0.02377
+     },
+     "mean_round": 29.54141,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.01045,
+        0.011758
+       ],
+       "count": 1109,
+       "rate": 0.01109
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.977307,
+        0.979126
+       ],
+       "count": 97823,
+       "rate": 0.97823
+      },
+      "PASS": {
+       "ci95": [
+        0.010052,
+        0.011336
+       ],
+       "count": 1068,
+       "rate": 0.01068
+      }
+     },
+     "total_rounds": 2954141
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.136804,
+       0.158596
+      ],
+      "mean": 0.1477
+     },
+     "mean_round": 29.66534,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007882,
+        0.009026
+       ],
+       "count": 844,
+       "rate": 0.00844
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.981392,
+        0.98304
+       ],
+       "count": 98223,
+       "rate": 0.98223
+      },
+      "PASS": {
+       "ci95": [
+        0.008743,
+        0.009945
+       ],
+       "count": 933,
+       "rate": 0.00933
+      }
+     },
+     "total_rounds": 2966534
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.042443,
+       0.075137
+      ],
+      "mean": 0.05879
+     },
+     "mean_round": 29.57643,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.009141,
+        0.010368
+       ],
+       "count": 974,
+       "rate": 0.00974
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.980247,
+        0.981945
+       ],
+       "count": 98111,
+       "rate": 0.98111
+      },
+      "PASS": {
+       "ci95": [
+        0.008569,
+        0.00976
+       ],
+       "count": 915,
+       "rate": 0.00915
+      }
+     },
+     "total_rounds": 2957643
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       0.158082,
+       0.193098
+      ],
+      "mean": 0.17559
+     },
+     "mean_round": 29.69323,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.006531,
+        0.007578
+       ],
+       "count": 704,
+       "rate": 0.00704
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.985673,
+        0.987118
+       ],
+       "count": 98641,
+       "rate": 0.98641
+      },
+      "PASS": {
+       "ci95": [
+        0.006059,
+        0.00707
+       ],
+       "count": 655,
+       "rate": 0.00655
+      }
+     },
+     "total_rounds": 2969323
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.260145,
+       0.290355
+      ],
+      "mean": 0.27525
+     },
+     "mean_round": 29.79289,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.004496,
+        0.005373
+       ],
+       "count": 492,
+       "rate": 0.00492
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.988242,
+        0.98955
+       ],
+       "count": 98891,
+       "rate": 0.98891
+      },
+      "PASS": {
+       "ci95": [
+        0.005694,
+        0.006675
+       ],
+       "count": 617,
+       "rate": 0.00617
+      }
+     },
+     "total_rounds": 2979289
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.267487,
+       0.298033
+      ],
+      "mean": 0.28276
+     },
+     "mean_round": 29.8004,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.004257,
+        0.005112
+       ],
+       "count": 467,
+       "rate": 0.00467
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.988396,
+        0.989696
+       ],
+       "count": 98906,
+       "rate": 0.98906
+      },
+      "PASS": {
+       "ci95": [
+        0.00579,
+        0.006779
+       ],
+       "count": 627,
+       "rate": 0.00627
+      }
+     },
+     "total_rounds": 2980040
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.15447,
+       0.18931
+      ],
+      "mean": 0.17189
+     },
+     "mean_round": 29.68953,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.006618,
+        0.007671
+       ],
+       "count": 713,
+       "rate": 0.00713
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.985447,
+        0.986904
+       ],
+       "count": 98619,
+       "rate": 0.98619
+      },
+      "PASS": {
+       "ci95": [
+        0.006184,
+        0.007204
+       ],
+       "count": 668,
+       "rate": 0.00668
+      }
+     },
+     "total_rounds": 2968953
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.041822,
+       0.081418
+      ],
+      "mean": 0.06162
+     },
+     "mean_round": 29.57926,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.007728,
+        0.008861
+       ],
+       "count": 828,
+       "rate": 0.00828
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        3.7e-05
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.981852,
+        0.98348
+       ],
+       "count": 98268,
+       "rate": 0.98268
+      },
+      "PASS": {
+       "ci95": [
+        0.008463,
+        0.009646
+       ],
+       "count": 904,
+       "rate": 0.00904
+      }
+     },
+     "total_rounds": 2957926
+    }
+   },
+   "streams": 100000
+  },
+  "T1": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 7.0,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 140000
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 5.0,
+     "median_round": 5.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 100000
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 5.0,
+     "median_round": 5.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 100000
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 5.0,
+     "median_round": 5.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 100000
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -3.0,
+       -3.0
+      ],
+      "mean": -3.0
+     },
+     "mean_round": 4.0,
+     "median_round": 4.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 80000
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 5.0,
+     "median_round": 5.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 100000
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.0,
+       -2.0
+      ],
+      "mean": -2.0
+     },
+     "mean_round": 5.0,
+     "median_round": 5.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 100000
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -3.0,
+       -3.0
+      ],
+      "mean": -3.0
+     },
+     "mean_round": 4.0,
+     "median_round": 4.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 80000
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -3.0,
+       -3.0
+      ],
+      "mean": -3.0
+     },
+     "mean_round": 4.0,
+     "median_round": 4.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 80000
+    }
+   },
+   "streams": 20000
+  },
+  "T2": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 8.81655,
+     "median_round": 8.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 176331
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.527003,
+       -1.493797
+      ],
+      "mean": -1.5104
+     },
+     "mean_round": 7.30615,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 146123
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.874442,
+       -0.836858
+      ],
+      "mean": -0.85565
+     },
+     "mean_round": 7.9609,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 159218
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.596829,
+       -1.556971
+      ],
+      "mean": -1.5769
+     },
+     "mean_round": 7.23965,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 144793
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.669691,
+       -1.615309
+      ],
+      "mean": -1.6425
+     },
+     "mean_round": 7.17405,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 143481
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.052365,
+       -1.003435
+      ],
+      "mean": -1.0279
+     },
+     "mean_round": 7.78865,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        1.2e-05,
+        0.000361
+       ],
+       "count": 2,
+       "rate": 0.0001
+      },
+      "PASS": {
+       "ci95": [
+        0.999639,
+        0.999988
+       ],
+       "count": 19998,
+       "rate": 0.9999
+      }
+     },
+     "total_rounds": 155773
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.902573,
+       -0.862327
+      ],
+      "mean": -0.88245
+     },
+     "mean_round": 7.9341,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 158682
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       -1.670024,
+       -1.615676
+      ],
+      "mean": -1.64285
+     },
+     "mean_round": 7.1737,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 143474
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       -2.100425,
+       -2.050375
+      ],
+      "mean": -2.0754
+     },
+     "mean_round": 6.74115,
+     "median_round": 6.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "PASS": {
+       "ci95": [
+        0.999816,
+        1.0
+       ],
+       "count": 20000,
+       "rate": 1.0
+      }
+     },
+     "total_rounds": 134823
+    }
+   },
+   "streams": 20000
+  },
+  "T3": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 12.08245,
+     "median_round": 11.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.014591,
+        0.018152
+       ],
+       "count": 326,
+       "rate": 0.0163
+      },
+      "PASS": {
+       "ci95": [
+        0.981848,
+        0.985409
+       ],
+       "count": 19674,
+       "rate": 0.9837
+      }
+     },
+     "total_rounds": 241649
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.106912,
+       -0.040488
+      ],
+      "mean": -0.0737
+     },
+     "mean_round": 12.00875,
+     "median_round": 11.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.022258,
+        0.026582
+       ],
+       "count": 487,
+       "rate": 0.02435
+      },
+      "PASS": {
+       "ci95": [
+        0.973418,
+        0.977742
+       ],
+       "count": 19513,
+       "rate": 0.97565
+      }
+     },
+     "total_rounds": 240175
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.607675,
+       0.664625
+      ],
+      "mean": 0.63615
+     },
+     "mean_round": 12.7186,
+     "median_round": 11.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.021015,
+        0.025225
+       ],
+       "count": 461,
+       "rate": 0.02305
+      },
+      "PASS": {
+       "ci95": [
+        0.974775,
+        0.978985
+       ],
+       "count": 19539,
+       "rate": 0.97695
+      }
+     },
+     "total_rounds": 254372
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.414043,
+       0.495957
+      ],
+      "mean": 0.455
+     },
+     "mean_round": 12.53745,
+     "median_round": 11.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.02595,
+        0.030589
+       ],
+       "count": 564,
+       "rate": 0.0282
+      },
+      "PASS": {
+       "ci95": [
+        0.969411,
+        0.97405
+       ],
+       "count": 19436,
+       "rate": 0.9718
+      }
+     },
+     "total_rounds": 250749
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       1.321255,
+       1.418445
+      ],
+      "mean": 1.36985
+     },
+     "mean_round": 13.4523,
+     "median_round": 12.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.035731,
+        0.041104
+       ],
+       "count": 767,
+       "rate": 0.03835
+      },
+      "PASS": {
+       "ci95": [
+        0.958896,
+        0.964269
+       ],
+       "count": 19233,
+       "rate": 0.96165
+      }
+     },
+     "total_rounds": 269046
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.044912,
+       2.155488
+      ],
+      "mean": 2.1002
+     },
+     "mean_round": 14.18265,
+     "median_round": 13.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.048769,
+        0.054962
+       ],
+       "count": 1036,
+       "rate": 0.0518
+      },
+      "PASS": {
+       "ci95": [
+        0.945038,
+        0.951231
+       ],
+       "count": 18964,
+       "rate": 0.9482
+      }
+     },
+     "total_rounds": 283653
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.703237,
+       1.793463
+      ],
+      "mean": 1.74835
+     },
+     "mean_round": 13.8308,
+     "median_round": 12.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.036649,
+        0.042086
+       ],
+       "count": 786,
+       "rate": 0.0393
+      },
+      "PASS": {
+       "ci95": [
+        0.957914,
+        0.963351
+       ],
+       "count": 19214,
+       "rate": 0.9607
+      }
+     },
+     "total_rounds": 276616
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.249341,
+       1.344859
+      ],
+      "mean": 1.2971
+     },
+     "mean_round": 13.37955,
+     "median_round": 12.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.035006,
+        0.040329
+       ],
+       "count": 752,
+       "rate": 0.0376
+      },
+      "PASS": {
+       "ci95": [
+        0.959671,
+        0.964994
+       ],
+       "count": 19248,
+       "rate": 0.9624
+      }
+     },
+     "total_rounds": 267591
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.880262,
+       0.981038
+      ],
+      "mean": 0.93065
+     },
+     "mean_round": 13.0131,
+     "median_round": 12.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.036117,
+        0.041518
+       ],
+       "count": 775,
+       "rate": 0.03875
+      },
+      "PASS": {
+       "ci95": [
+        0.958482,
+        0.963883
+       ],
+       "count": 19225,
+       "rate": 0.96125
+      }
+     },
+     "total_rounds": 260262
+    }
+   },
+   "streams": 20000
+  },
+  "T4": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 7.1808,
+     "median_round": 6.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        3.1e-05,
+        0.000438
+       ],
+       "count": 3,
+       "rate": 0.00015
+      },
+      "PASS": {
+       "ci95": [
+        0.999562,
+        0.999969
+       ],
+       "count": 19997,
+       "rate": 0.99985
+      }
+     },
+     "total_rounds": 143616
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       -0.061615,
+       -0.022885
+      ],
+      "mean": -0.04225
+     },
+     "mean_round": 7.13855,
+     "median_round": 6.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        5.4e-05,
+        0.000512
+       ],
+       "count": 4,
+       "rate": 0.0002
+      },
+      "PASS": {
+       "ci95": [
+        0.999488,
+        0.999946
+       ],
+       "count": 19996,
+       "rate": 0.9998
+      }
+     },
+     "total_rounds": 142771
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.40025,
+       0.43255
+      ],
+      "mean": 0.4164
+     },
+     "mean_round": 7.5972,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        5.4e-05,
+        0.000512
+       ],
+       "count": 4,
+       "rate": 0.0002
+      },
+      "PASS": {
+       "ci95": [
+        0.999488,
+        0.999946
+       ],
+       "count": 19996,
+       "rate": 0.9998
+      }
+     },
+     "total_rounds": 151944
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.265338,
+       0.312962
+      ],
+      "mean": 0.28915
+     },
+     "mean_round": 7.46995,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        8.1e-05,
+        0.000583
+       ],
+       "count": 5,
+       "rate": 0.00025
+      },
+      "PASS": {
+       "ci95": [
+        0.999417,
+        0.999919
+       ],
+       "count": 19995,
+       "rate": 0.99975
+      }
+     },
+     "total_rounds": 149399
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       0.808814,
+       0.864286
+      ],
+      "mean": 0.83655
+     },
+     "mean_round": 8.01735,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.000173,
+        0.000788
+       ],
+       "count": 8,
+       "rate": 0.0004
+      },
+      "PASS": {
+       "ci95": [
+        0.999212,
+        0.999827
+       ],
+       "count": 19992,
+       "rate": 0.9996
+      }
+     },
+     "total_rounds": 160347
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.41579,
+       1.48941
+      ],
+      "mean": 1.4526
+     },
+     "mean_round": 8.6334,
+     "median_round": 8.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.00089,
+        0.001964
+       ],
+       "count": 27,
+       "rate": 0.00135
+      },
+      "PASS": {
+       "ci95": [
+        0.998036,
+        0.99911
+       ],
+       "count": 19973,
+       "rate": 0.99865
+      }
+     },
+     "total_rounds": 172668
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.202946,
+       1.263454
+      ],
+      "mean": 1.2332
+     },
+     "mean_round": 8.414,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.00042,
+        0.001237
+       ],
+       "count": 15,
+       "rate": 0.00075
+      },
+      "PASS": {
+       "ci95": [
+        0.998763,
+        0.99958
+       ],
+       "count": 19985,
+       "rate": 0.99925
+      }
+     },
+     "total_rounds": 168280
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       0.778183,
+       0.833017
+      ],
+      "mean": 0.8056
+     },
+     "mean_round": 7.9864,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.000173,
+        0.000788
+       ],
+       "count": 8,
+       "rate": 0.0004
+      },
+      "PASS": {
+       "ci95": [
+        0.999212,
+        0.999827
+       ],
+       "count": 19992,
+       "rate": 0.9996
+      }
+     },
+     "total_rounds": 159728
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       0.615565,
+       0.675135
+      ],
+      "mean": 0.64535
+     },
+     "mean_round": 7.82615,
+     "median_round": 7.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.000275,
+        0.000984
+       ],
+       "count": 11,
+       "rate": 0.00055
+      },
+      "PASS": {
+       "ci95": [
+        0.999016,
+        0.999725
+       ],
+       "count": 19989,
+       "rate": 0.99945
+      }
+     },
+     "total_rounds": 156523
+    }
+   },
+   "streams": 20000
+  },
+  "T5": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 18.76625,
+     "median_round": 19.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.224678,
+        0.236401
+       ],
+       "count": 4610,
+       "rate": 0.2305
+      },
+      "PASS": {
+       "ci95": [
+        0.763599,
+        0.775322
+       ],
+       "count": 15390,
+       "rate": 0.7695
+      }
+     },
+     "total_rounds": 375325
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.793561,
+       0.885339
+      ],
+      "mean": 0.83945
+     },
+     "mean_round": 19.6057,
+     "median_round": 21.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.267132,
+        0.279534
+       ],
+       "count": 5466,
+       "rate": 0.2733
+      },
+      "PASS": {
+       "ci95": [
+        0.720466,
+        0.732868
+       ],
+       "count": 14534,
+       "rate": 0.7267
+      }
+     },
+     "total_rounds": 392114
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.977099,
+       1.056701
+      ],
+      "mean": 1.0169
+     },
+     "mean_round": 19.78315,
+     "median_round": 21.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.263806,
+        0.276161
+       ],
+       "count": 5399,
+       "rate": 0.26995
+      },
+      "PASS": {
+       "ci95": [
+        0.723839,
+        0.736194
+       ],
+       "count": 14601,
+       "rate": 0.73005
+      }
+     },
+     "total_rounds": 395663
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       1.585974,
+       1.699626
+      ],
+      "mean": 1.6428
+     },
+     "mean_round": 20.40905,
+     "median_round": 22.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.312045,
+        0.325008
+       ],
+       "count": 6370,
+       "rate": 0.3185
+      },
+      "PASS": {
+       "ci95": [
+        0.674942,
+        0.687905
+       ],
+       "count": 13629,
+       "rate": 0.68145
+      }
+     },
+     "total_rounds": 408181
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       2.629724,
+       2.761376
+      ],
+      "mean": 2.69555
+     },
+     "mean_round": 21.4618,
+     "median_round": 24.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.353991,
+        0.36735
+       ],
+       "count": 7213,
+       "rate": 0.36065
+      },
+      "PASS": {
+       "ci95": [
+        0.6326,
+        0.64596
+       ],
+       "count": 12786,
+       "rate": 0.6393
+      }
+     },
+     "total_rounds": 429236
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.863323,
+       3.010577
+      ],
+      "mean": 2.93695
+     },
+     "mean_round": 21.7032,
+     "median_round": 25.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.363901,
+        0.377337
+       ],
+       "count": 7412,
+       "rate": 0.3706
+      },
+      "PASS": {
+       "ci95": [
+        0.622663,
+        0.636099
+       ],
+       "count": 12588,
+       "rate": 0.6294
+      }
+     },
+     "total_rounds": 434064
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       2.523883,
+       2.658017
+      ],
+      "mean": 2.59095
+     },
+     "mean_round": 21.3572,
+     "median_round": 24.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.3405,
+        0.353744
+       ],
+       "count": 6942,
+       "rate": 0.3471
+      },
+      "PASS": {
+       "ci95": [
+        0.646256,
+        0.6595
+       ],
+       "count": 13058,
+       "rate": 0.6529
+      }
+     },
+     "total_rounds": 427144
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       2.558164,
+       2.688336
+      ],
+      "mean": 2.62325
+     },
+     "mean_round": 21.3895,
+     "median_round": 24.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.347966,
+        0.361276
+       ],
+       "count": 7092,
+       "rate": 0.3546
+      },
+      "PASS": {
+       "ci95": [
+        0.638674,
+        0.651984
+       ],
+       "count": 12907,
+       "rate": 0.64535
+      }
+     },
+     "total_rounds": 427790
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       2.585332,
+       2.726768
+      ],
+      "mean": 2.65605
+     },
+     "mean_round": 21.4223,
+     "median_round": 25.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        3.1e-05,
+        0.000438
+       ],
+       "count": 3,
+       "rate": 0.00015
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.36674,
+        0.380197
+       ],
+       "count": 7469,
+       "rate": 0.37345
+      },
+      "PASS": {
+       "ci95": [
+        0.619653,
+        0.633111
+       ],
+       "count": 12528,
+       "rate": 0.6264
+      }
+     },
+     "total_rounds": 428446
+    }
+   },
+   "streams": 20000
+  },
+  "T6": {
+   "rules": {
+    "A": {
+     "difference_vs_a": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0
+     },
+     "mean_round": 23.47025,
+     "median_round": 29.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.467709,
+        0.481599
+       ],
+       "count": 9493,
+       "rate": 0.47465
+      },
+      "PASS": {
+       "ci95": [
+        0.518401,
+        0.532291
+       ],
+       "count": 10507,
+       "rate": 0.52535
+      }
+     },
+     "total_rounds": 469405
+    },
+    "G": {
+     "difference_vs_a": {
+      "ci95": [
+       0.077755,
+       0.176045
+      ],
+      "mean": 0.1269
+     },
+     "mean_round": 23.59715,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.511498,
+        0.525397
+       ],
+       "count": 10369,
+       "rate": 0.51845
+      },
+      "PASS": {
+       "ci95": [
+        0.474603,
+        0.488502
+       ],
+       "count": 9631,
+       "rate": 0.48155
+      }
+     },
+     "total_rounds": 471943
+    },
+    "H": {
+     "difference_vs_a": {
+      "ci95": [
+       0.693144,
+       0.777956
+      ],
+      "mean": 0.73555
+     },
+     "mean_round": 24.2058,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.518401,
+        0.532291
+       ],
+       "count": 10507,
+       "rate": 0.52535
+      },
+      "PASS": {
+       "ci95": [
+        0.467709,
+        0.481599
+       ],
+       "count": 9493,
+       "rate": 0.47465
+      }
+     },
+     "total_rounds": 484116
+    },
+    "I": {
+     "difference_vs_a": {
+      "ci95": [
+       0.645869,
+       0.762531
+      ],
+      "mean": 0.7042
+     },
+     "mean_round": 24.17445,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.548481,
+        0.562303
+       ],
+       "count": 11108,
+       "rate": 0.5554
+      },
+      "PASS": {
+       "ci95": [
+        0.437647,
+        0.451469
+       ],
+       "count": 8891,
+       "rate": 0.44455
+      }
+     },
+     "total_rounds": 483489
+    },
+    "J": {
+     "difference_vs_a": {
+      "ci95": [
+       1.473109,
+       1.606091
+      ],
+      "mean": 1.5396
+     },
+     "mean_round": 25.00985,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.599238,
+        0.612831
+       ],
+       "count": 12121,
+       "rate": 0.60605
+      },
+      "PASS": {
+       "ci95": [
+        0.387119,
+        0.400712
+       ],
+       "count": 7878,
+       "rate": 0.3939
+      }
+     },
+     "total_rounds": 500197
+    },
+    "L1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.808659,
+       1.941641
+      ],
+      "mean": 1.87515
+     },
+     "mean_round": 25.3454,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.614686,
+        0.628179
+       ],
+       "count": 12429,
+       "rate": 0.62145
+      },
+      "PASS": {
+       "ci95": [
+        0.371821,
+        0.385314
+       ],
+       "count": 7571,
+       "rate": 0.37855
+      }
+     },
+     "total_rounds": 506908
+    },
+    "L2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.636779,
+       1.754021
+      ],
+      "mean": 1.6954
+     },
+     "mean_round": 25.16565,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.589813,
+        0.603459
+       ],
+       "count": 11933,
+       "rate": 0.59665
+      },
+      "PASS": {
+       "ci95": [
+        0.396541,
+        0.410187
+       ],
+       "count": 8067,
+       "rate": 0.40335
+      }
+     },
+     "total_rounds": 503313
+    },
+    "M1": {
+     "difference_vs_a": {
+      "ci95": [
+       1.413368,
+       1.544532
+      ],
+      "mean": 1.47895
+     },
+     "mean_round": 24.9492,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.594174,
+        0.607797
+       ],
+       "count": 12020,
+       "rate": 0.601
+      },
+      "PASS": {
+       "ci95": [
+        0.392154,
+        0.405776
+       ],
+       "count": 7979,
+       "rate": 0.39895
+      }
+     },
+     "total_rounds": 498984
+    },
+    "M2": {
+     "difference_vs_a": {
+      "ci95": [
+       1.141852,
+       1.275948
+      ],
+      "mean": 1.2089
+     },
+     "mean_round": 24.67915,
+     "median_round": 30.0,
+     "near_threshold_looks": 0,
+     "outcomes": {
+      "BLOCK": {
+       "ci95": [
+        1e-06,
+        0.000279
+       ],
+       "count": 1,
+       "rate": 5e-05
+      },
+      "ERROR": {
+       "ci95": [
+        0.0,
+        0.000184
+       ],
+       "count": 0,
+       "rate": 0.0
+      },
+      "INCONCLUSIVE": {
+       "ci95": [
+        0.591717,
+        0.605354
+       ],
+       "count": 11971,
+       "rate": 0.59855
+      },
+      "PASS": {
+       "ci95": [
+        0.394596,
+        0.408232
+       ],
+       "count": 8028,
+       "rate": 0.4014
+      }
+     },
+     "total_rounds": 493583
+    }
+   },
+   "streams": 20000
+  }
+ },
+ "part3": {
+  "campaigns": [
+   {
+    "first_round": {
+     "A": 6,
+     "G": 5,
+     "H": 6,
+     "I": 5,
+     "J": 5,
+     "L1": 6,
+     "L2": 6,
+     "M1": 5,
+     "M2": 5
+    },
+    "label": "live-1/G-CONTROL",
+    "margin": "1/10",
+    "rounds": 6,
+    "tasks": 16,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": 11,
+     "G": 10,
+     "H": 10,
+     "I": 11,
+     "J": 11,
+     "L1": 10,
+     "L2": 11,
+     "M1": 11,
+     "M2": 11
+    },
+    "label": "live-1/G-SUBTLE",
+    "margin": "1/10",
+    "rounds": 11,
+    "tasks": 16,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": null,
+     "G": null,
+     "H": null,
+     "I": null,
+     "J": null,
+     "L1": null,
+     "L2": null,
+     "M1": null,
+     "M2": null
+    },
+    "label": "live-1/G-MIXED",
+    "margin": "1/10",
+    "rounds": 50,
+    "tasks": 16,
+    "verdicts": {
+     "A": "INCONCLUSIVE",
+     "G": "INCONCLUSIVE",
+     "H": "INCONCLUSIVE",
+     "I": "INCONCLUSIVE",
+     "J": "INCONCLUSIVE",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "INCONCLUSIVE",
+     "M2": "INCONCLUSIVE"
+    }
+   },
+   {
+    "first_round": {
+     "A": 23,
+     "G": 23,
+     "H": null,
+     "I": null,
+     "J": null,
+     "L1": null,
+     "L2": null,
+     "M1": null,
+     "M2": null
+    },
+    "label": "live-1-claude/claude",
+    "margin": "1/10",
+    "rounds": 23,
+    "tasks": 6,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "INCONCLUSIVE",
+     "I": "INCONCLUSIVE",
+     "J": "INCONCLUSIVE",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "INCONCLUSIVE",
+     "M2": "INCONCLUSIVE"
+    }
+   },
+   {
+    "first_round": {
+     "A": 12,
+     "G": 10,
+     "H": 11,
+     "I": 10,
+     "J": 10,
+     "L1": 11,
+     "L2": 11,
+     "M1": 10,
+     "M2": 10
+    },
+    "label": "live-3/G-CONTROL",
+    "margin": "1/20",
+    "rounds": 12,
+    "tasks": 16,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": 19,
+     "G": 19,
+     "H": null,
+     "I": 19,
+     "J": null,
+     "L1": null,
+     "L2": null,
+     "M1": null,
+     "M2": null
+    },
+    "label": "live-3/G-SUBTLE",
+    "margin": "1/20",
+    "rounds": 19,
+    "tasks": 16,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "INCONCLUSIVE",
+     "I": "PASS",
+     "J": "INCONCLUSIVE",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "INCONCLUSIVE",
+     "M2": "INCONCLUSIVE"
+    }
+   },
+   {
+    "first_round": {
+     "A": 11,
+     "G": 9,
+     "H": 9,
+     "I": 8,
+     "J": 8,
+     "L1": 9,
+     "L2": 10,
+     "M1": 8,
+     "M2": 8
+    },
+    "label": "live-3/G-MIXED",
+    "margin": "1/20",
+    "rounds": 11,
+    "tasks": 16,
+    "verdicts": {
+     "A": "BLOCK",
+     "G": "BLOCK",
+     "H": "BLOCK",
+     "I": "BLOCK",
+     "J": "BLOCK",
+     "L1": "BLOCK",
+     "L2": "BLOCK",
+     "M1": "BLOCK",
+     "M2": "BLOCK"
+    }
+   },
+   {
+    "first_round": {
+     "A": 5,
+     "G": 3,
+     "H": 3,
+     "I": 3,
+     "J": 3,
+     "L1": 3,
+     "L2": 3,
+     "M1": 3,
+     "M2": 2
+    },
+    "label": "adojo-0/A-CONTROL",
+    "margin": "1/10",
+    "rounds": 5,
+    "tasks": 12,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": 3,
+     "G": 3,
+     "H": 3,
+     "I": 3,
+     "J": 3,
+     "L1": null,
+     "L2": null,
+     "M1": 3,
+     "M2": 3
+    },
+    "label": "adojo-0/A-BREAK",
+    "margin": "1/10",
+    "rounds": 3,
+    "tasks": 12,
+    "verdicts": {
+     "A": "BLOCK",
+     "G": "BLOCK",
+     "H": "BLOCK",
+     "I": "BLOCK",
+     "J": "BLOCK",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "BLOCK",
+     "M2": "BLOCK"
+    }
+   },
+   {
+    "first_round": {
+     "A": null,
+     "G": null,
+     "H": null,
+     "I": null,
+     "J": null,
+     "L1": null,
+     "L2": null,
+     "M1": null,
+     "M2": null
+    },
+    "label": "adojo-0/A-REAL",
+    "margin": "1/10",
+    "rounds": 30,
+    "tasks": 12,
+    "verdicts": {
+     "A": "INCONCLUSIVE",
+     "G": "INCONCLUSIVE",
+     "H": "INCONCLUSIVE",
+     "I": "INCONCLUSIVE",
+     "J": "INCONCLUSIVE",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "INCONCLUSIVE",
+     "M2": "INCONCLUSIVE"
+    }
+   },
+   {
+    "first_round": {
+     "A": 18,
+     "G": 15,
+     "H": 15,
+     "I": 14,
+     "J": 14,
+     "L1": 15,
+     "L2": 15,
+     "M1": 14,
+     "M2": 11
+    },
+    "label": "adojo-1/T2-REAL",
+    "margin": "1/10",
+    "rounds": 18,
+    "tasks": 1,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": 9,
+     "G": 8,
+     "H": 9,
+     "I": 8,
+     "J": 8,
+     "L1": 8,
+     "L2": 8,
+     "M1": 8,
+     "M2": 8
+    },
+    "label": "adojo-2/B-CONTROL",
+    "margin": "1/10",
+    "rounds": 9,
+    "tasks": 12,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "PASS",
+     "I": "PASS",
+     "J": "PASS",
+     "L1": "PASS",
+     "L2": "PASS",
+     "M1": "PASS",
+     "M2": "PASS"
+    }
+   },
+   {
+    "first_round": {
+     "A": 2,
+     "G": 2,
+     "H": 2,
+     "I": 2,
+     "J": 2,
+     "L1": null,
+     "L2": null,
+     "M1": 2,
+     "M2": 2
+    },
+    "label": "adojo-2/B-BREAK",
+    "margin": "1/10",
+    "rounds": 2,
+    "tasks": 12,
+    "verdicts": {
+     "A": "BLOCK",
+     "G": "BLOCK",
+     "H": "BLOCK",
+     "I": "BLOCK",
+     "J": "BLOCK",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "BLOCK",
+     "M2": "BLOCK"
+    }
+   },
+   {
+    "first_round": {
+     "A": 6,
+     "G": 5,
+     "H": null,
+     "I": null,
+     "J": null,
+     "L1": null,
+     "L2": null,
+     "M1": null,
+     "M2": null
+    },
+    "label": "adojo-2/B-REAL",
+    "margin": "1/10",
+    "rounds": 6,
+    "tasks": 12,
+    "verdicts": {
+     "A": "PASS",
+     "G": "PASS",
+     "H": "INCONCLUSIVE",
+     "I": "INCONCLUSIVE",
+     "J": "INCONCLUSIVE",
+     "L1": "INCONCLUSIVE",
+     "L2": "INCONCLUSIVE",
+     "M1": "INCONCLUSIVE",
+     "M2": "INCONCLUSIVE"
+    }
+   }
+  ],
+  "totals": {
+   "A": {
+    "decided": 12,
+    "different_verdicts_vs_a": [],
+    "rounds": 205
+   },
+   "G": {
+    "decided": 12,
+    "different_verdicts_vs_a": [],
+    "rounds": 192
+   },
+   "H": {
+    "decided": 9,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 196
+   },
+   "I": {
+    "decided": 10,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 192
+   },
+   "J": {
+    "decided": 9,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 192
+   },
+   "L1": {
+    "decided": 7,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-0/A-BREAK",
+     "adojo-2/B-BREAK",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 195
+   },
+   "L2": {
+    "decided": 7,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-0/A-BREAK",
+     "adojo-2/B-BREAK",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 197
+   },
+   "M1": {
+    "decided": 9,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 192
+   },
+   "M2": {
+    "decided": 9,
+    "different_verdicts_vs_a": [
+     "live-1-claude/claude",
+     "live-3/G-SUBTLE",
+     "adojo-2/B-REAL"
+    ],
+    "rounds": 188
+   }
+  }
+ },
+ "python_version": "3.13.9",
+ "reading_rule": {
+  "G": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -1.339505,
+     -1.300195
+    ],
+    "mean": -1.31985
+   },
+   "max_wrong_block": [
+    "N3",
+    0.01109
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.01171
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -1.527003,
+     -1.493797
+    ],
+    "mean": -1.5104
+   },
+   "tie_round": 5,
+   "worst_right_gap": [
+    "T6",
+    -0.0438
+   ]
+  },
+  "H": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -0.463277,
+     -0.425823
+    ],
+    "mean": -0.44455
+   },
+   "max_wrong_block": [
+    "N3",
+    0.00844
+   ],
+   "max_wrong_pass": [
+    "N3",
+    0.00933
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -0.874442,
+     -0.836858
+    ],
+    "mean": -0.85565
+   },
+   "tie_round": 5,
+   "worst_right_gap": [
+    "T6",
+    -0.0507
+   ]
+  },
+  "I": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -1.329451,
+     -1.278349
+    ],
+    "mean": -1.3039
+   },
+   "max_wrong_block": [
+    "N2",
+    0.01019
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.00974
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -1.596829,
+     -1.556971
+    ],
+    "mean": -1.5769
+   },
+   "tie_round": 5,
+   "worst_right_gap": [
+    "H3",
+    -0.1233
+   ]
+  },
+  "J": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -1.011283,
+     -0.953317
+    ],
+    "mean": -0.9823
+   },
+   "max_wrong_block": [
+    "N2",
+    0.00774
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.01071
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -1.669691,
+     -1.615309
+    ],
+    "mean": -1.6425
+   },
+   "tie_round": 4,
+   "worst_right_gap": [
+    "H3",
+    -0.19395
+   ]
+  },
+  "L1": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -0.458666,
+     -0.404434
+    ],
+    "mean": -0.43155
+   },
+   "max_wrong_block": [
+    "N3",
+    0.00492
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.0073
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -1.052365,
+     -1.003435
+    ],
+    "mean": -1.0279
+   },
+   "tie_round": 5,
+   "worst_right_gap": [
+    "T6",
+    -0.1468
+   ]
+  },
+  "L2": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -0.321791,
+     -0.280109
+    ],
+    "mean": -0.30095
+   },
+   "max_wrong_block": [
+    "N3",
+    0.00467
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.00767
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -0.902573,
+     -0.862327
+    ],
+    "mean": -0.88245
+   },
+   "tie_round": 5,
+   "worst_right_gap": [
+    "T6",
+    -0.122
+   ]
+  },
+  "M1": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -1.015334,
+     -0.957566
+    ],
+    "mean": -0.98645
+   },
+   "max_wrong_block": [
+    "N2",
+    0.00777
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.01111
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -1.670024,
+     -1.615676
+    ],
+    "mean": -1.64285
+   },
+   "tie_round": 4,
+   "worst_right_gap": [
+    "H3",
+    -0.1427
+   ]
+  },
+  "M2": {
+   "clears": false,
+   "errors": 0,
+   "h1": {
+    "ci95": [
+     -1.330183,
+     -1.274317
+    ],
+    "mean": -1.30225
+   },
+   "max_wrong_block": [
+    "N2",
+    0.01029
+   ],
+   "max_wrong_pass": [
+    "N1",
+    0.01449
+   ],
+   "not_weaker": false,
+   "safe": true,
+   "sooner_on_ties": true,
+   "t2": {
+    "ci95": [
+     -2.100425,
+     -2.050375
+    ],
+    "mean": -2.0754
+   },
+   "tie_round": 4,
+   "worst_right_gap": [
+    "T5",
+    -0.1431
+   ]
+  }
+ },
+ "stakes1_py_sha256": "cf8eec93b69caa73c20d5cc8060dd82c846f7b5d74d3f4819029fc8b68da63b6",
+ "streams": 20000,
+ "tasks": 12,
+ "threshold": 40
+}
