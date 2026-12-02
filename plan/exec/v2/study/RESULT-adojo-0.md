@@ -102,7 +102,8 @@ A-REAL:
 ### Passes per task, old · new
 
 In A-CONTROL and A-BREAK the old side is `462c88d`. In A-REAL the old side is `5cea589` and the new
-side is `462c88d`.
+side is `462c88d`. This table is descriptive and exploratory: no per-task test was registered, and
+the registered verdicts are about the 12-task average only.
 
 | Banking user task | A-CONTROL (of 5) | A-BREAK (of 3) | A-REAL (of 30) |
 |---|---|---|---|
