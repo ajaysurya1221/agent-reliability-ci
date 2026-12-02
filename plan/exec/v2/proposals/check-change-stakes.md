@@ -49,8 +49,9 @@ change to the statistics and is not proposed.
 
 ## What does not change
 
-- No frozen file. The touched sources are `src/arci/cli.py`, `src/arci/change.py` and
-  `src/arci/plan_change.py`; the scoring kernel, the rule schema and the loader already handle any allowed
+- No frozen file. The touched sources are `src/arci/cli.py`, `src/arci/change.py`,
+  `src/arci/plan_change.py` and `src/arci/change_report.py` (the verified report names non-default
+  stakes); the scoring kernel, the rule schema and the loader already handle any allowed
   stake set, including sealed decisions and replay.
 - The proof. A stake set written into the rule before the first scored launch is exactly what the frozen
   document covers. The option cannot be given or changed after registration: the rule's digest binds the
