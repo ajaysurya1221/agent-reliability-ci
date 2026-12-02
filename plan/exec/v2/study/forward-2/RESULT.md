@@ -1,4 +1,4 @@
-# Forward 2, result: eight of nine textbook plans break the 2.5% limit, by up to 1.3 points
+# Forward 2, result: eight of nine textbook plans break the 2.5% limit; the largest observed excess is 1.3 points
 
 2 Dec 2026. Exploratory simulation with a rule fixed in advance ([spec](SPEC.md), pushed as `4514527`
 before any number was computed). Tables: [output/results.md](output/results.md),
@@ -10,14 +10,14 @@ read only after it matched.
 
 - **The question:** the rival tests of [Forward 0](../forward-0/RESULT.md) and
   [Forward 1](../forward-1/RESULT.md) were tuned by simulation to sit under the limit. What happens with
-  the textbook cutoffs a team would actually use?
+  the textbook cutoffs?
 - **Eight of the nine textbook plans break the limit** by the rule fixed in the spec (a lower bound above
-  2.5% on at least one of ten cases at the margin). The ninth is unclear (its worst rate was 2.58%). None
-  keeps the limit.
+  2.5% on at least one of ten cases at the margin). The ninth is unclear (its worst rate was 2.58%). No
+  plan was shown to keep the limit.
 - **How far over.** The worst wrong-BLOCK rate was 3.84% and the worst wrong-PASS rate 2.94%, against a
   limit of 2.5% each. Most plans' worst rate is between 2.6% and 3.5%.
 - **Where.** Almost all of it is where every task behaves the same: 44 of 90 rates there are above 2.5%.
-  Where the untied pairs sit in half of the tasks, 2 of 90 are.
+  In the `split` layout, 2 of 90 are.
 - **What it means for the comparison.** The few-look tests that beat ARCI on rounds in Forward 1 were the
   tuned ones. Untuned, the same designs overshoot the error limit modestly on these cases. ARCI's largest
   rate on the same kind of case was 1.61%, with a proof behind its limit.
@@ -36,7 +36,7 @@ each of ten cases with a true change of exactly −10 points.
 | P4 | 0.2 | 26 | 2.361 | 2.54% | 3.84% | breaks the limit |
 | P4 | 0.5 | 46 | 2.361 | 2.79% | 3.42% | breaks the limit |
 | O4 (O'Brien-Fleming constants) | 0.05 | 12 | 2.024 | 2.94% | 3.12% | breaks the limit |
-| O4 | 0.2 | 22 | 2.024 | 2.58% | 2.73% | breaks the limit |
+| O4 | 0.2 | 22 | 2.024 | 2.58% | 2.74% | breaks the limit |
 | O4 | 0.5 | 39 | 2.024 | 2.58% | 3.11% | breaks the limit |
 
 The worst wrong-BLOCK cases are those with few untied pairs and identical tasks (s = 0 or 0.05); the worst
@@ -56,7 +56,11 @@ that is what happened.
 
 ## What weakens this
 
-- The overshoot is modest: at worst 3.84% where 2.5% is promised. A team that accepts 4% loses little.
+- The overshoot is modest in absolute terms: at worst 3.84% observed where the target is 2.5%, about half
+  as much again. Whether that matters to a team was not studied.
+- The textbook cutoffs come from the normal curve and are applied to a score that moves in steps at these
+  sizes; that mismatch, more than the uneven look times, is the likely cause (the fixed test, with one
+  look, also went over).
 - Ten cases at the margin; independent pairs with fixed rates; whole-round look times that the textbook
   constants do not assume; one statistic, without a continuity correction or an exact variant.
 - This page does not measure what the textbook plans cost in rounds or how often they are right.
