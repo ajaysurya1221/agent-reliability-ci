@@ -19,14 +19,18 @@ streams, and one change, that ARCI plans its own cap.
   17% more rounds than the fixed test, 11% to 28% more than the four-look test with flat boundaries, and
   23% to 33% more than the one with strict early looks.
 - **Right verdicts.** Still 1.7 to 4.4 points fewer than each rival.
-- **Where the rounds go.** Within a point of the margin every method runs to its full size, and ARCI's is
-  the largest (74 against 40 to 51 in the noisiest plan). On clear changes ARCI is still the quickest:
-  about 10 rounds at a 30-point loss, where the four-look tests take 15 to 19 and the fixed test 40.
-- **Error rates.** ARCI's largest wrong-decision rate at the margin was 1.61% against the 2.5% limit; the
-  rivals', tuned by simulation on these cases, 2.29%.
-- **Taken with Forward 0:** against rivals that are tuned to the error limit and plan a few looks, ARCI
-  does not win on number of runs, whichever way it is sized. What it has that they do not is an error
-  limit that is proved for every case and needs no tuning.
+- **Where the rounds go.** Within a point of the margin every method runs to at least 98% of its full
+  size, and ARCI's is the largest (74 against 40 to 51 in the noisiest plan). On a clear change in that
+  plan ARCI is the quickest: about 10 rounds at a 30-point loss, where the four-look tests take 15 to 19
+  and the fixed test 40. In the smallest plan a four-look test is slightly quicker even there (8.2 rounds
+  against 9.0).
+- **Error rates, per direction.** ARCI's largest wrong-PASS or wrong-BLOCK rate at the margin was 1.61%
+  against the 2.5% limit; the rivals', tuned by simulation on these cases, 2.29%.
+- **Taken with Forward 0:** ARCI won no head-to-head by the rule under either way of sizing it. Capped
+  at the rival's size it used fewer rounds than most rivals and gave fewer right verdicts; sized for the
+  same target it used more rounds and still gave fewer. What it has that the rivals do not is an error
+  limit per direction that needs no tuning under the proof's assumptions; the rivals' evidence covers
+  ten audited cases.
 
 ## The nine head-to-heads
 
@@ -45,8 +49,8 @@ A negative saving means ARCI used more rounds.
 | O4, guess 0.2 | 23 | 34 | 22.8 | 18.6 | −22.5% | 56.1% | 58.7% | −2.6 | ARCI loses |
 | O4, guess 0.5 | 43 | 74 | 42.3 | 31.9 | −32.9% | 61.0% | 65.4% | −4.4 | ARCI loses |
 
-The one narrow outcome is P4 at guess 0.2: the upper bound that decides a loss was 0.01 rounds above zero,
-so it is a trade-off by the rule and a loss in everything but name.
+The one narrow outcome is P4 at guess 0.2: it used 9.99% fewer rounds than ARCI, a hair under the 10% the
+rule needs, and the bound that decides a loss was 0.01 rounds above zero. By the rule it is a trade-off.
 
 ## By true change (noisiest plan, guess 0.5)
 
@@ -79,19 +83,20 @@ Each cell: ARCI / rival. s = 0 is the fewest untied pairs the true change allows
 | O4, guess 0.5 | rounds | 35.1 / 27.7 | 35.8 / 28.6 | 38.6 / 31.3 | 46.0 / 34.5 | 56.2 / 37.2 |
 | | right | 68.9 / 69.5 | 68.3 / 68.9 | 67.4 / 67.7 | 61.5 / 63.7 | 39.0 / 57.3 |
 
-When up to a fifth of pairs are untied (the three left columns) ARCI is within about one point of the
-fixed test on right verdicts with 4% to 19% fewer rounds, and within about one point of the four-look
-test with 12% to 27% more rounds. When no pair ties it is far behind both.
+At the three lowest noise levels (s up to 0.2, the three left columns; the share of untied pairs there
+runs from 0% to 44% depending on the true change) ARCI is within about one point of the fixed test on
+right verdicts with 3% to 19% fewer rounds, and within about one point of the four-look test with 13% to
+27% more rounds. When no pair ties it is far behind both.
 
 ## Predictions (the orchestrator's, written in the spec)
 
-- "ARCI's own caps come out at about 1.6 to 2 times the fixed test's sizes": 1.5, 1.5 and 1.9 times.
-  Roughly held.
+- "ARCI's own caps come out at about 1.6 to 2 times the fixed test's sizes": 1.5, 1.5 and 1.9 times; two
+  of the three fell just below the predicted range.
 - "With its own cap ARCI's right-verdict rate is within 2 points of each rival's, or above it": **not
   held** in eight of nine (1.7 to 4.4 points below).
-- "Against the fixed test the saving falls below 10%: a trade-off": held for two guesses; at guess 0.05
-  ARCI lost to the fixed test.
-- "ARCI loses to at least one qualified four-look plan, and so loses overall": held.
+- "Against the fixed test the saving falls below 10%: a trade-off": the saving was below 10% in all three;
+  two were trade-offs and at guess 0.05 ARCI lost to the fixed test.
+- That ARCI would lose to at least one qualified four-look plan, and so lose overall: held.
 
 ## What weakens this
 
