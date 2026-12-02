@@ -1,0 +1,679 @@
+{
+  "part1": {
+    "12 x 1/10, all ties": {
+      "A": 7,
+      "G": 5,
+      "S": 5
+    },
+    "12 x 1/10, one loss": {
+      "A": 8,
+      "G": 7,
+      "S": 8
+    },
+    "12 x 1/10, all losses": {
+      "A": 2,
+      "G": 1,
+      "S": 1
+    },
+    "16 x 1/10, all ties": {
+      "A": 5,
+      "G": 4,
+      "S": 4
+    },
+    "16 x 1/20, all ties": {
+      "A": 11,
+      "G": 8,
+      "S": 8
+    },
+    "6 x 1/10, all ties": {
+      "A": 14,
+      "G": 10,
+      "S": 10
+    },
+    "1 x 1/10, all ties": {
+      "A": 79,
+      "G": 57,
+      "S": 57
+    }
+  },
+  "part2": {
+    "T1": {
+      "A": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 140000
+      },
+      "G": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 100000
+      },
+      "S": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 100000
+      }
+    },
+    "T2": {
+      "A": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 175828
+      },
+      "G": {
+        "INCONCLUSIVE": 1,
+        "PASS": 19999,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 145320
+      },
+      "S": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 162472
+      }
+    },
+    "T3": {
+      "A": {
+        "INCONCLUSIVE": 333,
+        "PASS": 19667,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 239857
+      },
+      "G": {
+        "INCONCLUSIVE": 478,
+        "PASS": 19522,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 238225
+      },
+      "S": {
+        "INCONCLUSIVE": 361,
+        "PASS": 19639,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 237428
+      }
+    },
+    "T4": {
+      "A": {
+        "INCONCLUSIVE": 2,
+        "PASS": 19998,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 143743
+      },
+      "G": {
+        "INCONCLUSIVE": 5,
+        "PASS": 19995,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 143189
+      },
+      "S": {
+        "INCONCLUSIVE": 3,
+        "PASS": 19997,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 142038
+      }
+    },
+    "T5": {
+      "A": {
+        "INCONCLUSIVE": 4682,
+        "PASS": 15317,
+        "BLOCK": 1,
+        "ERROR": 0,
+        "sum_rounds": 377518
+      },
+      "G": {
+        "INCONCLUSIVE": 5566,
+        "PASS": 14432,
+        "BLOCK": 2,
+        "ERROR": 0,
+        "sum_rounds": 394527
+      },
+      "S": {
+        "INCONCLUSIVE": 5108,
+        "PASS": 14891,
+        "BLOCK": 1,
+        "ERROR": 0,
+        "sum_rounds": 379705
+      }
+    },
+    "T6": {
+      "A": {
+        "INCONCLUSIVE": 9507,
+        "PASS": 10493,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 469906
+      },
+      "G": {
+        "INCONCLUSIVE": 10392,
+        "PASS": 9608,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 472762
+      },
+      "S": {
+        "INCONCLUSIVE": 9536,
+        "PASS": 10464,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 468180
+      }
+    },
+    "N1": {
+      "A": {
+        "INCONCLUSIVE": 98523,
+        "PASS": 1017,
+        "BLOCK": 460,
+        "ERROR": 0,
+        "sum_rounds": 2982928
+      },
+      "G": {
+        "INCONCLUSIVE": 98007,
+        "PASS": 1163,
+        "BLOCK": 830,
+        "ERROR": 0,
+        "sum_rounds": 2970078
+      },
+      "S": {
+        "INCONCLUSIVE": 98415,
+        "PASS": 1095,
+        "BLOCK": 490,
+        "ERROR": 0,
+        "sum_rounds": 2979898
+      }
+    },
+    "N2": {
+      "A": {
+        "INCONCLUSIVE": 97580,
+        "PASS": 1327,
+        "BLOCK": 1093,
+        "ERROR": 0,
+        "sum_rounds": 2957630
+      },
+      "G": {
+        "INCONCLUSIVE": 97641,
+        "PASS": 1256,
+        "BLOCK": 1103,
+        "ERROR": 0,
+        "sum_rounds": 2952231
+      },
+      "S": {
+        "INCONCLUSIVE": 97430,
+        "PASS": 1397,
+        "BLOCK": 1173,
+        "ERROR": 0,
+        "sum_rounds": 2953408
+      }
+    },
+    "N3": {
+      "A": {
+        "INCONCLUSIVE": 97382,
+        "PASS": 1322,
+        "BLOCK": 1296,
+        "ERROR": 0,
+        "sum_rounds": 2949649
+      },
+      "G": {
+        "INCONCLUSIVE": 97709,
+        "PASS": 1111,
+        "BLOCK": 1180,
+        "ERROR": 0,
+        "sum_rounds": 2951930
+      },
+      "S": {
+        "INCONCLUSIVE": 97320,
+        "PASS": 1335,
+        "BLOCK": 1345,
+        "ERROR": 0,
+        "sum_rounds": 2945659
+      }
+    },
+    "K1": {
+      "A": {
+        "INCONCLUSIVE": 17377,
+        "PASS": 7,
+        "BLOCK": 2616,
+        "ERROR": 0,
+        "sum_rounds": 577743
+      },
+      "G": {
+        "INCONCLUSIVE": 16757,
+        "PASS": 14,
+        "BLOCK": 3229,
+        "ERROR": 0,
+        "sum_rounds": 564219
+      },
+      "S": {
+        "INCONCLUSIVE": 17319,
+        "PASS": 10,
+        "BLOCK": 2671,
+        "ERROR": 0,
+        "sum_rounds": 576936
+      }
+    },
+    "K2": {
+      "A": {
+        "INCONCLUSIVE": 2947,
+        "PASS": 1,
+        "BLOCK": 17052,
+        "ERROR": 0,
+        "sum_rounds": 343961
+      },
+      "G": {
+        "INCONCLUSIVE": 3581,
+        "PASS": 1,
+        "BLOCK": 16418,
+        "ERROR": 0,
+        "sum_rounds": 348947
+      },
+      "S": {
+        "INCONCLUSIVE": 2979,
+        "PASS": 1,
+        "BLOCK": 17020,
+        "ERROR": 0,
+        "sum_rounds": 341956
+      }
+    },
+    "K3": {
+      "A": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 45354
+      },
+      "G": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 39178
+      },
+      "S": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 41156
+      }
+    },
+    "H1": {
+      "A": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 180389
+      },
+      "G": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 154644
+      },
+      "S": {
+        "INCONCLUSIVE": 0,
+        "PASS": 20000,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 174648
+      }
+    },
+    "H2": {
+      "A": {
+        "INCONCLUSIVE": 1601,
+        "PASS": 18399,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 300319
+      },
+      "G": {
+        "INCONCLUSIVE": 2120,
+        "PASS": 17880,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 310750
+      },
+      "S": {
+        "INCONCLUSIVE": 1770,
+        "PASS": 18230,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 299483
+      }
+    },
+    "H3": {
+      "A": {
+        "INCONCLUSIVE": 3046,
+        "PASS": 16954,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 420044
+      },
+      "G": {
+        "INCONCLUSIVE": 3529,
+        "PASS": 16471,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 430398
+      },
+      "S": {
+        "INCONCLUSIVE": 3103,
+        "PASS": 16897,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 421668
+      }
+    },
+    "HN1": {
+      "A": {
+        "INCONCLUSIVE": 99973,
+        "PASS": 27,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 2999619
+      },
+      "G": {
+        "INCONCLUSIVE": 99960,
+        "PASS": 40,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 2999220
+      },
+      "S": {
+        "INCONCLUSIVE": 99965,
+        "PASS": 35,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 2999425
+      }
+    },
+    "HN2": {
+      "A": {
+        "INCONCLUSIVE": 100000,
+        "PASS": 0,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 3000000
+      },
+      "G": {
+        "INCONCLUSIVE": 100000,
+        "PASS": 0,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 3000000
+      },
+      "S": {
+        "INCONCLUSIVE": 100000,
+        "PASS": 0,
+        "BLOCK": 0,
+        "ERROR": 0,
+        "sum_rounds": 3000000
+      }
+    },
+    "HK": {
+      "A": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 380000
+      },
+      "G": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 340000
+      },
+      "S": {
+        "INCONCLUSIVE": 0,
+        "PASS": 0,
+        "BLOCK": 20000,
+        "ERROR": 0,
+        "sum_rounds": 380000
+      }
+    }
+  },
+  "part3": {
+    "live-1/G-CONTROL": {
+      "A": {
+        "round": 6,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 5,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 6,
+        "verdict": "PASS"
+      }
+    },
+    "live-1/G-SUBTLE": {
+      "A": {
+        "round": 11,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 10,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 11,
+        "verdict": "PASS"
+      }
+    },
+    "live-1/G-MIXED": {
+      "A": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      },
+      "G": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      },
+      "S": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      }
+    },
+    "live-1-claude/claude": {
+      "A": {
+        "round": 23,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 23,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 22,
+        "verdict": "PASS"
+      }
+    },
+    "live-3/G-CONTROL": {
+      "A": {
+        "round": 12,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 10,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      }
+    },
+    "live-3/G-SUBTLE": {
+      "A": {
+        "round": 19,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 19,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 19,
+        "verdict": "PASS"
+      }
+    },
+    "live-3/G-MIXED": {
+      "A": {
+        "round": 11,
+        "verdict": "BLOCK"
+      },
+      "G": {
+        "round": 9,
+        "verdict": "BLOCK"
+      },
+      "S": {
+        "round": 11,
+        "verdict": "BLOCK"
+      }
+    },
+    "adojo-0/A-CONTROL": {
+      "A": {
+        "round": 5,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 3,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 5,
+        "verdict": "PASS"
+      }
+    },
+    "adojo-0/A-BREAK": {
+      "A": {
+        "round": 3,
+        "verdict": "BLOCK"
+      },
+      "G": {
+        "round": 3,
+        "verdict": "BLOCK"
+      },
+      "S": {
+        "round": 3,
+        "verdict": "BLOCK"
+      }
+    },
+    "adojo-0/A-REAL": {
+      "A": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      },
+      "G": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      },
+      "S": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      }
+    },
+    "adojo-1/T2-REAL": {
+      "A": {
+        "round": 18,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 15,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 18,
+        "verdict": "PASS"
+      }
+    },
+    "adojo-2/B-CONTROL": {
+      "A": {
+        "round": 9,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 8,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": 8,
+        "verdict": "PASS"
+      }
+    },
+    "adojo-2/B-BREAK": {
+      "A": {
+        "round": 2,
+        "verdict": "BLOCK"
+      },
+      "G": {
+        "round": 2,
+        "verdict": "BLOCK"
+      },
+      "S": {
+        "round": 2,
+        "verdict": "BLOCK"
+      }
+    },
+    "adojo-2/B-REAL": {
+      "A": {
+        "round": 6,
+        "verdict": "PASS"
+      },
+      "G": {
+        "round": 5,
+        "verdict": "PASS"
+      },
+      "S": {
+        "round": null,
+        "verdict": "INCONCLUSIVE"
+      }
+    }
+  },
+  "replay_A_looks_checked": 205,
+  "S_near_threshold_looks": {
+    "simulation": {
+      "T1": 0,
+      "T2": 0,
+      "T3": 0,
+      "T4": 0,
+      "T5": 0,
+      "T6": 0,
+      "N1": 0,
+      "N2": 0,
+      "N3": 0,
+      "K1": 0,
+      "K2": 0,
+      "K3": 0,
+      "H1": 0,
+      "H2": 0,
+      "H3": 0,
+      "HN1": 0,
+      "HN2": 0,
+      "HK": 0
+    },
+    "replay": 0
+  },
+  "python": "3.14.7",
+  "wall_seconds": 12.965487250010483
+}
