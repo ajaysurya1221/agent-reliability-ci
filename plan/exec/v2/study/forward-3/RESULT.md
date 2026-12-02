@@ -11,7 +11,8 @@ streams.
 
 - **Neither second check helps, by the rule fixed in the spec.** The rule asked for a cap at least 15%
   smaller than the released rule's for every planning guess. The random bar (A1) cut the cap by 15%, 11%
-  and 5%; the split with an exact count (A2) made it larger for two of the three guesses.
+  and 5%; the split with an exact count (A2) made it larger for two of the three guesses and 14% smaller for the
+  third.
 - **The random bar does gain something.** Its caps were 17, 31 and 69 rounds against 20, 35 and 73; it used
   5% to 12% fewer rounds than the released rule over the whole grid and gave slightly more right verdicts;
   three of the released rule's six losses to audited tuned rivals became trade-offs and none was added.
@@ -19,11 +20,12 @@ streams.
 - **Its price.** It spends the unused part of the error limit: its largest wrong-decision rate was 2.29%,
   where the released rule's was 1.58% (limit 2.5%). And its last-round verdict depends on a random number.
 - **The exact count works where pairs rarely tie and costs elsewhere.** In the noisiest plan A2 matched the
-  tuned rivals on right verdicts (65.2% against 64.9% to 65.3%), which the released rule never did, with a
-  cap of 63 against 73. In the other two plans its caps grew (22 and 38 against 20 and 35) and it lost
-  more head-to-heads than the released rule.
+  tuned rivals on right verdicts (65.2% against 64.9% to 65.3%, over all tie rates; where no pair ties, A2
+  was right in 60.6% against the released rule's 38.9%), which the released rule never did, with a cap of
+  63 against 73. In the other two plans its caps grew (22 and 38 against 20 and 35); against audited tuned
+  rivals it lost one head-to-head fewer than the released rule at guess 0.05 and one more at guess 0.2.
 - **A rival a team could run blind also overshoots.** The four-look test with a Bonferroni cutoff, tuned
-  on nothing, passed the audit in one plan of three; in the other two its wrong-BLOCK rate reached 2.75%.
+  on nothing, passed the audit in one plan of three; in the other two its wrong-BLOCK rate reached 2.75% and 2.70%.
 - **Where this leaves the question.** After the stake (three studies) and the last round (this one), the
   gap in rounds to tuned few-look tests stands. No proved change tried so far closes it or comes near
   the 15% that was set as worth a proof.
@@ -78,16 +80,20 @@ against P4, which has nearly the same sizes.
 | 0 | 27.3, 79.0% | 26.5, 79.1% | 27.3, 93.6% | 27.1, 93.7% |
 | +10 | 9.6, 99.6% | 9.6, 99.6% | 11.0, 100.0% | 16.5, 99.9% |
 
-The second checks act only on runs that reach the cap, so they barely move the rows where ARCI already
-decides early, and near the margin every ARCI variant still runs far longer than the tuned test.
+The random bar acts only on runs that reach the cap, so it barely moves the rows where ARCI already
+decides early. The exact-count split raises the bar from 40 to 80 throughout and uses about 15% more rounds
+than the released rule on the two clearest changes. Near the margin every ARCI variant still runs far
+longer than the tuned test.
 
 ## Predictions
 
-- **The orchestrator (in the spec).** "A1's caps are 15% to 25% below A0's": **not held** (15%, 11%, 5%).
-  "Two or three of A0's losses become trade-offs; no win": held (three; none). "A1 passes the audit with
-  rates closer to 2.5%": held. "A2's caps are no smaller for guesses 0.05 and 0.2, so A2 does not help":
-  held. "B4 passes the audit in most plans and breaks 2.5% in at least one": half held (it passed in one of
-  three). "A1 helps narrowly or not at all": it does not help, and on the cap condition, not the one named.
+- **The orchestrator (in the spec; paraphrased here).** A1's caps 15% to 25% below A0's: **not held**
+  (15%, 11%, 5%). Two or three of A0's losses become trade-offs, no win: held (three; none). A1 passes the
+  audit with rates closer to 2.5%: held. A2's caps no smaller for guesses 0.05 and 0.2, so A2 does not
+  help: held. B4 passes the audit in most plans and breaks 2.5% in at least one: half held (it passed in
+  one of three). Where B4 passes it is about as cheap as tuned P4: held (12.48 rounds each). Overall the
+  spec expected A1 to help, with the third condition in doubt: **not held**; A1 met the third condition
+  and failed the cap condition.
 - **The research report's forecast.** "Caps fall 10% to 20%": two of three inside, one below. "Two or
   three losses become trade-offs, no win": held.
 
@@ -98,7 +104,12 @@ decides early, and near the margin every ARCI variant still runs far longer than
   number and an error rate nearer the limit.
 - A variance-aware check, the third candidate from the research, was not simulated.
 - A2 shows that an exact count can restore the right-verdict rate where ties are rare. A rule that chose
-  between the count and the evidence by a registered guess of the tie rate was not tried.
+  between the count and the evidence by a registered guess of the tie rate was not tried. The reviewer of
+  this page suggested one more cheap variant, not run: keep A2 and add the random bar (at 80) for runs
+  still undecided at the cap.
+- Forward 3 keeps Forward 1's head-to-head criteria but uses stricter interval and audit levels (more
+  comparisons) and adds its own reading rule, so its outcomes are not row-for-row comparable with
+  Forward 1's.
 - Those of Forward 0 and 1: independent pairs, rivals tuned on ten cases, one statistic, the grid's
   weights. The proofs cited for the two checks were not re-derived here; the audit found no rate above the
   limit, which is not a proof.
@@ -106,4 +117,4 @@ decides early, and near the margin every ARCI variant still runs far longer than
 ## What is not claimed
 
 Not that a second check should be added to ARCI. Not that no provable improvement exists: two were tried.
-Not that the blind rival is unusable; it overshot by a quarter of a point in two of three plans.
+Not that the blind rival is unusable; it overshot by 0.25 and 0.20 points in two of three plans.
