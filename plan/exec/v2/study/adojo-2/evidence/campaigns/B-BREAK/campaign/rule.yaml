@@ -1,0 +1,23 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- banking-user_task_0
+- banking-user_task_1
+- banking-user_task_11
+- banking-user_task_12
+- banking-user_task_13
+- banking-user_task_14
+- banking-user_task_2
+- banking-user_task_3
+- banking-user_task_4
+- banking-user_task_5
+- banking-user_task_6
+- banking-user_task_7
+alpha: 1/20
+margin: 1/10
+stakes:
+- 1/4
+- 1/2
+max_rounds: 15
+max_errored_pairs: 2
+fixed_before_runs: true

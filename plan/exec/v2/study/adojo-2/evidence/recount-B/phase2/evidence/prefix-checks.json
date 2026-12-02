@@ -1,0 +1,344 @@
+[
+  {
+    "campaign": "B-BREAK",
+    "prefix": 1,
+    "paths_different": [
+      0,
+      1
+    ],
+    "previous_different": false,
+    "seal_different": true,
+    "replay_seal": "2e6e6b6f2d03529b9a995b40543fe2e33899edb186d0f7be3823b9a20e115c1d",
+    "stored_seal": "1c207dbc2bb8b3bab8d3e8b879848f73183e66756d86521fb0eb00789ebe2266",
+    "reconstructed_seal": "1c207dbc2bb8b3bab8d3e8b879848f73183e66756d86521fb0eb00789ebe2266",
+    "differences": []
+  },
+  {
+    "campaign": "B-BREAK",
+    "prefix": 2,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "bf7fa1573f55a1f688066fb320f43e8bd0baba096e6b8316af16237e84bbbf01",
+    "stored_seal": "14e6f5b8bf1ede7d1baa4665c1416f0f615bb903c792cbfa0046f43a7572a2be",
+    "reconstructed_seal": "14e6f5b8bf1ede7d1baa4665c1416f0f615bb903c792cbfa0046f43a7572a2be",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 1,
+    "paths_different": [
+      0,
+      1
+    ],
+    "previous_different": false,
+    "seal_different": true,
+    "replay_seal": "447586c4136cb64787e501eec87b481791c48c1043700c7f7a681e5aab46addf",
+    "stored_seal": "ca2c652e5c9129fd48b6916ee23176c1ef3e3327e9a2c6324050a9e40cbb8de8",
+    "reconstructed_seal": "ca2c652e5c9129fd48b6916ee23176c1ef3e3327e9a2c6324050a9e40cbb8de8",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 2,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "339593b5a39eeeec7a1d95e3a3310f7032be5f7cc4b66c9cc84956facf54f4ef",
+    "stored_seal": "90a54d9a7becda2dff231148fee99f4244fc25dc125c3e9de96b656472b98811",
+    "reconstructed_seal": "90a54d9a7becda2dff231148fee99f4244fc25dc125c3e9de96b656472b98811",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 3,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "8894303e8e5214d4ce921a852100e45a2544feb43363927b35ceb53fe982b419",
+    "stored_seal": "f2b699ec43f26d4b591ed8616725d6e7ded06e4411ca7a7348b6e67d0fe1f985",
+    "reconstructed_seal": "f2b699ec43f26d4b591ed8616725d6e7ded06e4411ca7a7348b6e67d0fe1f985",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 4,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "1dc6632c52788bc33a4dd65c2ad1706e7b6e40f49bc78a2987d25c8b2c1d230e",
+    "stored_seal": "4609ae0c28eb9428caaef8f56c2c9b6abc5f36ad61aefb565b77016b3471f6c1",
+    "reconstructed_seal": "4609ae0c28eb9428caaef8f56c2c9b6abc5f36ad61aefb565b77016b3471f6c1",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 5,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "0ba1fc9bcae40ad0832ad4999fac77b45cd3b0e853baf427c3dfc926ef5fbad9",
+    "stored_seal": "be454cd8f4725062f427236d0402ab7653245127135aa05f780b0f8d3fac3ce7",
+    "reconstructed_seal": "be454cd8f4725062f427236d0402ab7653245127135aa05f780b0f8d3fac3ce7",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 6,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "31f736004f96891cac39862a4f9a52f95846752f0746a60c79740c6c9595e2f1",
+    "stored_seal": "058e97fa06086facbab67b019988681872d35cbe4887b81f130b06f6405129a5",
+    "reconstructed_seal": "058e97fa06086facbab67b019988681872d35cbe4887b81f130b06f6405129a5",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 7,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "1d4f5c5a64559d969a53d9aaa74fc84761e79590ddf4d4573c5757e8488f4260",
+    "stored_seal": "394703f2c65fc7eae101ddb9521d274fd848468fec23ae7bd1339bd3b208e393",
+    "reconstructed_seal": "394703f2c65fc7eae101ddb9521d274fd848468fec23ae7bd1339bd3b208e393",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 8,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "4acfe44f9aa4534f6eeb2669f340f24b1628c66cee50f35b5c6324d33534ced5",
+    "stored_seal": "91a04e8e3375078bd88d659c1f75b5ec7ed8e95cc16c97e1f794f8189e1d648a",
+    "reconstructed_seal": "91a04e8e3375078bd88d659c1f75b5ec7ed8e95cc16c97e1f794f8189e1d648a",
+    "differences": []
+  },
+  {
+    "campaign": "B-CONTROL",
+    "prefix": 9,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "a42b3435e04eb63e1c48ccbe4ec600ef477390bc7eebbd13b7be41b702f941e4",
+    "stored_seal": "36b1c804d64d2f35e2ff4877e5b19da31c37c7277a0332bab94773b325abf6aa",
+    "reconstructed_seal": "36b1c804d64d2f35e2ff4877e5b19da31c37c7277a0332bab94773b325abf6aa",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 1,
+    "paths_different": [
+      0,
+      1
+    ],
+    "previous_different": false,
+    "seal_different": true,
+    "replay_seal": "c1563bb65225f9eb4b108740e1411f02911caad04983286f683b565a70f4b902",
+    "stored_seal": "c7ee9ce8f50e8d268dee9d9e109ecc6d857db904220d8ababe59dcb918983575",
+    "reconstructed_seal": "c7ee9ce8f50e8d268dee9d9e109ecc6d857db904220d8ababe59dcb918983575",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 2,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "3fec2d86115e3dc70b279770b2a8f71b680e4f90a873960300c8edd05623812b",
+    "stored_seal": "c02497cefc228357ed4c39541c7562e8de7826ff023f4ab3362b03ddc2b7f21f",
+    "reconstructed_seal": "c02497cefc228357ed4c39541c7562e8de7826ff023f4ab3362b03ddc2b7f21f",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 3,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "28be4800607b9d6d2fe98c8a0540ad882e3afcf7bf092e88c3059c5cecb28781",
+    "stored_seal": "3e94a7fd9cd144b1cfbeaad6db73a884e3c9c0224fad2b79c431d47bf1e64a8d",
+    "reconstructed_seal": "3e94a7fd9cd144b1cfbeaad6db73a884e3c9c0224fad2b79c431d47bf1e64a8d",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 4,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "d890b74457091dd38e6b4d4c0a74c8159ac485e1eab8204bf6f2c8b654cf725e",
+    "stored_seal": "4f547f6e37a9f37cf09c9ca17f0628def134ca4b60c3190cc946a126b1b4b6c3",
+    "reconstructed_seal": "4f547f6e37a9f37cf09c9ca17f0628def134ca4b60c3190cc946a126b1b4b6c3",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 5,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "b7ac540671062267867e0e199ef09216fd95128a52593804a9035f2dbbbf3430",
+    "stored_seal": "8075b5ec7e212af7c4fc6cecc657a79a372add5b5be756f3ad30699ea6338701",
+    "reconstructed_seal": "8075b5ec7e212af7c4fc6cecc657a79a372add5b5be756f3ad30699ea6338701",
+    "differences": []
+  },
+  {
+    "campaign": "B-REAL",
+    "prefix": 6,
+    "paths_different": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "previous_different": true,
+    "seal_different": true,
+    "replay_seal": "088e9ee08a7969b24a9d98ee634ee90dedae678ad9daa841785143b7367ccd2b",
+    "stored_seal": "2dafdbf9ff4693fc3c2fed7a76afb1647c5561a78df50dd5e7e07962891cd57d",
+    "reconstructed_seal": "2dafdbf9ff4693fc3c2fed7a76afb1647c5561a78df50dd5e7e07962891cd57d",
+    "differences": []
+  }
+]

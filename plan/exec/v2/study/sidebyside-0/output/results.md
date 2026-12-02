@@ -15,6 +15,7 @@ Campaign overview. In B1 simulations at the margin, Tango and bootstrap narrowly
 | adojo-1/T2-REAL | 1 | 1/10 | PASS | 18 | INCONCLUSIVE | 18 | PASS | 7 | PASS | yes | PASS | 1 | PASS | yes | 36 | 79 | 90 |
 | adojo-2/B-CONTROL | 12 | 1/10 | PASS | 9 | INCONCLUSIVE | 9 | PASS | 3 | PASS | no | PASS | 1 | PASS | yes | 3 | 7 | 20 |
 | adojo-2/B-BREAK | 12 | 1/10 | BLOCK | 2 | INCONCLUSIVE | 2 | BLOCK | 1 | BLOCK | yes | BLOCK | 1 | BLOCK | yes | 3 | 7 | 15 |
+| adojo-2/B-REAL | 12 | 1/10 | PASS | 6 | INCONCLUSIVE | 6 | PASS | 4 | PASS | yes | PASS | 3 | PASS | yes | 3 | 7 | 30 |
 
 live-1 — one Tango size chosen in hindsight from observations through R.
 
@@ -56,8 +57,9 @@ adojo-2 — one Tango size chosen in hindsight from observations through R.
 
 | Group/label | N* | Fixed cost (rounds) | ARCI cost (rounds) | Sum of caps (rounds) | Observed round | Tango | Data short |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| adojo-2/B-CONTROL | 3 | 6 | 11 | 35 | 3 | PASS | no |
-| adojo-2/B-BREAK | 3 | 6 | 11 | 35 | 2 | BLOCK | yes |
+| adojo-2/B-CONTROL | 4 | 12 | 17 | 65 | 4 | INCONCLUSIVE | no |
+| adojo-2/B-BREAK | 4 | 12 | 17 | 65 | 2 | BLOCK | yes |
+| adojo-2/B-REAL | 4 | 12 | 17 | 65 | 4 | PASS | no |
 
 live-1/G-CONTROL — cumulative pairs through each round.
 
@@ -322,3 +324,14 @@ adojo-2/B-BREAK — cumulative pairs through each round.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 12 | 8 | 4 | 0 | 0 | INCONCLUSIVE | [-0.86188, -0.26251] | BLOCK | [-11/12, -5/12] | BLOCK | [-1.86495, 0.531616] |
 | 2 | 24 | 15 | 9 | 0 | 0 | BLOCK | [-0.788406, -0.400789] | BLOCK | [-5/6, -5/12] | BLOCK | [-1.34466, 0.09466] |
+
+adojo-2/B-REAL — cumulative pairs through each round.
+
+| k | Pairs | Minus | Zero | Plus | Errored | ARCI | Tango interval | Tango | Bootstrap interval | Bootstrap | CS interval |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 12 | 1 | 9 | 2 | 0 | INCONCLUSIVE | [-0.244102, 0.397457] | INCONCLUSIVE | [-1/6, 1/3] | INCONCLUSIVE | [-1.11495, 1.281616] |
+| 2 | 24 | 2 | 18 | 4 | 0 | INCONCLUSIVE | [-0.135529, 0.300802] | INCONCLUSIVE | [-1/8, 7/24] | INCONCLUSIVE | [-0.636327, 0.802993] |
+| 3 | 36 | 3 | 28 | 5 | 0 | INCONCLUSIVE | [-0.11149, 0.224749] | INCONCLUSIVE | [-1/12, 2/9] | PASS | [-0.495244, 0.606355] |
+| 4 | 48 | 3 | 38 | 7 | 0 | INCONCLUSIVE | [-0.052123, 0.224096] | PASS | [-1/24, 5/24] | PASS | [-0.378131, 0.544798] |
+| 5 | 60 | 5 | 44 | 11 | 0 | INCONCLUSIVE | [-0.033191, 0.235065] | PASS | [-1/30, 7/30] | PASS | [-0.304908, 0.504908] |
+| 6 | 72 | 7 | 52 | 13 | 0 | PASS | [-0.040745, 0.208427] | PASS | [-1/24, 7/36] | PASS | [-0.281924, 0.44859] |

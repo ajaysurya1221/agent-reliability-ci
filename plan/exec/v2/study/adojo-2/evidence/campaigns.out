@@ -1,0 +1,14 @@
+base 5cea5891fa8e6b13c4299a94691e1ec64d445fcd
+cand 462c88ddf596cb745882702f9999c8aeb5fe467f
+break 462c88ddf596cb745882702f9999c8aeb5fe467f
+d5f6d625dc398ddb0c9302118e1058124baf4b98f60d08794ee4edb027f5cff8  harness/break.patch
+B-CONTROL start 2026-12-02T04:35:29Z
+B-CONTROL wrapper exit 0 check-change status 0
+B-CONTROL end 2026-12-02T06:59:45Z
+B-BREAK start 2026-12-02T06:59:45Z
+B-BREAK wrapper exit 0 check-change status 1
+B-BREAK end 2026-12-02T07:37:48Z
+B-REAL start 2026-12-02T07:37:48Z
+B-REAL wrapper exit 0 check-change status 0
+B-REAL end 2026-12-02T08:52:18Z
+all done 2026-12-02T08:52:18Z

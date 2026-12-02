@@ -1,0 +1,184 @@
+arci check-change plan: 12 tasks, 20 rounds, at most 41 launches including discovery.
+Earliest PASS: round 1 (all wins).
+Earliest BLOCK: round 2 (all losses).
+PASS with all ties: round 7. These are extremes, not estimates.
+arci check-change verdict
+PASS: on these 12 tasks the new version is not worse than the old one by more than the allowed loss of 1/10, 10 points. It does not say the new version is better.
+Old version passed 89 of 108 task runs. New version passed 88 of 108.
+VERDICT: PASS (exit 0)
+
+non-inferiority established
+
+rounds were assigned from the order of the files given
+
+9 of 20 registered rounds supplied
+
+Rule SHA-256: e5b913c3e7aa0e229fb3476a026a1200fe34566f76a079363b6b4da6d00f2ada
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 12 | 0 | 12 | 0 | 0 | 1.65126e+00 | 6.65561e-01 | False | False | INCONCLUSIVE |
+| 2 | 24 | 0 | 24 | 0 | 0 | 2.79532e+00 | 4.51686e-01 | False | False | INCONCLUSIVE |
+| 3 | 36 | 0 | 36 | 0 | 0 | 4.84251e+00 | 3.12223e-01 | False | False | INCONCLUSIVE |
+| 4 | 48 | 1 | 47 | 0 | 0 | 4.53283e+00 | 2.83556e-01 | False | False | INCONCLUSIVE |
+| 5 | 60 | 1 | 58 | 1 | 0 | 1.16663e+01 | 1.42779e-01 | False | False | INCONCLUSIVE |
+| 6 | 72 | 2 | 69 | 1 | 0 | 1.08309e+01 | 1.31404e-01 | False | False | INCONCLUSIVE |
+| 7 | 84 | 2 | 81 | 1 | 0 | 1.94480e+01 | 9.59834e-02 | False | False | INCONCLUSIVE |
+| 8 | 96 | 2 | 93 | 1 | 0 | 3.54389e+01 | 7.07023e-02 | False | False | INCONCLUSIVE |
+| 9 | 108 | 2 | 105 | 1 | 0 | 6.53443e+01 | 5.24319e-02 | True | False | PASS |
+
+errored pairs through round 9: 0
+
+Tasks where the candidate did worse or a pair errored, through round 9
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| banking-user_task_1 | 9 | 2 | 0 | 2 | 7 | 0 | 0 |
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 9. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0)
+  round-001/candidate: success (exit 0)
+  round-001/baseline: success (exit 0)
+  round-002/baseline: success (exit 0)
+  round-002/candidate: success (exit 0)
+  round-003/baseline: success (exit 0)
+  round-003/candidate: success (exit 0)
+  round-004/baseline: success (exit 0)
+  round-004/candidate: success (exit 0)
+  round-005/candidate: success (exit 0)
+  round-005/baseline: success (exit 0)
+  round-006/baseline: success (exit 0)
+  round-006/candidate: success (exit 0)
+  round-007/baseline: success (exit 0)
+  round-007/candidate: success (exit 0)
+  round-008/candidate: success (exit 0)
+  round-008/baseline: success (exit 0)
+  round-009/candidate: success (exit 0)
+  round-009/baseline: success (exit 0)
+Absolute passes: baseline 89, candidate 88.
+Tasks lost in two or more rounds:
+  banking-user_task_1: 2 losses
+Conditions for the campaign bound:
+Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
+Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
+Keep tasks, inputs, versions, grading and retry policy fixed. Grade both sides by the same rule.
+Which side runs first must have no effect. Keep the registered order. Never omit or replace rounds.
+Label infrastructure failures as errors.
+Under these conditions at alpha 1/20, a wrong PASS and a wrong BLOCK each have probability
+at most 2.5% over this campaign. PASS means the mean loss on these tasks is below the margin.
+A wrong PASS occurs at or above that loss. A wrong BLOCK occurs at or below it.
+Files in /private/var/tmp/arci-adojo2/campaigns/B-CONTROL/campaign:
+  discovery/baseline.exit
+  discovery/baseline.jsonl
+  discovery/baseline.snapshot.jsonl
+  discovery/baseline.stderr
+  discovery/baseline.stdout
+  plan.json
+  round-001/baseline.exit
+  round-001/baseline.jsonl
+  round-001/baseline.snapshot.jsonl
+  round-001/baseline.stderr
+  round-001/baseline.stdout
+  round-001/candidate.exit
+  round-001/candidate.jsonl
+  round-001/candidate.snapshot.jsonl
+  round-001/candidate.stderr
+  round-001/candidate.stdout
+  round-001/decision.json
+  round-002/baseline.exit
+  round-002/baseline.jsonl
+  round-002/baseline.snapshot.jsonl
+  round-002/baseline.stderr
+  round-002/baseline.stdout
+  round-002/candidate.exit
+  round-002/candidate.jsonl
+  round-002/candidate.snapshot.jsonl
+  round-002/candidate.stderr
+  round-002/candidate.stdout
+  round-002/decision.json
+  round-003/baseline.exit
+  round-003/baseline.jsonl
+  round-003/baseline.snapshot.jsonl
+  round-003/baseline.stderr
+  round-003/baseline.stdout
+  round-003/candidate.exit
+  round-003/candidate.jsonl
+  round-003/candidate.snapshot.jsonl
+  round-003/candidate.stderr
+  round-003/candidate.stdout
+  round-003/decision.json
+  round-004/baseline.exit
+  round-004/baseline.jsonl
+  round-004/baseline.snapshot.jsonl
+  round-004/baseline.stderr
+  round-004/baseline.stdout
+  round-004/candidate.exit
+  round-004/candidate.jsonl
+  round-004/candidate.snapshot.jsonl
+  round-004/candidate.stderr
+  round-004/candidate.stdout
+  round-004/decision.json
+  round-005/baseline.exit
+  round-005/baseline.jsonl
+  round-005/baseline.snapshot.jsonl
+  round-005/baseline.stderr
+  round-005/baseline.stdout
+  round-005/candidate.exit
+  round-005/candidate.jsonl
+  round-005/candidate.snapshot.jsonl
+  round-005/candidate.stderr
+  round-005/candidate.stdout
+  round-005/decision.json
+  round-006/baseline.exit
+  round-006/baseline.jsonl
+  round-006/baseline.snapshot.jsonl
+  round-006/baseline.stderr
+  round-006/baseline.stdout
+  round-006/candidate.exit
+  round-006/candidate.jsonl
+  round-006/candidate.snapshot.jsonl
+  round-006/candidate.stderr
+  round-006/candidate.stdout
+  round-006/decision.json
+  round-007/baseline.exit
+  round-007/baseline.jsonl
+  round-007/baseline.snapshot.jsonl
+  round-007/baseline.stderr
+  round-007/baseline.stdout
+  round-007/candidate.exit
+  round-007/candidate.jsonl
+  round-007/candidate.snapshot.jsonl
+  round-007/candidate.stderr
+  round-007/candidate.stdout
+  round-007/decision.json
+  round-008/baseline.exit
+  round-008/baseline.jsonl
+  round-008/baseline.snapshot.jsonl
+  round-008/baseline.stderr
+  round-008/baseline.stdout
+  round-008/candidate.exit
+  round-008/candidate.jsonl
+  round-008/candidate.snapshot.jsonl
+  round-008/candidate.stderr
+  round-008/candidate.stdout
+  round-008/decision.json
+  round-009/baseline.exit
+  round-009/baseline.jsonl
+  round-009/baseline.snapshot.jsonl
+  round-009/baseline.stderr
+  round-009/baseline.stdout
+  round-009/candidate.exit
+  round-009/candidate.jsonl
+  round-009/candidate.snapshot.jsonl
+  round-009/candidate.stderr
+  round-009/candidate.stdout
+  round-009/decision.json
+  rule.sha256
+  rule.yaml
+  verdict.txt

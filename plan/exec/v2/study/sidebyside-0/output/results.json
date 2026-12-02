@@ -5536,7 +5536,7 @@
    },
    "label": "adojo-2/B-CONTROL",
    "margin": "1/10",
-   "path": "/private/var/tmp/arci-adojo2/campaigns/B-CONTROL/campaign",
+   "path": "../adojo-2/evidence/campaigns/B-CONTROL/campaign",
    "registered_cap": 20,
    "rounds": [
     {
@@ -5819,7 +5819,7 @@
    },
    "label": "adojo-2/B-BREAK",
    "margin": "1/10",
-   "path": "/private/var/tmp/arci-adojo2/campaigns/B-BREAK/campaign",
+   "path": "../adojo-2/evidence/campaigns/B-BREAK/campaign",
    "registered_cap": 15,
    "rounds": [
     {
@@ -5886,6 +5886,206 @@
     "stable": true
    },
    "tasks": 12
+  },
+  {
+   "all_ties_floor_pairs": 36,
+   "all_ties_floor_rounds": 3,
+   "arci": {
+    "round": 6,
+    "verdict": "PASS"
+   },
+   "arci_all_ties_round": 7,
+   "bootstrap": {
+    "agrees_with_arci": true,
+    "differing_rounds": [],
+    "first_decided_round": 3,
+    "first_verdict": "PASS",
+    "same_data": "PASS",
+    "stable": true
+   },
+   "confidence_sequence": {
+    "agrees_with_arci": false,
+    "pairs": 72,
+    "round": 6,
+    "verdict": "INCONCLUSIVE"
+   },
+   "label": "adojo-2/B-REAL",
+   "margin": "1/10",
+   "path": "../adojo-2/evidence/campaigns/B-REAL/campaign",
+   "registered_cap": 30,
+   "rounds": [
+    {
+     "arci": "INCONCLUSIVE",
+     "bootstrap": {
+      "interval": [
+       "-1/6",
+       "1/3"
+      ],
+      "verdict": "INCONCLUSIVE"
+     },
+     "cs_interval": [
+      -1.11495,
+      1.281616
+     ],
+     "errored": 0,
+     "minus": 1,
+     "pairs": 12,
+     "plus": 2,
+     "round": 1,
+     "tango": {
+      "interval": [
+       -0.244102,
+       0.397457
+      ],
+      "verdict": "INCONCLUSIVE"
+     },
+     "zero": 9
+    },
+    {
+     "arci": "INCONCLUSIVE",
+     "bootstrap": {
+      "interval": [
+       "-1/8",
+       "7/24"
+      ],
+      "verdict": "INCONCLUSIVE"
+     },
+     "cs_interval": [
+      -0.636327,
+      0.802993
+     ],
+     "errored": 0,
+     "minus": 2,
+     "pairs": 24,
+     "plus": 4,
+     "round": 2,
+     "tango": {
+      "interval": [
+       -0.135529,
+       0.300802
+      ],
+      "verdict": "INCONCLUSIVE"
+     },
+     "zero": 18
+    },
+    {
+     "arci": "INCONCLUSIVE",
+     "bootstrap": {
+      "interval": [
+       "-1/12",
+       "2/9"
+      ],
+      "verdict": "PASS"
+     },
+     "cs_interval": [
+      -0.495244,
+      0.606355
+     ],
+     "errored": 0,
+     "minus": 3,
+     "pairs": 36,
+     "plus": 5,
+     "round": 3,
+     "tango": {
+      "interval": [
+       -0.11149,
+       0.224749
+      ],
+      "verdict": "INCONCLUSIVE"
+     },
+     "zero": 28
+    },
+    {
+     "arci": "INCONCLUSIVE",
+     "bootstrap": {
+      "interval": [
+       "-1/24",
+       "5/24"
+      ],
+      "verdict": "PASS"
+     },
+     "cs_interval": [
+      -0.378131,
+      0.544798
+     ],
+     "errored": 0,
+     "minus": 3,
+     "pairs": 48,
+     "plus": 7,
+     "round": 4,
+     "tango": {
+      "interval": [
+       -0.052123,
+       0.224096
+      ],
+      "verdict": "PASS"
+     },
+     "zero": 38
+    },
+    {
+     "arci": "INCONCLUSIVE",
+     "bootstrap": {
+      "interval": [
+       "-1/30",
+       "7/30"
+      ],
+      "verdict": "PASS"
+     },
+     "cs_interval": [
+      -0.304908,
+      0.504908
+     ],
+     "errored": 0,
+     "minus": 5,
+     "pairs": 60,
+     "plus": 11,
+     "round": 5,
+     "tango": {
+      "interval": [
+       -0.033191,
+       0.235065
+      ],
+      "verdict": "PASS"
+     },
+     "zero": 44
+    },
+    {
+     "arci": "PASS",
+     "bootstrap": {
+      "interval": [
+       "-1/24",
+       "7/36"
+      ],
+      "verdict": "PASS"
+     },
+     "cs_interval": [
+      -0.281924,
+      0.44859
+     ],
+     "errored": 0,
+     "minus": 7,
+     "pairs": 72,
+     "plus": 13,
+     "round": 6,
+     "tango": {
+      "interval": [
+       -0.040745,
+       0.208427
+      ],
+      "verdict": "PASS"
+     },
+     "zero": 52
+    }
+   ],
+   "tango": {
+    "agrees_with_arci": true,
+    "differing_rounds": [],
+    "first_decided_round": 4,
+    "first_verdict": "PASS",
+    "same_data": "PASS",
+    "stable": true
+   },
+   "tasks": 12
   }
  ],
  "groups": {
@@ -5930,24 +6130,30 @@
    "n_star": 7
   },
   "adojo-2": {
-   "arci_cost_rounds": 11,
+   "arci_cost_rounds": 17,
    "campaigns": [
     {
      "data_short": false,
      "label": "adojo-2/B-CONTROL",
-     "round": 3,
-     "verdict": "PASS"
+     "round": 4,
+     "verdict": "INCONCLUSIVE"
     },
     {
      "data_short": true,
      "label": "adojo-2/B-BREAK",
      "round": 2,
      "verdict": "BLOCK"
+    },
+    {
+     "data_short": false,
+     "label": "adojo-2/B-REAL",
+     "round": 4,
+     "verdict": "PASS"
     }
    ],
-   "cap_cost_rounds": 35,
-   "fixed_cost_rounds": 6,
-   "n_star": 3
+   "cap_cost_rounds": 65,
+   "fixed_cost_rounds": 12,
+   "n_star": 4
   },
   "live-1": {
    "arci_cost_rounds": 67,

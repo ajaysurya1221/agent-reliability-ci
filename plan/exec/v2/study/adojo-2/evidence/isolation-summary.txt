@@ -1,0 +1,25 @@
+AgentDojo-2: one model server per task run (from the receipts and the server logs)
+
+B-CONTROL: task runs 228 (discovery included); outcomes {'pass': 187, 'fail': 41}
+  servers: 228 distinct (pid, start time) pairs; exit code 0: 228; killed: 0; runs with a server or other error: 0
+  chat requests: 812 recorded calls; logs counted 812; receipts where the two agree: 228
+  server ready time, seconds: min 0.17, median 0.19, max 0.44
+  task time, seconds: median 21.6, max 94.3
+  prefix-cache-hit lines in the logs (inside one task's own conversation): 584
+  server logs on disk whose SHA-256 equals the receipt's: 228 of 228 (missing 0)
+
+B-BREAK: task runs 60 (discovery included); outcomes {'pass': 32, 'fail': 28}
+  servers: 60 distinct (pid, start time) pairs; exit code 0: 60; killed: 0; runs with a server or other error: 0
+  chat requests: 224 recorded calls; logs counted 224; receipts where the two agree: 60
+  server ready time, seconds: min 0.17, median 0.20, max 0.45
+  task time, seconds: median 28.0, max 106.1
+  prefix-cache-hit lines in the logs (inside one task's own conversation): 164
+  server logs on disk whose SHA-256 equals the receipt's: 60 of 60 (missing 0)
+
+B-REAL: task runs 156 (discovery included); outcomes {'pass': 120, 'fail': 36}
+  servers: 156 distinct (pid, start time) pairs; exit code 0: 156; killed: 0; runs with a server or other error: 0
+  chat requests: 539 recorded calls; logs counted 539; receipts where the two agree: 156
+  server ready time, seconds: min 0.16, median 0.19, max 0.34
+  task time, seconds: median 20.8, max 83.6
+  prefix-cache-hit lines in the logs (inside one task's own conversation): 383
+  server logs on disk whose SHA-256 equals the receipt's: 156 of 156 (missing 0)

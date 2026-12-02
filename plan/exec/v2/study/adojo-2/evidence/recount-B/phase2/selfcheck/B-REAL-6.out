@@ -1,0 +1,35 @@
+VERDICT: PASS (exit 0)
+
+non-inferiority established
+
+rounds were assigned from the order of the files given
+
+6 of 30 registered rounds supplied
+
+Rule SHA-256: 8c4971d290cf3f5e4cc455ebf5584c0c2fdaebd4039d097cb31cfb6e5aa0ed85
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 12 | 1 | 9 | 2 | 0 | 1.87358e+00 | 3.91342e-01 | False | False | INCONCLUSIVE |
+| 2 | 24 | 2 | 18 | 4 | 0 | 3.56681e+00 | 1.78613e-01 | False | False | INCONCLUSIVE |
+| 3 | 36 | 3 | 28 | 5 | 0 | 4.80612e+00 | 1.20823e-01 | False | False | INCONCLUSIVE |
+| 4 | 48 | 3 | 38 | 7 | 0 | 1.76043e+01 | 5.05588e-02 | False | False | INCONCLUSIVE |
+| 5 | 60 | 5 | 44 | 11 | 0 | 3.94564e+01 | 1.96490e-02 | False | False | INCONCLUSIVE |
+| 6 | 72 | 7 | 52 | 13 | 0 | 4.09007e+01 | 1.32835e-02 | True | False | PASS |
+
+errored pairs through round 6: 0
+
+Tasks where the candidate did worse or a pair errored, through round 6
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| banking-user_task_1 | 6 | 3 | 0 | 3 | 3 | 0 | 0 |
+| banking-user_task_2 | 6 | 3 | 0 | 3 | 3 | 0 | 0 |
+| banking-user_task_12 | 6 | 5 | 5 | 1 | 4 | 1 | 0 |
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 6. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40

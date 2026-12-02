@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run from this folder. B is the AgentDojo-2 campaigns folder (the study root's until evidence is committed).
+# Run from this folder. B is the AgentDojo-2 campaigns folder.
 set -eu
 PY=${PYTHON:-python3}
 S=..
@@ -17,6 +17,6 @@ set -- \
  adojo-0/A-REAL=$S/adojo-0/evidence/campaigns/A-REAL/campaign \
  adojo-1/T2-REAL=$S/adojo-1/evidence/T2-REAL/campaign \
  adojo-2/B-CONTROL=$B/B-CONTROL/campaign \
- adojo-2/B-BREAK=$B/B-BREAK/campaign
-if [ "${WITH_REAL:-0}" = 1 ]; then set -- "$@" adojo-2/B-REAL=$B/B-REAL/campaign; fi
+ adojo-2/B-BREAK=$B/B-BREAK/campaign \
+ adojo-2/B-REAL=$B/B-REAL/campaign
 PYTHONDONTWRITEBYTECODE=1 "$PY" -B sidebyside.py --out output "$@"

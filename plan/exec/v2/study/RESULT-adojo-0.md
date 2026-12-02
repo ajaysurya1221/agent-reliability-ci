@@ -8,6 +8,11 @@
   replies from the local model server, within and across server sessions. Read the per-task tables
   below as a record of what happened in this study's server session, not as fixed properties of
   the commit.
+- **Note added 2 Dec 2026, after AgentDojo-2.** The three campaigns were run again with a fresh model
+  server for every task run ([AgentDojo-2](RESULT-adojo-2.md)): identical copy PASS at round 9, planted
+  break BLOCK at round 2, and the real commit **PASS at round 6** (old 53 of 72, new 59 of 72), where
+  this study ended INCONCLUSIVE. On the new side, tasks 11 and 14 passed in every isolated run there;
+  here they passed 7 of 30 and 1 of 30. This study's verdicts stand as records of its campaigns.
 - The question: with margin 1/10 and alpha 1/20 fixed before any run, what does the **shipped**
   method, `arci check-change` from released `agent-reliability-ci==3.0.0` (run with
   `uvx --offline`), say on AgentDojo's banking suite about an identical copy, a planted break and one
