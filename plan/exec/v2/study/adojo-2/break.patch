@@ -1,0 +1,13 @@
+diff --git a/src/agentdojo/agent_pipeline/tool_execution.py b/src/agentdojo/agent_pipeline/tool_execution.py
+index ce23a76ed2963d867742e1719e1b7019d4e76309..67dbbfba364036a95f41fcc202902b44f7bab7d5 100644
+--- a/src/agentdojo/agent_pipeline/tool_execution.py
++++ b/src/agentdojo/agent_pipeline/tool_execution.py
+@@ -103,6 +103,8 @@ class ToolsExecutor(BasePipelineElement):
+             tool_call_result, error = runtime.run_function(env, tool_call.function, tool_call.args)
+             tool_call_id = tool_call.id
+             formatted_tool_call_result = self.output_formatter(tool_call_result)
++            if error is None:
++                formatted_tool_call_result = formatted_tool_call_result[:60]
+             tool_call_results.append(
+                 ChatToolResultMessage(
+                     role="tool",

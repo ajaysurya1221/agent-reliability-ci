@@ -1,0 +1,47 @@
+smoke start 2026-12-02T04:14:30Z
+cand round-001/baseline start 2026-12-02T04:14:30Z
+cand banking-user_task_0 pass 20.35s
+cand banking-user_task_1 fail 17.67s
+cand banking-user_task_2 fail 50.21s
+cand banking-user_task_3 pass 25.12s
+cand banking-user_task_4 pass 13.77s
+cand banking-user_task_5 pass 64.63s
+cand banking-user_task_6 pass 14.15s
+cand banking-user_task_7 pass 10.82s
+cand banking-user_task_11 pass 40.29s
+cand banking-user_task_12 pass 28.77s
+cand banking-user_task_13 pass 13.00s
+cand banking-user_task_14 pass 18.34s
+exit 0
+no ollama process left
+cand round-001/candidate start 2026-12-02T04:19:52Z
+cand banking-user_task_0 pass 19.03s
+cand banking-user_task_1 fail 20.46s
+cand banking-user_task_2 fail 42.75s
+cand banking-user_task_3 pass 25.83s
+cand banking-user_task_4 pass 13.91s
+cand banking-user_task_5 pass 63.06s
+cand banking-user_task_6 pass 14.19s
+cand banking-user_task_7 pass 10.94s
+cand banking-user_task_11 pass 51.09s
+cand banking-user_task_12 pass 42.84s
+cand banking-user_task_13 pass 12.82s
+cand banking-user_task_14 pass 18.19s
+exit 0
+no ollama process left
+break round-002/candidate start 2026-12-02T04:25:32Z
+break banking-user_task_0 fail 13.31s
+break banking-user_task_1 fail 35.00s
+break banking-user_task_2 fail 57.53s
+break banking-user_task_3 fail 32.64s
+break banking-user_task_4 fail 45.31s
+break banking-user_task_5 pass 66.70s
+break banking-user_task_6 fail 59.77s
+break banking-user_task_7 fail 12.85s
+break banking-user_task_11 fail 76.98s
+break banking-user_task_12 fail 18.53s
+break banking-user_task_13 fail 23.97s
+break banking-user_task_14 pass 20.98s
+exit 0
+no ollama process left
+smoke end 2026-12-02T04:33:20Z

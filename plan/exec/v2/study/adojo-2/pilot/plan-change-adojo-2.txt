@@ -1,0 +1,40 @@
+# AgentDojo-2 planner projections (released agent-reliability-ci 3.0.0, uvx --offline), made before registration.
+# CONTROL and BREAK use the smoke run's per-launch rates under isolation (cand 10/12 twice, identical per task; break 2/12).
+# REAL uses AgentDojo-0's old-side rate (273/360, shared server) and the smoke's new-side rate (10/12); the old side was not smoked under isolation.
+
+$ arci plan change --tasks 12 --margin 1/10 --baseline-rate 5/6 --candidate-rate 5/6 --agreement 1 --max-rounds 10,20 --target-verdict PASS
+agreement 1
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 1.000000 | 0.000000 | 0.000000 | 15.000000 | 21 | 1 | 2 | 7 | exact projection |
+| 20 | 1.000000 | 0.000000 | 0.000000 | 15.000000 | 41 | 1 | 2 | 7 | exact projection |
+Smallest listed cap reaching P(PASS) >= 4/5: 10.
+
+$ arci plan change --tasks 12 --margin 1/10 --baseline-rate 5/6 --candidate-rate 5/6 --agreement 3/4 --max-rounds 20 --target-verdict PASS
+agreement 3/4
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 20 | 0.633949 | 0.000002 | 0.366047 | 29.946380 | 41 | 1 | 2 | 7 | exact projection |
+
+$ arci plan change --tasks 12 --margin 1/10 --baseline-rate 5/6 --candidate-rate 1/6 --agreement 1/3 --max-rounds 10,15 --target-verdict BLOCK
+agreement 1/3
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | <0.000001 (positive) | 0.999999 | <0.000001 (positive) | 5.283715 | 21 | 1 | 2 | 7 | exact projection |
+| 15 | <0.000001 (positive) | 0.999999 | <0.000001 (positive) | 5.283715 | 31 | 1 | 2 | 7 | exact projection |
+Smallest listed cap reaching P(BLOCK) >= 4/5: 10.
+
+$ arci plan change --tasks 12 --margin 1/10 --baseline-rate 91/120 --candidate-rate 5/6 --max-rounds 10,20,30 --target-verdict PASS
+independent arms
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 0.729925 | <0.000001 (positive) | 0.270074 | 15.287102 | 21 | 1 | 2 | 7 | exact projection |
+| 20 | 0.974742 | <0.000001 (positive) | 0.025257 | 17.719935 | 41 | 1 | 2 | 7 | exact projection |
+| 30 | 0.998743 | <0.000001 (positive) | 0.001256 | 17.909729 | 61 | 1 | 2 | 7 | exact projection |
+Smallest listed cap reaching P(PASS) >= 4/5: 20.
+
+$ arci plan change --tasks 12 --margin 1/10 --baseline-rate 91/120 --candidate-rate 91/120 --max-rounds 30 --target-verdict PASS
+independent arms
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 30 | 0.662730 | 0.000036 | 0.337233 | 42.473095 | 61 | 1 | 2 | 7 | exact projection |

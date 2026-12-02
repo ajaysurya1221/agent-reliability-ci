@@ -1,0 +1,21 @@
+smoke start 2026-12-02T04:14:22Z
+preflight ok
+cand round-001/baseline  start 2026-12-02T04:14:24Z
+usage: run_side.py [-h] --rev {base,cand,break} [--tasks {study}] --out OUT
+                   --receipts-root RECEIPTS_ROOT --campaign CAMPAIGN
+run_side.py: error: argument --rev: invalid choice: 'cand round-001/baseline' (choose from base, cand, break)
+exit 2
+no ollama process left
+cand round-001/candidate  start 2026-12-02T04:14:24Z
+usage: run_side.py [-h] --rev {base,cand,break} [--tasks {study}] --out OUT
+                   --receipts-root RECEIPTS_ROOT --campaign CAMPAIGN
+run_side.py: error: argument --rev: invalid choice: 'cand round-001/candidate' (choose from base, cand, break)
+exit 2
+no ollama process left
+break round-002/candidate  start 2026-12-02T04:14:24Z
+usage: run_side.py [-h] --rev {base,cand,break} [--tasks {study}] --out OUT
+                   --receipts-root RECEIPTS_ROOT --campaign CAMPAIGN
+run_side.py: error: argument --rev: invalid choice: 'break round-002/candidate' (choose from base, cand, break)
+exit 2
+no ollama process left
+smoke end 2026-12-02T04:14:24Z
