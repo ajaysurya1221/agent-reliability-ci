@@ -1,0 +1,52 @@
+# Change plan
+
+12 tasks, alpha 1/20, margin 1/10.
+
+PASS under this rule supports a mean loss in pass probability strictly below 10 percentage points across the registered tasks, at the stated error rate. A loss of exactly 10 or more counts as a wrong PASS. A smaller loss can end in PASS.
+
+Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
+
+Every projection assumes future pairs that are error-free, independent and drawn from the same per-task laws in every round. Add-one smoothing pulls each task toward one third each; pooling removes the differences between tasks. Neither measures the uncertainty of a small pilot, nor the selection in a pilot that stopped at a verdict. The pilot campaign cannot itself become the decision: a decision needs fresh runs under a rule fixed before them.
+
+Pilot pairs by task (s excludes errored pairs):
+- banking-user_task_0: s=6, errored=0
+- banking-user_task_1: s=6, errored=0
+- banking-user_task_11: s=6, errored=0
+- banking-user_task_12: s=6, errored=0
+- banking-user_task_13: s=6, errored=0
+- banking-user_task_14: s=6, errored=0
+- banking-user_task_2: s=6, errored=0
+- banking-user_task_3: s=6, errored=0
+- banking-user_task_4: s=6, errored=0
+- banking-user_task_5: s=6, errored=0
+- banking-user_task_6: s=6, errored=0
+- banking-user_task_7: s=6, errored=0
+
+Decimals are truncated to six places. Floors are round numbers.
+
+## plug-in
+
+observed per-task laws
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 0.906404 | <0.000001 (positive) | 0.093595 | 14.204480 | 21 | 1 | 2 | 7 | exact projection |
+| 20 | 0.999717 | <0.000001 (positive) | 0.000282 | 14.663073 | 41 | 1 | 2 | 7 | exact projection |
+
+## add-one
+
+one observation added to each outcome per task
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 0.466085 | <0.000001 (positive) | 0.533913 | 17.741952 | 21 | 1 | 2 | 7 | exact projection |
+| 20 | 0.854502 | <0.000001 (positive) | 0.145497 | 24.444147 | 41 | 1 | 2 | 7 | exact projection |
+
+## pooled
+
+observed-pair-weighted homogeneous scenario
+
+| Cap | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Expected launches | Max launches | Earliest PASS | Earliest BLOCK | All-ties PASS | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 0.857084 | <0.000001 (positive) | 0.142915 | 13.889710 | 21 | 1 | 2 | 7 | exact projection |
+| 20 | 0.995403 | <0.000001 (positive) | 0.004596 | 14.876895 | 41 | 1 | 2 | 7 | exact projection |
