@@ -73,6 +73,16 @@ def test_reject_unlisted_study_link(pin: str) -> None:
     assert not allowed_archive_path(path)
 
 
+def test_study_index_links_are_exact() -> None:
+    expected = {
+        f"https://github.com/ajaysurya1221/agent-reliability-ci/blob/{pin}/plan/exec/v2/study/{name}"
+        for pin, names in STUDY_FILES.items()
+        for name in names
+    }
+    found = {link for link in destinations(INDEX) if any(f"/{pin}/" in link for pin in STUDY_FILES)}
+    assert found == expected
+
+
 def destinations(page: Path) -> Iterator[str]:
     for match in DESTINATION.finditer(page.read_text(encoding="utf-8")):
         yield match["angle"] or match["bare"]
