@@ -1,0 +1,14 @@
+m1-20-r120-s2: margin: 1/20, cap 120, 200 simulated campaigns, seed 2
+  decided by round 30: BLOCK 9, PASS 0
+  decided by round 40: BLOCK 12, PASS 0
+  decided by round 60: BLOCK 26, PASS 0
+  decided by round 80: BLOCK 40, PASS 0
+  decided by round 100: BLOCK 51, PASS 0
+  decided by round 120: BLOCK 60, PASS 0
+m1-10-r120-s3: margin: 1/10, cap 120, 200 simulated campaigns, seed 3
+  decided by round 30: BLOCK 0, PASS 0
+  decided by round 40: BLOCK 0, PASS 0
+  decided by round 60: BLOCK 0, PASS 0
+  decided by round 80: BLOCK 0, PASS 0
+  decided by round 100: BLOCK 0, PASS 0
+  decided by round 120: BLOCK 0, PASS 0
