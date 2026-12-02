@@ -21,7 +21,7 @@ recomputed. ARCI decided 11 of the 13.
   a margin of −0.100). The observed loss was 100 of 798 pairs, 12.5 points. AgentDojo-0's A-REAL was
   undecided under both at its cap of 30.
 - **The confidence sequence decided in 0 of 13.**
-- **The bootstrap first decided at round 1 in 8 of 13**, on 6 to 16 pairs, and changed its verdict later in
+- **The bootstrap first decided at round 1 in 8 of 13**, on 1 to 16 pairs, and changed its verdict later in
   4 campaigns. Its interval collapses to a point when every pair ties.
 
 ## Cost in rounds, per study
