@@ -715,6 +715,9 @@ def main() -> None:
     parser.add_argument(
         "--campaigns", type=Path, default=script.parent.parent / "sidebyside-0/output/results.json"
     )
+    parser.add_argument(
+        "--expect-rounds", type=int, help="fail unless the replay has this many rounds"
+    )
     args = parser.parse_args()
     if min(args.jobs, args.streams, args.null_streams) < 1:
         parser.error("jobs and stream counts must be positive")
@@ -722,6 +725,9 @@ def main() -> None:
         part3 = replay(args.campaigns)
     except (ValueError, OSError, KeyError) as exc:
         parser.exit(1, f"campaign replay: {exc}\n")
+    replayed = sum(c.rounds for c in part3.campaigns)
+    if args.expect_rounds is not None and replayed != args.expect_rounds:
+        parser.exit(1, f"campaign replay: {replayed} rounds, expected {args.expect_rounds}\n")
     shapes = ((12, MARGIN), (16, MARGIN), (16, Fraction(1, 20)), (6, MARGIN), (1, MARGIN))
     part1 = [arithmetic(t, d, "All ties") for t, d in shapes]
     part1.extend(arithmetic(TASKS, MARGIN, path) for path in ("One loss", "All losses"))
