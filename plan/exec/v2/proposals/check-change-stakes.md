@@ -32,6 +32,10 @@ model server per task run), offered with its cost stated. It is not a speed-up.
   (`rule.yaml`, schema `arci-outcomes/1`, and its digest), into the automatic cap (the all-ties round is
   computed with the chosen stakes) and into the feasibility check. The report prints the stakes when they
   are not the default.
+- The option is added to a command's parser only when it is given, so `--help` output is unchanged and
+  the recipes are where it is documented. `plan change` already treats its 3.5 options this way;
+  `check-change --help` lists its 3.5 options, so hiding `--stakes` there is a choice the owner may want
+  reversed (it would change the help text, nothing else). Shortened spellings are refused.
 - `plan change --stakes` projects with the chosen stakes and names them in its text and JSON output; the
   default output is unchanged.
 
@@ -50,7 +54,9 @@ change to the statistics and is not proposed.
   stake set, including sealed decisions and replay.
 - The proof. A stake set written into the rule before the first scored launch is exactly what the frozen
   document covers. The option cannot be given or changed after registration: the rule's digest binds the
-  arm order and every sealed decision, and a replay against a rule with other stakes is refused.
+  arm order and every sealed decision. `arci verdict --previous` and `arci change-report` refuse a rule whose
+  stakes differ from the registered ones; a plain `arci verdict` computes under whatever rule file it is
+  given, so those two commands are the check.
 - Record 0023 fixes the planner's default pair. This proposal leaves the default alone and adds an
   explicit opt-in; if it is ever merged, a new design record says so.
 

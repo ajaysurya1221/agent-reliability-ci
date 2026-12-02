@@ -105,7 +105,10 @@ a warning.
 A stake is the fraction of accumulated evidence the test risks on each pair. We recommend
 the default `1/4,1/2`. To choose another set, pass it before the run, for example
 `--stakes 1/4,1/2,3/4`. Give one to eight fractions in lowest terms, strictly between
-0 and 1, in strictly increasing order. ARCI records them in the rule before scoring.
+0 and 1, in strictly increasing order. Write each fraction as `n/d` with one to seven
+ASCII digits each for the numerator and denominator, no leading zeros, and no spaces
+in the comma-separated list. ARCI records the stakes before scoring. The verified
+Markdown and JSON from `arci change-report` show them when they differ from the default.
 
 In exploratory simulations of independent pairs on 12 tasks at margin 1/10, all ties
 reached PASS at round 5 with the three stakes and round 7 with the default. For a noisy

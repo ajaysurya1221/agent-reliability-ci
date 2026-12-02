@@ -160,19 +160,29 @@ Shell globs sort by name, so number the files with leading zeros if there are te
 A stake is the fraction of accumulated evidence a test risks on each pair of outcomes.
 Use the default `1/4, 1/2` unless you have a reason to change it. `arci check-change`
 uses the default unless you give `--stakes`. For `arci verdict`, edit these lines in `rule.yaml`
-before running either arm.
-This applies to rules with `schema_version: arci-outcomes/1`, the kind `arci verdict-rule` writes.
-A rule in the 3.5 campaign format (`arci-change/2`) fixes its stakes, and `arci verdict` exits 3
-if they are edited. A plain `arci verdict` reads whatever rule file it is given, so stakes changed
-after a result was read no longer carry the error bound. `arci verdict --previous` and
-`arci change-report` refuse a rule that differs from the one already registered.
-Choose one to eight fractions in lowest terms, strictly between 0 and 1, in increasing order. Fix them before
-the first result is read. Never choose stakes after seeing the outcomes.
+before running either arm. This applies to rules with `schema_version: arci-outcomes/1`,
+the kind `arci verdict-rule` writes. Choose one to eight fractions in lowest terms, strictly
+between 0 and 1, in strictly increasing order. Each numerator and denominator takes one to
+seven ASCII digits with no leading zeros.
 
 ```yaml
 stakes:
 - 1/4
 - 1/2
+```
+
+A rule in the 3.5 campaign format (`arci-change/2`) fixes its stakes, and `arci verdict` exits 3
+if they are edited. For an `arci-outcomes/1` rule, a plain `arci verdict` computes a fresh
+verdict under the supplied rule. Changing stakes after reading a result voids the error bound.
+For a finished campaign, `arci change-report CAMPAIGN` verifies the registered rule and
+sealed decisions. For a prefix, give `arci verdict` an original sealed decision with
+`--previous`. Both commands exit 3 if the supplied rule differs from the registered one.
+For example, to verify the first two rounds from inside a CSV campaign directory, run
+
+```sh
+arci verdict rule.yaml --previous round-001/decision.json \
+  --baseline round-001/baseline.snapshot.csv round-002/baseline.snapshot.csv \
+  --candidate round-001/candidate.snapshot.csv round-002/candidate.snapshot.csv
 ```
 
 Stakes 0 simulated independent pairs drawn from the same distribution, with 12 tasks, a

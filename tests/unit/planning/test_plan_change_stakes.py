@@ -5,7 +5,7 @@ from fractions import Fraction
 import pytest
 
 from arci.suite_stats import SuiteRule, default_max_errored_pairs, operating_characteristics
-from tests.unit.change.test_stakes_option import DEFAULT_STAKES, MALFORMED_STAKES, THREE_STAKES
+from tests.unit.change.test_stakes_option import MALFORMED_STAKES, THREE_STAKES
 from tests.unit.planning.test_plan_change import Capture, document
 from tests.unit.planning.test_plan_change_v2 import invoke
 
@@ -24,9 +24,20 @@ SCENARIO = [
 
 
 def test_plan_explicit_default_stakes(capsys: Capture) -> None:
-    implicit = document(capsys, *SCENARIO)
-    explicit = document(capsys, *SCENARIO, "--stakes", "1/4,1/2")
-    assert implicit["rule"]["stakes"] == explicit["rule"]["stakes"] == list(DEFAULT_STAKES)
+    for fmt in ("json", "markdown"):
+        args = [*SCENARIO, "--format", fmt]
+        assert invoke(*args) == 0
+        implicit = capsys.readouterr()
+        assert invoke(*args, "--stakes", "1/4,1/2") == 0
+        explicit = capsys.readouterr()
+        assert implicit.err == explicit.err == ""
+        if fmt == "json":
+            assert implicit.out == explicit.out
+        else:
+            line = "Stakes: 1/4, 1/2.\n"
+            assert "Stakes:" not in implicit.out
+            assert explicit.out.count(line) == 1
+            assert explicit.out.replace(line, "") == implicit.out
 
 
 def test_plan_three_stake_projection(capsys: Capture) -> None:
@@ -55,11 +66,10 @@ def test_plan_three_stake_projection(capsys: Capture) -> None:
     assert "stakes" in report.lower() and all(stake in report for stake in THREE_STAKES)
 
 
-@pytest.mark.parametrize("value", MALFORMED_STAKES)
-def test_plan_refuses_malformed_stakes(capsys: Capture, value: str) -> None:
-    assert invoke(*SCENARIO, "--stakes", value) != 0
-    captured = capsys.readouterr()
-    assert "stakes" in (captured.out + captured.err).lower()
+@pytest.mark.parametrize(("value", "reason"), MALFORMED_STAKES)
+def test_plan_refuses_malformed_stakes(capsys: Capture, value: str, reason: str) -> None:
+    assert invoke(*SCENARIO, "--stakes", value) == 2
+    assert capsys.readouterr().err.rstrip().endswith(f"argument --stakes: {reason}")
 
 
 @pytest.mark.parametrize(
@@ -75,6 +85,39 @@ def test_plan_refuses_malformed_stakes(capsys: Capture, value: str) -> None:
     ids=lambda options: "=".join(options),
 )
 def test_plan_refuses_v2_with_stakes(capsys: Capture, options: tuple[str, ...]) -> None:
-    assert invoke(*SCENARIO, *options, "--stakes", ",".join(THREE_STAKES)) != 0
-    captured = capsys.readouterr()
-    assert "stakes" in (captured.out + captured.err).lower()
+    assert invoke(*SCENARIO, *options, "--stakes", ",".join(THREE_STAKES)) == 2
+    assert (
+        capsys.readouterr().err.rstrip().endswith(f"--stakes cannot be combined with {options[0]}")
+    )
+
+
+def test_plan_requires_full_spelling_and_last_stakes_win(capsys: Capture) -> None:
+    for prefix in ("--s", "--st", "--sta", "--stak", "--stake"):
+        short = f"{prefix}=2/3"
+        for flags in [(short,), ("--stakes=1/3", short), (short, "--stakes=1/3")]:
+            assert invoke(*SCENARIO, *flags) == 2
+            assert capsys.readouterr().err.rstrip().endswith(f"unrecognized arguments: {short}")
+    # The existing options still accept their established abbreviations.
+    plan = document(capsys, *SCENARIO, "--mar", "1/5", "--stakes=1/3", "--stakes=2/3")
+    assert plan["rule"]["margin"] == "1/5"
+    assert plan["rule"]["stakes"] == ["2/3"]
+
+
+@pytest.mark.parametrize(
+    ("stake", "margin"), [("1/3012", "1/10"), ("1/9999", "1/10"), ("1/4,1/2", "1/99999")]
+)
+def test_plan_refuses_unreachable_automatic_cap(capsys: Capture, stake: str, margin: str) -> None:
+    args = ["--tasks", "13", "--baseline-rate", "1", "--candidate-rate", "1", "--stakes", stake]
+    assert invoke(*args, "--margin", margin) == 3
+    message = capsys.readouterr().err
+    assert (
+        "no cap within 100000 pairs lets an all-ties candidate pass "
+        f"with stakes {stake} at margin {margin}" in message
+    )
+    assert "last legal complete round is 7692 (99996 pairs)" in message
+    if stake == "1/3012":
+        assert "100000 pairs required" in message
+        explicit = document(capsys, *args, "--max-rounds", "7693")
+        assert explicit["refused_caps"] == [
+            {"cap": 7693, "message": "registered pairs exceed 100000"}
+        ]

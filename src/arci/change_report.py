@@ -14,7 +14,13 @@ from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS, silence_broken_pipe
+from arci.change import (
+    ASSUMPTIONS,
+    CANCELLATION_LINE,
+    DEFAULT_STAKES,
+    FOREIGN_READERS,
+    silence_broken_pipe,
+)
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
 from arci.change_rule import (
@@ -506,6 +512,13 @@ class Report:
     coverage: str
     provenance: dict[str, str]
     replay: str
+    stakes: tuple[str, ...] | None = None
+
+    def json_fields(self) -> dict[str, object]:
+        fields = asdict(self)
+        if self.stakes is None:
+            del fields["stakes"]
+        return fields
 
 
 def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
@@ -690,6 +703,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
         exit_code=code,
         explanation=explanation,
         margin=rule.margin,
+        stakes=rule.stakes if rule.stakes != DEFAULT_STAKES else None,
         baseline_passes=sum(t.baseline_successes for t in tasks),
         candidate_passes=sum(t.candidate_successes for t in tasks),
         pairs=history[-1].pairs if history else 0,
@@ -737,6 +751,8 @@ def markdown(r: Report) -> str:
         f"{r.rounds} / {r.cap if r.cap is not None else 'unregistered'} | {r.stop_reason} |",
         "",
     ]
+    if r.stakes is not None:
+        lines.append(f"Stakes: {', '.join(r.stakes)}.")
     if r.cluster is not None:
         lines.append(
             f"Cluster: {r.cluster}. Main margin {r.margin}. PASS threshold {r.threshold}. "
@@ -854,7 +870,7 @@ def change_report(
             content = (
                 markdown(report)
                 if path == markdown_path
-                else json.dumps(asdict(report), indent=2)
+                else json.dumps(report.json_fields(), indent=2)
                 .replace("&", "\\u0026")
                 .replace("<", "\\u003c")
                 .replace(">", "\\u003e")

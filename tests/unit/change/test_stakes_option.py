@@ -8,30 +8,42 @@ import pytest
 from arci.cli import main
 from arci.outcome_schema import OutcomeDecision
 from arci.outcomes import load_rule, rule_sha256
-from tests.unit.change.test_cli import look, run
+from tests.unit.change.test_cli import calls, look, run
 
 DEFAULT_STAKES = ("1/4", "1/2")
 THREE_STAKES = (*DEFAULT_STAKES, "3/4")
 MALFORMED_STAKES = (
-    "1/2,1/4",
-    "2/4",
-    "0",
-    "1",
-    "1/2,1/2",
-    "",
-    "1/11,2/11,3/11,4/11,5/11,6/11,7/11,8/11,9/11",
+    ("1/2,1/4", "stakes must be strictly increasing"),
+    ("2/4", "rational must be in lowest terms"),
+    ("0", "expected a positive rational n/d"),
+    ("1", "expected a positive rational n/d"),
+    ("1/1", "stakes must be strictly between 0 and 1"),
+    ("1/2,1/2", "stakes must be strictly increasing"),
+    ("", "expected a positive rational n/d"),
+    ("1/4,,1/2", "expected a positive rational n/d"),
+    (" 1/4, 1/2", "expected a positive rational n/d"),
+    ("10000001/10000003", "expected a positive rational n/d"),
+    ("1/11,2/11,3/11,4/11,5/11,6/11,7/11,8/11,9/11", "expected one to eight fractions"),
 )
 
 
-def test_check_change_explicit_default_stakes(tmp_path: Path) -> None:
-    implicit, explicit = tmp_path / "implicit", tmp_path / "explicit"
-    assert run(implicit, "pass", "pass", "--plan-only") == 0
-    assert run(explicit, "pass", "pass", "--plan-only", "--stakes", "1/4,1/2") == 0
-    assert (
-        load_rule(implicit / "rule.yaml").stakes
-        == load_rule(explicit / "rule.yaml").stakes
-        == DEFAULT_STAKES
-    )
+def test_check_change_explicit_default_stakes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "campaign"
+    md, js = tmp_path / "report.md", tmp_path / "report.json"
+
+    def snapshot(*options: str) -> tuple[tuple[str, str], dict[Path, bytes], bytes, bytes]:
+        assert run(root, "pass", "pass", *options) == 0
+        assert main(["change-report", str(root), "--markdown", str(md), "--json", str(js)]) == 0
+        assert "Stakes:" not in md.read_text()
+        assert "stakes" not in json.loads(js.read_bytes())
+        files = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        return capsys.readouterr(), files, md.read_bytes(), js.read_bytes()
+
+    implicit = snapshot()
+    root.rename(tmp_path / "implicit")
+    assert snapshot("--stakes", "1/4,1/2") == implicit
 
 
 def test_three_stake_campaign_stops_and_replays(
@@ -45,7 +57,7 @@ def test_three_stake_campaign_stops_and_replays(
     rule_path = custom / "rule.yaml"
     rule = load_rule(rule_path)
     assert rule.stakes == THREE_STAKES
-    assert rule.max_rounds <= load_rule(default / "rule.yaml").max_rounds
+    assert rule.max_rounds == load_rule(default / "rule.yaml").max_rounds == 34
     digest = rule_sha256(rule)
     assert (custom / "rule.sha256").read_text().strip() == digest
     for arm in ("baseline", "candidate"):
@@ -89,7 +101,7 @@ def test_three_stake_campaign_stops_and_replays(
         rule.model_copy(update={"stakes": DEFAULT_STAKES}).model_dump_json(exclude_none=True)
     )
     capsys.readouterr()
-    assert main(["verdict", str(other), *inputs]) != 0
+    assert main(["verdict", str(other), *inputs]) == 3
     assert "another rule" in capsys.readouterr().err
 
 
@@ -99,25 +111,35 @@ def test_tight_margin_auto_cap_uses_stakes(tmp_path: Path) -> None:
     options = ["--margin", "1/100", "--plan-only"]
     assert run(default, "pass", "pass", *options, n=12) == 0
     assert run(custom, "pass", "pass", *options, "--stakes", ",".join(THREE_STAKES), n=12) == 0
-    assert load_rule(custom / "rule.yaml").max_rounds < load_rule(default / "rule.yaml").max_rounds
+    assert load_rule(custom / "rule.yaml").max_rounds == 51
+    assert load_rule(default / "rule.yaml").max_rounds > 51
 
 
-def assert_refused_before_launch(root: Path, code: int, capsys: pytest.CaptureFixture[str]) -> None:
-    captured = capsys.readouterr()
-    assert code != 0
-    assert "stakes" in (captured.out + captured.err).lower()
+def test_verified_exports_name_registered_stakes(tmp_path: Path) -> None:
+    root = tmp_path / "campaign"
+    assert run(root, "pass", "pass", "--stakes", ",".join(THREE_STAKES), n=12) == 0
+    md, js = tmp_path / "report.md", tmp_path / "report.json"
+    assert main(["change-report", str(root), "--markdown", str(md), "--json", str(js)]) == 0
+    assert "Stakes: 1/4, 1/2, 3/4." in md.read_text().splitlines()
+    assert json.loads(js.read_bytes())["stakes"] == list(THREE_STAKES)
+
+
+def assert_refused_before_launch(
+    root: Path, code: int, capsys: pytest.CaptureFixture[str], reason: str
+) -> None:
+    assert code == 3
+    assert capsys.readouterr().err.rstrip().endswith(reason)
     assert not (root.parent / "calls.jsonl").exists()
-    assert not (root / "discovery/baseline.exit").exists()
-    assert not list(root.glob("round-*"))
+    assert not root.exists()
 
 
-@pytest.mark.parametrize("value", MALFORMED_STAKES)
+@pytest.mark.parametrize(("value", "reason"), MALFORMED_STAKES)
 def test_check_change_refuses_malformed_stakes(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str, reason: str
 ) -> None:
     root = tmp_path / "campaign"
     code = run(root, "pass", "pass", "--stakes", value)
-    assert_refused_before_launch(root, code, capsys)
+    assert_refused_before_launch(root, code, capsys, f"argument --stakes: {reason}")
 
 
 @pytest.mark.parametrize(
@@ -133,6 +155,7 @@ def test_check_change_refuses_malformed_stakes(
         ("--max-cost-usd", "1"),
         ("--provenance",),
         ("--example",),
+        ("--same",),
     ],
     ids=lambda options: "=".join(options),
 )
@@ -146,4 +169,43 @@ def test_check_change_refuses_v2_with_stakes(
     else:
         fmt = "claude-plugin-eval" if options[0] == "--max-cost-usd" else "csv"
         code = run(root, "pass", "pass", *options, *stakes, fmt=fmt)
-    assert_refused_before_launch(root, code, capsys)
+    assert_refused_before_launch(
+        root, code, capsys, f"--stakes cannot be combined with {options[0]}"
+    )
+
+
+def test_check_change_requires_full_spelling_and_last_stakes_win(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "campaign"
+    for prefix in ("--s", "--st", "--sta", "--stak", "--stake"):
+        short = f"{prefix}=2/3"
+        for flags in [(short,), ("--stakes=1/3", short), (short, "--stakes=1/3")]:
+            code = run(root, "pass", "pass", "--plan-only", *flags)
+            assert_refused_before_launch(root, code, capsys, f"unrecognized arguments: {short}")
+    assert run(root, "pass", "pass", "--plan-only", "--stakes=1/3", "--stakes=2/3") == 0
+    assert load_rule(root / "rule.yaml").stakes == ("2/3",)
+
+
+@pytest.mark.parametrize(
+    ("stake", "margin"), [("1/3012", "1/10"), ("1/9999", "1/10"), ("1/4,1/2", "1/99999")]
+)
+def test_check_change_refuses_unreachable_automatic_cap(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], stake: str, margin: str
+) -> None:
+    root = tmp_path / "campaign"
+    assert (
+        run(root, "pass", "pass", "--stakes", stake, "--margin", margin, "--plan-only", n=13) == 3
+    )
+    output = capsys.readouterr().out
+    assert (
+        "no cap within 100000 pairs lets an all-ties candidate pass "
+        f"with stakes {stake} at margin {margin}" in output
+    )
+    if stake == "1/3012":
+        assert "100000 pairs required" in output
+        assert "last legal complete round is 7692 (99996 pairs)" in output
+        assert calls(root) == [[0, "baseline"]]
+    else:
+        assert not (root.parent / "calls.jsonl").exists()
+    assert not (root / "rule.yaml").exists()

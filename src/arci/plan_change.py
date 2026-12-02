@@ -23,6 +23,7 @@ from arci.change import (
     FOREIGN_READERS,
     campaign_index,
     parse_stakes,
+    required_tie_pairs,
     silence_broken_pipe,
 )
 from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
@@ -627,11 +628,12 @@ def _plan(options: _Options) -> _Plan:
     if not 0 < margin < 1:
         raise ValueError("--margin must be in (0, 1)")
     stakes = tuple(map(Fraction, options.stakes or DEFAULT_STAKES))
-    min_pairs = never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS, stakes))
-    if min_pairs is None:
-        raise ValueError(
-            "--margin cannot establish PASS with all ties within 100000 registered pairs"
-        )
+    min_pairs = required_tie_pairs(
+        never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS, stakes)),
+        options.margin,
+        None if options.max_rounds else options.stakes,
+        n,
+    )
     caps = [k for group in options.max_rounds for k in group] or [
         max(
             default_max_rounds(n),
@@ -838,8 +840,13 @@ def main(argv: list[str]) -> int:
         )
         with_stakes = "--stakes" in flags
         parser = _parser(extended=extended is not None, with_stakes=with_stakes)
-        if with_stakes and extended is not None:
-            parser.error(f"--stakes cannot be combined with {extended}")
+        if with_stakes:
+            if extended is not None:
+                parser.error(f"--stakes cannot be combined with {extended}")
+            for arg in args:
+                flag = arg.partition("=")[0]
+                if flag in {"--s", "--st", "--sta", "--stak", "--stake"}:
+                    parser.error(f"unrecognized arguments: {arg}")
         options = parser.parse_args(args, namespace=_Options())
     except BrokenPipeError:
         silence_broken_pipe()

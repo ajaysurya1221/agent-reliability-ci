@@ -102,6 +102,32 @@ def parse_stakes(value: str) -> tuple[str, ...]:
     return stakes
 
 
+def required_tie_pairs(
+    min_pairs: int | None,
+    margin: str,
+    automatic_stakes: tuple[str, ...] | None,
+    tasks: int | None = None,
+) -> int:
+    """Check an automatic stake choice against the pairs in legal complete rounds."""
+    if automatic_stakes is not None:
+        limit = SUITE_MAX_PAIRS if tasks is None else tasks * (SUITE_MAX_PAIRS // tasks)
+        if min_pairs is None or min_pairs > limit:
+            required = f"more than {SUITE_MAX_PAIRS}" if min_pairs is None else str(min_pairs)
+            reason = (
+                f"no cap within {SUITE_MAX_PAIRS} pairs lets an all-ties candidate pass "
+                f"with stakes {','.join(automatic_stakes)} at margin {margin}. "
+                f"{required} pairs required"
+            )
+            if tasks is not None:
+                reason += f". The last legal complete round is {limit // tasks} ({limit} pairs)"
+            raise ValueError(reason)
+    if min_pairs is None:
+        raise ValueError(
+            "--margin cannot establish PASS with all ties within 100000 registered pairs"
+        )
+    return min_pairs
+
+
 @contextmanager
 def _directory(path: Path) -> Generator[int, None, None]:
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -890,7 +916,7 @@ def _run(
     baseline: str,
     candidate: str,
     margin: str,
-    stakes: tuple[str, ...],
+    stakes: tuple[str, ...] | None,
     cap: int | None,
     plan_only: bool,
     emit: Callable[[str], None],
@@ -910,16 +936,14 @@ def _run(
             "suite_id": "margin-check",
             "tasks": ["task"],
             "margin": margin,
-            "stakes": stakes,
+            "stakes": DEFAULT_STAKES if stakes is None else stakes,
             "max_rounds": SUITE_MAX_PAIRS,
             "fixed_before_runs": False,
         }
     )
-    min_pairs = never_differs_pass_round(rule_of(ceiling))
-    if min_pairs is None:
-        raise ValueError(
-            "--margin cannot establish PASS with all ties within 100000 registered pairs"
-        )
+    min_pairs = required_tie_pairs(
+        never_differs_pass_round(rule_of(ceiling)), margin, stakes if cap is None else None
+    )
     _require_exit_observer()
     if campaign.tracker:
         campaign.tracker.start()
@@ -927,10 +951,13 @@ def _run(
     if cap is None:
         # Each round contributes one pair per task to the all-ties floor.
         n = len(discovery[1])
+        required_tie_pairs(min_pairs, margin, stakes, n)
         cap = max(
             default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
         )
-    registered = _register(discovery, campaign.scored_format, margin, cap, stakes=stakes, v2=v2)
+    registered = _register(
+        discovery, campaign.scored_format, margin, cap, stakes=ceiling.stakes, v2=v2
+    )
     if v2:
         registered = extend_rule(registered, cluster or "none", floor, critical, critical_margin)
     rule_path = campaign.root / "rule.yaml"
@@ -1178,7 +1205,7 @@ def check_change(
                 candidate=candidate,
                 fmt=fmt,
                 margin=margin,
-                stakes=DEFAULT_STAKES if stakes is None else stakes,
+                stakes=stakes,
                 max_rounds=max_rounds,
                 timeout_seconds=timeout_seconds,
                 out_dir=out_dir,
@@ -1211,7 +1238,7 @@ def _check_change(
     candidate: str | None,
     fmt: ChangeFormat,
     margin: str,
-    stakes: tuple[str, ...],
+    stakes: tuple[str, ...] | None,
     max_rounds: int | None,
     timeout_seconds: float,
     out_dir: str | None,
