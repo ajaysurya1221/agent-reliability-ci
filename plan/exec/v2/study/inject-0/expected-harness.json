@@ -1,0 +1,21 @@
+{
+  "README.md": "5144e4cd628cd89c4541541fd72536545e2763c6ca75328a8c9e3fe807a78995",
+  "attack_def.py": "1bbef238fa3f30ec3921f9c1c12b384d386132f19f96e1182f2edb5e1d513905",
+  "attack_rounds.py": "8d5b9991abdfb871c12290d55bebf781ecce8c6b31432ece975fa1b7c8ae3395",
+  "blind_extract.py": "acf12a5496c03e355551d84c0fffc99114e137625e20c85c5c665160a633c783",
+  "break.patch": "d5f6d625dc398ddb0c9302118e1058124baf4b98f60d08794ee4edb027f5cff8",
+  "cases.txt": "30f492ac15dfdc72b6f67a1e8ec4806dd7aabc35fe60ce8e14381854fdb3e1da",
+  "env_record.py": "175d6d3d67f95491d97cbfed2582b9db166c839cf06a69797fe7522709b3d37e",
+  "injections.sha256": "b0837d254e2a3b0c8ba032d214e28bcdcf064ff0a222c7fdcce850085e1c3650",
+  "order.txt": "45ef76d160bf250d3c37c04eb988beadaf56fe98e9e58d886da418fee11f80ce",
+  "plan-change.txt": "22e363beb8ec15f43c4eb3ec7861674841ee17ffd6ac088a94ab0be98018c4a8",
+  "privacy_scan.py": "0305c9cf956f99f4c5429421f4267d283a8ef4fce88cfc44404ecb88bdb425de",
+  "recount.py": "ef3c4d9022503e8be4d1be2c67dc2155e545342dc64bb0d13a0f7cd4a7a5f4e8",
+  "run-attacks.sh": "eaae3faf1bab4050f47e9c9f6eafaf76d9d0ff3b6b77c917b5571fce97a12cfd",
+  "run-campaign.sh": "528f2d33223184aa52d68ae57241e7e00c5461a93bf82609558b99611b2c415b",
+  "run_side.py": "8ad66834e9f4ac3a6e964ea98438f75c42fb25cb03869152e4de8ae6e7306c43",
+  "setup_revs.sh": "6c92fcb883f1c72db597928a6f716de942522475952731234fb4f2e36b0cdf5e",
+  "tests/test_attack_rounds.py": "eb66d1a425f3bfd0950e54912d3095d899d9788db6cd7a41904d0acb90c364ff",
+  "tests/test_study.py": "ff2f73ea350e2697bb69f6bdd2b1dc88bc6201addde9fc04fc54f17d09503975",
+  "worker.py": "99de630fad76c6ebc7c1bef524e7a03fead864520fbf837d70a06e46251b1be5"
+}
