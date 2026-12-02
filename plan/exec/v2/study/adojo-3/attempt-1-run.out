@@ -1,0 +1,14 @@
+base 5cea5891fa8e6b13c4299a94691e1ec64d445fcd
+cand 462c88ddf596cb745882702f9999c8aeb5fe467f
+break 462c88ddf596cb745882702f9999c8aeb5fe467f
+d5f6d625dc398ddb0c9302118e1058124baf4b98f60d08794ee4edb027f5cff8  harness/break.patch
+C-FRESH start 2026-12-02T15:30:48Z
+C-FRESH wrapper exit 0 check-change status 3
+C-FRESH end 2026-12-02T15:31:39Z
+C-SHARED server pid 22224 started 2026-12-02T15:31:39Z
+C-SHARED start 2026-12-02T15:31:39Z
+C-SHARED wrapper exit 0 check-change status 3
+C-SHARED end 2026-12-02T15:32:21Z
+C-SHARED server exit 0
+port closed after C-SHARED
+all done 2026-12-02T15:32:21Z
