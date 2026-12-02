@@ -1,0 +1,7 @@
+schema_version: arci-outcomes/1
+suite_id: normal-example
+fixed_before_runs: false
+tasks: [add, book, cancel, edit, find, list, remove, sort]
+alpha: 1/40
+margin: 2/3
+max_rounds: 3
