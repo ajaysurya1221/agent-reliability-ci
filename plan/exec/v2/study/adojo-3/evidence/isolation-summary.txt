@@ -1,0 +1,20 @@
+AgentDojo-3: model servers (from the receipts)
+
+C-FRESH: task runs 156 (discovery included); outcomes {'fail': 42, 'pass': 114}; errors 0
+  task time, seconds: median 22.0, max 106.6
+  a fresh server per task run: 156 distinct (pid, start time) pairs; exit code 0: 156; killed: 0
+  chat requests: 510 recorded calls; logs counted 510; receipts where the two agree: 156
+
+C-SHARED: task runs 492 (discovery included); outcomes {'pass': 339, 'fail': 153}; errors 0
+  task time, seconds: median 15.9, max 85.3
+  one shared server for the campaign: receipts with a server record: 0; recorded calls 1655
+
+From run.out:
+  C-FRESH start 2026-12-02T15:33:24Z
+  C-FRESH end 2026-12-02T16:48:23Z
+  C-SHARED server pid 26085 started 2026-12-02T16:48:23Z
+  C-SHARED start 2026-12-02T16:48:23Z
+  C-SHARED end 2026-12-02T19:43:48Z
+  C-SHARED server exit 0
+  port closed after C-SHARED
+  shared server log: 1692396 bytes, SHA-256 45b55e2ab223d569d0b29cc392b6b92729e8ab7a7dbffbb00df207e162f93477, chat requests counted 1655 (the log itself is not published)

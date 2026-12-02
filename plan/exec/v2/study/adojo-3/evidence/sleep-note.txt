@@ -1,0 +1,5 @@
+AgentDojo-3: sleep check (from `pmset -g log`, local time UTC+05:30)
+
+No "Entering Sleep" and no "Wake from" entry between 21:00 on 2 Dec and 02:00 on 3 Dec local time
+(15:30 to 20:30 UTC on 2 Dec 2026), which covers both campaigns (15:33:24 to 19:43:48 UTC).
+Two `caffeinate -i -s` holds were active for the whole period.

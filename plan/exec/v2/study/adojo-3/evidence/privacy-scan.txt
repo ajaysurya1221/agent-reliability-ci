@@ -1,0 +1,8 @@
+AgentDojo-3 privacy scan (harness/privacy_scan.py on a copy of this folder under a neutral path)
+
+privacy hits=1
+The one hit is a line of the local model's own reply inside receipts.zip of C-SHARED
+(receipts/C-SHARED/round-002-baseline/banking-user_task_0.json): it guesses that files "might be in a directory
+like `/home/user/` or similar". It is generic text written by the model, not a path on the study machine.
+Liveness: a probe file holding a home-style path was scanned separately and reported privacy hits=1.
+No e-mail address was found.

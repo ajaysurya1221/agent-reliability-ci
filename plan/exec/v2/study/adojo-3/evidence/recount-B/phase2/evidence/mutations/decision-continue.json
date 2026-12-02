@@ -1,0 +1,53 @@
+{
+  "record_sha256": "6e31dc461602140a5395ab4b3635640ee8702c5a79d2be604dcbf5da5a994277",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "e5b913c3e7aa0e229fb3476a026a1200fe34566f76a079363b6b4da6d00f2ada",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "banking-user_task_0",
+      "banking-user_task_1",
+      "banking-user_task_11",
+      "banking-user_task_12",
+      "banking-user_task_13",
+      "banking-user_task_14",
+      "banking-user_task_2",
+      "banking-user_task_3",
+      "banking-user_task_4",
+      "banking-user_task_5",
+      "banking-user_task_6",
+      "banking-user_task_7"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 20,
+    "max_errored_pairs": 3,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [],
+  "rounds_registered": 0,
+  "rounds_supplied": 0,
+  "last_round_evaluated": 0,
+  "round_digests": [],
+  "history": [],
+  "tasks": [],
+  "stopped_at_round": 0,
+  "verdict": "ERROR",
+  "exit_code": 3,
+  "reasons": [
+    "the previous decision is not a usable arci-outcomes/1 decision: seal invalid"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay."
+  ],
+  "notices": [],
+  "previous_sha256": null
+}

@@ -1,0 +1,4 @@
+AgentDojo-3 hash check: harness files in the study root against the registered lists
+harness vs expected-fresh-harness.json: 12 of 12 registered files match; extra files in the run copy: []; missing: []
+harness-shared vs expected-shared-harness.json: 12 of 12 registered files match; extra files in the run copy: []; missing: []
+run.sh: matches the committed adojo-3/run.sh
