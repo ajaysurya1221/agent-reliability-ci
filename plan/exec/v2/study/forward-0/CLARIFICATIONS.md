@@ -33,3 +33,5 @@
   method and audit truth, the PASS and BLOCK counts; per head-to-head and evaluate truth, for each of the two
   methods the counts of PASS, BLOCK, INCONCLUSIVE and the integer sum of stopping rounds, and the number of
   near-threshold looks for ARCI.
+- If no rival plan qualifies, the overall outcome is `trade_off` (in the code and its tests; added to this
+  list after the fact check noticed it was missing here).

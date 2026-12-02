@@ -1,4 +1,4 @@
-# Forward 0, result: a trade-off in all nine head-to-heads. ARCI used fewer or equal rounds and gave fewer right verdicts
+# Forward 0, result: a trade-off in all nine head-to-heads by the rule. ARCI used fewer rounds in eight and gave fewer right verdicts in all nine
 
 2 Dec 2026. Exploratory simulation with a rule fixed in advance ([spec](SPEC.md), pushed as `34b64a2`
 before any number was computed). Full tables: [output/results.md](output/results.md),
@@ -21,8 +21,10 @@ run, and no ARCI code was changed.
   rivals said it in 52% to 89%. Each rival was sized for 80% at exactly those two cases, and ARCI was
   given the rival's size as its cap, not a size of its own.
 - **It depends on how often pairs tie (descriptive, not part of the rule).** When untied pairs are as few
-  as the true change allows, and the plan assumed a noisier agent, ARCI was within 0.9 to 1.8 points of
-  every rival with 1% to 47% fewer rounds. When no pair ties, ARCI was 9 to 21 points behind.
+  as the true change allows (s = 0), and the plan assumed a noisier agent (guess 0.2 or 0.5), ARCI was
+  within 0.9 to 1.8 points of every rival with 1% to 47% fewer rounds; the smallest saving is against a
+  plan that missed the audit. When the plan assumed few untied pairs (guess 0.05), ARCI was 2.8 to 6.0
+  points behind even there. When no pair ties, ARCI was 9 to 21 points behind.
 - **Error rates.** ARCI's largest wrong-decision rate at the margin was 1.50% against the 2.5% limit. The
   rivals were tuned by simulation to sit near 2.3% on ten margin cases; seven of the nine plans passed the
   audit and two missed it narrowly. ARCI's limit is proved for every case; the rivals' holds only where
@@ -49,7 +51,8 @@ as its cap. Means over 70 truths (rounds) and over the 60 truths away from the m
 
 "Passed audit" is the spec's test: all twenty upper bounds at most 2.5%; the figure in brackets is the
 plan's worst bound. The right-verdict rates look low because 20 of the 60 truths sit one point from the
-margin (−11 and −9 points), where every method is right in under 5% of streams.
+margin (−11 and −9 points), where every method is right in under 5% of streams on average (up to 10% in
+single cases) and runs to at least 98% of its full size.
 
 No outcome was decided narrowly: every interval for the gap lies entirely below −4 points, and in every
 head-to-head the rival's mean rounds stayed above 90% of ARCI's.
@@ -59,7 +62,7 @@ head-to-head the rival's mean rounds stayed above 90% of ARCI's.
 | True change | ARCI rounds | Rival rounds | ARCI right | Rival right |
 |---|---:|---:|---:|---:|
 | −30 points | 9.8 | 41 | 99.0% | 99.9% |
-| −20 | 23.7 | 41 | 71.6% | 88.5% |
+| −20 | 23.7 | 41 | 71.6% | 88.6% |
 | −11 | 40.5 | 41 | 1.9% | 4.4% |
 | −10 (the margin) | 40.6 | 41 | none is right | none is right |
 | −9 | 40.5 | 41 | 2.1% | 4.3% |
@@ -86,14 +89,15 @@ s = 0 means the fewest untied pairs the true change allows; s = 1 means no ties.
 | O4, guess 0.2 | rounds | 14.0 / 16.3 | 14.5 / 17.0 | 16.3 / 18.4 | 18.8 / 19.9 | 20.8 / 21.3 |
 | | right | 66.8 / 68.6 | 65.5 / 67.8 | 57.2 / 64.1 | 41.6 / 53.6 | 25.7 / 39.3 |
 
-In the two left columns, for plans made with guess 0.2 or 0.5, ARCI's rounds are 11% to 47% below the
-rival's and its right-verdict rate is 0.7 to 2.3 points lower. That is the regime the real temperature-0
-campaigns sat in (3% to 28% of pairs untied). It is one slice of a grid, read after the fact; the rule
-above is the result. When the plan itself assumed few untied pairs (guess 0.05), the sizes are small and
+In the two left columns, for the four plans shown that were made with guess 0.2 or 0.5, ARCI's rounds are
+11% to 47% below the rival's and its right-verdict rate is 0.7 to 2.3 points lower. The real identical-copy
+and real-commit campaigns so far had 3% to 28% of pairs untied; the planted break had 62.5%. It is one slice of a grid, read after the fact; the rule
+above is the result. (Reapplying the rule's two thresholds to single slices, which the spec does not do,
+five of the nine comparisons would meet the win conditions at s = 0 and none at s = 1.) When the plan itself assumed few untied pairs (guess 0.05), the sizes are small and
 ARCI is 6 points behind even at s = 0.
 
-The two task layouts gave nearly the same picture (ARCI's right-verdict rate 2 to 3 points lower when the
-untied pairs were concentrated in half of the tasks; the rivals' within 2 points in both).
+The two task layouts gave nearly the same picture (ARCI's right-verdict rate 2 to 3 points lower in the
+`split` layout; the rivals' within 2 points in both).
 
 ## Audit at the margin
 
@@ -111,22 +115,24 @@ No look of ARCI's fell within the floating-point tolerance of its threshold.
 - **The orchestrator.** "Against the fixed test, a trade-off": held. "Against the four-look tests ARCI does
   not win": held. "ARCI loses at least one head-to-head to a qualified four-look plan": **not held**; no
   rival saved 10% of ARCI's rounds. "Overall not a win": held.
-- **Codex Astra (asked blind).** "The fixed test needs about 390 to 450 pairs with half the pairs untied":
-  the plan came to 41 rounds, 492 pairs, sized for both planning cases. "ARCI reaches about 50 to 60% PASS
-  at that cap": 62.5%, against the fixed test's 86.4%. "Four looks recover much of ARCI's saving over a
+- **Codex Astra (asked blind).** "The fixed test needs about 390 to 450 pairs with half the pairs untied
+  and no real change" and "ARCI reaches about 50 to 60% PASS at that cap": both held for that case taken
+  alone (the fixed test first reached 80% PASS at 396 pairs, where ARCI gave 52.7%). The plan used here,
+  sized for both planning cases, is 492 pairs, where ARCI gave 62.5% PASS and the fixed test 86.4%. "Four looks recover much of ARCI's saving over a
   fixed size": held (16% to 36% against the fixed test, −2% to 13% against the four-look tests).
 
 ## What weakens this
 
 - **ARCI was given the rival's size as its cap.** The rivals were sized to reach 80% at the two planning
   cases; ARCI was not sized at all. A comparison where each method chooses its own size for the same
-  target is the natural next step and is not done here.
+  target is the natural next step; it was run next, as [Forward 1](../forward-1/RESULT.md), and ARCI lost
+  six of nine there.
 - The rivals are tuned on ten cases and audited on the same ten. Their error limit is not shown anywhere
   else, and a user could not tune them this way without knowing how their tasks behave.
 - One statistic for the rivals. A statistic that fits each task separately could do better where tasks
   differ.
 - Equal weights over a grid in which three of five noise levels have at least 20% untied pairs with no
-  real change; real temperature-0 campaigns were below that. A different mix would move the overall
+  real change; the real identical-copy campaigns were well below that. A different mix would move the overall
   figures, though no slice shown here changes the outcome under the rule.
 - Simulated pairs are independent with fixed rates.
 
@@ -141,4 +147,4 @@ pushed. Who read what, and when, is the orchestrator's account.
 
 Not that ARCI needs fewer runs than a planned fixed or few-look test for the same right-verdict rate: at
 equal size it had fewer right verdicts. Not that the rivals are better: they needed tuning that ARCI does
-not, and they did not beat it on rounds. Not that these rates describe a real agent.
+not, and none of them used 10% fewer rounds. Not that these rates describe a real agent.
