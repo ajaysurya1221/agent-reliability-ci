@@ -17,7 +17,14 @@ from typing import TYPE_CHECKING, Literal, NoReturn
 from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
-from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
+from arci.change import (
+    CANCELLATION_LINE,
+    DEFAULT_STAKES,
+    FOREIGN_READERS,
+    campaign_index,
+    parse_stakes,
+    silence_broken_pipe,
+)
 from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
@@ -47,7 +54,6 @@ Law = tuple[Fraction, Fraction, Fraction]
 Direction = Literal["PASS", "BLOCK"]
 MAX_RATE_LENGTH = 4000
 ALPHA = Fraction(1, 20)
-STAKES = (Fraction(1, 4), Fraction(1, 2))
 ASSUMPTIONS = (
     "Tasks and rounds are independent, each task has the same joint law "
     "in every round; no errors or hard violations. These are model projections, "
@@ -69,6 +75,7 @@ class _Options(argparse.Namespace):
     candidate_rate: list[str]
     agreement: str | None
     margin: str
+    stakes: tuple[str, ...] | None
     max_rounds: list[list[int]]
     target_verdict: Direction | None
     target_probability: str | None
@@ -110,7 +117,7 @@ def _rate_spelling(value: str) -> str:
     return value
 
 
-def _parser(*, extended: bool = False) -> argparse.ArgumentParser:
+def _parser(*, extended: bool = False, with_stakes: bool = False) -> argparse.ArgumentParser:
     parser = _Parser(
         prog="arci plan change", description="Project verdict probabilities and launch counts."
     )
@@ -141,7 +148,13 @@ def _parser(*, extended: bool = False) -> argparse.ArgumentParser:
     )
     parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
     # Existing planner invocations, including option abbreviations and help, keep their parser.
-    parser.set_defaults(cluster=None, floor=None, critical=[], simulations=None, seed=None)
+    parser.set_defaults(
+        stakes=None, cluster=None, floor=None, critical=[], simulations=None, seed=None
+    )
+    if with_stakes:
+        parser.add_argument(
+            "--stakes", type=parse_stakes, help="comma-separated stakes for the projected rule"
+        )
     if extended:
         parser.add_argument("--cluster", choices=["round"], help="project independent round means")
         parser.add_argument(
@@ -386,8 +399,8 @@ def _scenario_models(options: _Options) -> list[_Model]:
     return models
 
 
-def _rule(n: int, margin: Fraction, cap: int) -> SuiteRule:
-    return SuiteRule(ALPHA, margin, STAKES, n, cap, default_max_errored_pairs(n, cap))
+def _rule(n: int, margin: Fraction, cap: int, stakes: tuple[Fraction, ...]) -> SuiteRule:
+    return SuiteRule(ALPHA, margin, stakes, n, cap, default_max_errored_pairs(n, cap))
 
 
 @dataclass
@@ -613,7 +626,8 @@ def _plan(options: _Options) -> _Plan:
     margin = parse_rational(options.margin)
     if not 0 < margin < 1:
         raise ValueError("--margin must be in (0, 1)")
-    min_pairs = never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS))
+    stakes = tuple(map(Fraction, options.stakes or DEFAULT_STAKES))
+    min_pairs = never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS, stakes))
     if min_pairs is None:
         raise ValueError(
             "--margin cannot establish PASS with all ties within 100000 registered pairs"
@@ -641,7 +655,7 @@ def _plan(options: _Options) -> _Plan:
         try:
             if n * cap > SUITE_MAX_PAIRS:
                 raise SuitePlanError("registered pairs exceed 100000")
-            rule = _rule(n, margin, cap)
+            rule = _rule(n, margin, cap, stakes)
             if estimate:
                 design.check_plan(cap, rule.max_errored_pairs)
             else:
@@ -686,7 +700,7 @@ def _plan(options: _Options) -> _Plan:
         scenarios.append(_Scenario(model.label, model.description, laws, rows, target, refusal))
     points = 100 * margin
     rule_info: dict[str, object] = dict(
-        alpha=ALPHA, margin=margin, stakes=STAKES, n_tasks=n, caps=caps
+        alpha=ALPHA, margin=margin, stakes=stakes, n_tasks=n, caps=caps
     )
     if estimate:
         rule_info.update(
@@ -728,11 +742,12 @@ def _decimal(value: Fraction | None) -> str:
     return "<0.000001 (positive)" if value and not (units or digits) else f"{units}.{digits:06d}"
 
 
-def _markdown(plan: _Plan) -> str:
+def _markdown(plan: _Plan, stakes: tuple[str, ...] | None = None) -> str:
     lines = [
         "# Change plan",
         "",
         f"{plan.rule['n_tasks']} tasks, alpha {ALPHA}, margin {plan.rule['margin']}.",
+        *([f"Stakes: {', '.join(stakes)}."] if stakes is not None else []),
         "",
         plan.margin_line,
         "",
@@ -812,12 +827,20 @@ def main(argv: list[str]) -> int:
         else:
             args.append(arg)
     try:
-        extended = any(
-            arg.partition("=")[0]
-            in {"--cluster", "--floor", "--critical", "--simulations", "--seed"}
-            for arg in args
+        flags = [arg.partition("=")[0] for arg in args]
+        extended = next(
+            (
+                flag
+                for flag in flags
+                if flag in {"--cluster", "--floor", "--critical", "--simulations", "--seed"}
+            ),
+            None,
         )
-        options = _parser(extended=extended).parse_args(args, namespace=_Options())
+        with_stakes = "--stakes" in flags
+        parser = _parser(extended=extended is not None, with_stakes=with_stakes)
+        if with_stakes and extended is not None:
+            parser.error(f"--stakes cannot be combined with {extended}")
+        options = parser.parse_args(args, namespace=_Options())
     except BrokenPipeError:
         silence_broken_pipe()
         return 3
@@ -831,7 +854,7 @@ def main(argv: list[str]) -> int:
         text = (
             json.dumps(asdict(plan), default=_exact_fraction, indent=2)
             if options.format == "json"
-            else _markdown(plan)
+            else _markdown(plan, options.stakes)
         )
     except (ValueError, OSError) as exc:
         reason = _ascii_text(escape_terminal(str(exc)))

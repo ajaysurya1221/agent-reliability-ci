@@ -845,7 +845,9 @@ def _cmd_minimize(run_dir: str, trial_id: str, out_path: str) -> int:
     return 0
 
 
-def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
+def _parser(
+    *, suite_probe: bool = False, v1_plan: bool = False, with_stakes: bool = False
+) -> _Parser:
     parser = _Parser(prog="arci")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("logs", help="compare recorded measures in local session logs")
@@ -1097,6 +1099,12 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         default="junit",
     )
     change.add_argument("--margin", default="1/10", help="allowed mean loss as a rational")
+    if with_stakes:
+        from arci.change import parse_stakes
+
+        change.add_argument(
+            "--stakes", type=parse_stakes, help="comma-separated stakes in the registered rule"
+        )
     change.add_argument(
         "--cluster", choices=("round", "none"), help="unit of statistical independence"
     )
@@ -1253,6 +1261,7 @@ def _dispatch(values: dict[str, object]) -> int:
             same=cast(bool, values["same"]),
             fmt=cast(ChangeFormat, values["format"]),
             margin=cast(str, values["margin"]),
+            stakes=cast(tuple[str, ...] | None, values.get("stakes")),
             max_rounds=cast(int | None, values["max_rounds"]),
             timeout_seconds=cast(float, values["timeout_seconds"]),
             out_dir=cast(str | None, values["out_dir"]),
@@ -1678,8 +1687,13 @@ def main(argv: list[str] | None = None) -> int:
 
             return plan_change_main(arguments[2:])
         v1_plan = False
+        with_stakes = arguments[:1] == ["check-change"] and any(
+            arg.partition("=")[0] == "--stakes" for arg in arguments
+        )
         if "--help" not in arguments and "-h" not in arguments:
-            probe, _ = _parser(suite_probe=True).parse_known_args(arguments)
+            probe, _ = _parser(suite_probe=True, with_stakes=with_stakes).parse_known_args(
+                arguments
+            )
             values = cast(dict[str, object], vars(probe))
             if _deferred_suite_command(values):
                 return 3
@@ -1687,7 +1701,7 @@ def main(argv: list[str] | None = None) -> int:
                 # Keep v1 argparse conversions, required-option order and stray errors.
                 positional = values.get("suite_input")
                 v1_plan = positional is None or not Path(str(positional)).is_file()
-        namespace = _parser(v1_plan=v1_plan).parse_args(arguments)
+        namespace = _parser(v1_plan=v1_plan, with_stakes=with_stakes).parse_args(arguments)
         return _dispatch(cast(dict[str, object], vars(namespace)))
     except CliError as exc:
         print(f"error: {_one_line(exc)}", file=sys.stderr)

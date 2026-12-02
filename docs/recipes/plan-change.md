@@ -4,6 +4,19 @@ Before the first launch, use your task count and your best estimate of each arm'
 Each launch runs all tasks on one version. Budget for one unscored discovery launch and two
 launches per evaluated round. Early stopping can lower the expected cost.
 
+## Project with a different set of stakes
+
+A stake is the fraction of accumulated evidence the test risks on each pair. We recommend
+the default `1/4,1/2`. Use `--stakes 1/4,1/2,3/4` to project a different rule. Choose the
+stakes before the run and pass the same list to `arci check-change`. Give one to eight
+fractions in lowest terms, strictly between 0 and 1, in strictly increasing order.
+
+In exploratory simulations of independent pairs on 12 tasks at margin 1/10, all ties
+reached PASS at round 5 with the three stakes and round 7 with the default. For a noisy
+identical copy, the default passed 76.2% of streams within 30 rounds and the three stakes
+passed 71.9%. The 3.5 projection options (`--cluster`, `--floor`, `--critical`,
+`--simulations` and `--seed`) cannot be combined with `--stakes`.
+
 ## Start from assumed rates
 
 Suppose the baseline passes 90% of the time and the candidate passes 87%. With independent arms,

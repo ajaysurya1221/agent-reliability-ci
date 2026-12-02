@@ -159,7 +159,8 @@ Shell globs sort by name, so number the files with leading zeros if there are te
 
 A stake is the fraction of accumulated evidence a test risks on each pair of outcomes.
 Use the default `1/4, 1/2` unless you have a reason to change it. `arci check-change`
-uses the default. For `arci verdict`, edit these lines in `rule.yaml` before running either arm.
+uses the default unless you give `--stakes`. For `arci verdict`, edit these lines in `rule.yaml`
+before running either arm.
 This applies to rules with `schema_version: arci-outcomes/1`, the kind `arci verdict-rule` writes.
 A rule in the 3.5 campaign format (`arci-change/2`) fixes its stakes, and `arci verdict` exits 3
 if they are edited. A plain `arci verdict` reads whatever rule file it is given, so stakes changed

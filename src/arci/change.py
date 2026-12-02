@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import errno
 import hashlib
 import json
@@ -23,6 +24,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from fractions import Fraction
 from io import BufferedReader
+from itertools import pairwise
 from pathlib import Path
 from types import FrameType
 from typing import Literal, overload
@@ -73,6 +75,7 @@ from arci.suite_stats import (
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
 ChangeFormat = ScoredFormat | Literal["promptfoo", "claude-plugin-eval"]
+DEFAULT_STAKES = ("1/4", "1/2")
 ASSUMPTIONS = """Conditions for the campaign bound:
 Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
 Pairs must be jointly independent across tasks and rounds. Each task's law must stay fixed.
@@ -82,6 +85,21 @@ Label infrastructure failures as errors.
 Under these conditions at alpha 1/20, a wrong PASS and a wrong BLOCK each have probability
 at most 2.5% over this campaign. PASS means the mean loss on these tasks is below the margin.
 A wrong PASS occurs at or above that loss. A wrong BLOCK occurs at or below it."""
+
+
+def parse_stakes(value: str) -> tuple[str, ...]:
+    stakes = tuple(value.split(",", 8))
+    if not 1 <= len(stakes) <= 8:
+        raise argparse.ArgumentTypeError("expected one to eight fractions")
+    try:
+        fractions = tuple(map(parse_rational, stakes))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+    if any(q >= 1 for q in fractions):
+        raise argparse.ArgumentTypeError("stakes must be strictly between 0 and 1")
+    if any(a >= b for a, b in pairwise(fractions)):
+        raise argparse.ArgumentTypeError("stakes must be strictly increasing")
+    return stakes
 
 
 @contextmanager
@@ -685,6 +703,7 @@ def discover_rule(
     fmt: ScoredFormat,
     margin: str,
     max_rounds: int,
+    stakes: tuple[str, ...] = DEFAULT_STAKES,
     for_change_rule: bool = False,
 ) -> OutcomeRule:
     """Register the inventory already parsed from the single discovery snapshot."""
@@ -692,11 +711,19 @@ def discover_rule(
     input_format(str(snapshot), fmt)
     _verify_digest(snapshot, digest)
     validate = outcome_rule_fields if for_change_rule else outcome_rule_from_mapping
-    return rule_from_inventory(tasks, validate, margin=margin, max_rounds=max_rounds)
+    return rule_from_inventory(
+        tasks, validate, margin=margin, max_rounds=max_rounds, stakes=list(stakes)
+    )
 
 
 def _register(
-    discovery: LaunchResult, fmt: ScoredFormat, margin: str, cap: int, *, v2: bool
+    discovery: LaunchResult,
+    fmt: ScoredFormat,
+    margin: str,
+    cap: int,
+    *,
+    stakes: tuple[str, ...],
+    v2: bool,
 ) -> OutcomeRule:
     capture, outcomes = discovery
     discovered = discover_rule(
@@ -706,6 +733,7 @@ def _register(
         fmt=fmt,
         margin=margin,
         max_rounds=cap,
+        stakes=stakes,
         for_change_rule=v2,
     )
     capture.verify()
@@ -835,9 +863,26 @@ def campaign_format_v2(
     max_minutes: str | None = None,
     max_cost_usd: str | None = None,
     provenance: bool = False,
+    *,
+    example: bool = False,
+    stakes: tuple[str, ...] | None = None,
 ) -> bool:
-    options = (cluster, floor, critical_margin, max_launches, max_minutes, max_cost_usd)
-    return any(option is not None for option in options) or bool(critical) or provenance
+    for option, selected in (
+        ("--cluster", cluster is not None),
+        ("--floor", floor is not None),
+        ("--critical", bool(critical)),
+        ("--critical-margin", critical_margin is not None),
+        ("--max-launches", max_launches is not None),
+        ("--max-minutes", max_minutes is not None),
+        ("--max-cost-usd", max_cost_usd is not None),
+        ("--provenance", provenance),
+        ("--example", example),
+    ):
+        if selected:
+            if stakes is not None:
+                raise ValueError(f"--stakes cannot be combined with {option}")
+            return True
+    return False
 
 
 def _run(
@@ -845,6 +890,7 @@ def _run(
     baseline: str,
     candidate: str,
     margin: str,
+    stakes: tuple[str, ...],
     cap: int | None,
     plan_only: bool,
     emit: Callable[[str], None],
@@ -864,6 +910,7 @@ def _run(
             "suite_id": "margin-check",
             "tasks": ["task"],
             "margin": margin,
+            "stakes": stakes,
             "max_rounds": SUITE_MAX_PAIRS,
             "fixed_before_runs": False,
         }
@@ -883,7 +930,7 @@ def _run(
         cap = max(
             default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
         )
-    registered = _register(discovery, campaign.scored_format, margin, cap, v2=v2)
+    registered = _register(discovery, campaign.scored_format, margin, cap, stakes=stakes, v2=v2)
     if v2:
         registered = extend_rule(registered, cluster or "none", floor, critical, critical_margin)
     rule_path = campaign.root / "rule.yaml"
@@ -942,6 +989,8 @@ def _run(
         if cap < 3:
             emit("max_rounds below 3: few looks")
     else:
+        if rule.stakes != DEFAULT_STAKES:
+            emit(f"Stakes: {', '.join(rule.stakes)}.")
         stats = rule_of(rule)
         warnings = check_rule_plan(stats)
         emit(f"Earliest PASS: round {earliest_pass_round(stats)} (all wins).")
@@ -1095,6 +1144,7 @@ def check_change(
     timeout_seconds: float,
     out_dir: str | None,
     plan_only: bool,
+    stakes: tuple[str, ...] | None = None,
     cluster: Cluster | None = None,
     floor: str | None = None,
     critical: Sequence[str] = (),
@@ -1106,7 +1156,7 @@ def check_change(
     example: bool = False,
     same: bool = False,
 ) -> int:
-    v2 = example or campaign_format_v2(
+    v2 = campaign_format_v2(
         cluster,
         floor,
         critical,
@@ -1115,7 +1165,11 @@ def check_change(
         max_minutes,
         max_cost_usd,
         provenance,
+        example=example,
+        stakes=stakes,
     )
+    if stakes is not None and same:
+        raise ValueError("--stakes cannot be combined with --same")
     cancellation = _Cancellation()
     try:
         with cancellation.listen_v2() if v2 else nullcontext():
@@ -1124,6 +1178,7 @@ def check_change(
                 candidate=candidate,
                 fmt=fmt,
                 margin=margin,
+                stakes=DEFAULT_STAKES if stakes is None else stakes,
                 max_rounds=max_rounds,
                 timeout_seconds=timeout_seconds,
                 out_dir=out_dir,
@@ -1156,6 +1211,7 @@ def _check_change(
     candidate: str | None,
     fmt: ChangeFormat,
     margin: str,
+    stakes: tuple[str, ...],
     max_rounds: int | None,
     timeout_seconds: float,
     out_dir: str | None,
@@ -1253,6 +1309,7 @@ def _check_change(
                             baseline,
                             candidate,
                             margin,
+                            stakes,
                             max_rounds,
                             plan_only,
                             emit,
