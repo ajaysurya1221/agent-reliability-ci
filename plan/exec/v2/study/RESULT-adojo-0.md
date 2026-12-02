@@ -2,6 +2,12 @@
 
 ## Read this first
 
+- **Note added 2 Dec 2026, after AgentDojo-1.** A registered follow-up on task 2 alone
+  ([AgentDojo-1](RESULT-adojo-1.md)) did not repeat this study's task-2 drop: on fresh runs the new
+  commit passed 18 of 18. Replays then showed that the same temperature-0 request can get different
+  replies from the local model server, within and across server sessions. Read the per-task tables
+  below as a record of what happened in this study's server session, not as fixed properties of
+  the commit.
 - The question: with margin 1/10 and alpha 1/20 fixed before any run, what does the **shipped**
   method, `arci check-change` from released `agent-reliability-ci==3.0.0` (run with
   `uvx --offline`), say on AgentDojo's banking suite about an identical copy, a planted break and one

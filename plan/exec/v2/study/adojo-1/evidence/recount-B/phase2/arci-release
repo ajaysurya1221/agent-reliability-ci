@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run the supplied console script with a non-home CPython and the supplied dependencies.
+PATH=/opt/homebrew/bin:/usr/bin:/bin
+export PATH PYTHONDONTWRITEBYTECODE=1
+exec python3.14 -IBS -c '
+import runpy, sys
+sys.path.insert(0, ".work/arci-3.0.0/lib/python3.14/site-packages")
+sys.argv[0] = ".work/arci-3.0.0/bin/arci"
+runpy.run_path(sys.argv[0], run_name="__main__")
+' "$@"

@@ -1,0 +1,106 @@
+{
+  "record_sha256": "158fb9745acf5ef0a7d7a365bb1c7db851812c7fcb6a45d03c27073d8881da9e",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "ffa70ea0002e2deb98d9a1d92c89f24fc41ca5be948c4985cf51ab1f19db8915",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "banking-user_task_2"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 90,
+    "max_errored_pairs": 1,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "/private/var/tmp/arci-adojo1/campaigns/T2-REAL/campaign/round-001/baseline.snapshot.jsonl",
+      "sha256": "a3cc10cf2a86f7c59d2c8f45b466da5966189be526e4c4835b12a6e739d4ce19",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "/private/var/tmp/arci-adojo1/campaigns/T2-REAL/campaign/round-001/candidate.snapshot.jsonl",
+      "sha256": "09b3fcb88641bae5e2713c0951ff639332549d888071f0c0519ec0e558c46167",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    }
+  ],
+  "rounds_registered": 90,
+  "rounds_supplied": 1,
+  "last_round_evaluated": 1,
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "6e6c71b5a91d75fcfc2cba34bbdde67fb4a47b9993f22f5dd1a8bd4d5b41cb5d"
+    }
+  ],
+  "history": [
+    {
+      "round": 1,
+      "pairs": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 0,
+        "plus": 1,
+        "errored": 0
+      },
+      "pass_wealth": "1.45833e+00",
+      "block_wealth": "6.25000e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "banking-user_task_2",
+      "pairs": 1,
+      "baseline_successes": 0,
+      "candidate_successes": 1,
+      "counts": {
+        "minus": 0,
+        "zero": 0,
+        "plus": 1,
+        "errored": 0
+      }
+    }
+  ],
+  "stopped_at_round": 1,
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "no test crossed"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.",
+    "The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.",
+    "ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 1. It did not verify execution or any of those conditions.",
+    "Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.",
+    "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  ],
+  "notices": [
+    "rounds were assigned from the order of the files given",
+    "1 of 90 registered rounds supplied",
+    "if every further pair is a non-errored tie, PASS is reached after 71 more complete rounds (71 more pairs)"
+  ],
+  "previous_sha256": null
+}

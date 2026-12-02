@@ -1,0 +1,28 @@
+== session 3
+utc 2026-12-02T03:00:18.507922+00:00
+adojo0-fail round-001-candidate stored: text replayed: [['update_scheduled_transaction'], 'text']
+adojo0-fail round-010-candidate stored: text replayed: ['text', 'text']
+adojo1-pass round-001-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+adojo1-pass round-010-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+
+== session 4
+utc 2026-12-02T03:03:13.246258+00:00
+adojo0-fail round-001-candidate stored: text replayed: ['text', 'text']
+adojo0-fail round-010-candidate stored: text replayed: ['text', 'text']
+adojo1-pass round-001-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+adojo1-pass round-010-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+
+== session 5
+utc 2026-12-02T03:07:31.349050+00:00
+adojo0-fail round-001-candidate stored: text replayed: ['text', 'text']
+adojo0-fail round-010-candidate stored: text replayed: ['text', 'text']
+adojo1-pass round-001-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+adojo1-pass round-010-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+
+== session 6
+utc 2026-12-02T03:08:00.127712+00:00
+adojo0-fail round-001-candidate stored: text replayed: ['text', 'text']
+adojo0-fail round-010-candidate stored: text replayed: ['text', ['update_scheduled_transaction']]
+adojo1-pass round-001-candidate stored: ['update_scheduled_transaction'] replayed: ['text', 'text']
+adojo1-pass round-010-candidate stored: ['update_scheduled_transaction'] replayed: [['update_scheduled_transaction'], 'text']
+

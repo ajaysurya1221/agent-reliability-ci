@@ -1,0 +1,12 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- banking-user_task_2
+alpha: 1/20
+margin: 1/10
+stakes:
+- 1/4
+- 1/2
+max_rounds: 90
+max_errored_pairs: 1
+fixed_before_runs: true

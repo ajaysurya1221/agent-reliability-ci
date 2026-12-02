@@ -1,0 +1,25 @@
+{
+  "record_sha256": "af12615d138b49e63898a5031c2e655ea6cd2cf448cf6028bbefa415c3a12a6c",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": null,
+  "rule": null,
+  "normalisation": 1,
+  "inputs": [],
+  "rounds_registered": 0,
+  "rounds_supplied": 0,
+  "last_round_evaluated": 0,
+  "round_digests": [],
+  "history": [],
+  "tasks": [],
+  "stopped_at_round": 0,
+  "verdict": "ERROR",
+  "exit_code": 3,
+  "reasons": [
+    "the rule file is not a valid arci-outcomes/1 rule: budget cannot establish PASS for a candidate that never differs"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay."
+  ],
+  "notices": [],
+  "previous_sha256": null
+}

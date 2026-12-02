@@ -1,0 +1,224 @@
+[
+  {
+    "label": "Blind grades",
+    "command": "shasum -a 256 grades-B.jsonl",
+    "exit": 0,
+    "last": "a34af1b70629baa53215ddc54c11715713ca89830d375a7f9e97dbfbb433c36c  grades-B.jsonl"
+  },
+  {
+    "label": "Package integrity",
+    "command": "./audit-python recount.py record",
+    "exit": 0,
+    "last": "91/91 RECORD hashes and sizes match, including both console scripts. Only RECORD itself has no hash or size."
+  },
+  {
+    "label": "Clean prefix 1",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl --json replay/T2-REAL/prefix-001.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 2",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-001.json --json replay/T2-REAL/prefix-002.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 3",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-002.json --json replay/T2-REAL/prefix-003.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 4",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-003.json --json replay/T2-REAL/prefix-004.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 5",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-004.json --json replay/T2-REAL/prefix-005.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 6",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-005.json --json replay/T2-REAL/prefix-006.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 7",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-006.json --json replay/T2-REAL/prefix-007.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 8",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-007.json --json replay/T2-REAL/prefix-008.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 9",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-008.json --json replay/T2-REAL/prefix-009.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 10",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-009.json --json replay/T2-REAL/prefix-010.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 11",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-010.json --json replay/T2-REAL/prefix-011.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 12",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-011.json --json replay/T2-REAL/prefix-012.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 13",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-012.json --json replay/T2-REAL/prefix-013.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 14",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl local/T2-REAL/round-014/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl local/T2-REAL/round-014/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-013.json --json replay/T2-REAL/prefix-014.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 15",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl local/T2-REAL/round-014/baseline.snapshot.jsonl local/T2-REAL/round-015/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl local/T2-REAL/round-014/candidate.snapshot.jsonl local/T2-REAL/round-015/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-014.json --json replay/T2-REAL/prefix-015.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 16",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl local/T2-REAL/round-014/baseline.snapshot.jsonl local/T2-REAL/round-015/baseline.snapshot.jsonl local/T2-REAL/round-016/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl local/T2-REAL/round-014/candidate.snapshot.jsonl local/T2-REAL/round-015/candidate.snapshot.jsonl local/T2-REAL/round-016/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-015.json --json replay/T2-REAL/prefix-016.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 17",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl local/T2-REAL/round-014/baseline.snapshot.jsonl local/T2-REAL/round-015/baseline.snapshot.jsonl local/T2-REAL/round-016/baseline.snapshot.jsonl local/T2-REAL/round-017/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl local/T2-REAL/round-014/candidate.snapshot.jsonl local/T2-REAL/round-015/candidate.snapshot.jsonl local/T2-REAL/round-016/candidate.snapshot.jsonl local/T2-REAL/round-017/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-016.json --json replay/T2-REAL/prefix-017.json",
+    "exit": 2,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Clean prefix 18",
+    "command": "./arci-release verdict local/T2-REAL/rule.yaml --baseline local/T2-REAL/round-001/baseline.snapshot.jsonl local/T2-REAL/round-002/baseline.snapshot.jsonl local/T2-REAL/round-003/baseline.snapshot.jsonl local/T2-REAL/round-004/baseline.snapshot.jsonl local/T2-REAL/round-005/baseline.snapshot.jsonl local/T2-REAL/round-006/baseline.snapshot.jsonl local/T2-REAL/round-007/baseline.snapshot.jsonl local/T2-REAL/round-008/baseline.snapshot.jsonl local/T2-REAL/round-009/baseline.snapshot.jsonl local/T2-REAL/round-010/baseline.snapshot.jsonl local/T2-REAL/round-011/baseline.snapshot.jsonl local/T2-REAL/round-012/baseline.snapshot.jsonl local/T2-REAL/round-013/baseline.snapshot.jsonl local/T2-REAL/round-014/baseline.snapshot.jsonl local/T2-REAL/round-015/baseline.snapshot.jsonl local/T2-REAL/round-016/baseline.snapshot.jsonl local/T2-REAL/round-017/baseline.snapshot.jsonl local/T2-REAL/round-018/baseline.snapshot.jsonl --candidate local/T2-REAL/round-001/candidate.snapshot.jsonl local/T2-REAL/round-002/candidate.snapshot.jsonl local/T2-REAL/round-003/candidate.snapshot.jsonl local/T2-REAL/round-004/candidate.snapshot.jsonl local/T2-REAL/round-005/candidate.snapshot.jsonl local/T2-REAL/round-006/candidate.snapshot.jsonl local/T2-REAL/round-007/candidate.snapshot.jsonl local/T2-REAL/round-008/candidate.snapshot.jsonl local/T2-REAL/round-009/candidate.snapshot.jsonl local/T2-REAL/round-010/candidate.snapshot.jsonl local/T2-REAL/round-011/candidate.snapshot.jsonl local/T2-REAL/round-012/candidate.snapshot.jsonl local/T2-REAL/round-013/candidate.snapshot.jsonl local/T2-REAL/round-014/candidate.snapshot.jsonl local/T2-REAL/round-015/candidate.snapshot.jsonl local/T2-REAL/round-016/candidate.snapshot.jsonl local/T2-REAL/round-017/candidate.snapshot.jsonl local/T2-REAL/round-018/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-017.json --json replay/T2-REAL/prefix-018.json",
+    "exit": 0,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Copy, mutate and compare all files",
+    "command": "./audit-python recount.py prepare outcome",
+    "exit": 0,
+    "last": "207 files compared, 206 identical, only round-001/baseline.snapshot.jsonl changed. No added or missing files or directories."
+  },
+  {
+    "label": "Archive and verify member contents",
+    "command": "./audit-python recount.py archive outcome",
+    "exit": 0,
+    "last": "207 archived file hashes verified against mutations/outcome. SHA-256 6737c6ee126efd871882440aa808d67b32202329426e7a95b0cbbc6239f82372"
+  },
+  {
+    "label": "Verify archive checksum",
+    "command": "shasum -a 256 -c archives/outcome.tar.sha256",
+    "exit": 0,
+    "last": "archives/outcome.tar: OK"
+  },
+  {
+    "label": "Independent comparison",
+    "command": "./audit-python recount.py compare outcome",
+    "exit": 1,
+    "last": "sealed input MISMATCH: expected a3cc10cf2a86f7c59d2c8f45b466da5966189be526e4c4835b12a6e739d4ce19, observed 09b3fcb88641bae5e2713c0951ff639332549d888071f0c0519ec0e558c46167"
+  },
+  {
+    "label": "Test altered continuation",
+    "command": "./arci-release verdict mutations/outcome/rule.yaml --baseline mutations/outcome/round-001/baseline.snapshot.jsonl mutations/outcome/round-002/baseline.snapshot.jsonl --candidate mutations/outcome/round-001/candidate.snapshot.jsonl mutations/outcome/round-002/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-001.json --json evidence/outcome-continuation.json",
+    "exit": 3,
+    "last": "error: round 1 differs from the previous decision"
+  },
+  {
+    "label": "Copy, mutate and compare all files",
+    "command": "./audit-python recount.py prepare margin",
+    "exit": 0,
+    "last": "207 files compared, 206 identical, only rule.yaml changed. No added or missing files or directories."
+  },
+  {
+    "label": "Archive and verify member contents",
+    "command": "./audit-python recount.py archive margin",
+    "exit": 0,
+    "last": "207 archived file hashes verified against mutations/margin. SHA-256 e265fed1f833243b7cb5b3612599d46a71a1fb0c06b508cc014407e7a65b3456"
+  },
+  {
+    "label": "Verify archive checksum",
+    "command": "shasum -a 256 -c archives/margin.tar.sha256",
+    "exit": 0,
+    "last": "archives/margin.tar: OK"
+  },
+  {
+    "label": "Fresh replay",
+    "command": "./arci-release verdict mutations/margin/rule.yaml --baseline mutations/margin/round-001/baseline.snapshot.jsonl --candidate mutations/margin/round-001/candidate.snapshot.jsonl --json evidence/margin-fresh.json",
+    "exit": 3,
+    "last": "error: the rule file is not a valid arci-outcomes/1 rule: budget cannot establish PASS for a candidate that never differs"
+  },
+  {
+    "label": "Independent comparison",
+    "command": "./audit-python recount.py compare margin",
+    "exit": 1,
+    "last": "rule digest MISMATCH: expected ffa70ea0002e2deb98d9a1d92c89f24fc41ca5be948c4985cf51ab1f19db8915, observed ea5fd99bd67dc1da44cc0a4504087a78e3e4dd659d5e1f89c344f9eacd16c1e9"
+  },
+  {
+    "label": "Test altered continuation",
+    "command": "./arci-release verdict mutations/margin/rule.yaml --baseline mutations/margin/round-001/baseline.snapshot.jsonl mutations/margin/round-002/baseline.snapshot.jsonl --candidate mutations/margin/round-001/candidate.snapshot.jsonl mutations/margin/round-002/candidate.snapshot.jsonl --previous replay/T2-REAL/prefix-001.json --json evidence/margin-continuation.json",
+    "exit": 3,
+    "last": "error: the rule file is not a valid arci-outcomes/1 rule: budget cannot establish PASS for a candidate that never differs"
+  },
+  {
+    "label": "Copy, mutate and compare all files",
+    "command": "./audit-python recount.py prepare decision",
+    "exit": 0,
+    "last": "207 files compared, 206 identical, only round-018/decision.json changed. No added or missing files or directories."
+  },
+  {
+    "label": "Archive and verify member contents",
+    "command": "./audit-python recount.py archive decision",
+    "exit": 0,
+    "last": "207 archived file hashes verified against mutations/decision. SHA-256 f57038612b43d2eaeda745abef814f51347a96a82be986acb571560213841b09"
+  },
+  {
+    "label": "Verify archive checksum",
+    "command": "shasum -a 256 -c archives/decision.tar.sha256",
+    "exit": 0,
+    "last": "archives/decision.tar: OK"
+  },
+  {
+    "label": "Fresh replay",
+    "command": "./arci-release verdict mutations/decision/rule.yaml --baseline mutations/decision/round-001/baseline.snapshot.jsonl mutations/decision/round-002/baseline.snapshot.jsonl mutations/decision/round-003/baseline.snapshot.jsonl mutations/decision/round-004/baseline.snapshot.jsonl mutations/decision/round-005/baseline.snapshot.jsonl mutations/decision/round-006/baseline.snapshot.jsonl mutations/decision/round-007/baseline.snapshot.jsonl mutations/decision/round-008/baseline.snapshot.jsonl mutations/decision/round-009/baseline.snapshot.jsonl mutations/decision/round-010/baseline.snapshot.jsonl mutations/decision/round-011/baseline.snapshot.jsonl mutations/decision/round-012/baseline.snapshot.jsonl mutations/decision/round-013/baseline.snapshot.jsonl mutations/decision/round-014/baseline.snapshot.jsonl mutations/decision/round-015/baseline.snapshot.jsonl mutations/decision/round-016/baseline.snapshot.jsonl mutations/decision/round-017/baseline.snapshot.jsonl mutations/decision/round-018/baseline.snapshot.jsonl --candidate mutations/decision/round-001/candidate.snapshot.jsonl mutations/decision/round-002/candidate.snapshot.jsonl mutations/decision/round-003/candidate.snapshot.jsonl mutations/decision/round-004/candidate.snapshot.jsonl mutations/decision/round-005/candidate.snapshot.jsonl mutations/decision/round-006/candidate.snapshot.jsonl mutations/decision/round-007/candidate.snapshot.jsonl mutations/decision/round-008/candidate.snapshot.jsonl mutations/decision/round-009/candidate.snapshot.jsonl mutations/decision/round-010/candidate.snapshot.jsonl mutations/decision/round-011/candidate.snapshot.jsonl mutations/decision/round-012/candidate.snapshot.jsonl mutations/decision/round-013/candidate.snapshot.jsonl mutations/decision/round-014/candidate.snapshot.jsonl mutations/decision/round-015/candidate.snapshot.jsonl mutations/decision/round-016/candidate.snapshot.jsonl mutations/decision/round-017/candidate.snapshot.jsonl mutations/decision/round-018/candidate.snapshot.jsonl --json evidence/decision-fresh.json",
+    "exit": 0,
+    "last": "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  },
+  {
+    "label": "Independent comparison",
+    "command": "./audit-python recount.py compare decision",
+    "exit": 1,
+    "last": "verdict MISMATCH: expected PASS, observed BLOCK"
+  },
+  {
+    "label": "Test altered continuation",
+    "command": "./arci-release verdict mutations/decision/rule.yaml --baseline mutations/decision/round-001/baseline.snapshot.jsonl mutations/decision/round-002/baseline.snapshot.jsonl mutations/decision/round-003/baseline.snapshot.jsonl mutations/decision/round-004/baseline.snapshot.jsonl mutations/decision/round-005/baseline.snapshot.jsonl mutations/decision/round-006/baseline.snapshot.jsonl mutations/decision/round-007/baseline.snapshot.jsonl mutations/decision/round-008/baseline.snapshot.jsonl mutations/decision/round-009/baseline.snapshot.jsonl mutations/decision/round-010/baseline.snapshot.jsonl mutations/decision/round-011/baseline.snapshot.jsonl mutations/decision/round-012/baseline.snapshot.jsonl mutations/decision/round-013/baseline.snapshot.jsonl mutations/decision/round-014/baseline.snapshot.jsonl mutations/decision/round-015/baseline.snapshot.jsonl mutations/decision/round-016/baseline.snapshot.jsonl mutations/decision/round-017/baseline.snapshot.jsonl mutations/decision/round-018/baseline.snapshot.jsonl --candidate mutations/decision/round-001/candidate.snapshot.jsonl mutations/decision/round-002/candidate.snapshot.jsonl mutations/decision/round-003/candidate.snapshot.jsonl mutations/decision/round-004/candidate.snapshot.jsonl mutations/decision/round-005/candidate.snapshot.jsonl mutations/decision/round-006/candidate.snapshot.jsonl mutations/decision/round-007/candidate.snapshot.jsonl mutations/decision/round-008/candidate.snapshot.jsonl mutations/decision/round-009/candidate.snapshot.jsonl mutations/decision/round-010/candidate.snapshot.jsonl mutations/decision/round-011/candidate.snapshot.jsonl mutations/decision/round-012/candidate.snapshot.jsonl mutations/decision/round-013/candidate.snapshot.jsonl mutations/decision/round-014/candidate.snapshot.jsonl mutations/decision/round-015/candidate.snapshot.jsonl mutations/decision/round-016/candidate.snapshot.jsonl mutations/decision/round-017/candidate.snapshot.jsonl mutations/decision/round-018/candidate.snapshot.jsonl --previous mutations/decision/round-018/decision.json --json evidence/decision-continuation.json",
+    "exit": 3,
+    "last": "error: the previous decision is not a usable arci-outcomes/1 decision: seal invalid"
+  }
+]

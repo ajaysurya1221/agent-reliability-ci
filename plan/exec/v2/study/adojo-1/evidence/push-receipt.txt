@@ -1,0 +1,4 @@
+AgentDojo-1 push receipt
+local HEAD:  3b12ac7d6ca72e08b1b5b0fe56cd500b8a9e2425
+remote ref:  3b12ac7d6ca72e08b1b5b0fe56cd500b8a9e2425	refs/heads/v3/adojo-1
+recorded at: 2026-12-02T02:42:30Z
