@@ -11,18 +11,21 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+from random import Random
 from typing import TYPE_CHECKING, Literal, NoReturn
 
 from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
+from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
-from arci.outcomes import decide_outcomes, load_rule, rule_sha256
+from arci.outcomes import decide_outcomes, load_registered_rule, rule_sha256
 from arci.planning import homogeneous_suite_law, projection_work_limit
 from arci.schema import Verdict
+from arci.stats import wilson
 from arci.suite_schedule import arm_order
 from arci.suite_schema import SUITE_MAX_PAIRS, parse_rational
 from arci.suite_stats import (
@@ -70,6 +73,11 @@ class _Options(argparse.Namespace):
     target_verdict: Direction | None
     target_probability: str | None
     format: str
+    cluster: Cluster | None
+    floor: str | None
+    critical: list[str]
+    simulations: int | None
+    seed: int | None
 
 
 def _cap_list(value: str) -> list[int]:
@@ -102,7 +110,7 @@ def _rate_spelling(value: str) -> str:
     return value
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser(*, extended: bool = False) -> argparse.ArgumentParser:
     parser = _Parser(
         prog="arci plan change", description="Project verdict probabilities and launch counts."
     )
@@ -132,6 +140,18 @@ def _parser() -> argparse.ArgumentParser:
         "--target-probability", type=_rate_spelling, help="probability to reach (default: 4/5)"
     )
     parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    # Existing planner invocations, including option abbreviations and help, keep their parser.
+    parser.set_defaults(cluster=None, floor=None, critical=[], simulations=None, seed=None)
+    if extended:
+        parser.add_argument("--cluster", choices=["round"], help="project independent round means")
+        parser.add_argument(
+            "--floor", type=_rate_spelling, help="registered candidate pass-rate floor"
+        )
+        parser.add_argument(
+            "--critical", action="append", nargs="?", const="", help=argparse.SUPPRESS
+        )
+        parser.add_argument("--simulations", type=int, help="Monte Carlo campaigns (default 20000)")
+        parser.add_argument("--seed", type=int, help="Monte Carlo seed (default 25)")
     return parser
 
 
@@ -176,7 +196,7 @@ def _pilot(root: Path) -> OutcomeDecision:
     root = root.absolute()
     rule_path = _file(root / "rule.yaml")
     try:
-        rule = load_rule(rule_path)
+        rule = load_registered_rule(rule_path)
     except OutcomeError as exc:
         # Only schema-owned names may reach stderr. YAML diagnostics, extra
         # keys and rejected field values may all contain private input.
@@ -186,6 +206,8 @@ def _pilot(root: Path) -> OutcomeDecision:
         field = reason.partition(" ")[0].removesuffix(":")
         location = field if field in OutcomeRule.model_fields else "<root>"
         raise ValueError(f"rule.{location}: invalid campaign rule") from None
+    if isinstance(rule, ChangeRule):
+        raise ValueError("pilot projection is not available for rule v2")
     digest = rule_sha256(rule)
     plan = loads_json(_file(root / "plan.json").read_text(encoding="utf-8-sig"))
     if not isinstance(plan, dict) or (
@@ -401,6 +423,83 @@ def _row(rule: SuiteRule, laws: tuple[Law, ...]) -> _Row:
     return row
 
 
+@dataclass
+class _Estimate(_Row):
+    wilson_95: dict[str, tuple[float, float]] | None = None
+
+
+def _simulate(
+    rules: list[SuiteRule],
+    design: Design,
+    law: Law,
+    candidate: Fraction,
+    simulations: int,
+    seed: int,
+) -> list[_Row]:
+    """One independent path per replication supplies all listed caps at shared round ends."""
+    if not rules:
+        return []
+    minus, _, plus = law
+    both = candidate - plus
+    den = math.lcm(minus.denominator, plus.denominator, both.denominator)
+    loss, gain, tied_pass = (int(mass * den) for mass in (minus, plus, both))
+    # One integer draw identifies all four joint outcomes, including both kinds of tie.
+    gain += loss
+    tied_pass += gain
+    rng = Random(seed)
+    cap = max(rule.max_rounds for rule in rules)
+    stops: dict[tuple[int, Verdict], int] = {}
+    for _ in range(simulations):
+        state = RoundState(design)
+        for r in range(1, cap + 1):
+            losses = gains = successes = 0
+            if den == 1:
+                losses = design.n * loss
+                gains = design.n * (gain - loss)
+                successes = design.n * (tied_pass - loss)
+            else:
+                for _task in range(design.n):
+                    draw = rng.randrange(den)
+                    if draw < loss:
+                        losses += 1
+                    elif draw < gain:
+                        gains += 1
+                        successes += 1
+                    elif draw < tied_pass:
+                        successes += 1
+            verdict = state.advance(losses, gains, successes, 0, {}, 0)
+            if verdict is not Verdict.INCONCLUSIVE or r == cap:
+                key = (r, verdict)
+                stops[key] = stops.get(key, 0) + 1
+                break
+    rows: list[_Row] = []
+    for rule in rules:
+        k = rule.max_rounds
+        outcomes = {v: 0 for v in (Verdict.PASS, Verdict.BLOCK, Verdict.INCONCLUSIVE)}
+        launches = 0
+        for (r, v), count in stops.items():
+            outcomes[v if r <= k else Verdict.INCONCLUSIVE] += count
+            launches += count * (1 + 2 * min(r, k))
+        intervals: dict[str, tuple[float, float]] = {}
+        for v, count in outcomes.items():
+            lo, hi = wilson(count, simulations)
+            intervals[v.value] = (0.0 if count == 0 else lo, 1.0 if count == simulations else hi)
+        rows.append(
+            _Estimate(
+                k,
+                1 + 2 * k,
+                design.floors(k),
+                "estimated",
+                Fraction(outcomes[Verdict.PASS], simulations),
+                Fraction(outcomes[Verdict.BLOCK], simulations),
+                Fraction(outcomes[Verdict.INCONCLUSIVE], simulations),
+                Fraction(launches, simulations),
+                intervals,
+            )
+        )
+    return rows
+
+
 @dataclass(frozen=True)
 class _Target:
     status: str
@@ -411,6 +510,19 @@ class _Target:
 def _target(rows: list[_Row], verdict: Direction, probability: Fraction, label: str) -> _Target:
     threshold = f"P({verdict}) >= {label}"
     for row in sorted(rows, key=lambda row: row.cap):
+        if isinstance(row, _Estimate) and row.wilson_95:
+            lo, hi = row.wilson_95[verdict]
+            if lo >= probability:
+                return _Target(
+                    "met", row.cap, f"Estimated target met at cap {row.cap} (95% Wilson interval)."
+                )
+            if hi >= probability:
+                return _Target(
+                    "undetermined",
+                    None,
+                    f"Undetermined at cap {row.cap}: the 95% Wilson interval includes {label}.",
+                )
+            continue
         value = row.PASS if verdict == "PASS" else row.BLOCK
         if value is None:
             return _Target(
@@ -422,6 +534,12 @@ def _target(rows: list[_Row], verdict: Direction, probability: Fraction, label: 
             )
     if not rows:
         return _Target("undetermined", None, "Target undetermined: no registrable cap was tried.")
+    if isinstance(rows[0], _Estimate):
+        return _Target(
+            "not met",
+            None,
+            "Target not met: every estimated 95% Wilson interval is below the target.",
+        )
     largest = max(row.max_launches for row in rows)
     return _Target(
         "not reached",
@@ -456,6 +574,19 @@ class _Plan:
 
 
 def _plan(options: _Options) -> _Plan:
+    if options.critical:
+        raise ValueError(
+            "critical tasks are not projected: full-gate verdict probabilities "
+            "would be wrong without them"
+        )
+    estimate = options.cluster is not None or options.floor is not None
+    if not estimate and (options.simulations is not None or options.seed is not None):
+        raise ValueError("--simulations and --seed require --cluster round or --floor")
+    simulations = 20000 if options.simulations is None else options.simulations
+    seed = 25 if options.seed is None else options.seed
+    if simulations < 1:
+        raise ValueError("--simulations must be positive")
+    floor = rate(options.floor, "floor") if options.floor is not None else None
     n = options.tasks
     if n is not None and n < 1:
         raise ValueError("--tasks must be positive")
@@ -467,6 +598,8 @@ def _plan(options: _Options) -> _Plan:
             or options.agreement is not None
         ):
             raise ValueError("--pilot cannot be combined with rate or agreement options")
+        if estimate:
+            raise ValueError("pilot projection is not available for rule v2")
         pilot = _pilot(options.pilot)
         if n is not None and n != len(pilot.tasks):
             raise ValueError("--tasks differs from the pilot inventory")
@@ -486,7 +619,10 @@ def _plan(options: _Options) -> _Plan:
             "--margin cannot establish PASS with all ties within 100000 registered pairs"
         )
     caps = [k for group in options.max_rounds for k in group] or [
-        max(default_max_rounds(n), (min_pairs + n - 1) // n)
+        max(
+            default_max_rounds(n),
+            min_pairs if options.cluster == "round" else (min_pairs + n - 1) // n,
+        )
     ]
     if len(caps) > 8 or min(caps) < 1:
         raise ValueError("supply at most 8 caps, each at least 1")
@@ -498,6 +634,7 @@ def _plan(options: _Options) -> _Plan:
     ):
         raise ValueError("--target-probability needs --target-verdict and a value in (0, 1]")
 
+    design = Design(n, margin, options.cluster or "none", floor)
     rules: list[SuiteRule] = []
     refused: list[dict[str, object]] = []
     for cap in caps:
@@ -505,15 +642,34 @@ def _plan(options: _Options) -> _Plan:
             if n * cap > SUITE_MAX_PAIRS:
                 raise SuitePlanError("registered pairs exceed 100000")
             rule = _rule(n, margin, cap)
-            check_rule_plan(rule)
+            if estimate:
+                design.check_plan(cap, rule.max_errored_pairs)
+            else:
+                check_rule_plan(rule)
         except SuitePlanError as exc:
             refused.append({"cap": cap, "message": str(exc)})
         else:
             rules.append(rule)
 
     scenarios: list[_Scenario] = []
-    for model in models:
-        rows = [_row(rule, model.laws) for rule in rules] if model.laws else []
+    if (
+        estimate
+        and simulations * n * max((r.max_rounds for r in rules), default=0) * len(models)
+        > 200_000_000
+    ):
+        raise ValueError("projection exceeds 200000000 simulated pairs")
+    for i, model in enumerate(models):
+        if estimate:
+            rows = _simulate(
+                rules,
+                design,
+                model.laws[0],
+                _probability(options.candidate_rate[i]),
+                simulations,
+                seed,
+            )
+        else:
+            rows = [_row(rule, model.laws) for rule in rules] if model.laws else []
         target = (
             _target(rows, options.target_verdict, probability, target_label)
             if options.target_verdict and model.laws
@@ -529,9 +685,21 @@ def _plan(options: _Options) -> _Plan:
         laws = None if oversized else model.laws
         scenarios.append(_Scenario(model.label, model.description, laws, rows, target, refusal))
     points = 100 * margin
+    rule_info: dict[str, object] = dict(
+        alpha=ALPHA, margin=margin, stakes=STAKES, n_tasks=n, caps=caps
+    )
+    if estimate:
+        rule_info.update(
+            cluster=design.cluster,
+            floor=floor,
+            seed=seed,
+            simulations=simulations,
+            pass_threshold=40,
+            block_threshold=design.block_threshold,
+        )
     return _Plan(
-        "arci.plan.change.v1",
-        dict(alpha=ALPHA, margin=margin, stakes=STAKES, n_tasks=n, caps=caps),
+        "arci.plan.change.v2" if estimate else "arci.plan.change.v1",
+        rule_info,
         "pilot" if pilot else "scenario",
         scenarios,
         refused,
@@ -570,6 +738,17 @@ def _markdown(plan: _Plan) -> str:
         "",
         plan.assumptions,
     ]
+    if plan.schema == "arci.plan.change.v2":
+        lines.extend(
+            [
+                "",
+                f"Estimated from {plan.rule['simulations']} campaigns, seed {plan.rule['seed']}. "
+                "Each probability includes its 95% Wilson interval.",
+                f"Cluster {plan.rule['cluster']}, floor {plan.rule['floor']}. "
+                f"PASS threshold 40. BLOCK threshold {plan.rule['block_threshold']}.",
+                "With a floor, the all-ties PASS round assumes both arms always pass.",
+            ]
+        )
     if plan.pilot_note:
         lines.extend(["", plan.pilot_note, "", "Pilot pairs by task (s excludes errored pairs):"])
         lines.extend(
@@ -600,6 +779,10 @@ def _markdown(plan: _Plan) -> str:
                 *(str(v) if v is not None else "n/a" for v in row.floors.values()),
                 row.status,
             ]
+            if isinstance(row, _Estimate) and row.wilson_95:
+                for i, key in enumerate(("PASS", "BLOCK", "INCONCLUSIVE"), 1):
+                    lo, hi = row.wilson_95[key]
+                    cells[i] += f" estimated [{lo:.6f}, {hi:.6f}]"
             lines.append("| " + " | ".join(cells) + " |")
         if scenario.target:
             lines.extend(["", scenario.target.message])
@@ -611,6 +794,7 @@ def main(argv: list[str]) -> int:
     # and -1e-3 as flags. Bind those spellings so domain errors get the same exit 3.
     args: list[str] = []
     numeric = {
+        "--floor",
         "--baseline-rate",
         "--candidate-rate",
         "--agreement",
@@ -628,7 +812,12 @@ def main(argv: list[str]) -> int:
         else:
             args.append(arg)
     try:
-        options = _parser().parse_args(args, namespace=_Options())
+        extended = any(
+            arg.partition("=")[0]
+            in {"--cluster", "--floor", "--critical", "--simulations", "--seed"}
+            for arg in args
+        )
+        options = _parser(extended=extended).parse_args(args, namespace=_Options())
     except BrokenPipeError:
         silence_broken_pipe()
         return 3

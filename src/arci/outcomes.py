@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -16,6 +16,18 @@ from typing import Any, Literal, cast
 import yaml
 from pydantic import ValidationError
 
+from arci.change_rule import (
+    ChangeDecision,
+    ChangeLook,
+    ChangeRule,
+    Cluster,
+    CriticalComponent,
+    InvalidChangeRule,
+    RoundState,
+    check_previous,
+)
+from arci.change_rule import digest as rule_sha256
+from arci.change_rule import from_mapping as change_from_mapping
 from arci.hashing import hash_bytes, hash_record
 from arci.importers import (
     OutcomeError,
@@ -46,6 +58,7 @@ from arci.suite_stats import (
     check_rule_plan,
     default_max_errored_pairs,
     default_max_rounds,
+    never_differs_pass_round,
 )
 
 Arm = Literal["baseline", "candidate"]
@@ -114,7 +127,7 @@ def rule_of(rule: OutcomeRule) -> SuiteRule:
     )
 
 
-def _rule_from_mapping(raw: object) -> OutcomeRule:
+def outcome_rule_fields(raw: object, *, cluster: Cluster | None = None) -> OutcomeRule:
     """Validate fields in the ADR's explicit order, before checking the plan."""
     if not isinstance(raw, dict):
         raise ValueError("expected a mapping")
@@ -175,7 +188,20 @@ def _rule_from_mapping(raw: object) -> OutcomeRule:
         raise ValueError("stakes must be in (0, 1)")
     if any(a >= b for a, b in pairwise(parsed_stakes)):
         raise ValueError("stakes must be strictly increasing")
-    rounds = field("max_rounds", default_max_rounds(n))
+    default_cap = default_max_rounds(n)
+    if cluster is not None and "max_rounds" not in values:
+        unit_rule = SuiteRule(
+            Fraction(alpha),
+            Fraction(margin),
+            tuple(parsed_stakes),
+            1 if cluster == "round" else n,
+            100_000 // n,
+        )
+        ties = never_differs_pass_round(unit_rule)
+        if ties is None:
+            raise ValueError("budget cannot establish PASS for a candidate that never differs")
+        default_cap = max(default_cap, ties)
+    rounds = field("max_rounds", default_cap)
     if type(rounds) is not int or rounds < 1 or n * rounds > 100_000:
         raise ValueError("max_rounds must be a positive integer with at most 100000 pairs")
     tolerance = field("max_errored_pairs", default_max_errored_pairs(n, rounds))
@@ -198,7 +224,7 @@ def _rule_from_mapping(raw: object) -> OutcomeRule:
     unknown = set(values) - set(OutcomeRule.model_fields)
     if unknown:
         raise ValueError(f"unknown rule fields: {', '.join(sorted(str(k) for k in unknown))}")
-    rule = OutcomeRule(
+    return OutcomeRule(
         schema_version=OUTCOMES_SCHEMA_VERSION,
         suite_id=suite_id,
         fixed_before_runs=declaration,
@@ -211,6 +237,10 @@ def _rule_from_mapping(raw: object) -> OutcomeRule:
         score=score,
         pass_at_least=threshold,
     )
+
+
+def outcome_rule_from_mapping(raw: object) -> OutcomeRule:
+    rule = outcome_rule_fields(raw)
     check_rule_plan(rule_of(rule))
     return rule
 
@@ -218,14 +248,26 @@ def _rule_from_mapping(raw: object) -> OutcomeRule:
 def load_rule(path: PathLike) -> OutcomeRule:
     try:
         raw: object = yaml.load(Path(path).read_text(encoding="utf-8-sig"), Loader=_RuleLoader)
-        return _rule_from_mapping(raw)
+        return outcome_rule_from_mapping(raw)
     except Exception as exc:
         reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
         raise OutcomeError(text("E15", reason=reason)) from None
 
 
-def rule_sha256(rule: OutcomeRule) -> str:
-    return hash_record(rule.model_dump(mode="json", exclude_none=True))
+def load_registered_rule(
+    path: PathLike, *, read: Callable[[Path], bytes] = Path.read_bytes
+) -> OutcomeRule | ChangeRule:
+    """Select the validating loader from the schema in the same bytes it reads."""
+    error_class = OutcomeError
+    try:
+        raw = yaml.load(read(Path(path)).decode("utf-8-sig"), Loader=_RuleLoader)
+        if isinstance(raw, dict) and raw.get("schema_version") == "arci-change/2":
+            error_class = InvalidChangeRule
+            return change_from_mapping(raw)
+        return outcome_rule_from_mapping(raw)
+    except Exception as exc:
+        reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        raise error_class(text("E15", reason=reason)) from None
 
 
 def round_outcomes_sha256(
@@ -338,13 +380,17 @@ def _neutral(
 def read_outcome_rows(
     source: str,
     *,
-    fmt: Literal["csv", "jsonl"],
+    fmt: Literal["csv", "jsonl", "junit"],
     path: str,
     arm: Arm,
     position: int,
     tasks: frozenset[str] | None,
 ) -> ParsedInput:
-    """Read a single captured CSV or JSONL file with the released row checks."""
+    """Parse a single campaign snapshot with the same row checks at launch and replay."""
+    if fmt == "junit":
+        from arci.importers import junit
+
+        return junit.read(source, path=path, arm=arm, position=position, tasks=tasks, seen=set())
     return _neutral(source, fmt=fmt, path=path, arm=arm, position=position, tasks=tasks, seen=set())
 
 
@@ -374,6 +420,7 @@ def _read_inputs(
     score: str | None,
     pass_at_least: str | None,
     discovery: bool = False,
+    read: Callable[[Path], bytes] = Path.read_bytes,
 ) -> _Inputs:
     from arci.importers import inspect_log, junit
 
@@ -394,7 +441,7 @@ def _read_inputs(
                     inspect_count += 1
                     if inspect_count > 1 and not discovery:
                         raise OutcomeError(text("E9", arm=arm))
-                data = Path(input_path).read_bytes()
+                data = read(Path(input_path))
                 source = data.decode("utf-8-sig")
                 # Discovery deduplicates between files, never within one file.
                 file_seen = set[tuple[str, int]]() if discovery else seen
@@ -454,7 +501,7 @@ def _read_inputs(
     return _Inputs(tuple(inputs), arms["baseline"], arms["candidate"], assigned)
 
 
-def _validate_rounds(data: _Inputs, rule: OutcomeRule) -> int:
+def _validate_rounds(data: _Inputs, rule: OutcomeRule | ChangeRule) -> int:
     # E3 follows input order; E4 and E5 follow only after all labels are in range.
     for item in data.inputs:
         for r in item.rounds:
@@ -500,9 +547,9 @@ def empty_decision(
     )
 
 
-def _previous(path: PathLike) -> OutcomeDecision:
+def _previous(path: PathLike, read: Callable[[Path], bytes]) -> OutcomeDecision:
     try:
-        raw = loads_json(Path(path).read_text(encoding="utf-8-sig"))
+        raw = loads_json(read(Path(path)).decode("utf-8-sig"))
         # Bound the embedded rational before the record model converts it to Fraction.
         if isinstance(raw, dict) and isinstance(raw.get("rule"), dict):
             threshold = raw["rule"].get("pass_at_least")
@@ -530,12 +577,12 @@ def _previous(path: PathLike) -> OutcomeDecision:
             ):
                 raise ValueError("empty ERROR template inconsistent")
             if rule is not None:
-                _rule_from_mapping(rule.model_dump(mode="json", exclude_none=True))
+                outcome_rule_from_mapping(rule.model_dump(mode="json", exclude_none=True))
             return previous
         if rule is None or previous.rule_sha256 != rule_sha256(rule):
             raise ValueError("embedded rule digest mismatch")
         # Reapply full rule validation, including plan constraints, to the embedded rule.
-        _rule_from_mapping(rule.model_dump(mode="json", exclude_none=True))
+        outcome_rule_from_mapping(rule.model_dump(mode="json", exclude_none=True))
         k = previous.rounds_supplied
         last = previous.last_round_evaluated
         if not 1 <= last <= k <= rule.max_rounds:
@@ -743,16 +790,7 @@ def _infer(
         last_round_evaluated=last.round,
         round_digests=digests,
         history=history,
-        tasks=tuple(
-            OutcomeTaskCounts(
-                task_id=task,
-                pairs=last.round,
-                baseline_successes=c.baseline_successes,
-                candidate_successes=c.candidate_successes,
-                counts=c.model(),
-            )
-            for task, c in counts.items()
-        ),
+        tasks=_task_counts(counts, last.round),
         stopped_at_round=0 if last.verdict is Verdict.ERROR else last.round,
         verdict=last.verdict,
         exit_code=EXIT_CODES[last.verdict],
@@ -763,6 +801,128 @@ def _infer(
     )
 
 
+def _task_counts(counts: dict[str, _Counts], rounds: int) -> tuple[OutcomeTaskCounts, ...]:
+    return tuple(
+        OutcomeTaskCounts(
+            task_id=task,
+            pairs=rounds,
+            baseline_successes=c.baseline_successes,
+            candidate_successes=c.candidate_successes,
+            counts=c.model(),
+        )
+        for task, c in counts.items()
+    )
+
+
+def decide_change(
+    rule: ChangeRule,
+    baseline: Sequence[PathLike],
+    candidate: Sequence[PathLike],
+    *,
+    fmt: str = "auto",
+    previous: PathLike | None = None,
+    read: Callable[[Path], bytes] = Path.read_bytes,
+) -> ChangeDecision:
+    common = dict(rule=rule, rule_sha256=rule_sha256(rule), rounds_registered=rule.max_rounds)
+    try:
+        data = _read_inputs(
+            baseline,
+            candidate,
+            fmt=fmt,
+            tasks=frozenset(rule.tasks),
+            score=rule.score,
+            pass_at_least=rule.pass_at_least,
+            read=read,
+        )
+        k = _validate_rounds(data, rule)
+        counts = {task: _Counts() for task in rule.tasks}
+        state = RoundState(rule.design)
+        history: list[ChangeLook] = []
+        for r in range(1, k + 1):
+            a, b = data.baseline[r], data.candidate[r]
+            minus = plus = successes = errors = 0
+            critical: dict[str, int] = {}
+            for task, c in counts.items():
+                old, new = a.get(task), b.get(task)
+                c.add(old, new)
+                errored = old in (None, "error") or new in (None, "error")
+                d = int(new == "pass") - int(old == "pass")
+                if errored:
+                    errors += 1
+                else:
+                    minus += d == -1
+                    plus += d == 1
+                    successes += new == "pass"
+                if task in state.critical:
+                    critical[task] = 1 if errored else d
+            verdict = state.advance(
+                minus, plus, successes, errors, critical, rule.max_errored_pairs
+            )
+            history.append(
+                ChangeLook(
+                    round=r,
+                    errored_pairs=errors,
+                    main_pass=state.p.snapshot(),
+                    main_block=state.b.snapshot(),
+                    floor_pass=state.fp.snapshot() if state.fp else None,
+                    floor_block=state.fb.snapshot() if state.fb else None,
+                    critical_block=tuple(
+                        CriticalComponent(task_id=t, **w.snapshot().model_dump())
+                        for t, w in state.critical.items()
+                    ),
+                    verdict=verdict,
+                )
+            )
+            if verdict is not Verdict.INCONCLUSIVE:
+                break
+        last = history[-1]
+
+        def prefix_tasks(rounds: int) -> tuple[OutcomeTaskCounts, ...]:
+            if rounds == last.round:
+                return _task_counts(counts, rounds)
+            prior = {task: _Counts() for task in rule.tasks}
+            for r in range(1, rounds + 1):
+                for task, c in prior.items():
+                    c.add(data.baseline[r].get(task), data.candidate[r].get(task))
+            return _task_counts(prior, rounds)
+
+        fields = dict(
+            **common,
+            inputs=tuple(
+                OutcomeInput(
+                    path=i.path, sha256=i.sha256, arm=i.arm, format=i.format, rounds=tuple(i.rounds)
+                )
+                for i in data.inputs
+            ),
+            round_digests=tuple(
+                OutcomeRoundDigest(
+                    round=r,
+                    outcomes_sha256=round_outcomes_sha256(
+                        rule.tasks, data.baseline[r], data.candidate[r]
+                    ),
+                )
+                for r in range(1, k + 1)
+            ),
+            rounds_supplied=k,
+            last_round_evaluated=last.round,
+            stopped_at_round=0 if last.verdict is Verdict.ERROR else last.round,
+            history=tuple(history),
+            tasks=_task_counts(counts, last.round),
+            verdict=last.verdict,
+            exit_code=EXIT_CODES[last.verdict],
+            reasons=last.reasons(rule),
+        )
+        result = ChangeDecision.create(**fields)
+        if previous is not None:
+            seal = check_previous(Path(previous), result, prefix_tasks, read=read)
+            result = ChangeDecision.create(**fields, previous_sha256=seal)
+        return result
+    except (ValueError, OSError) as exc:
+        return ChangeDecision.create(
+            **common, verdict=Verdict.ERROR, exit_code=3, reasons=(str(exc),)
+        )
+
+
 def decide_outcomes(
     rule_path: PathLike,
     baseline: Sequence[PathLike],
@@ -770,6 +930,8 @@ def decide_outcomes(
     *,
     fmt: str = "auto",
     previous: PathLike | None = None,
+    read: Callable[[Path], bytes] = Path.read_bytes,
+    registered: OutcomeRule | None = None,
 ) -> OutcomeDecision:
     """Never raise: malformed inputs produce the fixed sealed ERROR template."""
     rule: OutcomeRule | None = None
@@ -778,8 +940,8 @@ def decide_outcomes(
         for arm, paths in (("baseline", baseline), ("candidate", candidate)):
             if not paths:
                 raise OutcomeError(text("E16", arm=arm))
-        rule = load_rule(rule_path)
-        predecessor = _previous(previous) if previous is not None else None
+        rule = registered or load_rule(rule_path)
+        predecessor = _previous(previous, read) if previous is not None else None
         if predecessor is not None:
             if predecessor.verdict is Verdict.ERROR:
                 raise OutcomeError(text("E25", path=previous))
@@ -792,6 +954,7 @@ def decide_outcomes(
             tasks=frozenset(rule.tasks),
             score=rule.score,
             pass_at_least=rule.pass_at_least,
+            read=read,
         )
         k = _validate_rounds(data, rule)
         validated = k
@@ -841,7 +1004,12 @@ def discover_rule(
     return rule_from_inventory(tasks, **options)
 
 
-def rule_from_inventory(tasks: Sequence[str], /, **options: object) -> OutcomeRule:
+def rule_from_inventory(
+    tasks: Sequence[str],
+    validate: Callable[[object], OutcomeRule] = outcome_rule_from_mapping,
+    /,
+    **options: object,
+) -> OutcomeRule:
     """Apply discovery's rule checks to an already parsed inventory."""
     values: dict[str, object] = {
         "schema_version": OUTCOMES_SCHEMA_VERSION,
@@ -851,6 +1019,6 @@ def rule_from_inventory(tasks: Sequence[str], /, **options: object) -> OutcomeRu
         "fixed_before_runs": False,
     }
     try:
-        return _rule_from_mapping(values)
+        return validate(values)
     except Exception as exc:
         raise OutcomeError(text("E15", reason=str(exc).splitlines()[0])) from None

@@ -1089,20 +1089,44 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
-    change.add_argument("--baseline", required=True, help="baseline command containing {out}")
-    change.add_argument("--candidate", required=True, help="candidate command containing {out}")
+    change.add_argument("--baseline", help="baseline command containing {out}")
+    change.add_argument("--candidate", help="candidate command containing {out}")
     change.add_argument(
         "--format",
         choices=("junit", "csv", "jsonl", "promptfoo", "claude-plugin-eval"),
         default="junit",
     )
     change.add_argument("--margin", default="1/10", help="allowed mean loss as a rational")
+    change.add_argument(
+        "--cluster", choices=("round", "none"), help="unit of statistical independence"
+    )
+    change.add_argument("--example", action="store_true", help="run the bundled offline comparison")
+    change.add_argument(
+        "--same", action="store_true", help="compare the example baseline to itself"
+    )
+    change.add_argument("--provenance", action="store_true", help="capture campaign provenance")
+    change.add_argument("--max-launches", type=int, help="launch cap including discovery")
+    change.add_argument("--max-minutes", help="elapsed minutes allowed before starting a round")
+    change.add_argument("--max-cost-usd", help="observed cost budget for claude-plugin-eval")
+    change.add_argument("--floor", help="minimum candidate pass rate")
+    change.add_argument("--critical", action="append", default=[], metavar="TASK_ID")
+    change.add_argument("--critical-margin", help="allowed mean loss per critical task (default 0)")
     change.add_argument("--max-rounds", type=int, help="cap on evaluated rounds")
     change.add_argument("--timeout-seconds", type=float, default=600, help="per launch")
     change.add_argument("--out-dir", help="create this new campaign directory")
     change.add_argument(
         "--plan-only", action="store_true", help="stop after discovery and registration"
     )
+
+    report_change = commands.add_parser(
+        "change-report",
+        help="verify and summarize a completed check-change campaign",
+        allow_abbrev=False,
+    )
+    report_change.add_argument("campaign", type=Path)
+    report_change.add_argument("--markdown", type=Path)
+    report_change.add_argument("--json", type=Path)
+    report_change.add_argument("--redact-task-ids", action="store_true")
 
     verdict = commands.add_parser(
         "verdict",
@@ -1205,18 +1229,38 @@ def _dispatch(values: dict[str, object]) -> int:
             prompt=cast(int | None, values["prompt"]),
             provider=cast(str | None, values["provider"]),
         )
+    if command == "change-report":
+        from arci.change_report import change_report
+
+        return change_report(
+            cast(Path, values["campaign"]),
+            cast(Path | None, values["markdown"]),
+            cast(Path | None, values["json"]),
+            redact_task_ids=cast(bool, values["redact_task_ids"]),
+        )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change
+        from arci.change_rule import Cluster
 
         return check_change(
-            baseline=cast(str, values["baseline"]),
-            candidate=cast(str, values["candidate"]),
+            baseline=cast(str | None, values["baseline"]),
+            candidate=cast(str | None, values["candidate"]),
+            max_launches=cast(int | None, values["max_launches"]),
+            max_minutes=cast(str | None, values["max_minutes"]),
+            max_cost_usd=cast(str | None, values["max_cost_usd"]),
+            provenance=cast(bool, values["provenance"]),
+            example=cast(bool, values["example"]),
+            same=cast(bool, values["same"]),
             fmt=cast(ChangeFormat, values["format"]),
             margin=cast(str, values["margin"]),
             max_rounds=cast(int | None, values["max_rounds"]),
             timeout_seconds=cast(float, values["timeout_seconds"]),
             out_dir=cast(str | None, values["out_dir"]),
             plan_only=cast(bool, values["plan_only"]),
+            cluster=cast(Cluster | None, values["cluster"]),
+            floor=cast(str | None, values["floor"]),
+            critical=cast(list[str], values["critical"]),
+            critical_margin=cast(str | None, values["critical_margin"]),
         )
     if command == "run":
         return _cmd_run(
@@ -1447,9 +1491,10 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
+    from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
-    from arci.outcomes import decide_outcomes, empty_decision
+    from arci.outcomes import decide_change, decide_outcomes, empty_decision, load_registered_rule
 
     rule = cast(str | None, values["rule"])
     if values["example"]:
@@ -1480,30 +1525,50 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     elif rule is None:
         decision = empty_decision(text("E15", reason="a rule file is required"))
     else:
-        decision = decide_outcomes(
-            rule,
-            cast(list[str], values["baseline"]),
-            cast(list[str], values["candidate"]),
-            fmt=cast(str, values["format"]),
-            previous=cast(str | None, values["previous"]),
-        )
+        try:
+            registered = load_registered_rule(rule)
+        except InvalidChangeRule as exc:
+            decision = ChangeDecision.create(
+                verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
+            )
+        except OutcomeError as exc:
+            decision = empty_decision(exc.reason)
+        else:
+            baseline, candidate = (
+                cast(list[str], values["baseline"]),
+                cast(list[str], values["candidate"]),
+            )
+            fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
+            if isinstance(registered, ChangeRule):
+                decision = decide_change(
+                    registered, baseline, candidate, fmt=fmt, previous=previous
+                )
+            else:
+                decision = decide_outcomes(
+                    rule, baseline, candidate, fmt=fmt, previous=previous, registered=registered
+                )
     # The order is part of the contract: a later failure leaves earlier bytes intact.
     for key in ("json", "markdown"):
         path = cast(str | None, values[key])
         if path is not None:
             try:
-                content = (
-                    decision.model_dump_json(indent=2) + "\n"
-                    if key == "json"
-                    else render_markdown(decision)
-                )
+                if key == "json":
+                    content = decision.model_dump_json(indent=2) + "\n"
+                elif isinstance(decision, ChangeDecision):
+                    content = render_replay(decision, markdown=True) + "\n"
+                else:
+                    content = render_markdown(decision)
                 _write(path, content)
             except Exception:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
         _outcome_error(decision.reasons[0])
     else:
-        _print(render_terminal(decision))
+        _print(
+            render_replay(decision)
+            if isinstance(decision, ChangeDecision)
+            else render_terminal(decision)
+        )
     return decision.exit_code
 
 

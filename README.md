@@ -7,14 +7,14 @@
 
 ### Know if a change made your AI agent worse, before you ship it.
 
-ARCI runs your own tests on the old and the new version, pairs the results task by task, and stops at the first round where the evidence decides. The answer is an exit code your CI already understands.
+ARCI is the statistical regression gate for the evaluations you already have: it reruns your suite on the old and the new version and answers PASS, BLOCK or INCONCLUSIVE against the loss you fixed in advance.
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/agent-reliability-ci/)
 [![CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/LICENSE)
 
-**[Quickstart](#quickstart)** · **[Recipes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)** · **[Evidence](#see-the-evidence-build)** · **[Studies](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md)** · **[Neighbouring tools](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)** · **[Full reference](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md)**
+**[Quickstart](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#quickstart)** · **[Recipes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)** · **[Evidence](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#see-the-evidence-build)** · **[Studies](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md)** · **[Neighbouring tools](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)** · **[Full reference](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md)**
 
 </div>
 
@@ -25,14 +25,16 @@ ARCI runs your own tests on the old and the new version, pairs the results task 
 
 ## Quickstart
 
-### 1 · Try it, with nothing to install
+### 1 · Try the offline example
 
-No account and no API keys. With [uv](https://docs.astral.sh/uv/) installed, the demo runs a seeded comparison on your machine and reports whether its counts match the recorded run.
+With uv installed, run the bundled 20-task suite. The comparison runs offline without an account or API key. The old version passes 18 tasks and the new version passes 4, enough to BLOCK in round 1.
 
 ```console
-$ uvx --from agent-reliability-ci arci demo
-All six steps held.
+$ uvx --from agent-reliability-ci arci check-change --example
+VERDICT: BLOCK (exit 1)
 ```
+
+For the six-step replay demo, run `uvx --from agent-reliability-ci arci demo`.
 
 ### 2 · Check your own change
 
@@ -49,18 +51,21 @@ arci check-change \
 
 ### 3 · Gate it in CI
 
-PASS exits 0: across these tasks, the mean loss is below the margin you allowed (10 points by default). BLOCK and INCONCLUSIVE exit non-zero, so the job fails.
+PASS exits 0 when the evidence puts the mean loss below your margin on these tasks (10 points by default). BLOCK, INCONCLUSIVE and ERROR fail the check by default.
 
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  run: |
-    pip install agent-reliability-ci==3.0.0
-    arci check-change \
-      --baseline  'env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
-      --candidate 'env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
-      --max-rounds 20 --out-dir prompt-comparison
+  uses: ajaysurya1221/agent-reliability-ci@v3.5.0
+  with:
+    mode: check-change
+    baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
+    candidate: env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}
+    max-rounds: '20'
+    out-dir: prompt-comparison
 ```
+
+The Action writes the verified report to the job summary. Evidence uploads are off by default. For a suite that needs credentials, see [Forks and secrets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#forks-and-secrets).
 
 ## Why ARCI
 
@@ -73,7 +78,7 @@ Accepted result formats and what each needs: [check-change recipe](https://githu
 
 ## See the evidence build
 
-After every complete round ARCI updates two running scores. The BLOCK score tracks evidence that the mean loss on these tasks is above the margin you allowed; the PASS score tracks evidence that it is below it. ARCI stops at the first round where one reaches its bar. This is the real run from the top of this page.
+In the plugin run at the top of this page, ARCI updated two scores after each complete round. The BLOCK score tracked evidence that the mean loss exceeded the allowed margin. The PASS score tracked evidence that the loss was below it. The BLOCK score crossed 40 in round 11, ending the run.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
@@ -90,10 +95,16 @@ The bar of 40 keeps a wrong BLOCK and a wrong PASS each at or below 1 in 40, und
 |---|---|---|
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds |
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
-| Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | Whether a drop in a measure such as reasoning tokens is real |
+| Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
 
-In Claude Code, the log reader is also a plugin: `/plugin marketplace add ajaysurya1221/agent-reliability-ci`, then `/plugin install realornoise@agent-reliability-ci`.
+## Stronger gates (3.5)
+
+- `--floor 0.8` makes PASS require evidence that the new version’s mean pass rate exceeds 80% as well as meeting the loss margin.
+- `--critical TASK_ID` lets evidence of a loss on that task veto a suite PASS.
+- `--cluster round` allows tasks in the same round to fail together, at the price of about 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
+
+Use `--max-launches` or `--max-minutes` to budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 
 ## Real runs, misses included
 
@@ -109,7 +120,7 @@ The plugin rows are one maintainer run each on 30 Nov 2026 (Claude Code 2.1.322,
 ## What it does not tell you
 
 - It answers for the tasks and the two versions you give it, nothing wider.
-- Every verdict lists the conditions it cannot check, such as tasks being independent. The error bound holds only under them.
+- Every verdict lists the conditions its error bound requires, including independence across rounds.
 - On Windows, `check-change` installs and prints `--help` but does not run comparisons, and the log reader is untested.
 - One maintainer builds it, and nobody outside the project has reported a run yet. [Tell us about yours](https://github.com/ajaysurya1221/agent-reliability-ci/issues).
 

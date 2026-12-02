@@ -1,4 +1,4 @@
-"""Keep the 3.0 change examples, linked files and illustrated verdict in sync."""
+"""Keep the change examples, linked files and illustrated verdict in sync."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from urllib.parse import unquote, urlsplit
 import pytest
 import yaml
 
-from arci import __version__
 from arci.cli import main
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -133,8 +132,9 @@ def test_quickstart_commands_match_the_recipe() -> None:
     console, shell, workflow = FENCE.findall(quickstart)
     assert console == (
         "console",
-        "$ uvx --from agent-reliability-ci arci demo\nAll six steps held.\n",
+        "$ uvx --from agent-reliability-ci arci check-change --example\nVERDICT: BLOCK (exit 1)\n",
     )
+    assert "`uvx --from agent-reliability-ci arci demo`" in quickstart
     assert shell[0] == "sh" and workflow[0] == "yaml"
     install, plan, compare = shell[1].replace("\\\n", "").strip().splitlines()
     assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
@@ -143,9 +143,26 @@ def test_quickstart_commands_match_the_recipe() -> None:
     )
     recipe = shell_blocks((RECIPES / "check-change.md").read_text("utf-8"))
     assert shlex.split(compare) in [shlex.split(cmd) for cmd in recipe]
-    # The CI step installs the pinned release into the job's own environment (so the tests'
-    # `python` keeps the project's dependencies), then runs the recipe's command unchanged.
+    # The CI example pins the documented release and passes the same inputs as the CLI.
     (step,) = yaml.safe_load(workflow[1])
-    ci_install, ci_compare = step["run"].replace("\\\n", "").strip().splitlines()
-    assert shlex.split(ci_install) == ["pip", "install", f"agent-reliability-ci=={__version__}"]
-    assert shlex.split(ci_compare) == shlex.split(compare)
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    release = re.search(r"^## (v\d+\.\d+\.\d+) \(", changelog, re.M)
+    assert release is not None
+    assert step["uses"] == f"ajaysurya1221/agent-reliability-ci@{release[1]}"
+    command, subcommand, *args = shlex.split(compare)
+    assert [command, subcommand] == ["arci", "check-change"]
+    options = dict(zip(args[::2], args[1::2], strict=True))
+    assert step["with"] == {
+        "mode": "check-change",
+        **{key.removeprefix("--"): value for key, value in options.items()},
+    }
+    assert "upload-evidence" not in step["with"]
+    assert "docs/recipes/check-change.md#forks-and-secrets)" in quickstart
+
+
+def test_v35_release_record_link() -> None:
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    section = changelog.split("## v3.5.0 (2026-12-02)\n", 1)[1].split("\n## ", 1)[0]
+    record = "docs/design/0027-v3.5.0-release.md"
+    assert f"]({record})" in section
+    assert (ROOT / record).is_file()

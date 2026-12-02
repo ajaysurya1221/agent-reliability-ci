@@ -269,7 +269,9 @@ def test_wheel_smoke_example_checks_status_and_result(
     assert 'example "realornoise --example" realornoise --example' in source
 
 
-@pytest.mark.parametrize("command", ["arci demo", "realornoise --example"])
+@pytest.mark.parametrize(
+    "command", ["arci demo", "realornoise --example", "arci check-change --example"]
+)
 @pytest.mark.parametrize("fault", ["none", "exit", "marker", "timeout", "missing"])
 def test_ttfv_workflow_accepts_expected_result_only(
     tmp_path: Path, command: str, fault: str
@@ -282,7 +284,12 @@ def test_ttfv_workflow_accepts_expected_result_only(
     assert command in inputs["command"]["options"]
     assert "sprint/t18-" not in (ROOT / ".github/workflows/ttfv-reference.yml").read_text()
     example = command != "arci demo"
-    marker = "RESULT: REAL DROP" if example else "All six steps held."
+    marker = {
+        "arci demo": "All six steps held.",
+        "realornoise --example": "RESULT: REAL DROP",
+        "arci check-change --example": "VERDICT: BLOCK (exit 1)",
+    }[command]
+    assert marker in workflow["env"]["SUCCESS_MARKER"]
     status = 1 if example else 0
     env = {
         **os.environ,

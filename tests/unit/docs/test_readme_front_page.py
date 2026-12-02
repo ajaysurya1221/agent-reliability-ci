@@ -122,15 +122,19 @@ def test_reference_relative_links() -> None:
 
 
 def test_first_screen_fits_200_words() -> None:
-    assert count_words(first_screen(README.read_text("utf-8"))) <= 200
+    screen = first_screen(README.read_text("utf-8"))
+    assert (
+        "ARCI is the statistical regression gate for the evaluations you already have: "
+        "it reruns your suite on the old and the new version and answers PASS, BLOCK or "
+        "INCONCLUSIVE against the loss you fixed in advance."
+    ) in screen
+    assert count_words(screen) <= 200
 
 
 def test_no_exclusivity_claims() -> None:
     text = " ".join(README.read_text("utf-8").casefold().split())
     for phrase in ("first tool", "only tool", "unique", "lacks statistics", "arci catches"):
         assert phrase not in text, phrase
-    # The permitted use qualifies the statistical guarantee.
-    text = text.replace("the error bound holds only under them.", "")
     assert re.search(r"\bonly\b", text) is None
 
 

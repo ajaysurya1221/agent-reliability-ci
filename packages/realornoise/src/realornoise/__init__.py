@@ -1,3 +1,3 @@
 """Command distribution for the session-log comparison in agent-reliability-ci."""
 
-__version__ = "3.0.0"
+__version__ = "3.5.0"
