@@ -24,10 +24,53 @@ PRIVATE = re.compile(
     r"/Users/|/home/|~/\.(?:claude|codex)|[\w.%+-]+@[\w.-]+\.[a-z]{2,}|\b(?:lakh|salary|INR)\b",
     re.IGNORECASE,
 )
-ARCHIVE_LINK = re.compile(r"^/ajaysurya1221/agent-reliability-ci/(?:blob|tree)/([^/]+)(?:/|$)")
+ARCHIVE_LINK = re.compile(r"^/ajaysurya1221/agent-reliability-ci/(blob|tree)/([^/]+)(?:/|$)")
 # Note-0 ran after the archive commit, so its raw files are pinned at its result commit.
 NOTE0_PIN = "3a63511"
 NOTE0_FILES = re.compile(r"^/[^/]+/[^/]+/(?:blob|tree)/3a63511/plan/exec/v2/study/note-0(?:/|$)")
+STUDY_FILES = {
+    "87db53f": {
+        "RESULT-adojo-0.md",
+        "PREREGISTRATION-adojo-0.md",
+        "RESULT-adojo-1.md",
+        "PREREGISTRATION-adojo-1.md",
+        "RESULT-adojo-2.md",
+        "PREREGISTRATION-adojo-2.md",
+        "sidebyside-0/RESULT.md",
+        "sidebyside-0/SPEC.md",
+        "stakes-0/RESULT.md",
+        "stakes-0/SPEC.md",
+    },
+    "ce4fd6a": {"RESULT-live-3.md", "PREREGISTRATION-live-3.md"},
+    "4ff5281": {
+        "RESULT-live-2.md",
+        "PREREGISTRATION-live-2.md",
+        "RESULT-shortcut-0.md",
+        "PREREGISTRATION-shortcut-0.md",
+    },
+    "64c5a9b": {"RESULT-live-1.md", "PREREGISTRATION-live-1.md"},
+}
+
+
+def allowed_archive_path(path: str) -> bool:
+    match = ARCHIVE_LINK.match(path)
+    if not match or match[2] == "4618a26":
+        return True
+    if match[2] == NOTE0_PIN:
+        return NOTE0_FILES.match(path) is not None
+    study = path[match.end() :]
+    prefix = "plan/exec/v2/study/"
+    return (
+        match[1] == "blob"
+        and study.startswith(prefix)
+        and study[len(prefix) :] in STUDY_FILES.get(match[2], set())
+    )
+
+
+@pytest.mark.parametrize("pin", ["deadbee", "ce4fd6a"])
+def test_reject_unlisted_study_link(pin: str) -> None:
+    path = f"/ajaysurya1221/agent-reliability-ci/blob/{pin}/plan/exec/v2/study/RESULT-live-2.md"
+    assert not allowed_archive_path(path)
 
 
 def destinations(page: Path) -> Iterator[str]:
@@ -39,11 +82,8 @@ def destinations(page: Path) -> Iterator[str]:
 def test_page_links(page: Path) -> None:
     for link in destinations(page):
         url = urlsplit(link)
-        if url.hostname == "github.com" and (match := ARCHIVE_LINK.match(url.path)):
-            if match[1] == NOTE0_PIN:
-                assert NOTE0_FILES.match(url.path), f"{page.name}: {link}"
-            else:
-                assert match[1] == "4618a26", f"{page.name}: {link}"
+        if url.hostname == "github.com":
+            assert allowed_archive_path(url.path), f"{page.name}: {link}"
         if url.scheme or url.netloc or not url.path:
             continue
         path = unquote(url.path)

@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/ajaysurya1221/agent-reliability-ci"
 license: Apache-2.0
 version: "3.5.0"
-date-released: "2026-12-01"
+date-released: "2026-12-02"
 keywords:
   - ai-agents
   - reliability

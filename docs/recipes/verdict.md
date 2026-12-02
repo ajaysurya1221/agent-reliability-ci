@@ -155,6 +155,29 @@ Not run here. Exit codes: 0 PASS, 1 BLOCK, 2 INCONCLUSIVE, 3 ERROR (an input was
 
 Shell globs sort by name, so number the files with leading zeros if there are ten or more.
 
+## Choosing stakes in a verdict rule
+
+A stake is the fraction of accumulated evidence a test risks on each pair of outcomes.
+Use the default `1/4, 1/2` unless you have a reason to change it. `arci check-change`
+uses the default. For `arci verdict`, edit these lines in `rule.yaml` before running either arm.
+Choose one to eight fractions strictly between 0 and 1, in increasing order. Fix them before
+the first result is read. Never choose stakes after seeing the outcomes.
+
+```yaml
+stakes:
+- 1/4
+- 1/2
+```
+
+Stakes 0 simulated independent pairs drawn from the same distribution, with 12 tasks, a
+margin of 1/10 and a cap of 30 rounds. The noisy identical copy had 15% losses and 15% wins.
+Both columns come from the exploratory simulation. No real agents ran. [Stakes 0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/87db53f/plan/exec/v2/study/stakes-0/RESULT.md)
+
+| Stakes | First PASS when every pair tied | Streams that passed for the noisy copy |
+|---|---|---|
+| `1/4, 1/2` (default) | round 7 | 76.2% |
+| `1/4, 1/2, 3/4` | round 5 | 71.9% |
+
 ## Not in 2.2.0
 
 Reading `.eval` directly; more than one Inspect log per arm; promptfoo; a verdict mode in the

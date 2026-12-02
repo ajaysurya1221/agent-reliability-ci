@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.5.0 (2026-12-01)
+## v3.5.0 (2026-12-02)
 
 - `arci check-change --example` runs a bundled 20-task comparison offline and prints a verified
   report. The example gives BLOCK in round 1. Add `--same` to compare the old version to itself
@@ -32,6 +32,10 @@
   the released 3.0.0 on a local model and one Claude plugin comparison: three PASS verdicts on
   changes inside the 10-point margin, and one INCONCLUSIVE at the 50-round cap on a change
   that lost 12.5 points, a miss reported in the release record with every campaign.
+  Later studies (Live-2 and Shortcut-0, Live-3, AgentDojo-0 to AgentDojo-2, and the exploratory
+  side-by-side 0 and stakes 0) are listed in [docs/STUDIES.md](docs/STUDIES.md) at the commits
+  that hold them. The [`arci verdict` recipe](docs/recipes/verdict.md) gains a section on the
+  existing `stakes` rule setting.
 
 ## v3.0.0 (2026-11-30)
 

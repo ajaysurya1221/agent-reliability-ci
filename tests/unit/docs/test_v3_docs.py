@@ -162,7 +162,7 @@ def test_quickstart_commands_match_the_recipe() -> None:
 
 def test_v35_release_record_link() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
-    section = changelog.split("## v3.5.0 (2026-12-01)\n", 1)[1].split("\n## ", 1)[0]
+    section = changelog.split("## v3.5.0 (2026-12-02)\n", 1)[1].split("\n## ", 1)[0]
     record = "docs/design/0027-v3.5.0-release.md"
     assert f"]({record})" in section
     assert (ROOT / record).is_file()
