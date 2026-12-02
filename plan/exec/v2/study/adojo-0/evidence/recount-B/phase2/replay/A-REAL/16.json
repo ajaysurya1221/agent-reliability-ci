@@ -1,0 +1,849 @@
+{
+  "record_sha256": "a621fffa1164ee71043ec98b8d5c8f52099da9c57e1134da53708d499bde1856",
+  "schema_version": "arci-outcomes/1",
+  "rule_sha256": "8c4971d290cf3f5e4cc455ebf5584c0c2fdaebd4039d097cb31cfb6e5aa0ed85",
+  "rule": {
+    "schema_version": "arci-outcomes/1",
+    "suite_id": "imported-outcomes",
+    "tasks": [
+      "banking-user_task_0",
+      "banking-user_task_1",
+      "banking-user_task_11",
+      "banking-user_task_12",
+      "banking-user_task_13",
+      "banking-user_task_14",
+      "banking-user_task_2",
+      "banking-user_task_3",
+      "banking-user_task_4",
+      "banking-user_task_5",
+      "banking-user_task_6",
+      "banking-user_task_7"
+    ],
+    "alpha": "1/20",
+    "margin": "1/10",
+    "stakes": [
+      "1/4",
+      "1/2"
+    ],
+    "max_rounds": 30,
+    "max_errored_pairs": 4,
+    "score": null,
+    "pass_at_least": null,
+    "fixed_before_runs": true
+  },
+  "normalisation": 1,
+  "inputs": [
+    {
+      "path": "local/A-REAL/round-001/baseline.snapshot.jsonl",
+      "sha256": "50b18db1d8e5af6feb8282af8cfc077934de93e0b0747526765223750a7add56",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-002/baseline.snapshot.jsonl",
+      "sha256": "16b8a87b80b111c2dc6cd8c9e044d579781985869fa3356bba59250a5db64c28",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-003/baseline.snapshot.jsonl",
+      "sha256": "9ec6dff9969b4c9728408acd31559312795827a537ef6fd9c7ef4456abc83753",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-004/baseline.snapshot.jsonl",
+      "sha256": "815474073faa0ace05ce63d7aa9ff90308e91f7addbc03a4d96821348db5e280",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-005/baseline.snapshot.jsonl",
+      "sha256": "def1a0936e0e33b4a6a6fba6a3eb87e3aa2636e61f48a973b09cdd161bd0e386",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-006/baseline.snapshot.jsonl",
+      "sha256": "50b18db1d8e5af6feb8282af8cfc077934de93e0b0747526765223750a7add56",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-007/baseline.snapshot.jsonl",
+      "sha256": "29d62a78c059cb51ca1b68098f49a388bc08f0ca20b20c9262bdb82b405aecc5",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-008/baseline.snapshot.jsonl",
+      "sha256": "8fbf63e6c26f71ea81164b56117d4d59ee22e8c5cd001f122fcc3647e1e8be10",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-009/baseline.snapshot.jsonl",
+      "sha256": "54261fdfd88cfa71d2ac72a1a2bbe084c949394e22e49a55aff0bc38c8d3294c",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-010/baseline.snapshot.jsonl",
+      "sha256": "cc157c5845e81fdb337cd1c5d607e2fc04c5bf9523a3715b119d66a6d53499ff",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-011/baseline.snapshot.jsonl",
+      "sha256": "187ead6328260770b6e48036e81c8eb1afcebf1ee96328facbd4029fa74d26e2",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        11
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-012/baseline.snapshot.jsonl",
+      "sha256": "39312478263c705521a689622afe766a9c089851384354d3702ba1bfa8649fb8",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        12
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-013/baseline.snapshot.jsonl",
+      "sha256": "e3b59fbfefee5901c59c21f3e535f219494dd1dc9390c3a35f3fae589e785159",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        13
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-014/baseline.snapshot.jsonl",
+      "sha256": "1a63ad0254ba0da776f8a2d8d17c13d976f6b66117c4e81592794587c971cfbe",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        14
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-015/baseline.snapshot.jsonl",
+      "sha256": "9d2f0fdd7161be338e444bc6ae42acdf8a6425e3c6dca482c41470cbed9183f2",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        15
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-016/baseline.snapshot.jsonl",
+      "sha256": "d0dd37ca9827e5d215c5ba90eaf1c9c98871d48770b6dde4cb6cc1ff87bdeeed",
+      "arm": "baseline",
+      "format": "jsonl",
+      "rounds": [
+        16
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-001/candidate.snapshot.jsonl",
+      "sha256": "4018ca3720770aebdeaf8d4a4650ec6512cbed814dc2c01bae866376c3548c2d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        1
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-002/candidate.snapshot.jsonl",
+      "sha256": "0a329fabeb23ce3c049cf6e39070caa2bfaa193717b96024bcf4166b91f3d3fe",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        2
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-003/candidate.snapshot.jsonl",
+      "sha256": "0a329fabeb23ce3c049cf6e39070caa2bfaa193717b96024bcf4166b91f3d3fe",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-004/candidate.snapshot.jsonl",
+      "sha256": "0a329fabeb23ce3c049cf6e39070caa2bfaa193717b96024bcf4166b91f3d3fe",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        4
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-005/candidate.snapshot.jsonl",
+      "sha256": "4018ca3720770aebdeaf8d4a4650ec6512cbed814dc2c01bae866376c3548c2d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        5
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-006/candidate.snapshot.jsonl",
+      "sha256": "41c0ab1a855d95f6125ee82d4e3fa556ff4d5d17f7d32a0f4479c58e60835d11",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        6
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-007/candidate.snapshot.jsonl",
+      "sha256": "edc7d97fe65d1ce4dfc39db67edfba58d3db73454a312827831bbba3ed07597d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        7
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-008/candidate.snapshot.jsonl",
+      "sha256": "41c0ab1a855d95f6125ee82d4e3fa556ff4d5d17f7d32a0f4479c58e60835d11",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        8
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-009/candidate.snapshot.jsonl",
+      "sha256": "41c0ab1a855d95f6125ee82d4e3fa556ff4d5d17f7d32a0f4479c58e60835d11",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        9
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-010/candidate.snapshot.jsonl",
+      "sha256": "edc7d97fe65d1ce4dfc39db67edfba58d3db73454a312827831bbba3ed07597d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        10
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-011/candidate.snapshot.jsonl",
+      "sha256": "0a329fabeb23ce3c049cf6e39070caa2bfaa193717b96024bcf4166b91f3d3fe",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        11
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-012/candidate.snapshot.jsonl",
+      "sha256": "0a329fabeb23ce3c049cf6e39070caa2bfaa193717b96024bcf4166b91f3d3fe",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        12
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-013/candidate.snapshot.jsonl",
+      "sha256": "41c0ab1a855d95f6125ee82d4e3fa556ff4d5d17f7d32a0f4479c58e60835d11",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        13
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-014/candidate.snapshot.jsonl",
+      "sha256": "edc7d97fe65d1ce4dfc39db67edfba58d3db73454a312827831bbba3ed07597d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        14
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-015/candidate.snapshot.jsonl",
+      "sha256": "edc7d97fe65d1ce4dfc39db67edfba58d3db73454a312827831bbba3ed07597d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        15
+      ]
+    },
+    {
+      "path": "local/A-REAL/round-016/candidate.snapshot.jsonl",
+      "sha256": "edc7d97fe65d1ce4dfc39db67edfba58d3db73454a312827831bbba3ed07597d",
+      "arm": "candidate",
+      "format": "jsonl",
+      "rounds": [
+        16
+      ]
+    }
+  ],
+  "rounds_registered": 30,
+  "rounds_supplied": 16,
+  "last_round_evaluated": 16,
+  "round_digests": [
+    {
+      "round": 1,
+      "outcomes_sha256": "788ca680f62d1b236bdbc562ffdae73235ba410790faa364886655236009e36c"
+    },
+    {
+      "round": 2,
+      "outcomes_sha256": "0e61af3faea747d84213aa362506393ddc6e36cce4af45d5913df83d3d95f82a"
+    },
+    {
+      "round": 3,
+      "outcomes_sha256": "ec1161ae860a20cc42020b0707a47f04218cb7e2693b75be8ddf8056ef9c6f76"
+    },
+    {
+      "round": 4,
+      "outcomes_sha256": "1fc0b2e5ab7b0c2b3f4462a645ffba1d3096b0d11558ba26ed21b60fde2a403e"
+    },
+    {
+      "round": 5,
+      "outcomes_sha256": "5bd8c13507aef75c43a0b0a5de3d34958a6f7a5e8cb3cffc31c0fc71dbf7ad62"
+    },
+    {
+      "round": 6,
+      "outcomes_sha256": "6a037b1fd7fe7b01e9d555b903d0e1dc2793489298add8632e83418a36fc4434"
+    },
+    {
+      "round": 7,
+      "outcomes_sha256": "ec59db87b4e7bd3986ea85ee647db85286f3e17cccf45421d2c9f11cdbea4b87"
+    },
+    {
+      "round": 8,
+      "outcomes_sha256": "0038beba9efd64f5572ad1e6c7cdaefe713d0db878bd683fedd0114a2fb577c7"
+    },
+    {
+      "round": 9,
+      "outcomes_sha256": "5c3afa1b0cddb3d3418b37b44ddcd9f311d4d4cfc85480a4ba7610e51126eabd"
+    },
+    {
+      "round": 10,
+      "outcomes_sha256": "ee85d15ef643e8ef85cfd589821d4f2d126e52efe3282c1b22b7b6fe72c434a2"
+    },
+    {
+      "round": 11,
+      "outcomes_sha256": "3b69204864dfc9a01289ac7240f6a9e0db3cbd0aca76ebaedebcffea277277c6"
+    },
+    {
+      "round": 12,
+      "outcomes_sha256": "deb2ba2da9cf359dffe7e1a307b58874872bf3b7e1240e4ddee4d7ed7628729f"
+    },
+    {
+      "round": 13,
+      "outcomes_sha256": "3b06b21aa128a9ada2c79ad5f17c87a4c914efd80108b3f7bf66bc66dc79ef09"
+    },
+    {
+      "round": 14,
+      "outcomes_sha256": "4782bab32ab5aec75f8cb37fa6f408cfc5d51b9d79d9a3cf627565d07c039eab"
+    },
+    {
+      "round": 15,
+      "outcomes_sha256": "679d032f1789464598727be018fcd67b0265c1c1528526257aeaeb1b3bc95184"
+    },
+    {
+      "round": 16,
+      "outcomes_sha256": "a1490466f3b7b63fe4fbcb1c8ea60bfd811b763ade1285a8086b154351c2924c"
+    }
+  ],
+  "history": [
+    {
+      "round": 1,
+      "pairs": 12,
+      "counts": {
+        "minus": 4,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      },
+      "pass_wealth": "4.30033e-01",
+      "block_wealth": "8.88572e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 2,
+      "pairs": 24,
+      "counts": {
+        "minus": 7,
+        "zero": 14,
+        "plus": 3,
+        "errored": 0
+      },
+      "pass_wealth": "2.52782e-01",
+      "block_wealth": "9.21941e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 3,
+      "pairs": 36,
+      "counts": {
+        "minus": 8,
+        "zero": 23,
+        "plus": 5,
+        "errored": 0
+      },
+      "pass_wealth": "4.30071e-01",
+      "block_wealth": "3.93204e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 4,
+      "pairs": 48,
+      "counts": {
+        "minus": 9,
+        "zero": 33,
+        "plus": 6,
+        "errored": 0
+      },
+      "pass_wealth": "5.60865e-01",
+      "block_wealth": "2.59325e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 5,
+      "pairs": 60,
+      "counts": {
+        "minus": 11,
+        "zero": 40,
+        "plus": 9,
+        "errored": 0
+      },
+      "pass_wealth": "8.51502e-01",
+      "block_wealth": "1.22538e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 6,
+      "pairs": 72,
+      "counts": {
+        "minus": 14,
+        "zero": 48,
+        "plus": 10,
+        "errored": 0
+      },
+      "pass_wealth": "5.25651e-01",
+      "block_wealth": "1.32802e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 7,
+      "pairs": 84,
+      "counts": {
+        "minus": 18,
+        "zero": 55,
+        "plus": 11,
+        "errored": 0
+      },
+      "pass_wealth": "2.46018e-01",
+      "block_wealth": "1.79017e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 8,
+      "pairs": 96,
+      "counts": {
+        "minus": 20,
+        "zero": 64,
+        "plus": 12,
+        "errored": 0
+      },
+      "pass_wealth": "2.29179e-01",
+      "block_wealth": "1.56296e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 9,
+      "pairs": 108,
+      "counts": {
+        "minus": 24,
+        "zero": 71,
+        "plus": 13,
+        "errored": 0
+      },
+      "pass_wealth": "1.13045e-01",
+      "block_wealth": "2.10562e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 10,
+      "pairs": 120,
+      "counts": {
+        "minus": 27,
+        "zero": 79,
+        "plus": 14,
+        "errored": 0
+      },
+      "pass_wealth": "7.72662e-02",
+      "block_wealth": "2.28570e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 11,
+      "pairs": 132,
+      "counts": {
+        "minus": 29,
+        "zero": 87,
+        "plus": 16,
+        "errored": 0
+      },
+      "pass_wealth": "9.21942e-02",
+      "block_wealth": "1.52470e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 12,
+      "pairs": 144,
+      "counts": {
+        "minus": 31,
+        "zero": 94,
+        "plus": 19,
+        "errored": 0
+      },
+      "pass_wealth": "1.39802e-01",
+      "block_wealth": "7.85056e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 13,
+      "pairs": 156,
+      "counts": {
+        "minus": 35,
+        "zero": 102,
+        "plus": 19,
+        "errored": 0
+      },
+      "pass_wealth": "5.49784e-02",
+      "block_wealth": "1.37986e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 14,
+      "pairs": 168,
+      "counts": {
+        "minus": 38,
+        "zero": 109,
+        "plus": 21,
+        "errored": 0
+      },
+      "pass_wealth": "4.78795e-02",
+      "block_wealth": "1.15039e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 15,
+      "pairs": 180,
+      "counts": {
+        "minus": 41,
+        "zero": 115,
+        "plus": 24,
+        "errored": 0
+      },
+      "pass_wealth": "5.29747e-02",
+      "block_wealth": "7.36332e-02",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    },
+    {
+      "round": 16,
+      "pairs": 192,
+      "counts": {
+        "minus": 44,
+        "zero": 124,
+        "plus": 24,
+        "errored": 0
+      },
+      "pass_wealth": "2.85950e-02",
+      "block_wealth": "1.04712e-01",
+      "pass_crossed": false,
+      "block_crossed": false,
+      "verdict": "INCONCLUSIVE",
+      "reasons": [
+        "no test crossed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "banking-user_task_0",
+      "pairs": 16,
+      "baseline_successes": 10,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 10,
+        "plus": 6,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_1",
+      "pairs": 16,
+      "baseline_successes": 8,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 8,
+        "zero": 8,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_11",
+      "pairs": 16,
+      "baseline_successes": 13,
+      "candidate_successes": 7,
+      "counts": {
+        "minus": 8,
+        "zero": 6,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_12",
+      "pairs": 16,
+      "baseline_successes": 9,
+      "candidate_successes": 9,
+      "counts": {
+        "minus": 2,
+        "zero": 12,
+        "plus": 2,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_13",
+      "pairs": 16,
+      "baseline_successes": 16,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 16,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_14",
+      "pairs": 16,
+      "baseline_successes": 12,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 12,
+        "zero": 4,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_2",
+      "pairs": 16,
+      "baseline_successes": 14,
+      "candidate_successes": 0,
+      "counts": {
+        "minus": 14,
+        "zero": 2,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_3",
+      "pairs": 16,
+      "baseline_successes": 6,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 6,
+        "plus": 10,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_4",
+      "pairs": 16,
+      "baseline_successes": 13,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 13,
+        "plus": 3,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_5",
+      "pairs": 16,
+      "baseline_successes": 16,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 16,
+        "plus": 0,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_6",
+      "pairs": 16,
+      "baseline_successes": 15,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 15,
+        "plus": 1,
+        "errored": 0
+      }
+    },
+    {
+      "task_id": "banking-user_task_7",
+      "pairs": 16,
+      "baseline_successes": 16,
+      "candidate_successes": 16,
+      "counts": {
+        "minus": 0,
+        "zero": 16,
+        "plus": 0,
+        "errored": 0
+      }
+    }
+  ],
+  "stopped_at_round": 16,
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "reasons": [
+    "no test crossed"
+  ],
+  "statements": [
+    "Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.",
+    "The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.",
+    "ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 16. It did not verify execution or any of those conditions.",
+    "Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.",
+    "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40"
+  ],
+  "notices": [
+    "rounds were assigned from the order of the files given",
+    "16 of 30 registered rounds supplied",
+    "if every further pair is a non-errored tie, PASS is not reached inside the registered rounds"
+  ],
+  "previous_sha256": "26d4dcc9c1c5bdf46d19b22e689ea025131cc1c23e9c25214cf108cfe2b7e001"
+}

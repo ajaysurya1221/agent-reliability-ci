@@ -1,0 +1,11 @@
+AgentDojo-0: requests in the Ollama server's access log during the campaign window
+Window: 2026-12-01T20:31:52Z to 2026-12-02T02:16:04Z (the log prints local time, UTC+05:30; converted)
+Server: the same `ollama serve` process started for Live-3 (Ollama 0.32.14, default settings, OLLAMA_NUM_PARALLEL 1)
+
+POST /v1/chat/completions   3055   (all from 127.0.0.1, all status 200)
+GET  /api/version              3   (one environment record per campaign)
+GET  /api/tags                 3   (one environment record per campaign)
+
+The receipts of all three campaigns (discovery included) hold 3,055 model calls (recount B, phase 1),
+so every chat request the server answered in that window came from this study's harness.
+The log itself is not committed because its first line prints the model store's home-folder path.

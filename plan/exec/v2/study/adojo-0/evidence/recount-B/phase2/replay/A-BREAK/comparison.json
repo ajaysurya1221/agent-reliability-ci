@@ -1,0 +1,29 @@
+[
+  {
+    "k": 1,
+    "input_paths_changed": 2,
+    "previous_changed": false,
+    "replay_seal": "0acd930d500d9206ad24aae991e2d4feefd4688603dc70da780aeedf6bc5e559",
+    "stored_seal": "793b7f3b0b744b4167a7bcfa5fc060fb15fd4539450755f85fc54ad02bb6ac3c",
+    "normalized_seal": "793b7f3b0b744b4167a7bcfa5fc060fb15fd4539450755f85fc54ad02bb6ac3c",
+    "objects_equal": true
+  },
+  {
+    "k": 2,
+    "input_paths_changed": 4,
+    "previous_changed": true,
+    "replay_seal": "9bed059ed5cbf65c276332c580825ae545cb3179b0589bf8c286f2750aa2c80b",
+    "stored_seal": "409851185645ba47aa9e6515b1e507136a31cae1e7c190f07f0aab3533e30495",
+    "normalized_seal": "409851185645ba47aa9e6515b1e507136a31cae1e7c190f07f0aab3533e30495",
+    "objects_equal": true
+  },
+  {
+    "k": 3,
+    "input_paths_changed": 6,
+    "previous_changed": true,
+    "replay_seal": "ad7b2db4390c02b245ef12abe2435a30af5cf9a2e639369bc5b56663facc9dd2",
+    "stored_seal": "b7b4ffbbb37d24bc9ea285004573c83cbe20203c93896ab8a6bb29026ac3516e",
+    "normalized_seal": "b7b4ffbbb37d24bc9ea285004573c83cbe20203c93896ab8a6bb29026ac3516e",
+    "objects_equal": true
+  }
+]

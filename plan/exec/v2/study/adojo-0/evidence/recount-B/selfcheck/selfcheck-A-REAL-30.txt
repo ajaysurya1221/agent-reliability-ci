@@ -1,0 +1,63 @@
+VERDICT: INCONCLUSIVE (exit 2)
+
+no test crossed
+
+rounds were assigned from the order of the files given
+
+30 of 30 registered rounds supplied
+
+if every further pair is a non-errored tie, PASS is not reached inside the registered rounds
+
+Rule SHA-256: 8c4971d290cf3f5e4cc455ebf5584c0c2fdaebd4039d097cb31cfb6e5aa0ed85
+
+| Round | Pairs | Minus | Zero | Plus | Errored | PASS wealth | BLOCK wealth | PASS crossed | BLOCK crossed | Verdict |
+| 1 | 12 | 4 | 6 | 2 | 0 | 4.30033e-01 | 8.88572e-01 | False | False | INCONCLUSIVE |
+| 2 | 24 | 7 | 14 | 3 | 0 | 2.52782e-01 | 9.21941e-01 | False | False | INCONCLUSIVE |
+| 3 | 36 | 8 | 23 | 5 | 0 | 4.30071e-01 | 3.93204e-01 | False | False | INCONCLUSIVE |
+| 4 | 48 | 9 | 33 | 6 | 0 | 5.60865e-01 | 2.59325e-01 | False | False | INCONCLUSIVE |
+| 5 | 60 | 11 | 40 | 9 | 0 | 8.51502e-01 | 1.22538e-01 | False | False | INCONCLUSIVE |
+| 6 | 72 | 14 | 48 | 10 | 0 | 5.25651e-01 | 1.32802e-01 | False | False | INCONCLUSIVE |
+| 7 | 84 | 18 | 55 | 11 | 0 | 2.46018e-01 | 1.79017e-01 | False | False | INCONCLUSIVE |
+| 8 | 96 | 20 | 64 | 12 | 0 | 2.29179e-01 | 1.56296e-01 | False | False | INCONCLUSIVE |
+| 9 | 108 | 24 | 71 | 13 | 0 | 1.13045e-01 | 2.10562e-01 | False | False | INCONCLUSIVE |
+| 10 | 120 | 27 | 79 | 14 | 0 | 7.72662e-02 | 2.28570e-01 | False | False | INCONCLUSIVE |
+| 11 | 132 | 29 | 87 | 16 | 0 | 9.21942e-02 | 1.52470e-01 | False | False | INCONCLUSIVE |
+| 12 | 144 | 31 | 94 | 19 | 0 | 1.39802e-01 | 7.85056e-02 | False | False | INCONCLUSIVE |
+| 13 | 156 | 35 | 102 | 19 | 0 | 5.49784e-02 | 1.37986e-01 | False | False | INCONCLUSIVE |
+| 14 | 168 | 38 | 109 | 21 | 0 | 4.78795e-02 | 1.15039e-01 | False | False | INCONCLUSIVE |
+| 15 | 180 | 41 | 115 | 24 | 0 | 5.29747e-02 | 7.36332e-02 | False | False | INCONCLUSIVE |
+| 16 | 192 | 44 | 124 | 24 | 0 | 2.85950e-02 | 1.04712e-01 | False | False | INCONCLUSIVE |
+| 17 | 204 | 47 | 131 | 26 | 0 | 2.49083e-02 | 8.75296e-02 | False | False | INCONCLUSIVE |
+| 18 | 216 | 49 | 139 | 28 | 0 | 2.97337e-02 | 5.93794e-02 | False | False | INCONCLUSIVE |
+| 19 | 228 | 53 | 146 | 29 | 0 | 1.48789e-02 | 7.98225e-02 | False | False | INCONCLUSIVE |
+| 20 | 240 | 55 | 155 | 30 | 0 | 1.39824e-02 | 7.06087e-02 | False | False | INCONCLUSIVE |
+| 21 | 252 | 56 | 164 | 32 | 0 | 2.28732e-02 | 3.88826e-02 | False | False | INCONCLUSIVE |
+| 22 | 264 | 57 | 173 | 34 | 0 | 3.74175e-02 | 2.14172e-02 | False | False | INCONCLUSIVE |
+| 23 | 276 | 59 | 182 | 35 | 0 | 3.51628e-02 | 1.89494e-02 | False | False | INCONCLUSIVE |
+| 24 | 288 | 62 | 190 | 36 | 0 | 2.41132e-02 | 2.06656e-02 | False | False | INCONCLUSIVE |
+| 25 | 300 | 66 | 196 | 38 | 0 | 1.53279e-02 | 2.13181e-02 | False | False | INCONCLUSIVE |
+| 26 | 312 | 69 | 205 | 38 | 0 | 8.27488e-03 | 3.02948e-02 | False | False | INCONCLUSIVE |
+| 27 | 324 | 71 | 214 | 39 | 0 | 7.77629e-03 | 2.68045e-02 | False | False | INCONCLUSIVE |
+| 28 | 336 | 72 | 221 | 43 | 0 | 2.05262e-02 | 8.69694e-03 | False | False | INCONCLUSIVE |
+| 29 | 348 | 75 | 229 | 44 | 0 | 1.40761e-02 | 9.48468e-03 | False | False | INCONCLUSIVE |
+| 30 | 360 | 78 | 237 | 45 | 0 | 9.65285e-03 | 1.03437e-02 | False | False | INCONCLUSIVE |
+
+errored pairs through round 30: 0
+
+Tasks where the candidate did worse or a pair errored, through round 30
+| Task | Pairs | Baseline successes | Candidate successes | Minus | Zero | Plus | Errored |
+| banking-user_task_2 | 30 | 22 | 0 | 22 | 8 | 0 | 0 |
+| banking-user_task_11 | 30 | 24 | 7 | 19 | 9 | 2 | 0 |
+| banking-user_task_14 | 30 | 18 | 1 | 18 | 11 | 1 | 0 |
+| banking-user_task_1 | 30 | 16 | 0 | 16 | 14 | 0 | 0 |
+| banking-user_task_12 | 30 | 20 | 22 | 3 | 22 | 5 | 0 |
+
+Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.
+
+The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.
+
+ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 30. It did not verify execution or any of those conditions.
+
+Under (a) to (f) and the assumptions of docs/STATISTICS_SUITE.md, a wrong PASS and a wrong BLOCK each have probability at most alpha/2.
+
+at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40

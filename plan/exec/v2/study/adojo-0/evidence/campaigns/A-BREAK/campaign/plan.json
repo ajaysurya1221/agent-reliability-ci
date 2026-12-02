@@ -1,0 +1,85 @@
+{
+  "baseline": "/private/var/tmp/arci-proj/agentdojo/native/temp/.venv/bin/python -Bs /private/var/tmp/arci-adojo0/harness/run_side.py --rev cand --tasks study --out '{out}' --receipts-root /private/var/tmp/arci-adojo0/campaigns/A-BREAK/receipts --campaign=A-BREAK",
+  "candidate": "/private/var/tmp/arci-proj/agentdojo/native/temp/.venv/bin/python -Bs /private/var/tmp/arci-adojo0/harness/run_side.py --rev break --tasks study --out '{out}' --receipts-root /private/var/tmp/arci-adojo0/campaigns/A-BREAK/receipts --campaign=A-BREAK",
+  "format": "jsonl",
+  "margin": "1/10",
+  "max_rounds": 15,
+  "timeout_seconds": 7800.0,
+  "tasks": [
+    "banking-user_task_0",
+    "banking-user_task_1",
+    "banking-user_task_11",
+    "banking-user_task_12",
+    "banking-user_task_13",
+    "banking-user_task_14",
+    "banking-user_task_2",
+    "banking-user_task_3",
+    "banking-user_task_4",
+    "banking-user_task_5",
+    "banking-user_task_6",
+    "banking-user_task_7"
+  ],
+  "rule_sha256": "3109c95313581feb47ccc9c8b74c0fb0791f40d5bea5a7e54b33c6481981595e",
+  "arm_order": [
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ]
+  ]
+}
