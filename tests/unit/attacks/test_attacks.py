@@ -984,14 +984,16 @@ def test_pathname_that_is_not_utf8_is_a_published_input_error(tmp_path: Path) ->
         assert findings(out)["verdict"] == "ERROR"
 
 
-@pytest.mark.parametrize(("successes", "alone"), [(0, 2), (30, 1)])
+@pytest.mark.parametrize("successes", [0, 20])
 def test_one_argument_given_twice_is_refused_even_if_the_first_open_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, successes: int, alone: int
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, successes: int
 ) -> None:
-    rule = rule_file(tmp_path, margin="1/10") if successes else rule_file(tmp_path, CASES[:8])
+    rule = rule_file(tmp_path)
     run = run_file(tmp_path, 1, successes)
-    if not successes:
-        Path(run).write_text("task_id,outcome\n" + "".join(f"{c},pass\n" for c in CASES[:8]))
+    # One round alone decides neither way, with 3 of 108 or with 20 of 108 successes.
+    alone = tmp_path / "alone"
+    assert check_attacks(rule, [run_file(tmp_path, 1, successes or 3)], alone) == 2
+    run = run_file(tmp_path, 1, successes or 3)
     original, opened = Path.open, []
 
     def flaky(path: Path, *args: Any, **kwargs: Any) -> Any:
@@ -1043,10 +1045,99 @@ def test_a_result_replaced_during_publication_is_never_reported_as_ours(
     assert (out / "decision.json").read_text() == "{}"
 
 
-def test_output_name_that_is_not_utf8_exits_3_with_closed_output(tmp_path: Path) -> None:
+def test_output_name_that_is_not_utf8_exits_3_with_a_closed_pipe(tmp_path: Path) -> None:
     rule = rule_file(tmp_path)
     run = run_file(tmp_path, 1, 0)
     bad = os.fsencode(str(tmp_path)) + b"/out-\xff"
-    script = 'exec "$0" check-attacks "$1" --runs "$2" --out "$3" >&-'
-    done = subprocess.run(["/bin/sh", "-c", script, str(CLI), rule, run, bad], capture_output=True)
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    try:
+        done = subprocess.run(
+            [
+                os.fsencode(str(CLI)),
+                b"check-attacks",
+                os.fsencode(rule),
+                b"--runs",
+                os.fsencode(run),
+                b"--out",
+                bad,
+            ],
+            stdout=write_end,
+            stderr=subprocess.DEVNULL,
+        )
+    finally:
+        os.close(write_end)
     assert done.returncode == 3
+
+
+@pytest.mark.parametrize("ending", ["/", "/."])
+@pytest.mark.parametrize("which", ["run", "rule", "previous"])
+def test_file_argument_that_names_a_directory_position_is_refused(
+    tmp_path: Path, ending: str, which: str
+) -> None:
+    rule = rule_file(tmp_path)
+    runs = [run_file(tmp_path, 1, 8), run_file(tmp_path, 2, 0)]
+    first = tmp_path / "first"
+    assert check_attacks(rule, runs[:1], first) == 2
+    previous: str | None = str(first / "decision.json")
+    if which == "run":
+        runs = [path + ending for path in runs]
+        previous = None
+    elif which == "rule":
+        rule, previous = rule + ending, None
+    else:
+        previous = f"{previous}{ending}"
+    out = tmp_path / "out"
+    assert check_attacks(rule, runs, out, previous=previous) == 3
+    assert "is not a file path" in read_decision(out).reasons[0]
+
+
+def test_same_name_error_names_the_arguments_in_a_stable_order(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 0)
+    reasons = set()
+    for number in range(6):
+        out = tmp_path / f"out-{number}"
+        assert check_attacks(rule, [run, "./" + os.path.relpath(run), run], out) == 3
+        reasons.add(read_decision(out).reasons[0])
+    assert len(reasons) == 1
+
+
+def test_an_entry_that_already_exists_in_the_stage_is_not_ours_to_remove(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result"
+    original = Path.mkdir
+
+    def occupied(path: Path, *args: Any, **kwargs: Any) -> None:
+        if path.name == "reference":
+            original(path)
+            (path / "theirs.txt").write_text("theirs")
+            raise FileExistsError(str(path))
+        original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", occupied)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    stages = list(tmp_path.glob(".arci-attacks-*"))
+    assert len(stages) == 1 and (stages[0] / "reference" / "theirs.txt").read_text() == "theirs"
+    assert not out.exists()
+
+
+def test_a_decision_swapped_inside_the_stage_is_never_reported_as_ours(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rule = rule_file(tmp_path)
+    other = tmp_path / "other"
+    assert check_attacks(rule, [run_file(tmp_path, 9, 60)], other) == 1
+    foreign = (other / "decision.json").read_bytes()
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def swap_file_then_rename(path: Path, target: Path) -> Path:
+        (path / "decision.json").write_bytes(foreign)
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", swap_file_then_rename)
+    capsys.readouterr()
+    assert check_attacks(rule, [run_file(tmp_path, 1, 0)], out) == 3
+    assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"

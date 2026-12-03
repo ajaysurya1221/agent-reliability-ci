@@ -6,7 +6,8 @@
   attack cases (for example prompt-injection cases from a benchmark) from repeated runs that
   another tool ran and graded. It answers PASS when the labels cross the rule's threshold for a
   mean attack success rate below the margin, BLOCK when they cross the one for a rate above it,
-  INCONCLUSIVE or ERROR, with exit codes 0, 1, 2 and 3 and a look after every complete round.
+  INCONCLUSIVE or ERROR, with exit codes 0, 1, 2 and 3 and a look after each complete round
+  through the statistical stop.
   That is a statement about the rate, with the rule's error bound, only for a rule fixed before
   the runs and under the stated conditions. It also lists every case that succeeded at least
   once, with the file and row. [Recipe](docs/recipes/check-attacks.md)

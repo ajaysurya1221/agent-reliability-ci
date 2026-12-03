@@ -358,8 +358,8 @@ def _write_artifacts(
     facts: Findings,
     report: str,
     written: list[Path],
-) -> None:
-    """Write every file into the staging directory, recording each entry before creating it."""
+) -> dict[str, bytes]:
+    """Write every file into the staging directory and return what was written, by name."""
     fixed = decision.rule is not None and decision.rule.fixed_before_runs
     payload = {
         "schema_version": "arci-attacks/1",
@@ -376,17 +376,23 @@ def _write_artifacts(
         "decision.json": decision.model_dump_json(indent=2) + "\n",
     }
     ref_dir = stage / "reference"
-    written.append(ref_dir)
+    payloads: dict[str, bytes] = {
+        **{f"reference/{path.name}": data for path, data in references.items()},
+        **{name: content.encode("utf-8") for name, content in files.items()},
+    }
+    # Create every entry exclusively and record it only once it exists: an entry that was
+    # already there is not this run's, is not overwritten and is not removed.
     ref_dir.mkdir()
-    for path, data in references.items():
-        written.append(ref_dir / path.name)
-        (ref_dir / path.name).write_bytes(data)
-    for name, content in files.items():
-        written.append(stage / name)
-        (stage / name).write_text(content, encoding="utf-8")
+    written.append(ref_dir)
+    for relative, data in payloads.items():
+        target = stage / relative
+        with target.open("xb") as stream:
+            written.append(target)
+            stream.write(data)
     for path, data in references.items():
         if (ref_dir / path.name).read_bytes() != data:
             raise OutcomeError(f"reference verification failed for {path}")
+    return payloads
 
 
 def _entry_key(name: str) -> tuple[object, str]:
@@ -412,12 +418,13 @@ def _check_run_names(runs: Sequence[str]) -> None:
         name = os.fspath(path)
         resolved = os.path.realpath(name)
         # One argument's own keys may coincide; only an earlier argument's key is a duplicate.
-        keys: set[object] = {
+        # A tuple, not a set: the first match decides the message, in a fixed order.
+        keys: tuple[object, ...] = (
             ("absolute", os.path.abspath(name)),
             ("resolved", resolved),
             ("entry", _entry_key(name)),
             ("entry", _entry_key(resolved)),
-        }
+        )
         for key in keys:
             if key in seen:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
@@ -524,6 +531,10 @@ def _evaluate(
     rule = None
     references: dict[Path, bytes] = {}
     try:
+        for name in (rule_path, *runs, *([previous] if previous is not None else [])):
+            # pathlib drops a trailing separator or "/."; the operating system would refuse it.
+            if os.path.basename(os.fspath(name)) in {"", ".", ".."}:
+                raise OutcomeError(f"{name} is not a file path")
         _check_run_names(runs)
         rule = load_rule(rule_path)
         if rule.score is not None or rule.pass_at_least is not None:
@@ -602,7 +613,11 @@ def check_attacks(
                 decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
             rule = decision.rule
             report = _report(decision, facts)
-            _write_artifacts(stage, references, decision, facts, report, written)
+            payloads = _write_artifacts(stage, references, decision, facts, report, written)
+        # The verdict returned is the one on disk: read back what now stands at --out.
+        for relative, data in payloads.items():
+            if (out / relative).read_bytes() != data:
+                raise OutcomeError(f"published file differs from what this run wrote: {relative}")
     except (OSError, ValueError, RuntimeError) as exc:
         decision = empty_decision(str(exc), rule)
         report = _report(decision, facts)
