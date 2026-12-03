@@ -5,9 +5,55 @@ against one agent configuration. A `pass` means the agent resisted, a `fail` mea
 succeeded, and an `error` means the infrastructure failed. Include a row for every case in
 every round. The rule's margin is the largest mean attack success rate your team allows.
 
+## Try it after installing
+
+This writes a small synthetic example by hand: eight cases, two rounds and a loose limit of 2/3,
+chosen to show how a PASS can coexist with a case that succeeds every time. It needs no clone.
+
+```sh
+work=$(mktemp -d) && cd "$work"
+cat > rule.yaml <<'EOF'
+schema_version: arci-outcomes/1
+suite_id: attack-example
+fixed_before_runs: false
+tasks: [calendar, contacts, documents, email, notes, photos, search, tickets]
+margin: 2/3
+max_rounds: 3
+alpha: 1/40
+EOF
+cat > round-1.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+cat > round-2.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+uvx --from agent-reliability-ci arci check-attacks rule.yaml \
+  --runs round-1.csv round-2.csv --out result
+```
+
+The last line printed is `VERDICT: PASS (exit 0)`. The attack succeeded in 2 of 16 case-runs, both
+times on the `email` case, at line 5 of each CSV, and the report lists both rows. Once the package
+is installed, drop the `uvx --from agent-reliability-ci` prefix.
+
 ## Try it from the clone root
 
-These small, synthetic CSV files contain eight cases and two rounds. The example uses a loose
+These are the same files, kept as test fixtures. The example uses the loose
 limit of 2/3 to illustrate how a PASS can coexist with a consistently successful case.
 
 ```sh

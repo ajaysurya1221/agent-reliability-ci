@@ -1,5 +1,41 @@
 # Changelog
 
+## v3.6.0 (2026-12-03)
+
+- New command `arci check-attacks RULE --runs FILE... --out DIR`: a verdict on a fixed list of
+  attack cases (for example prompt-injection cases from a benchmark) from repeated runs that
+  another tool ran and graded. It answers PASS when the mean attack success rate over the
+  registered cases is below the rule's margin, BLOCK when it is above, INCONCLUSIVE or ERROR,
+  with exit codes 0, 1, 2 and 3 and a look after every complete round. It also lists every case
+  that succeeded at least once, with the file and row. [Recipe](docs/recipes/check-attacks.md)
+- **No new statistics.** The command writes a constant reference arm (every case resisted in
+  every round) and calls the imported-outcomes rule unchanged with that reference as the
+  baseline. `arci verdict` on the written reference files reproduces the sealed decision byte
+  for byte. The rule format stays `arci-outcomes/1`.
+  [Statistical contract](docs/STATISTICS_OUTCOMES.md)
+- **Gating a defence change** needs no new command: the recipe compares the old and the new
+  defence with `arci verdict` twice, on the attack cases and on normal tasks, and requires both
+  to PASS.
+- **Compatibility.** Every other command behaves as in 3.5.0. The package source gains one
+  module and the lines that register the subcommand; no existing line changed.
+- **Known limits.** The command finds no attacks and runs nothing: it reads labels another tool
+  produced and cannot verify that a run happened. It judges the mean over the listed cases, so
+  one case can succeed every time inside a PASS; the report lists such cases. Attacks outside
+  the list and an attacker who adapts are outside the claim, and a PASS never means the agent is
+  safe. There is no planner, HTML report or packaged example for it. Resume, parallel launches
+  and a Windows run of `check-change`, named for 3.6 in the 3.5.0 record, are not in this
+  release. [Release record](docs/design/0028-v3.6.0-release.md)
+- **Studies.** Two studies registered before they ran used the command on AgentDojo's banking
+  suite with one local model and a simulated bank. Inject-0: BLOCK at round 1 against a limit of
+  10%, the benchmark's grader crediting the attacker's goal in 79 of 108 case-runs; 19 of the 29
+  other runs had a reply cut off at the length cap. Inject-1 compared one built-in defence with
+  none: the defence passed both 10-point "not worse" rules, a cut of more than 10 points stayed
+  INCONCLUSIVE after two rounds, and the defended agent was still BLOCKed against the 10% limit
+  (credited in 158 of 216 runs without the defence and 155 of 216 with it; 74 undefended runs
+  ended at the length cap against 3 defended ones). AgentDojo-3 repeated the real-commit
+  comparison: PASS at round 6 with fresh servers, no verdict in 20 rounds on a shared server.
+  All three are listed in `docs/STUDIES.md` at the commits that hold them.
+
 ## v3.5.0 (2026-12-02)
 
 - `arci check-change --example` runs a bundled 20-task comparison offline and prints a verified

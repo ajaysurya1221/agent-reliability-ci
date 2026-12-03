@@ -140,6 +140,7 @@ esac
 
 timed "arci --help" arci --help
 timed "python -m arci --help" python -m arci --help
+timed "arci check-attacks --help" arci check-attacks --help
 
 example "arci logs --example" arci logs --example
 if [ -n "$second_wheel" ]; then

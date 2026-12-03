@@ -56,7 +56,7 @@ PASS exits 0 when the evidence puts the mean loss below your margin on these tas
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.5.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.6.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -97,6 +97,7 @@ The bar of 40 keeps a wrong BLOCK and a wrong PASS each at or below 1 in 40, und
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
+| Attack cases that another tool ran and graded | [`arci check-attacks`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md) | PASS, BLOCK or INCONCLUSIVE on the mean attack success rate against your limit, and every case that succeeded. Never a statement that the agent is safe |
 
 ## Stronger gates (3.5)
 
