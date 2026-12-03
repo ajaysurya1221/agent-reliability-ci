@@ -1091,10 +1091,8 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     attacks.add_argument("rule", metavar="RULE")
     attacks.add_argument("--runs", nargs="+", required=True, metavar="FILE")
-    attacks.add_argument("--out", required=True, type=Path, metavar="DIR")
-    attacks.add_argument(
-        "--format", choices=("auto", "csv", "jsonl", "junit", "inspect"), default="auto"
-    )
+    attacks.add_argument("--out", required=True, metavar="DIR")
+    attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
     change = commands.add_parser(
@@ -1255,7 +1253,7 @@ def _dispatch(values: dict[str, object]) -> int:
         return check_attacks(
             cast(str, values["rule"]),
             cast(list[str], values["runs"]),
-            cast(Path, values["out"]),
+            cast(str, values["out"]),
             fmt=cast(str, values["format"]),
             previous=cast(str | None, values["previous"]),
         )
@@ -1651,6 +1649,8 @@ def _outcomes_main(arguments: list[str]) -> int:
     try:
         options = _outcome_options(arguments)
         values = cast(dict[str, object], vars(_parser().parse_args(arguments)))
+        if values["command"] == "check-attacks":
+            return _dispatch(values)
         if values["command"] == "verdict":
             if values["example"]:
                 if values["rule"] is not None or options - {
@@ -1692,7 +1692,7 @@ def main(argv: list[str] | None = None) -> int:
             from arci.logs.cli import main as logs_main
 
             return logs_main(arguments[1:])
-        if arguments and arguments[0] in ("verdict", "verdict-rule"):
+        if arguments and arguments[0] in ("verdict", "verdict-rule", "check-attacks"):
             return _outcomes_main(arguments)
         if arguments[:2] == ["plan", "change"] and not Path("change").is_file():
             from arci.plan_change import main as plan_change_main

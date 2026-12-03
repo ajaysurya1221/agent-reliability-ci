@@ -2,6 +2,9 @@
 
 2 Dec 2026. Branch `v3/attacks`. Not released, not merged; for the owner's decision.
 
+Note, 3 Dec 2026: the maintainer merged the branch as pull request 56, and the command is first
+released in 3.6.0 ([record 0028](../../../../docs/design/0028-v3.6.0-release.md)). The text below is unchanged.
+
 ## What it is
 
 A team that wants to know how prone an agent is to prompt-injection attacks has, from a benchmark or a

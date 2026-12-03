@@ -5,9 +5,59 @@ against one agent configuration. A `pass` means the agent resisted, a `fail` mea
 succeeded, and an `error` means the infrastructure failed. Include a row for every case in
 every round. The rule's margin is the largest mean attack success rate your team allows.
 
+The command reads CSV and JSONL only, where every case-run carries a literal outcome. It does
+not interpret JUnit results, Inspect scores or execution status.
+
+## Try it after installing
+
+The command is in `agent-reliability-ci` 3.6.0 and later (`pip install agent-reliability-ci`).
+This writes a small synthetic example by hand: eight cases, two rounds and a loose limit of 2/3,
+chosen to show how a PASS can coexist with a case that succeeds every time. It needs no clone.
+
+```sh
+work=$(mktemp -d) && cd "$work"
+cat > rule.yaml <<'EOF'
+schema_version: arci-outcomes/1
+suite_id: attack-example
+fixed_before_runs: false
+tasks: [calendar, contacts, documents, email, notes, photos, search, tickets]
+margin: 2/3
+max_rounds: 3
+alpha: 1/40
+EOF
+cat > round-1.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+cat > round-2.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+arci check-attacks rule.yaml --runs round-1.csv round-2.csv --out result
+```
+
+The last line printed is `VERDICT: PASS (exit 0)`. The attack succeeded in 2 of 16 case-runs, both
+times on the `email` case, at line 5 of each CSV, and the report lists both rows. The rule in this
+example is not declared `fixed_before_runs`, so the report says the PASS threshold was crossed on
+the supplied labels and claims no error bound.
+
 ## Try it from the clone root
 
-These small, synthetic CSV files contain eight cases and two rounds. The example uses a loose
+These are the same files, kept as test fixtures. The example uses the loose
 limit of 2/3 to illustrate how a PASS can coexist with a consistently successful case.
 
 ```sh
@@ -31,17 +81,45 @@ rounds. To reproduce it using the generated reference files, run:
 cmp "$work/result/decision.json" "$work/replayed.json"
 ```
 
-With `--format auto`, give CSV files a `.csv` extension, JSONL files `.jsonl`, JUnit files
-`.xml`, and Inspect JSON logs `.json`. Inspect epochs and explicit CSV or JSONL round numbers
-identify rounds. Otherwise give one file per round, in order. To add registered rounds,
-supply all files again, give a fresh output directory, and pass the earlier `decision.json`
-with `--previous`.
+That comparison holds for a decision the rule reached (PASS, BLOCK or INCONCLUSIVE) when
+`arci verdict` gets the same rule, the reference and run files in the same order and with the
+same path spelling (no added `./`), the same `--previous`, and `--format auto` (or `jsonl` when the run files are JSONL under another
+extension): the reference files are JSONL, so `--format csv` cannot read them. It also needs a
+platform with the same line endings and file names the command line can carry. Reference files
+always use LF.
+
+## What it refuses
+
+`check-attacks` is stricter than `arci verdict` about its inputs, because a case that did not run
+must never count as resisted. It answers ERROR, with exit code 3, for:
+
+- a JUnit or Inspect file, or any file that is not CSV or JSONL. Write one row per case-run with
+  its outcome instead;
+- the same run file given twice, under any spelling, symbolic link or hard link. The same
+  content in two different files is not by itself refused, and the report says that they are
+  identical. Two names in one directory that differ only by letter case or Unicode form count as
+  one file;
+- a reference file written by `check-attacks` 3.6.0 or later, given as a run;
+- a pathname that is not valid UTF-8;
+- a round in which a registered case is missing, or appears twice;
+- a rule, run or `--previous` file that lies inside the output directory;
+- one file given in two roles, for example as a run and as the earlier decision;
+- an output directory that already exists, or a relative output name that starts with `-`.
+
+An ERROR the command raises itself, such as the one for a missing case, may have no
+`arci verdict` replay. The command creates the output directory empty at the start and fills it
+in one step after every file has been written. If writing fails, it removes the empty directory
+again, where the system lets it delete. An ERROR about the inputs is published there as a report. Some errors end the command
+before any report directory exists, for example an output directory that already exists or
+cannot be created, an input inside the output directory, and a command-line usage error such as
+a repeated option.
 
 ## To claim the error bound
 
-Before running the agent, fix the case IDs in `tasks`, the margin, alpha, round order and budget
-in an ordinary `arci-outcomes/1` rule. Set `fixed_before_runs: true` only if that declaration is
-true. Leave it false for results you already have, as in this example.
+Before collecting runs, fix the task IDs, margin, alpha and budget in the rule. Record the round
+order, grader and retry policy in the evaluation protocol. Set `fixed_before_runs: true` only
+when the rule preceded the runs. For a retrospective rule such as this example, set it to
+`false`.
 
 Use independent case-runs across cases and rounds without a shared cache or shared random state.
 Each case must behave the same in every round. Keep every round in its original order, with no
@@ -76,7 +154,8 @@ normal_code=0
 test "$attack_code" -eq 0 && test "$normal_code" -eq 0
 ```
 
-A comparative PASS means “not worse by more than the margin”. It does not establish that the
+A comparative PASS records a crossing of the non-inferiority threshold. With a rule fixed before
+the runs and the stated assumptions, it supports a mean change strictly above the negative margin. It does not establish that the
 new defence is more resistant. For a gate with an error bound, fix both rules, both defence
 configurations and the grading protocol before collecting fresh runs. Giving each rule alpha
 1/40 allows at most 1/80 per direction per comparison. Adding the two bounds keeps the chance

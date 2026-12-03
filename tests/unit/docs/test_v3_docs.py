@@ -160,6 +160,25 @@ def test_quickstart_commands_match_the_recipe() -> None:
     assert "docs/recipes/check-change.md#forks-and-secrets)" in quickstart
 
 
+def test_v36_release_record_link() -> None:
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    section = changelog.split("## v3.6.0 (2026-12-03)\n", 1)[1].split("\n## ", 1)[0]
+    record = "docs/design/0028-v3.6.0-release.md"
+    assert f"]({record})" in section
+    assert (ROOT / record).is_file()
+    assert "](docs/recipes/check-attacks.md)" in section
+
+
+def test_check_attacks_install_example_matches_the_fixtures() -> None:
+    recipe = (ROOT / "docs/recipes/check-attacks.md").read_text("utf-8")
+    section = recipe.split("## Try it after installing\n", 1)[1].split("\n## ", 1)[0]
+    fixtures = ROOT / "tests/unit/attacks/fixtures"
+    for name in ("rule.yaml", "round-1.csv", "round-2.csv"):
+        written = section.split(f"cat > {name} <<'EOF'\n", 1)[1].split("EOF\n", 1)[0]
+        assert written == (fixtures / name).read_text("utf-8"), name
+    assert "arci check-attacks rule.yaml" in section
+
+
 def test_v35_release_record_link() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
     section = changelog.split("## v3.5.0 (2026-12-02)\n", 1)[1].split("\n## ", 1)[0]
