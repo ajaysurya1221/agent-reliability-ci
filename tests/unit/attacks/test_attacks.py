@@ -657,7 +657,7 @@ def test_auto_refuses_formats_without_explicit_labels(
         "error",
         "JUnit",
         "Inspect",
-        "absence of a failure",
+        "literal outcome field",
     ]:
         assert required in reason
 
@@ -826,3 +826,83 @@ def test_replaced_reservation_is_left_alone(
     assert list(out.iterdir()) == []
     assert moved.is_dir()
     assert not list(tmp_path.glob(".arci-attacks-*"))
+
+
+def test_names_differing_only_by_case_or_unicode_form_are_one_run(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = Path(run_file(tmp_path, 1, 0))
+    composed = tmp_path / "caf\u00e9.csv"
+    composed.write_bytes(run.read_bytes())
+    pairs = {
+        "case": [str(run), str(run.with_name(run.name.upper()))],
+        "form": [str(composed), str(tmp_path / "cafe\u0301.csv")],
+    }
+    for label, pair in pairs.items():
+        out = tmp_path / f"out-{label}"
+        assert check_attacks(rule, pair, out) == 3
+        assert "same run file supplied twice" in read_decision(out).reasons[0]
+
+
+def test_input_inside_the_output_directory_under_another_spelling(tmp_path: Path) -> None:
+    (tmp_path / "probe").mkdir()
+    if not (tmp_path / "PROBE").exists():
+        pytest.skip("this filesystem distinguishes letter case")
+    rule = rule_file(tmp_path)
+    out = tmp_path / "result"
+    absent = tmp_path / "RESULT" / "reference" / "round-001.jsonl"
+    assert check_attacks(rule, [str(absent)], out) == 3
+    assert not out.exists() and not absent.exists()
+
+
+def test_input_inside_the_output_directory_through_a_link(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    out = tmp_path / "result"
+    (tmp_path / "alias").symlink_to(out, target_is_directory=True)
+    absent = tmp_path / "alias" / "reference" / "round-001.jsonl"
+    assert check_attacks(rule, [str(absent)], out) == 3
+    assert not out.exists() and not absent.exists()
+
+
+def test_nothing_is_cleaned_up_after_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    def refuse(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("no directory may be removed after the result is published")
+
+    monkeypatch.setattr(shutil, "rmtree", refuse)
+    out = tmp_path / "out"
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 0
+    assert read_decision(out).verdict is Verdict.PASS
+    assert list(tmp_path.glob(".*")) == []
+
+
+def test_replay_of_jsonl_under_another_extension_needs_the_jsonl_format(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = tmp_path / "round.data"
+    run.write_text("".join(json.dumps({"task_id": c, "outcome": "pass"}) + "\n" for c in CASES))
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(run)], out, fmt="jsonl") == 0
+    expected = (out / "decision.json").read_bytes()
+    args = [CLI, "verdict", rule, "--baseline", *sorted((out / "reference").iterdir())]
+    args += ["--candidate", str(run)]
+    as_jsonl = tmp_path / "as-jsonl.json"
+    assert subprocess.run([*args, "--format", "jsonl", "--json", as_jsonl]).returncode == 0
+    assert as_jsonl.read_bytes() == expected
+    as_auto = tmp_path / "as-auto.json"
+    done = subprocess.run([*args, "--json", as_auto], capture_output=True)
+    assert done.returncode == 3
+
+
+def test_number_the_reader_cannot_hold_is_a_published_input_error(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = tmp_path / "round.jsonl"
+    rows = [json.dumps({"task_id": c, "outcome": "pass"}) for c in CASES]
+    rows[3] = rows[3][:-1] + ', "extra": 1E+99999999999999999999}'
+    run.write_text("\n".join(rows) + "\n")
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(run)], out) == 3
+    decision = read_decision(out)
+    assert decision.verdict is Verdict.ERROR and not decision.history
+    assert (out / "attacks.md").read_text().splitlines()[-1] == "VERDICT: ERROR (exit 3)"

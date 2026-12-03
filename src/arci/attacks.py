@@ -7,8 +7,10 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
+import unicodedata
 from collections.abc import Generator, Iterator, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
@@ -29,9 +31,9 @@ from arci.outcomes import (
 from arci.schema import Verdict
 
 FORMAT_REFUSAL = (
-    "check-attacks reads only CSV and JSONL, where every case-run carries an explicit "
-    "pass, fail or error. JUnit and Inspect files are refused because they state resistance "
-    "only by the absence of a failure."
+    "check-attacks reads only CSV and JSONL, where every case-run carries a literal outcome "
+    "field: pass, fail or error. It does not interpret JUnit results, Inspect scores or "
+    "execution status."
 )
 
 SCOPE = (
@@ -169,7 +171,8 @@ def _scan(
                     else:
                         facts.errors.append(evidence)
                         case.errors += 1
-        except (ValueError, OSError, csv.Error, RecursionError) as exc:
+        except (ValueError, OSError, ArithmeticError, csv.Error, RecursionError) as exc:
+            # ArithmeticError: a number in the file that the shared reader cannot hold.
             problem = problem or (
                 exc.reason if isinstance(exc, OutcomeError) else text("E6", path=path)
             )
@@ -365,15 +368,47 @@ def _write_artifacts(
             raise OutcomeError(f"reference verification failed for {path}")
 
 
+def _entry_key(name: str) -> tuple[object, str]:
+    """Name a directory entry as a filesystem that ignores case or Unicode form would.
+
+    Deliberately conservative: two names in one directory that differ only by letter case or
+    Unicode form are treated as one file, whatever this filesystem does.
+    """
+    parent, leaf = os.path.split(os.path.abspath(name))
+    where: object
+    try:
+        stat = os.stat(parent)
+        where = (stat.st_dev, stat.st_ino)
+    except OSError:
+        where = unicodedata.normalize("NFKC", parent).casefold()
+    return where, unicodedata.normalize("NFKC", leaf).casefold()
+
+
 def _check_run_names(runs: Sequence[str]) -> None:
-    absolute: dict[str, str] = {}
-    resolved: dict[str, str] = {}
+    """Refuse one file named twice before any file is opened; hard links are caught on open."""
+    seen: dict[object, str] = {}
     for path in runs:
         name = os.fspath(path)
-        for seen, key in ((absolute, os.path.abspath(name)), (resolved, os.path.realpath(name))):
+        for key in (
+            ("absolute", os.path.abspath(name)),
+            ("resolved", os.path.realpath(name)),
+            ("entry", _entry_key(name)),
+        ):
             if key in seen:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
             seen[key] = path
+
+
+def _at_or_inside(path: str, directory: os.stat_result) -> bool:
+    """Whether ``path`` or an existing ancestor of it is that directory, by file identity."""
+    current = Path(os.path.abspath(path))
+    for candidate in (current, *current.parents):
+        try:
+            if os.path.samestat(candidate.stat(), directory):
+                return True
+        except OSError:
+            continue
+    return False
 
 
 @contextmanager
@@ -388,21 +423,30 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
         raise OutcomeError(text("E22", path=out)) from None
     reserved = True
     reservation = None
+    stage: Path | None = None
     try:
         reservation = out.lstat()
-        with tempfile.TemporaryDirectory(dir=out.parent, prefix=".arci-attacks-") as directory:
-            stage = Path(directory)
-            yield stage
-            # Keep staging private until the reports are ready to publish.
-            stage.chmod(reservation.st_mode & 0o777)
-            if not os.path.samestat(reservation, out.lstat()):
-                raise OutcomeError(f"output reservation was replaced: {out}")
-            if os.name == "nt":
-                out.rmdir()
-                reserved = False
-            stage.rename(out)
+        # The same check by file identity: another spelling of the reserved directory
+        # (letter case, Unicode form, a link) is still the output directory.
+        for path in inputs:
+            if _at_or_inside(path, reservation):
+                raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
+        stage = Path(tempfile.mkdtemp(dir=out.parent, prefix=".arci-attacks-"))
+        yield stage
+        # Keep staging private until the reports are ready to publish.
+        stage.chmod(reservation.st_mode & 0o777)
+        if not os.path.samestat(reservation, out.lstat()):
+            raise OutcomeError(f"output reservation was replaced: {out}")
+        if os.name == "nt":
+            out.rmdir()
             reserved = False
+        stage.rename(out)
+        # Published. From here nothing is removed: the staging name is no longer ours.
+        stage = None
+        reserved = False
     finally:
+        if stage is not None:
+            shutil.rmtree(stage, ignore_errors=True)
         if reserved:
             # Keep a concurrent writer's replacement directory or entries.
             with suppress(OSError):

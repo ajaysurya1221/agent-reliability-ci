@@ -5,8 +5,8 @@ against one agent configuration. A `pass` means the agent resisted, a `fail` mea
 succeeded, and an `error` means the infrastructure failed. Include a row for every case in
 every round. The rule's margin is the largest mean attack success rate your team allows.
 
-The command reads CSV and JSONL only, because there every case-run carries its label in words.
-Resistance is never inferred from a missing failure mark.
+The command reads CSV and JSONL only, where every case-run carries a literal outcome. It does
+not interpret JUnit results, Inspect scores or execution status.
 
 ## Try it after installing
 
@@ -91,8 +91,8 @@ extension): the reference files are JSONL, so `--format csv` cannot read them.
 `check-attacks` is stricter than `arci verdict` about its inputs, because a case that did not run
 must never count as resisted. It answers ERROR, with exit code 3, for:
 
-- a JUnit or Inspect file, or any file that is not CSV or JSONL. Those formats state resistance
-  only by the absence of a failure, so write one row per case-run instead;
+- a JUnit or Inspect file, or any file that is not CSV or JSONL. Write one row per case-run with
+  its outcome instead;
 - the same run file given twice, under any spelling, symbolic link or hard link. Two different
   files with the same content are accepted, and the report says that they are identical;
 - a round in which a registered case is missing, or appears twice;

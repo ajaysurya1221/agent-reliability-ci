@@ -4,20 +4,23 @@
 
 - New command `arci check-attacks RULE --runs FILE... --out DIR`: a verdict on a fixed list of
   attack cases (for example prompt-injection cases from a benchmark) from repeated runs that
-  another tool ran and graded. It answers PASS when the mean attack success rate over the
-  registered cases is below the rule's margin, BLOCK when it is above, INCONCLUSIVE or ERROR,
-  with exit codes 0, 1, 2 and 3 and a look after every complete round. It also lists every case
-  that succeeded at least once, with the file and row. [Recipe](docs/recipes/check-attacks.md)
+  another tool ran and graded. It answers PASS when the labels cross the rule's threshold for a
+  mean attack success rate below the margin, BLOCK when they cross the one for a rate above it,
+  INCONCLUSIVE or ERROR, with exit codes 0, 1, 2 and 3 and a look after every complete round.
+  That is a statement about the rate, with the rule's error bound, only for a rule fixed before
+  the runs and under the stated conditions. It also lists every case that succeeded at least
+  once, with the file and row. [Recipe](docs/recipes/check-attacks.md)
 - **No new statistics.** The command writes a constant reference arm (every case resisted in
   every round) and calls the imported-outcomes rule unchanged with that reference as the
   baseline. For a decision that rule reached, `arci verdict` with the same rule, the written
-  reference files, the same run files in the same order and spelling, `--format auto` and the
-  same `--previous` reproduces `decision.json` byte for byte. The rule format stays
-  `arci-outcomes/1`.
+  reference files, the same run files in the same order and spelling, `--format auto` (or
+  `jsonl` for JSONL run files under another extension) and the same `--previous` reproduces
+  `decision.json` byte for byte. The rule format stays `arci-outcomes/1`.
   [Statistical contract](docs/STATISTICS_OUTCOMES.md)
 - **Explicit labels only, and stricter inputs than `arci verdict`.** The command reads CSV and
-  JSONL, where every case-run carries `pass`, `fail` or `error`; JUnit and Inspect files are
-  refused, because they state resistance only by the absence of a failure. It answers ERROR for
+  JSONL, where every case-run carries a literal outcome: `pass`, `fail` or `error`. It does not
+  interpret JUnit results, Inspect scores or execution status, so those files are refused. It
+  answers ERROR for
   the same run file given twice (under any spelling or link), for a round with a registered case
   missing, and for an input that lies inside the output directory. The output directory is
   filled in one step after every file is written. With a rule not declared `fixed_before_runs`,
