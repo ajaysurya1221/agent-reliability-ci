@@ -1141,3 +1141,62 @@ def test_a_decision_swapped_inside_the_stage_is_never_reported_as_ours(
     capsys.readouterr()
     assert check_attacks(rule, [run_file(tmp_path, 1, 0)], out) == 3
     assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"
+
+
+@pytest.mark.parametrize("which", ["run", "rule"])
+def test_name_the_system_refuses_is_not_read_through_a_shorter_spelling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    rule = os.path.relpath(rule_file(tmp_path))
+    run = os.path.relpath(run_file(tmp_path, 1, 0))
+    padding = "./" * 3000
+    with pytest.raises(OSError):
+        os.stat(padding + run)
+    if which == "run":
+        run = padding + run
+    else:
+        rule = padding + rule
+    out = tmp_path / "out"
+    assert check_attacks(rule, [run], out) == 3
+    assert read_decision(out).verdict is Verdict.ERROR
+
+
+def test_an_extra_entry_in_the_published_directory_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def add_then_rename(path: Path, target: Path) -> Path:
+        (path / "reference" / "round-001-copy.jsonl").write_text("theirs")
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", add_then_rename)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"
+    assert (out / "reference" / "round-001-copy.jsonl").read_text() == "theirs"
+
+
+@pytest.mark.parametrize("occupied", ["reference", "decision.json"])
+def test_an_empty_entry_already_in_the_stage_survives_a_failed_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, occupied: str
+) -> None:
+    import tempfile
+
+    out = tmp_path / "result"
+    original = tempfile.mkdtemp
+
+    def prefilled(*args: Any, **kwargs: Any) -> str:
+        stage = Path(original(*args, **kwargs))
+        if occupied == "reference":
+            (stage / occupied).mkdir()
+        else:
+            (stage / occupied).touch()
+        return str(stage)
+
+    monkeypatch.setattr(tempfile, "mkdtemp", prefilled)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    stages = list(tmp_path.glob(".arci-attacks-*"))
+    assert len(stages) == 1 and (stages[0] / occupied).exists()
+    assert not out.exists()

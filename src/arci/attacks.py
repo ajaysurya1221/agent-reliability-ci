@@ -535,6 +535,16 @@ def _evaluate(
             # pathlib drops a trailing separator or "/."; the operating system would refuse it.
             if os.path.basename(os.fspath(name)) in {"", ".", ".."}:
                 raise OutcomeError(f"{name} is not a file path")
+            # A name the system refuses as given (too long, a file used as a directory) must not
+            # be read through the shorter spelling pathlib makes of it.
+            try:
+                os.stat(os.fspath(name))
+            except OSError:
+                if Path(name).exists():
+                    raise OutcomeError(
+                        f"{_printable(os.fspath(name))[:200]} cannot be opened under the "
+                        "spelling given"
+                    ) from None
         _check_run_names(runs)
         rule = load_rule(rule_path)
         if rule.score is not None or rule.pass_at_least is not None:
@@ -614,7 +624,17 @@ def check_attacks(
             rule = decision.rule
             report = _report(decision, facts)
             payloads = _write_artifacts(stage, references, decision, facts, report, written)
-        # The verdict returned is the one on disk: read back what now stands at --out.
+        # The verdict returned is the one on disk: read back what now stands at --out, and
+        # require exactly the entries this run wrote. An extra entry stays, under an ERROR.
+        expected = {"reference", *payloads}
+        found = {
+            (Path(folder) / name).relative_to(out).as_posix()
+            for folder, folders, files in os.walk(out)
+            for name in (*folders, *files)
+        }
+        if found != expected:
+            unexpected = sorted(found ^ expected)[0]
+            raise OutcomeError(f"published directory holds an unexpected entry: {unexpected}")
         for relative, data in payloads.items():
             if (out / relative).read_bytes() != data:
                 raise OutcomeError(f"published file differs from what this run wrote: {relative}")

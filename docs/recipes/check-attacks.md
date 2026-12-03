@@ -106,9 +106,10 @@ must never count as resisted. It answers ERROR, with exit code 3, for:
 An ERROR the command raises itself, such as the one for a missing case, may have no
 `arci verdict` replay. The command creates the output directory empty at the start and fills it
 in one step after every file has been written. If writing fails, it removes the empty directory
-again. An ERROR about the inputs is published there as a report. Three cases end the command
-before any report directory exists: an output directory that already exists, an input inside the
-output directory, and a command-line usage error such as a repeated option.
+again. An ERROR about the inputs is published there as a report. Some errors end the command
+before any report directory exists, for example an output directory that already exists or
+cannot be created, an input inside the output directory, and a command-line usage error such as
+a repeated option.
 
 ## To claim the error bound
 
