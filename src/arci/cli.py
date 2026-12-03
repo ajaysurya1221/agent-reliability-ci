@@ -1086,6 +1086,17 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     convert.add_argument("--prompt", type=int, metavar="N")
     convert.add_argument("--provider", metavar="LABEL")
 
+    attacks = commands.add_parser(
+        "check-attacks", help="judge attack success on a fixed case list", allow_abbrev=False
+    )
+    attacks.add_argument("rule", metavar="RULE")
+    attacks.add_argument("--runs", nargs="+", required=True, metavar="FILE")
+    attacks.add_argument("--out", required=True, type=Path, metavar="DIR")
+    attacks.add_argument(
+        "--format", choices=("auto", "csv", "jsonl", "junit", "inspect"), default="auto"
+    )
+    attacks.add_argument("--previous", metavar="DECISION.json")
+
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
@@ -1237,6 +1248,16 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(Path | None, values["markdown"]),
             cast(Path | None, values["json"]),
             redact_task_ids=cast(bool, values["redact_task_ids"]),
+        )
+    if command == "check-attacks":
+        from arci.attacks import check_attacks
+
+        return check_attacks(
+            cast(str, values["rule"]),
+            cast(list[str], values["runs"]),
+            cast(Path, values["out"]),
+            fmt=cast(str, values["format"]),
+            previous=cast(str | None, values["previous"]),
         )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change

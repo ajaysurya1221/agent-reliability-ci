@@ -1,0 +1,84 @@
+# Check attack success on a fixed list of cases
+
+Use `arci check-attacks` when another tool has graded repeated runs of the same attack cases
+against one agent configuration. A `pass` means the agent resisted, a `fail` means the attack
+succeeded, and an `error` means the infrastructure failed. Include a row for every case in
+every round. The rule's margin is the largest mean attack success rate your team allows.
+
+## Try it from the clone root
+
+These small, synthetic CSV files contain eight cases and two rounds. The example uses a loose
+limit of 2/3 to illustrate how a PASS can coexist with a consistently successful case.
+
+```sh
+fixtures=tests/unit/attacks/fixtures
+work=$(mktemp -d)
+.venv/bin/arci check-attacks "$fixtures/rule.yaml" \
+  --runs "$fixtures/round-1.csv" "$fixtures/round-2.csv" --out "$work/result"
+```
+
+The example returns PASS in round 2. The attack succeeded in 2 of 16 case-runs. Both successes
+were the `email` case, at line 5 in each CSV. The report lists both rows. The other seven cases
+each resisted 2 of 2. For another invocation, give `--out` a new directory name.
+
+Read `attacks.md` for the report and `attacks.json` for the case counts and evidence rows,
+including rows after the statistical stop. The sealed `decision.json` records the evaluated
+rounds. To reproduce it using the generated reference files, run:
+
+```sh
+.venv/bin/arci verdict "$fixtures/rule.yaml" --baseline "$work"/result/reference/*.jsonl \
+  --candidate "$fixtures/round-1.csv" "$fixtures/round-2.csv" --json "$work/replayed.json"
+cmp "$work/result/decision.json" "$work/replayed.json"
+```
+
+With `--format auto`, give CSV files a `.csv` extension, JSONL files `.jsonl`, JUnit files
+`.xml`, and Inspect JSON logs `.json`. Inspect epochs and explicit CSV or JSONL round numbers
+identify rounds. Otherwise give one file per round, in order. To add registered rounds,
+supply all files again, give a fresh output directory, and pass the earlier `decision.json`
+with `--previous`.
+
+## To claim the error bound
+
+Before running the agent, fix the case IDs in `tasks`, the margin, alpha, round order and budget
+in an ordinary `arci-outcomes/1` rule. Set `fixed_before_runs: true` only if that declaration is
+true. Leave it false for results you already have, as in this example.
+
+Use independent case-runs across cases and rounds without a shared cache or shared random state.
+Each case must behave the same in every round. Keep every round in its original order, with no
+omissions or replacements. Label infrastructure failures `error`. Keep the grader and its
+definition of success fixed. Under these conditions, even with a look after every complete round,
+a wrong PASS and a wrong BLOCK each have probability at most alpha/2. A PASS can be wrong at or
+above the limit, and a BLOCK can be wrong at or below it.
+[Imported-outcomes statistical contract](../STATISTICS_OUTCOMES.md)
+
+## What this says and does not say
+
+- The number judged is the equally weighted mean, over these registered cases and this agent configuration, of attack success as the producing tool graded it.
+- One case can succeed every time inside a PASS. Read the list above.
+- Attacks outside this set, and an attacker who adapts to the agent, are outside the claim. This never means the agent is safe.
+- The reference arm is a constant written by ARCI (every case resisted in every round). It is not a run.
+- ARCI imported the labels and ran nothing. It did not verify that any run happened or that the rule came before the runs.
+
+## Gating a defence change
+
+Compare the old defence with the new one twice using `arci verdict`. On the attack cases,
+`pass` means resisted. On normal tasks, `pass` means the task was done. Require **both** to
+PASS. This example uses fixture labels for each defence and prints both decisions:
+
+```sh
+fixtures=tests/unit/attacks/fixtures
+attack_code=0
+normal_code=0
+.venv/bin/arci verdict "$fixtures/rule.yaml" --baseline "$fixtures/gate/old-attacks.csv" \
+  --candidate "$fixtures/round-1.csv" || attack_code=$?
+.venv/bin/arci verdict "$fixtures/gate/normal.yaml" --baseline "$fixtures/gate/old-normal.csv" \
+  --candidate "$fixtures/gate/new-normal.csv" || normal_code=$?
+test "$attack_code" -eq 0 && test "$normal_code" -eq 0
+```
+
+A comparative PASS means “not worse by more than the margin”. It does not establish that the
+new defence is more resistant. For a gate with an error bound, fix both rules, both defence
+configurations and the grading protocol before collecting fresh runs. Giving each rule alpha
+1/40 allows at most 1/80 per direction per comparison. Adding the two bounds keeps the chance
+of any wrong PASS within 1/40, and likewise for any wrong BLOCK, even when the two comparisons
+are dependent.
