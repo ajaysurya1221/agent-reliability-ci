@@ -1300,3 +1300,43 @@ def test_published_files_are_read_back_without_following_a_link(
 
     monkeypatch.setattr(Path, "rename", rename_then_link)
     assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+
+
+def test_output_name_too_long_for_its_own_files_publishes_nothing(tmp_path: Path) -> None:
+    limit = os.pathconf(tmp_path, "PC_PATH_MAX")
+    out = tmp_path
+    while len(os.fsencode(str(out))) < limit - 220:
+        out = out / ("d" * 150)
+    out = out / ("o" * (limit - 12 - len(os.fsencode(str(out))) - 1))
+    assert (
+        len(os.fsencode(str(out))) < limit <= len(os.fsencode(str(out / "reference" / "r.jsonl")))
+    )
+    out.parent.mkdir(parents=True)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    assert not out.exists()
+    assert list(out.parent.glob(".*")) == []
+
+
+def test_folded_names_are_one_file_also_when_reached_through_dot_dot(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    folder = tmp_path / "d"
+    (folder / "gate").mkdir(parents=True)
+    plain, circled = folder / "1.csv", folder / "\u2460.csv"
+    for target in (plain, circled):
+        target.write_bytes(Path(run_file(tmp_path, 1, 0)).read_bytes())
+    runs = [str(folder / "gate" / ".." / plain.name), str(folder / "gate" / ".." / circled.name)]
+    out = tmp_path / "out"
+    assert check_attacks(rule, runs, out) == 3
+    assert "same run file supplied twice" in read_decision(out).reasons[0]
+
+
+@pytest.mark.parametrize("role", ["rule", "previous"])
+def test_one_file_given_in_two_roles_is_refused(tmp_path: Path, role: str) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 0)
+    out = tmp_path / "out"
+    if role == "rule":
+        assert check_attacks(run, [run], out) == 3
+    else:
+        assert check_attacks(rule, [run], out, previous=run) == 3
+    assert "two roles" in read_decision(out).reasons[0]

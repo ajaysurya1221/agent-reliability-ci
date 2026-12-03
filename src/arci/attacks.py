@@ -93,8 +93,13 @@ class Findings:
     identical_content_groups: list[list[str]] = field(default_factory=list)
 
 
-def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
-    snapshots: dict[Path, bytes] = {}
+def _key(path: Path | str) -> str:
+    """A pathname as a case-preserving string: Path equality ignores case on some systems."""
+    return str(Path(path))
+
+
+def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[str, bytes]:
+    snapshots: dict[str, bytes] = {}
     identities: dict[tuple[int, int], str] = {}
     groups: dict[bytes, list[str]] = {}
     for path in paths:
@@ -110,7 +115,7 @@ def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
         except OSError:
             # The scan reports unreadable files in input order, after checking their format.
             continue
-        snapshots[Path(path)] = data
+        snapshots[_key(path)] = data
         groups.setdefault(data, []).append(path)
     facts.identical_content_groups = [group for group in groups.values() if len(group) > 1]
     return snapshots
@@ -145,7 +150,7 @@ def _scan(
     rule: OutcomeRule,
     paths: Sequence[str],
     fmt: str,
-    snapshots: dict[Path, bytes],
+    snapshots: dict[str, bytes],
     facts: Findings,
 ) -> tuple[list[int], str | None]:
     problem: str | None = None
@@ -157,9 +162,9 @@ def _scan(
             parser = input_format(path, fmt)
             if parser != "jsonl" and parser != "csv":
                 raise OutcomeError(f"{path}: {FORMAT_REFUSAL}")
-            if Path(path) not in snapshots:
+            if _key(path) not in snapshots:
                 raise OutcomeError(text("E6", path=path))
-            source = snapshots[Path(path)].decode("utf-8-sig")
+            source = snapshots[_key(path)].decode("utf-8-sig")
             parsed = read_outcome_rows(
                 source, fmt=parser, path=path, arm="candidate", position=position, tasks=tasks
             )
@@ -407,11 +412,13 @@ def _entry_key(name: str) -> tuple[object, str]:
     Deliberately conservative: two names in one directory that differ only by letter case or
     Unicode form are treated as one file, whatever this filesystem does.
     """
-    parent, leaf = os.path.split(os.path.abspath(name))
+    head, leaf = os.path.split(name)
+    # The system resolves the parent, links and ".." included; only the last part is folded.
+    parent = os.path.realpath(head or os.curdir)
     where: object
     try:
-        stat = os.stat(parent)
-        where = (stat.st_dev, stat.st_ino)
+        status = os.stat(parent)
+        where = (status.st_dev, status.st_ino)
     except OSError:
         where = unicodedata.normalize("NFKC", parent).casefold()
     return where, unicodedata.normalize("NFKC", leaf).casefold()
@@ -425,10 +432,14 @@ def _check_run_names(runs: Sequence[str]) -> None:
         resolved = os.path.realpath(name)
         # One argument's own keys may coincide; only an earlier argument's key is a duplicate.
         # A tuple, not a set: the first match decides the message, in a fixed order.
-        keys: tuple[object, ...] = (("resolved", resolved), ("entry", _entry_key(resolved)))
+        keys: tuple[object, ...] = (
+            ("resolved", resolved),
+            ("entry", _entry_key(resolved)),
+            ("entry", _entry_key(name)),
+        )
         if os.pardir not in Path(name).parts:
-            # Text-only keys: with ".." after a link they would name a different file.
-            keys = (("absolute", os.path.abspath(name)), *keys, ("entry", _entry_key(name)))
+            # Text-only key: with ".." after a link it would name a different file.
+            keys = (("absolute", os.path.abspath(name)), *keys)
         for key in keys:
             if key in seen:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
@@ -438,7 +449,11 @@ def _check_run_names(runs: Sequence[str]) -> None:
 
 def _at_or_inside(path: str, directory: os.stat_result) -> bool:
     """Whether ``path`` or an existing ancestor of it is that directory, by file identity."""
-    for current in (Path(os.path.abspath(path)), Path(os.path.realpath(path))):
+    spellings = [Path(os.path.realpath(path))]
+    if os.pardir not in Path(path).parts:
+        # The text alone is trusted only without "..", which a link can lead elsewhere.
+        spellings.append(Path(os.path.abspath(path)))
+    for current in spellings:
         for candidate in (current, *current.parents):
             try:
                 if os.path.samestat(candidate.stat(), directory):
@@ -498,11 +513,21 @@ def _stage_output(
         for path in inputs:
             if _at_or_inside(path, reservation):
                 raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
-        stage = Path(tempfile.mkdtemp(dir=out.parent, prefix=".arci-attacks-"))
+        stage = Path(tempfile.mkdtemp(dir=os.path.realpath(out.parent), prefix=".arci-attacks-"))
         created = stage.lstat()
         yield stage, written
         if not os.path.samestat(created, stage.lstat()):
             raise OutcomeError(f"staging directory was replaced: {stage}")
+        # Every final name must be one the system accepts, before anything is published.
+        for entry in written:
+            try:
+                os.lstat(out / entry.relative_to(stage))
+            except FileNotFoundError:
+                continue
+            except OSError:
+                raise OutcomeError(
+                    f"output directory name is too long for its files: {out.name[:80]}"
+                ) from None
         # Keep staging private until the reports are ready to publish.
         stage.chmod(reservation.st_mode & 0o777)
         if not os.path.samestat(reservation, out.lstat()):
@@ -544,14 +569,18 @@ def _evaluate(
         # the shorter spelling pathlib makes of a name the system refuses.
         if previous is not None and Path(rule_path).resolve() == Path(previous).resolve():
             raise OutcomeError("the rule and the earlier decision are the same file")
-        originals = {Path(name): os.fspath(name) for name in (rule_path, previous) if name}
-        fixed: dict[Path, bytes] = {}
+        roles = {os.path.realpath(name) for name in runs}
+        for name in (rule_path, previous):
+            if name is not None and os.path.realpath(name) in roles:
+                raise OutcomeError(f"{_printable(os.fspath(name))[:200]} is given in two roles")
+        originals = {_key(name): os.fspath(name) for name in (rule_path, previous) if name}
+        fixed: dict[str, bytes] = {}
 
         def as_given(path: Path) -> bytes:
-            if path not in fixed:
-                with open(originals[path], "rb") as stream:
-                    fixed[path] = stream.read()
-            return fixed[path]
+            if _key(path) not in fixed:
+                with open(originals[_key(path)], "rb") as stream:
+                    fixed[_key(path)] = stream.read()
+            return fixed[_key(path)]
 
         loaded = load_registered_rule(rule_path, read=as_given)
         if not isinstance(loaded, OutcomeRule):
@@ -577,12 +606,12 @@ def _evaluate(
             raise OutcomeError(problem)
 
         # The engine seals final names and the exact bytes that will be published.
-        snapshots.update(references)
+        snapshots.update({_key(path): data for path, data in references.items()})
 
         def read(path: Path) -> bytes:
-            if path in snapshots:
-                return snapshots[path]
-            return as_given(path) if path in originals else path.read_bytes()
+            if _key(path) in snapshots:
+                return snapshots[_key(path)]
+            return as_given(path) if _key(path) in originals else path.read_bytes()
 
         decision = decide_outcomes(
             rule_path,
