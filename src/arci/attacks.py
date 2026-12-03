@@ -425,12 +425,10 @@ def _check_run_names(runs: Sequence[str]) -> None:
         resolved = os.path.realpath(name)
         # One argument's own keys may coincide; only an earlier argument's key is a duplicate.
         # A tuple, not a set: the first match decides the message, in a fixed order.
-        keys: tuple[object, ...] = (
-            ("absolute", os.path.abspath(name)),
-            ("resolved", resolved),
-            ("entry", _entry_key(name)),
-            ("entry", _entry_key(resolved)),
-        )
+        keys: tuple[object, ...] = (("resolved", resolved), ("entry", _entry_key(resolved)))
+        if os.pardir not in Path(name).parts:
+            # Text-only keys: with ".." after a link they would name a different file.
+            keys = (("absolute", os.path.abspath(name)), *keys, ("entry", _entry_key(name)))
         for key in keys:
             if key in seen:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
@@ -544,6 +542,8 @@ def _evaluate(
         _check_run_names(runs)
         # The rule and the earlier decision are read once, by the string given, never through
         # the shorter spelling pathlib makes of a name the system refuses.
+        if previous is not None and Path(rule_path).resolve() == Path(previous).resolve():
+            raise OutcomeError("the rule and the earlier decision are the same file")
         originals = {Path(name): os.fspath(name) for name in (rule_path, previous) if name}
         fixed: dict[Path, bytes] = {}
 
@@ -660,17 +660,27 @@ def check_attacks(
         if found != expected:
             unexpected = sorted(found ^ expected)[0]
             raise OutcomeError(f"published directory holds an unexpected entry: {unexpected}")
+        no_follow = getattr(os, "O_NOFOLLOW", 0)
         for relative, identity in identities.items():
-            # No link is followed: the entry itself must be the file or directory this run made.
-            found_entry = os.lstat(out / relative)
-            is_kind = stat.S_ISDIR if relative == "reference" else stat.S_ISREG
-            if not is_kind(found_entry.st_mode) or (
-                (found_entry.st_dev, found_entry.st_ino) != identity
-            ):
-                raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
-        for relative, data in payloads.items():
-            if (out / relative).read_bytes() != data:
-                raise OutcomeError(f"published file differs from what this run wrote: {relative}")
+            # One descriptor per entry, opened without following a link: the identity and the
+            # bytes checked are those of the same file.
+            if relative == "reference":
+                found_entry = os.lstat(out / relative)
+                if not stat.S_ISDIR(found_entry.st_mode) or (
+                    (found_entry.st_dev, found_entry.st_ino) != identity
+                ):
+                    raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
+                continue
+            with os.fdopen(os.open(out / relative, os.O_RDONLY | no_follow), "rb") as stream:
+                found_entry = os.fstat(stream.fileno())
+                if not stat.S_ISREG(found_entry.st_mode) or (
+                    (found_entry.st_dev, found_entry.st_ino) != identity
+                ):
+                    raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
+                if stream.read() != payloads[relative]:
+                    raise OutcomeError(
+                        f"published file differs from what this run wrote: {relative}"
+                    )
     except (OSError, ValueError, RuntimeError) as exc:
         decision = empty_decision(str(exc), rule)
         report = _report(decision, facts)

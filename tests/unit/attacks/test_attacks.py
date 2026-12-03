@@ -1253,3 +1253,50 @@ def test_output_name_the_system_refuses_is_not_published_under_a_shorter_spellin
     )
     assert done.returncode == 3
     assert not (tmp_path / "result").exists()
+
+
+@pytest.mark.parametrize("long_one", ["rule", "previous"])
+def test_rule_and_previous_are_each_read_under_their_own_spelling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, long_one: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    rule = os.path.relpath(rule_file(tmp_path))
+    run = os.path.relpath(run_file(tmp_path, 1, 0))
+    padded = "./" * 3000 + rule
+    pair = (padded, rule) if long_one == "rule" else (rule, padded)
+    out = tmp_path / "out"
+    assert check_attacks(pair[0], [run], out, previous=pair[1]) == 3
+    assert "same file" in read_decision(out).reasons[0]
+
+
+def test_distinct_files_reached_through_a_link_and_dot_dot_are_two_rounds(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    here, there = tmp_path / "here", tmp_path / "there" / "deep"
+    here.mkdir()
+    there.mkdir(parents=True)
+    first = here / "input-1.csv"
+    first.write_bytes(Path(run_file(tmp_path, 1, 0)).read_bytes())
+    second = tmp_path / "there" / "input-1.csv"
+    second.write_bytes(first.read_bytes())
+    (here / "link").symlink_to(there, target_is_directory=True)
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(first), str(here / "link" / ".." / "input-1.csv")], out) == 0
+    assert findings(out)["identical_content_groups"]
+
+
+def test_published_files_are_read_back_without_following_a_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def rename_then_link(path: Path, target: Path) -> Path:
+        done = original(path, target)
+        copy = tmp_path / "copy.md"
+        copy.write_bytes((target / "attacks.md").read_bytes())
+        (target / "attacks.md").unlink()
+        (target / "attacks.md").symlink_to(copy)
+        return done
+
+    monkeypatch.setattr(Path, "rename", rename_then_link)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
