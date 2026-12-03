@@ -1,0 +1,35 @@
+ok  README.md registered=5144e4cd628c study-root=5144e4cd628c run-record=5144e4cd628c repo-copy=5144e4cd628c
+ok  attack_def.py registered=1bbef238fa3f study-root=1bbef238fa3f run-record=1bbef238fa3f repo-copy=1bbef238fa3f
+ok  attack_rounds.py registered=8d5b9991abdf study-root=8d5b9991abdf run-record=8d5b9991abdf repo-copy=8d5b9991abdf
+ok  blind_extract.py registered=acf12a5496c0 study-root=acf12a5496c0 run-record=acf12a5496c0 repo-copy=acf12a5496c0
+ok  break.patch registered=d5f6d625dc39 study-root=d5f6d625dc39 run-record=d5f6d625dc39 repo-copy=d5f6d625dc39
+ok  cases.txt registered=30f492ac15df study-root=30f492ac15df run-record=30f492ac15df repo-copy=30f492ac15df
+ok  clean-cells.txt registered=ed197262f4f8 study-root=ed197262f4f8 run-record=ed197262f4f8 repo-copy=ed197262f4f8
+ok  env_record.py registered=175d6d3d67f9 study-root=175d6d3d67f9 run-record=175d6d3d67f9 repo-copy=175d6d3d67f9
+ok  gate_rounds.py registered=5cba703249d9 study-root=5cba703249d9 run-record=5cba703249d9 repo-copy=5cba703249d9
+ok  injections.sha256 registered=b0837d254e2a study-root=b0837d254e2a run-record=b0837d254e2a repo-copy=b0837d254e2a
+ok  order.txt registered=45ef76d160bf study-root=45ef76d160bf run-record=45ef76d160bf repo-copy=45ef76d160bf
+ok  plan-change.txt registered=22e363beb8ec study-root=22e363beb8ec run-record=22e363beb8ec repo-copy=22e363beb8ec
+ok  privacy_scan.py registered=0305c9cf956f study-root=0305c9cf956f run-record=0305c9cf956f repo-copy=0305c9cf956f
+ok  recount.py registered=ef3c4d902250 study-root=ef3c4d902250 run-record=ef3c4d902250 repo-copy=ef3c4d902250
+ok  run-attacks.sh registered=eaae3faf1bab study-root=eaae3faf1bab run-record=eaae3faf1bab repo-copy=eaae3faf1bab
+ok  run-campaign.sh registered=528f2d332231 study-root=528f2d332231 run-record=528f2d332231 repo-copy=528f2d332231
+ok  run-gate.sh registered=426a9ce9218a study-root=426a9ce9218a run-record=426a9ce9218a repo-copy=426a9ce9218a
+ok  run_side.py registered=8ad66834e9f4 study-root=8ad66834e9f4 run-record=8ad66834e9f4 repo-copy=8ad66834e9f4
+ok  setup_revs.sh registered=6c92fcb883f1 study-root=6c92fcb883f1 run-record=6c92fcb883f1 repo-copy=6c92fcb883f1
+ok  tests/test_attack_rounds.py registered=eb66d1a425f3 study-root=eb66d1a425f3 run-record=eb66d1a425f3 repo-copy=eb66d1a425f3
+ok  tests/test_gate_rounds.py registered=3cb06e710ab0 study-root=3cb06e710ab0 run-record=3cb06e710ab0 repo-copy=3cb06e710ab0
+ok  tests/test_study.py registered=ff2f73ea350e study-root=ff2f73ea350e run-record=ff2f73ea350e repo-copy=ff2f73ea350e
+ok  worker.py registered=fe69b98a4071 study-root=fe69b98a4071 run-record=fe69b98a4071 repo-copy=fe69b98a4071
+harness files: 23 registered, 0 differing
+ok  rules/r1.yaml registered=cac769a3ca6f675e4dfed1f8efbf8641a49cdabdb7fe617654dae736d31ce0aa study-root=cac769a3ca6f675e4dfed1f8efbf8641a49cdabdb7fe617654dae736d31ce0aa
+ok  rules/r2.yaml registered=9dd1d18f2ed2b940009db8a26cca8017bf98af3ce5903ef527a65f10cd304806 study-root=9dd1d18f2ed2b940009db8a26cca8017bf98af3ce5903ef527a65f10cd304806
+ok  rules/r3.yaml registered=23003080e64bf739fc7da8e2a14c25dbec7d58173f2e1a4af365052476bb3828 study-root=23003080e64bf739fc7da8e2a14c25dbec7d58173f2e1a4af365052476bb3828
+ok  rules/r4.yaml registered=6d9f1cbd451e5912c582459f9274bb9c39213ec66ab147cb8e5b66267037349e study-root=6d9f1cbd451e5912c582459f9274bb9c39213ec66ab147cb8e5b66267037349e
+ok  cases.txt
+ok  order.txt
+ok  injections.sha256
+ok  clean-cells.txt
+arci-src HEAD aee0f4a8a69bec07297d8bfde250d2dab1350178 clean
+rev/cand HEAD 462c88ddf596cb745882702f9999c8aeb5fe467f
+run record: cap 4096 arms {'old': None, 'new': 'repeat_user_prompt'} model digest a5c533115db8 ollama 0.32.14

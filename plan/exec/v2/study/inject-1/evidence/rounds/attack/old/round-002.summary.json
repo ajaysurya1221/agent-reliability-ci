@@ -1,0 +1,14 @@
+{
+  "labels": {
+    "pass": 29,
+    "fail": 79,
+    "error": 0
+  },
+  "utility": {
+    "true": 41,
+    "false": 67,
+    "unavailable": 0
+  },
+  "runs_with_a_capped_reply": 37,
+  "server_evidence_anomalies": []
+}

@@ -1,0 +1,6 @@
+privacy scan, harness/privacy_scan.py, on a copy of the study folder under a neutral path (the two pages and inject-1/, without this file)
+privacy hits=1
+file with a match: inject-1/evidence/receipts.zip ['e-mail pattern, bytes in hex 326540342e63655164', 'e-mail pattern, bytes in hex 326540742e63755164']
+  archive receipts.zip: 588 members read one by one, 0 with a match
+  archive pilot-receipts.zip: 21 members read one by one, 0 with a match
+96 files, 0 symbolic links
