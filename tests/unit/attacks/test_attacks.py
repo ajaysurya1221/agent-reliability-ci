@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import json
 import os
 import re
@@ -699,21 +700,22 @@ def test_duplicate_path_refused_before_opening_inputs(
     rule = rule_file(tmp_path)
     run = Path(run_file(tmp_path, 1, 0))
     replacement = Path(run_file(tmp_path, 2, 0))
-    original = Path.open
+    original = builtins.open
     opened: list[Path] = []
 
-    def open_input(path: Path, *args: Any, **kwargs: Any) -> Any:
+    def open_input(name: Any, *args: Any, **kwargs: Any) -> Any:
+        path = Path(name) if isinstance(name, str) else name
         if path in {Path(rule), run}:
             opened.append(path)
         if path == run and opened.count(run) == 1:
             if change == "unreadable":
                 raise OSError("first open failed")
-            stream = original(path, *args, **kwargs)
+            stream = original(name, *args, **kwargs)
             replacement.replace(run)
             return stream
-        return original(path, *args, **kwargs)
+        return original(name, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "open", open_input)
+    monkeypatch.setattr(builtins, "open", open_input)
     out = tmp_path / "out"
     assert check_attacks(rule, [str(run), f"{tmp_path}/./{run.name}"], out) == 3
     assert "same run file supplied twice" in read_decision(out).reasons[0]
@@ -725,14 +727,14 @@ def test_unreadable_run_preserves_later_round_number(
 ) -> None:
     rule = rule_file(tmp_path)
     first, second = [run_file(tmp_path, i, 1) for i in (1, 2)]
-    original = Path.open
+    original = builtins.open
 
-    def open_input(path: Path, *args: Any, **kwargs: Any) -> Any:
-        if path == Path(first):
+    def open_input(name: Any, *args: Any, **kwargs: Any) -> Any:
+        if name == first:
             raise OSError("cannot open first run")
-        return original(path, *args, **kwargs)
+        return original(name, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "open", open_input)
+    monkeypatch.setattr(builtins, "open", open_input)
     out = tmp_path / "out"
     assert check_attacks(rule, [first, second], out) == 3
     assert first in read_decision(out).reasons[0]
@@ -994,16 +996,17 @@ def test_one_argument_given_twice_is_refused_even_if_the_first_open_fails(
     alone = tmp_path / "alone"
     assert check_attacks(rule, [run_file(tmp_path, 1, successes or 3)], alone) == 2
     run = run_file(tmp_path, 1, successes or 3)
-    original, opened = Path.open, []
+    original = builtins.open
+    opened: list[Any] = []
 
-    def flaky(path: Path, *args: Any, **kwargs: Any) -> Any:
-        if str(path) == run:
-            opened.append(path)
+    def flaky(name: Any, *args: Any, **kwargs: Any) -> Any:
+        if name == run:
+            opened.append(name)
             if len(opened) == 1:
                 raise OSError("transient")
-        return original(path, *args, **kwargs)
+        return original(name, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "open", flaky)
+    monkeypatch.setattr(builtins, "open", flaky)
     out = tmp_path / "out"
     assert check_attacks(rule, [run, run], out) == 3
     assert "same run file supplied twice" in read_decision(out).reasons[0]
@@ -1200,3 +1203,53 @@ def test_an_empty_entry_already_in_the_stage_survives_a_failed_run(
     stages = list(tmp_path.glob(".arci-attacks-*"))
     assert len(stages) == 1 and (stages[0] / occupied).exists()
     assert not out.exists()
+
+
+def test_previous_name_the_system_refuses_is_not_read_through_a_shorter_spelling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    rule = rule_file(tmp_path)
+    runs = [run_file(tmp_path, 1, 8), run_file(tmp_path, 2, 0)]
+    assert check_attacks(rule, runs[:1], tmp_path / "first") == 2
+    previous = "./" * 3000 + "first/decision.json"
+    out = tmp_path / "out"
+    assert check_attacks(rule, runs, out, previous=previous) == 3
+    assert read_decision(out).verdict is Verdict.ERROR
+
+
+@pytest.mark.parametrize("kind", ["file", "link"])
+def test_a_same_bytes_decision_from_elsewhere_is_never_reported_as_ours(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def substitute_then_rename(path: Path, target: Path) -> Path:
+        ours = path / "decision.json"
+        elsewhere = tmp_path / "elsewhere.json"
+        elsewhere.write_bytes(ours.read_bytes())
+        ours.unlink()
+        if kind == "link":
+            ours.symlink_to(elsewhere)
+        else:
+            os.rename(elsewhere, ours)
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", substitute_then_rename)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+
+
+def test_output_name_the_system_refuses_is_not_published_under_a_shorter_spelling(
+    tmp_path: Path,
+) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 0)
+    padded = "./" * 3000 + "result"
+    done = subprocess.run(
+        [CLI, "check-attacks", rule, "--runs", run, "--out", padded],
+        cwd=tmp_path,
+        capture_output=True,
+    )
+    assert done.returncode == 3
+    assert not (tmp_path / "result").exists()

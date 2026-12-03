@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 import unicodedata
@@ -24,7 +25,7 @@ from arci.outcomes import (
     decide_outcomes,
     empty_decision,
     input_format,
-    load_rule,
+    load_registered_rule,
     read_outcome_rows,
 )
 from arci.schema import Verdict
@@ -98,9 +99,10 @@ def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
     groups: dict[bytes, list[str]] = {}
     for path in paths:
         try:
-            with Path(path).open("rb") as stream:
-                stat = os.fstat(stream.fileno())
-                key = (stat.st_dev, stat.st_ino)
+            # Open the string as given: pathlib would shorten a spelling the system refuses.
+            with open(os.fspath(path), "rb") as stream:
+                status = os.fstat(stream.fileno())
+                key = (status.st_dev, status.st_ino)
                 if key in identities:
                     raise OutcomeError(f"same run file supplied twice: {identities[key]}, {path}")
                 identities[key] = path
@@ -358,8 +360,8 @@ def _write_artifacts(
     facts: Findings,
     report: str,
     written: list[Path],
-) -> dict[str, bytes]:
-    """Write every file into the staging directory and return what was written, by name."""
+) -> tuple[dict[str, bytes], dict[str, tuple[int, int]]]:
+    """Write every file into the staging directory; return the bytes and the file identities."""
     fixed = decision.rule is not None and decision.rule.fixed_before_runs
     payload = {
         "schema_version": "arci-attacks/1",
@@ -384,15 +386,19 @@ def _write_artifacts(
     # already there is not this run's, is not overwritten and is not removed.
     ref_dir.mkdir()
     written.append(ref_dir)
+    made = ref_dir.lstat()
+    identities: dict[str, tuple[int, int]] = {"reference": (made.st_dev, made.st_ino)}
     for relative, data in payloads.items():
         target = stage / relative
         with target.open("xb") as stream:
             written.append(target)
+            made = os.fstat(stream.fileno())
+            identities[relative] = (made.st_dev, made.st_ino)
             stream.write(data)
     for path, data in references.items():
         if (ref_dir / path.name).read_bytes() != data:
             raise OutcomeError(f"reference verification failed for {path}")
-    return payloads
+    return payloads, identities
 
 
 def _entry_key(name: str) -> tuple[object, str]:
@@ -535,18 +541,22 @@ def _evaluate(
             # pathlib drops a trailing separator or "/."; the operating system would refuse it.
             if os.path.basename(os.fspath(name)) in {"", ".", ".."}:
                 raise OutcomeError(f"{name} is not a file path")
-            # A name the system refuses as given (too long, a file used as a directory) must not
-            # be read through the shorter spelling pathlib makes of it.
-            try:
-                os.stat(os.fspath(name))
-            except OSError:
-                if Path(name).exists():
-                    raise OutcomeError(
-                        f"{_printable(os.fspath(name))[:200]} cannot be opened under the "
-                        "spelling given"
-                    ) from None
         _check_run_names(runs)
-        rule = load_rule(rule_path)
+        # The rule and the earlier decision are read once, by the string given, never through
+        # the shorter spelling pathlib makes of a name the system refuses.
+        originals = {Path(name): os.fspath(name) for name in (rule_path, previous) if name}
+        fixed: dict[Path, bytes] = {}
+
+        def as_given(path: Path) -> bytes:
+            if path not in fixed:
+                with open(originals[path], "rb") as stream:
+                    fixed[path] = stream.read()
+            return fixed[path]
+
+        loaded = load_registered_rule(rule_path, read=as_given)
+        if not isinstance(loaded, OutcomeRule):
+            raise OutcomeError(text("E15", reason="check-attacks needs an arci-outcomes/1 rule"))
+        rule = loaded
         if rule.score is not None or rule.pass_at_least is not None:
             raise OutcomeError(
                 "score and pass_at_least are Inspect-only settings. " + FORMAT_REFUSAL
@@ -570,7 +580,9 @@ def _evaluate(
         snapshots.update(references)
 
         def read(path: Path) -> bytes:
-            return snapshots[path] if path in snapshots else path.read_bytes()
+            if path in snapshots:
+                return snapshots[path]
+            return as_given(path) if path in originals else path.read_bytes()
 
         decision = decide_outcomes(
             rule_path,
@@ -597,22 +609,33 @@ def _evaluate(
 def check_attacks(
     rule_path: str,
     runs: Sequence[str],
-    out: Path,
+    out: Path | str,
     *,
     fmt: str = "auto",
     previous: str | None = None,
 ) -> int:
     """Write the released decision and the evidence over all supplied rounds."""
     facts = Findings()
+    given_out = os.fspath(out)
+    out = Path(given_out)
     inputs = [rule_path, *runs]
     if previous is not None:
         inputs.append(previous)
     rule = None
-    unprintable = [name for name in (*inputs, os.fspath(out)) if name != _printable(name)]
+    unprintable = [name for name in (*inputs, given_out) if name != _printable(name)]
     try:
-        if os.fspath(out) != _printable(os.fspath(out)):
+        if given_out != _printable(given_out):
             # Nothing can be published under a name that cannot be written down.
-            raise OutcomeError(f"pathname is not valid UTF-8: {_printable(os.fspath(out))}")
+            raise OutcomeError(f"pathname is not valid UTF-8: {_printable(given_out)}")
+        try:
+            os.lstat(given_out)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            # The system refuses this spelling; never publish under a shorter one.
+            raise OutcomeError(
+                f"output directory cannot be named as given: {_printable(given_out)[:200]}"
+            ) from None
         with _stage_output(out, inputs) as (stage, written):
             if unprintable:
                 decision = empty_decision(
@@ -623,7 +646,9 @@ def check_attacks(
                 decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
             rule = decision.rule
             report = _report(decision, facts)
-            payloads = _write_artifacts(stage, references, decision, facts, report, written)
+            payloads, identities = _write_artifacts(
+                stage, references, decision, facts, report, written
+            )
         # The verdict returned is the one on disk: read back what now stands at --out, and
         # require exactly the entries this run wrote. An extra entry stays, under an ERROR.
         expected = {"reference", *payloads}
@@ -635,6 +660,14 @@ def check_attacks(
         if found != expected:
             unexpected = sorted(found ^ expected)[0]
             raise OutcomeError(f"published directory holds an unexpected entry: {unexpected}")
+        for relative, identity in identities.items():
+            # No link is followed: the entry itself must be the file or directory this run made.
+            found_entry = os.lstat(out / relative)
+            is_kind = stat.S_ISDIR if relative == "reference" else stat.S_ISREG
+            if not is_kind(found_entry.st_mode) or (
+                (found_entry.st_dev, found_entry.st_ino) != identity
+            ):
+                raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
         for relative, data in payloads.items():
             if (out / relative).read_bytes() != data:
                 raise OutcomeError(f"published file differs from what this run wrote: {relative}")

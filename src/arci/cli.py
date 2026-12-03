@@ -1091,7 +1091,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     attacks.add_argument("rule", metavar="RULE")
     attacks.add_argument("--runs", nargs="+", required=True, metavar="FILE")
-    attacks.add_argument("--out", required=True, type=Path, metavar="DIR")
+    attacks.add_argument("--out", required=True, metavar="DIR")
     attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
@@ -1253,7 +1253,7 @@ def _dispatch(values: dict[str, object]) -> int:
         return check_attacks(
             cast(str, values["rule"]),
             cast(list[str], values["runs"]),
-            cast(Path, values["out"]),
+            cast(str, values["out"]),
             fmt=cast(str, values["format"]),
             previous=cast(str | None, values["previous"]),
         )
