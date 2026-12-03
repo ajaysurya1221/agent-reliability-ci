@@ -20,12 +20,12 @@
 - **Explicit labels only, and stricter inputs than `arci verdict`.** The command reads CSV and
   JSONL, where every case-run carries a literal outcome: `pass`, `fail` or `error`. It does not
   interpret JUnit results, Inspect scores or execution status, so those files are refused. It
-  answers ERROR for
-  the same run file given twice (under any spelling or link), for a round with a registered case
-  missing, and for an input that lies inside the output directory. The output directory is
-  filled in one step after every file is written. With a rule not declared `fixed_before_runs`,
-  the report says at which round a threshold was crossed on the supplied labels and claims no
-  error bound.
+  answers ERROR for the same run file given twice (under any spelling or link), for a round with
+  a registered case missing, for an input that lies inside the output directory, and for one of
+  its own reference files given as a run: every reference row carries the field
+  `arci_reference`. The output directory is filled in one step after every file is written.
+  With a rule not declared `fixed_before_runs`, the report says at which round a threshold was
+  crossed on the supplied labels and claims no error bound.
 - **Gating a defence change** needs no new command: the recipe compares the old and the new
   defence with `arci verdict` twice, on the attack cases and on normal tasks, and requires both
   to PASS.

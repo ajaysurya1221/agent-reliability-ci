@@ -7,7 +7,6 @@ import io
 import json
 import os
 import re
-import shutil
 import sys
 import tempfile
 import unicodedata
@@ -29,6 +28,11 @@ from arci.outcomes import (
     read_outcome_rows,
 )
 from arci.schema import Verdict
+
+# Every reference row carries this field. A run file that carries it is refused, so the constant
+# all-pass reference can never be read as a candidate, whatever path it is reached by.
+REFERENCE_FIELD = "arci_reference"
+REFERENCE_NOTE = "constant reference written by arci check-attacks; not a run"
 
 FORMAT_REFUSAL = (
     "check-attacks reads only CSV and JSONL, where every case-run carries a literal outcome "
@@ -110,15 +114,24 @@ def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
     return snapshots
 
 
-def _neutral_metadata(source: str, fmt: Literal["csv", "jsonl"]) -> Iterator[tuple[str, str]]:
+def _neutral_metadata(
+    source: str, fmt: Literal["csv", "jsonl"], path: str
+) -> Iterator[tuple[str, str]]:
     """Locate the reader's rows in original file order, preserving the producer's label."""
+    refusal = f"{path}: this is a reference file written by check-attacks, not a run"
     if fmt == "jsonl":
         for number, line in enumerate(source.split("\n"), 1):
             if line.strip():
-                yield f"line {number}", json.loads(line, parse_int=str)["outcome"]
+                row = json.loads(line, parse_int=str)
+                if REFERENCE_FIELD in row:
+                    raise OutcomeError(refusal)
+                yield f"line {number}", row["outcome"]
     elif fmt == "csv":
         reader = csv.reader(io.StringIO(source, newline=""), strict=True)
-        column = next(reader).index("outcome")
+        header = next(reader)
+        if REFERENCE_FIELD in header:
+            raise OutcomeError(refusal)
+        column = header.index("outcome")
         start = reader.line_num + 1
         for values in reader:
             if values:
@@ -148,7 +161,7 @@ def _scan(
             parsed = read_outcome_rows(
                 source, fmt=parser, path=path, arm="candidate", position=position, tasks=tasks
             )
-            metadata = _neutral_metadata(source, parser)
+            metadata = _neutral_metadata(source, parser, path)
             if parsed.rounds[0] < 1 or parsed.rounds[-1] > rule.max_rounds:
                 invalid = next(r for r in parsed.rounds if not 1 <= r <= rule.max_rounds)
                 raise OutcomeError(text("E3", n=invalid, max_rounds=rule.max_rounds))
@@ -198,7 +211,10 @@ def _reference(directory: Path, rule: OutcomeRule, rounds: list[int]) -> dict[Pa
     for r in rounds:
         path = directory / f"round-{r:0{width}d}.jsonl"
         source = "".join(
-            json.dumps({"task_id": task, "round": r, "outcome": "pass"}) + "\n"
+            json.dumps(
+                {"task_id": task, "round": r, "outcome": "pass", REFERENCE_FIELD: REFERENCE_NOTE}
+            )
+            + "\n"
             for task in rule.tasks
         )
         parsed = read_outcome_rows(
@@ -393,22 +409,49 @@ def _check_run_names(runs: Sequence[str]) -> None:
             ("absolute", os.path.abspath(name)),
             ("resolved", os.path.realpath(name)),
             ("entry", _entry_key(name)),
+            ("entry", _entry_key(os.path.realpath(name))),
         ):
-            if key in seen:
+            if key in seen and seen[key] is not path:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
             seen[key] = path
 
 
 def _at_or_inside(path: str, directory: os.stat_result) -> bool:
     """Whether ``path`` or an existing ancestor of it is that directory, by file identity."""
-    current = Path(os.path.abspath(path))
-    for candidate in (current, *current.parents):
-        try:
-            if os.path.samestat(candidate.stat(), directory):
-                return True
-        except OSError:
-            continue
+    for current in (Path(os.path.abspath(path)), Path(os.path.realpath(path))):
+        for candidate in (current, *current.parents):
+            try:
+                if os.path.samestat(candidate.stat(), directory):
+                    return True
+            except OSError:
+                continue
     return False
+
+
+def _discard(stage: Path, created: os.stat_result) -> None:
+    """Remove only the files this run wrote, and only while the staging directory is still ours."""
+    with suppress(OSError):
+        if not os.path.samestat(stage.lstat(), created):
+            return
+        reference = stage / "reference"
+        for name in ("attacks.json", "attacks.md", "decision.json"):
+            with suppress(OSError):
+                (stage / name).unlink()
+        with suppress(OSError):
+            for child in list(reference.iterdir()):
+                if re.fullmatch(r"round-\d+\.jsonl", child.name):
+                    child.unlink()
+            reference.rmdir()
+        stage.rmdir()
+
+
+def _printable(name: str) -> str:
+    """A pathname as text that can be sealed and written, bytes outside UTF-8 escaped."""
+    try:
+        raw = os.fsencode(name)
+    except (UnicodeError, ValueError):
+        raw = name.encode("utf-8", "backslashreplace")
+    return raw.decode("utf-8", "backslashreplace")
 
 
 @contextmanager
@@ -424,6 +467,7 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
     reserved = True
     reservation = None
     stage: Path | None = None
+    created: os.stat_result | None = None
     try:
         reservation = out.lstat()
         # The same check by file identity: another spelling of the reserved directory
@@ -432,6 +476,7 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
             if _at_or_inside(path, reservation):
                 raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
         stage = Path(tempfile.mkdtemp(dir=out.parent, prefix=".arci-attacks-"))
+        created = stage.lstat()
         yield stage
         # Keep staging private until the reports are ready to publish.
         stage.chmod(reservation.st_mode & 0o777)
@@ -445,8 +490,9 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
         stage = None
         reserved = False
     finally:
-        if stage is not None:
-            shutil.rmtree(stage, ignore_errors=True)
+        if stage is not None and created is not None:
+            # Never a recursive delete: another writer may now own that pathname.
+            _discard(stage, created)
         if reserved:
             # Keep a concurrent writer's replacement directory or entries.
             with suppress(OSError):
@@ -523,9 +569,24 @@ def check_attacks(
     if previous is not None:
         inputs.append(previous)
     rule = None
+    unprintable = [name for name in (*inputs, os.fspath(out)) if name != _printable(name)]
+    if os.fspath(out) != _printable(os.fspath(out)):
+        # Nothing can be published under a name that cannot be written down.
+        decision = empty_decision(
+            f"pathname is not valid UTF-8: {_printable(os.fspath(out))}", None
+        )
+        with suppress(OSError, ValueError):
+            print(_report(decision, facts), end="", flush=True)
+        return decision.exit_code
     try:
         with _stage_output(out, inputs) as stage:
-            decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
+            if unprintable:
+                decision = empty_decision(
+                    f"pathname is not valid UTF-8: {_printable(unprintable[0])}", None
+                )
+                references: dict[Path, bytes] = {}
+            else:
+                decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
             rule = decision.rule
             report = _report(decision, facts)
             _write_artifacts(stage, references, decision, facts, report)

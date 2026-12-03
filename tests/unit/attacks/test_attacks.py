@@ -906,3 +906,79 @@ def test_number_the_reader_cannot_hold_is_a_published_input_error(tmp_path: Path
     decision = read_decision(out)
     assert decision.verdict is Verdict.ERROR and not decision.history
     assert (out / "attacks.md").read_text().splitlines()[-1] == "VERDICT: ERROR (exit 3)"
+
+
+def test_a_reference_file_is_never_accepted_as_a_run(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    first = tmp_path / "first"
+    assert check_attacks(rule, [run_file(tmp_path, 1, 0)], first) == 0
+    reference = first / "reference" / "round-001.jsonl"
+    assert all("arci_reference" in json.loads(row) for row in reference.read_text().splitlines())
+    copy = tmp_path / "copied.jsonl"
+    copy.write_bytes(reference.read_bytes())
+    for number, run in enumerate([reference, copy]):
+        out = tmp_path / f"second-{number}"
+        assert check_attacks(rule, [str(run)], out) == 3
+        decision = read_decision(out)
+        assert not decision.history and "reference file" in decision.reasons[0]
+
+
+def test_csv_with_the_reference_column_is_refused(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = tmp_path / "run.csv"
+    run.write_text("task_id,outcome,arci_reference\n" + "".join(f"{c},pass,x\n" for c in CASES))
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(run)], out) == 3
+    assert "reference file" in read_decision(out).reasons[0]
+
+
+def test_link_to_a_differently_cased_run_name_is_the_same_run(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = Path(run_file(tmp_path, 1, 0))
+    link = tmp_path / "second.csv"
+    link.symlink_to(run.with_name(run.name.upper()))
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(run), str(link)], out) == 3
+    assert "same run file supplied twice" in read_decision(out).reasons[0]
+
+
+def test_dangling_link_into_the_output_directory_under_another_spelling(tmp_path: Path) -> None:
+    (tmp_path / "probe").mkdir()
+    if not (tmp_path / "PROBE").exists():
+        pytest.skip("this filesystem distinguishes letter case")
+    rule = rule_file(tmp_path)
+    out = tmp_path / "result"
+    link = tmp_path / "run.jsonl"
+    link.symlink_to(tmp_path / "RESULT" / "reference" / "round-001.jsonl")
+    assert check_attacks(rule, [str(link)], out) == 3
+    assert not out.exists()
+
+
+def test_failed_publication_keeps_a_directory_that_replaced_the_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result"
+
+    def swap_then_fail(path: Path, target: Path) -> Path:
+        os.rename(path, path.with_name("moved-away"))
+        path.mkdir()
+        (path / "sentinel").write_text("theirs")
+        raise OSError("simulated rename failure")
+
+    monkeypatch.setattr(Path, "rename", swap_then_fail)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    stages = list(tmp_path.glob(".arci-attacks-*"))
+    assert len(stages) == 1 and (stages[0] / "sentinel").read_text() == "theirs"
+    assert not out.exists()
+
+
+def test_pathname_that_is_not_utf8_is_a_published_input_error(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    bad = os.fsdecode(os.fsencode(str(tmp_path)) + b"/run-\xff.csv")
+    for number, runs in enumerate([[bad, bad], [bad[:-4] + ".txt"]]):
+        out = tmp_path / f"out-{number}"
+        assert check_attacks(rule, runs, out) == 3
+        decision = read_decision(out)
+        assert decision.verdict is Verdict.ERROR and "\\xff" in decision.reasons[0]
+        assert (out / "attacks.md").read_text().splitlines()[-1] == "VERDICT: ERROR (exit 3)"
+        assert findings(out)["verdict"] == "ERROR"

@@ -94,7 +94,10 @@ must never count as resisted. It answers ERROR, with exit code 3, for:
 - a JUnit or Inspect file, or any file that is not CSV or JSONL. Write one row per case-run with
   its outcome instead;
 - the same run file given twice, under any spelling, symbolic link or hard link. Two different
-  files with the same content are accepted, and the report says that they are identical;
+  files with the same content are accepted, and the report says that they are identical. Two
+  names in one directory that differ only by letter case or Unicode form count as one file;
+- a reference file that an earlier `check-attacks` run wrote, given as a run;
+- a pathname that is not valid UTF-8;
 - a round in which a registered case is missing, or appears twice;
 - a rule, run or `--previous` file that lies inside the output directory;
 - an output directory that already exists.
