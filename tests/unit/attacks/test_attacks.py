@@ -1340,3 +1340,62 @@ def test_one_file_given_in_two_roles_is_refused(tmp_path: Path, role: str) -> No
     else:
         assert check_attacks(rule, [run], out, previous=run) == 3
     assert "two roles" in read_decision(out).reasons[0]
+
+
+def test_a_hard_link_of_a_run_given_as_the_earlier_decision_is_two_roles(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 0)
+    alias = tmp_path / "alias.json"
+    os.link(run, alias)
+    out = tmp_path / "out"
+    assert check_attacks(rule, [run], out, previous=str(alias)) == 3
+    assert "two roles" in read_decision(out).reasons[0]
+
+
+def test_a_directory_that_cannot_be_listed_publishes_nothing(tmp_path: Path) -> None:
+    if os.geteuid() == 0:
+        pytest.skip("the superuser can list any directory")
+    rule, run = rule_file(tmp_path), run_file(tmp_path, 1, 0)
+    out = tmp_path / "result"
+    previous = os.umask(0o466)
+    try:
+        code = check_attacks(rule, [run], out)
+    finally:
+        os.umask(previous)
+    assert code == 3
+    assert not out.exists()
+    assert list(tmp_path.glob(".arci-attacks-*")) == []
+
+
+def test_relative_output_name_starting_with_a_dash_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    rule, run = rule_file(tmp_path), run_file(tmp_path, 1, 0)
+    for given in ("-result", "./-result"):
+        assert check_attacks(rule, [run], given) == 3
+        assert not (tmp_path / "-result").exists()
+
+
+def test_text_files_use_the_platform_line_ending_like_the_verdict_writer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(os, "linesep", "\r\n")
+    out = tmp_path / "out"
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 0
+    decision = (out / "decision.json").read_bytes()
+    assert b"\r\n" in decision and b"\r\r" not in decision
+    assert b"\r" not in (out / "reference" / "round-001.jsonl").read_bytes()
+
+
+def test_sibling_links_with_folded_names_are_one_file_through_dot_dot(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    folder = tmp_path / "d"
+    (folder / "gate").mkdir(parents=True)
+    targets = [Path(run_file(tmp_path, 1, 0)), Path(run_file(tmp_path, 2, 0))]
+    (folder / "1.csv").symlink_to(targets[0])
+    (folder / "\u2460.csv").symlink_to(targets[1])
+    runs = [str(folder / "gate" / ".." / "1.csv"), str(folder / "gate" / ".." / "\u2460.csv")]
+    out = tmp_path / "out"
+    assert check_attacks(rule, runs, out) == 3
+    assert "same run file supplied twice" in read_decision(out).reasons[0]

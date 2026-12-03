@@ -101,7 +101,8 @@ must never count as resisted. It answers ERROR, with exit code 3, for:
 - a pathname that is not valid UTF-8;
 - a round in which a registered case is missing, or appears twice;
 - a rule, run or `--previous` file that lies inside the output directory;
-- an output directory that already exists.
+- one file given in two roles, for example as a run and as the earlier decision;
+- an output directory that already exists, or a relative output name that starts with `-`.
 
 An ERROR the command raises itself, such as the one for a missing case, may have no
 `arci verdict` replay. The command creates the output directory empty at the start and fills it

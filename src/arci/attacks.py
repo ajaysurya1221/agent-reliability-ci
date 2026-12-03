@@ -98,10 +98,13 @@ def _key(path: Path | str) -> str:
     return str(Path(path))
 
 
-def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[str, bytes]:
+def _snapshot_runs(
+    paths: Sequence[str], facts: Findings, taken: dict[tuple[int, int], str]
+) -> dict[str, bytes]:
     snapshots: dict[str, bytes] = {}
     identities: dict[tuple[int, int], str] = {}
     groups: dict[bytes, list[str]] = {}
+    # ``taken``: the files already opened as the rule or the earlier decision.
     for path in paths:
         try:
             # Open the string as given: pathlib would shorten a spelling the system refuses.
@@ -110,6 +113,8 @@ def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[str, bytes]:
                 key = (status.st_dev, status.st_ino)
                 if key in identities:
                     raise OutcomeError(f"same run file supplied twice: {identities[key]}, {path}")
+                if key in taken:
+                    raise OutcomeError(f"{_printable(os.fspath(path))[:200]} is given in two roles")
                 identities[key] = path
                 data = stream.read()
         except OSError:
@@ -385,7 +390,11 @@ def _write_artifacts(
     ref_dir = stage / "reference"
     payloads: dict[str, bytes] = {
         **{f"reference/{path.name}": data for path, data in references.items()},
-        **{name: content.encode("utf-8") for name, content in files.items()},
+        # Text files end lines as the platform does, like the files `arci verdict` writes.
+        **{
+            name: content.replace("\n", os.linesep).encode("utf-8")
+            for name, content in files.items()
+        },
     }
     # Create every entry exclusively and record it only once it exists: an entry that was
     # already there is not this run's, is not overwritten and is not removed.
@@ -463,6 +472,19 @@ def _at_or_inside(path: str, directory: os.stat_result) -> bool:
     return False
 
 
+def _entries(root: Path) -> set[str]:
+    """Every entry under ``root``, by relative name. An unlistable directory is an error."""
+
+    def refuse(error: OSError) -> None:
+        raise error
+
+    return {
+        (Path(folder) / name).relative_to(root).as_posix()
+        for folder, folders, files in os.walk(root, onerror=refuse)
+        for name in (*folders, *files)
+    }
+
+
 def _discard(stage: Path, identity: os.stat_result, written: Sequence[Path]) -> None:
     """Remove only the entries this run created, and only while the staging directory is ours.
 
@@ -530,6 +552,10 @@ def _stage_output(
                 ) from None
         # Keep staging private until the reports are ready to publish.
         stage.chmod(reservation.st_mode & 0o777)
+        # Under its final permissions the result must still be listable, or the read-back
+        # after the rename could not see what was published.
+        os.listdir(out)
+        _entries(stage)
         if not os.path.samestat(reservation, out.lstat()):
             raise OutcomeError(f"output reservation was replaced: {out}")
         if os.name == "nt":
@@ -576,9 +602,15 @@ def _evaluate(
         originals = {_key(name): os.fspath(name) for name in (rule_path, previous) if name}
         fixed: dict[str, bytes] = {}
 
+        taken: dict[tuple[int, int], str] = {}
+
         def as_given(path: Path) -> bytes:
             if _key(path) not in fixed:
                 with open(originals[_key(path)], "rb") as stream:
+                    status = os.fstat(stream.fileno())
+                    if (status.st_dev, status.st_ino) in taken:
+                        raise OutcomeError("the rule and the earlier decision are the same file")
+                    taken[(status.st_dev, status.st_ino)] = originals[_key(path)]
                     fixed[_key(path)] = stream.read()
             return fixed[_key(path)]
 
@@ -598,7 +630,11 @@ def _evaluate(
                 raise OutcomeError(f"{path}: {FORMAT_REFUSAL}")
             if fmt == "csv" and suffix != ".csv":
                 raise OutcomeError("Use .csv run files and --format auto with the JSONL reference.")
-        snapshots = _snapshot_runs(runs, facts)
+        if previous is not None:
+            # Open the earlier decision now, so its file identity is known before the runs are.
+            with suppress(OSError):
+                as_given(Path(previous))
+        snapshots = _snapshot_runs(runs, facts, taken)
         engine_format = "auto" if fmt == "csv" else fmt
         rounds, problem = _scan(rule, runs, engine_format, snapshots, facts)
         references = _reference(out / "reference", rule, rounds)
@@ -656,6 +692,12 @@ def check_attacks(
         if given_out != _printable(given_out):
             # Nothing can be published under a name that cannot be written down.
             raise OutcomeError(f"pathname is not valid UTF-8: {_printable(given_out)}")
+        if not out.is_absolute() and str(out).startswith("-"):
+            # Its reference files would read as options to the replay command.
+            raise OutcomeError(
+                "a relative output directory name must not start with '-': "
+                f"{_printable(given_out)[:200]}"
+            )
         try:
             os.lstat(given_out)
         except FileNotFoundError:
@@ -681,11 +723,7 @@ def check_attacks(
         # The verdict returned is the one on disk: read back what now stands at --out, and
         # require exactly the entries this run wrote. An extra entry stays, under an ERROR.
         expected = {"reference", *payloads}
-        found = {
-            (Path(folder) / name).relative_to(out).as_posix()
-            for folder, folders, files in os.walk(out)
-            for name in (*folders, *files)
-        }
+        found = _entries(out)
         if found != expected:
             unexpected = sorted(found ^ expected)[0]
             raise OutcomeError(f"published directory holds an unexpected entry: {unexpected}")
