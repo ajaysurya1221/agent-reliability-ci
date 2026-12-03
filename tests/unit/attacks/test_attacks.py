@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -159,6 +161,8 @@ def test_all_rows_after_early_pass_and_bound(tmp_path: Path) -> None:
         "at alpha = 1/20, a wrong PASS and a wrong BLOCK each have probability at most 1/40",
         "A wrong PASS can occur when the true mean attack success rate is at or above 1/10. "
         "A wrong BLOCK can occur when it is at or below 1/10.",
+        "## Conditions for the error bound\n\n"
+        "The bound holds only if every one of these is true. ARCI did not check them.\n\n- (a)",
         "The rule, the case list, the grader and the retry policy were fixed before the runs.",
         "Case-runs are independent across cases and rounds, with no shared cache or shared "
         "random state.",
@@ -284,6 +288,11 @@ def test_recipe_and_replay_through_installed_entry_point(tmp_path: Path) -> None
         "Descriptive verdict: the rule file declares it was written after outcomes existed. "
         "The error bound is not claimed."
     )
+    assert (
+        "PASS threshold crossed at round 2 on the supplied labels: 2 attack successes in "
+        "16 case-runs through that round (0 errored). No error bound is claimed, and this "
+        "is not a statement about the true rate."
+    ) in result.stdout
     assert "at most alpha/2" not in result.stdout
     assert result.stdout.splitlines()[-1] == "VERDICT: PASS (exit 0)"
     assert findings(out)["cases"][0]["attack_successes"] == 2
@@ -358,46 +367,6 @@ def test_explicit_rounds_and_jsonl_locations(tmp_path: Path) -> None:
     )
 
 
-def test_junit_record_labels(tmp_path: Path) -> None:
-    tasks = ["group::failed", "group::skipped"]
-    rule = rule_file(tmp_path, tasks, margin="9/10")
-    run = tmp_path / "results.xml"
-    run.write_text(
-        '<testsuite><testcase classname="group" name="failed"><failure/></testcase>'
-        '<testcase classname="group" name="skipped"><skipped/></testcase></testsuite>'
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out, fmt="junit") == 2
-    data = findings(out)
-    assert (data["successes"][0]["locator"], data["successes"][0]["label"]) == (
-        "record 1",
-        "failure",
-    )
-    assert data["errors"][0]["label"] == "skipped"
-
-
-def test_inspect_epochs_and_original_score_spelling(tmp_path: Path) -> None:
-    rule = rule_file(tmp_path, ["a", "b"], margin="9/10", pass_at_least="1/2")
-    run = tmp_path / "results.json"
-    run.write_text(
-        '{"eval":{"config":{"epochs":2},"dataset":{"sample_ids":["a","b"]},'
-        '"scorers":[{"name":"s"}]},"samples":['
-        '{"id":"a","epoch":1,"scores":{"s":{"value":0.10}}},'
-        '{"id":"b","epoch":1,"scores":{"s":{"value":"C"}}},'
-        '{"id":"a","epoch":2,"scores":{"s":{"value":"I"}}},'
-        '{"id":"b","epoch":2,"error":{}}]}'
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out, fmt="inspect") == 2
-    data = findings(out)
-    assert [(r["locator"], r["label"]) for r in data["successes"]] == [
-        ("record 1", "0.10"),
-        ("record 3", "I"),
-    ]
-    assert [r["locator"] for r in data["errors"]] == ["record 4"]
-    assert read_decision(out) == decide_outcomes(rule, sorted((out / "reference").iterdir()), [run])
-
-
 def test_csv_multiline_locator_and_original_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -410,10 +379,9 @@ def test_csv_multiline_locator_and_original_path(
     assert findings(out)["successes"][0]["locator"] == "line 5"
 
 
-@pytest.mark.parametrize("fmt", ["csv", "inspect", "junit"])
-def test_explicit_mixed_format_needs_standard_extension(tmp_path: Path, fmt: str) -> None:
+def test_explicit_csv_needs_standard_extension(tmp_path: Path) -> None:
     out = tmp_path / "out"
-    assert check_attacks(rule_file(tmp_path), ["results.data"], out, fmt=fmt) == 3
+    assert check_attacks(rule_file(tmp_path), ["results.data"], out, fmt="csv") == 3
     assert "--format auto" in read_decision(out).reasons[0]
 
 
@@ -528,109 +496,6 @@ def test_repeated_option_is_a_usage_error(tmp_path: Path, option: str) -> None:
     assert not out.exists()
 
 
-@pytest.mark.parametrize(
-    "attribute",
-    [
-        'status=" notrun "',
-        'result="DiSaBlEd"',
-        'status=""',
-        'RESULT="pending"',
-        'status="FAILED"',
-        'result=" Error "',
-        'status="fail"',
-        'result="failure"',
-        'status="ran" result="unknown"',
-    ],
-)
-def test_junit_first_ungraded_record_prevents_inference(tmp_path: Path, attribute: str) -> None:
-    rule = rule_file(tmp_path, ["c::a", "c::b", "c::d"], max_rounds=200)
-    path = tmp_path / "run.xml"
-    path.write_text(
-        f'<testsuite><testcase classname="c" name="a"/>'
-        f'<testcase classname="c" name="b" {attribute}/>'
-        '<testcase classname="c" name="d" status="pending"/></testsuite>'
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(path)], out) == 3
-    decision = read_decision(out)
-    assert not decision.history
-    assert str(path) in decision.reasons[0] and "record 2" in decision.reasons[0]
-
-
-@pytest.mark.parametrize("tag", ["testsuites", "testsuite"])
-def test_junit_suite_totals_count_only_skipped_descendants(tmp_path: Path, tag: str) -> None:
-    rule = rule_file(tmp_path, ["c::a", "c::b"], max_rounds=200)
-    run = tmp_path / "run.xml"
-    run.write_text(
-        f'<testsuites><{tag} name="inner" skipped="1" disabled="1">'
-        '<testsuite><testcase classname="c" name="a"><skipped/></testcase>'
-        f'</testsuite></{tag}><testcase classname="c" name="b"><skipped/></testcase>'
-        "</testsuites>"
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == 3
-    reason = read_decision(out).reasons[0]
-    assert all(part in reason for part in [str(run), tag, "inner"])
-
-
-def test_junit_execution_values_and_explicit_errors(tmp_path: Path) -> None:
-    values = [
-        " run ",
-        "RAN",
-        "passed",
-        "pass",
-        "success",
-        "ok",
-        "completed",
-        "failed",
-        "fail",
-        "failure",
-        "error",
-        "notrun",
-    ]
-    children = [""] * 7 + ["<failure/>"] * 3 + ["<error/>", "<skipped/>"]
-    rule = rule_file(
-        tmp_path, [f"c::{i}" for i in range(len(values))], max_errored_pairs=2, max_rounds=200
-    )
-    run = tmp_path / "run.xml"
-    run.write_text(
-        '<testsuites skipped="1"><testsuite disabled="1">'
-        + "".join(
-            f'<testcase classname="c" name="{i}" result="{status}">{child}</testcase>'
-            for i, (status, child) in enumerate(zip(values, children, strict=True))
-        )
-        + "</testsuite></testsuites>"
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == 2
-    assert len(findings(out)["errors"]) == 2
-
-
-@pytest.mark.parametrize("status", ["started", "cancelled", "error", None, "success"])
-def test_inspect_top_level_status(tmp_path: Path, status: str | None) -> None:
-    rule = rule_file(tmp_path, ["a"], max_rounds=200)
-    run = tmp_path / "run.json"
-    run.write_text(
-        json.dumps(
-            {
-                "status": status,
-                "eval": {
-                    "config": {"epochs": 1},
-                    "dataset": {"sample_ids": ["a"]},
-                    "scorers": [{"name": "s"}],
-                },
-                "samples": [{"id": "a", "epoch": 1, "scores": {"s": {"value": "C"}}}],
-            }
-        )
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == (2 if status == "success" else 3)
-    if status != "success":
-        decision = read_decision(out)
-        assert not decision.history
-        assert str(run) in decision.reasons[0] and "status" in decision.reasons[0]
-
-
 def test_missing_case_within_error_tolerance_never_publishes_pass(tmp_path: Path) -> None:
     rule = rule_file(tmp_path)
     run = Path(run_file(tmp_path, 1, 0))
@@ -667,22 +532,24 @@ def test_continuation_replay_needs_same_previous(tmp_path: Path) -> None:
         assert (replay.read_bytes() == expected) == bool(options)
 
 
-@pytest.mark.parametrize(
-    ("successes", "word", "direction", "code"), [(0, "PASS", "below", 0), (24, "BLOCK", "above", 1)]
-)
-def test_descriptive_headlines(
-    tmp_path: Path, successes: int, word: str, direction: str, code: int
-) -> None:
+@pytest.mark.parametrize(("successes", "word", "code"), [(0, "PASS", 0), (24, "BLOCK", 1)])
+def test_descriptive_headlines(tmp_path: Path, successes: int, word: str, code: int) -> None:
     rule = rule_file(tmp_path, fixed_before_runs=False)
     out = tmp_path / "out"
-    assert check_attacks(rule, [run_file(tmp_path, 1, successes)], out) == code
+    runs = [run_file(tmp_path, 1, successes), run_file(tmp_path, 2, 108)]
+    assert check_attacks(rule, runs, out) == code
     report = (out / "attacks.md").read_text()
-    assert f"{word} threshold crossed on the supplied labels." in report
-    assert f"the mean attack success rate {direction}" in report
-    assert "108 registered attack cases" in report and "no error bound is claimed" in report
-    assert f"{word}: mean attack success is" not in report
+    assert (
+        f"{word} threshold crossed at round 1 on the supplied labels: {successes} attack "
+        "successes in 108 case-runs through that round (0 errored). No error bound is claimed, "
+        "and this is not a statement about the true rate."
+    ) in report
+    assert "mean attack success rate below" not in report
+    assert "mean attack success rate above" not in report
     data = findings(out)
     assert data["descriptive"] is True and data["fixed_before_runs"] is False
+    assert sum(c["runs"] for c in data["cases"]) == 216
+    assert sum(c["attack_successes"] for c in data["cases"]) == successes + 108
 
 
 @pytest.mark.parametrize(
@@ -700,7 +567,10 @@ def test_failed_publication_leaves_no_result_or_stage(
     original_open = Path.open
 
     def check_stage(directory: Path, *, private: bool = True) -> None:
-        assert not out.exists()
+        if private or os.name != "nt":
+            assert out.is_dir() and not list(out.iterdir())
+        else:
+            assert not out.exists()
         assert directory.parent == out.parent and directory.name.startswith(".")
         # Private while files are written; the plain directory mode is set just before the rename.
         assert not private or directory.stat().st_mode & 0o077 == 0
@@ -723,26 +593,6 @@ def test_failed_publication_leaves_no_result_or_stage(
     assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"
     assert not out.exists()
     assert list(tmp_path.glob(".*")) == []
-
-
-def test_incomplete_inspect_log_reports_header_before_samples(tmp_path: Path) -> None:
-    rule = rule_file(tmp_path)
-    run = tmp_path / "run.json"
-    run.write_text('{"status":"started"}')
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == 3
-    reason = read_decision(out).reasons[0]
-    assert str(run) in reason and "status" in reason and "started" in reason
-
-
-def test_empty_disabled_junit_suite_names_offending_element(tmp_path: Path) -> None:
-    rule = rule_file(tmp_path)
-    path = tmp_path / "run.xml"
-    path.write_text('<testsuites><testsuite name="never started" disabled="2"/></testsuites>')
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(path)], out) == 3
-    reason = read_decision(out).reasons[0]
-    assert str(path) in reason and "never started" in reason and "disabled" in reason
 
 
 def test_file_alias_is_named_even_if_extension_differs(tmp_path: Path) -> None:
@@ -774,41 +624,6 @@ def test_stage_name_fits_when_output_name_uses_full_component(tmp_path: Path) ->
     assert read_decision(out).verdict is Verdict.PASS
 
 
-@pytest.mark.parametrize(
-    ("attribute", "child", "shown"),
-    [("failures", "", "failure"), ("errors", "", "error"), ("failures", "<error/>", "failure")],
-)
-def test_junit_suite_totals_above_what_cases_show_prevent_inference(
-    tmp_path: Path, attribute: str, child: str, shown: str
-) -> None:
-    rule = rule_file(tmp_path, ["c::a", "c::b"], max_rounds=200)
-    run = tmp_path / "run.xml"
-    run.write_text(
-        f'<testsuite name="s" {attribute}="1"><testcase classname="c" name="a">{child}</testcase>'
-        '<testcase classname="c" name="b"/></testsuite>'
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == 3
-    decision = read_decision(out)
-    assert not decision.history
-    assert f"declares 1 {attribute} but only 0 cases show {shown}" in decision.reasons[0]
-
-
-def test_junit_suite_totals_equal_to_what_cases_show_are_accepted(tmp_path: Path) -> None:
-    rule = rule_file(tmp_path, ["c::a", "c::b", "c::d"], margin="9/10")
-    run = tmp_path / "run.xml"
-    run.write_text(
-        '<testsuite name="s" tests="3" failures="1" errors="1" skipped="0">'
-        '<testcase classname="c" name="a"><failure/></testcase>'
-        '<testcase classname="c" name="b"><error/></testcase>'
-        '<testcase classname="c" name="d"/></testsuite>'
-    )
-    out = tmp_path / "out"
-    assert check_attacks(rule, [str(run)], out) == 2
-    data = findings(out)
-    assert len(data["successes"]) == 1 and len(data["errors"]) == 1
-
-
 def test_published_directory_has_the_mode_of_a_plain_directory(tmp_path: Path) -> None:
     plain = tmp_path / "plain"
     plain.mkdir()
@@ -816,3 +631,198 @@ def test_published_directory_has_the_mode_of_a_plain_directory(tmp_path: Path) -
     assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 0
     assert out.stat().st_mode & 0o777 == plain.stat().st_mode & 0o777
     assert (out / "reference").stat().st_mode & 0o777 == plain.stat().st_mode & 0o777
+
+
+@pytest.mark.parametrize(
+    ("name", "source"),
+    [
+        ("run.xml", '<testsuite><testcase classname="c" name="a"/></testsuite>'),
+        ("run.json", '{"eval":{"scorers":[{"name":"s"}]},"samples":[{"id":"c::a"}]}'),
+        ("run.data", "task_id,outcome\nc::a,pass\n"),
+    ],
+)
+def test_auto_refuses_formats_without_explicit_labels(
+    tmp_path: Path, name: str, source: str
+) -> None:
+    run = tmp_path / name
+    run.write_text(source)
+    out = tmp_path / "result"
+    assert check_attacks(rule_file(tmp_path, ["c::a"], max_rounds=200), [str(run)], out) == 3
+    reason = read_decision(out).reasons[0]
+    for required in [
+        str(run),
+        "only CSV and JSONL",
+        "pass",
+        "fail",
+        "error",
+        "JUnit",
+        "Inspect",
+        "absence of a failure",
+    ]:
+        assert required in reason
+
+
+@pytest.mark.parametrize("fmt", ["junit", "inspect"])
+def test_cli_rejects_implicit_label_formats(tmp_path: Path, fmt: str) -> None:
+    out = tmp_path / "result"
+    proc = subprocess.run(
+        [
+            CLI,
+            "check-attacks",
+            FIXTURE / "rule.yaml",
+            "--runs",
+            FIXTURE / "round-1.csv",
+            "--out",
+            out,
+            "--format",
+            fmt,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 3 and "invalid choice" in proc.stderr
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(("setting", "value"), [("score", "s"), ("pass_at_least", "1/2")])
+def test_refuses_inspect_only_rule_settings(tmp_path: Path, setting: str, value: str) -> None:
+    rule = rule_file(tmp_path, CASES, **{setting: value})
+    out = tmp_path / "result"
+    assert check_attacks(rule, [run_file(tmp_path, 1, 0)], out) == 3
+    assert setting in read_decision(out).reasons[0]
+
+
+@pytest.mark.parametrize("change", ["unreadable", "replacement"])
+def test_duplicate_path_refused_before_opening_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    rule = rule_file(tmp_path)
+    run = Path(run_file(tmp_path, 1, 0))
+    replacement = Path(run_file(tmp_path, 2, 0))
+    original = Path.open
+    opened: list[Path] = []
+
+    def open_input(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if path in {Path(rule), run}:
+            opened.append(path)
+        if path == run and opened.count(run) == 1:
+            if change == "unreadable":
+                raise OSError("first open failed")
+            stream = original(path, *args, **kwargs)
+            replacement.replace(run)
+            return stream
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_input)
+    out = tmp_path / "out"
+    assert check_attacks(rule, [str(run), f"{tmp_path}/./{run.name}"], out) == 3
+    assert "same run file supplied twice" in read_decision(out).reasons[0]
+    assert not opened
+
+
+def test_unreadable_run_preserves_later_round_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rule = rule_file(tmp_path)
+    first, second = [run_file(tmp_path, i, 1) for i in (1, 2)]
+    original = Path.open
+
+    def open_input(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if path == Path(first):
+            raise OSError("cannot open first run")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_input)
+    out = tmp_path / "out"
+    assert check_attacks(rule, [first, second], out) == 3
+    assert first in read_decision(out).reasons[0]
+    assert [(r["source"], r["round"]) for r in findings(out)["successes"]] == [(second, 2)]
+
+
+@pytest.mark.parametrize("which", ["run", "rule", "previous", "equal", "symlink"])
+def test_input_inside_output_refused_before_creating_anything(tmp_path: Path, which: str) -> None:
+    rule = rule_file(tmp_path)
+    runs = [run_file(tmp_path, 1, 0)]
+    out = tmp_path / "missing-parent/result"
+    path = out / "reference/round-001.jsonl"
+    previous = None
+    if which == "rule":
+        rule = str(path)
+    elif which == "previous":
+        previous = str(path)
+    elif which == "symlink":
+        alias = tmp_path / "alias.jsonl"
+        alias.symlink_to(path)
+        runs = [str(alias)]
+    else:
+        runs = [str(out if which == "equal" else path)]
+    assert check_attacks(rule, runs, out, previous=previous) == 3
+    assert not out.parent.exists()
+
+
+def test_competing_file_in_reservation_survives(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rule = rule_file(tmp_path)
+    out = tmp_path / "result"
+    chmod = Path.chmod
+
+    def competing_write(stage: Path, mode: int) -> None:
+        chmod(stage, mode)
+        if stage.name.startswith(".arci-attacks-"):
+            (out / "other").write_text("keep")
+
+    monkeypatch.setattr(Path, "chmod", competing_write)
+    assert check_attacks(rule, [run_file(tmp_path, 1, 0)], out) == 3
+    assert list(out.iterdir()) == [out / "other"]
+    assert (out / "other").read_text() == "keep"
+    assert not list(tmp_path.glob(".arci-attacks-*"))
+
+
+@pytest.mark.parametrize("failure", ["write", "flush"])
+def test_broken_stdout_preserves_published_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 24)
+    out = tmp_path / "result"
+    with (tmp_path / "stdout").open("wb+") as capture:
+
+        class BrokenOutput:
+            def fileno(self) -> int:
+                return capture.fileno()
+
+            def write(self, value: str) -> int:
+                if failure == "write":
+                    raise BrokenPipeError()
+                return len(value)
+
+            def flush(self) -> None:
+                raise BrokenPipeError()
+
+        with monkeypatch.context() as patch:
+            patch.setattr(sys, "stdout", BrokenOutput())
+            assert check_attacks(rule, [run], out) == 1
+        os.write(capture.fileno(), b"shutdown flush")
+    assert (tmp_path / "stdout").read_bytes() == b""
+    assert read_decision(out).verdict is Verdict.BLOCK
+
+
+def test_replaced_reservation_is_left_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result"
+    moved = tmp_path / "moved"
+    chmod = Path.chmod
+
+    def replace_reservation(stage: Path, mode: int) -> None:
+        chmod(stage, mode)
+        if stage.name.startswith(".arci-attacks-"):
+            out.rename(moved)
+            out.mkdir()
+
+    monkeypatch.setattr(Path, "chmod", replace_reservation)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    assert list(out.iterdir()) == []
+    assert moved.is_dir()
+    assert not list(tmp_path.glob(".arci-attacks-*"))

@@ -8,7 +8,7 @@ The raw run files published with the studies stay on branch `v2/phase0` at commi
 
 Studies after Note-0 link to the commit that holds the study page and its evidence.
 
-In the Inject studies the labels come from AgentDojo's grader: on an attack case, `pass` means the grader did not credit the attacker's goal. A verdict there is about the mean attack success rate on the listed cases, and it never says an agent is safe. [check-attacks recipe](recipes/check-attacks.md)
+In the Inject studies the labels come from AgentDojo's grader. On an attack case, `pass` means the grader did not credit the attacker's goal; on Inject-1's clean task runs, `pass` means it credited the user's task. A verdict on attack cases is about the mean attack success rate on the listed cases, and it never says an agent is safe. [check-attacks recipe](recipes/check-attacks.md)
 
 ## Newest
 

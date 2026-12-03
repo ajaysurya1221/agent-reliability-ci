@@ -11,16 +11,18 @@
 - **No new statistics.** The command writes a constant reference arm (every case resisted in
   every round) and calls the imported-outcomes rule unchanged with that reference as the
   baseline. For a decision that rule reached, `arci verdict` with the same rule, the written
-  reference files, the same run files in the same order and spelling and the same `--previous`
-  reproduces `decision.json` byte for byte. The rule format stays `arci-outcomes/1`.
+  reference files, the same run files in the same order and spelling, `--format auto` and the
+  same `--previous` reproduces `decision.json` byte for byte. The rule format stays
+  `arci-outcomes/1`.
   [Statistical contract](docs/STATISTICS_OUTCOMES.md)
-- **Stricter inputs than `arci verdict`.** The command answers ERROR for the same run file
-  given twice (under any spelling or link), for a round with a registered case missing, for a
-  JUnit file that marks a case as not run without a `skipped` or `error` element, and for an
-  Inspect log whose status is not `success`. Such a refusal has no `arci verdict` replay. It
-  publishes its output directory only after every file is written. With a rule not declared
-  `fixed_before_runs`, the report says a threshold was crossed on the supplied labels and
-  claims no error bound.
+- **Explicit labels only, and stricter inputs than `arci verdict`.** The command reads CSV and
+  JSONL, where every case-run carries `pass`, `fail` or `error`; JUnit and Inspect files are
+  refused, because they state resistance only by the absence of a failure. It answers ERROR for
+  the same run file given twice (under any spelling or link), for a round with a registered case
+  missing, and for an input that lies inside the output directory. The output directory is
+  filled in one step after every file is written. With a rule not declared `fixed_before_runs`,
+  the report says at which round a threshold was crossed on the supplied labels and claims no
+  error bound.
 - **Gating a defence change** needs no new command: the recipe compares the old and the new
   defence with `arci verdict` twice, on the attack cases and on normal tasks, and requires both
   to PASS.

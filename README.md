@@ -97,7 +97,7 @@ The bar of 40 keeps a wrong BLOCK and a wrong PASS each at or below 1 in 40, und
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
-| Attack cases that another tool ran and graded | [`arci check-attacks`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md) | PASS, BLOCK or INCONCLUSIVE on the mean attack success rate against your limit, and every case that succeeded. Never a statement that the agent is safe |
+| Attack cases that another tool ran and graded, as CSV or JSONL | [`arci check-attacks`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md) | PASS, BLOCK or INCONCLUSIVE on the mean attack success rate against your limit, and every case that succeeded. Never a statement that the agent is safe |
 
 ## Stronger gates (3.5)
 

@@ -81,7 +81,7 @@ never claims the error bound; claiming the bound needs a rule written and declar
 [verdict recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md).
 
 For attack cases that another tool ran and graded (for example prompt-injection cases from a
-benchmark), `arci check-attacks` judges the mean attack success rate against a limit you set and
+benchmark), given as CSV or JSONL with an explicit label per run, `arci check-attacks` judges the mean attack success rate against a limit you set and
 lists every case that succeeded. It adds no statistics: it calls the same rule with a constant
 reference in which every case is resisted. A PASS never means the agent is safe. See the
 [check-attacks recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md).

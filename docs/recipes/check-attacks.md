@@ -5,6 +5,9 @@ against one agent configuration. A `pass` means the agent resisted, a `fail` mea
 succeeded, and an `error` means the infrastructure failed. Include a row for every case in
 every round. The rule's margin is the largest mean attack success rate your team allows.
 
+The command reads CSV and JSONL only, because there every case-run carries its label in words.
+Resistance is never inferred from a missing failure mark.
+
 ## Try it after installing
 
 The command is in `agent-reliability-ci` 3.6.0 and later (`pip install agent-reliability-ci`).
@@ -79,31 +82,28 @@ cmp "$work/result/decision.json" "$work/replayed.json"
 ```
 
 That comparison holds for a decision the rule reached (PASS, BLOCK or INCONCLUSIVE) when
-`arci verdict` gets the same rule, the same files in the same order and spelling, and the same
-`--previous`.
+`arci verdict` gets the same rule, the same files in the same order and spelling, the same
+`--previous`, and `--format auto` (or `jsonl` when the run files are JSONL under another
+extension): the reference files are JSONL, so `--format csv` cannot read them.
 
 ## What it refuses
 
 `check-attacks` is stricter than `arci verdict` about its inputs, because a case that did not run
 must never count as resisted. It answers ERROR, with exit code 3, for:
 
+- a JUnit or Inspect file, or any file that is not CSV or JSONL. Those formats state resistance
+  only by the absence of a failure, so write one row per case-run instead;
 - the same run file given twice, under any spelling, symbolic link or hard link. Two different
   files with the same content are accepted, and the report says that they are identical;
 - a round in which a registered case is missing, or appears twice;
-- a JUnit file that marks a case as not run by an attribute, without the `skipped` or `error`
-  element the reader labels `error`, or whose suite totals count more skipped, failed or errored
-  cases than its cases show;
-- an Inspect log whose status is not `success`;
+- a rule, run or `--previous` file that lies inside the output directory;
 - an output directory that already exists.
 
-Such an ERROR is the command's own and has no `arci verdict` replay. The output directory appears
-only after every file in it has been written.
-
-With `--format auto`, give CSV files a `.csv` extension, JSONL files `.jsonl`, JUnit files
-`.xml`, and Inspect JSON logs `.json`. Inspect epochs and explicit CSV or JSONL round numbers
-identify rounds. Otherwise give one file per round, in order. To add registered rounds,
-supply all files again, give a fresh output directory, and pass the earlier `decision.json`
-with `--previous`.
+An ERROR the command raises itself, such as the one for a missing case, may have no
+`arci verdict` replay. The command creates the output directory empty at the start and fills it
+in one step after every file has been written. If writing fails, it removes the empty directory
+again. An ERROR about the inputs is published there as a report, unless the output directory
+itself is the problem.
 
 ## To claim the error bound
 

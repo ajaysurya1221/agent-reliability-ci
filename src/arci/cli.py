@@ -1092,9 +1092,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     attacks.add_argument("rule", metavar="RULE")
     attacks.add_argument("--runs", nargs="+", required=True, metavar="FILE")
     attacks.add_argument("--out", required=True, type=Path, metavar="DIR")
-    attacks.add_argument(
-        "--format", choices=("auto", "csv", "jsonl", "junit", "inspect"), default="auto"
-    )
+    attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
     change = commands.add_parser(

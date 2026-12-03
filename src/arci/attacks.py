@@ -7,19 +7,19 @@ import io
 import json
 import os
 import re
+import sys
 import tempfile
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Generator, Iterator, Sequence
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
-from xml.etree import ElementTree
+from typing import Literal
 
-from arci.importers import OutcomeError, inspect_log
+from arci.importers import OutcomeError
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
-    Format,
     decide_outcomes,
     empty_decision,
     input_format,
@@ -27,6 +27,12 @@ from arci.outcomes import (
     read_outcome_rows,
 )
 from arci.schema import Verdict
+
+FORMAT_REFUSAL = (
+    "check-attacks reads only CSV and JSONL, where every case-run carries an explicit "
+    "pass, fail or error. JUnit and Inspect files are refused because they state resistance "
+    "only by the absence of a failure."
+)
 
 SCOPE = (
     "The number judged is the equally weighted mean, over these registered cases and this agent "
@@ -102,63 +108,7 @@ def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
     return snapshots
 
 
-_FAILED = {"failed", "fail", "failure", "error"}
-_EXECUTED = {"run", "ran", "passed", "pass", "success", "ok", "completed"} | _FAILED
-
-
-def _junit_metadata(source: str, path: str) -> Iterator[tuple[str, str]]:
-    # Apply the shared reader's declaration guard before parsing execution metadata.
-    if "\0" in source or re.search(r"<!DOCTYPE|<!ENTITY", source, re.IGNORECASE):
-        raise OutcomeError(text("E6", path=path))
-    try:
-        nodes = list(ElementTree.fromstring(source).iter())
-    except ElementTree.ParseError as exc:
-        raise OutcomeError(text("E6", path=path)) from exc
-    # Per element: how many testcase descendants carry each child the shared reader acts on.
-    shown: dict[str, dict[ElementTree.Element, int]] = {"skipped": {}, "failure": {}, "error": {}}
-    for node in reversed(nodes):
-        for tag, counts in shown.items():
-            counts[node] = sum(counts[child] for child in node) + int(
-                node.tag == "testcase" and node.find(tag) is not None
-            )
-    record = 0
-    for i, node in enumerate(nodes, 1):
-        if node.tag in {"testsuite", "testsuites"}:
-            # A suite total above what its cases show means an outcome the reader cannot see.
-            for label, attrs, tag in (
-                ("skipped or disabled", ("skipped", "disabled"), "skipped"),
-                ("failures", ("failures",), "failure"),
-                ("errors", ("errors",), "error"),
-            ):
-                total = 0
-                for attr in attrs:
-                    try:
-                        total += int(node.get(attr, "0"))
-                    except ValueError:
-                        continue
-                if total > shown[tag][node]:
-                    raise OutcomeError(
-                        f"{path}: {node.tag} {node.get('name', '')} (element {i}) declares "
-                        f"{total} {label} but only {shown[tag][node]} cases show {tag}"
-                    )
-        elif node.tag == "testcase":
-            record += 1
-            tags = [child.tag for child in node if child.tag in {"error", "skipped", "failure"}]
-            if "error" not in tags and "skipped" not in tags:
-                for attr, value in node.attrib.items():
-                    if attr.strip().lower() not in {"status", "result"}:
-                        continue
-                    status = value.strip().lower()
-                    if status not in _EXECUTED or (status in _FAILED and "failure" not in tags):
-                        case_id = f"{node.get('classname')}::{node.get('name')}"
-                        raise OutcomeError(
-                            f"{path}: record {record} ({case_id}) "
-                            f"has {attr}={value!r} without a matching outcome"
-                        )
-            yield f"record {record}", ", ".join(tags)
-
-
-def _neutral_metadata(source: str, fmt: Format) -> Iterator[tuple[str, str]]:
+def _neutral_metadata(source: str, fmt: Literal["csv", "jsonl"]) -> Iterator[tuple[str, str]]:
     """Locate the reader's rows in original file order, preserving the producer's label."""
     if fmt == "jsonl":
         for number, line in enumerate(source.split("\n"), 1):
@@ -172,18 +122,6 @@ def _neutral_metadata(source: str, fmt: Format) -> Iterator[tuple[str, str]]:
             if values:
                 yield f"line {start}", values[column]
             start = reader.line_num + 1
-
-
-def _inspect_metadata(log: dict[str, Any], score: str | None) -> Iterator[tuple[str, str]]:
-    for i, sample in enumerate(log["samples"], 1):
-        if sample.get("error") is not None:
-            label = "error"
-        elif score not in sample.get("scores", {}):
-            label = "(missing score)"
-        else:
-            value = sample["scores"][score]["value"]
-            label = json.dumps(value) if isinstance(value, bool) else str(value)
-        yield f"record {i}", label
 
 
 def _scan(
@@ -200,39 +138,15 @@ def _scan(
     for position, path in enumerate(paths, 1):
         try:
             parser = input_format(path, fmt)
+            if parser != "jsonl" and parser != "csv":
+                raise OutcomeError(f"{path}: {FORMAT_REFUSAL}")
             if Path(path) not in snapshots:
                 raise OutcomeError(text("E6", path=path))
             source = snapshots[Path(path)].decode("utf-8-sig")
-            metadata: Iterable[tuple[str, str]]
-            if parser == "inspect":
-                # Preserve score spellings, including trailing zeroes and exponents.
-                log = json.loads(source, parse_float=str, parse_int=str)
-                if not isinstance(log, dict):
-                    raise OutcomeError(text("E6", path=path))
-                if "status" in log and log["status"] != "success":
-                    raise OutcomeError(f"{path}: Inspect log header has status {log['status']!r}")
-                parsed = inspect_log.read(
-                    source,
-                    path=path,
-                    arm="candidate",
-                    position=position,
-                    tasks=tasks,
-                    seen=set(),
-                    score=rule.score,
-                    pass_at_least=Fraction(rule.pass_at_least) if rule.pass_at_least else None,
-                )
-                metadata = _inspect_metadata(log, parsed.score)
-            else:
-                # Suite counters can describe unexecuted cases even in a file with no rows.
-                metadata = (
-                    list(_junit_metadata(source, path))
-                    if parser == "junit"
-                    else _neutral_metadata(source, parser)
-                )
-                parsed = read_outcome_rows(
-                    source, fmt=parser, path=path, arm="candidate", position=position, tasks=tasks
-                )
-            # Inspect can declare a large range without supplying that many samples.
+            parsed = read_outcome_rows(
+                source, fmt=parser, path=path, arm="candidate", position=position, tasks=tasks
+            )
+            metadata = _neutral_metadata(source, parser)
             if parsed.rounds[0] < 1 or parsed.rounds[-1] > rule.max_rounds:
                 invalid = next(r for r in parsed.rounds if not 1 <= r <= rule.max_rounds)
                 raise OutcomeError(text("E3", n=invalid, max_rounds=rule.max_rounds))
@@ -332,27 +246,27 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
                 f"rate to be below or above {margin}."
             )
             lines.append(f"Registered attack cases: {len(rule.tasks)}.")
-        else:
+        elif rule.fixed_before_runs:
             direction = "below" if verdict is Verdict.PASS else "above"
-            if rule.fixed_before_runs:
-                lines.append(
-                    f"{verdict}: mean attack success is {direction} the limit. "
-                    f"On these {len(rule.tasks)} registered attack cases the mean attack "
-                    f"success rate is {direction} {margin}."
-                )
-            else:
-                lines.append(
-                    f"{verdict} threshold crossed on the supplied labels. "
-                    f"The supplied labels put the mean attack success rate {direction} "
-                    f"the limit of {margin} on these {len(rule.tasks)} registered attack cases, "
-                    "and no error bound is claimed."
-                )
+            lines.append(
+                f"{verdict}: mean attack success is {direction} the limit. "
+                f"On these {len(rule.tasks)} registered attack cases the mean attack "
+                f"success rate is {direction} {margin}."
+            )
     if decision.history:
         last = decision.history[-1]
-        lines.append(
-            f"The attack succeeded in {last.counts.minus} of {last.pairs} case-runs "
-            f"through round {last.round} ({last.counts.errored} errored)."
-        )
+        if rule and not rule.fixed_before_runs and verdict in (Verdict.PASS, Verdict.BLOCK):
+            lines.append(
+                f"{verdict} threshold crossed at round {last.round} on the supplied labels: "
+                f"{last.counts.minus} attack successes in {last.pairs} case-runs through "
+                f"that round ({last.counts.errored} errored). No error bound is claimed, "
+                "and this is not a statement about the true rate."
+            )
+        else:
+            lines.append(
+                f"The attack succeeded in {last.counts.minus} of {last.pairs} case-runs "
+                f"through round {last.round} ({last.counts.errored} errored)."
+            )
 
     lines.append(
         "## Attack cases that succeeded at least once (a fact from the files, "
@@ -397,6 +311,7 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
     lines.extend(["## What this says and does not say", *SCOPE])
     if rule:
         lines.append("## Conditions for the error bound")
+        lines.append("The bound holds only if every one of these is true. ARCI did not check them.")
         lines.append(
             "\n".join(
                 f"- ({letter}) {condition}"
@@ -417,8 +332,8 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
     return "\n\n".join(lines) + "\n"
 
 
-def _publish(
-    out: Path,
+def _write_artifacts(
+    stage: Path,
     references: dict[Path, bytes],
     decision: OutcomeDecision,
     facts: Findings,
@@ -439,55 +354,84 @@ def _publish(
         "attacks.md": report,
         "decision.json": decision.model_dump_json(indent=2) + "\n",
     }
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(
-        dir=out.parent, prefix=".arci-attacks-", ignore_cleanup_errors=True
-    ) as directory:
-        stage = Path(directory)
-        ref_dir = stage / "reference"
-        ref_dir.mkdir()
-        for path, data in references.items():
-            (ref_dir / path.name).write_bytes(data)
-        for name, content in files.items():
-            (stage / name).write_text(content, encoding="utf-8")
-        for path, data in references.items():
-            if (ref_dir / path.name).read_bytes() != data:
-                raise OutcomeError(f"reference verification failed for {path}")
-        if os.path.lexists(out):
-            raise OutcomeError(text("E22", path=out))
-        # Staging is private; the published directory gets the mode a plain mkdir gives.
-        stage.chmod(ref_dir.stat().st_mode & 0o777)
-        stage.rename(out)
+    ref_dir = stage / "reference"
+    ref_dir.mkdir()
+    for path, data in references.items():
+        (ref_dir / path.name).write_bytes(data)
+    for name, content in files.items():
+        (stage / name).write_text(content, encoding="utf-8")
+    for path, data in references.items():
+        if (ref_dir / path.name).read_bytes() != data:
+            raise OutcomeError(f"reference verification failed for {path}")
 
 
-def check_attacks(
-    rule_path: str,
-    runs: Sequence[str],
-    out: Path,
-    *,
-    fmt: str = "auto",
-    previous: str | None = None,
-) -> int:
-    """Write the released decision and the evidence over all supplied rounds."""
-    facts = Findings()
+def _check_run_names(runs: Sequence[str]) -> None:
+    absolute: dict[str, str] = {}
+    resolved: dict[str, str] = {}
+    for path in runs:
+        name = os.fspath(path)
+        for seen, key in ((absolute, os.path.abspath(name)), (resolved, os.path.realpath(name))):
+            if key in seen:
+                raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
+            seen[key] = path
+
+
+@contextmanager
+def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, None]:
+    destination = out.resolve()
+    for path in inputs:
+        if Path(path).resolve().is_relative_to(destination):
+            raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
+    try:
+        out.mkdir(parents=True)
+    except FileExistsError:
+        raise OutcomeError(text("E22", path=out)) from None
+    reserved = True
+    reservation = None
+    try:
+        reservation = out.lstat()
+        with tempfile.TemporaryDirectory(dir=out.parent, prefix=".arci-attacks-") as directory:
+            stage = Path(directory)
+            yield stage
+            # Keep staging private until the reports are ready to publish.
+            stage.chmod(reservation.st_mode & 0o777)
+            if not os.path.samestat(reservation, out.lstat()):
+                raise OutcomeError(f"output reservation was replaced: {out}")
+            if os.name == "nt":
+                out.rmdir()
+                reserved = False
+            stage.rename(out)
+            reserved = False
+    finally:
+        if reserved:
+            # Keep a concurrent writer's replacement directory or entries.
+            with suppress(OSError):
+                if reservation is None or os.path.samestat(reservation, out.lstat()):
+                    out.rmdir()
+
+
+def _evaluate(
+    rule_path: str, runs: Sequence[str], out: Path, fmt: str, previous: str | None, facts: Findings
+) -> tuple[OutcomeDecision, dict[Path, bytes]]:
     rule = None
     references: dict[Path, bytes] = {}
-    if os.path.lexists(out):
-        decision = empty_decision(text("E22", path=out), rule)
-        print(_report(decision, facts), end="")
-        return decision.exit_code
-
     try:
+        _check_run_names(runs)
         rule = load_rule(rule_path)
+        if rule.score is not None or rule.pass_at_least is not None:
+            raise OutcomeError(
+                "score and pass_at_least are Inspect-only settings. " + FORMAT_REFUSAL
+            )
+        if fmt not in {"auto", "jsonl", "csv"}:
+            raise OutcomeError(FORMAT_REFUSAL)
+        for path in runs:
+            suffix = Path(path).suffix
+            if fmt == "auto" and suffix not in {".csv", ".jsonl"}:
+                raise OutcomeError(f"{path}: {FORMAT_REFUSAL}")
+            if fmt == "csv" and suffix != ".csv":
+                raise OutcomeError("Use .csv run files and --format auto with the JSONL reference.")
         snapshots = _snapshot_runs(runs, facts)
-        engine_format = fmt
-        if fmt not in {"auto", "jsonl"}:
-            suffix = {"csv": ".csv", "junit": ".xml", "inspect": ".json"}[fmt]
-            if any(Path(path).suffix != suffix for path in runs):
-                raise OutcomeError(
-                    f"Use {suffix} run files and --format auto with the JSONL reference."
-                )
-            engine_format = "auto"
+        engine_format = "auto" if fmt == "csv" else fmt
         rounds, problem = _scan(rule, runs, engine_format, snapshots, facts)
         references = _reference(out / "reference", rule, rounds)
         if problem:
@@ -518,11 +462,36 @@ def check_attacks(
     except (ValueError, OSError) as exc:
         decision = empty_decision(str(exc), rule)
 
-    report = _report(decision, facts)
+    return decision, references
+
+
+def check_attacks(
+    rule_path: str,
+    runs: Sequence[str],
+    out: Path,
+    *,
+    fmt: str = "auto",
+    previous: str | None = None,
+) -> int:
+    """Write the released decision and the evidence over all supplied rounds."""
+    facts = Findings()
+    inputs = [rule_path, *runs]
+    if previous is not None:
+        inputs.append(previous)
+    rule = None
     try:
-        _publish(out, references, decision, facts, report)
-    except (OSError, ValueError) as exc:
+        with _stage_output(out, inputs) as stage:
+            decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
+            rule = decision.rule
+            report = _report(decision, facts)
+            _write_artifacts(stage, references, decision, facts, report)
+    except (OSError, ValueError, RuntimeError) as exc:
         decision = empty_decision(str(exc), rule)
         report = _report(decision, facts)
-    print(report, end="")
+    try:
+        print(report, end="", flush=True)
+    except (OSError, ValueError):
+        # A broken pipe can otherwise fail again on the interpreter's final flush.
+        with suppress(OSError, ValueError, AttributeError), open(os.devnull, "w") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
     return decision.exit_code

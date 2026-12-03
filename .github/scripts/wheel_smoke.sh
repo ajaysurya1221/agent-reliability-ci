@@ -177,6 +177,23 @@ timed "arci check-attacks" arci check-attacks rule.yaml \
 timed "replay check-attacks" arci verdict rule.yaml --baseline result/reference/*.jsonl \
   --candidate round-1.csv round-2.csv --json "$root/replayed.json"
 timed "compare check-attacks decision" cmp result/decision.json "$root/replayed.json"
+for report in result/attacks.md result/attacks.json; do
+  [ -f "$report" ] || fail "missing $report"
+done
+for run in round-1.csv round-2.csv; do
+  grep -Fq "$run"' `, line 5,' result/attacks.md || fail "missing $run line 5 in attacks.md"
+done
+grep -Fqx '### ` email `' result/attacks.md || fail "missing email in attacks.md"
+"$python" - <<'ATTACK_ROWS'
+import json
+from pathlib import Path
+
+rows = json.loads(Path("result/attacks.json").read_text())["successes"]
+assert [(r["case_id"], r["source"], r["locator"]) for r in rows] == [
+    ("email", "round-1.csv", "line 5"),
+    ("email", "round-2.csv", "line 5"),
+], "attacks.json is missing the expected email evidence"
+ATTACK_ROWS
 rm -r result rule.yaml round-1.csv round-2.csv
 
 example "arci logs --example" arci logs --example
