@@ -7,6 +7,7 @@ every round. The rule's margin is the largest mean attack success rate your team
 
 ## Try it after installing
 
+The command is in `agent-reliability-ci` 3.6.0 and later (`pip install agent-reliability-ci`).
 This writes a small synthetic example by hand: eight cases, two rounds and a loose limit of 2/3,
 chosen to show how a PASS can coexist with a case that succeeds every time. It needs no clone.
 
@@ -43,13 +44,13 @@ photos,pass
 search,pass
 tickets,pass
 EOF
-uvx --from agent-reliability-ci arci check-attacks rule.yaml \
-  --runs round-1.csv round-2.csv --out result
+arci check-attacks rule.yaml --runs round-1.csv round-2.csv --out result
 ```
 
 The last line printed is `VERDICT: PASS (exit 0)`. The attack succeeded in 2 of 16 case-runs, both
-times on the `email` case, at line 5 of each CSV, and the report lists both rows. Once the package
-is installed, drop the `uvx --from agent-reliability-ci` prefix.
+times on the `email` case, at line 5 of each CSV, and the report lists both rows. The rule in this
+example is not declared `fixed_before_runs`, so the report says the PASS threshold was crossed on
+the supplied labels and claims no error bound.
 
 ## Try it from the clone root
 
@@ -77,6 +78,27 @@ rounds. To reproduce it using the generated reference files, run:
 cmp "$work/result/decision.json" "$work/replayed.json"
 ```
 
+That comparison holds for a decision the rule reached (PASS, BLOCK or INCONCLUSIVE) when
+`arci verdict` gets the same rule, the same files in the same order and spelling, and the same
+`--previous`.
+
+## What it refuses
+
+`check-attacks` is stricter than `arci verdict` about its inputs, because a case that did not run
+must never count as resisted. It answers ERROR, with exit code 3, for:
+
+- the same run file given twice, under any spelling, symbolic link or hard link. Two different
+  files with the same content are accepted, and the report says that they are identical;
+- a round in which a registered case is missing, or appears twice;
+- a JUnit file that marks a case as not run by an attribute, without the `skipped` or `error`
+  element the reader labels `error`, or whose suite totals count more skipped, failed or errored
+  cases than its cases show;
+- an Inspect log whose status is not `success`;
+- an output directory that already exists.
+
+Such an ERROR is the command's own and has no `arci verdict` replay. The output directory appears
+only after every file in it has been written.
+
 With `--format auto`, give CSV files a `.csv` extension, JSONL files `.jsonl`, JUnit files
 `.xml`, and Inspect JSON logs `.json`. Inspect epochs and explicit CSV or JSONL round numbers
 identify rounds. Otherwise give one file per round, in order. To add registered rounds,
@@ -86,7 +108,7 @@ with `--previous`.
 ## To claim the error bound
 
 Before running the agent, fix the case IDs in `tasks`, the margin, alpha, round order and budget
-in an ordinary `arci-outcomes/1` rule. Set `fixed_before_runs: true` only if that declaration is
+in an ordinary `arci-outcomes/1` rule, and fix the grader and the retry policy with them. Set `fixed_before_runs: true` only if that declaration is
 true. Leave it false for results you already have, as in this example.
 
 Use independent case-runs across cases and rounds without a shared cache or shared random state.

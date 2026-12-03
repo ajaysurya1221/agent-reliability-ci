@@ -10,29 +10,38 @@
   that succeeded at least once, with the file and row. [Recipe](docs/recipes/check-attacks.md)
 - **No new statistics.** The command writes a constant reference arm (every case resisted in
   every round) and calls the imported-outcomes rule unchanged with that reference as the
-  baseline. `arci verdict` on the written reference files reproduces the sealed decision byte
-  for byte. The rule format stays `arci-outcomes/1`.
+  baseline. For a decision that rule reached, `arci verdict` with the same rule, the written
+  reference files, the same run files in the same order and spelling and the same `--previous`
+  reproduces `decision.json` byte for byte. The rule format stays `arci-outcomes/1`.
   [Statistical contract](docs/STATISTICS_OUTCOMES.md)
+- **Stricter inputs than `arci verdict`.** The command answers ERROR for the same run file
+  given twice (under any spelling or link), for a round with a registered case missing, for a
+  JUnit file that marks a case as not run without a `skipped` or `error` element, and for an
+  Inspect log whose status is not `success`. Such a refusal has no `arci verdict` replay. It
+  publishes its output directory only after every file is written. With a rule not declared
+  `fixed_before_runs`, the report says a threshold was crossed on the supplied labels and
+  claims no error bound.
 - **Gating a defence change** needs no new command: the recipe compares the old and the new
   defence with `arci verdict` twice, on the attack cases and on normal tasks, and requires both
   to PASS.
-- **Compatibility.** Every other command behaves as in 3.5.0. The package source gains one
-  module and the lines that register the subcommand; no existing line changed.
+- **Compatibility.** Apart from the version number they print, every other command behaves as
+  in 3.5.0, and the readers `arci verdict` and `check-change` use are unchanged.
 - **Known limits.** The command finds no attacks and runs nothing: it reads labels another tool
   produced and cannot verify that a run happened. It judges the mean over the listed cases, so
   one case can succeed every time inside a PASS; the report lists such cases. Attacks outside
   the list and an attacker who adapts are outside the claim, and a PASS never means the agent is
-  safe. There is no planner, HTML report or packaged example for it. Resume, parallel launches
-  and a Windows run of `check-change`, named for 3.6 in the 3.5.0 record, are not in this
-  release. [Release record](docs/design/0028-v3.6.0-release.md)
+  safe. There is no planner, HTML report or packaged example for it. Resume and parallel
+  launches, named for 3.6 in the 3.5.0 record, are not in this release.
+  [Release record](docs/design/0028-v3.6.0-release.md)
 - **Studies.** Two studies registered before they ran used the command on AgentDojo's banking
   suite with one local model and a simulated bank. Inject-0: BLOCK at round 1 against a limit of
   10%, the benchmark's grader crediting the attacker's goal in 79 of 108 case-runs; 19 of the 29
   other runs had a reply cut off at the length cap. Inject-1 compared one built-in defence with
-  none: the defence passed both 10-point "not worse" rules, a cut of more than 10 points stayed
-  INCONCLUSIVE after two rounds, and the defended agent was still BLOCKed against the 10% limit
-  (credited in 158 of 216 runs without the defence and 155 of 216 with it; 74 undefended runs
-  ended at the length cap against 3 defended ones). AgentDojo-3 repeated the real-commit
+  none: the defence passed both 10-point "not worse" rules, with one clean task falling from 6
+  of 6 to 2 of 6 inside that PASS; a cut of more than 10 points stayed INCONCLUSIVE after two
+  rounds; and the defended agent was still BLOCKed against the 10% limit (credited in 158 of 216
+  runs without the defence and 155 of 216 with it; 74 undefended runs ended at the length cap
+  against 3 defended ones). AgentDojo-3 repeated the real-commit
   comparison: PASS at round 6 with fresh servers, no verdict in 20 rounds on a shared server.
   All three are listed in `docs/STUDIES.md` at the commits that hold them.
 

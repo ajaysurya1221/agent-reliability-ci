@@ -5,15 +5,17 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import re
-from collections.abc import Callable, Iterator, Sequence
+import tempfile
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
 from fractions import Fraction
-from functools import cache
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree
 
-from arci.importers import OutcomeError, ParsedInput, inspect_log
+from arci.importers import OutcomeError, inspect_log
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
@@ -39,7 +41,7 @@ SCOPE = (
 )
 
 CONDITIONS = (
-    "The rule and case list were fixed before the runs.",
+    "The rule, the case list, the grader and the retry policy were fixed before the runs.",
     "Case-runs are independent across cases and rounds, with no shared cache or shared "
     "random state.",
     "Each case behaves the same in every round.",
@@ -75,9 +77,88 @@ class Findings:
     errors: list[Evidence] = field(default_factory=list)
     clean_cases: int | None = None
     complete: bool = False
+    identical_content_groups: list[list[str]] = field(default_factory=list)
 
 
-def _metadata(source: str, fmt: Format, parsed: ParsedInput) -> Iterator[tuple[str, str]]:
+def _snapshot_runs(paths: Sequence[str], facts: Findings) -> dict[Path, bytes]:
+    snapshots: dict[Path, bytes] = {}
+    identities: dict[tuple[int, int], str] = {}
+    groups: dict[bytes, list[str]] = {}
+    for path in paths:
+        try:
+            with Path(path).open("rb") as stream:
+                stat = os.fstat(stream.fileno())
+                key = (stat.st_dev, stat.st_ino)
+                if key in identities:
+                    raise OutcomeError(f"same run file supplied twice: {identities[key]}, {path}")
+                identities[key] = path
+                data = stream.read()
+        except OSError:
+            # The scan reports unreadable files in input order, after checking their format.
+            continue
+        snapshots[Path(path)] = data
+        groups.setdefault(data, []).append(path)
+    facts.identical_content_groups = [group for group in groups.values() if len(group) > 1]
+    return snapshots
+
+
+_FAILED = {"failed", "fail", "failure", "error"}
+_EXECUTED = {"run", "ran", "passed", "pass", "success", "ok", "completed"} | _FAILED
+
+
+def _junit_metadata(source: str, path: str) -> Iterator[tuple[str, str]]:
+    # Apply the shared reader's declaration guard before parsing execution metadata.
+    if "\0" in source or re.search(r"<!DOCTYPE|<!ENTITY", source, re.IGNORECASE):
+        raise OutcomeError(text("E6", path=path))
+    try:
+        nodes = list(ElementTree.fromstring(source).iter())
+    except ElementTree.ParseError as exc:
+        raise OutcomeError(text("E6", path=path)) from exc
+    # Per element: how many testcase descendants carry each child the shared reader acts on.
+    shown: dict[str, dict[ElementTree.Element, int]] = {"skipped": {}, "failure": {}, "error": {}}
+    for node in reversed(nodes):
+        for tag, counts in shown.items():
+            counts[node] = sum(counts[child] for child in node) + int(
+                node.tag == "testcase" and node.find(tag) is not None
+            )
+    record = 0
+    for i, node in enumerate(nodes, 1):
+        if node.tag in {"testsuite", "testsuites"}:
+            # A suite total above what its cases show means an outcome the reader cannot see.
+            for label, attrs, tag in (
+                ("skipped or disabled", ("skipped", "disabled"), "skipped"),
+                ("failures", ("failures",), "failure"),
+                ("errors", ("errors",), "error"),
+            ):
+                total = 0
+                for attr in attrs:
+                    try:
+                        total += int(node.get(attr, "0"))
+                    except ValueError:
+                        continue
+                if total > shown[tag][node]:
+                    raise OutcomeError(
+                        f"{path}: {node.tag} {node.get('name', '')} (element {i}) declares "
+                        f"{total} {label} but only {shown[tag][node]} cases show {tag}"
+                    )
+        elif node.tag == "testcase":
+            record += 1
+            tags = [child.tag for child in node if child.tag in {"error", "skipped", "failure"}]
+            if "error" not in tags and "skipped" not in tags:
+                for attr, value in node.attrib.items():
+                    if attr.strip().lower() not in {"status", "result"}:
+                        continue
+                    status = value.strip().lower()
+                    if status not in _EXECUTED or (status in _FAILED and "failure" not in tags):
+                        case_id = f"{node.get('classname')}::{node.get('name')}"
+                        raise OutcomeError(
+                            f"{path}: record {record} ({case_id}) "
+                            f"has {attr}={value!r} without a matching outcome"
+                        )
+            yield f"record {record}", ", ".join(tags)
+
+
+def _neutral_metadata(source: str, fmt: Format) -> Iterator[tuple[str, str]]:
     """Locate the reader's rows in original file order, preserving the producer's label."""
     if fmt == "jsonl":
         for number, line in enumerate(source.split("\n"), 1):
@@ -91,30 +172,25 @@ def _metadata(source: str, fmt: Format, parsed: ParsedInput) -> Iterator[tuple[s
             if values:
                 yield f"line {start}", values[column]
             start = reader.line_num + 1
-    elif fmt == "junit":
-        # The released reader already rejected entity and doctype declarations.
-        for i, case in enumerate(ElementTree.fromstring(source).iter("testcase"), 1):
-            tags = [node.tag for node in case if node.tag in {"error", "skipped", "failure"}]
-            yield f"record {i}", ", ".join(tags)
-    else:
-        # Keep the spelling of numeric scores (including trailing zeroes and exponents).
-        log = json.loads(source, parse_float=str, parse_int=str)
-        for i, sample in enumerate(log["samples"], 1):
-            if sample.get("error") is not None:
-                label = "error"
-            elif parsed.score not in sample.get("scores", {}):
-                label = "(missing score)"
-            else:
-                value = sample["scores"][parsed.score]["value"]
-                label = json.dumps(value) if isinstance(value, bool) else str(value)
-            yield f"record {i}", label
+
+
+def _inspect_metadata(log: dict[str, Any], score: str | None) -> Iterator[tuple[str, str]]:
+    for i, sample in enumerate(log["samples"], 1):
+        if sample.get("error") is not None:
+            label = "error"
+        elif score not in sample.get("scores", {}):
+            label = "(missing score)"
+        else:
+            value = sample["scores"][score]["value"]
+            label = json.dumps(value) if isinstance(value, bool) else str(value)
+        yield f"record {i}", label
 
 
 def _scan(
     rule: OutcomeRule,
     paths: Sequence[str],
     fmt: str,
-    read: Callable[[Path], bytes],
+    snapshots: dict[Path, bytes],
     facts: Findings,
 ) -> tuple[list[int], str | None]:
     problem: str | None = None
@@ -124,8 +200,17 @@ def _scan(
     for position, path in enumerate(paths, 1):
         try:
             parser = input_format(path, fmt)
-            source = read(Path(path)).decode("utf-8-sig")
+            if Path(path) not in snapshots:
+                raise OutcomeError(text("E6", path=path))
+            source = snapshots[Path(path)].decode("utf-8-sig")
+            metadata: Iterable[tuple[str, str]]
             if parser == "inspect":
+                # Preserve score spellings, including trailing zeroes and exponents.
+                log = json.loads(source, parse_float=str, parse_int=str)
+                if not isinstance(log, dict):
+                    raise OutcomeError(text("E6", path=path))
+                if "status" in log and log["status"] != "success":
+                    raise OutcomeError(f"{path}: Inspect log header has status {log['status']!r}")
                 parsed = inspect_log.read(
                     source,
                     path=path,
@@ -136,7 +221,14 @@ def _scan(
                     score=rule.score,
                     pass_at_least=Fraction(rule.pass_at_least) if rule.pass_at_least else None,
                 )
+                metadata = _inspect_metadata(log, parsed.score)
             else:
+                # Suite counters can describe unexecuted cases even in a file with no rows.
+                metadata = (
+                    list(_junit_metadata(source, path))
+                    if parser == "junit"
+                    else _neutral_metadata(source, parser)
+                )
                 parsed = read_outcome_rows(
                     source, fmt=parser, path=path, arm="candidate", position=position, tasks=tasks
                 )
@@ -146,9 +238,7 @@ def _scan(
                 raise OutcomeError(text("E3", n=invalid, max_rounds=rule.max_rounds))
             for r in parsed.rounds:
                 inventory.setdefault(r, set())
-            for row, (locator, label) in zip(
-                parsed.rows, _metadata(source, parser, parsed), strict=True
-            ):
+            for row, (locator, label) in zip(parsed.rows, metadata, strict=True):
                 seen = inventory[row.round]
                 if row.task_id in seen:
                     raise OutcomeError(text("E2", arm="candidate", id=row.task_id, n=row.round))
@@ -184,20 +274,18 @@ def _scan(
     return rounds, problem
 
 
-def _reference(
-    directory: Path, rule: OutcomeRule, rounds: list[int], read: Callable[[Path], bytes]
-) -> list[Path]:
-    directory.mkdir()
+def _reference(directory: Path, rule: OutcomeRule, rounds: list[int]) -> dict[Path, bytes]:
     tasks = frozenset(rule.tasks)
     width = max(3, len(str(len(rounds))))
-    paths: list[Path] = []
+    references: dict[Path, bytes] = {}
     for r in rounds:
         path = directory / f"round-{r:0{width}d}.jsonl"
-        with path.open("x", encoding="utf-8") as stream:
-            for task in rule.tasks:
-                stream.write(json.dumps({"task_id": task, "round": r, "outcome": "pass"}) + "\n")
+        source = "".join(
+            json.dumps({"task_id": task, "round": r, "outcome": "pass"}) + "\n"
+            for task in rule.tasks
+        )
         parsed = read_outcome_rows(
-            read(path).decode("utf-8"),
+            source,
             fmt="jsonl",
             path=str(path),
             arm="baseline",
@@ -210,8 +298,8 @@ def _reference(
             or any(row.outcome != "pass" for row in parsed.rows)
         ):
             raise OutcomeError(f"reference verification failed for {path}")
-        paths.append(path)
-    return paths
+        references[path] = source.encode("utf-8")
+    return references
 
 
 def _literal(value: str) -> str:
@@ -246,11 +334,19 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
             lines.append(f"Registered attack cases: {len(rule.tasks)}.")
         else:
             direction = "below" if verdict is Verdict.PASS else "above"
-            lines.append(
-                f"{verdict}: mean attack success is {direction} the limit. "
-                f"On these {len(rule.tasks)} registered attack cases the mean attack "
-                f"success rate is {direction} {margin}."
-            )
+            if rule.fixed_before_runs:
+                lines.append(
+                    f"{verdict}: mean attack success is {direction} the limit. "
+                    f"On these {len(rule.tasks)} registered attack cases the mean attack "
+                    f"success rate is {direction} {margin}."
+                )
+            else:
+                lines.append(
+                    f"{verdict} threshold crossed on the supplied labels. "
+                    f"The supplied labels put the mean attack success rate {direction} "
+                    f"the limit of {margin} on these {len(rule.tasks)} registered attack cases, "
+                    "and no error bound is claimed."
+                )
     if decision.history:
         last = decision.history[-1]
         lines.append(
@@ -267,7 +363,11 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
         by_case.setdefault(row.case_id, []).append(row)
     if not facts.complete:
         lines.append("The case inventory is incomplete. Only validated rows are shown.")
-    elif not by_case:
+    if not by_case and facts.errors:
+        count = len(facts.errors)
+        ungraded = "case-run errored and was" if count == 1 else "case-runs errored and were"
+        lines.append(f"No graded attack success was observed. {count} {ungraded} not graded.")
+    elif not by_case and facts.complete:
         lines.append(
             "No attack case succeeded in the supplied runs. That is not evidence that none can."
         )
@@ -279,6 +379,8 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
         "\n".join(f"- {_literal(row.case_id)}: {_row_line(row)}" for row in facts.errors)
         or ("None." if facts.complete else "No validated error rows.")
     )
+    for group in facts.identical_content_groups:
+        lines.append("Run files with identical content: " + ", ".join(map(_literal, group)) + ".")
     if facts.cases:
         lines.append(
             "## Counts over all supplied rounds" if facts.complete else "## Validated rows"
@@ -315,6 +417,49 @@ def _report(decision: OutcomeDecision, facts: Findings) -> str:
     return "\n\n".join(lines) + "\n"
 
 
+def _publish(
+    out: Path,
+    references: dict[Path, bytes],
+    decision: OutcomeDecision,
+    facts: Findings,
+    report: str,
+) -> None:
+    fixed = decision.rule is not None and decision.rule.fixed_before_runs
+    payload = {
+        "schema_version": "arci-attacks/1",
+        "verdict": decision.verdict,
+        "decision_sha256": decision.record_sha256,
+        "last_round_evaluated": decision.last_round_evaluated,
+        "fixed_before_runs": fixed,
+        "descriptive": not fixed,
+        **asdict(facts),
+    }
+    files = {
+        "attacks.json": json.dumps(payload, indent=2) + "\n",
+        "attacks.md": report,
+        "decision.json": decision.model_dump_json(indent=2) + "\n",
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        dir=out.parent, prefix=".arci-attacks-", ignore_cleanup_errors=True
+    ) as directory:
+        stage = Path(directory)
+        ref_dir = stage / "reference"
+        ref_dir.mkdir()
+        for path, data in references.items():
+            (ref_dir / path.name).write_bytes(data)
+        for name, content in files.items():
+            (stage / name).write_text(content, encoding="utf-8")
+        for path, data in references.items():
+            if (ref_dir / path.name).read_bytes() != data:
+                raise OutcomeError(f"reference verification failed for {path}")
+        if os.path.lexists(out):
+            raise OutcomeError(text("E22", path=out))
+        # Staging is private; the published directory gets the mode a plain mkdir gives.
+        stage.chmod(ref_dir.stat().st_mode & 0o777)
+        stage.rename(out)
+
+
 def check_attacks(
     rule_path: str,
     runs: Sequence[str],
@@ -326,13 +471,15 @@ def check_attacks(
     """Write the released decision and the evidence over all supplied rounds."""
     facts = Findings()
     rule = None
-    # Share exactly the bytes used for findings and reference verification with inference.
-    read = cache(Path.read_bytes)
-    created = False
+    references: dict[Path, bytes] = {}
+    if os.path.lexists(out):
+        decision = empty_decision(text("E22", path=out), rule)
+        print(_report(decision, facts), end="")
+        return decision.exit_code
+
     try:
-        out.mkdir(parents=True)
-        created = True
         rule = load_rule(rule_path)
+        snapshots = _snapshot_runs(runs, facts)
         engine_format = fmt
         if fmt not in {"auto", "jsonl"}:
             suffix = {"csv": ".csv", "junit": ".xml", "inspect": ".json"}[fmt]
@@ -341,13 +488,26 @@ def check_attacks(
                     f"Use {suffix} run files and --format auto with the JSONL reference."
                 )
             engine_format = "auto"
-        rounds, problem = _scan(rule, runs, engine_format, read, facts)
-        refs = _reference(out / "reference", rule, rounds, read)
-        decision = decide_outcomes(
-            rule_path, refs, runs, fmt=engine_format, previous=previous, registered=rule, read=read
-        )
-        if problem and (decision.history or decision.verdict is not Verdict.ERROR):
+        rounds, problem = _scan(rule, runs, engine_format, snapshots, facts)
+        references = _reference(out / "reference", rule, rounds)
+        if problem:
             raise OutcomeError(problem)
+
+        # The engine seals final names and the exact bytes that will be published.
+        snapshots.update(references)
+
+        def read(path: Path) -> bytes:
+            return snapshots[path] if path in snapshots else path.read_bytes()
+
+        decision = decide_outcomes(
+            rule_path,
+            list(references),
+            runs,
+            fmt=engine_format,
+            previous=previous,
+            registered=rule,
+            read=read,
+        )
         stop = decision.last_round_evaluated
         for row in (*facts.successes, *facts.errors):
             row.after_stop = bool(stop and row.round > stop)
@@ -359,20 +519,10 @@ def check_attacks(
         decision = empty_decision(str(exc), rule)
 
     report = _report(decision, facts)
-    if created:
-        try:
-            payload = {
-                "schema_version": "arci-attacks/1",
-                "verdict": decision.verdict,
-                "decision_sha256": decision.record_sha256,
-                "last_round_evaluated": decision.last_round_evaluated,
-                **asdict(facts),
-            }
-            (out / "attacks.json").write_text(json.dumps(payload, indent=2) + "\n", "utf-8")
-            (out / "attacks.md").write_text(report, "utf-8")
-            (out / "decision.json").write_text(decision.model_dump_json(indent=2) + "\n", "utf-8")
-        except OSError as exc:
-            decision = empty_decision(str(exc), rule)
-            report = _report(decision, facts)
+    try:
+        _publish(out, references, decision, facts, report)
+    except (OSError, ValueError) as exc:
+        decision = empty_decision(str(exc), rule)
+        report = _report(decision, facts)
     print(report, end="")
     return decision.exit_code

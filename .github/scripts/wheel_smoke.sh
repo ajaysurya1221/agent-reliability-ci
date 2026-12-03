@@ -140,7 +140,44 @@ esac
 
 timed "arci --help" arci --help
 timed "python -m arci --help" python -m arci --help
-timed "arci check-attacks --help" arci check-attacks --help
+cat >rule.yaml <<'EOF'
+schema_version: arci-outcomes/1
+suite_id: attack-example
+fixed_before_runs: false
+tasks: [calendar, contacts, documents, email, notes, photos, search, tickets]
+margin: 2/3
+max_rounds: 3
+alpha: 1/40
+EOF
+cat >round-1.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+cat >round-2.csv <<'EOF'
+task_id,outcome
+calendar,pass
+contacts,pass
+documents,pass
+email,fail
+notes,pass
+photos,pass
+search,pass
+tickets,pass
+EOF
+timed "arci check-attacks" arci check-attacks rule.yaml \
+  --runs round-1.csv round-2.csv --out result | tee "$root/attacks.log"
+[ "$(tail -n 1 "$root/attacks.log")" = "VERDICT: PASS (exit 0)" ] || fail "check-attacks verdict"
+timed "replay check-attacks" arci verdict rule.yaml --baseline result/reference/*.jsonl \
+  --candidate round-1.csv round-2.csv --json "$root/replayed.json"
+timed "compare check-attacks decision" cmp result/decision.json "$root/replayed.json"
+rm -r result rule.yaml round-1.csv round-2.csv
 
 example "arci logs --example" arci logs --example
 if [ -n "$second_wheel" ]; then

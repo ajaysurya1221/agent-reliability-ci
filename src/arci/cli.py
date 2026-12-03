@@ -1651,6 +1651,8 @@ def _outcomes_main(arguments: list[str]) -> int:
     try:
         options = _outcome_options(arguments)
         values = cast(dict[str, object], vars(_parser().parse_args(arguments)))
+        if values["command"] == "check-attacks":
+            return _dispatch(values)
         if values["command"] == "verdict":
             if values["example"]:
                 if values["rule"] is not None or options - {
@@ -1692,7 +1694,7 @@ def main(argv: list[str] | None = None) -> int:
             from arci.logs.cli import main as logs_main
 
             return logs_main(arguments[1:])
-        if arguments and arguments[0] in ("verdict", "verdict-rule"):
+        if arguments and arguments[0] in ("verdict", "verdict-rule", "check-attacks"):
             return _outcomes_main(arguments)
         if arguments[:2] == ["plan", "change"] and not Path("change").is_file():
             from arci.plan_change import main as plan_change_main
