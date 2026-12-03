@@ -982,3 +982,71 @@ def test_pathname_that_is_not_utf8_is_a_published_input_error(tmp_path: Path) ->
         assert decision.verdict is Verdict.ERROR and "\\xff" in decision.reasons[0]
         assert (out / "attacks.md").read_text().splitlines()[-1] == "VERDICT: ERROR (exit 3)"
         assert findings(out)["verdict"] == "ERROR"
+
+
+@pytest.mark.parametrize(("successes", "alone"), [(0, 2), (30, 1)])
+def test_one_argument_given_twice_is_refused_even_if_the_first_open_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, successes: int, alone: int
+) -> None:
+    rule = rule_file(tmp_path, margin="1/10") if successes else rule_file(tmp_path, CASES[:8])
+    run = run_file(tmp_path, 1, successes)
+    if not successes:
+        Path(run).write_text("task_id,outcome\n" + "".join(f"{c},pass\n" for c in CASES[:8]))
+    original, opened = Path.open, []
+
+    def flaky(path: Path, *args: Any, **kwargs: Any) -> Any:
+        if str(path) == run:
+            opened.append(path)
+            if len(opened) == 1:
+                raise OSError("transient")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", flaky)
+    out = tmp_path / "out"
+    assert check_attacks(rule, [run, run], out) == 3
+    assert "same run file supplied twice" in read_decision(out).reasons[0]
+    assert opened == []
+
+
+def test_failed_publication_removes_only_what_this_run_wrote(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result"
+
+    def foreign_file_then_fail(path: Path, target: Path) -> Path:
+        (path / "reference" / "round-999.jsonl").write_text("theirs")
+        raise OSError("simulated rename failure")
+
+    monkeypatch.setattr(Path, "rename", foreign_file_then_fail)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    stages = list(tmp_path.glob(".arci-attacks-*"))
+    assert len(stages) == 1
+    assert [p.name for p in stages[0].rglob("*") if p.is_file()] == ["round-999.jsonl"]
+    assert not out.exists()
+
+
+def test_a_result_replaced_during_publication_is_never_reported_as_ours(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def swap_then_rename(path: Path, target: Path) -> Path:
+        os.rename(path, path.with_name("moved-away"))
+        path.mkdir()
+        (path / "decision.json").write_text("{}")
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", swap_then_rename)
+    assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+    assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"
+    assert (out / "decision.json").read_text() == "{}"
+
+
+def test_output_name_that_is_not_utf8_exits_3_with_closed_output(tmp_path: Path) -> None:
+    rule = rule_file(tmp_path)
+    run = run_file(tmp_path, 1, 0)
+    bad = os.fsencode(str(tmp_path)) + b"/out-\xff"
+    script = 'exec "$0" check-attacks "$1" --runs "$2" --out "$3" >&-'
+    done = subprocess.run(["/bin/sh", "-c", script, str(CLI), rule, run, bad], capture_output=True)
+    assert done.returncode == 3

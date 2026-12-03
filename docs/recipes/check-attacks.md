@@ -82,8 +82,8 @@ cmp "$work/result/decision.json" "$work/replayed.json"
 ```
 
 That comparison holds for a decision the rule reached (PASS, BLOCK or INCONCLUSIVE) when
-`arci verdict` gets the same rule, the same files in the same order and spelling, the same
-`--previous`, and `--format auto` (or `jsonl` when the run files are JSONL under another
+`arci verdict` gets the same rule, the reference and run files in the same order and with the
+same path spelling (no added `./`), the same `--previous`, and `--format auto` (or `jsonl` when the run files are JSONL under another
 extension): the reference files are JSONL, so `--format csv` cannot read them.
 
 ## What it refuses
@@ -93,10 +93,11 @@ must never count as resisted. It answers ERROR, with exit code 3, for:
 
 - a JUnit or Inspect file, or any file that is not CSV or JSONL. Write one row per case-run with
   its outcome instead;
-- the same run file given twice, under any spelling, symbolic link or hard link. Two different
-  files with the same content are accepted, and the report says that they are identical. Two
-  names in one directory that differ only by letter case or Unicode form count as one file;
-- a reference file that an earlier `check-attacks` run wrote, given as a run;
+- the same run file given twice, under any spelling, symbolic link or hard link. The same
+  content in two different files is not by itself refused, and the report says that they are
+  identical. Two names in one directory that differ only by letter case or Unicode form count as
+  one file;
+- a reference file written by `check-attacks` 3.6.0 or later, given as a run;
 - a pathname that is not valid UTF-8;
 - a round in which a registered case is missing, or appears twice;
 - a rule, run or `--previous` file that lies inside the output directory;

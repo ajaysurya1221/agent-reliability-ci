@@ -357,7 +357,9 @@ def _write_artifacts(
     decision: OutcomeDecision,
     facts: Findings,
     report: str,
+    written: list[Path],
 ) -> None:
+    """Write every file into the staging directory, recording each entry before creating it."""
     fixed = decision.rule is not None and decision.rule.fixed_before_runs
     payload = {
         "schema_version": "arci-attacks/1",
@@ -374,10 +376,13 @@ def _write_artifacts(
         "decision.json": decision.model_dump_json(indent=2) + "\n",
     }
     ref_dir = stage / "reference"
+    written.append(ref_dir)
     ref_dir.mkdir()
     for path, data in references.items():
+        written.append(ref_dir / path.name)
         (ref_dir / path.name).write_bytes(data)
     for name, content in files.items():
+        written.append(stage / name)
         (stage / name).write_text(content, encoding="utf-8")
     for path, data in references.items():
         if (ref_dir / path.name).read_bytes() != data:
@@ -405,14 +410,18 @@ def _check_run_names(runs: Sequence[str]) -> None:
     seen: dict[object, str] = {}
     for path in runs:
         name = os.fspath(path)
-        for key in (
+        resolved = os.path.realpath(name)
+        # One argument's own keys may coincide; only an earlier argument's key is a duplicate.
+        keys: set[object] = {
             ("absolute", os.path.abspath(name)),
-            ("resolved", os.path.realpath(name)),
+            ("resolved", resolved),
             ("entry", _entry_key(name)),
-            ("entry", _entry_key(os.path.realpath(name))),
-        ):
-            if key in seen and seen[key] is not path:
+            ("entry", _entry_key(resolved)),
+        }
+        for key in keys:
+            if key in seen:
                 raise OutcomeError(f"same run file supplied twice: {seen[key]}, {path}")
+        for key in keys:
             seen[key] = path
 
 
@@ -428,20 +437,20 @@ def _at_or_inside(path: str, directory: os.stat_result) -> bool:
     return False
 
 
-def _discard(stage: Path, created: os.stat_result) -> None:
-    """Remove only the files this run wrote, and only while the staging directory is still ours."""
+def _discard(stage: Path, identity: os.stat_result, written: Sequence[Path]) -> None:
+    """Remove only the entries this run created, and only while the staging directory is ours.
+
+    Anything else found there belongs to someone else and stays, with the directory around it.
+    """
     with suppress(OSError):
-        if not os.path.samestat(stage.lstat(), created):
+        if not os.path.samestat(stage.lstat(), identity):
             return
-        reference = stage / "reference"
-        for name in ("attacks.json", "attacks.md", "decision.json"):
+        for path in reversed(written):
             with suppress(OSError):
-                (stage / name).unlink()
-        with suppress(OSError):
-            for child in list(reference.iterdir()):
-                if re.fullmatch(r"round-\d+\.jsonl", child.name):
-                    child.unlink()
-            reference.rmdir()
+                if path.is_dir() and not path.is_symlink():
+                    path.rmdir()
+                else:
+                    path.unlink()
         stage.rmdir()
 
 
@@ -455,7 +464,9 @@ def _printable(name: str) -> str:
 
 
 @contextmanager
-def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, None]:
+def _stage_output(
+    out: Path, inputs: Sequence[str]
+) -> Generator[tuple[Path, list[Path]], None, None]:
     destination = out.resolve()
     for path in inputs:
         if Path(path).resolve().is_relative_to(destination):
@@ -468,6 +479,7 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
     reservation = None
     stage: Path | None = None
     created: os.stat_result | None = None
+    written: list[Path] = []
     try:
         reservation = out.lstat()
         # The same check by file identity: another spelling of the reserved directory
@@ -477,7 +489,9 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
                 raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
         stage = Path(tempfile.mkdtemp(dir=out.parent, prefix=".arci-attacks-"))
         created = stage.lstat()
-        yield stage
+        yield stage, written
+        if not os.path.samestat(created, stage.lstat()):
+            raise OutcomeError(f"staging directory was replaced: {stage}")
         # Keep staging private until the reports are ready to publish.
         stage.chmod(reservation.st_mode & 0o777)
         if not os.path.samestat(reservation, out.lstat()):
@@ -489,10 +503,14 @@ def _stage_output(out: Path, inputs: Sequence[str]) -> Generator[Path, None, Non
         # Published. From here nothing is removed: the staging name is no longer ours.
         stage = None
         reserved = False
+        # What now stands at --out must be the directory this run wrote; otherwise another
+        # process replaced it during the rename, and this run reports no result as its own.
+        if not os.path.samestat(created, out.lstat()):
+            raise OutcomeError(f"output directory was replaced during publication: {out}")
     finally:
         if stage is not None and created is not None:
             # Never a recursive delete: another writer may now own that pathname.
-            _discard(stage, created)
+            _discard(stage, created, written)
         if reserved:
             # Keep a concurrent writer's replacement directory or entries.
             with suppress(OSError):
@@ -570,16 +588,11 @@ def check_attacks(
         inputs.append(previous)
     rule = None
     unprintable = [name for name in (*inputs, os.fspath(out)) if name != _printable(name)]
-    if os.fspath(out) != _printable(os.fspath(out)):
-        # Nothing can be published under a name that cannot be written down.
-        decision = empty_decision(
-            f"pathname is not valid UTF-8: {_printable(os.fspath(out))}", None
-        )
-        with suppress(OSError, ValueError):
-            print(_report(decision, facts), end="", flush=True)
-        return decision.exit_code
     try:
-        with _stage_output(out, inputs) as stage:
+        if os.fspath(out) != _printable(os.fspath(out)):
+            # Nothing can be published under a name that cannot be written down.
+            raise OutcomeError(f"pathname is not valid UTF-8: {_printable(os.fspath(out))}")
+        with _stage_output(out, inputs) as (stage, written):
             if unprintable:
                 decision = empty_decision(
                     f"pathname is not valid UTF-8: {_printable(unprintable[0])}", None
@@ -589,7 +602,7 @@ def check_attacks(
                 decision, references = _evaluate(rule_path, runs, out, fmt, previous, facts)
             rule = decision.rule
             report = _report(decision, facts)
-            _write_artifacts(stage, references, decision, facts, report)
+            _write_artifacts(stage, references, decision, facts, report, written)
     except (OSError, ValueError, RuntimeError) as exc:
         decision = empty_decision(str(exc), rule)
         report = _report(decision, facts)
