@@ -1178,7 +1178,10 @@ def test_an_extra_entry_in_the_published_directory_is_an_error(
     monkeypatch.setattr(Path, "rename", add_then_rename)
     assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
     assert capsys.readouterr().out.splitlines()[-1] == "VERDICT: ERROR (exit 3)"
-    assert (out / "reference" / "round-001-copy.jsonl").read_text() == "theirs"
+    # The unconfirmed result is taken back: no verdict stays at --out, and their file survives.
+    assert not out.exists()
+    kept = list(tmp_path.glob(".arci-attacks-*/reference/round-001-copy.jsonl"))
+    assert len(kept) == 1 and kept[0].read_text() == "theirs"
 
 
 @pytest.mark.parametrize("occupied", ["reference", "decision.json"])
@@ -1399,3 +1402,28 @@ def test_sibling_links_with_folded_names_are_one_file_through_dot_dot(tmp_path: 
     out = tmp_path / "out"
     assert check_attacks(rule, runs, out) == 3
     assert "same run file supplied twice" in read_decision(out).reasons[0]
+
+
+@pytest.mark.parametrize("unreadable", ["attacks.md", "reference"])
+def test_a_result_that_cannot_be_read_back_is_not_left_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, unreadable: str
+) -> None:
+    if os.geteuid() == 0:
+        pytest.skip("the superuser can read anything")
+    out = tmp_path / "result"
+    original = Path.rename
+
+    def rename_then_lock(path: Path, target: Path) -> Path:
+        done = original(path, target)
+        (target / unreadable).chmod(0o300 if unreadable == "reference" else 0o200)
+        return done
+
+    monkeypatch.setattr(Path, "rename", rename_then_lock)
+    try:
+        assert check_attacks(rule_file(tmp_path), [run_file(tmp_path, 1, 0)], out) == 3
+        assert not out.exists()
+    finally:
+        for left in tmp_path.glob(".arci-attacks-*"):
+            for entry in (left / "reference", left / "attacks.md"):
+                if entry.exists():
+                    entry.chmod(0o700)

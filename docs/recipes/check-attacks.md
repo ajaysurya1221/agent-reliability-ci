@@ -84,7 +84,9 @@ cmp "$work/result/decision.json" "$work/replayed.json"
 That comparison holds for a decision the rule reached (PASS, BLOCK or INCONCLUSIVE) when
 `arci verdict` gets the same rule, the reference and run files in the same order and with the
 same path spelling (no added `./`), the same `--previous`, and `--format auto` (or `jsonl` when the run files are JSONL under another
-extension): the reference files are JSONL, so `--format csv` cannot read them.
+extension): the reference files are JSONL, so `--format csv` cannot read them. It also needs a
+platform with the same line endings and file names the command line can carry. Reference files
+always use LF.
 
 ## What it refuses
 
@@ -107,7 +109,7 @@ must never count as resisted. It answers ERROR, with exit code 3, for:
 An ERROR the command raises itself, such as the one for a missing case, may have no
 `arci verdict` replay. The command creates the output directory empty at the start and fills it
 in one step after every file has been written. If writing fails, it removes the empty directory
-again. An ERROR about the inputs is published there as a report. Some errors end the command
+again, where the system lets it delete. An ERROR about the inputs is published there as a report. Some errors end the command
 before any report directory exists, for example an output directory that already exists or
 cannot be created, an input inside the output directory, and a command-line usage error such as
 a repeated option.

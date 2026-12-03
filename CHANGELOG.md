@@ -16,7 +16,8 @@
   baseline. For a decision that rule reached, `arci verdict` with the same rule, the written
   reference files and the same run files, both in the recorded order and path spelling,
   `--format auto` (or `jsonl` for JSONL run files under another extension) and the same
-  `--previous` reproduces `decision.json` byte for byte. The rule format stays `arci-outcomes/1`.
+  `--previous` reproduces `decision.json` byte for byte on a platform with the same line
+  endings. The rule format stays `arci-outcomes/1`.
   [Statistical contract](docs/STATISTICS_OUTCOMES.md)
 - **Explicit labels only, and stricter inputs than `arci verdict`.** The command reads CSV and
   JSONL, where every case-run carries a literal outcome: `pass`, `fail` or `error`. It does not

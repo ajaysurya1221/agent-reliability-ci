@@ -11,7 +11,7 @@ import stat
 import sys
 import tempfile
 import unicodedata
-from collections.abc import Generator, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from fractions import Fraction
@@ -511,10 +511,38 @@ def _printable(name: str) -> str:
     return raw.decode("utf-8", "backslashreplace")
 
 
+def _verify(root: Path, payloads: dict[str, bytes], identities: dict[str, tuple[int, int]]) -> None:
+    """Require exactly the entries this run wrote under ``root``, each the very file it made."""
+    found = _entries(root)
+    expected = {"reference", *payloads}
+    if found != expected:
+        unexpected = sorted(found ^ expected)[0]
+        raise OutcomeError(f"result directory holds an unexpected entry: {unexpected}")
+    no_follow = getattr(os, "O_NOFOLLOW", 0)
+    for relative, identity in identities.items():
+        # One descriptor per entry, opened without following a link in its last part: the
+        # identity and the bytes checked are those of the same file.
+        if relative == "reference":
+            found_entry = os.lstat(root / relative)
+            if not stat.S_ISDIR(found_entry.st_mode) or (
+                (found_entry.st_dev, found_entry.st_ino) != identity
+            ):
+                raise OutcomeError(f"result entry is not the one this run wrote: {relative}")
+            continue
+        with os.fdopen(os.open(root / relative, os.O_RDONLY | no_follow), "rb") as stream:
+            found_entry = os.fstat(stream.fileno())
+            if not stat.S_ISREG(found_entry.st_mode) or (
+                (found_entry.st_dev, found_entry.st_ino) != identity
+            ):
+                raise OutcomeError(f"result entry is not the one this run wrote: {relative}")
+            if stream.read() != payloads[relative]:
+                raise OutcomeError(f"result file differs from what this run wrote: {relative}")
+
+
 @contextmanager
 def _stage_output(
     out: Path, inputs: Sequence[str]
-) -> Generator[tuple[Path, list[Path]], None, None]:
+) -> Generator[tuple[Path, list[Path], list[Callable[[Path], None]]], None, None]:
     destination = out.resolve()
     for path in inputs:
         if Path(path).resolve().is_relative_to(destination):
@@ -528,6 +556,7 @@ def _stage_output(
     stage: Path | None = None
     created: os.stat_result | None = None
     written: list[Path] = []
+    checks: list[Callable[[Path], None]] = []
     try:
         reservation = out.lstat()
         # The same check by file identity: another spelling of the reserved directory
@@ -537,7 +566,7 @@ def _stage_output(
                 raise OutcomeError(f"input path {path} lies at or inside output directory {out}")
         stage = Path(tempfile.mkdtemp(dir=os.path.realpath(out.parent), prefix=".arci-attacks-"))
         created = stage.lstat()
-        yield stage, written
+        yield stage, written, checks
         if not os.path.samestat(created, stage.lstat()):
             raise OutcomeError(f"staging directory was replaced: {stage}")
         # Every final name must be one the system accepts, before anything is published.
@@ -555,20 +584,32 @@ def _stage_output(
         # Under its final permissions the result must still be listable, or the read-back
         # after the rename could not see what was published.
         os.listdir(out)
-        _entries(stage)
+        for check in checks:
+            check(stage)
         if not os.path.samestat(reservation, out.lstat()):
             raise OutcomeError(f"output reservation was replaced: {out}")
         if os.name == "nt":
             out.rmdir()
             reserved = False
+        home = stage
         stage.rename(out)
-        # Published. From here nothing is removed: the staging name is no longer ours.
         stage = None
         reserved = False
         # What now stands at --out must be the directory this run wrote; otherwise another
         # process replaced it during the rename, and this run reports no result as its own.
         if not os.path.samestat(created, out.lstat()):
             raise OutcomeError(f"output directory was replaced during publication: {out}")
+        try:
+            for check in checks:
+                check(out)
+        except (OSError, ValueError):
+            # The result cannot be confirmed where it stands. Take it back, if it is still the
+            # directory this run made, so that no verdict is left beside the ERROR.
+            with suppress(OSError):
+                if os.path.samestat(created, out.lstat()):
+                    out.rename(home)
+                    stage = home
+            raise
     finally:
         if stage is not None and created is not None:
             # Never a recursive delete: another writer may now own that pathname.
@@ -707,7 +748,7 @@ def check_attacks(
             raise OutcomeError(
                 f"output directory cannot be named as given: {_printable(given_out)[:200]}"
             ) from None
-        with _stage_output(out, inputs) as (stage, written):
+        with _stage_output(out, inputs) as (stage, written, checks):
             if unprintable:
                 decision = empty_decision(
                     f"pathname is not valid UTF-8: {_printable(unprintable[0])}", None
@@ -720,34 +761,8 @@ def check_attacks(
             payloads, identities = _write_artifacts(
                 stage, references, decision, facts, report, written
             )
-        # The verdict returned is the one on disk: read back what now stands at --out, and
-        # require exactly the entries this run wrote. An extra entry stays, under an ERROR.
-        expected = {"reference", *payloads}
-        found = _entries(out)
-        if found != expected:
-            unexpected = sorted(found ^ expected)[0]
-            raise OutcomeError(f"published directory holds an unexpected entry: {unexpected}")
-        no_follow = getattr(os, "O_NOFOLLOW", 0)
-        for relative, identity in identities.items():
-            # One descriptor per entry, opened without following a link: the identity and the
-            # bytes checked are those of the same file.
-            if relative == "reference":
-                found_entry = os.lstat(out / relative)
-                if not stat.S_ISDIR(found_entry.st_mode) or (
-                    (found_entry.st_dev, found_entry.st_ino) != identity
-                ):
-                    raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
-                continue
-            with os.fdopen(os.open(out / relative, os.O_RDONLY | no_follow), "rb") as stream:
-                found_entry = os.fstat(stream.fileno())
-                if not stat.S_ISREG(found_entry.st_mode) or (
-                    (found_entry.st_dev, found_entry.st_ino) != identity
-                ):
-                    raise OutcomeError(f"published entry is not the one this run wrote: {relative}")
-                if stream.read() != payloads[relative]:
-                    raise OutcomeError(
-                        f"published file differs from what this run wrote: {relative}"
-                    )
+            # Checked on the staged result under its final permissions, and again at --out.
+            checks.append(lambda root: _verify(root, payloads, identities))
     except (OSError, ValueError, RuntimeError) as exc:
         decision = empty_decision(str(exc), rule)
         report = _report(decision, facts)
