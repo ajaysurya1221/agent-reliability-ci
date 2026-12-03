@@ -9,15 +9,16 @@
   INCONCLUSIVE or ERROR, with exit codes 0, 1, 2 and 3 and a look after each complete round
   through the statistical stop.
   That is a statement about the rate, with the rule's error bound, only for a rule fixed before
-  the runs and under the stated conditions. It also lists every case that succeeded at least
-  once, with the file and row. [Recipe](docs/recipes/check-attacks.md)
+  the runs and under the stated conditions. For a complete input inventory, the report lists
+  every case labelled `fail`, with its file and row; an incomplete inventory shows only
+  validated rows. [Recipe](docs/recipes/check-attacks.md)
 - **No new statistics.** The command writes a constant reference arm (every case resisted in
   every round) and calls the imported-outcomes rule unchanged with that reference as the
-  baseline. For a decision that rule reached, `arci verdict` with the same rule, the written
-  reference files and the same run files, both in the recorded order and path spelling,
-  `--format auto` (or `jsonl` for JSONL run files under another extension) and the same
-  `--previous` reproduces `decision.json` byte for byte on a platform with the same line
-  endings. The rule format stays `arci-outcomes/1`.
+  baseline. For PASS, BLOCK or INCONCLUSIVE, `arci verdict` reproduces `decision.json` byte for
+  byte with the same rule, `--previous`, file bytes, recorded path spellings and order, and
+  platform line endings. Use `--format auto`, or `--format jsonl` for JSONL runs under another
+  extension. Replay requires that the parser accept those spellings in their recorded argument
+  positions and that the argument list fit the host's execution limit. The rule format stays `arci-outcomes/1`.
   [Statistical contract](docs/STATISTICS_OUTCOMES.md)
 - **Explicit labels only, and stricter inputs than `arci verdict`.** The command reads CSV and
   JSONL, where every case-run carries a literal outcome: `pass`, `fail` or `error`. It does not

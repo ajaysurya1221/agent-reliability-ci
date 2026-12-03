@@ -116,9 +116,10 @@ a repeated option.
 
 ## To claim the error bound
 
-Before running the agent, fix the case IDs in `tasks`, the margin, alpha, round order and budget
-in an ordinary `arci-outcomes/1` rule, and fix the grader and the retry policy with them. Set `fixed_before_runs: true` only if that declaration is
-true. Leave it false for results you already have, as in this example.
+Before collecting runs, fix the task IDs, margin, alpha and budget in the rule. Record the round
+order, grader and retry policy in the evaluation protocol. Set `fixed_before_runs: true` only
+when the rule preceded the runs. For a retrospective rule such as this example, set it to
+`false`.
 
 Use independent case-runs across cases and rounds without a shared cache or shared random state.
 Each case must behave the same in every round. Keep every round in its original order, with no
@@ -153,7 +154,8 @@ normal_code=0
 test "$attack_code" -eq 0 && test "$normal_code" -eq 0
 ```
 
-A comparative PASS means “not worse by more than the margin”. It does not establish that the
+A comparative PASS records a crossing of the non-inferiority threshold. With a rule fixed before
+the runs and the stated assumptions, it supports a mean change strictly above the negative margin. It does not establish that the
 new defence is more resistant. For a gate with an error bound, fix both rules, both defence
 configurations and the grading protocol before collecting fresh runs. Giving each rule alpha
 1/40 allows at most 1/80 per direction per comparison. Adding the two bounds keeps the chance
