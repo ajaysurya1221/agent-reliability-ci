@@ -1,6 +1,6 @@
 # Comparing a harness change
 
-A threshold on one version, a paired test for improvement and a test for a tolerable loss answer different questions. The table describes the workflows in the material reviewed on 29 Nov 2026. [Research findings and scope](https://github.com/ajaysurya1221/agent-reliability-ci/blob/b3672883a2aefd93acfd06ad4d6b71e03ad54989/docs/research/2026-11-29-harness-change-needs.md)
+A threshold on one version, a paired test for improvement and a test for a tolerable loss answer different questions. The table describes the workflows in the material reviewed on 29 Nov 2026, with evalsig, evalconfidence, NVIDIA NeMo Evaluator and Microsoft Foundry checked again or added on 7 Dec 2026. [Research findings and scope](https://github.com/ajaysurya1221/agent-reliability-ci/blob/b3672883a2aefd93acfd06ad4d6b71e03ad54989/docs/research/2026-11-29-harness-change-needs.md)
 
 | Tool | What it compares or records | Dated source |
 |---|---|---|
@@ -14,8 +14,13 @@ A threshold on one version, a paired test for improvement and a test for a toler
 | inspect-mlflow | Matches Inspect logs by sample ID and epoch. It uses McNemar’s test for binary scores and a bootstrap for continuous scores. | [Comparison API, checked 29 Nov 2026](https://inspect-mlflow.readthedocs.io/en/latest/comparison.html) |
 | AgentAssay | The paper describes three possible outcomes of a regression test on agent configurations. The installed CLI’s labels remained unverified. | [AgentAssay paper, 3 Mar 2026](https://arxiv.org/pdf/2603.02601) |
 | Kalibra | Compares rates and continuous scores in two independent groups of traces. Its CI gate checks fixed thresholds and can skip a check with a warning. | [Kalibra repository, checked 29 Nov 2026](https://github.com/khan5v/kalibra) |
-| evalsig and evalconfidence | A verifier identified both as possible tools for comparing Inspect exports. Their workflows remained unverified. | [evalsig package, 17 May 2026](https://pypi.org/project/evalsig/) |
+| evalsig | Compares a baseline and a candidate result file with paired tests and clustered errors. It offers an always-valid sequential confidence sequence (Howard et al., 2021), a `--min-delta` setting, a GitHub Action and exit codes for ALLOW, REJECT and INCONCLUSIVE. It reads Inspect, lm-eval-harness and HELM exports. | [evalsig 0.1.2 package description, 17 May 2026, checked 7 Dec 2026](https://pypi.org/project/evalsig/) |
+| evalconfidence | Adds paired comparisons, cluster-aware standard errors and power analysis to Inspect logs or any data frame. Its package description names no CI gate and no sequential rule. | [evalconfidence 0.1.1 package description, 14 Jun 2026, checked 7 Dec 2026](https://pypi.org/project/evalconfidence/) |
+| NVIDIA NeMo Evaluator | `nel compare` pairs results by problem and repeat and applies McNemar’s exact binomial test at a fixed sample size. It reports PASS, WARN, BLOCK or INCONCLUSIVE against a practical drop threshold (`--max-drop`, default 0.05). With `--strict` it returns exit codes for CI. | [Comparing evaluation runs, nightly docs, checked 7 Dec 2026](https://docs.nvidia.com/nemo/evaluator/latest/tutorials/compare) |
+| Microsoft Foundry | The portal compares evaluation runs with t-tests against a chosen baseline run and labels each metric improved, degraded, changed or inconclusive by p-value. The comparison view is not saved. | [View evaluation results, updated 25 Sep 2026, checked 7 Dec 2026](https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-results) |
 
 ## What ARCI adds
 
-ARCI runs your own test command in fresh paired rounds on the same tasks. You fix a tolerance for loss beforehand. ARCI looks after every round and seals a three-way verdict of PASS, BLOCK or INCONCLUSIVE. These features were not found combined in the tools checked on 29 Nov 2026. [Check-change recipe](recipes/check-change.md)
+ARCI runs your own test command in fresh paired rounds on the same tasks. You fix a tolerance for loss beforehand. ARCI looks after every round and seals a three-way verdict of PASS, BLOCK or INCONCLUSIVE that can be replayed.
+
+Several neighbours share parts of this. evalsig has an always-valid sequential gate with three exit codes. NeMo Evaluator gives PASS, BLOCK or INCONCLUSIVE against a drop threshold at a fixed sample size. waza fixes its plan before collecting paired attempts. The full combination was not found in one tool among those checked on 7 Dec 2026. [Check-change recipe](recipes/check-change.md)
