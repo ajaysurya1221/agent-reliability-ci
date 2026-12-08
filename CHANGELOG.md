@@ -13,7 +13,7 @@
   `arci-judge-stability/1` record. ARCI calls no judge.
   [Recipe](docs/recipes/check-judge.md)
 - `arci check-change --judge-check RUN1 RUN2 RUN3`: after checking its own arguments, runs the
-  judge check on the given labels and starts no run unless it answers PASS (exit 2 for BLOCK or
+  judge check, with its default settings, on the given labels and starts no run unless it answers PASS (exit 2 for BLOCK or
   INCONCLUSIVE, 3 for ERROR). It cannot verify that the labels came from the judge the commands
   use.
 - Offline example labels in `examples/judge_stability/` (synthetic): a steady judge that passes

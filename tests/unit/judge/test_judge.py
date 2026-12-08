@@ -483,3 +483,89 @@ def test_bundled_examples(folder: str, verdict: Verdict) -> None:
     files = sorted(str(path) for path in (EXAMPLES / folder).glob("run*.jsonl"))
     assert len(files) == 3
     assert check_judge(files).verdict is verdict
+
+
+# --- second review round ----------------------------------------------------------------------
+
+
+def test_fast_decision_matches_exact_arithmetic() -> None:
+    from arci.judge import (
+        _at_least_within,  # pyright: ignore[reportPrivateUsage]  # checked against the exact tails
+        _at_most_within,  # pyright: ignore[reportPrivateUsage]  # checked against the exact tails
+    )
+
+    for limit in (Fraction(1, 20), Fraction(1, 10), Fraction(3, 7)):
+        for alpha in (Fraction(1, 20), Fraction(1, 100)):
+            for n in (1, 5, 59, 100, 250):
+                for x in range(n + 2):
+                    assert _at_most_within(x, n, limit, alpha) == (
+                        tail_at_most(min(x, n), n, limit) <= alpha
+                    )
+                    expected = (tail_at_least(x, n, limit) <= alpha) if x <= n else True
+                    assert _at_least_within(x, n, limit, alpha) == expected
+
+
+def test_huge_suites_decide_quickly() -> None:
+    start = time.perf_counter()
+    decision = decide(_tasks(100_000, 5_000))
+    assert time.perf_counter() - start < 10
+    assert decision.verdict is Verdict.INCONCLUSIVE
+
+
+@pytest.mark.parametrize(
+    ("alpha", "verdict"),
+    # P(X >= 59 | 60, 1/20) is about 1e-75: BLOCK at 1e-17, too little evidence at 1e-400.
+    ((Fraction(1, 10**17), Verdict.BLOCK), (Fraction(1, 10**400), Verdict.INCONCLUSIVE)),
+)
+def test_tiny_alpha_still_gives_a_verdict(alpha: Fraction, verdict: Verdict) -> None:
+    block = decide(_tasks(60, 59), alpha=alpha)
+    assert block.verdict is verdict
+    assert block.lower is not None and 0 <= block.lower <= 1
+    stable = decide(_tasks(200, 0), alpha=alpha)
+    assert stable.verdict is not Verdict.ERROR
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    (
+        ("quote.csv", 'task_id,outcome\n"a"x,pass\n'),
+        ("deep.jsonl", "[" * 100_000 + "\n"),
+    ),
+)
+def test_malformed_files_are_a_named_error(tmp_path: Path, name: str, content: str) -> None:
+    good = [_write(tmp_path, f"{i}.jsonl", {"x": "pass"}) for i in range(2)]
+    bad = tmp_path / name
+    bad.write_text(content, encoding="utf-8")
+    decision = check_judge([*good, str(bad)])
+    assert decision.input_error
+    assert str(bad) in decision.reasons[0]
+
+
+def test_malformed_file_under_the_gate_prints_the_error_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good = [_write(tmp_path, f"{i}.jsonl", {"x": "pass"}) for i in range(2)]
+    bad = tmp_path / "deep.jsonl"
+    bad.write_text("[" * 100_000 + "\n", encoding="utf-8")
+    code = main(_change(tmp_path, [*good, str(bad)]))
+    assert code == 3
+    out = capsys.readouterr().out
+    assert "ERROR: the campaign could not be completed" in out
+    assert not (tmp_path / "launched").exists()
+
+
+def test_path_is_not_repeated_in_errors(tmp_path: Path) -> None:
+    files = [_write(tmp_path, f"{i}.jsonl", {"x": "pass"}) for i in range(3)]
+    reason = check_judge(files, fmt="junit").reasons[0]
+    assert reason.count(files[0]) == 1
+
+
+@pytest.mark.parametrize("extra", (["--margin", "abc"], ["--max-rounds", "0"]))
+def test_bad_check_change_settings_are_errors_before_the_judge(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], extra: list[str]
+) -> None:
+    assert main(_change(tmp_path, _flaky_files(tmp_path), *extra)) == 3
+    captured = capsys.readouterr()
+    assert "ERROR: the campaign could not be completed" in captured.out
+    assert "arci check-judge" not in captured.err
+    assert not (tmp_path / "campaign").exists()

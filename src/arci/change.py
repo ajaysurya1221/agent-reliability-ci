@@ -840,20 +840,8 @@ def campaign_format_v2(
     return any(option is not None for option in options) or bool(critical) or provenance
 
 
-def _run(
-    campaign: _Campaign,
-    baseline: str,
-    candidate: str,
-    margin: str,
-    cap: int | None,
-    plan_only: bool,
-    emit: Callable[[str], None],
-    cluster: Cluster | None,
-    floor: str | None,
-    critical: Sequence[str],
-    critical_margin: str | None,
-    v2: bool,
-) -> int:
+def _check_margin_and_cap(margin: str, cap: int | None) -> int:
+    """Validate --margin and --max-rounds; return the all-ties PASS pair count."""
     if cap is not None and not 1 <= cap <= SUITE_MAX_PAIRS:
         raise ValueError("--max-rounds must be between 1 and 100000")
     if not 0 < parse_rational(margin) < 1:
@@ -873,6 +861,24 @@ def _run(
         raise ValueError(
             "--margin cannot establish PASS with all ties within 100000 registered pairs"
         )
+    return min_pairs
+
+
+def _run(
+    campaign: _Campaign,
+    baseline: str,
+    candidate: str,
+    margin: str,
+    cap: int | None,
+    plan_only: bool,
+    emit: Callable[[str], None],
+    cluster: Cluster | None,
+    floor: str | None,
+    critical: Sequence[str],
+    critical_margin: str | None,
+    v2: bool,
+) -> int:
+    min_pairs = _check_margin_and_cap(margin, cap)
     _require_exit_observer()
     if campaign.tracker:
         campaign.tracker.start()
@@ -1241,6 +1247,7 @@ def _check_change(
         if out_dir is not None and os.path.lexists(out_dir):
             Path(out_dir).absolute().mkdir(parents=True)  # raises the usual "File exists"
         if judge_check:
+            _check_margin_and_cap(margin, max_rounds)
             refused = _refuse_on_judge(judge_check)
             if refused is not None:
                 return refused

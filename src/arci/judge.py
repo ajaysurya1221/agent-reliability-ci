@@ -9,6 +9,7 @@ ARCI calls no judge and reads only the labels.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import sys
@@ -118,23 +119,58 @@ def tail_at_least(x: int, n: int, p: Fraction) -> Fraction:
     return 1 - tail_at_most(x - 1, n, p)
 
 
+# Floating-point log tails are trusted only this far from the threshold; closer than this the
+# decision falls back to exact integers. lgamma sums lose far less than this at any n here.
+_FLOAT_MARGIN = 1e-6
+
+
+def _float_side(log_tail: float, alpha: Fraction) -> bool | None:
+    """True or False when the float log tail is clearly on one side of alpha, else None."""
+    gap = log_tail - _log_fraction(alpha)
+    if gap <= -_FLOAT_MARGIN:
+        return True
+    if gap >= _FLOAT_MARGIN:
+        return False
+    return None
+
+
 def _at_most_within(x: int, n: int, p: Fraction, alpha: Fraction) -> bool:
-    """P(X <= x) <= alpha, decided in integers."""
+    """P(X <= x) <= alpha: a clear float answer, otherwise exact integers."""
+    if x < 0:
+        return True
+    clear = _float_side(_log_tail_at_most(min(x, n), n, float(p)), alpha)
+    if clear is not None:
+        return clear
     scaled = _at_most_scaled(x, n, p)
     return scaled * alpha.denominator <= alpha.numerator * p.denominator**n
 
 
 def _at_least_within(x: int, n: int, p: Fraction, alpha: Fraction) -> bool:
-    """P(X >= x) <= alpha, decided in integers."""
+    """P(X >= x) <= alpha: a clear float answer, otherwise exact integers."""
     if x <= 0:
         return alpha >= 1
+    if x > n:
+        return True
+    # P(X >= x | p) = P(n - X <= n - x | 1 - p).
+    clear = _float_side(_log_tail_at_most(n - x, n, float(1 - p)), alpha)
+    if clear is not None:
+        return clear
     whole = p.denominator**n
     rest = whole - _at_most_scaled(x - 1, n, p)
     return rest * alpha.denominator <= alpha.numerator * whole
 
 
+def _log_fraction(value: Fraction) -> float:
+    """log of a positive rational without underflow."""
+    return math.log(value.numerator) - math.log(value.denominator)
+
+
 def _log_tail_at_most(x: int, n: int, p: float) -> float:
-    """log P(X <= x) in floating point, for printed bounds only."""
+    """log P(X <= x) in floating point."""
+    if x >= n or p <= 0.0:
+        return 0.0
+    if p >= 1.0:
+        return -math.inf
     log_p, log_q = math.log(p), math.log1p(-p)
     base = math.lgamma(n + 1)
     terms = [
@@ -149,10 +185,12 @@ def upper_bound(x: int, n: int, alpha: Fraction) -> float:
     """One-sided Clopper-Pearson upper bound at level 1 - alpha, for display."""
     if x >= n:
         return 1.0
-    target = math.log(float(alpha))
+    target = _log_fraction(alpha)
     low, high = 0.0, 1.0
     for _ in range(60):
         middle = (low + high) / 2
+        if middle in (low, high):
+            break
         if _log_tail_at_most(x, n, middle) > target:
             low = middle
         else:
@@ -291,9 +329,9 @@ def _read_one(path: str, position: int, fmt: str) -> dict[str, OutcomeValue | No
             position=position,
             tasks=None,
         )
-    except (OutcomeError, ValueError) as exc:
-        message = str(exc).replace(" for baseline ", " for ")
-        if message.startswith(shown):
+    except (OutcomeError, ValueError, csv.Error, RecursionError) as exc:
+        message = str(exc).replace(" for baseline ", " for ") or type(exc).__name__
+        if shown in message:
             raise OutcomeError(message) from None
         raise OutcomeError(f"{shown}: {message}") from None
     if len(parsed.rounds) != 1:
@@ -421,7 +459,7 @@ def check_judge(
     try:
         tasks = load_runs(runs, fmt=fmt)
         return decide(tasks, limit=limit, alpha=alpha, max_errored=max_errored)
-    except (OutcomeError, ValueError) as exc:
+    except (OutcomeError, ValueError, csv.Error, RecursionError) as exc:
         return JudgeDecision(Verdict.ERROR, (str(exc),), limit=limit, alpha=alpha)
 
 

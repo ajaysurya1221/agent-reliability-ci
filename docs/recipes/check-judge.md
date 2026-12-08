@@ -58,7 +58,8 @@ arci check-judge examples/judge_stability/steady/run*.jsonl   # PASS, exit 0
 arci check-judge examples/judge_stability/flaky/run*.jsonl    # BLOCK, exit 1
 ```
 
-The bundled labels are synthetic. The flaky set has 8 of 40 tasks flipping once.
+The bundled labels are synthetic. In the flaky set, 8 of 40 tasks have one run that disagrees
+with the other two.
 
 | Answer | Meaning | Exit |
 |---|---|---|
@@ -86,7 +87,9 @@ to stderr; the usual `VERDICT:` or `ERROR:` line goes to stdout.
 This guards only as well as its inputs. ARCI cannot check that these labels came from the judge
 your `--baseline` and `--candidate` commands use, or that the outputs were frozen. A judge-check
 PASS bounds the unstable share below the limit at 95% confidence; it does not mean the judge
-never flips. `--judge-check` may be given only once.
+never flips. `--judge-check` may be given only once, and it always uses the defaults:
+`--max-unstable 1/20`, `--alpha 1/20`, the default `--max-errored`, and the file extension to
+pick the format. For other settings, run `arci check-judge` yourself before `check-change`.
 
 ## How it decides
 
