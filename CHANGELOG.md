@@ -8,11 +8,14 @@
   its pass and fail labels disagree. The command answers PASS, BLOCK or INCONCLUSIVE on the
   unstable share against `--max-unstable` (default 1/20) with exact one-sided binomial tests at
   `--alpha` (default 1/20), prints the Clopper-Pearson bounds, and lists the tasks that flipped.
-  An errored task counts against PASS and never toward BLOCK. Exit codes 0, 1, 2 and 3; `--json`
-  prints an `arci-judge-stability/1` record. ARCI calls no judge.
+  An errored task counts against PASS and never toward BLOCK; `--max-errored` counts such tasks
+  (default 1% of tasks, rounded up). Exit codes 0, 1, 2 and 3; `--json` prints an
+  `arci-judge-stability/1` record. ARCI calls no judge.
   [Recipe](docs/recipes/check-judge.md)
-- `arci check-change --judge-check RUN1 RUN2 RUN3`: runs the judge check first and starts no run
-  unless it answers PASS (exit 2 for BLOCK or INCONCLUSIVE, 3 for ERROR).
+- `arci check-change --judge-check RUN1 RUN2 RUN3`: after checking its own arguments, runs the
+  judge check on the given labels and starts no run unless it answers PASS (exit 2 for BLOCK or
+  INCONCLUSIVE, 3 for ERROR). It cannot verify that the labels came from the judge the commands
+  use.
 - Offline example labels in `examples/judge_stability/` (synthetic): a steady judge that passes
   and a flaky one that blocks.
 - `arci check-attacks` is frozen: it stays available and tested, with no new features. The Inject

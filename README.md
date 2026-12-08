@@ -111,7 +111,7 @@ In a synthetic regression where the new version loses 17 points but still passes
 - `--critical TASK_ID` lets evidence of a loss on that task veto a suite PASS.
 - `--cluster round` allows tasks in the same round to fail together, at the price of about 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
 
-`--judge-check RUN1 RUN2 RUN3` refuses to start a campaign unless the model judge agreed with itself on the same frozen outputs: a flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
+`--judge-check RUN1 RUN2 RUN3` starts no campaign unless `arci check-judge` answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 
 Use `--max-launches` or `--max-minutes` to budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 

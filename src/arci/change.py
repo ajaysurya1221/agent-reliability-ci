@@ -1105,6 +1105,7 @@ def check_change(
     provenance: bool = False,
     example: bool = False,
     same: bool = False,
+    judge_check: Sequence[str] | None = None,
 ) -> int:
     v2 = example or campaign_format_v2(
         cluster,
@@ -1137,6 +1138,7 @@ def check_change(
                 max_cost_usd=max_cost_usd,
                 example=example,
                 same=same,
+                judge_check=judge_check,
                 v2=v2,
                 cancellation=cancellation,
             )
@@ -1147,6 +1149,25 @@ def check_change(
         return 128 + cancellation.signum
     if v2 and cancellation.signum:
         return 128 + cancellation.signum
+    return code
+
+
+def _refuse_on_judge(runs: Sequence[str]) -> int | None:
+    """Run the judge check before anything starts; return the exit code if it refuses."""
+    from arci.judge import gate_on_judge
+
+    decision, code = gate_on_judge(runs)
+    if code is None:
+        return None
+    print("arci check-change verdict")
+    if decision.verdict is Verdict.ERROR:
+        print(ERROR_SENTENCE)
+        print(escape_terminal("the judge check could not be completed: " + decision.reasons[0]))
+    else:
+        print(
+            "VERDICT: INCONCLUSIVE (exit 2). No run started: the judge check answered "
+            f"{decision.verdict.value}, so the judge is not shown to be stable enough to gate on."
+        )
     return code
 
 
@@ -1171,6 +1192,7 @@ def _check_change(
     cancellation: _Cancellation,
     example: bool = False,
     same: bool = False,
+    judge_check: Sequence[str] | None = None,
 ) -> int:
     try:
         if example:
@@ -1216,6 +1238,12 @@ def _check_change(
                 raise ValueError(f"--{arm} must contain {{out}}")
         if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
             raise ValueError("--timeout-seconds must be positive and finite")
+        if out_dir is not None and os.path.lexists(out_dir):
+            Path(out_dir).absolute().mkdir(parents=True)  # raises the usual "File exists"
+        if judge_check:
+            refused = _refuse_on_judge(judge_check)
+            if refused is not None:
+                return refused
         if out_dir is None:
             parent = Path.cwd() / "arci-changes"
             parent.mkdir(exist_ok=True)

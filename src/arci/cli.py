@@ -845,6 +845,21 @@ def _cmd_minimize(run_dir: str, trial_id: str, out_path: str) -> int:
     return 0
 
 
+class _JudgeCheckOnce(argparse.Action):
+    """Refuse a repeated --judge-check: a later list must never replace an earlier one."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: str | Sequence[object] | None,
+        option_string: str | None = None,
+    ) -> None:
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"{option_string} may be given only once")
+        setattr(namespace, self.dest, values)
+
+
 def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     parser = _Parser(prog="arci")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1138,6 +1153,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--judge-check",
         nargs="+",
+        action=_JudgeCheckOnce,
         metavar="LABELS",
         help="label files from at least three judge runs of the same frozen outputs; "
         "no run starts unless arci check-judge answers PASS",
@@ -1277,13 +1293,6 @@ def _dispatch(values: dict[str, object]) -> int:
         from arci.change import ChangeFormat, check_change
         from arci.change_rule import Cluster
 
-        judge_labels = cast(list[str] | None, values["judge_check"])
-        if judge_labels:
-            from arci.judge import gate_on_judge
-
-            refused = gate_on_judge(judge_labels)
-            if refused is not None:
-                return refused
         return check_change(
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
@@ -1303,6 +1312,7 @@ def _dispatch(values: dict[str, object]) -> int:
             floor=cast(str | None, values["floor"]),
             critical=cast(list[str], values["critical"]),
             critical_margin=cast(str | None, values["critical_margin"]),
+            judge_check=cast(list[str] | None, values["judge_check"]),
         )
     if command == "run":
         return _cmd_run(

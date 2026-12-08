@@ -40,8 +40,10 @@ for run in (1, 2, 3):
 ```
 
 With DeepEval, put the saved answer in `actual_output` of each `LLMTestCase`, keep the metric
-fixed, and run the same test file three times with `--junitxml=judge-run{N}.xml`. ARCI's tests
-do not run this DeepEval sketch.
+fixed, and run the same test file three times with `--junitxml=judge-run{N}.xml`. pytest records
+an exception inside a test as a failure, which ARCI reads as `fail`, so catch judge-call errors
+and call `pytest.skip(...)`: a skipped test is read as `error`. ARCI's tests do not run this
+DeepEval sketch.
 
 ## 3 · Ask ARCI
 
@@ -63,10 +65,10 @@ The bundled labels are synthetic. The flaky set has 8 of 40 tasks flipping once.
 | PASS | the unstable share is below the limit, at 95% confidence | 0 |
 | BLOCK | the unstable share is above the limit, at 95% confidence | 1 |
 | INCONCLUSIVE | the interval contains the limit; grade more tasks | 2 |
-| ERROR | more errored labels than allowed, or the files do not match | 3 |
+| ERROR | more tasks with an errored label than allowed, or the files cannot be read or do not match | 3 |
 
-The output lists the tasks whose labels disagreed, with their pass/fail/error counts. Those are
-the rubric items to fix first.
+The output lists up to 10 tasks whose labels disagreed or errored, with their pass/fail/error
+counts; `--json` lists every one. Those are the rubric items to fix first.
 
 ## Gate a change only on a stable judge
 
@@ -77,9 +79,14 @@ arci check-change --format jsonl \
   --judge-check judge-run1.jsonl judge-run2.jsonl judge-run3.jsonl
 ```
 
-ARCI checks the judge first. Unless the judge check answers PASS, no run starts and
-`check-change` exits 2 (INCONCLUSIVE) or 3 (ERROR). That way a flaky judge cannot produce a
-PASS or a BLOCK.
+ARCI checks its own arguments, then the judge labels you give it. Unless the judge check answers
+PASS, no run starts and `check-change` exits 2 (INCONCLUSIVE) or 3 (ERROR). The judge report goes
+to stderr; the usual `VERDICT:` or `ERROR:` line goes to stdout.
+
+This guards only as well as its inputs. ARCI cannot check that these labels came from the judge
+your `--baseline` and `--candidate` commands use, or that the outputs were frozen. A judge-check
+PASS bounds the unstable share below the limit at 95% confidence; it does not mean the judge
+never flips. `--judge-check` may be given only once.
 
 ## How it decides
 
@@ -91,9 +98,11 @@ PASS or a BLOCK.
   - PASS when P(X ≤ unstable + errored) ≤ alpha;
   - BLOCK when P(X ≥ unstable) ≤ alpha.
 - The printed bounds are the matching Clopper–Pearson limits.
-- `--max-errored` defaults to 1% of all labels, rounded up.
-- With the defaults, PASS needs at least 59 tasks and no disagreement. Fewer tasks can only
-  BLOCK or stay INCONCLUSIVE.
+- `--max-errored` counts tasks with at least one errored label and defaults to 1% of the
+  tasks, rounded up.
+- With the defaults, the smallest PASS is 59 tasks with no disagreement and no errored label.
+  Fewer tasks can only BLOCK or stay INCONCLUSIVE. Larger sets can PASS with a few unstable
+  tasks: 200 tasks with 3 unstable pass, with an upper bound of 3.83%.
 
 ## What it does not say
 
@@ -101,4 +110,5 @@ PASS or a BLOCK.
 - A task that agreed in three runs can flip in the fourth. More runs find more unstable tasks.
 - The share is over these tasks and these outputs. It is a statement about a wider set only if
   these tasks were drawn from it.
-- ARCI reads labels and runs nothing. It cannot see whether the outputs were really frozen.
+- ARCI reads labels and runs nothing. It cannot see whether the outputs were really frozen, or
+  whether these labels came from the judge your comparison uses.

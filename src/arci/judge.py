@@ -16,23 +16,25 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from arci.importers import OutcomeError, OutcomeValue
+from arci.outcome_report import escape_terminal
 from arci.outcomes import read_outcome_rows
 from arci.schema import EXIT_CODES, Verdict
 
 DEFAULT_LIMIT = Fraction(1, 20)
 DEFAULT_ALPHA = Fraction(1, 20)
 MIN_RUNS = 3
+SHOWN_TASKS = 10
 
 SCOPE = (
     "The share judged is over these tasks and these frozen outputs, graded by this judge "
     "configuration.",
     "A task that agreed in every run can still flip in a later run; more runs find more of them.",
     "Stability is not correctness: a judge can agree with itself and still be wrong.",
-    "ARCI read the labels and ran nothing. It did not verify that the outputs were frozen or "
-    "that the runs happened.",
+    "ARCI read the labels and ran nothing. It did not verify that the outputs were frozen, that "
+    "the runs happened, or that this is the judge your comparison uses.",
 )
 
 
@@ -77,28 +79,81 @@ class JudgeDecision:
     def exit_code(self) -> int:
         return EXIT_CODES[self.verdict]
 
+    @property
+    def input_error(self) -> bool:
+        """True when no labels were judged: the files could not be read or did not match."""
+        return self.verdict is Verdict.ERROR and not self.tasks
 
-def _tail_at_most(x: int, n: int, p: Fraction) -> Fraction:
+
+def _at_most_scaled(x: int, n: int, p: Fraction) -> int:
+    """d**n * P(X <= x) for X ~ Binomial(n, p) with p = a/d, as an exact integer."""
+    if x < 0:
+        return 0
+    x = min(x, n)
+    a, d = p.numerator, p.denominator
+    b = d - a
+    # Walk k down from x to 0 so every step is an exact integer multiply or division.
+    comb = math.comb(n, x)
+    a_power = a**x
+    b_power = b ** (n - x)
+    total = 0
+    for k in range(x, -1, -1):
+        total += comb * a_power * b_power
+        if k:
+            comb = comb * k // (n - k + 1)
+            a_power //= a
+            b_power *= b
+    return total
+
+
+def tail_at_most(x: int, n: int, p: Fraction) -> Fraction:
     """P(X <= x) for X ~ Binomial(n, p), exactly."""
-    q = 1 - p
-    return sum((math.comb(n, k) * p**k * q ** (n - k) for k in range(x + 1)), Fraction(0))
+    return Fraction(_at_most_scaled(x, n, p), p.denominator**n)
 
 
-def _tail_at_least(x: int, n: int, p: Fraction) -> Fraction:
+def tail_at_least(x: int, n: int, p: Fraction) -> Fraction:
     """P(X >= x) for X ~ Binomial(n, p), exactly."""
     if x <= 0:
         return Fraction(1)
-    return 1 - _tail_at_most(x - 1, n, p)
+    return 1 - tail_at_most(x - 1, n, p)
+
+
+def _at_most_within(x: int, n: int, p: Fraction, alpha: Fraction) -> bool:
+    """P(X <= x) <= alpha, decided in integers."""
+    scaled = _at_most_scaled(x, n, p)
+    return scaled * alpha.denominator <= alpha.numerator * p.denominator**n
+
+
+def _at_least_within(x: int, n: int, p: Fraction, alpha: Fraction) -> bool:
+    """P(X >= x) <= alpha, decided in integers."""
+    if x <= 0:
+        return alpha >= 1
+    whole = p.denominator**n
+    rest = whole - _at_most_scaled(x - 1, n, p)
+    return rest * alpha.denominator <= alpha.numerator * whole
+
+
+def _log_tail_at_most(x: int, n: int, p: float) -> float:
+    """log P(X <= x) in floating point, for printed bounds only."""
+    log_p, log_q = math.log(p), math.log1p(-p)
+    base = math.lgamma(n + 1)
+    terms = [
+        base - math.lgamma(k + 1) - math.lgamma(n - k + 1) + k * log_p + (n - k) * log_q
+        for k in range(x + 1)
+    ]
+    peak = max(terms)
+    return peak + math.log(sum(math.exp(term - peak) for term in terms))
 
 
 def upper_bound(x: int, n: int, alpha: Fraction) -> float:
-    """One-sided exact (Clopper-Pearson) upper confidence bound at level 1 - alpha."""
+    """One-sided Clopper-Pearson upper bound at level 1 - alpha, for display."""
     if x >= n:
         return 1.0
+    target = math.log(float(alpha))
     low, high = 0.0, 1.0
     for _ in range(60):
         middle = (low + high) / 2
-        if _tail_at_most(x, n, Fraction(middle)) > alpha:
+        if _log_tail_at_most(x, n, middle) > target:
             low = middle
         else:
             high = middle
@@ -106,17 +161,11 @@ def upper_bound(x: int, n: int, alpha: Fraction) -> float:
 
 
 def lower_bound(x: int, n: int, alpha: Fraction) -> float:
-    """One-sided exact (Clopper-Pearson) lower confidence bound at level 1 - alpha."""
+    """One-sided Clopper-Pearson lower bound at level 1 - alpha, for display."""
     if x <= 0:
         return 0.0
-    low, high = 0.0, 1.0
-    for _ in range(60):
-        middle = (low + high) / 2
-        if _tail_at_least(x, n, Fraction(middle)) > alpha:
-            high = middle
-        else:
-            low = middle
-    return low
+    # P(X >= x | p) = P(n - X <= n - x | 1 - p), so mirror the upper bound.
+    return 1.0 - upper_bound(n - x, n, alpha)
 
 
 def decide(
@@ -130,23 +179,23 @@ def decide(
 
     An errored task counts as unstable for PASS and as stable for BLOCK, so an error never helps
     either verdict. PASS needs P(X <= unstable + errored | n, limit) <= alpha; BLOCK needs
-    P(X >= unstable | n, limit) <= alpha.
+    P(X >= unstable | n, limit) <= alpha. Both are decided in exact integer arithmetic.
     """
     if not 0 < limit < 1:
         raise OutcomeError("--max-unstable must be strictly between 0 and 1")
     if not 0 < alpha < Fraction(1, 2):
         raise OutcomeError("--alpha must be strictly between 0 and 1/2")
+    if max_errored is not None and max_errored < 0:
+        raise OutcomeError("--max-errored must not be negative")
     n = len(tasks)
     if n == 0:
         raise OutcomeError("no tasks were graded")
     runs = len(tasks[0].labels)
     errored = sum(task.errored for task in tasks)
     unstable = sum(task.unstable and not task.errored for task in tasks)
-    allowed = math.ceil(n * runs / 100) if max_errored is None else max_errored
-    upper = upper_bound(unstable + errored, n, alpha)
-    lower = lower_bound(unstable, n, alpha)
+    allowed = math.ceil(n / 100) if max_errored is None else max_errored
 
-    def made(verdict: Verdict, reason: str) -> JudgeDecision:
+    def made(verdict: Verdict, reason: str, *, bounds: bool = True) -> JudgeDecision:
         return JudgeDecision(
             verdict,
             (reason,),
@@ -157,32 +206,53 @@ def decide(
             max_errored=allowed,
             unstable=unstable,
             errored=errored,
-            upper=upper,
-            lower=lower,
+            upper=upper_bound(unstable + errored, n, alpha) if bounds else None,
+            lower=lower_bound(unstable, n, alpha) if bounds else None,
         )
 
     if errored > allowed:
         return made(
             Verdict.ERROR,
             f"{errored} tasks have an errored or missing label; at most {allowed} are allowed",
+            bounds=False,
         )
     confidence = _percent(1 - alpha)
-    if _tail_at_most(unstable + errored, n, limit) <= alpha:
-        return made(
-            Verdict.PASS,
-            f"the unstable share is below {_percent(limit)}: upper bound {_percent(upper)} "
-            f"at confidence {confidence}",
+    if _at_most_within(unstable + errored, n, limit, alpha):
+        decision = made(Verdict.PASS, "")
+        return _with_reason(
+            decision,
+            f"the unstable share is below {_percent(limit)}: upper bound "
+            f"{_percent(cast(float, decision.upper))} at confidence {confidence}",
         )
-    if _tail_at_least(unstable, n, limit) <= alpha:
-        return made(
-            Verdict.BLOCK,
-            f"the unstable share is above {_percent(limit)}: lower bound {_percent(lower)} "
-            f"at confidence {confidence}",
+    if _at_least_within(unstable, n, limit, alpha):
+        decision = made(Verdict.BLOCK, "")
+        return _with_reason(
+            decision,
+            f"the unstable share is above {_percent(limit)}: lower bound "
+            f"{_percent(cast(float, decision.lower))} at confidence {confidence}",
         )
-    return made(
-        Verdict.INCONCLUSIVE,
-        f"the interval [{_percent(lower)}, {_percent(upper)}] contains the limit "
-        f"{_percent(limit)}; more tasks would narrow it",
+    decision = made(Verdict.INCONCLUSIVE, "")
+    return _with_reason(
+        decision,
+        f"the interval [{_percent(cast(float, decision.lower))}, "
+        f"{_percent(cast(float, decision.upper))}] contains the limit {_percent(limit)}; "
+        "more tasks would narrow it",
+    )
+
+
+def _with_reason(decision: JudgeDecision, reason: str) -> JudgeDecision:
+    return JudgeDecision(
+        decision.verdict,
+        (reason,),
+        runs=decision.runs,
+        tasks=decision.tasks,
+        limit=decision.limit,
+        alpha=decision.alpha,
+        max_errored=decision.max_errored,
+        unstable=decision.unstable,
+        errored=decision.errored,
+        upper=decision.upper,
+        lower=decision.lower,
     )
 
 
@@ -206,6 +276,33 @@ def _format(path: str, fmt: str) -> Literal["csv", "jsonl", "junit"]:
     return formats[suffix]
 
 
+def _read_one(path: str, position: int, fmt: str) -> dict[str, OutcomeValue | None]:
+    shown = path
+    try:
+        source = Path(path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise OutcomeError(f"{shown}: cannot be read as UTF-8 text ({exc})") from None
+    try:
+        parsed = read_outcome_rows(
+            source,
+            fmt=_format(path, fmt),
+            path=path,
+            arm="baseline",
+            position=position,
+            tasks=None,
+        )
+    except (OutcomeError, ValueError) as exc:
+        message = str(exc).replace(" for baseline ", " for ")
+        if message.startswith(shown):
+            raise OutcomeError(message) from None
+        raise OutcomeError(f"{shown}: {message}") from None
+    if len(parsed.rounds) != 1:
+        raise OutcomeError(
+            f"{shown}: holds {len(parsed.rounds)} rounds; give one file per judge run"
+        )
+    return {row.task_id: row.outcome for row in parsed.rows}
+
+
 def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, ...]:
     """Read one label file per judge run and align them by task id."""
     if len(paths) < MIN_RUNS:
@@ -216,51 +313,31 @@ def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, .
     resolved = [str(Path(path).resolve()) for path in paths]
     if len(set(resolved)) != len(resolved):
         raise OutcomeError("the same label file is given twice; each judge run needs its own file")
-    by_run: list[dict[str, OutcomeValue | None]] = []
-    for position, path in enumerate(paths, start=1):
-        try:
-            source = Path(path).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            raise OutcomeError(f"{path}: cannot be read as UTF-8 text ({exc})") from None
-        parsed = read_outcome_rows(
-            source,
-            fmt=_format(path, fmt),
-            path=path,
-            arm="baseline",
-            position=position,
-            tasks=None,
-        )
-        if len(parsed.rounds) != 1:
-            raise OutcomeError(
-                f"{path}: holds {len(parsed.rounds)} rounds; give one file per judge run"
-            )
-        labels: dict[str, OutcomeValue | None] = {}
-        for row in parsed.rows:
-            labels[row.task_id] = row.outcome
-        by_run.append(labels)
+    by_run = [_read_one(path, position, fmt) for position, path in enumerate(paths, start=1)]
     first = set(by_run[0])
     for path, labels in zip(paths[1:], by_run[1:], strict=True):
         if set(labels) != first:
             missing = sorted(first - set(labels))[:3]
             extra = sorted(set(labels) - first)[:3]
             raise OutcomeError(
-                f"{path}: task ids differ from {paths[0]} (missing {missing}, extra {extra}); "
-                "every judge run must grade the same frozen outputs"
+                f"{path}: task ids differ from {paths[0]} "
+                f"(missing {missing}, extra {extra}); every judge run must grade the same "
+                "frozen outputs"
             )
     return tuple(
         TaskLabels(task, tuple(labels[task] for labels in by_run)) for task in sorted(first)
     )
 
 
-def render(decision: JudgeDecision, *, worst: int = 10) -> str:
+def render(decision: JudgeDecision, *, shown: int = SHOWN_TASKS) -> str:
     lines = [f"arci check-judge: {decision.verdict.value}"]
-    lines.extend(f"  {reason}" for reason in decision.reasons)
+    lines.extend(f"  {escape_terminal(reason)}" for reason in decision.reasons)
     if decision.tasks:
         n = len(decision.tasks)
         lines.append("")
         lines.append(
             f"  {n} tasks x {decision.runs} judge runs: {decision.unstable} unstable, "
-            f"{decision.errored} errored (allowed {decision.max_errored}); "
+            f"{decision.errored} with an errored label (allowed {decision.max_errored}); "
             f"limit {_percent(decision.limit)}, alpha {decision.alpha}"
         )
         flaky = [task for task in decision.tasks if task.unstable or task.errored]
@@ -268,17 +345,19 @@ def render(decision: JudgeDecision, *, worst: int = 10) -> str:
         if flaky:
             lines.append("")
             lines.append("  Tasks whose labels disagreed or errored (pass/fail/error):")
-            for task in flaky[:worst]:
+            for task in flaky[:shown]:
                 other = len(task.labels) - task.passes - task.fails
-                lines.append(f"    {task.task_id}  {task.passes}/{task.fails}/{other}")
-            if len(flaky) > worst:
-                lines.append(f"    ... and {len(flaky) - worst} more")
+                lines.append(
+                    f"    {escape_terminal(task.task_id)}  {task.passes}/{task.fails}/{other}"
+                )
+            if len(flaky) > shown:
+                lines.append(f"    ... and {len(flaky) - shown} more (--json lists every one)")
         lines.append("")
         lines.extend(f"  {line}" for line in SCOPE)
     return "\n".join(lines) + "\n"
 
 
-def as_json(decision: JudgeDecision) -> dict[str, object]:
+def as_json(decision: JudgeDecision) -> dict[str, Any]:
     return {
         "schema": "arci-judge-stability/1",
         "verdict": decision.verdict.value,
@@ -320,7 +399,13 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
         help="largest acceptable share of tasks whose labels disagree (default 1/20)",
     )
     parser.add_argument("--alpha", type=_fraction, default=DEFAULT_ALPHA, metavar="P")
-    parser.add_argument("--max-errored", type=int, default=None, metavar="N")
+    parser.add_argument(
+        "--max-errored",
+        type=int,
+        default=None,
+        metavar="N",
+        help="tasks with an errored label allowed before ERROR (default 1%% of tasks, rounded up)",
+    )
     parser.add_argument("--format", choices=("auto", "csv", "jsonl", "junit"), default="auto")
     parser.add_argument("--json", action="store_true", help="print the decision as JSON")
 
@@ -340,23 +425,17 @@ def check_judge(
         return JudgeDecision(Verdict.ERROR, (str(exc),), limit=limit, alpha=alpha)
 
 
-def gate_on_judge(runs: Sequence[str]) -> int | None:
-    """Check the judge before check-change starts; return an exit code to stop, or None."""
+def gate_on_judge(runs: Sequence[str]) -> tuple[JudgeDecision, int | None]:
+    """Check the judge before check-change starts.
+
+    The report goes to stderr. Returns the decision and an exit code to stop with, or None when
+    the judge check answered PASS and the campaign may start.
+    """
     decision = check_judge(runs)
     print(render(decision), end="", file=sys.stderr)
     if decision.verdict is Verdict.PASS:
-        return None
-    if decision.verdict is Verdict.ERROR:
-        print(
-            "check-change did not start: the judge check could not be completed.", file=sys.stderr
-        )
-        return EXIT_CODES[Verdict.ERROR]
-    print(
-        "VERDICT: INCONCLUSIVE (exit 2). check-change did not start: the judge is not shown to "
-        "be stable enough to gate on, so no comparison graded by it can decide.",
-        file=sys.stderr,
-    )
-    return EXIT_CODES[Verdict.INCONCLUSIVE]
+        return decision, None
+    return decision, decision.exit_code if decision.verdict is Verdict.ERROR else 2
 
 
 def main(argv: Sequence[str]) -> int:
@@ -371,9 +450,6 @@ def main(argv: Sequence[str]) -> int:
         options = parser.parse_args(list(argv))
     except SystemExit as exc:
         return 0 if exc.code == 0 else 3
-    if options.max_errored is not None and options.max_errored < 0:
-        print("error: --max-errored must not be negative", file=sys.stderr)
-        return 3
     decision = check_judge(
         options.runs,
         limit=options.max_unstable,
@@ -383,6 +459,8 @@ def main(argv: Sequence[str]) -> int:
     )
     if options.json:
         print(json.dumps(as_json(decision), indent=2))
+    elif decision.input_error:
+        print(f"error: {escape_terminal(decision.reasons[0])}", file=sys.stderr)
     else:
         print(render(decision), end="")
     return decision.exit_code
