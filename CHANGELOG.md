@@ -20,6 +20,19 @@
   and a flaky one that blocks.
 - `arci check-attacks` is frozen: it stays available and tested, with no new features. The Inject
   study series is closed.
+- New reader `arci convert --from harbor JOB_DIR --out FILE.jsonl` for
+  [harbor](https://github.com/laude-institute/harbor) job folders (Terminal-Bench 2.x). Each
+  trial's `result.json` becomes one row: `pass` when the reward is 1, `fail` for another reward
+  from 0 to 1, `error` when the reward is not valid. Without a stored `reward_valid`, validity
+  is computed as harbor computes it, from the exception types in harbor's error policy. Graded
+  timeouts count by their reward, as in harbor. Repeated trials of a task become rounds 1 to k,
+  ordered by `started_at`; the task id is the last part of `task_name`, and two different tasks
+  with the same id are refused. The model falls back to `config.agent.model_name`, and the
+  harbor version comes from the job's `lock.json` when it records one. `source_sha256` is the
+  digest of a manifest of the trial files read. A folder of several jobs, trials from more than
+  one job, an unfinished trial, a result `schema_version` other than 1, or a reward dictionary
+  with keys other than `reward` is refused; `.harbor-upload/` and other non-trial folders are
+  skipped. [Recipe](docs/recipes/harbor.md)
 
 ## v3.6.0 (2026-12-03)
 

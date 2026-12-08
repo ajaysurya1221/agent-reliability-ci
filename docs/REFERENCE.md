@@ -783,7 +783,9 @@ workflow is manually triggered and can time either packaged log example or `arci
 The single-task gate, `triage`, `trace-check`, the packaged demo, descriptors, initialization, planner and opt-in pass^k reporting from earlier releases remain
 available. Version 2.5.0 adds [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 for fresh paired runs and [`arci convert --from promptfoo`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md)
-for saved promptfoo JSON.
+for saved promptfoo JSON. `arci convert --from` reads `promptfoo`, `claude-plugin-eval` and,
+from 3.7.0 (unreleased; install from GitHub until then), `harbor` job folders
+(Terminal-Bench): see the [harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md).
 **Boundary:** PASS means relative non-inferiority, not absolute reliability. This is not a sandbox.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ajaysurya1221/agent-reliability-ci/ci.yml?branch=main&style=flat-square&label=CI&labelColor=57606A)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)

@@ -93,13 +93,14 @@ In a synthetic regression where the new version loses 17 points but still passes
 
 ## Works with what you have
 
-`pytest / JUnit XML` · `CSV` · `JSONL` · `promptfoo` · `claude plugin eval` · `Inspect AI` · `Claude Code logs` · `Codex logs` · `GitHub Actions`
+`pytest / JUnit XML` · `CSV` · `JSONL` · `promptfoo` · `claude plugin eval` · `harbor` · `Inspect AI` · `Claude Code logs` · `Codex logs` · `GitHub Actions`
 
 | You have | Run | You get |
 |---|---|---|
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds |
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
+| harbor job folders (Terminal-Bench), one per agent | [`arci convert --from harbor`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md) (3.7.0 and later; until then, install from GitHub) | A descriptive verdict on the saved trials, with repeated trials as rounds |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
 | Labels from grading the same frozen outputs three or more times with a model judge | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md) | PASS, BLOCK or INCONCLUSIVE on whether the judge agrees with itself often enough to gate on, and the tasks it flipped on |
 
