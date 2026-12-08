@@ -16,6 +16,7 @@ input is renamed with `-` (for example `vars/more.csv` is `vars-more.csv.txt`).
 | `opik/` | Opik 2.3.7, pytest 9.2.0, Python 3.13.12 | the same script: `pytest test_agent.py --junitxml=OUT` with `@opik.llm_unit()` and `OPIK_PYTEST_EXPERIMENT_ENABLED=false`; `logging-on.xml` is the same run with that variable unset |
 | `mlflow/` | MLflow 3.18.0, Python 3.13.12 | `python evaluate_agent.py pass|fail OUT`: `mlflow.genai.evaluate` on 20 items, local SQLite store, a code scorer; `result_df-*.json` is `EvaluationResult.result_df` without the `trace` column |
 | `langfuse/` | Langfuse Python SDK 5.2.0, Python 3.13.12 | `python run_experiment.py pass|fail OUT`: `Langfuse.run_experiment` on 20 items with tracing off and the client pointed at a local address where no server listens; `item_results-*.json` is what it returned |
+| `harbor/` | harbor (no version recorded in these job folders: no `lock.json`, no `schema_version`; result format of 2026-03 and 2026-05) | Not generated here: five trial `result.json` files copied from the public Terminal-Bench 2.0 leaderboard submissions. `2026-03-11__06-58-11/` holds four trials of one Forge job (Claude Opus 4.6; `dna-insert` and `query-optimize`, two each, one a graded `AgentTimeoutError`); `bn-fit-modify__h2LCexG/` is one registry-task trial of another job whose Docker start failed (no reward). Only `/home/ubuntu/` was replaced by `/home/user/` (in `trial_uri`, messages and tracebacks); nothing else was changed and the other files of each trial folder were not kept |
 
 ## What the files showed
 
@@ -74,3 +75,24 @@ Langfuse
 - The item whose task raised (`w07`) is missing from `item_results` (19 of 20); the SDK logs
   "Item 6 failed" and nothing else records it.
 - The item whose evaluator raised (`w13`) is present with an empty `evaluations` list.
+
+harbor
+- One `result.json` per trial, in `JOB/<trial_name>/`. The trial's own fields: `id` (unique),
+  `task_name` (the `[task] name` in the task's `task.toml`, often `org/name`, even for a local
+  task such as every task of the Wecode job; the task folder's name only when `task.toml` has no
+  `[task]` table), `trial_name`, `config.job_id`, `verifier_result.rewards` (`{"reward": 1.0}`
+  or `{"reward": 0.0}` in every leaderboard trial), `exception_info` and `started_at` (with `Z`,
+  or naive local time in older runs).
+- A trial can carry both an exception and a reward: `AgentTimeoutError` trials are graded on
+  what the agent left. A trial that failed before grading has `verifier_result: null`. None of
+  these files has `reward_valid`; harbor computes it from the exception types in its error
+  policy (`src/harbor/models/trial/error_policy.py`), and so does the reader. Some graded
+  infrastructure or API failures (`InfraBootstrapFailure`, or `NonZeroAgentExitCodeError` after
+  a 503 from the model API) have reward 0 and a valid reward in harbor, so they are `fail`.
+- The model is in `agent_info.model_info` in some jobs, only in `config.agent.model_name` in
+  others, and recorded nowhere in the rest. Of the 32803 leaderboard trials, 13439 have a
+  `model_info`; of the 19364 with `model_info: null`, 10818 name the model in
+  `config.agent.model_name` and 8546 record no model (the summary says `model: unknown`).
+- These job folders record no version of harbor: their trial files have no `schema_version` and
+  the folders have no `lock.json`. Newer harbor (commit `a05affba`) writes `schema_version: 1`
+  into each trial `result.json` and the harbor version into the job's `lock.json`.

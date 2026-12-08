@@ -1094,8 +1094,12 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     convert = commands.add_parser(
         "convert", help="convert an evaluation export into neutral JSONL", allow_abbrev=False
     )
-    convert.add_argument("--from", required=True, choices=("promptfoo", "claude-plugin-eval"))
-    convert.add_argument("source", metavar="SOURCE", type=Path)
+    convert.add_argument(
+        "--from", required=True, choices=("promptfoo", "claude-plugin-eval", "harbor")
+    )
+    convert.add_argument(
+        "source", metavar="SOURCE", type=Path, help="an export file, or a harbor job folder"
+    )
     convert.add_argument("--out", required=True, type=Path, metavar="OUT.jsonl")
     convert.add_argument("--arm", choices=("with", "without"))
     convert.add_argument("--prompt", type=int, metavar="N")

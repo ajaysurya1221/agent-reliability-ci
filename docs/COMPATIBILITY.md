@@ -141,3 +141,14 @@ or `inspect`. With `check-change --format promptfoo`, ARCI converts the results 
 The sealed decision names the converted snapshot. The `check-change` file `plan.json` is
 new in 2.5.0. With `--format promptfoo`, it also records `reader`, `scored_format` and
 `tool_version`. See [record 0021](design/0021-v2.5.0-release.md).
+
+## 3.7.0 (unreleased)
+
+3.7.0 adds `harbor` to `arci convert --from`. Existing commands, readers, exit codes and
+records keep their meaning; `promptfoo` and `claude-plugin-eval` read as before. The harbor
+reader, `harbor/1`, takes a harbor job folder, a single trial folder or a single trial
+`result.json`, and writes the same neutral JSONL rows as the other readers (`task_id`,
+`outcome`, `round` when a task has several trials, `reader`, `source_sha256`). For a folder,
+`source_sha256` is the digest of a manifest of the trial files read, not of one file. It reads
+trial results of harbor `schema_version` 1 (a file without one is version 1) and refuses any
+other version. See the [harbor recipe](recipes/harbor.md).

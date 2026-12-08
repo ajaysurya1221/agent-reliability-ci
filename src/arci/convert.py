@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TextIO
 
 from arci.hashing import canonical_json, hash_bytes
-from arci.importers import claude_plugin_eval, promptfoo
+from arci.importers import claude_plugin_eval, harbor, promptfoo
 from arci.importers.promptfoo import PromptfooError, PromptfooResult
 from arci.outcome_report import escape_terminal
 
@@ -22,7 +22,7 @@ _EXISTING_RESULTS = (
 
 
 def neutral_jsonl(
-    result: PromptfooResult | claude_plugin_eval.PluginEvalResult,
+    result: PromptfooResult | claude_plugin_eval.PluginEvalResult | harbor.HarborResult,
     source_sha256: str,
     reader: str | None = None,
 ) -> bytes:
@@ -30,6 +30,8 @@ def neutral_jsonl(
         reader = (
             claude_plugin_eval.READER
             if isinstance(result, claude_plugin_eval.PluginEvalResult)
+            else harbor.READER
+            if isinstance(result, harbor.HarborResult)
             else promptfoo.READER
         )
     lines: list[bytes] = []
@@ -107,42 +109,58 @@ def convert(
             raise PromptfooError("output must differ from the source")
         if not out.parent.is_dir():
             raise PromptfooError("output folder must exist")
-        try:
-            raw = source.read_bytes()
-        except OSError as exc:
-            raise PromptfooError("cannot read source file") from exc
         notices: list[str] = []
-        if fmt == "promptfoo":
-            if arm is not None:
-                raise PromptfooError("--arm is only available for claude-plugin-eval")
-            result = promptfoo.read(raw, prompt=prompt, provider=provider)
-            reader, versions, tool = promptfoo.READER, promptfoo.TESTED_VERSIONS, "promptfoo"
-            selection = f"selected cell: {escape_terminal(str(result.selected_cell))}"
-            if result.cache is True:
-                notices.append(
-                    "Notice: the cache was on, so answers may come from earlier runs "
-                    "that the file cannot show."
-                )
-        elif fmt == "claude-plugin-eval":
-            if prompt is not None or provider is not None:
-                raise ValueError("--prompt and --provider are only available for promptfoo")
-            result = claude_plugin_eval.read(raw, arm=arm)
-            reader, versions, tool = (
-                claude_plugin_eval.READER,
-                claude_plugin_eval.TESTED_VERSIONS,
-                "claude plugin eval",
-            )
-            selection = f"selected arm: {result.arm}"
-            if result.problem_notice is not None:
-                notices.append(result.problem_notice)
-            if result.paired:
-                notices.append(
-                    "Both arms come from one run of claude plugin eval. "
-                    "Pairing is by case and run position."
-                )
+        result: PromptfooResult | claude_plugin_eval.PluginEvalResult | harbor.HarborResult
+        versions: tuple[str, ...] | None
+        if fmt == "harbor":
+            if arm is not None or prompt is not None or provider is not None:
+                raise ValueError("--arm, --prompt and --provider do not apply to harbor")
+            if out.resolve().is_relative_to(source.resolve()):
+                raise ValueError("output must not be inside the source folder")
+            # A job is a folder of trial files: the reader hashes a manifest of what it read.
+            result = harbor.read(source)
+            # The tool version comes from the job's lock.json when it records one; the reader's
+            # own notice states what it was checked against instead of a version list.
+            reader, versions, tool = harbor.READER, None, "harbor"
+            selection = escape_terminal(result.selection)
+            notices.extend(result.notices)
+            digest = result.source_sha256
         else:
-            raise ValueError("unknown source format")
-        digest = hash_bytes(raw)
+            try:
+                raw = source.read_bytes()
+            except OSError as exc:
+                raise PromptfooError("cannot read source file") from exc
+            if fmt == "promptfoo":
+                if arm is not None:
+                    raise PromptfooError("--arm is only available for claude-plugin-eval")
+                result = promptfoo.read(raw, prompt=prompt, provider=provider)
+                reader, versions, tool = promptfoo.READER, promptfoo.TESTED_VERSIONS, "promptfoo"
+                selection = f"selected cell: {escape_terminal(str(result.selected_cell))}"
+                if result.cache is True:
+                    notices.append(
+                        "Notice: the cache was on, so answers may come from earlier runs "
+                        "that the file cannot show."
+                    )
+            elif fmt == "claude-plugin-eval":
+                if prompt is not None or provider is not None:
+                    raise ValueError("--prompt and --provider are only available for promptfoo")
+                result = claude_plugin_eval.read(raw, arm=arm)
+                reader, versions, tool = (
+                    claude_plugin_eval.READER,
+                    claude_plugin_eval.TESTED_VERSIONS,
+                    "claude plugin eval",
+                )
+                selection = f"selected arm: {result.arm}"
+                if result.problem_notice is not None:
+                    notices.append(result.problem_notice)
+                if result.paired:
+                    notices.append(
+                        "Both arms come from one run of claude plugin eval. "
+                        "Pairing is by case and run position."
+                    )
+            else:
+                raise ValueError("unknown source format")
+            digest = hash_bytes(raw)
         leftover = _write_new(out, neutral_jsonl(result, digest, reader))
     except (ValueError, OSError) as exc:
         print(stream_text(f"convert: {escape_terminal(str(exc))}", sys.stderr), file=sys.stderr)
@@ -158,9 +176,9 @@ def convert(
         f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
         f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
     ]
-    if result.tool_version not in versions:
+    if versions is not None and result.tool_version not in versions:
         lines.append(f"Notice: {reader} was not tested with {tool} version {version}.")
-    lines.extend(notices)
+    lines.extend(escape_terminal(notice) for notice in notices)
     lines.append(_EXISTING_RESULTS)
     if leftover is not None:
         lines.append(f"Notice: could not remove temporary file {escape_terminal(leftover)}")
