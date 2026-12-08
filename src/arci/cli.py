@@ -1095,6 +1095,15 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
+    judge = commands.add_parser(
+        "check-judge",
+        help="check that a model judge agrees with itself on frozen outputs",
+        allow_abbrev=False,
+    )
+    from arci.judge import add_arguments as add_judge_arguments
+
+    add_judge_arguments(judge)
+
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
@@ -1125,6 +1134,13 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument("--out-dir", help="create this new campaign directory")
     change.add_argument(
         "--plan-only", action="store_true", help="stop after discovery and registration"
+    )
+    change.add_argument(
+        "--judge-check",
+        nargs="+",
+        metavar="LABELS",
+        help="label files from at least three judge runs of the same frozen outputs; "
+        "no run starts unless arci check-judge answers PASS",
     )
 
     report_change = commands.add_parser(
@@ -1261,6 +1277,13 @@ def _dispatch(values: dict[str, object]) -> int:
         from arci.change import ChangeFormat, check_change
         from arci.change_rule import Cluster
 
+        judge_labels = cast(list[str] | None, values["judge_check"])
+        if judge_labels:
+            from arci.judge import gate_on_judge
+
+            refused = gate_on_judge(judge_labels)
+            if refused is not None:
+                return refused
         return check_change(
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
@@ -1692,6 +1715,10 @@ def main(argv: list[str] | None = None) -> int:
             from arci.logs.cli import main as logs_main
 
             return logs_main(arguments[1:])
+        if arguments and arguments[0] == "check-judge":
+            from arci.judge import main as judge_main
+
+            return judge_main(arguments[1:])
         if arguments and arguments[0] in ("verdict", "verdict-rule", "check-attacks"):
             return _outcomes_main(arguments)
         if arguments[:2] == ["plan", "change"] and not Path("change").is_file():

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- New command `arci check-judge RUN1 RUN2 RUN3 ...`: is a model judge stable enough to gate on?
+  Grade the same frozen outputs at least three times with the same judge and give one label
+  file per run (JSONL, CSV or JUnit XML, the `arci verdict` row format). A task is unstable when
+  its pass and fail labels disagree. The command answers PASS, BLOCK or INCONCLUSIVE on the
+  unstable share against `--max-unstable` (default 1/20) with exact one-sided binomial tests at
+  `--alpha` (default 1/20), prints the Clopper-Pearson bounds, and lists the tasks that flipped.
+  An errored task counts against PASS and never toward BLOCK. Exit codes 0, 1, 2 and 3; `--json`
+  prints an `arci-judge-stability/1` record. ARCI calls no judge.
+  [Recipe](docs/recipes/check-judge.md)
+- `arci check-change --judge-check RUN1 RUN2 RUN3`: runs the judge check first and starts no run
+  unless it answers PASS (exit 2 for BLOCK or INCONCLUSIVE, 3 for ERROR).
+- Offline example labels in `examples/judge_stability/` (synthetic): a steady judge that passes
+  and a flaky one that blocks.
+- `arci check-attacks` is frozen: it stays available and tested, with no new features. The Inject
+  study series is closed.
+
 ## v3.6.0 (2026-12-03)
 
 - New command `arci check-attacks RULE --runs FILE... --out DIR`: a verdict on a fixed list of
