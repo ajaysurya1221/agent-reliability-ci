@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.7.0 (2026-12-09)
 
 - New command `arci check-judge RUN1 RUN2 RUN3 ...`: is a model judge stable enough to gate on?
   Grade the same frozen outputs at least three times with the same judge and give one label
@@ -33,6 +33,16 @@
   one job, an unfinished trial, a result `schema_version` other than 1, or a reward dictionary
   with keys other than `reward` is refused; `.harbor-upload/` and other non-trial folders are
   skipped. [Recipe](docs/recipes/harbor.md)
+- `examples/terminal_bench/`: two public Terminal-Bench 2.0 leaderboard runs of the ForgeCode
+  agent (Claude Opus 4.6 and GPT-5.4, 89 tasks, 5 trials each, 364 of 445 solved by each),
+  converted with the harbor reader, with the default rule and the descriptive verdict it gives.
+  The data are Apache-2.0; see `NOTICE`. The README's Quickstart now answers three questions on
+  bundled data: did my change make the agent worse, do two benchmark runs really differ, and
+  can I trust my LLM judge.
+- **Compatibility.** Apart from the version number they print and their help text, existing
+  commands behave as in 3.6.0: `check-change` without `--judge-check` is unchanged, and
+  `arci convert --from promptfoo` and `claude-plugin-eval` read as before.
+  [Release record](docs/design/0029-v3.7.0-release.md)
 
 ## v3.6.0 (2026-12-03)
 

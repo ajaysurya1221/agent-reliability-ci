@@ -84,8 +84,8 @@ rule before either side runs and run fresh rounds with
 
 ## How the files were made
 
-With agent-reliability-ci from this repository (`arci convert --from harbor` is not in the PyPI
-release, 3.6.0), from a local copy of the leaderboard dataset:
+With agent-reliability-ci from this repository (before `arci convert --from harbor` was released
+in 3.7.0), from a local copy of the leaderboard dataset:
 
 ```sh
 arci convert --from harbor submissions/terminal-bench/2.0/Forge__Opus-4.6/2026-03-11__06-58-11 --out forge-opus-4.6.jsonl
@@ -148,9 +148,7 @@ and 45 in the GPT-5.4 run.
 ## Your own harbor jobs
 
 Run the same tasks with each agent (`harbor run -k 5` gives 5 trials per task), then, with
-agent-reliability-ci from GitHub (`convert --from harbor` is not in PyPI 3.6.0; until the next
-release, `pip install git+https://github.com/ajaysurya1221/agent-reliability-ci`, which still
-reports version 3.6.0):
+agent-reliability-ci 3.7.0 or later (`pip install agent-reliability-ci`):
 
 ```sh
 arci convert --from harbor jobs/OLD_JOB --out old.jsonl

@@ -20,10 +20,10 @@ a harbor version, the summary prints it as `tool version`; otherwise it prints
 ## Old agent against new agent
 
 Run the same tasks with each agent, then convert each job folder and compare. The command is in
-`agent-reliability-ci` 3.7.0 and later. Until 3.7.0 is released, install it from GitHub:
+`agent-reliability-ci` 3.7.0 and later:
 
 ```sh
-pip install git+https://github.com/ajaysurya1221/agent-reliability-ci
+pip install agent-reliability-ci
 arci convert --from harbor jobs/OLD_JOB --out old.jsonl
 arci convert --from harbor jobs/NEW_JOB --out new.jsonl
 arci verdict-rule --tasks old.jsonl new.jsonl --out rule.yaml

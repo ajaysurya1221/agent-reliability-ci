@@ -142,7 +142,7 @@ The sealed decision names the converted snapshot. The `check-change` file `plan.
 new in 2.5.0. With `--format promptfoo`, it also records `reader`, `scored_format` and
 `tool_version`. See [record 0021](design/0021-v2.5.0-release.md).
 
-## 3.7.0 (unreleased)
+## 3.7.0
 
 3.7.0 adds `harbor` to `arci convert --from`. Existing commands, readers, exit codes and
 records keep their meaning; `promptfoo` and `claude-plugin-eval` read as before. The harbor
@@ -152,3 +152,7 @@ reader, `harbor/1`, takes a harbor job folder, a single trial folder or a single
 `source_sha256` is the digest of a manifest of the trial files read, not of one file. It reads
 trial results of harbor `schema_version` 1 (a file without one is version 1) and refuses any
 other version. See the [harbor recipe](recipes/harbor.md).
+
+3.7.0 also adds the command `arci check-judge` (record format `arci-judge-stability/1` with
+`--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
+campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
