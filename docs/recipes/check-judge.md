@@ -30,9 +30,9 @@ import json
 
 for run in (1, 2, 3):
     with open(f"judge-run{run}.jsonl", "w") as out:
-        for case in frozen_cases:            # your saved inputs and answers
+        for case in frozen_cases:  # your saved inputs and answers
             try:
-                ok = judge(case.input, case.answer)   # your judge call, cache off
+                ok = judge(case.input, case.answer)  # your judge call, cache off
                 outcome = "pass" if ok else "fail"
             except Exception:
                 outcome = "error"
