@@ -87,6 +87,10 @@ In the plugin run at the top of this page, ARCI updated two scores after each co
 
 The bar of 40 keeps a wrong BLOCK and a wrong PASS each at or below 1 in 40, under conditions that every verdict lists. [The printed report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/plugin-eval-2026-11-30/v1-v3-report.txt) · [The statistics, in full](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_OUTCOMES.md)
 
+### A pass-rate threshold would have shipped it
+
+In a synthetic regression where the new version loses 17 points but still passes 82% of tasks, an "80% or more on one run" gate ships it in 906 of 1,000 simulated runs. On paired rounds from the same model, ARCI answers BLOCK at round 4 of 12 and names the broken tasks. If a model judge grades your tasks, check that it agrees with itself first: a judge can give the same frozen answer different labels on different runs, even at temperature 0. [Run the example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md) · [check-judge](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
+
 ## Works with what you have
 
 `pytest / JUnit XML` · `CSV` · `JSONL` · `promptfoo` · `claude plugin eval` · `Inspect AI` · `Claude Code logs` · `Codex logs` · `GitHub Actions`
@@ -97,13 +101,17 @@ The bar of 40 keeps a wrong BLOCK and a wrong PASS each at or below 1 in 40, und
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
-| Attack cases that another tool ran and graded, as CSV or JSONL | [`arci check-attacks`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md) | PASS, BLOCK or INCONCLUSIVE on the mean attack success rate against your limit, and every case that succeeded. Never a statement that the agent is safe |
+| Labels from grading the same frozen outputs three or more times with a model judge | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md) | PASS, BLOCK or INCONCLUSIVE on whether the judge agrees with itself often enough to gate on, and the tasks it flipped on |
+
+`arci check-attacks` (attack success on a fixed case list) stays available and tested, but it is frozen: no new features or studies. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md)
 
 ## Stronger gates (3.5)
 
 - `--floor 0.8` makes PASS require evidence that the new version’s mean pass rate exceeds 80% as well as meeting the loss margin.
 - `--critical TASK_ID` lets evidence of a loss on that task veto a suite PASS.
 - `--cluster round` allows tasks in the same round to fail together, at the price of about 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
+
+`--judge-check RUN1 RUN2 RUN3` starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 
 Use `--max-launches` or `--max-minutes` to budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 

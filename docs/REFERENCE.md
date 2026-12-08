@@ -86,6 +86,15 @@ lists every case that succeeded. It adds no statistics: it calls the same rule w
 reference in which every case is resisted. A PASS never means the agent is safe. See the
 [check-attacks recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md).
 
+Before you gate on labels from a model judge, `arci check-judge RUN1 RUN2 RUN3 ...` checks that
+the judge agrees with itself. Grade the same frozen outputs at least three times and give one
+label file per run. It answers PASS, BLOCK or INCONCLUSIVE on the share of tasks whose labels
+disagree, against `--max-unstable` (default 1/20), with exact binomial tests, and lists the
+tasks that flipped. `arci check-change --judge-check RUN1 RUN2 RUN3` runs the same check, with its default
+settings, on those labels before any run and starts none unless it answers PASS; it cannot verify that the labels came
+from the judge the commands use. See the
+[check-judge recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md).
+
 ## Controlled trials: arci run
 
 **PASS means only this:** for this predeclared experiment, the evidence supports that any reliability
