@@ -127,21 +127,57 @@ def test_change_banner(mode: str) -> None:
     assert f'alt="{wordmark.findtext("{*}title")}"' in screen
 
 
-def test_quickstart_commands_match_the_recipe() -> None:
+def shown_in_order(shown: str, printed: str) -> None:
+    """Every shown output line except '...' is a printed line, in the printed order."""
+    lines = iter(printed.splitlines())
+    for line in shown.splitlines():
+        if line != "...":
+            assert any(candidate == line for candidate in lines), line
+
+
+def quickstart_blocks() -> tuple[str, list[tuple[str, str]]]:
     quickstart = README.read_text("utf-8").split("\n## Quickstart\n")[1].split("\n## ", 1)[0]
-    console, shell, workflow = FENCE.findall(quickstart)
-    assert console == (
-        "console",
-        "$ uvx --from agent-reliability-ci arci check-change --example\nVERDICT: BLOCK (exit 1)\n",
-    )
+    blocks = FENCE.findall(quickstart)
+    assert [kind for kind, _ in blocks] == ["console", "sh", "sh", "text", "sh", "text", "yaml"]
+    return quickstart, blocks
+
+
+def test_quickstart_outputs_are_printed_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, blocks = quickstart_blocks()
+    command, *shown = blocks[0][1].splitlines()
+    assert command == "$ uvx --from agent-reliability-ci arci check-change --example"
+    assert "VERDICT: BLOCK (exit 1)" in shown
+    capsys.readouterr()
+    assert main(["check-change", "--example", "--out-dir", str(tmp_path / "example")]) == 1
+    shown_in_order("\n".join(shown), capsys.readouterr().out)
+    # Question 3: the flaky judge labels, as the README spells the command.
+    (judge,) = blocks[4][1].strip().splitlines()
+    program, subcommand, *files = shlex.split(judge)
+    assert [program, subcommand] == ["arci", "check-judge"]
+    assert files == [f"examples/judge_stability/flaky/run{n}.jsonl" for n in (1, 2, 3)]
+    assert main([subcommand, *(str(ROOT / name) for name in files)]) == 1
+    printed = capsys.readouterr().out
+    assert blocks[5][1].startswith("arci check-judge: BLOCK\n")
+    shown_in_order(blocks[5][1], printed)
+
+
+def test_quickstart_commands_match_the_recipe() -> None:
+    quickstart, blocks = quickstart_blocks()
+    shell, workflow = blocks[1], blocks[-1]
     assert "`uvx --from agent-reliability-ci arci demo`" in quickstart
-    assert shell[0] == "sh" and workflow[0] == "yaml"
-    install, plan, compare = shell[1].replace("\\\n", "").strip().splitlines()
+    install, compare = shell[1].replace("\\\n", "").strip().splitlines()
     assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
-    assert shlex.split(plan) == shlex.split(
-        "arci plan change --tasks 20 --baseline-rate .90 --candidate-rate .90 --max-rounds 10,20"
-    )
     recipe = shell_blocks((RECIPES / "check-change.md").read_text("utf-8"))
+    # The planner is one sentence away, spelled in full as the recipe that shows it runs it:
+    # a bare `arci plan change` stops with "scenario mode requires --tasks".
+    (planner,) = [
+        span for span in re.findall(r"`([^`\n]+)`", quickstart) if span.startswith("arci plan ")
+    ]
+    assert "--tasks" in shlex.split(planner)
+    assert shlex.split(planner) in [shlex.split(cmd) for cmd in recipe]
+    assert "docs/recipes/check-change.md#a-pytest-example)" in quickstart
     assert shlex.split(compare) in [shlex.split(cmd) for cmd in recipe]
     # The CI example pins the documented release and passes the same inputs as the CLI.
     (step,) = yaml.safe_load(workflow[1])
