@@ -1095,14 +1095,14 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
+    # Listed here for help only: main() hands check-judge to arci.judge before parsing,
+    # so startup never imports the outcome readers.
     judge = commands.add_parser(
         "check-judge",
         help="check that a model judge agrees with itself on frozen outputs",
         allow_abbrev=False,
     )
-    from arci.judge import add_arguments as add_judge_arguments
-
-    add_judge_arguments(judge)
+    judge.add_argument("runs", nargs=argparse.REMAINDER, metavar="LABELS")
 
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
