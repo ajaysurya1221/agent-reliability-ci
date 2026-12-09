@@ -81,7 +81,8 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
 - The orchestrator had read the paper's summary: single-run scores on this benchmark move by
   2.2 to 6.0 points between reruns. It had read the dataset's README and its file listing.
 - `fetch.py` had been run. It prints file names, sizes and hashes, and checks that the task
-  list has 500 ids. It prints no pass count. The orchestrator saw the file sizes (about 45
+  list has 500 ids and that each file is plain UTF-8 starting with `{`. It prints no pass
+  count. The orchestrator saw the file sizes (about 45
   to 51 kB each). Sizes differ by up to 5 kB, so they may track how many tasks a run lists
   under more than one key, for example completed against errored or empty-patch. The
   orchestrator did not compare sizes across runs or setups.
@@ -95,8 +96,9 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
 - **Dry run and review.** The whole count had been run on synthetic data in the registered
   file layout ([gate-0/synthetic.py](gate-0/synthetic.py)). A second agent had written the
   recount program from a draft of this page and matched the main program byte for byte on
-  that synthetic data. Four review agents had then attacked the draft, and after the
-  corrections three more reviewed this page and the code. They saw synthetic data only.
+  that synthetic data. Review agents had then attacked the work in three rounds: four on the
+  first draft, three on the corrected page and code, and two in a last check of the text
+  against the code. They saw synthetic data only.
   This page includes their corrections. Two rival gates, `tost_bonf` and `run_t`, were added because the review
   showed they are stronger rivals than the ones in the draft.
 - **Where the bars came from.** The 2.5% in C1 and C2 is the proof's bound. The 70% in C3 was
@@ -388,8 +390,10 @@ skipped), the criterion is reported as not judged.
 | fails | p > 0.05 | C1 failed and the drift test does not explain why. Reported as an unexplained failure. |
 
 The shuffled versions are the 20 replayed ones: the result page gives how many of them have
-at least as many wrong interval statements as the real data. If C1 fails only through a
-50-task number, that is reported as not explained by the drift test, whatever its p-value.
+at least as many wrong interval statements as the real data. The count meant here, and in
+"reaches the real count" above, is both sides added, shipped stakes, 500 tasks. If C1 fails
+only through a 50-task number, the fourth reading is used, whatever the p-value: the failure
+is reported as not explained by the drift test.
 
 **What C1 can and cannot show.**
 

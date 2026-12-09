@@ -227,6 +227,17 @@ def c1_by_setup(counts: list[Row]) -> dict[str, Any]:
     return out
 
 
+def reading(shipped: dict[str, Any], pooled: dict[str, Any] | None) -> str | None:
+    """The fixed reading of C1 with C4. A C1 failure through 50-task numbers only is
+    read as not explained by the drift test, whatever its p-value."""
+    c1_met = shipped["C1_met"]
+    if c1_met is None or not pooled:
+        return None
+    if c1_met is False and not any(name.startswith("n500") for name in shipped["C1_over"]):
+        return READINGS[(False, False)]
+    return READINGS[(c1_met, pooled["run_effect"])]
+
+
 def run_effect(runs: list[Row], shuffles: list[Row]) -> dict[str, Any]:
     """C4: is the spread of run totals larger than independent tasks would give?
 
@@ -520,10 +531,7 @@ def main(argv: list[str]) -> int:
         ),
     }
     summary["headline"] = headline(summary)
-    c1_met, pooled = summary["all"]["shipped"]["C1_met"], effect["pooled"]
-    summary["reading"] = (
-        READINGS[(c1_met, pooled["run_effect"])] if c1_met is not None and pooled else None
-    )
+    summary["reading"] = reading(summary["all"]["shipped"], effect["pooled"])
     (out / "summary.json").write_text(
         json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8"
     )

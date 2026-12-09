@@ -157,7 +157,12 @@ def structure(data: Path) -> None:
     universe: set[str] = set()
     for config in CONFIGS:
         for run in range(RUNS):
-            report = json.loads((data / local_name(config, run)).read_bytes())
+            raw = (data / local_name(config, run)).read_bytes()
+            if not raw.lstrip(b" \t\r\n").startswith(b"{"):
+                # A byte-order mark or UTF-16 would be read differently by the two counts.
+                raise SystemExit(f"{config} run {run}: file does not start with '{{'")
+            raw.decode("utf-8")
+            report = json.loads(raw)
             resolved = report["resolved_ids"]
             if len(resolved) != len(set(resolved)) or not all(isinstance(t, str) for t in resolved):
                 raise SystemExit(f"{config} run {run}: resolved_ids is not a list of distinct ids")

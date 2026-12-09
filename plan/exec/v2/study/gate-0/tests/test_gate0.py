@@ -277,7 +277,8 @@ def test_sequential_gates_match_an_independent_kernel_replay() -> None:
 
 def test_shipped_gate_reproduces_arci_verdict_on_the_bundled_example(tmp_path: Path) -> None:
     folder = REPO / "examples" / "terminal_bench"
-    files = [folder / "forge-opus-4.6.jsonl", folder / "forge-gpt-5.4.jsonl"]
+    files = sorted(folder.glob("*.jsonl"), reverse=True)  # baseline first, then candidate
+    assert len(files) == 2
     rows = [[json.loads(line) for line in f.read_text().splitlines()] for f in files]
     tasks = sorted({row["task_id"] for row in rows[0]})
     index = {task: i for i, task in enumerate(tasks)}

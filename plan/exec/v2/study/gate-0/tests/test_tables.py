@@ -145,6 +145,14 @@ def test_headline_and_reading_are_fixed_by_the_counts() -> None:
         if len(cells) == 3 and cells[0] in ("holds", "fails") and cells[1].startswith("p "):
             registered[(cells[0] == "holds", cells[1] == "p ≤ 0.05")] = cells[2]
     assert registered == tables.READINGS
+    effect = {"run_effect": True}
+    both = {"C1_met": False, "C1_over": ["n50|says_loss", "n500|says_gain"]}
+    small = {"C1_met": False, "C1_over": ["n50|says_loss"]}
+    assert tables.reading(both, effect) == tables.READINGS[(False, True)]
+    assert tables.reading(small, effect) == tables.READINGS[(False, False)]
+    assert tables.reading({"C1_met": True, "C1_over": []}, effect) == tables.READINGS[(True, True)]
+    assert tables.reading({"C1_met": None, "C1_over": []}, effect) is None
+    assert tables.reading(small, None) is None
     assert len(tables.DISPUTED) == 2 and all(name in gate0.SETUPS for name in tables.DISPUTED)
     assert tuple(tables.GATE_NAMES) == GATES
     pairs = gate0.one_factor_pairs(gate0.SETUPS)
