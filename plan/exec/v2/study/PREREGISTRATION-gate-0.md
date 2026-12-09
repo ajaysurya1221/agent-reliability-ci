@@ -36,7 +36,7 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
   the revision's files. It considers a path with exactly three parts,
   `<setup>/<run directory>/<file>`, where `<setup>` is one of the 12 names below, the file
   name ends in `.json` and the file is under 1,000,000 bytes. The run number is the integer at
-  the end of the run directory's name. Among the files considered for a run, the report is
+  the end of the run directory's name, after its last underscore. Among the files considered for a run, the report is
   the one that parses as a JSON object with a `resolved_ids` list. There must be exactly one
   per run, and run numbers 0 to 9 for each setup.
 - **Manifest.** [gate-0/MANIFEST.sha256](gate-0/MANIFEST.sha256) has one line per file: the
@@ -93,8 +93,9 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
 - **Dry run and review.** The whole count had been run on synthetic data in the registered
   file layout ([gate-0/synthetic.py](gate-0/synthetic.py)). A second agent had written the
   recount program from a draft of this page and matched the main program byte for byte on
-  that synthetic data. Four review agents had then attacked the draft. This page includes
-  their corrections. Two rival gates, `tost_bonf` and `run_t`, were added because the review
+  that synthetic data. Four review agents had then attacked the draft, and after the
+  corrections three more reviewed this page and the code. They saw synthetic data only.
+  This page includes their corrections. Two rival gates, `tost_bonf` and `run_t`, were added because the review
   showed they are stronger rivals than the ones in the draft.
 - **Where the bars came from.** The 2.5% in C1 and C2 is the proof's bound. The 70% in C3 was
   set in the approved plan before any simulation. The simulation then gave 65.9% under ideal
@@ -157,9 +158,11 @@ fails. For a loss of `L` points (`L` = 2, 5, 10), a setup and a task set of `n` 
 One draw `u` serves all three losses and all task sets. Each pass is flipped with probability
 `L/100` divided by the setup's observed pass rate on the task set. So the planted loss is
 `L` points in expectation, given the observed runs. The true loss of a cell is `L` times the
-setup's true pass rate over its observed one. The simulations put that within about 1% of
-`L` on 500 tasks and 3% on 50 tasks when tasks are independent. The counts below treat it
-as exactly `L`.
+setup's true pass rate over its observed one. For the hand-made pass rates of
+[gate-0/boundary.md](gate-0/boundary.md) and independent tasks, that ratio has a standard
+deviation of about 0.8% on 500 tasks and 2.5% on 50 tasks, by calculation. Setups with low
+pass rates, or runs that drift, are further off. The counts below treat the loss as exactly
+`L`.
 
 **Class C: real changes.** The 48 ordered pairs of setups (24 unordered pairs, both
 directions) that differ in exactly one of scaffold, model and temperature setting. For
@@ -265,7 +268,9 @@ used as those decimal fractions.
   `v = (Σ(B_r − mean B)² + Σ(C_r − mean C)²)/((2k − 2)·n²)`. `W = T²·v·2/k`, with `T` the
   97.5th percentile of Student's t with `2k − 2` degrees of freedom: 4.302653 for `k = 2`,
   2.776445 for `k = 3`, 2.306004 for `k = 5`. For `k = 1` it is always INCONCLUSIVE. It does
-  not assume that tasks are independent within a run.
+  not assume that tasks are independent within a run. When all old runs tie and all new runs
+  tie, `v = 0` and the rule decides on the estimate alone. On 50 tasks at `k = 2` that is
+  not rare, and it counts against this gate.
 
 **How the gates are scored.** A BLOCK is called wrong when the true loss is 2 points or
 less. Shipping is called wrong when the true loss is 5 points or more. This scoring is the
@@ -398,11 +403,17 @@ skipped), the criterion is reported as not judged.
   A and on each planted loss. Also the same counts with an undecided gate forced to choose:
   "undecided means hold" for its own rerun and the 2-point loss, "undecided means ship" for
   the 5-point and 10-point losses.
-- The mean score drop of each class B cell, from `drop_sum`, as a check on the planted loss.
+- The mean score drop on class A and on each planted loss, from `drop_sum`, pooled over
+  setups, for each task-set size and budget. It is a check on the planted loss.
+- Each setup's own drift p-value from the same 199 shuffled versions. These twelve are
+  descriptive and are not corrected for being twelve tests. The registered test is the
+  pooled one.
+- How many of the 20 replayed shuffled versions have at least as many wrong interval claims
+  (both sides added) as the real data.
 - Interval widths (median, in points) by budget and task-set size.
 - Class C, per ordered pair, on 500 tasks: the loss over all ten runs per side, twice its
-  standard error from the run totals, and the verdict counts of `arci_2_5`, `arci_shipped`,
-  `tost` and `drop_any`. There is no known right answer here, and the replay reuses the runs
+  standard error from the run totals, the median interval width, and the verdict counts of
+  `arci_2_5`, `arci_shipped`, `tost` and `drop_any`. There is no known right answer here, and the replay reuses the runs
   that define the reference. The 16 pairs with a disputed label are marked.
 - What the report files call the tasks that did not pass, from `reports.jsonl`.
 

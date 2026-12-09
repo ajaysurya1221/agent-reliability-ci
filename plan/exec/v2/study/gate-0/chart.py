@@ -32,7 +32,7 @@ ROWS = (
 ACCENT = {"arci_shipped", "arci_2_5"}
 PANELS = (
     ("Blocks an unchanged agent", "wrong: it is its own rerun", True),
-    ("Ships a 5-point loss", "wrong: the loss was planted", True),
+    ("Ships a 5-point loss", "a miss under two-margin scoring", True),
     ("Undecided on that loss", "the cost of not guessing", False),
 )
 LABEL_WIDTH, PANEL_WIDTH, GAP, ROW, TOP, BAR = 268, 200, 36, 30, 96, 14
@@ -95,7 +95,7 @@ def text(value: float) -> str:
 def draw(counts: list[dict], n: int) -> str:
     data = shares(counts, n)
     width = LABEL_WIDTH + len(PANELS) * (PANEL_WIDTH + GAP) + 8
-    height = TOP + len(ROWS) * ROW + 44
+    height = TOP + len(ROWS) * ROW + 62
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="{width}" height="{height}" role="img" '
@@ -135,6 +135,11 @@ def draw(counts: list[dict], n: int) -> str:
         parts.append(
             f'<text class="{css}" x="{LABEL_WIDTH - 12}" y="{y}" text-anchor="end">{name}</text>'
         )
+    parts.append(
+        f'<text class="note" x="16" y="{height - 14}">Only the two-margin gates claim to catch '
+        "a 5-point loss; the 2.5% line is their bound. Other gates are shown against the same "
+        "scoring for comparison.</text>"
+    )
     parts.append("</svg>")
     return "\n".join(part for part in parts if part) + "\n"
 

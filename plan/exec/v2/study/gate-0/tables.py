@@ -49,7 +49,7 @@ READINGS = {
     (False, True): "Run drift pushed the interval past its bound on this data. ARCI's claims "
     "need round clustering or a wider tolerance here.",
     (False, False): "The interval missed its bound and the drift test does not explain why. "
-    "This is reported as an unexplained failure.",
+    "Reported as an unexplained failure.",
 }
 
 Row = dict[str, Any]

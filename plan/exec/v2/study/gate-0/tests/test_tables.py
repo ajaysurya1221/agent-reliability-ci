@@ -135,6 +135,14 @@ def test_headline_and_reading_are_fixed_by_the_counts() -> None:
     assert found["n500_says_loss"] == [5, 200] and found["n500_blocks_5pt"] == [140, 200]
     assert found["n50_undecided_same"] == [0, 200]
     assert set(tables.READINGS) == {(True, True), (True, False), (False, True), (False, False)}
+    # The four readings are the registration's own sentences, word for word.
+    page = Path(__file__).resolve().parents[2] / "PREREGISTRATION-gate-0.md"
+    registered = {}
+    for line in page.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) == 3 and cells[0] in ("holds", "fails") and cells[1].startswith("p "):
+            registered[(cells[0] == "holds", cells[1] == "p ≤ 0.05")] = cells[2]
+    assert registered == tables.READINGS
     assert len(tables.DISPUTED) == 2 and all(name in gate0.SETUPS for name in tables.DISPUTED)
     assert tuple(tables.GATE_NAMES) == GATES
     pairs = gate0.one_factor_pairs(gate0.SETUPS)
