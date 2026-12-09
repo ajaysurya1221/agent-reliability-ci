@@ -20,8 +20,8 @@ from typing import Any
 import gate0
 
 # Twenty tasks' worth of pass rates, repeated: 7 never pass, 5 always pass, 8 are flaky.
+# The mean is 0.45 over 500 tasks and 0.42 over 50 (two and a half patterns).
 PATTERN = (0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9)
-MEAN = sum(PATTERN) / len(PATTERN)  # 0.45
 ROUNDS = 5
 
 
@@ -29,7 +29,7 @@ def cell(job: tuple[int, int, int, int]) -> dict[str, Any]:
     n, points, reps, seed = job
     rng = random.Random(f"gate-0|boundary|{n}|{points}|{seed}")
     rates = [PATTERN[i % len(PATTERN)] for i in range(n)]
-    flip = points / 100 / MEAN
+    flip = points / 100 / (sum(rates) / n)  # the tasks simulated, not the whole pattern
     mask = (1 << n) - 1
     tally = gate0.Tally()
     for _ in range(reps):
@@ -65,6 +65,7 @@ def main() -> int:
         if into is part:
             continue
         into["splits"] += part["splits"]
+        into["drop_sum"] += part["drop_sum"]
         for gate, counts in part["gates"].items():
             into["gates"][gate] = [a + b for a, b in zip(into["gates"][gate], counts, strict=True)]
         for name, stats in part["interval"].items():

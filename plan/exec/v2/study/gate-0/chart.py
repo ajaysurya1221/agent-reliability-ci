@@ -23,7 +23,9 @@ ROWS = (
     ("sign", "Paired sign test, one look"),
     ("sign_peek", "Paired sign test, every round"),
     ("tost", "Two-margin paired test, one look"),
-    ("tost_peek", "Two-margin paired test, every round"),
+    ("tost_peek", "Same test every round, uncorrected"),
+    ("tost_bonf", "Same test every round, corrected"),
+    ("run_t", "Two-margin t test on run scores"),
     ("arci_shipped", "ARCI as shipped (margin 10)"),
     ("arci_2_5", "ARCI two-margin (2 and 5)"),
 )
@@ -66,6 +68,10 @@ def shares(counts: list[dict], n: int) -> dict[str, tuple[float, float, float]]:
     out: dict[str, tuple[float, float, float]] = {}
     for gate, _ in ROWS:
         a, b = gate_sum(same, gate), gate_sum(five, gate)
+        if not a[3] or not b[3]:
+            raise SystemExit(
+                f"no comparisons to draw for {n} tasks (class A {a[3]}, class B {b[3]})"
+            )
         out[gate] = (100 * a[BLOCK] / a[3], 100 * b[PASS] / b[3], 100 * b[OPEN] / b[3])
     return out
 
@@ -83,7 +89,7 @@ def bar(x: float, y: float, width: float, css: str) -> str:
 
 
 def text(value: float) -> str:
-    return "0%" if value == 0 else f"{value:.1f}%" if value >= 0.95 else f"{value:.2f}%"
+    return "0%" if value == 0 else f"{value:.1f}%" if value >= 10 else f"{value:.2f}%"
 
 
 def draw(counts: list[dict], n: int) -> str:

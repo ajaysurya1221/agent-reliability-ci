@@ -169,7 +169,7 @@ def test_tost_matches_a_direct_paired_t_test() -> None:
             minus = sum(old[r][i] and not new[r][i] for r in range(rounds) for i in range(n))
             plus = sum(new[r][i] and not old[r][i] for r in range(rounds) for i in range(n))
             squares = sum(round(d * rounds) ** 2 for d in diffs)
-            assert gate0.tost(minus, plus, squares, n, rounds) == expected
+            assert gate0.tost(minus, plus, squares, n, rounds, gate0.T_SQUARED[n]) == expected
             seen.add(expected)
     assert seen == {BLOCK, PASS, OPEN}
 
@@ -250,7 +250,10 @@ def test_sequential_gates_match_an_independent_kernel_replay() -> None:
         new = [run & ~sum((rng.random() < drop) << i for i in range(n)) for run in new]
         if trial % 7 == 0:
             old, new = new, old
-        verdict, interval = gate0.evaluate(old, new, mask, n)
+        verdict, interval, drop = gate0.evaluate(old, new, mask, n)
+        assert drop == sum(
+            (b & mask).bit_count() - (c & mask).bit_count() for b, c in zip(old, new, strict=True)
+        )
         block = Wealth(FactorGrid.build(1, -tau, -(1 + tau), 40))
         passing = Wealth(FactorGrid.build(1, -delta, 1 - delta, 40))
         expected = OPEN
@@ -299,7 +302,8 @@ def test_shipped_gate_reproduces_arci_verdict_on_the_bundled_example(tmp_path: P
     decision = json.loads(target.read_text())
     assert (done.returncode, decision["verdict"], decision["stopped_at_round"]) == (0, "PASS", 2)
     for rounds, expected in ((1, OPEN), (2, PASS), (5, PASS)):
-        verdict, _ = gate0.evaluate(sides[0][:rounds], sides[1][:rounds], (1 << 89) - 1, 89)
+        gate0.T_BONF.setdefault((89, rounds), Fraction(8))
+        verdict, _, _ = gate0.evaluate(sides[0][:rounds], sides[1][:rounds], (1 << 89) - 1, 89)
         assert verdict["arci_shipped"] == expected
 
 
@@ -307,12 +311,14 @@ def test_identical_and_ruined_candidates() -> None:
     data = synthetic(10)
     runs = data.runs["setup-0"]
     mask = (1 << 500) - 1
-    same, interval = gate0.evaluate(runs[:5], runs[:5], mask, 500)
+    same, interval, drop = gate0.evaluate(runs[:5], runs[:5], mask, 500)
+    assert drop == 0 and same["tost_bonf"] == same["run_t"] == PASS
     for gate in ("drop_any", "drop_2pt", "drop_5pt", "wilson", "fisher", "sign", "sign_peek"):
         assert same[gate] == PASS
     assert same["tost"] == same["arci_2_5"] == same["arci_shipped"] == PASS
     assert interval["shipped"][0] < 0 < interval["shipped"][1]
-    ruined, interval = gate0.evaluate(runs[:5], [0] * 5, mask, 500)
+    ruined, interval, drop = gate0.evaluate(runs[:5], [0] * 5, mask, 500)
+    assert drop == sum(run.bit_count() for run in runs[:5])
     assert all(code == BLOCK for code in ruined.values())
     assert interval["shipped"][0] >= gate0.SHIPPED_J
 
@@ -324,8 +330,9 @@ def test_whole_count_is_reproducible_and_consistent() -> None:
         "setup-1": ("a", "m", "temp0"),
         "setup-2": ("b", "m", "temp0"),
     }
-    counts, runs, shuffles = gate0.count(data, SMALL, setups, workers=1)
-    assert (counts, runs, shuffles) == gate0.count(data, SMALL, setups, workers=2)
+    counts, runs, shuffles, reports = gate0.count(data, SMALL, setups, workers=1)
+    assert (counts, runs, shuffles, reports) == gate0.count(data, SMALL, setups, workers=2)
+    assert reports == ""  # hand-made data carries no report files
     for row in map(json.loads, shuffles.splitlines()):
         totals = [run.bit_count() for run in data.runs[row["setup"]]]
         assert row["spread"] == round(90 * statistics.variance(totals))
@@ -348,6 +355,10 @@ def test_whole_count_is_reproducible_and_consistent() -> None:
         two_way = ("drop_any", "drop_2pt", "drop_5pt", "wilson", "fisher", "sign", "sign_peek")
         assert all(row["gates"][gate][OPEN] == 0 for gate in two_way)
         assert row["gates"]["sign_peek"][BLOCK] >= row["gates"]["sign"][BLOCK]
+        assert row["gates"]["tost_peek"][BLOCK] >= row["gates"]["tost_bonf"][BLOCK]
+        assert row["gates"]["run_t"][OPEN] == row["splits"] or row["k"] > 1
+        if row["class"] == "A":
+            assert abs(row["drop_sum"]) < row["splits"] * row["n"] * row["k"]
         assert row["gates"]["drop_any"][BLOCK] >= row["gates"]["drop_2pt"][BLOCK]
         assert row["gates"]["drop_2pt"][BLOCK] >= row["gates"]["drop_5pt"][BLOCK]
     run_table = [json.loads(line) for line in runs.splitlines()]
@@ -371,3 +382,71 @@ def test_planted_loss_is_the_registered_size_on_average() -> None:
             lost += sum(1 for t in range(500) if draw[t] <= limit and runs[run] >> t & 1)
             trials += 500
     assert abs(lost / trials - 0.05) < 0.002
+
+
+def test_run_t_matches_a_direct_pooled_t_test() -> None:
+    rng = random.Random(13)
+    n = 500
+    seen = set()
+    assert gate0.run_t([240], [200], n) == OPEN
+    for k in (2, 3, 5):
+        t = math.sqrt(gate0.T_RUN[k])
+        for shift in (0, 10, 25, 60):
+            for _ in range(60):
+                old = [rng.randrange(215, 236) for _ in range(k)]
+                new = [rng.randrange(215, 236) - shift for _ in range(k)]
+                loss = (statistics.fmean(old) - statistics.fmean(new)) / n
+                pooled = (statistics.variance(old) + statistics.variance(new)) / 2 / n**2
+                se = math.sqrt(pooled * 2 / k)
+                if min(abs(loss - 0.02 - t * se), abs(0.05 - loss - t * se)) < 1e-9:
+                    continue
+                expected = BLOCK if loss - 0.02 > t * se else PASS if 0.05 - loss > t * se else OPEN
+                assert gate0.run_t(old, new, n) == expected
+                seen.add(expected)
+    assert seen == {BLOCK, PASS, OPEN}
+    assert gate0.run_t([230, 230], [230, 230], n) == PASS  # no spread at all: decided by sign
+    assert gate0.run_t([230, 230], [200, 200], n) == BLOCK
+
+
+def test_bonferroni_constants() -> None:
+    # (1 - 0.025/k) percentiles of Student t, to six decimals; one look is the plain test.
+    for n in (50, 500):
+        assert gate0.T_BONF[(n, 1)] == gate0.T_SQUARED[n]
+        values = [gate0.T_BONF[(n, k)] for k in (1, 2, 3, 5)]
+        assert values == sorted(values) and len(set(values)) == 4
+    assert gate0.T_BONF[(500, 5)] == Fraction("2.585718") ** 2
+    assert gate0.T_RUN[5] == Fraction("2.306004") ** 2
+
+
+def test_load_reads_the_registered_layout(tmp_path: Path) -> None:
+    import synthetic
+
+    assert synthetic.main(["synthetic.py", str(tmp_path)]) == 0
+    manifest = tmp_path / "MANIFEST.sha256"
+    data = gate0.load(tmp_path, manifest)
+    assert len(data.tasks) == 500 and sorted(data.runs) == sorted(gate0.SETUPS)
+    assert data.tasks == tuple(sorted(data.tasks))
+    for setup, runs in data.runs.items():
+        assert len(runs) == 10
+        for run, ids in zip(runs, data.reports[setup], strict=True):
+            assert ids["resolved_ids"] == run.bit_count()
+            assert sum(ids.values()) == 500
+    report = json.loads((tmp_path / "r2e-gym-Qwen_Qwen3-32B" / "run-3.json").read_text())
+    index = {task: i for i, task in enumerate(data.tasks)}
+    expected = sum(1 << index[task] for task in report["resolved_ids"])
+    assert data.runs["r2e-gym-Qwen_Qwen3-32B"][3] == expected
+    victim = tmp_path / "r2e-gym-Qwen_Qwen3-32B" / "run-3.json"
+    victim.write_text(victim.read_text() + " ")
+    with pytest.raises(SystemExit, match="hash mismatch"):
+        gate0.load(tmp_path, manifest)
+
+
+def test_skipped_planted_loss_has_no_row() -> None:
+    names = tuple(f"task-{i:03d}" for i in range(500))
+    weak = tuple(sum(1 << i for i in range(40) if (i + r) % 2) for r in range(10))  # 4% passes
+    data = Data(names, {"weak": weak})
+    params = Params(budgets=(1,), splits=2, subsets=0, losses=(2, 5, 10))
+    assert gate0.flip_limit(2, 500, gate0.passes(weak, (1 << 500) - 1)) is not None
+    rows = gate0.rows_planted(data, params, "weak")
+    assert [(row["loss"], row["set"], row["splits"]) for row in rows] == [(2, "all", 90)]
+    assert rows[0]["drop_sum"] > 0

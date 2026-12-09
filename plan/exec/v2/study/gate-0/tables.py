@@ -1,7 +1,7 @@
-"""Gate-0: turn counts.jsonl and runs.jsonl into the registered criteria and tables.
+"""Gate-0: turn the four count files into the registered criteria and tables.
 
-    python tables.py OUT_DIR    # reads counts.jsonl, runs.jsonl and shuffles.jsonl in OUT_DIR,
-                                # writes OUT_DIR/summary.json and OUT_DIR/tables.md
+    python tables.py OUT_DIR    # reads counts.jsonl, runs.jsonl, shuffles.jsonl and
+                                # reports.jsonl in OUT_DIR; writes summary.json and tables.md
 
 Nothing here reads a report file. Every number is a sum or ratio of registered counts.
 """
@@ -19,6 +19,7 @@ BLOCK, PASS, OPEN = 0, 1, 2
 RUNS = 10
 LIMIT = Fraction(1, 40)
 MODELS = ("qwen3-32b", "deepswe", "devstral")
+LOSSES = (2, 5, 10)
 GATE_NAMES = {
     "drop_any": "Score dropped at all",
     "drop_2pt": "Score dropped 2 points or more",
@@ -27,12 +28,28 @@ GATE_NAMES = {
     "fisher": "Fisher exact test, one look",
     "sign": "Exact paired sign test, one look",
     "sign_peek": "Paired sign test after every round",
-    "tost": "Fixed-sample two-margin paired test, one look",
-    "tost_peek": "The same two-margin test after every round",
+    "tost": "Two-margin paired test, one look",
+    "tost_peek": "Two-margin paired test after every round, uncorrected",
+    "tost_bonf": "Two-margin paired test after every round, corrected for the looks",
+    "run_t": "Two-margin t test on run scores, one look",
     "arci_shipped": "ARCI as shipped (margin 10)",
     "arci_2_10": "ARCI two-margin (2 and 10)",
-    "arci_2_5": "ARCI two-margin (2 and 5)",
-    "arci_2_5_wide": "ARCI two-margin (2 and 5), wider stakes",
+    "arci_2_5": "ARCI two-margin (2 and 5), the headline rule",
+    "arci_2_5_wide": "ARCI two-margin (2 and 5), wide stakes",
+}
+# The two directories whose report file names carry the other scaffold's name.
+DISPUTED = (
+    "nano-agent-agentica-org_DeepSWE-Preview",
+    "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+)
+READINGS = {
+    (True, False): "C1 held and no run drift was detected.",
+    (True, True): "Whole runs drift together, but not by enough to push the interval past its "
+    "bound on this data.",
+    (False, True): "Run drift pushed the interval past its bound on this data. ARCI's claims "
+    "need round clustering or a wider tolerance here.",
+    (False, False): "The interval missed its bound and the drift test does not explain why. "
+    "This is reported as an unexplained failure.",
 }
 
 Row = dict[str, Any]
@@ -74,7 +91,10 @@ def interval_sum(rows: Iterable[Row], stakes: str) -> tuple[int, int, int]:
 
 
 def median_width(rows: Iterable[Row], stakes: str) -> float | None:
-    """Median interval width in points, over every comparison in the rows."""
+    """Median interval width in points, over every comparison in the rows.
+
+    With an even number of comparisons it is the mean of the two middle widths.
+    """
     widths: dict[int, int] = {}
     for row in rows:
         for width, count in row["interval"][stakes]["width"]:
@@ -82,62 +102,121 @@ def median_width(rows: Iterable[Row], stakes: str) -> float | None:
     total = sum(widths.values())
     if not total:
         return None
+    middle: list[int] = []
     seen = 0
     for width in sorted(widths):
         seen += widths[width]
-        if 2 * seen >= total:
-            return width / 2
-    return None
+        while len(middle) < 2 and seen > (total - 1 + len(middle)) // 2:
+            middle.append(width)
+    return (middle[0] + middle[1]) / 4  # grid steps are half points
+
+
+def mean_drop(rows: Iterable[Row]) -> float | None:
+    """Mean of (old score minus new score), in points, over every comparison in the rows."""
+    drop = trials = 0
+    for row in rows:
+        drop += row["drop_sum"]
+        trials += row["splits"] * row["n"] * row["k"]
+    return 100 * drop / trials if trials else None
 
 
 def share(part: int, whole: int) -> str:
     return f"{part} of {whole} ({100 * part / whole:.2f}%)" if whole else "none"
 
 
-def within(part: int, whole: int) -> bool:
-    return whole > 0 and Fraction(part, whole) <= LIMIT
+def percent(part: int, whole: int) -> str:
+    return f"{100 * part / whole:.2f}%" if whole else "n/a"
 
 
-def criteria(
-    counts: list[Row], keep: Callable[[Row], bool] = lambda row: True, *, shuffled: bool = False
-) -> dict[str, Any]:
-    """C1 to C3 for each stake set, on the rows that `keep` selects.
+def within(part: int, whole: int) -> bool | None:
+    """Is part/whole at most 2.5%? None when there is nothing to judge."""
+    return Fraction(part, whole) <= LIMIT if whole else None
 
-    With shuffled=True the same-agent rows are the shuffled versions instead of the real one.
-    """
+
+def every(values: Iterable[bool | None]) -> bool | None:
+    """False if one fails; otherwise None if one could not be judged; otherwise True."""
+    found = list(values)
+    return False if False in found else None if None in found else True
+
+
+def criteria(counts: list[Row], keep: Callable[[Row], bool] = lambda row: True) -> dict[str, Any]:
+    """C1 to C3 for each stake set, on the rows that `keep` selects, at five runs per side."""
     rows = [row for row in counts if keep(row)]
-    same = [
-        row for row in pick(rows, **{"class": "A"}, k=5) if (row["version"] != "real") == shuffled
-    ]
+    same = pick(rows, **{"class": "A"}, version="real", k=5)
     planted = pick(rows, **{"class": "B"}, k=5)
     out: dict[str, Any] = {}
     for stakes, gate in (("shipped", "arci_2_5"), ("wide", "arci_2_5_wide")):
         c1: dict[str, Any] = {}
         c2: dict[str, Any] = {}
+        verdicts: dict[str, Any] = {}
         for n in (500, 50):
             more, less, total = interval_sum(pick(same, n=n), stakes)
             c1[f"n{n}"] = {"says_loss": more, "says_gain": less, "comparisons": total}
-            block_same = gate_sum(pick(same, n=n), gate)
-            block_two = gate_sum(pick(planted, n=n, loss=2), gate)
-            pass_five = gate_sum(pick(planted, n=n, loss=5), gate)
-            c2[f"n{n}"] = {
-                "block_same": [block_same[BLOCK], block_same[3]],
-                "block_2pt": [block_two[BLOCK], block_two[3]],
-                "pass_5pt": [pass_five[PASS], pass_five[3]],
+            for loss in LOSSES:
+                more, less, total = interval_sum(pick(planted, n=n, loss=loss), stakes)
+                c2[f"n{n}|loss{loss}"] = {
+                    "says_more": more,
+                    "says_less": less,
+                    "comparisons": total,
+                }
+            a = gate_sum(pick(same, n=n), gate)
+            two = gate_sum(pick(planted, n=n, loss=2), gate)
+            five = gate_sum(pick(planted, n=n, loss=5), gate)
+            verdicts[f"n{n}"] = {
+                "same": list(a),
+                "loss2": list(two),
+                "loss5": list(five),
+                "loss10": list(gate_sum(pick(planted, n=n, loss=10), gate)),
             }
-        power = gate_sum(pick(planted, n=500, loss=5), gate)
+        power = verdicts["n500"]["loss5"]
         out[stakes] = {
             "C1": c1,
-            "C1_met": all(
-                within(cell["says_loss"], cell["comparisons"])
-                and within(cell["says_gain"], cell["comparisons"])
+            "C1_met": every(
+                within(cell[side], cell["comparisons"])
                 for cell in c1.values()
+                for side in ("says_loss", "says_gain")
             ),
             "C2": c2,
-            "C2_met": all(within(*pair) for cell in c2.values() for pair in cell.values()),
+            "C2_met": every(
+                within(cell[side], cell["comparisons"])
+                for cell in c2.values()
+                for side in ("says_more", "says_less")
+            ),
             "C3": [power[BLOCK], power[3]],
-            "C3_met": power[3] > 0 and Fraction(power[BLOCK], power[3]) >= Fraction(7, 10),
+            "C3_met": Fraction(power[BLOCK], power[3]) >= Fraction(7, 10) if power[3] else None,
+            "verdicts_B_P_U_total": verdicts,
         }
+    return out
+
+
+def c1_by_setup(counts: list[Row]) -> dict[str, Any]:
+    """How much C1's four numbers rest on single setups (shipped stakes, real data)."""
+    same = pick(counts, **{"class": "A"}, version="real", k=5)
+    setups = sorted({row["old"] for row in same})
+    out: dict[str, Any] = {}
+    for n in (500, 50):
+        rows = pick(same, n=n)
+        per = {setup: interval_sum(pick(rows, old=setup), "shipped") for setup in setups}
+        whole = interval_sum(rows, "shipped")
+        for side, name in ((0, "says_loss"), (1, "says_gain")):
+            without = [
+                Fraction(whole[side] - per[s][side], whole[2] - per[s][2])
+                for s in setups
+                if whole[2] > per[s][2]
+            ]
+            out[f"n{n}|{name}"] = {
+                "pooled": [whole[side], whole[2]],
+                "per_setup": {s: [per[s][side], per[s][2]] for s in setups},
+                "setups_over_limit": sum(
+                    1 for s in setups if within(per[s][side], per[s][2]) is False
+                ),
+                "leave_one_setup_out_percent": [
+                    round(100 * float(min(without)), 3),
+                    round(100 * float(max(without)), 3),
+                ]
+                if without
+                else None,
+            }
     return out
 
 
@@ -145,44 +224,56 @@ def run_effect(runs: list[Row], shuffles: list[Row]) -> dict[str, Any]:
     """C4: is the spread of run totals larger than independent tasks would give?
 
     The ratio compares the sample variance of the ten run totals with the sum of the
-    per-task sample variances. The p-value is exact: it is the rank of the real spread
-    among the spreads of the shuffled versions, which keep every task's pass count.
+    per-task sample variances. The p-value is exact: it is the rank of the real statistic
+    among those of the shuffled versions, which keep every task's pass count. A setup
+    whose tasks never vary has no ratio and is left out.
     """
     spreads = {row["setup"]: row for row in shuffles}
-    out: dict[str, Any] = {}
     versions = len(next(iter(spreads.values()))["shuffled_spread"])
+    scale = RUNS * (RUNS - 1)
+    per_setup: dict[str, Any] = {}
+    left_out: list[str] = []
     pooled_real = Fraction(0)
     pooled_shuffled = [Fraction(0)] * versions
     for row in sorted(pick(runs, set="all"), key=lambda r: r["setup"]):
-        totals = row["run_totals"]
-        scale = RUNS * (RUNS - 1)
         expected = Fraction(
             sum(s * (RUNS - s) * count for s, count in enumerate(row["task_passes"])), scale
         )
+        if expected == 0:
+            left_out.append(row["setup"])
+            continue
         mine = spreads[row["setup"]]
         ratio = Fraction(mine["spread"], scale) / expected
         as_large = sum(1 for value in mine["shuffled_spread"] if value >= mine["spread"])
-        out[row["setup"]] = {
-            "pass_rate": sum(totals) / (RUNS * row["n"]),
-            "run_totals": totals,
+        per_setup[row["setup"]] = {
+            "pass_rate": sum(row["run_totals"]) / (RUNS * row["n"]),
+            "run_totals": row["run_totals"],
             "ratio": float(ratio),
             "p_value": (1 + as_large) / (1 + versions),
-            "above_1_5": ratio > Fraction(3, 2),
         }
         pooled_real += ratio
         pooled_shuffled = [
             total + Fraction(value, scale) / expected
             for total, value in zip(pooled_shuffled, mine["shuffled_spread"], strict=True)
         ]
+    if not per_setup:
+        return {"per_setup": {}, "left_out": left_out, "pooled": None}
     as_large = sum(1 for value in pooled_shuffled if value >= pooled_real)
     p_value = Fraction(1 + as_large, 1 + versions)
-    out["pooled"] = {
-        "mean_ratio": float(pooled_real / len(spreads)),
-        "p_value": float(p_value),
-        "run_effect": p_value <= Fraction(1, 20),
-        "shuffled_versions": versions,
+    return {
+        "per_setup": per_setup,
+        "left_out": left_out,
+        "pooled": {
+            "mean_ratio": float(pooled_real / len(per_setup)),
+            "p_value": float(p_value),
+            "run_effect": p_value <= Fraction(1, 20),
+            "shuffled_versions": versions,
+        },
     }
-    return out
+
+
+def version_number(version: str) -> int:
+    return -1 if version == "real" else int(version.removeprefix("shuffle-"))
 
 
 def same_by_version(counts: list[Row]) -> dict[str, Any]:
@@ -192,53 +283,93 @@ def same_by_version(counts: list[Row]) -> dict[str, Any]:
     for stakes in ("shipped", "wide"):
         for n in (500, 50):
             rows = pick(same, n=n)
-            per_version: dict[str, list[int]] = {}
-            for version in sorted({row["version"] for row in rows}):
-                more, less, total = interval_sum(pick(rows, version=version), stakes)
-                per_version[version] = [more, less, total]
-            real = sum(per_version["real"][:2])
-            others = [sum(v[:2]) for name, v in per_version.items() if name != "real"]
+            versions = sorted({row["version"] for row in rows}, key=version_number)
+            per_version = {
+                version: list(interval_sum(pick(rows, version=version), stakes))
+                for version in versions
+            }
+            real = per_version.get("real")
+            shuffled = [per_version[v] for v in versions if v != "real"]
             out[f"{stakes}|n{n}"] = {
-                "real": per_version["real"],
-                "shuffled": [v for name, v in per_version.items() if name != "real"],
-                "shuffled_at_least_real": sum(1 for value in others if value >= real),
+                "real": real,
+                "shuffled": shuffled,
+                "shuffled_total": [sum(v[i] for v in shuffled) for i in range(3)],
+                "shuffled_at_least_real": sum(1 for v in shuffled if sum(v[:2]) >= sum(real[:2]))
+                if real
+                else None,
             }
     return out
 
 
+def report_lists(reports: list[Row]) -> dict[str, Any]:
+    """What the report files call the tasks that did not pass (all counted as fails)."""
+    totals: dict[str, int] = {}
+    for row in reports:
+        for key, value in row["ids"].items():
+            totals[key] = totals.get(key, 0) + value
+    return {"runs": len(reports), "ids_summed_over_runs": dict(sorted(totals.items()))}
+
+
 def gate_table(counts: list[Row], n: int, k: int) -> list[str]:
     same = pick(counts, **{"class": "A"}, version="real", n=n, k=k)
-    planted = pick(counts, **{"class": "B"}, n=n, k=k)
+    planted = {loss: pick(counts, **{"class": "B"}, n=n, k=k, loss=loss) for loss in LOSSES}
+    sizes = [sum(row["splits"] for row in rows) for rows in (same, *planted.values())]
+    drops = [mean_drop(rows) for rows in (same, *planted.values())]
     lines = [
         f"### {n} tasks, {k} run{'s' if k > 1 else ''} per side",
         "",
-        "| Gate | BLOCKs a copy of itself | BLOCKs a 2-point loss | Ships a 5-point loss "
-        "| Undecided on a 5-point loss | BLOCKs a 5-point loss | Ships a 10-point loss |",
-        "|---|---|---|---|---|---|---|",
+        "Comparisons: "
+        + ", ".join(
+            f"{label} {size}"
+            for label, size in zip(
+                ("no loss", "2-point", "5-point", "10-point"), sizes, strict=True
+            )
+        )
+        + ". Mean score drop, in points: "
+        + ", ".join("n/a" if d is None else f"{d:.2f}" for d in drops)
+        + ".",
+        "",
+        "B = BLOCK, P = PASS or ships, U = undecided.",
+        "",
+        "| Gate | Its own rerun: B / P / U | 2-point loss: B / P / U | 5-point loss: B / P / U "
+        "| 10-point loss: B / P / U |",
+        "|---|---|---|---|---|",
     ]
     for gate, name in GATE_NAMES.items():
-        a = gate_sum(same, gate)
-        two = gate_sum(pick(planted, loss=2), gate)
-        five = gate_sum(pick(planted, loss=5), gate)
-        ten = gate_sum(pick(planted, loss=10), gate)
+        cells = []
+        for rows in (same, *planted.values()):
+            b, p, u, total = gate_sum(rows, gate)
+            cells.append(" / ".join(percent(v, total) for v in (b, p, u)))
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        "The same counts when an undecided gate is forced to choose:",
+        "",
+        "| Gate | Holds its own rerun, if undecided means hold | Holds a 2-point loss, same "
+        "| Ships a 5-point loss, if undecided means ship | Ships a 10-point loss, same |",
+        "|---|---|---|---|---|",
+    ]
+    for gate, name in GATE_NAMES.items():
+        a, two = gate_sum(same, gate), gate_sum(planted[2], gate)
+        five, ten = gate_sum(planted[5], gate), gate_sum(planted[10], gate)
         lines.append(
-            f"| {name} | {share(a[BLOCK], a[3])} | {share(two[BLOCK], two[3])} "
-            f"| {share(five[PASS], five[3])} | {share(five[OPEN], five[3])} "
-            f"| {share(five[BLOCK], five[3])} | {share(ten[PASS], ten[3])} |"
+            f"| {name} | {percent(a[BLOCK] + a[OPEN], a[3])} "
+            f"| {percent(two[BLOCK] + two[OPEN], two[3])} "
+            f"| {percent(five[PASS] + five[OPEN], five[3])} "
+            f"| {percent(ten[PASS] + ten[OPEN], ten[3])} |"
         )
     return [*lines, ""]
 
 
 def interval_table(counts: list[Row]) -> list[str]:
     lines = [
-        "| Tasks | Runs per side | Version | Stakes | Says loss | Says gain "
-        "| Median width (points) |",
+        "| Tasks | Runs per side | Data | Stakes | Says loss | Says gain | Median width (points) |",
         "|---|---|---|---|---|---|---|",
     ]
     same = pick(counts, **{"class": "A"})
     for n in (500, 50):
         for k in sorted({row["k"] for row in same}):
-            for version in ("real", "shuffled"):
+            for version in ("real", "shuffled within tasks"):
                 rows = [
                     row
                     for row in pick(same, n=n, k=k)
@@ -253,15 +384,63 @@ def interval_table(counts: list[Row]) -> list[str]:
     return [*lines, ""]
 
 
+def planted_interval_table(counts: list[Row]) -> list[str]:
+    lines = [
+        "| Tasks | Planted loss | Stakes | Says more than the planted loss "
+        "| Says less than the planted loss | Median width (points) |",
+        "|---|---|---|---|---|---|",
+    ]
+    planted = pick(counts, **{"class": "B"}, k=5)
+    for n in (500, 50):
+        for loss in LOSSES:
+            rows = pick(planted, n=n, loss=loss)
+            for stakes in ("shipped", "wide"):
+                more, less, total = interval_sum(rows, stakes)
+                lines.append(
+                    f"| {n} | {loss} | {stakes} | {share(more, total)} | {share(less, total)} "
+                    f"| {median_width(rows, stakes)} |"
+                )
+    return [*lines, ""]
+
+
+def setup_table(counts: list[Row], effect: dict[str, Any]) -> list[str]:
+    same = pick(counts, **{"class": "A"}, version="real", k=5)
+    five = pick(counts, **{"class": "B"}, k=5, loss=5, n=500)
+    lines = [
+        "| Setup | Pass rate | Variance ratio | Drift p-value | 500 tasks: says loss / says gain "
+        "| 50 tasks: says loss / says gain | Headline rule blocks a 5-point loss (500 tasks) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for setup in sorted({row["old"] for row in same}):
+        cells = []
+        for n in (500, 50):
+            more, less, total = interval_sum(pick(same, old=setup, n=n), "shipped")
+            cells.append(f"{more} / {less} of {total}")
+        drift = effect["per_setup"].get(setup)
+        power = gate_sum(pick(five, old=setup), "arci_2_5")
+        lines.append(
+            f"| {setup} | "
+            + (
+                f"{100 * drift['pass_rate']:.1f}% | {drift['ratio']:.2f} | {drift['p_value']:.3f}"
+                if drift
+                else "n/a | n/a | n/a"
+            )
+            + f" | {cells[0]} | {cells[1]} | {share(power[BLOCK], power[3])} |"
+        )
+    return [*lines, ""]
+
+
 def change_table(counts: list[Row], runs: list[Row], k: int) -> list[str]:
-    """Class C at 500 tasks: reference loss from all ten runs, then each gate's verdicts."""
+    """Class C at 500 tasks: reference loss from all ten runs, then some gates' verdicts."""
     totals = {row["setup"]: row["run_totals"] for row in pick(runs, set="all")}
     lines = [
         f"### Real one-factor changes, 500 tasks, {k} run{'s' if k > 1 else ''} per side",
         "",
-        "| Old → new | Loss over all ten runs (points) | ± 2 s.e. | ARCI 2/5: B / P / undecided "
-        "| Interval, median width | Shipped: B / P / undecided "
-        "| Two-margin test, one look: B / P / undecided | Score dropped at all: B |",
+        "B / P / U are counts of comparisons. * marks a pair whose label is disputed.",
+        "",
+        "| Old → new | Loss over all ten runs (points) | ± 2 s.e. | Headline rule: B / P / U "
+        "| Interval, median width | ARCI as shipped: B / P / U "
+        "| Two-margin paired test, one look: B / P / U | Score dropped at all: B |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for row in sorted(
@@ -279,12 +458,27 @@ def change_table(counts: list[Row], runs: list[Row], k: int) -> list[str]:
             " / ".join(str(v) for v in row["gates"][gate])
             for gate in ("arci_2_5", "arci_shipped", "tost")
         ]
+        mark = " *" if row["old"] in DISPUTED or row["new"] in DISPUTED else ""
         lines.append(
-            f"| {row['old']} → {row['new']} | {loss:+.2f} | {2 * se:.2f} | {cells[0]} "
+            f"| {row['old']} → {row['new']}{mark} | {loss:+.2f} | {2 * se:.2f} | {cells[0]} "
             f"| {median_width([row], 'shipped')} | {cells[1]} | {cells[2]} "
             f"| {row['gates']['drop_any'][BLOCK]} of {row['splits']} |"
         )
     return [*lines, ""]
+
+
+def headline(summary: dict[str, Any]) -> dict[str, Any]:
+    """The numbers of the registered headline sentence."""
+    main = summary["all"]["shipped"]
+    c1, verdicts = main["C1"], main["verdicts_B_P_U_total"]
+    return {
+        "n500_says_loss": [c1["n500"]["says_loss"], c1["n500"]["comparisons"]],
+        "n500_says_gain": [c1["n500"]["says_gain"], c1["n500"]["comparisons"]],
+        "n50_says_loss": [c1["n50"]["says_loss"], c1["n50"]["comparisons"]],
+        "n50_says_gain": [c1["n50"]["says_gain"], c1["n50"]["comparisons"]],
+        "n500_blocks_5pt": [verdicts["n500"]["loss5"][BLOCK], verdicts["n500"]["loss5"][3]],
+        "n50_undecided_same": [verdicts["n50"]["same"][OPEN], verdicts["n50"]["same"][3]],
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -293,7 +487,8 @@ def main(argv: list[str]) -> int:
         return 2
     out = Path(argv[1])
     counts, runs = read(out / "counts.jsonl"), read(out / "runs.jsonl")
-    shuffles = read(out / "shuffles.jsonl")
+    shuffles, reports = read(out / "shuffles.jsonl"), read(out / "reports.jsonl")
+    effect = run_effect(runs, shuffles)
     summary: dict[str, Any] = {
         "all": criteria(counts),
         "without_model": {
@@ -304,23 +499,33 @@ def main(argv: list[str]) -> int:
             setup: criteria(counts, lambda row, s=setup: row["old"] == s)
             for setup in sorted({row["old"] for row in counts})
         },
-        "shuffled": criteria(counts, shuffled=True),
+        "C1_by_setup": c1_by_setup(counts),
         "same_by_version": same_by_version(counts),
-        "C4": run_effect(runs, shuffles),
+        "C4": effect,
+        "reports": report_lists(reports),
         "skipped_planted": sorted(
             {
                 (row["old"], row["set"], loss)
                 for row in pick(counts, **{"class": "A"}, version="real")
-                for loss in (2, 5, 10)
+                for loss in LOSSES
             }
             - {(row["old"], row["set"], row["loss"]) for row in pick(counts, **{"class": "B"})}
         ),
     }
+    summary["headline"] = headline(summary)
+    c1_met, pooled = summary["all"]["shipped"]["C1_met"], effect["pooled"]
+    summary["reading"] = (
+        READINGS[(c1_met, pooled["run_effect"])] if c1_met is not None and pooled else None
+    )
     (out / "summary.json").write_text(
         json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8"
     )
     text = ["# Gate-0 tables", "", "## Interval on same-agent comparisons", ""]
     text += interval_table(counts)
+    text += ["## Interval on planted losses, five runs per side", ""]
+    text += planted_interval_table(counts)
+    text += ["## Per setup, five runs per side", ""]
+    text += setup_table(counts, effect)
     text += ["## Gates", ""]
     for n in (500, 50):
         for k in sorted({row["k"] for row in counts}):
@@ -329,7 +534,16 @@ def main(argv: list[str]) -> int:
     for k in sorted({row["k"] for row in counts}):
         text += change_table(counts, runs, k)
     (out / "tables.md").write_text("\n".join(text), encoding="utf-8")
-    print(json.dumps({key: summary[key] for key in ("all", "C4")}, indent=1, sort_keys=True))
+    shown = {
+        "criteria": {
+            key: summary["all"]["shipped"][key]
+            for key in ("C1", "C1_met", "C2", "C2_met", "C3", "C3_met")
+        },
+        "C4": effect["pooled"],
+        "headline": summary["headline"],
+        "reading": summary["reading"],
+    }
+    print(json.dumps(shown, indent=1, sort_keys=True))
     return 0
 
 

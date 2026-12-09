@@ -4,7 +4,12 @@ Each replicate builds 12 synthetic setups of 10 independent runs on 500 tasks wi
 hand-made pass rates, then counts class A exactly as gate0.py does on the real data.
 No registered data is read.
 
-    python null_c1.py OUT.json [--replicates N] [--workers N]
+With --drift SD, every run of every setup also moves as a whole: its flaky tasks all
+shift by one common amount, drawn so that the run's pass rate moves by about SD points
+(standard deviation). That breaks the proof's independence condition on purpose, to
+show how much drift criterion C1 can detect.
+
+    python null_c1.py OUT.json [--replicates N] [--workers N] [--drift SD]
 """
 
 from __future__ import annotations
@@ -28,15 +33,24 @@ FIELDS = (
 GATES = ("arci_2_5", "sign", "sign_peek", "tost", "tost_peek")
 
 
-def replicate(seed: int) -> dict[str, Any]:
-    rng = random.Random(f"gate-0|null-c1|{seed}")
+FLAKY = sum(0 < rate < 1 for rate in PATTERN) / len(PATTERN)  # share of flaky tasks
+
+
+def one_run(rng: random.Random, rates: list[float], drift: float) -> int:
+    shift = rng.gauss(0, drift / 100 / FLAKY) if drift else 0
+    return sum(
+        (rng.random() < (rate + shift if 0 < rate < 1 else rate)) << i
+        for i, rate in enumerate(rates)
+    )
+
+
+def replicate(job: tuple[int, float]) -> dict[str, Any]:
+    seed, drift = job
+    rng = random.Random(f"gate-0|null-c1|{seed}" + (f"|drift={drift}" if drift else ""))
     names = tuple(f"task-{i:03d}" for i in range(500))
     rates = [PATTERN[i % len(PATTERN)] for i in range(500)]
     runs = {
-        f"setup-{s}": tuple(
-            sum((rng.random() < rate) << i for i, rate in enumerate(rates))
-            for _ in range(gate0.RUNS)
-        )
+        f"setup-{s}": tuple(one_run(rng, rates, drift) for _ in range(gate0.RUNS))
         for s in range(12)
     }
     data = gate0.Data(names, runs)
@@ -57,9 +71,11 @@ def main() -> int:
     parser.add_argument("out", type=Path)
     parser.add_argument("--replicates", type=int, default=48)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--drift", type=float, default=0.0)
     args = parser.parse_args()
     with Pool(args.workers) as pool:
-        found = pool.map(replicate, range(args.replicates), chunksize=1)
+        todo = [(seed, args.drift) for seed in range(args.replicates)]
+        found = pool.map(replicate, todo, chunksize=1)
     args.out.write_text(json.dumps(found, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {len(found)} replicates")
     return 0

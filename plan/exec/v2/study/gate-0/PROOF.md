@@ -26,7 +26,7 @@ and `arci verdict`.
 ## Assumptions
 
 - **A1. Independent tasks.** Within a round, and given everything seen in earlier rounds,
-  the `n` pair differences are independent of each other.
+  the `n` pair differences are jointly independent.
 - **A2. Steady loss.** The loss is the same number `L` in every round, whatever happened
   in earlier rounds. Tasks may differ from each other, and a task's pass rates may drift,
   as long as the mean over tasks stays `L`.
@@ -103,18 +103,19 @@ Fix a finite grid of margins. Gate-0 uses `j/200` for `j = −199 … 199`, half
 After each round define
 
 - `lo` = the largest grid margin at which the BLOCK side has crossed in this or an earlier
-  round (−1 if none);
+  round. If it has crossed at none, there is no lower claim, written `lo = −1`.
 - `hi` = the smallest grid margin at which the PASS side has crossed in this or an earlier
-  round (+1 if none).
+  round. If it has crossed at none, there is no upper claim, written `hi = +1`.
 
 The interval statement after any round is: **"the loss is above `lo` and below `hi`"**.
 
-**Claim.** Under A1–A3, the probability that this statement is ever false, at any round,
-is at most 5%: at most 2.5% that `lo ≥ L` ever happens, and at most 2.5% that `hi ≤ L`
-ever happens.
+**Claim.** Under A1–A3, for any true loss `L` with `−1 < L < 1`, the probability that this
+statement is ever false, at any round, is at most 5%: at most 2.5% that `lo ≥ L` ever
+happens, and at most 2.5% that `hi ≤ L` ever happens. (A loss of exactly −1 or +1 means one
+version never passes and the other never fails; the margins do not reach those two points.)
 
-**Proof.** Suppose `lo ≥ L` at some round. Then the BLOCK side crossed at a grid margin
-`m ≥ L` in some round. By Lemma 3 its wealth at margin `L` in that round was at least as
+**Proof.** Suppose `lo ≥ L` at some round. Since `L > −1`, a claim was made: the BLOCK side
+crossed at a grid margin `m ≥ L` in some round. By Lemma 3 its wealth at margin `L` in that round was at least as
 large, so the BLOCK side also crossed at margin `L`. The null "L ≤ L" is true, so by
 Lemma 2 this has probability at most 2.5%. The same argument with the PASS side covers
 `hi ≤ L`. Add the two.
@@ -136,8 +137,9 @@ A BLOCK is wrong only when `L ≤ τ`. A PASS is wrong only when `L ≥ δ`. For
 - if `τ < L < δ`, neither verdict is wrong.
 
 So with `τ < δ` the chance of a wrong verdict is at most 2.5% whatever the truth is, at
-any number of looks. With `τ = δ = 1/10` this is the shipped rule, where the two
-wrong-verdict cases meet at one point.
+any number of looks. With `τ = δ = 1/10` this is the shipped rule. There the two cases meet:
+at a true loss of exactly `δ` both a BLOCK and a PASS are wrong, so the bound at that one
+point is 5%, and 2.5% everywhere else.
 
 ## What this proof does not cover
 
@@ -147,6 +149,8 @@ wrong-verdict cases meet at one point.
 - **A loss that changes between rounds.** If the loss is at most `m` in every round, the
   BLOCK-side bound at `m` still holds, and likewise for the PASS side. The two-sided
   interval needs one fixed `L`.
-- **Errored pairs.** Gate-0's data has none: every run is resolved or not resolved.
+- **Errored pairs.** Gate-0 counts every task that is not resolved as a fail, whatever the
+  report file calls it. So it has no errored pairs by construction, and it says nothing about
+  how ARCI treats them.
 - **Usefulness.** The proof bounds wrong statements. It says nothing about how narrow
   the interval is. Narrowness is measured, not proved.

@@ -1,11 +1,12 @@
 """Gate-0: replay release gates on real agent reruns where the right answer is known.
 
 The protocol is PREREGISTRATION-gate-0.md, one directory up. This file is the main
-count. It reads the report files that fetch.py downloaded, and writes two files:
+count. It reads the report files that fetch.py downloaded, and writes four files:
 
     counts.jsonl    one row per (class, version, setups, planted loss, task set, budget)
     runs.jsonl      per setup and task set: run totals and the per-task pass histogram
     shuffles.jsonl  per setup: the spread of run totals, real and in each shuffled version
+    reports.jsonl   per setup and run: how many task ids each list of the report holds
 
     python gate0.py DATA_DIR OUT_DIR [--workers N]
 
@@ -21,7 +22,7 @@ import hashlib
 import json
 import math
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import cache
 from multiprocessing import Pool
@@ -40,9 +41,24 @@ SHIPPED = (2, 1)  # stakes 1/4 and 1/2, written as powers of two
 WIDE = (4, 3, 2, 1)  # stakes 1/16, 1/8, 1/4 and 1/2
 STAKES = {"shipped": SHIPPED, "wide": WIDE}
 Z = 1.959963984540054
+# Squared Student t percentiles. T_SQUARED: 97.5th, n - 1 degrees of freedom.
 T_SQUARED = {50: Fraction("2.009575") ** 2, 500: Fraction("1.964729") ** 2}
+# T_BONF[(n, k)]: the (1 - 0.025/k) percentile, n - 1 degrees of freedom (k looks).
+T_BONF = {
+    (50, 1): Fraction("2.009575") ** 2,
+    (50, 2): Fraction("2.312375") ** 2,
+    (50, 3): Fraction("2.478953") ** 2,
+    (50, 5): Fraction("2.679952") ** 2,
+    (500, 1): Fraction("1.964729") ** 2,
+    (500, 2): Fraction("2.248187") ** 2,
+    (500, 3): Fraction("2.402079") ** 2,
+    (500, 5): Fraction("2.585718") ** 2,
+}
+# T_RUN[k]: 97.5th percentile, 2k - 2 degrees of freedom (k runs per side).
+T_RUN = {2: Fraction("4.302653") ** 2, 3: Fraction("2.776445") ** 2, 5: Fraction("2.306004") ** 2}
 TAU, DELTA = Fraction(TAU_J, GRID), Fraction(DELTA_J, GRID)
 BLOCK, PASS, OPEN = 0, 1, 2
+FILES = ("counts.jsonl", "runs.jsonl", "shuffles.jsonl", "reports.jsonl")
 GATES = (
     "drop_any",
     "drop_2pt",
@@ -53,6 +69,8 @@ GATES = (
     "sign_peek",
     "tost",
     "tost_peek",
+    "tost_bonf",
+    "run_t",
     "arci_shipped",
     "arci_2_10",
     "arci_2_5",
@@ -90,6 +108,8 @@ class Params:
 class Data:
     tasks: tuple[str, ...]  # sorted; bit i of a run is task i
     runs: dict[str, tuple[int, ...]]  # setup -> one pass bitmask per run index
+    # setup -> per run, the length of every "*_ids" list in the report file
+    reports: dict[str, tuple[dict[str, int], ...]] = field(default_factory=dict)
 
 
 def digest(text: str) -> str:
@@ -250,8 +270,17 @@ def sign_block(minus: int, plus: int) -> bool:
     return 40 * tail < 1 << pairs
 
 
-def tost(minus: int, plus: int, squares: int, n: int, rounds: int) -> int:
-    """Fixed-sample paired test with the two margins, tasks as the sampling unit.
+def two_margin(loss: Fraction, limit: Fraction) -> int:
+    """BLOCK, PASS or OPEN for an estimated loss and a squared half-width `limit`."""
+    if loss > TAU and (loss - TAU) ** 2 > limit:
+        return BLOCK
+    if loss < DELTA and (DELTA - loss) ** 2 > limit:
+        return PASS
+    return OPEN
+
+
+def tost(minus: int, plus: int, squares: int, n: int, rounds: int, t_squared: Fraction) -> int:
+    """Paired test with the two margins, tasks as the sampling unit.
 
     Each task's difference is d_t = (new passes - old passes) / rounds. `squares` is
     the sum over tasks of (rounds * d_t) ** 2.
@@ -259,12 +288,20 @@ def tost(minus: int, plus: int, squares: int, n: int, rounds: int) -> int:
     total = plus - minus
     loss = Fraction(-total, n * rounds)
     variance = Fraction(squares * n - total * total, n * (n - 1) * rounds * rounds)
-    limit = T_SQUARED[n] * variance / n
-    if loss > TAU and (loss - TAU) ** 2 > limit:
-        return BLOCK
-    if loss < DELTA and (DELTA - loss) ** 2 > limit:
-        return PASS
-    return OPEN
+    return two_margin(loss, t_squared * variance / n)
+
+
+def run_t(old_totals: Sequence[int], new_totals: Sequence[int], n: int) -> int:
+    """Two-margin pooled t test with whole runs as the sampling unit; OPEN for one run."""
+    k = len(old_totals)
+    if k not in T_RUN:
+        return OPEN
+    loss = Fraction(sum(old_totals) - sum(new_totals), n * k)
+    squares = sum(
+        k * sum(t * t for t in totals) - sum(totals) ** 2 for totals in (old_totals, new_totals)
+    )  # k times the two sums of squared deviations of the run totals
+    pooled = Fraction(squares, k * (2 * k - 2) * n * n)  # pooled variance of a run's pass rate
+    return two_margin(loss, T_RUN[k] * pooled * 2 / k)
 
 
 # --- one comparison -------------------------------------------------------------------
@@ -280,8 +317,8 @@ CODE = {Verdict.BLOCK: BLOCK, Verdict.PASS: PASS, Verdict.INCONCLUSIVE: OPEN}
 
 def evaluate(
     base: Sequence[int], cand: Sequence[int], mask: int, n: int
-) -> tuple[dict[str, int], dict[str, tuple[int, int]]]:
-    """Every gate's verdict, and each interval's (lo, hi), for one comparison.
+) -> tuple[dict[str, int], dict[str, tuple[int, int]], int]:
+    """Every gate's verdict, each interval's (lo, hi), and old passes minus new passes.
 
     base[r] and cand[r] are the pass bitmasks of round r + 1. A sequential gate stops
     at its first BLOCK or PASS; the interval keeps narrowing over all rounds.
@@ -290,7 +327,9 @@ def evaluate(
     state = RoundState(shipped_design(n))
     verdict = dict.fromkeys(GATES, OPEN)
     interval = dict.fromkeys(STAKES, (-GRID, GRID))
-    minus = plus = base_total = cand_total = cross = 0
+    minus = plus = cross = 0
+    old_totals: list[int] = []
+    new_totals: list[int] = []
     won_before: list[int] = []
     lost_before: list[int] = []
     for r in range(rounds):
@@ -303,8 +342,8 @@ def evaluate(
         lost_before.append(lost)
         minus += lost.bit_count()
         plus += won.bit_count()
-        base_total += old.bit_count()
-        cand_total += new.bit_count()
+        old_totals.append(old.bit_count())
+        new_totals.append(new.bit_count())
         zero = n * (r + 1) - minus - plus
 
         now = CODE[state.advance(lost.bit_count(), won.bit_count(), new.bit_count(), 0, {}, 0)]
@@ -329,10 +368,14 @@ def evaluate(
 
         if verdict["sign_peek"] == OPEN and sign_block(minus, plus):
             verdict["sign_peek"] = BLOCK
+        squares = minus + plus + 2 * cross
         if verdict["tost_peek"] == OPEN:
-            verdict["tost_peek"] = tost(minus, plus, minus + plus + 2 * cross, n, r + 1)
+            verdict["tost_peek"] = tost(minus, plus, squares, n, r + 1, T_SQUARED[n])
+        if verdict["tost_bonf"] == OPEN:
+            verdict["tost_bonf"] = tost(minus, plus, squares, n, r + 1, T_BONF[(n, rounds)])
 
     trials = n * rounds
+    base_total, cand_total = sum(old_totals), sum(new_totals)
     drop = base_total - cand_total
     verdict["drop_any"] = BLOCK if drop > 0 else PASS
     verdict["drop_2pt"] = BLOCK if 50 * drop >= trials else PASS
@@ -342,8 +385,9 @@ def evaluate(
     verdict["sign"] = BLOCK if sign_block(minus, plus) else PASS
     if verdict["sign_peek"] == OPEN:
         verdict["sign_peek"] = PASS
-    verdict["tost"] = tost(minus, plus, minus + plus + 2 * cross, n, rounds)
-    return verdict, interval
+    verdict["tost"] = tost(minus, plus, minus + plus + 2 * cross, n, rounds, T_SQUARED[n])
+    verdict["run_t"] = run_t(old_totals, new_totals, n)
+    return verdict, interval, drop
 
 
 # --- splits, task sets, shuffles and planted losses -----------------------------------
@@ -428,6 +472,7 @@ def flip_limit(points: int, n: int, total_passes: int) -> int | None:
 class Tally:
     def __init__(self) -> None:
         self.splits = 0
+        self.drop_sum = 0
         self.gates = {gate: [0, 0, 0] for gate in GATES}
         self.interval = {
             name: {"claims_more": 0, "claims_less": 0, "lo_sum": 0, "hi_sum": 0, "width": {}}
@@ -435,9 +480,10 @@ class Tally:
         }
 
     def add(
-        self, verdict: dict[str, int], interval: dict[str, tuple[int, int]], truth: int
+        self, verdict: dict[str, int], interval: dict[str, tuple[int, int]], drop: int, truth: int
     ) -> None:
         self.splits += 1
+        self.drop_sum += drop
         for gate, code in verdict.items():
             self.gates[gate][code] += 1
         for name, (lo, hi) in interval.items():
@@ -453,7 +499,13 @@ class Tally:
             name: {**stats, "width": sorted(stats["width"].items())}
             for name, stats in self.interval.items()
         }
-        return {**key, "splits": self.splits, "gates": self.gates, "interval": interval}
+        return {
+            **key,
+            "splits": self.splits,
+            "drop_sum": self.drop_sum,
+            "gates": self.gates,
+            "interval": interval,
+        }
 
 
 def rows_same(data: Data, params: Params, setup: str, version: str) -> list[dict[str, Any]]:
@@ -464,10 +516,10 @@ def rows_same(data: Data, params: Params, setup: str, version: str) -> list[dict
         for k in params.budgets:
             tally = Tally()
             for old, new in splits_same(setup, k, params):
-                verdict, interval = evaluate(
-                    [runs[r] for r in old], [runs[r] for r in new], mask, len(members)
+                tally.add(
+                    *evaluate([runs[r] for r in old], [runs[r] for r in new], mask, len(members)),
+                    0,
                 )
-                tally.add(verdict, interval, 0)
             rows.append(
                 tally.row(
                     **{"class": "A", "version": version, "old": setup, "new": setup},
@@ -507,10 +559,9 @@ def rows_planted(data: Data, params: Params, setup: str) -> list[dict[str, Any]]
                         runs[run] & ~sum(1 << t for t in members if draw[t] <= limit)
                         for run, draw in zip(new, draws, strict=True)
                     ]
-                    verdict, interval = evaluate(
-                        [runs[r] for r in old], flipped, mask, len(members)
+                    tallies[(name, points, k)].add(
+                        *evaluate([runs[r] for r in old], flipped, mask, len(members)), 2 * points
                     )
-                    tallies[(name, points, k)].add(verdict, interval, 2 * points)
     sizes = {name: len(members) for name, _, members in sets}
     return [
         tally.row(
@@ -531,13 +582,15 @@ def rows_change(data: Data, params: Params, old_setup: str, new_setup: str) -> l
         for k in params.budgets:
             tally = Tally()
             for old, new in splits_change(old_setup, new_setup, k, params):
-                verdict, interval = evaluate(
-                    [data.runs[old_setup][r] for r in old],
-                    [data.runs[new_setup][r] for r in new],
-                    mask,
-                    len(members),
+                tally.add(
+                    *evaluate(
+                        [data.runs[old_setup][r] for r in old],
+                        [data.runs[new_setup][r] for r in new],
+                        mask,
+                        len(members),
+                    ),
+                    0,
                 )
-                tally.add(verdict, interval, 0)
             rows.append(
                 tally.row(
                     **{"class": "C", "version": "real", "old": old_setup, "new": new_setup},
@@ -587,6 +640,7 @@ def run_rows(data: Data, params: Params) -> list[dict[str, Any]]:
 def load(directory: Path, manifest: Path) -> Data:
     """Read the report files, checking each against the registered SHA-256."""
     resolved: dict[str, list[set[str] | None]] = {}
+    sizes: dict[str, list[dict[str, int]]] = {}
     universe: set[str] = set()
     lines = manifest.read_text(encoding="utf-8").splitlines()
     for line in lines:
@@ -596,14 +650,19 @@ def load(directory: Path, manifest: Path) -> Data:
             raise SystemExit(f"hash mismatch: {name}")
         setup, run = name.rsplit("/run-", 1)
         report = json.loads(body)
-        for key, value in report.items():
-            if key.endswith("_ids") and isinstance(value, list):
-                universe.update(value)
+        lists = {
+            key: value
+            for key, value in report.items()
+            if key.endswith("_ids") and isinstance(value, list)
+        }
+        for value in lists.values():
+            universe.update(value)
         runs = resolved.setdefault(setup, [None] * RUNS)
         number = int(run.removesuffix(".json"))
         if runs[number] is not None:
             raise SystemExit(f"run listed twice: {name}")
         runs[number] = set(report["resolved_ids"])
+        sizes.setdefault(setup, [{}] * RUNS)[number] = {k: len(v) for k, v in lists.items()}
     complete = all(run is not None for runs in resolved.values() for run in runs)
     if sorted(resolved) != sorted(SETUPS) or not complete:
         raise SystemExit("manifest does not list ten runs for each registered setup")
@@ -615,6 +674,7 @@ def load(directory: Path, manifest: Path) -> Data:
             setup: tuple(sum(1 << index[task] for task in run or ()) for run in runs)
             for setup, runs in resolved.items()
         },
+        {setup: tuple(runs) for setup, runs in sizes.items()},
     )
 
 
@@ -668,8 +728,8 @@ def lines(rows: Iterable[dict[str, Any]]) -> str:
 
 def count(
     data: Data, params: Params, setups: dict[str, tuple[str, str, str]], workers: int
-) -> tuple[str, str, str]:
-    """The three output texts: counts, runs and shuffles."""
+) -> tuple[str, str, str, str]:
+    """The four output texts: counts, runs, shuffles and reports."""
     todo = jobs(data, params, setups)
     if workers > 1:
         with Pool(workers) as pool:
@@ -681,6 +741,11 @@ def count(
         lines(row for row in rows if row["class"] != "S"),
         lines(run_rows(data, params)),
         lines(row for row in rows if row["class"] == "S"),
+        lines(
+            {"setup": setup, "run": run, "ids": ids}
+            for setup, runs in data.reports.items()
+            for run, ids in enumerate(runs)
+        ),
     )
 
 
@@ -698,7 +763,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit(f"expected 500 tasks, found {len(data.tasks)}")
     texts = count(data, Params(), SETUPS, args.workers)
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, text in zip(("counts.jsonl", "runs.jsonl", "shuffles.jsonl"), texts, strict=True):
+    for name, text in zip(FILES, texts, strict=True):
         (args.out / name).write_text(text, encoding="utf-8")
         print(f"{hashlib.sha256(text.encode('utf-8')).hexdigest()}  {name}")
     return 0
