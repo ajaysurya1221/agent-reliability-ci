@@ -408,15 +408,17 @@ skipped), the criterion is reported as not judged.
 
 ## Checks
 
-- A second agent writes its own program from this page and PROOF.md, without reading
-  `gate0.py`, `tables.py` or any output on the real data. It may use other libraries. It has
-  seen the main program's output on the synthetic data, from the dry run.
+- A second agent wrote its own program, [gate-0/b/recount.py](gate-0/b/recount.py), from
+  this page and PROOF.md, without reading `gate0.py`, `tables.py` or any other code of the
+  study, and without access to the real data. It uses the Python standard library only, not
+  ARCI. In the dry run it was given the synthetic data and the hashes of the main program's
+  output on it.
 - The result page is written only if the recount's four files equal the main ones byte for
   byte. If they differ, this text decides which program is right, and the difference and its
   cause are reported. If the text can be read both ways, both counts are reported and the
   criteria are judged on the main program's.
-- The code and its tests are frozen by hash in [gate-0/HASHES.sha256](gate-0/HASHES.sha256),
-  pushed with this page. The push receipt (remote head and UTC time) is stored before the
+- Both programs, the tests and the simulation outputs are frozen by hash in
+  [gate-0/HASHES.sha256](gate-0/HASHES.sha256), pushed with this page. The push receipt (remote head and UTC time) is stored before the
   replay runs.
 - The replay is run once. If the program fails, the failure and the fix are reported.
 
