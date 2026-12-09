@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 548" width="984" height="548" role="img" aria-label="How often each release gate was wrong or undecided on 500 tasks">
+<style>
+  .surface { fill: #ffffff; }
+  .title { font: 600 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919; }
+  .sub, .head2 { font: 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #666666; }
+  .head { font: 600 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919; }
+  .row { font: 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919; }
+  .rowstrong { font: 600 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919; }
+  .value { font: 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919;
+           font-variant-numeric: tabular-nums; }
+  .note { font: 11px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #666666; }
+  .axis { stroke: #c2c2c2; stroke-width: 1; }
+  .limit { stroke: #666666; stroke-width: 1; }
+  .bar { fill: #b8b8b8; }
+  .accent { fill: #257de0; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .title, .head, .row, .rowstrong, .value { fill: #efefef; }
+    .sub, .head2, .note { fill: #9c9c9c; }
+    .axis { stroke: #474747; }
+    .limit { stroke: #9c9c9c; }
+    .bar { fill: #5c5c5c; }
+    .accent { fill: #338ced; }
+  }
+</style>
+<rect class="surface" width="984" height="548"/>
+<text class="title" x="16" y="28">Release gates on real agent reruns: 500 tasks, five runs per side</text>
+<text class="sub" x="16" y="48">Share of comparisons. Source: Gate-0 replay of the KTH “On Randomness in Agentic Evals” records.</text>
+<text class="head" x="268" y="70">Blocks an unchanged agent</text>
+<text class="head2" x="268" y="86">wrong: it is its own rerun</text>
+<line class="axis" x1="268" y1="94" x2="268" y2="486"/>
+<line class="limit" x1="271.9" y1="94" x2="271.9" y2="486"/>
+<text class="note" x="274.9" y="500">2.5% line</text>
+<path class="bar" d="M268.0,104.0 h71.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-71.1 z"/>
+<text class="value" x="349.1" y="115.0">48.8%</text>
+<path class="bar" d="M268.0,134.0 h0.0 a1.9,1.9 0 0 1 1.9,1.9 v10.2 a1.9,1.9 0 0 1 -1.9,1.9 h-0.0 z"/>
+<text class="value" x="275.9" y="145.0">1.25%</text>
+<text class="value" x="274.0" y="175.0">0%</text>
+<text class="value" x="274.0" y="205.0">0%</text>
+<text class="value" x="274.1" y="235.0">0.04%</text>
+<path class="bar" d="M268.0,254.0 h1.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-1.1 z"/>
+<text class="value" x="279.1" y="265.0">3.29%</text>
+<path class="bar" d="M268.0,284.0 h9.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-9.3 z"/>
+<text class="value" x="287.3" y="295.0">8.62%</text>
+<text class="value" x="274.0" y="325.0">0%</text>
+<text class="value" x="274.1" y="355.0">0.08%</text>
+<text class="value" x="274.0" y="385.0">0%</text>
+<text class="value" x="274.0" y="415.0">0%</text>
+<text class="value" x="274.0" y="445.0">0%</text>
+<text class="value" x="274.0" y="475.0">0%</text>
+<text class="head" x="504" y="70">Ships a 5-point loss</text>
+<text class="head2" x="504" y="86">a miss under two-margin scoring</text>
+<line class="axis" x1="504" y1="94" x2="504" y2="486"/>
+<line class="limit" x1="507.9" y1="94" x2="507.9" y2="486"/>
+<text class="note" x="510.9" y="500">2.5% line</text>
+<text class="value" x="510.0" y="115.0">0%</text>
+<text class="value" x="510.1" y="145.0">0.08%</text>
+<path class="bar" d="M504.0,164.0 h69.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-69.8 z"/>
+<text class="value" x="583.8" y="175.0">47.9%</text>
+<path class="bar" d="M504.0,194.0 h3.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-3.6 z"/>
+<text class="value" x="517.6" y="205.0">4.96%</text>
+<path class="bar" d="M504.0,224.0 h0.0 a0.6,0.6 0 0 1 0.6,0.6 v12.8 a0.6,0.6 0 0 1 -0.6,0.6 h-0.0 z"/>
+<text class="value" x="510.6" y="235.0">0.38%</text>
+<text class="value" x="510.1" y="265.0">0.08%</text>
+<text class="value" x="510.1" y="295.0">0.04%</text>
+<path class="bar" d="M504.0,314.0 h0.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-0.4 z"/>
+<text class="value" x="514.4" y="325.0">2.88%</text>
+<path class="bar" d="M504.0,344.0 h6.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-6.5 z"/>
+<text class="value" x="520.5" y="355.0">6.83%</text>
+<path class="bar" d="M504.0,374.0 h0.0 a2.6,2.6 0 0 1 2.6,2.6 v8.7 a2.6,2.6 0 0 1 -2.6,2.6 h-0.0 z"/>
+<text class="value" x="512.6" y="385.0">1.71%</text>
+<path class="bar" d="M504.0,404.0 h0.0 a2.8,2.8 0 0 1 2.8,2.8 v8.4 a2.8,2.8 0 0 1 -2.8,2.8 h-0.0 z"/>
+<text class="value" x="512.8" y="415.0">1.83%</text>
+<path class="accent" d="M504.0,434.0 h142.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-142.3 z"/>
+<text class="value" x="656.3" y="445.0">95.0%</text>
+<path class="accent" d="M504.0,464.0 h0.0 a0.5,0.5 0 0 1 0.5,0.5 v13.0 a0.5,0.5 0 0 1 -0.5,0.5 h-0.0 z"/>
+<text class="value" x="510.5" y="475.0">0.33%</text>
+<text class="head" x="740" y="70">Undecided on that loss</text>
+<text class="head2" x="740" y="86">the cost of not guessing</text>
+<line class="axis" x1="740" y1="94" x2="740" y2="486"/>
+<text class="value" x="746.0" y="115.0">0%</text>
+<text class="value" x="746.0" y="145.0">0%</text>
+<text class="value" x="746.0" y="175.0">0%</text>
+<text class="value" x="746.0" y="205.0">0%</text>
+<text class="value" x="746.0" y="235.0">0%</text>
+<text class="value" x="746.0" y="265.0">0%</text>
+<text class="value" x="746.0" y="295.0">0%</text>
+<path class="bar" d="M740.0,314.0 h3.9 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-3.9 z"/>
+<text class="value" x="753.9" y="325.0">5.12%</text>
+<path class="bar" d="M740.0,344.0 h0.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-0.1 z"/>
+<text class="value" x="750.1" y="355.0">2.67%</text>
+<path class="bar" d="M740.0,374.0 h18.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-18.8 z"/>
+<text class="value" x="768.8" y="385.0">14.8%</text>
+<path class="bar" d="M740.0,404.0 h18.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-18.4 z"/>
+<text class="value" x="768.4" y="415.0">14.5%</text>
+<path class="accent" d="M740.0,434.0 h3.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-3.7 z"/>
+<text class="value" x="753.7" y="445.0">5.00%</text>
+<path class="accent" d="M740.0,464.0 h51.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-51.8 z"/>
+<text class="value" x="801.8" y="475.0">36.2%</text>
+<text class="row" x="256" y="115.0" text-anchor="end">Score dropped at all</text>
+<text class="row" x="256" y="145.0" text-anchor="end">Score dropped 2 points or more</text>
+<text class="row" x="256" y="175.0" text-anchor="end">Score dropped 5 points or more</text>
+<text class="row" x="256" y="205.0" text-anchor="end">Wilson intervals do not overlap</text>
+<text class="row" x="256" y="235.0" text-anchor="end">Fisher exact test</text>
+<text class="row" x="256" y="265.0" text-anchor="end">Paired sign test, one look</text>
+<text class="row" x="256" y="295.0" text-anchor="end">Paired sign test, every round</text>
+<text class="row" x="256" y="325.0" text-anchor="end">Two-margin paired test, one look</text>
+<text class="row" x="256" y="355.0" text-anchor="end">Same test every round, uncorrected</text>
+<text class="row" x="256" y="385.0" text-anchor="end">Same test every round, corrected</text>
+<text class="row" x="256" y="415.0" text-anchor="end">Two-margin t test on run scores</text>
+<text class="rowstrong" x="256" y="445.0" text-anchor="end">ARCI as shipped (margin 10)</text>
+<text class="rowstrong" x="256" y="475.0" text-anchor="end">ARCI two-margin (2 and 5)</text>
+<text class="note" x="16" y="534">Only the two-margin gates claim to catch a 5-point loss; the 2.5% line is their bound. Other gates are shown against the same scoring for comparison.</text>
+</svg>

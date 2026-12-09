@@ -1,0 +1,4603 @@
+{
+ "C1_by_setup": {
+  "n500|says_gain": {
+   "leave_one_setup_out_percent": [
+    0.364,
+    0.591
+   ],
+   "per_setup": {
+    "nano-agent-Qwen_Qwen3-32B": [
+     0,
+     200
+    ],
+    "nano-agent-Qwen_Qwen3-32B-temp0": [
+     1,
+     200
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview": [
+     0,
+     200
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview__temp0": [
+     0,
+     200
+    ],
+    "nano-agent-mistral_devstral-2512": [
+     0,
+     200
+    ],
+    "nano-agent-mistral_devstral-2512__temp0": [
+     5,
+     200
+    ],
+    "r2e-gym-Qwen_Qwen3-32B": [
+     1,
+     200
+    ],
+    "r2e-gym-Qwen_Qwen3-32B__temp0": [
+     4,
+     200
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview": [
+     0,
+     200
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview__temp0": [
+     2,
+     200
+    ],
+    "r2e-gym-mistral_devstral-2512": [
+     0,
+     200
+    ],
+    "r2e-gym-mistral_devstral-2512__temp0": [
+     0,
+     200
+    ]
+   },
+   "pooled": [
+    13,
+    2400
+   ],
+   "setups_over_limit": 0
+  },
+  "n500|says_loss": {
+   "leave_one_setup_out_percent": [
+    0.0,
+    0.182
+   ],
+   "per_setup": {
+    "nano-agent-Qwen_Qwen3-32B": [
+     0,
+     200
+    ],
+    "nano-agent-Qwen_Qwen3-32B-temp0": [
+     0,
+     200
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview": [
+     0,
+     200
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview__temp0": [
+     0,
+     200
+    ],
+    "nano-agent-mistral_devstral-2512": [
+     0,
+     200
+    ],
+    "nano-agent-mistral_devstral-2512__temp0": [
+     4,
+     200
+    ],
+    "r2e-gym-Qwen_Qwen3-32B": [
+     0,
+     200
+    ],
+    "r2e-gym-Qwen_Qwen3-32B__temp0": [
+     0,
+     200
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview": [
+     0,
+     200
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview__temp0": [
+     0,
+     200
+    ],
+    "r2e-gym-mistral_devstral-2512": [
+     0,
+     200
+    ],
+    "r2e-gym-mistral_devstral-2512__temp0": [
+     0,
+     200
+    ]
+   },
+   "pooled": [
+    4,
+    2400
+   ],
+   "setups_over_limit": 0
+  },
+  "n50|says_gain": {
+   "leave_one_setup_out_percent": [
+    0.368,
+    0.468
+   ],
+   "per_setup": {
+    "nano-agent-Qwen_Qwen3-32B": [
+     1,
+     2000
+    ],
+    "nano-agent-Qwen_Qwen3-32B-temp0": [
+     0,
+     2000
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview": [
+     22,
+     2000
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview__temp0": [
+     13,
+     2000
+    ],
+    "nano-agent-mistral_devstral-2512": [
+     1,
+     2000
+    ],
+    "nano-agent-mistral_devstral-2512__temp0": [
+     5,
+     2000
+    ],
+    "r2e-gym-Qwen_Qwen3-32B": [
+     13,
+     2000
+    ],
+    "r2e-gym-Qwen_Qwen3-32B__temp0": [
+     10,
+     2000
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview": [
+     13,
+     2000
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview__temp0": [
+     11,
+     2000
+    ],
+    "r2e-gym-mistral_devstral-2512": [
+     11,
+     2000
+    ],
+    "r2e-gym-mistral_devstral-2512__temp0": [
+     3,
+     2000
+    ]
+   },
+   "pooled": [
+    103,
+    24000
+   ],
+   "setups_over_limit": 0
+  },
+  "n50|says_loss": {
+   "leave_one_setup_out_percent": [
+    0.359,
+    0.427
+   ],
+   "per_setup": {
+    "nano-agent-Qwen_Qwen3-32B": [
+     0,
+     2000
+    ],
+    "nano-agent-Qwen_Qwen3-32B-temp0": [
+     0,
+     2000
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview": [
+     15,
+     2000
+    ],
+    "nano-agent-agentica-org_DeepSWE-Preview__temp0": [
+     14,
+     2000
+    ],
+    "nano-agent-mistral_devstral-2512": [
+     3,
+     2000
+    ],
+    "nano-agent-mistral_devstral-2512__temp0": [
+     10,
+     2000
+    ],
+    "r2e-gym-Qwen_Qwen3-32B": [
+     9,
+     2000
+    ],
+    "r2e-gym-Qwen_Qwen3-32B__temp0": [
+     12,
+     2000
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview": [
+     15,
+     2000
+    ],
+    "r2e-gym-agentica-org__DeepSWE-preview__temp0": [
+     6,
+     2000
+    ],
+    "r2e-gym-mistral_devstral-2512": [
+     7,
+     2000
+    ],
+    "r2e-gym-mistral_devstral-2512__temp0": [
+     3,
+     2000
+    ]
+   },
+   "pooled": [
+    94,
+    24000
+   ],
+   "setups_over_limit": 0
+  }
+ },
+ "C4": {
+  "left_out": [],
+  "per_setup": {
+   "nano-agent-Qwen_Qwen3-32B": {
+    "p_value": 0.865,
+    "pass_rate": 0.1638,
+    "ratio": 0.49979991996798717,
+    "run_totals": [
+     86,
+     80,
+     80,
+     81,
+     79,
+     75,
+     86,
+     86,
+     85,
+     81
+    ]
+   },
+   "nano-agent-Qwen_Qwen3-32B-temp0": {
+    "p_value": 0.25,
+    "pass_rate": 0.1636,
+    "ratio": 1.2835820895522387,
+    "run_totals": [
+     86,
+     78,
+     75,
+     82,
+     90,
+     84,
+     78,
+     72,
+     88,
+     85
+    ]
+   },
+   "nano-agent-agentica-org_DeepSWE-Preview": {
+    "p_value": 0.86,
+    "pass_rate": 0.3138,
+    "ratio": 0.5359342915811088,
+    "run_totals": [
+     157,
+     156,
+     154,
+     161,
+     160,
+     158,
+     162,
+     158,
+     159,
+     144
+    ]
+   },
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0": {
+    "p_value": 0.76,
+    "pass_rate": 0.2036,
+    "ratio": 0.6416978776529338,
+    "run_totals": [
+     103,
+     103,
+     107,
+     105,
+     106,
+     100,
+     97,
+     104,
+     102,
+     91
+    ]
+   },
+   "nano-agent-mistral_devstral-2512": {
+    "p_value": 0.52,
+    "pass_rate": 0.6354,
+    "ratio": 0.9681895093062606,
+    "run_totals": [
+     322,
+     325,
+     317,
+     318,
+     309,
+     309,
+     321,
+     321,
+     313,
+     322
+    ]
+   },
+   "nano-agent-mistral_devstral-2512__temp0": {
+    "p_value": 0.05,
+    "pass_rate": 0.6382,
+    "ratio": 1.9698149951314508,
+    "run_totals": [
+     318,
+     333,
+     325,
+     324,
+     316,
+     320,
+     316,
+     312,
+     324,
+     303
+    ]
+   },
+   "r2e-gym-Qwen_Qwen3-32B": {
+    "p_value": 0.38,
+    "pass_rate": 0.239,
+    "ratio": 1.1608684924747101,
+    "run_totals": [
+     128,
+     121,
+     118,
+     132,
+     121,
+     112,
+     115,
+     120,
+     121,
+     107
+    ]
+   },
+   "r2e-gym-Qwen_Qwen3-32B__temp0": {
+    "p_value": 0.065,
+    "pass_rate": 0.2232,
+    "ratio": 1.7456008044243339,
+    "run_totals": [
+     117,
+     108,
+     99,
+     102,
+     117,
+     104,
+     108,
+     114,
+     121,
+     126
+    ]
+   },
+   "r2e-gym-agentica-org__DeepSWE-preview": {
+    "p_value": 0.3,
+    "pass_rate": 0.3444,
+    "ratio": 1.289665211062591,
+    "run_totals": [
+     158,
+     173,
+     174,
+     185,
+     180,
+     171,
+     166,
+     168,
+     178,
+     169
+    ]
+   },
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0": {
+    "p_value": 0.095,
+    "pass_rate": 0.1916,
+    "ratio": 1.742296918767507,
+    "run_totals": [
+     90,
+     94,
+     95,
+     95,
+     107,
+     85,
+     93,
+     90,
+     101,
+     108
+    ]
+   },
+   "r2e-gym-mistral_devstral-2512": {
+    "p_value": 0.475,
+    "pass_rate": 0.3494,
+    "ratio": 0.9496663489037178,
+    "run_totals": [
+     172,
+     184,
+     179,
+     169,
+     171,
+     177,
+     170,
+     161,
+     179,
+     185
+    ]
+   },
+   "r2e-gym-mistral_devstral-2512__temp0": {
+    "p_value": 0.355,
+    "pass_rate": 0.3536,
+    "ratio": 1.2107023411371238,
+    "run_totals": [
+     170,
+     160,
+     175,
+     184,
+     173,
+     183,
+     184,
+     173,
+     177,
+     189
+    ]
+   }
+  },
+  "pooled": {
+   "mean_ratio": 1.1664848999968302,
+   "p_value": 0.15,
+   "run_effect": false,
+   "shuffled_versions": 199
+  }
+ },
+ "all": {
+  "shipped": {
+   "C1": {
+    "n50": {
+     "comparisons": 24000,
+     "says_gain": 103,
+     "says_loss": 94
+    },
+    "n500": {
+     "comparisons": 2400,
+     "says_gain": 13,
+     "says_loss": 4
+    }
+   },
+   "C1_met": true,
+   "C1_over": [],
+   "C2": {
+    "n500|loss10": {
+     "comparisons": 1800,
+     "says_less": 6,
+     "says_more": 5
+    },
+    "n500|loss2": {
+     "comparisons": 2400,
+     "says_less": 12,
+     "says_more": 10
+    },
+    "n500|loss5": {
+     "comparisons": 2400,
+     "says_less": 8,
+     "says_more": 12
+    },
+    "n50|loss10": {
+     "comparisons": 18800,
+     "says_less": 81,
+     "says_more": 53
+    },
+    "n50|loss2": {
+     "comparisons": 24000,
+     "says_less": 125,
+     "says_more": 99
+    },
+    "n50|loss5": {
+     "comparisons": 24000,
+     "says_less": 108,
+     "says_more": 102
+    }
+   },
+   "C2_met": true,
+   "C3": [
+    1522,
+    2400
+   ],
+   "C3_met": false,
+   "verdicts_B_P_U_total": {
+    "n50": {
+     "loss10": [
+      9530,
+      2,
+      9268,
+      18800
+     ],
+     "loss2": [
+      99,
+      1605,
+      22296,
+      24000
+     ],
+     "loss5": [
+      1513,
+      108,
+      22379,
+      24000
+     ],
+     "same": [
+      16,
+      5660,
+      18324,
+      24000
+     ]
+    },
+    "n500": {
+     "loss10": [
+      1800,
+      0,
+      0,
+      1800
+     ],
+     "loss2": [
+      10,
+      1461,
+      929,
+      2400
+     ],
+     "loss5": [
+      1522,
+      8,
+      870,
+      2400
+     ],
+     "same": [
+      0,
+      2340,
+      60,
+      2400
+     ]
+    }
+   }
+  },
+  "wide": {
+   "C1": {
+    "n50": {
+     "comparisons": 24000,
+     "says_gain": 49,
+     "says_loss": 48
+    },
+    "n500": {
+     "comparisons": 2400,
+     "says_gain": 9,
+     "says_loss": 4
+    }
+   },
+   "C1_met": true,
+   "C1_over": [],
+   "C2": {
+    "n500|loss10": {
+     "comparisons": 1800,
+     "says_less": 9,
+     "says_more": 5
+    },
+    "n500|loss2": {
+     "comparisons": 2400,
+     "says_less": 8,
+     "says_more": 8
+    },
+    "n500|loss5": {
+     "comparisons": 2400,
+     "says_less": 8,
+     "says_more": 10
+    },
+    "n50|loss10": {
+     "comparisons": 18800,
+     "says_less": 35,
+     "says_more": 23
+    },
+    "n50|loss2": {
+     "comparisons": 24000,
+     "says_less": 51,
+     "says_more": 41
+    },
+    "n50|loss5": {
+     "comparisons": 24000,
+     "says_less": 57,
+     "says_more": 50
+    }
+   },
+   "C2_met": true,
+   "C3": [
+    1704,
+    2400
+   ],
+   "C3_met": true,
+   "verdicts_B_P_U_total": {
+    "n50": {
+     "loss10": [
+      7884,
+      0,
+      10916,
+      18800
+     ],
+     "loss2": [
+      41,
+      995,
+      22964,
+      24000
+     ],
+     "loss5": [
+      865,
+      57,
+      23078,
+      24000
+     ],
+     "same": [
+      5,
+      4113,
+      19882,
+      24000
+     ]
+    },
+    "n500": {
+     "loss10": [
+      1800,
+      0,
+      0,
+      1800
+     ],
+     "loss2": [
+      8,
+      1702,
+      690,
+      2400
+     ],
+     "loss5": [
+      1704,
+      8,
+      688,
+      2400
+     ],
+     "same": [
+      0,
+      2392,
+      8,
+      2400
+     ]
+    }
+   }
+  }
+ },
+ "by_setup": {
+  "nano-agent-Qwen_Qwen3-32B": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 1,
+      "says_loss": 0
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 400,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 3,
+      "says_more": 0
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 2,
+      "says_more": 2
+     }
+    },
+    "C2_met": null,
+    "C3": [
+     177,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       253,
+       0,
+       147,
+       400
+      ],
+      "loss2": [
+       0,
+       162,
+       1838,
+       2000
+      ],
+      "loss5": [
+       124,
+       2,
+       1874,
+       2000
+      ],
+      "same": [
+       0,
+       613,
+       1387,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       0,
+       181,
+       19,
+       200
+      ],
+      "loss5": [
+       177,
+       0,
+       23,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 0,
+      "says_loss": 0
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 400,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 2,
+      "says_more": 1
+     }
+    },
+    "C2_met": null,
+    "C3": [
+     179,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       208,
+       0,
+       192,
+       400
+      ],
+      "loss2": [
+       0,
+       106,
+       1894,
+       2000
+      ],
+      "loss5": [
+       67,
+       2,
+       1931,
+       2000
+      ],
+      "same": [
+       0,
+       451,
+       1549,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       0,
+       185,
+       15,
+       200
+      ],
+      "loss5": [
+       179,
+       0,
+       21,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "nano-agent-Qwen_Qwen3-32B-temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 0,
+      "says_loss": 0
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 1,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 6,
+      "says_more": 1
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 400,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 5,
+      "says_more": 5
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 4
+     }
+    },
+    "C2_met": false,
+    "C3": [
+     166,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       251,
+       0,
+       149,
+       400
+      ],
+      "loss2": [
+       5,
+       164,
+       1831,
+       2000
+      ],
+      "loss5": [
+       128,
+       4,
+       1868,
+       2000
+      ],
+      "same": [
+       0,
+       734,
+       1266,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       1,
+       180,
+       19,
+       200
+      ],
+      "loss5": [
+       166,
+       2,
+       32,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 0,
+      "says_loss": 0
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 1,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 4,
+      "says_more": 1
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 400,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 0,
+      "says_more": 2
+     }
+    },
+    "C2_met": null,
+    "C3": [
+     166,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       216,
+       0,
+       184,
+       400
+      ],
+      "loss2": [
+       0,
+       84,
+       1916,
+       2000
+      ],
+      "loss5": [
+       73,
+       0,
+       1927,
+       2000
+      ],
+      "same": [
+       0,
+       524,
+       1476,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       1,
+       186,
+       13,
+       200
+      ],
+      "loss5": [
+       166,
+       2,
+       32,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "nano-agent-agentica-org_DeepSWE-Preview": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 22,
+      "says_loss": 15
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 7
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 25,
+      "says_more": 16
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 14,
+      "says_more": 14
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     96,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       959,
+       0,
+       1041,
+       2000
+      ],
+      "loss2": [
+       16,
+       108,
+       1876,
+       2000
+      ],
+      "loss5": [
+       130,
+       14,
+       1856,
+       2000
+      ],
+      "same": [
+       5,
+       348,
+       1647,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       72,
+       128,
+       200
+      ],
+      "loss5": [
+       96,
+       0,
+       104,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 17,
+      "says_loss": 11
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 6,
+      "says_more": 3
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 15,
+      "says_more": 7
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 12,
+      "says_more": 12
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     130,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       777,
+       0,
+       1223,
+       2000
+      ],
+      "loss2": [
+       7,
+       81,
+       1912,
+       2000
+      ],
+      "loss5": [
+       76,
+       12,
+       1912,
+       2000
+      ],
+      "same": [
+       3,
+       253,
+       1744,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       114,
+       86,
+       200
+      ],
+      "loss5": [
+       130,
+       0,
+       70,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "nano-agent-agentica-org_DeepSWE-Preview__temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 13,
+      "says_loss": 14
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 1400,
+      "says_less": 5,
+      "says_more": 3
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 13,
+      "says_more": 12
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 8,
+      "says_more": 16
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     150,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       892,
+       0,
+       508,
+       1400
+      ],
+      "loss2": [
+       12,
+       145,
+       1843,
+       2000
+      ],
+      "loss5": [
+       140,
+       8,
+       1852,
+       2000
+      ],
+      "same": [
+       7,
+       525,
+       1468,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       148,
+       52,
+       200
+      ],
+      "loss5": [
+       150,
+       0,
+       50,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 4,
+      "says_loss": 11
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 1400,
+      "says_less": 1,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 8
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 9
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     158,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       757,
+       0,
+       643,
+       1400
+      ],
+      "loss2": [
+       8,
+       96,
+       1896,
+       2000
+      ],
+      "loss5": [
+       79,
+       4,
+       1917,
+       2000
+      ],
+      "same": [
+       2,
+       374,
+       1624,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       164,
+       36,
+       200
+      ],
+      "loss5": [
+       158,
+       0,
+       42,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "nano-agent-mistral_devstral-2512": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 1,
+      "says_loss": 3
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 17,
+      "says_more": 4
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 4
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 3
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     144,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       1057,
+       1,
+       942,
+       2000
+      ],
+      "loss2": [
+       4,
+       116,
+       1880,
+       2000
+      ],
+      "loss5": [
+       119,
+       10,
+       1871,
+       2000
+      ],
+      "same": [
+       0,
+       513,
+       1487,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       141,
+       59,
+       200
+      ],
+      "loss5": [
+       144,
+       1,
+       55,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 1,
+      "says_loss": 0
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 5,
+      "says_more": 2
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 2,
+      "says_more": 2
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 7,
+      "says_more": 0
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     154,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       871,
+       0,
+       1129,
+       2000
+      ],
+      "loss2": [
+       2,
+       70,
+       1928,
+       2000
+      ],
+      "loss5": [
+       69,
+       7,
+       1924,
+       2000
+      ],
+      "same": [
+       0,
+       346,
+       1654,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       150,
+       50,
+       200
+      ],
+      "loss5": [
+       154,
+       1,
+       45,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "nano-agent-mistral_devstral-2512__temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 5,
+      "says_loss": 10
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 5,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 4
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 3
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 5
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 5
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 8,
+      "says_more": 7
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 14,
+      "says_more": 10
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     134,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       1014,
+       0,
+       986,
+       2000
+      ],
+      "loss2": [
+       7,
+       186,
+       1807,
+       2000
+      ],
+      "loss5": [
+       173,
+       14,
+       1813,
+       2000
+      ],
+      "same": [
+       0,
+       628,
+       1372,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       3,
+       145,
+       52,
+       200
+      ],
+      "loss5": [
+       134,
+       2,
+       64,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 0,
+      "says_loss": 2
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 4,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 3
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 2
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 4
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 7,
+      "says_more": 2
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 2,
+      "says_more": 1
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 5,
+      "says_more": 4
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     140,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       853,
+       0,
+       1147,
+       2000
+      ],
+      "loss2": [
+       1,
+       122,
+       1877,
+       2000
+      ],
+      "loss5": [
+       98,
+       5,
+       1897,
+       2000
+      ],
+      "same": [
+       0,
+       491,
+       1509,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       2,
+       145,
+       53,
+       200
+      ],
+      "loss5": [
+       140,
+       1,
+       59,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-Qwen_Qwen3-32B": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 13,
+      "says_loss": 9
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 1,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 1800,
+      "says_less": 7,
+      "says_more": 6
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 15,
+      "says_more": 6
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 7,
+      "says_more": 10
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     126,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       988,
+       0,
+       812,
+       1800
+      ],
+      "loss2": [
+       6,
+       141,
+       1853,
+       2000
+      ],
+      "loss5": [
+       127,
+       7,
+       1866,
+       2000
+      ],
+      "same": [
+       2,
+       442,
+       1556,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       110,
+       90,
+       200
+      ],
+      "loss5": [
+       126,
+       0,
+       74,
+       200
+      ],
+      "same": [
+       0,
+       199,
+       1,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 6,
+      "says_loss": 5
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 1800,
+      "says_less": 4,
+      "says_more": 2
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 4
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 5
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     147,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       828,
+       0,
+       972,
+       1800
+      ],
+      "loss2": [
+       4,
+       79,
+       1917,
+       2000
+      ],
+      "loss5": [
+       70,
+       4,
+       1926,
+       2000
+      ],
+      "same": [
+       0,
+       297,
+       1703,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       1,
+       133,
+       66,
+       200
+      ],
+      "loss5": [
+       147,
+       0,
+       53,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-Qwen_Qwen3-32B__temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 10,
+      "says_loss": 12
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 4,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 3,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 1
+     },
+     "n50|loss10": {
+      "comparisons": 1800,
+      "says_less": 8,
+      "says_more": 9
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 15,
+      "says_more": 10
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 11
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     136,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       997,
+       0,
+       803,
+       1800
+      ],
+      "loss2": [
+       10,
+       96,
+       1894,
+       2000
+      ],
+      "loss5": [
+       113,
+       10,
+       1877,
+       2000
+      ],
+      "same": [
+       1,
+       352,
+       1647,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       108,
+       92,
+       200
+      ],
+      "loss5": [
+       136,
+       2,
+       62,
+       200
+      ],
+      "same": [
+       0,
+       191,
+       9,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 5,
+      "says_loss": 3
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 3,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 2,
+      "says_more": 3
+     },
+     "n50|loss10": {
+      "comparisons": 1800,
+      "says_less": 2,
+      "says_more": 6
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 6,
+      "says_more": 5
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 5,
+      "says_more": 7
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     143,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       831,
+       0,
+       969,
+       1800
+      ],
+      "loss2": [
+       5,
+       58,
+       1937,
+       2000
+      ],
+      "loss5": [
+       62,
+       5,
+       1933,
+       2000
+      ],
+      "same": [
+       0,
+       257,
+       1743,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       127,
+       73,
+       200
+      ],
+      "loss5": [
+       143,
+       2,
+       55,
+       200
+      ],
+      "same": [
+       0,
+       199,
+       1,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-agentica-org__DeepSWE-preview": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 13,
+      "says_loss": 15
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 14,
+      "says_more": 9
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 17,
+      "says_more": 15
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 20,
+      "says_more": 15
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     97,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       954,
+       1,
+       1045,
+       2000
+      ],
+      "loss2": [
+       15,
+       125,
+       1860,
+       2000
+      ],
+      "loss5": [
+       128,
+       20,
+       1852,
+       2000
+      ],
+      "same": [
+       1,
+       363,
+       1636,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       1,
+       108,
+       91,
+       200
+      ],
+      "loss5": [
+       97,
+       0,
+       103,
+       200
+      ],
+      "same": [
+       0,
+       195,
+       5,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 6,
+      "says_loss": 9
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 7,
+      "says_more": 4
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 6,
+      "says_more": 9
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 9,
+      "says_more": 5
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     118,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       787,
+       0,
+       1213,
+       2000
+      ],
+      "loss2": [
+       9,
+       85,
+       1906,
+       2000
+      ],
+      "loss5": [
+       80,
+       9,
+       1911,
+       2000
+      ],
+      "same": [
+       0,
+       272,
+       1728,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       1,
+       131,
+       68,
+       200
+      ],
+      "loss5": [
+       118,
+       0,
+       82,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-agentica-org__DeepSWE-preview__temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 11,
+      "says_loss": 6
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 2,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 5
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 5
+     },
+     "n50|loss10": {
+      "comparisons": 1000,
+      "says_less": 3,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 9,
+      "says_more": 10
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 10,
+      "says_more": 9
+     }
+    },
+    "C2_met": null,
+    "C3": [
+     163,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       689,
+       0,
+       311,
+       1000
+      ],
+      "loss2": [
+       10,
+       194,
+       1796,
+       2000
+      ],
+      "loss5": [
+       173,
+       10,
+       1817,
+       2000
+      ],
+      "same": [
+       0,
+       628,
+       1372,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       5,
+       156,
+       39,
+       200
+      ],
+      "loss5": [
+       163,
+       0,
+       37,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 4,
+      "says_loss": 2
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 1,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 0,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 3
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 2
+     },
+     "n50|loss10": {
+      "comparisons": 1000,
+      "says_less": 2,
+      "says_more": 0
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 2,
+      "says_more": 2
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 2
+     }
+    },
+    "C2_met": null,
+    "C3": [
+     166,
+     200
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       579,
+       0,
+       421,
+       1000
+      ],
+      "loss2": [
+       2,
+       123,
+       1875,
+       2000
+      ],
+      "loss5": [
+       109,
+       4,
+       1887,
+       2000
+      ],
+      "same": [
+       0,
+       490,
+       1510,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "loss2": [
+       3,
+       164,
+       33,
+       200
+      ],
+      "loss5": [
+       166,
+       1,
+       33,
+       200
+      ],
+      "same": [
+       0,
+       200,
+       0,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-mistral_devstral-2512": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 11,
+      "says_loss": 7
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 2
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 7,
+      "says_more": 8
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 5,
+      "says_more": 5
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     62,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       692,
+       0,
+       1308,
+       2000
+      ],
+      "loss2": [
+       8,
+       91,
+       1901,
+       2000
+      ],
+      "loss5": [
+       72,
+       5,
+       1923,
+       2000
+      ],
+      "same": [
+       0,
+       255,
+       1745,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       51,
+       149,
+       200
+      ],
+      "loss5": [
+       62,
+       0,
+       138,
+       200
+      ],
+      "same": [
+       0,
+       188,
+       12,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 6,
+      "says_loss": 4
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 1
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 1,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 3,
+      "says_more": 2
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 1
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     100,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       544,
+       0,
+       1456,
+       2000
+      ],
+      "loss2": [
+       2,
+       53,
+       1945,
+       2000
+      ],
+      "loss5": [
+       38,
+       4,
+       1958,
+       2000
+      ],
+      "same": [
+       0,
+       187,
+       1813,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       104,
+       96,
+       200
+      ],
+      "loss5": [
+       100,
+       0,
+       100,
+       200
+      ],
+      "same": [
+       0,
+       199,
+       1,
+       200
+      ]
+     }
+    }
+   }
+  },
+  "r2e-gym-mistral_devstral-2512__temp0": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 3,
+      "says_loss": 3
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 3,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 3,
+      "says_more": 5
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 6
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 4,
+      "says_more": 3
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     71,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       784,
+       0,
+       1216,
+       2000
+      ],
+      "loss2": [
+       6,
+       77,
+       1917,
+       2000
+      ],
+      "loss5": [
+       86,
+       4,
+       1910,
+       2000
+      ],
+      "same": [
+       0,
+       259,
+       1741,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       61,
+       139,
+       200
+      ],
+      "loss5": [
+       71,
+       1,
+       128,
+       200
+      ],
+      "same": [
+       0,
+       167,
+       33,
+       200
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 2000,
+      "says_gain": 0,
+      "says_loss": 1
+     },
+     "n500": {
+      "comparisons": 200,
+      "says_gain": 0,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 200,
+      "says_less": 3,
+      "says_more": 0
+     },
+     "n500|loss2": {
+      "comparisons": 200,
+      "says_less": 0,
+      "says_more": 0
+     },
+     "n500|loss5": {
+      "comparisons": 200,
+      "says_less": 1,
+      "says_more": 0
+     },
+     "n50|loss10": {
+      "comparisons": 2000,
+      "says_less": 0,
+      "says_more": 1
+     },
+     "n50|loss2": {
+      "comparisons": 2000,
+      "says_less": 1,
+      "says_more": 1
+     },
+     "n50|loss5": {
+      "comparisons": 2000,
+      "says_less": 1,
+      "says_more": 2
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     103,
+     200
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       633,
+       0,
+       1367,
+       2000
+      ],
+      "loss2": [
+       1,
+       38,
+       1961,
+       2000
+      ],
+      "loss5": [
+       44,
+       1,
+       1955,
+       2000
+      ],
+      "same": [
+       0,
+       171,
+       1829,
+       2000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       200,
+       0,
+       0,
+       200
+      ],
+      "loss2": [
+       0,
+       99,
+       101,
+       200
+      ],
+      "loss5": [
+       103,
+       1,
+       96,
+       200
+      ],
+      "same": [
+       0,
+       194,
+       6,
+       200
+      ]
+     }
+    }
+   }
+  }
+ },
+ "headline": {
+  "n500_blocks_5pt": [
+   1522,
+   2400
+  ],
+  "n500_says_gain": [
+   13,
+   2400
+  ],
+  "n500_says_loss": [
+   4,
+   2400
+  ],
+  "n50_says_gain": [
+   103,
+   24000
+  ],
+  "n50_says_loss": [
+   94,
+   24000
+  ],
+  "n50_undecided_same": [
+   18324,
+   24000
+  ]
+ },
+ "reading": "C1 held and the drift test found nothing.",
+ "reports": {
+  "ids_summed_over_runs": {
+   "completed_ids": 53212,
+   "empty_patch_ids": 6654,
+   "error_ids": 125,
+   "incomplete_ids": 9,
+   "resolved_ids": 19098,
+   "submitted_ids": 59991,
+   "unresolved_ids": 34114
+  },
+  "runs": 120
+ },
+ "same_by_version": {
+  "shipped|n50": {
+   "real": [
+    94,
+    103,
+    24000
+   ],
+   "shuffled": [
+    [
+     82,
+     84,
+     24000
+    ],
+    [
+     103,
+     88,
+     24000
+    ],
+    [
+     93,
+     104,
+     24000
+    ],
+    [
+     109,
+     131,
+     24000
+    ],
+    [
+     92,
+     81,
+     24000
+    ],
+    [
+     142,
+     122,
+     24000
+    ],
+    [
+     108,
+     122,
+     24000
+    ],
+    [
+     135,
+     135,
+     24000
+    ],
+    [
+     97,
+     87,
+     24000
+    ],
+    [
+     150,
+     134,
+     24000
+    ],
+    [
+     98,
+     117,
+     24000
+    ],
+    [
+     130,
+     119,
+     24000
+    ],
+    [
+     108,
+     94,
+     24000
+    ],
+    [
+     147,
+     136,
+     24000
+    ],
+    [
+     107,
+     96,
+     24000
+    ],
+    [
+     86,
+     44,
+     24000
+    ],
+    [
+     175,
+     157,
+     24000
+    ],
+    [
+     133,
+     135,
+     24000
+    ],
+    [
+     93,
+     89,
+     24000
+    ],
+    [
+     89,
+     81,
+     24000
+    ]
+   ],
+   "shuffled_at_least_real": 13,
+   "shuffled_total": [
+    2277,
+    2156,
+    480000
+   ]
+  },
+  "shipped|n500": {
+   "real": [
+    4,
+    13,
+    2400
+   ],
+   "shuffled": [
+    [
+     11,
+     12,
+     2400
+    ],
+    [
+     6,
+     10,
+     2400
+    ],
+    [
+     3,
+     2,
+     2400
+    ],
+    [
+     31,
+     43,
+     2400
+    ],
+    [
+     21,
+     20,
+     2400
+    ],
+    [
+     9,
+     7,
+     2400
+    ],
+    [
+     7,
+     11,
+     2400
+    ],
+    [
+     7,
+     8,
+     2400
+    ],
+    [
+     0,
+     0,
+     2400
+    ],
+    [
+     29,
+     33,
+     2400
+    ],
+    [
+     9,
+     15,
+     2400
+    ],
+    [
+     18,
+     19,
+     2400
+    ],
+    [
+     13,
+     11,
+     2400
+    ],
+    [
+     26,
+     13,
+     2400
+    ],
+    [
+     2,
+     6,
+     2400
+    ],
+    [
+     5,
+     11,
+     2400
+    ],
+    [
+     14,
+     16,
+     2400
+    ],
+    [
+     2,
+     3,
+     2400
+    ],
+    [
+     5,
+     1,
+     2400
+    ],
+    [
+     3,
+     8,
+     2400
+    ]
+   ],
+   "shuffled_at_least_real": 10,
+   "shuffled_total": [
+    221,
+    249,
+    48000
+   ]
+  },
+  "wide|n50": {
+   "real": [
+    48,
+    49,
+    24000
+   ],
+   "shuffled": [
+    [
+     38,
+     34,
+     24000
+    ],
+    [
+     50,
+     41,
+     24000
+    ],
+    [
+     43,
+     58,
+     24000
+    ],
+    [
+     43,
+     59,
+     24000
+    ],
+    [
+     36,
+     39,
+     24000
+    ],
+    [
+     57,
+     56,
+     24000
+    ],
+    [
+     45,
+     58,
+     24000
+    ],
+    [
+     63,
+     62,
+     24000
+    ],
+    [
+     43,
+     23,
+     24000
+    ],
+    [
+     72,
+     66,
+     24000
+    ],
+    [
+     44,
+     54,
+     24000
+    ],
+    [
+     56,
+     46,
+     24000
+    ],
+    [
+     43,
+     40,
+     24000
+    ],
+    [
+     60,
+     59,
+     24000
+    ],
+    [
+     46,
+     36,
+     24000
+    ],
+    [
+     34,
+     14,
+     24000
+    ],
+    [
+     90,
+     74,
+     24000
+    ],
+    [
+     55,
+     49,
+     24000
+    ],
+    [
+     30,
+     29,
+     24000
+    ],
+    [
+     35,
+     36,
+     24000
+    ]
+   ],
+   "shuffled_at_least_real": 11,
+   "shuffled_total": [
+    983,
+    933,
+    480000
+   ]
+  },
+  "wide|n500": {
+   "real": [
+    4,
+    9,
+    2400
+   ],
+   "shuffled": [
+    [
+     6,
+     8,
+     2400
+    ],
+    [
+     4,
+     4,
+     2400
+    ],
+    [
+     3,
+     2,
+     2400
+    ],
+    [
+     21,
+     38,
+     2400
+    ],
+    [
+     20,
+     16,
+     2400
+    ],
+    [
+     4,
+     3,
+     2400
+    ],
+    [
+     4,
+     5,
+     2400
+    ],
+    [
+     5,
+     5,
+     2400
+    ],
+    [
+     0,
+     0,
+     2400
+    ],
+    [
+     18,
+     23,
+     2400
+    ],
+    [
+     8,
+     13,
+     2400
+    ],
+    [
+     18,
+     14,
+     2400
+    ],
+    [
+     14,
+     12,
+     2400
+    ],
+    [
+     22,
+     12,
+     2400
+    ],
+    [
+     0,
+     2,
+     2400
+    ],
+    [
+     3,
+     2,
+     2400
+    ],
+    [
+     12,
+     9,
+     2400
+    ],
+    [
+     3,
+     6,
+     2400
+    ],
+    [
+     2,
+     0,
+     2400
+    ],
+    [
+     2,
+     8,
+     2400
+    ]
+   ],
+   "shuffled_at_least_real": 9,
+   "shuffled_total": [
+    169,
+    182,
+    48000
+   ]
+  }
+ },
+ "skipped_planted": [
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "all",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s0",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s2",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s3",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s5",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s6",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s7",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s8",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s9",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "all",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s0",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s2",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s3",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s5",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s6",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s7",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s8",
+   10
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s9",
+   10
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s2",
+   10
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s3",
+   10
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s9",
+   10
+  ],
+  [
+   "r2e-gym-Qwen_Qwen3-32B",
+   "s3",
+   10
+  ],
+  [
+   "r2e-gym-Qwen_Qwen3-32B__temp0",
+   "s3",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "all",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s0",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s2",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s3",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s5",
+   10
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s9",
+   10
+  ]
+ ],
+ "without_model": {
+  "deepswe": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 44,
+      "says_loss": 44
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 11,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1200,
+      "says_less": 6,
+      "says_more": 5
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 11,
+      "says_more": 4
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 8,
+      "says_more": 6
+     },
+     "n50|loss10": {
+      "comparisons": 12400,
+      "says_less": 49,
+      "says_more": 33
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 61,
+      "says_more": 46
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 56,
+      "says_more": 48
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     1016,
+     1600
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       6036,
+       1,
+       6363,
+       12400
+      ],
+      "loss2": [
+       46,
+       1033,
+       14921,
+       16000
+      ],
+      "loss5": [
+       942,
+       56,
+       15002,
+       16000
+      ],
+      "same": [
+       3,
+       3796,
+       12201,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1200,
+       0,
+       0,
+       1200
+      ],
+      "loss2": [
+       4,
+       977,
+       619,
+       1600
+      ],
+      "loss5": [
+       1016,
+       8,
+       576,
+       1600
+      ],
+      "same": [
+       0,
+       1545,
+       55,
+       1600
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 18,
+      "says_loss": 15
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 8,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1200,
+      "says_less": 9,
+      "says_more": 4
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 7,
+      "says_more": 4
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 7,
+      "says_more": 7
+     },
+     "n50|loss10": {
+      "comparisons": 12400,
+      "says_less": 19,
+      "says_more": 15
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 24,
+      "says_more": 15
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 28,
+      "says_more": 22
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     1132,
+     1600
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       4984,
+       0,
+       7416,
+       12400
+      ],
+      "loss2": [
+       15,
+       610,
+       15375,
+       16000
+      ],
+      "loss5": [
+       521,
+       28,
+       15451,
+       16000
+      ],
+      "same": [
+       0,
+       2724,
+       13276,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1200,
+       0,
+       0,
+       1200
+      ],
+      "loss2": [
+       4,
+       1129,
+       467,
+       1600
+      ],
+      "loss5": [
+       1132,
+       7,
+       461,
+       1600
+      ],
+      "same": [
+       0,
+       1592,
+       8,
+       1600
+      ]
+     }
+    }
+   }
+  },
+  "devstral": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 83,
+      "says_loss": 71
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 8,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1000,
+      "says_less": 1,
+      "says_more": 1
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 11,
+      "says_more": 7
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 4,
+      "says_more": 7
+     },
+     "n50|loss10": {
+      "comparisons": 10800,
+      "says_less": 47,
+      "says_more": 37
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 102,
+      "says_more": 74
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 75,
+      "says_more": 81
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     1111,
+     1600
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       5983,
+       1,
+       4816,
+       10800
+      ],
+      "loss2": [
+       74,
+       1135,
+       14791,
+       16000
+      ],
+      "loss5": [
+       1063,
+       75,
+       14862,
+       16000
+      ],
+      "same": [
+       16,
+       4005,
+       11979,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1000,
+       0,
+       0,
+       1000
+      ],
+      "loss2": [
+       7,
+       1063,
+       530,
+       1600
+      ],
+      "loss5": [
+       1111,
+       4,
+       485,
+       1600
+      ],
+      "same": [
+       0,
+       1585,
+       15,
+       1600
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 42,
+      "says_loss": 41
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 5,
+      "says_loss": 0
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1000,
+      "says_less": 3,
+      "says_more": 1
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 7,
+      "says_more": 6
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 5,
+      "says_more": 6
+     },
+     "n50|loss10": {
+      "comparisons": 10800,
+      "says_less": 22,
+      "says_more": 17
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 43,
+      "says_more": 35
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 40,
+      "says_more": 43
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     1207,
+     1600
+    ],
+    "C3_met": true,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       4983,
+       0,
+       5817,
+       10800
+      ],
+      "loss2": [
+       35,
+       712,
+       15253,
+       16000
+      ],
+      "loss5": [
+       616,
+       40,
+       15344,
+       16000
+      ],
+      "same": [
+       5,
+       2918,
+       13077,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1000,
+       0,
+       0,
+       1000
+      ],
+      "loss2": [
+       6,
+       1204,
+       390,
+       1600
+      ],
+      "loss5": [
+       1207,
+       5,
+       388,
+       1600
+      ],
+      "same": [
+       0,
+       1599,
+       1,
+       1600
+      ]
+     }
+    }
+   }
+  },
+  "qwen3-32b": {
+   "shipped": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 79,
+      "says_loss": 73
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 7,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1400,
+      "says_less": 5,
+      "says_more": 4
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 2,
+      "says_more": 9
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 4,
+      "says_more": 11
+     },
+     "n50|loss10": {
+      "comparisons": 14400,
+      "says_less": 66,
+      "says_more": 36
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 87,
+      "says_more": 78
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 85,
+      "says_more": 75
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     917,
+     1600
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       7041,
+       2,
+       7357,
+       14400
+      ],
+      "loss2": [
+       78,
+       1042,
+       14880,
+       16000
+      ],
+      "loss5": [
+       1021,
+       85,
+       14894,
+       16000
+      ],
+      "same": [
+       13,
+       3519,
+       12468,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1400,
+       0,
+       0,
+       1400
+      ],
+      "loss2": [
+       9,
+       882,
+       709,
+       1600
+      ],
+      "loss5": [
+       917,
+       4,
+       679,
+       1600
+      ],
+      "same": [
+       0,
+       1550,
+       50,
+       1600
+      ]
+     }
+    }
+   },
+   "wide": {
+    "C1": {
+     "n50": {
+      "comparisons": 16000,
+      "says_gain": 38,
+      "says_loss": 40
+     },
+     "n500": {
+      "comparisons": 1600,
+      "says_gain": 5,
+      "says_loss": 4
+     }
+    },
+    "C1_met": true,
+    "C1_over": [],
+    "C2": {
+     "n500|loss10": {
+      "comparisons": 1400,
+      "says_less": 6,
+      "says_more": 5
+     },
+     "n500|loss2": {
+      "comparisons": 1600,
+      "says_less": 2,
+      "says_more": 6
+     },
+     "n500|loss5": {
+      "comparisons": 1600,
+      "says_less": 4,
+      "says_more": 7
+     },
+     "n50|loss10": {
+      "comparisons": 14400,
+      "says_less": 29,
+      "says_more": 14
+     },
+     "n50|loss2": {
+      "comparisons": 16000,
+      "says_less": 35,
+      "says_more": 32
+     },
+     "n50|loss5": {
+      "comparisons": 16000,
+      "says_less": 46,
+      "says_more": 35
+     }
+    },
+    "C2_met": true,
+    "C3": [
+     1069,
+     1600
+    ],
+    "C3_met": false,
+    "verdicts_B_P_U_total": {
+     "n50": {
+      "loss10": [
+       5801,
+       0,
+       8599,
+       14400
+      ],
+      "loss2": [
+       32,
+       668,
+       15300,
+       16000
+      ],
+      "loss5": [
+       593,
+       46,
+       15361,
+       16000
+      ],
+      "same": [
+       5,
+       2584,
+       13411,
+       16000
+      ]
+     },
+     "n500": {
+      "loss10": [
+       1400,
+       0,
+       0,
+       1400
+      ],
+      "loss2": [
+       6,
+       1071,
+       523,
+       1600
+      ],
+      "loss5": [
+       1069,
+       4,
+       527,
+       1600
+      ],
+      "same": [
+       0,
+       1593,
+       7,
+       1600
+      ]
+     }
+    }
+   }
+  }
+ }
+}
