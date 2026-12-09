@@ -437,7 +437,7 @@ def tau_tables(counts: list[Row], runs: list[Row], found: dict[str, Any]) -> lis
             if setup in totals:
                 passes = totals[setup]["run_totals"]
                 lines += [f"Passes of each run: {', '.join(str(p) for p in passes)}.", ""]
-            lines += gate_table(counts, "T", n, k, STAKE_SETS)[:-1]
+            lines += gate_table(mine, "T", n, k, STAKE_SETS)[:-1]
             lines += [
                 "",
                 "| Stakes | "

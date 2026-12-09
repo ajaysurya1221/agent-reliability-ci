@@ -1,0 +1,1614 @@
+{
+ "by_setup": {
+  "per_setup": {
+   "nano-agent-Qwen_Qwen3-32B": {
+    "G3": [
+     188,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     2,
+     2000
+    ],
+    "n50|claims_more": [
+     1,
+     2000
+    ]
+   },
+   "nano-agent-Qwen_Qwen3-32B-temp0": {
+    "G3": [
+     175,
+     200
+    ],
+    "n500|claims_less": [
+     1,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     0,
+     2000
+    ],
+    "n50|claims_more": [
+     1,
+     2000
+    ]
+   },
+   "nano-agent-agentica-org_DeepSWE-Preview": {
+    "G3": [
+     154,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     24,
+     2000
+    ],
+    "n50|claims_more": [
+     23,
+     2000
+    ]
+   },
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0": {
+    "G3": [
+     173,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     16,
+     2000
+    ],
+    "n50|claims_more": [
+     16,
+     2000
+    ]
+   },
+   "nano-agent-mistral_devstral-2512": {
+    "G3": [
+     170,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     1,
+     2000
+    ],
+    "n50|claims_more": [
+     3,
+     2000
+    ]
+   },
+   "nano-agent-mistral_devstral-2512__temp0": {
+    "G3": [
+     159,
+     200
+    ],
+    "n500|claims_less": [
+     3,
+     200
+    ],
+    "n500|claims_more": [
+     4,
+     200
+    ],
+    "n50|claims_less": [
+     8,
+     2000
+    ],
+    "n50|claims_more": [
+     10,
+     2000
+    ]
+   },
+   "r2e-gym-Qwen_Qwen3-32B": {
+    "G3": [
+     162,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     14,
+     2000
+    ],
+    "n50|claims_more": [
+     17,
+     2000
+    ]
+   },
+   "r2e-gym-Qwen_Qwen3-32B__temp0": {
+    "G3": [
+     161,
+     200
+    ],
+    "n500|claims_less": [
+     3,
+     200
+    ],
+    "n500|claims_more": [
+     2,
+     200
+    ],
+    "n50|claims_less": [
+     13,
+     2000
+    ],
+    "n50|claims_more": [
+     14,
+     2000
+    ]
+   },
+   "r2e-gym-agentica-org__DeepSWE-preview": {
+    "G3": [
+     143,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     19,
+     2000
+    ],
+    "n50|claims_more": [
+     26,
+     2000
+    ]
+   },
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0": {
+    "G3": [
+     170,
+     200
+    ],
+    "n500|claims_less": [
+     2,
+     200
+    ],
+    "n500|claims_more": [
+     2,
+     200
+    ],
+    "n50|claims_less": [
+     15,
+     2000
+    ],
+    "n50|claims_more": [
+     14,
+     2000
+    ]
+   },
+   "r2e-gym-mistral_devstral-2512": {
+    "G3": [
+     130,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     13,
+     2000
+    ],
+    "n50|claims_more": [
+     8,
+     2000
+    ]
+   },
+   "r2e-gym-mistral_devstral-2512__temp0": {
+    "G3": [
+     129,
+     200
+    ],
+    "n500|claims_less": [
+     0,
+     200
+    ],
+    "n500|claims_more": [
+     0,
+     200
+    ],
+    "n50|claims_less": [
+     7,
+     2000
+    ],
+    "n50|claims_more": [
+     8,
+     2000
+    ]
+   }
+  },
+  "setups_over_limit": {
+   "n500|claims_less": 0,
+   "n500|claims_more": 0,
+   "n50|claims_less": 0,
+   "n50|claims_more": 0
+  },
+  "setups_over_limit_any": 0,
+  "stakes": "scaled_1"
+ },
+ "criteria": {
+  "scaled_1": {
+   "G1": {
+    "n500|claims_less": [
+     9,
+     2400
+    ],
+    "n500|claims_more": [
+     8,
+     2400
+    ],
+    "n50|claims_less": [
+     132,
+     24000
+    ],
+    "n50|claims_more": [
+     141,
+     24000
+    ]
+   },
+   "G1_met": true,
+   "G1_over": [],
+   "G2": {
+    "n500|loss10|claims_less": [
+     18,
+     1800
+    ],
+    "n500|loss10|claims_more": [
+     7,
+     1800
+    ],
+    "n500|loss2|claims_less": [
+     14,
+     2400
+    ],
+    "n500|loss2|claims_more": [
+     10,
+     2400
+    ],
+    "n500|loss5|claims_less": [
+     19,
+     2400
+    ],
+    "n500|loss5|claims_more": [
+     13,
+     2400
+    ],
+    "n50|loss10|claims_less": [
+     118,
+     18800
+    ],
+    "n50|loss10|claims_more": [
+     72,
+     18800
+    ],
+    "n50|loss2|claims_less": [
+     143,
+     24000
+    ],
+    "n50|loss2|claims_more": [
+     112,
+     24000
+    ],
+    "n50|loss5|claims_less": [
+     140,
+     24000
+    ],
+    "n50|loss5|claims_more": [
+     122,
+     24000
+    ]
+   },
+   "G2_met": true,
+   "G2_over": [],
+   "G3": [
+    1914,
+    2400
+   ],
+   "G3_met": false,
+   "G4": {
+    "own": [
+     10525,
+     18800
+    ],
+    "shipped": [
+     9530,
+     18800
+    ]
+   },
+   "G4_met": true
+  },
+  "scaled_2": {
+   "G1": {
+    "n500|claims_less": [
+     21,
+     2400
+    ],
+    "n500|claims_more": [
+     13,
+     2400
+    ],
+    "n50|claims_less": [
+     161,
+     24000
+    ],
+    "n50|claims_more": [
+     167,
+     24000
+    ]
+   },
+   "G1_met": true,
+   "G1_over": [],
+   "G2": {
+    "n500|loss10|claims_less": [
+     18,
+     1800
+    ],
+    "n500|loss10|claims_more": [
+     9,
+     1800
+    ],
+    "n500|loss2|claims_less": [
+     23,
+     2400
+    ],
+    "n500|loss2|claims_more": [
+     13,
+     2400
+    ],
+    "n500|loss5|claims_less": [
+     23,
+     2400
+    ],
+    "n500|loss5|claims_more": [
+     16,
+     2400
+    ],
+    "n50|loss10|claims_less": [
+     115,
+     18800
+    ],
+    "n50|loss10|claims_more": [
+     87,
+     18800
+    ],
+    "n50|loss2|claims_less": [
+     171,
+     24000
+    ],
+    "n50|loss2|claims_more": [
+     137,
+     24000
+    ],
+    "n50|loss5|claims_less": [
+     162,
+     24000
+    ],
+    "n50|loss5|claims_more": [
+     146,
+     24000
+    ]
+   },
+   "G2_met": true,
+   "G2_over": [],
+   "G3": [
+    1922,
+    2400
+   ],
+   "G3_met": false,
+   "G4": {
+    "own": [
+     10286,
+     18800
+    ],
+    "shipped": [
+     9530,
+     18800
+    ]
+   },
+   "G4_met": true
+  },
+  "scaled_3": {
+   "G1": {
+    "n500|claims_less": [
+     16,
+     2400
+    ],
+    "n500|claims_more": [
+     9,
+     2400
+    ],
+    "n50|claims_less": [
+     121,
+     24000
+    ],
+    "n50|claims_more": [
+     124,
+     24000
+    ]
+   },
+   "G1_met": true,
+   "G1_over": [],
+   "G2": {
+    "n500|loss10|claims_less": [
+     17,
+     1800
+    ],
+    "n500|loss10|claims_more": [
+     7,
+     1800
+    ],
+    "n500|loss2|claims_less": [
+     15,
+     2400
+    ],
+    "n500|loss2|claims_more": [
+     10,
+     2400
+    ],
+    "n500|loss5|claims_less": [
+     20,
+     2400
+    ],
+    "n500|loss5|claims_more": [
+     12,
+     2400
+    ],
+    "n50|loss10|claims_less": [
+     95,
+     18800
+    ],
+    "n50|loss10|claims_more": [
+     56,
+     18800
+    ],
+    "n50|loss2|claims_less": [
+     131,
+     24000
+    ],
+    "n50|loss2|claims_more": [
+     105,
+     24000
+    ],
+    "n50|loss5|claims_less": [
+     125,
+     24000
+    ],
+    "n50|loss5|claims_more": [
+     108,
+     24000
+    ]
+   },
+   "G2_met": true,
+   "G2_over": [],
+   "G3": [
+    1868,
+    2400
+   ],
+   "G3_met": false,
+   "G4": {
+    "own": [
+     10051,
+     18800
+    ],
+    "shipped": [
+     9530,
+     18800
+    ]
+   },
+   "G4_met": true
+  },
+  "shipped": {
+   "G1": {
+    "n500|claims_less": [
+     13,
+     2400
+    ],
+    "n500|claims_more": [
+     4,
+     2400
+    ],
+    "n50|claims_less": [
+     103,
+     24000
+    ],
+    "n50|claims_more": [
+     94,
+     24000
+    ]
+   },
+   "G1_met": true,
+   "G1_over": [],
+   "G2": {
+    "n500|loss10|claims_less": [
+     6,
+     1800
+    ],
+    "n500|loss10|claims_more": [
+     5,
+     1800
+    ],
+    "n500|loss2|claims_less": [
+     12,
+     2400
+    ],
+    "n500|loss2|claims_more": [
+     10,
+     2400
+    ],
+    "n500|loss5|claims_less": [
+     8,
+     2400
+    ],
+    "n500|loss5|claims_more": [
+     12,
+     2400
+    ],
+    "n50|loss10|claims_less": [
+     81,
+     18800
+    ],
+    "n50|loss10|claims_more": [
+     53,
+     18800
+    ],
+    "n50|loss2|claims_less": [
+     125,
+     24000
+    ],
+    "n50|loss2|claims_more": [
+     99,
+     24000
+    ],
+    "n50|loss5|claims_less": [
+     108,
+     24000
+    ],
+    "n50|loss5|claims_more": [
+     102,
+     24000
+    ]
+   },
+   "G2_met": true,
+   "G2_over": [],
+   "G3": [
+    1522,
+    2400
+   ],
+   "G3_met": false,
+   "G4": {
+    "own": [
+     9530,
+     18800
+    ],
+    "shipped": [
+     9530,
+     18800
+    ]
+   },
+   "G4_met": true
+  },
+  "wide": {
+   "G1": {
+    "n500|claims_less": [
+     9,
+     2400
+    ],
+    "n500|claims_more": [
+     4,
+     2400
+    ],
+    "n50|claims_less": [
+     49,
+     24000
+    ],
+    "n50|claims_more": [
+     48,
+     24000
+    ]
+   },
+   "G1_met": true,
+   "G1_over": [],
+   "G2": {
+    "n500|loss10|claims_less": [
+     9,
+     1800
+    ],
+    "n500|loss10|claims_more": [
+     5,
+     1800
+    ],
+    "n500|loss2|claims_less": [
+     8,
+     2400
+    ],
+    "n500|loss2|claims_more": [
+     8,
+     2400
+    ],
+    "n500|loss5|claims_less": [
+     8,
+     2400
+    ],
+    "n500|loss5|claims_more": [
+     10,
+     2400
+    ],
+    "n50|loss10|claims_less": [
+     35,
+     18800
+    ],
+    "n50|loss10|claims_more": [
+     23,
+     18800
+    ],
+    "n50|loss2|claims_less": [
+     51,
+     24000
+    ],
+    "n50|loss2|claims_more": [
+     41,
+     24000
+    ],
+    "n50|loss5|claims_less": [
+     57,
+     24000
+    ],
+    "n50|loss5|claims_more": [
+     50,
+     24000
+    ]
+   },
+   "G2_met": true,
+   "G2_over": [],
+   "G3": [
+    1704,
+    2400
+   ],
+   "G3_met": false,
+   "G4": {
+    "own": [
+     7884,
+     18800
+    ],
+    "shipped": [
+     9530,
+     18800
+    ]
+   },
+   "G4_met": false
+  }
+ },
+ "headline": {
+  "X": 8,
+  "X_prime": 8,
+  "Y": 9,
+  "Y_prime": 5,
+  "Z": 1914,
+  "Z_comparisons": 2400,
+  "comparisons": 2400,
+  "comparisons_prime": 800
+ },
+ "part_T": {
+  "largest_budget": {
+   "gpt-4o-airline": 2,
+   "gpt-4o-retail": 2,
+   "sonnet-35-new-airline": 4,
+   "sonnet-35-new-retail": 4
+  },
+  "per_setup": {
+   "gpt-4o-airline": {
+    "scaled_1": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    },
+    "shipped": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    }
+   },
+   "gpt-4o-retail": {
+    "scaled_1": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    },
+    "shipped": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    }
+   },
+   "sonnet-35-new-airline": {
+    "scaled_1": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    },
+    "shipped": {
+     "class_A": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 0,
+      "claims_more": 0,
+      "comparisons": 200
+     }
+    }
+   },
+   "sonnet-35-new-retail": {
+    "scaled_1": {
+     "class_A": {
+      "claims_less": 5,
+      "claims_more": 8,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 5,
+      "claims_more": 5,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 8,
+      "claims_more": 6,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 4,
+      "claims_more": 4,
+      "comparisons": 200
+     }
+    },
+    "shipped": {
+     "class_A": {
+      "claims_less": 6,
+      "claims_more": 4,
+      "comparisons": 200
+     },
+     "loss10": {
+      "claims_less": 5,
+      "claims_more": 5,
+      "comparisons": 200
+     },
+     "loss2": {
+      "claims_less": 6,
+      "claims_more": 5,
+      "comparisons": 200
+     },
+     "loss5": {
+      "claims_less": 1,
+      "claims_more": 4,
+      "comparisons": 200
+     }
+    }
+   }
+  },
+  "pooled": {
+   "scaled_1": {
+    "class_A": {
+     "claims_less": 5,
+     "claims_more": 8,
+     "comparisons": 800
+    },
+    "loss10": {
+     "claims_less": 5,
+     "claims_more": 5,
+     "comparisons": 800
+    },
+    "loss2": {
+     "claims_less": 8,
+     "claims_more": 6,
+     "comparisons": 800
+    },
+    "loss5": {
+     "claims_less": 4,
+     "claims_more": 4,
+     "comparisons": 800
+    }
+   },
+   "shipped": {
+    "class_A": {
+     "claims_less": 6,
+     "claims_more": 4,
+     "comparisons": 800
+    },
+    "loss10": {
+     "claims_less": 5,
+     "claims_more": 5,
+     "comparisons": 800
+    },
+    "loss2": {
+     "claims_less": 6,
+     "claims_more": 5,
+     "comparisons": 800
+    },
+    "loss5": {
+     "claims_less": 1,
+     "claims_more": 4,
+     "comparisons": 800
+    }
+   }
+  },
+  "pooled_class_A_larger_share": [
+   8,
+   800
+  ],
+  "reading": "no sign of a problem"
+ },
+ "skipped_planted": [
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "all",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s0",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s2",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s5",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s6",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s7",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s8",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B",
+   "s9",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "all",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s0",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s2",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s5",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s6",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s7",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s8",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-Qwen_Qwen3-32B-temp0",
+   "s9",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s2",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "nano-agent-agentica-org_DeepSWE-Preview__temp0",
+   "s9",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-Qwen_Qwen3-32B",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-Qwen_Qwen3-32B__temp0",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "all",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s0",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s2",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s3",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s5",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ],
+  [
+   "r2e-gym-agentica-org__DeepSWE-preview__temp0",
+   "s9",
+   10,
+   [
+    1,
+    2,
+    3,
+    5
+   ]
+  ]
+ ],
+ "skipped_planted_T": [],
+ "stakes": {
+  "n115|k1": {
+   "scaled_1": [
+    32
+   ],
+   "scaled_2": [
+    32
+   ],
+   "scaled_3": [
+    25,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n115|k2": {
+   "scaled_1": [
+    25
+   ],
+   "scaled_2": [
+    25,
+    32
+   ],
+   "scaled_3": [
+    18,
+    25,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n115|k3": {
+   "scaled_1": [
+    20
+   ],
+   "scaled_2": [
+    20,
+    29
+   ],
+   "scaled_3": [
+    14,
+    20,
+    29
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n115|k4": {
+   "scaled_1": [
+    18
+   ],
+   "scaled_2": [
+    18,
+    25
+   ],
+   "scaled_3": [
+    12,
+    18,
+    25
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n500|k1": {
+   "scaled_1": [
+    17
+   ],
+   "scaled_2": [
+    17,
+    24
+   ],
+   "scaled_3": [
+    12,
+    17,
+    24
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n500|k2": {
+   "scaled_1": [
+    12
+   ],
+   "scaled_2": [
+    12,
+    17
+   ],
+   "scaled_3": [
+    8,
+    12,
+    17
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n500|k3": {
+   "scaled_1": [
+    10
+   ],
+   "scaled_2": [
+    10,
+    14
+   ],
+   "scaled_3": [
+    7,
+    10,
+    14
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n500|k5": {
+   "scaled_1": [
+    7
+   ],
+   "scaled_2": [
+    7,
+    11
+   ],
+   "scaled_3": [
+    5,
+    7,
+    11
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n50|k1": {
+   "scaled_1": [
+    32
+   ],
+   "scaled_2": [
+    32
+   ],
+   "scaled_3": [
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n50|k2": {
+   "scaled_1": [
+    32
+   ],
+   "scaled_2": [
+    32
+   ],
+   "scaled_3": [
+    27,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n50|k3": {
+   "scaled_1": [
+    31
+   ],
+   "scaled_2": [
+    31,
+    32
+   ],
+   "scaled_3": [
+    22,
+    31,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n50|k4": {
+   "scaled_1": [
+    27
+   ],
+   "scaled_2": [
+    27,
+    32
+   ],
+   "scaled_3": [
+    19,
+    27,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "n50|k5": {
+   "scaled_1": [
+    24
+   ],
+   "scaled_2": [
+    24,
+    32
+   ],
+   "scaled_3": [
+    17,
+    24,
+    32
+   ],
+   "shipped": [
+    16,
+    32
+   ],
+   "wide": [
+    4,
+    8,
+    16,
+    32
+   ]
+  }
+ }
+}

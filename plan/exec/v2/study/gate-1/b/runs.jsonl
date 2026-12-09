@@ -1,0 +1,4 @@
+{"n":115,"run_totals":[71,71,69,67],"setup":"gpt-4o-retail"}
+{"n":115,"run_totals":[84,81,81,79,81,70,86,75],"setup":"sonnet-35-new-retail"}
+{"n":50,"run_totals":[21,22,20,21],"setup":"gpt-4o-airline"}
+{"n":50,"run_totals":[25,20,22,24,23,23,21,26],"setup":"sonnet-35-new-airline"}
