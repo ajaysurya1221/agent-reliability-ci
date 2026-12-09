@@ -80,7 +80,7 @@ VERDICT: PASS (exit 0)
 
 By round 2, GPT-5.4 had failed 11 task runs that Opus 4.6 passed (minus) and passed 10 that it failed (plus). The PASS score (`PASS wealth` in the output) then crossed its bar of 40: not worse by ten points or more on these tasks, so PASS, and the trials of rounds 3 to 5 were not used. PASS never means better. Equal totals say no more than that the two runs scored the same; the pairs count where they disagreed, and the verdict says whether that disagreement leaves room for a loss of the margin or more. Had the minus pairs outweighed the plus pairs by enough, the answer would have been BLOCK. The task list shows where GPT-5.4 did worse in rounds 1 and 2: `regex-chess` passed both times with Opus 4.6 and failed both times with GPT-5.4. As its first line says, the verdict is descriptive: the rule was written after these results existed, so the error bound is not claimed. Provenance, licence and the full output: [the example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md).
 
-For your own harbor jobs, `arci convert --from harbor JOB --out FILE` turns each job folder into such a file ([harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md)). It is not in the PyPI release, 3.6.0; until the next release, install from GitHub: `pip install git+https://github.com/ajaysurya1221/agent-reliability-ci`. The `pip install .` above already has it. Both installs still report version 3.6.0.
+For your own harbor jobs, `arci convert --from harbor JOB --out FILE` turns each job folder into such a file ([harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md)). It is in agent-reliability-ci 3.7.0 and later: `pip install agent-reliability-ci`.
 
 ### 3 · Can I trust my LLM judge?
 
@@ -102,7 +102,7 @@ arci check-judge: BLOCK
 ...
 ```
 
-It exits 1: this judge flips too often to gate on, and the listed tasks are the rubric items to fix first. `arci check-judge` is not in the PyPI release, 3.6.0; until the next release, install from GitHub: `pip install git+https://github.com/ajaysurya1221/agent-reliability-ci` (it still reports version 3.6.0). [check-judge recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
+It exits 1: this judge flips too often to gate on, and the listed tasks are the rubric items to fix first. `arci check-judge` is in agent-reliability-ci 3.7.0 and later: `pip install agent-reliability-ci`. [check-judge recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 
 ### Gate it in CI
 
@@ -111,7 +111,7 @@ PASS exits 0 when the evidence puts the mean loss below your margin on these tas
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.6.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.7.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -135,7 +135,7 @@ In a synthetic regression where the new version loses 17 points but still passes
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds |
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
-| harbor job folders (Terminal-Bench), one per agent | [`arci convert --from harbor`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md) (not in PyPI 3.6.0; until the next release, install from GitHub) | A descriptive verdict on the saved trials, with repeated trials as rounds |
+| harbor job folders (Terminal-Bench), one per agent | [`arci convert --from harbor`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md) (3.7.0 and later) | A descriptive verdict on the saved trials, with repeated trials as rounds |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
 | Labels from grading the same frozen outputs three or more times with a model judge | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md) | PASS, BLOCK or INCONCLUSIVE on whether the judge agrees with itself often enough to gate on, and the tasks it flipped on |
 
@@ -173,7 +173,7 @@ Stronger gates (3.5 and later):
 - `--floor 0.8` makes PASS require evidence that the new version’s mean pass rate exceeds 80% as well as meeting the loss margin.
 - `--critical TASK_ID` lets evidence of a loss on that task veto a suite PASS.
 - `--cluster round` allows tasks in the same round to fail together, at the price of about 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
-- `--judge-check RUN1 RUN2 RUN3` (not in PyPI 3.6.0; install from GitHub until the next release) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
+- `--judge-check RUN1 RUN2 RUN3` (3.7.0 and later) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 - `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round; the final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 
 ## Real runs, misses included

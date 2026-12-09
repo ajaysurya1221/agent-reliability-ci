@@ -7,6 +7,9 @@ judge, not from your change.
 `arci check-judge` asks one question before you gate on a judge: **is the share of tasks whose
 labels disagree across repeated grading of the same outputs below a limit you choose?**
 
+The command, and `arci check-change --judge-check`, are in `agent-reliability-ci` 3.7.0 and
+later (`pip install agent-reliability-ci`).
+
 ## 1 · Freeze the outputs
 
 Run your agent once and save every answer. From here on, nothing calls the agent.
