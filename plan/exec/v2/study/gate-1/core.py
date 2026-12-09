@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gate-0"))
 
-import gate0  # noqa: E402
-from gate0 import BAR, BLOCK, DELTA_J, GRID, OPEN, PASS, TAU_J  # noqa: E402
+import gate0
+from gate0 import BAR, BLOCK, DELTA_J, GRID, OPEN, PASS, TAU_J
 
 UNIT = 64  # stakes are multiples of 1/64
 CAP = 32  # no stake above 1/2
