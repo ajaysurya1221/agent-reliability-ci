@@ -89,7 +89,7 @@ def scaled(counts: list[dict[str, Any]]) -> dict[str, Any]:
 
 def test_registered_bars() -> None:
     assert tables.ERROR_BOUND == (25, 1000)
-    assert tables.G3_BAR == (75, 100)
+    assert tables.G3_BAR == (1935, 2400)
     assert tables.G4_SLACK == (3, 100)
     assert tables.READING_HIGH == (6, 100)
     assert tables.READING_LOW == tables.ERROR_BOUND
@@ -170,15 +170,14 @@ def test_missing_numbers_give_none_unless_one_fails() -> None:
 
 
 def test_g3_boundary() -> None:
-    assert tables.reaches(1800, 2400) is True  # the registration's own example
-    assert tables.reaches(1799, 2400) is False
+    assert tables.reaches(1935, 2400) is True  # the registered count
+    assert tables.reaches(1934, 2400) is False
     assert tables.reaches(0, 0) is None
-    on = scaled(full(n500_loss5={"block": {"scaled_1": 150, "shipped": 149}}))
-    assert on["G3"] == [150, 200] and on["G3_met"] is True
-    assert tables.criteria(full(n500_loss5={"block": {"scaled_1": 150, "shipped": 149}}))[
-        "shipped"
-    ]["G3_met"] is False
-    assert scaled(full(n500_loss5={"block": 149}))["G3_met"] is False
+    on = scaled(full(n500_loss5={"block": {"scaled_1": 162, "shipped": 161}}))
+    assert on["G3"] == [162, 200] and on["G3_met"] is True
+    both = tables.criteria(full(n500_loss5={"block": {"scaled_1": 162, "shipped": 161}}))
+    assert both["shipped"]["G3_met"] is False
+    assert scaled(full(n500_loss5={"block": 161}))["G3_met"] is False
 
 
 def test_g3_counts_only_five_point_losses_on_500_tasks() -> None:
@@ -386,7 +385,7 @@ def write(path: Path, rows: list[dict[str, Any]]) -> None:
 def test_main_writes_both_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     counts = full(
         n500_loss0={"more": 5},
-        n500_loss5={"block": {"scaled_1": 150, "shipped": 100}},
+        n500_loss5={"block": {"scaled_1": 162, "shipped": 100}},
         n50_loss10={"block": {"scaled_1": 94, "shipped": 100}},
     )
     counts += [row(500, k=1, loss=loss, splits=90, block=9) for loss in (0, 2, 5, 10)]
@@ -423,9 +422,9 @@ def test_main_writes_both_files(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert "### gpt-4o-airline: 50 tasks, 2 runs per side" in text
     assert "Passes of each run: 1, 2." in text
     assert "| scaled_1 | 5 of 200 (2.50%) | met |" in text
-    assert "150 of 200 (75.00%) | met | 94 of 200 (47.00%) | 100 of 200 (50.00%) | met |" in text
-    # 500 tasks, one run per side: every gate row, B / P / U to two decimals.
-    assert text.count("10.00% / 0.00% / 90.00% | 10.00% / 0.00% / 90.00%") == len(SETS)
+    assert "162 of 200 (81.00%) | met | 94 of 200 (47.00%) | 100 of 200 (50.00%) | met |" in text
+    # 500 tasks, one run per side: four cells in each stake set's row, to two decimals.
+    assert text.count("| 10.00% / 0.00% / 90.00% ") == 4 * len(SETS)
     assert "| Two-margin paired test, one look | 0.00% / 0.00% / 100.00% |" in text
     assert "| 500 | 5 | 16, 32 | 4, 8, 16, 32 | 7 | 7 | 7 |" in text
     assert f"Registered reading: {tables.READING_AT_MOST_LOW}." in text

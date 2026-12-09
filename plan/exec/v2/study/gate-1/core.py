@@ -33,12 +33,9 @@ CANDIDATES = {
 
 
 def stake_unit(n: int, planned: int, num: int, den: int) -> int:
-    """The largest a in 1..CAP with (a/64)^2 * n * planned * num/den <= HORIZON."""
+    """The largest a in 1..CAP with (a/64)^2 * n * planned * num/den <= HORIZON, or 1 if none."""
     limit = HORIZON * UNIT * UNIT * den
-    a = min(CAP, math.isqrt(limit // (n * planned * num)))
-    while a > 1 and a * a * n * planned * num > limit:
-        a -= 1
-    return max(a, 1)
+    return max(1, min(CAP, math.isqrt(limit // (n * planned * num))))
 
 
 def stake_set(rule: str, n: int, planned: int) -> tuple[int, ...]:
@@ -54,6 +51,8 @@ def crossed(stakes: tuple[int, ...], side: str, j: int, minus: int, zero: int, p
 
     side "block": factors 1 - q(d + m)/(1 + m). side "pass": factors 1 + q(d + m)/(1 - m).
     """
+    if not -GRID < j < GRID:
+        raise ValueError("margin outside the grid")
     pairs = minus + zero + plus
     scale = UNIT * (GRID + j if side == "block" else GRID - j)
     total = 0

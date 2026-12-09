@@ -29,6 +29,12 @@ TAU_MANIFEST = HERE / "MANIFEST.sha256"
 LOSSES = (2, 5, 10)
 SPLITS = 200
 FILES = ("counts.jsonl", "runs.jsonl")
+TAU_SHAPE = {  # setup: (tasks, trials), as registered
+    "gpt-4o-airline": (50, 4),
+    "gpt-4o-retail": (115, 4),
+    "sonnet-35-new-airline": (50, 8),
+    "sonnet-35-new-retail": (115, 8),
+}
 
 
 def stake_sets(n: int, planned: int) -> dict[str, tuple[int, ...]]:
@@ -103,7 +109,12 @@ def is_pass(reward: object) -> bool:
     return isinstance(reward, int | float) and not isinstance(reward, bool) and reward == 1
 
 
+def whole(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def load_tau(directory: Path, manifest: Path) -> list[Suite]:
+    """The four registered setups; stops unless every structural rule of the text holds."""
     suites: list[Suite] = []
     for line in manifest.read_text(encoding="utf-8").splitlines():
         sha, name, _size, _source = line.split("  ", 3)
@@ -111,8 +122,13 @@ def load_tau(directory: Path, manifest: Path) -> list[Suite]:
         if hashlib.sha256(body).hexdigest() != sha:
             raise SystemExit(f"hash mismatch: {name}")
         records = json.loads(body)
+        if not all(whole(r.get("task_id")) and whole(r.get("trial")) for r in records):
+            raise SystemExit(f"{name}: a task_id or trial is not an integer")
         tasks = tuple(sorted({record["task_id"] for record in records}))
         trials = sorted({record["trial"] for record in records})
+        setup = name.removesuffix(".json")
+        if TAU_SHAPE.get(setup) != (len(tasks), len(trials)):
+            raise SystemExit(f"{name}: not the registered numbers of tasks and trials")
         index = {task: i for i, task in enumerate(tasks)}
         seen: set[tuple[int, int]] = set()
         runs = dict.fromkeys(trials, 0)
@@ -121,11 +137,13 @@ def load_tau(directory: Path, manifest: Path) -> list[Suite]:
             if key in seen:
                 raise SystemExit(f"{name}: task and trial listed twice: {key}")
             seen.add(key)
-            if is_pass(record["reward"]):
+            if is_pass(record.get("reward")):
                 runs[record["trial"]] |= 1 << index[record["task_id"]]
         if len(seen) != len(tasks) * len(trials):
             raise SystemExit(f"{name}: not every task has every trial")
-        suites.append(Suite(name.removesuffix(".json"), tasks, tuple(runs[t] for t in trials)))
+        suites.append(Suite(setup, tasks, tuple(runs[t] for t in trials)))
+    if sorted(suite.setup for suite in suites) != sorted(TAU_SHAPE):
+        raise SystemExit("the manifest does not name exactly the four registered files")
     return sorted(suites, key=lambda suite: suite.setup)
 
 

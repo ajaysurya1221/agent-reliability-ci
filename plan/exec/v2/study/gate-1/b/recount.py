@@ -78,7 +78,7 @@ TAU_SETUPS = {
 TAU_BUDGETS = {4: (1, 2), 8: (1, 2, 3, 4)}
 
 
-def H(s: str) -> str:  # noqa: N802 - the registration's name
+def H(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
@@ -190,10 +190,8 @@ def wealth_exact(x: int, z: int, y: int, j: int, stakes: tuple[int, ...], side: 
         q = Fraction(a, STAKE_DEN)
         prod = Fraction(1)
         for d, cnt in ((-1, x), (0, z), (1, y)):
-            if side == "block":
-                f = 1 - q * (d + m) / (1 + m)
-            else:
-                f = 1 + q * (d + m) / (1 - m)
+            sign = 1 if side == "block" else -1
+            f = 1 - sign * q * (d + m) / (1 + sign * m)
             prod *= f**cnt
         total += prod
     return total / len(stakes)

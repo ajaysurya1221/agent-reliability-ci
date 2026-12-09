@@ -17,7 +17,7 @@ from typing import Any
 
 # The registered bars, each as (numerator, denominator).
 ERROR_BOUND = (25, 1000)  # G1, G2: a wrong-statement share is at most 2.5%
-G3_BAR = (75, 100)  # G3: BLOCK on at least 75% of planted 5-point losses, 500 tasks
+G3_BAR = (1935, 2400)  # G3: BLOCK on at least 1,935 of 2,400 planted 5-point losses, 500 tasks
 G4_SLACK = (3, 100)  # G4: at most 3 points under the shipped stakes, 50 tasks
 READING_HIGH = (6, 100)  # part T: a pooled share over 6% is read as evidence against
 READING_LOW = ERROR_BOUND  # part T: a pooled share at or under 2.5% is read as no sign
@@ -99,7 +99,7 @@ def within(part: int, whole: int) -> bool | None:
 
 
 def reaches(part: int, whole: int) -> bool | None:
-    """G3: is part/whole at least 75% (75% itself included)? None with no comparisons."""
+    """G3: is part/whole at least 1,935/2,400 (the bar included)? None with no comparisons."""
     return part * G3_BAR[1] >= G3_BAR[0] * whole if whole else None
 
 
@@ -328,7 +328,7 @@ def criteria_table(summary: dict[str, Any]) -> list[str]:
     lines += [
         "",
         f"Bars: G1 and G2 at most {100 * num / den:g}% each; G3 at least "
-        f"{100 * G3_BAR[0] / G3_BAR[1]:g}%; G4 at least the shipped share minus "
+        f"{G3_BAR[0]:,} of {G3_BAR[1]:,}; G4 at least the shipped share minus "
         f"{100 * G4_SLACK[0] / G4_SLACK[1]:g} points.",
         "",
     ]

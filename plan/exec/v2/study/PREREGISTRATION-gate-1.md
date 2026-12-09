@@ -38,7 +38,8 @@ of tasks `n` and on a planned number of rounds `K`.
 For `n`, `K` and a multiple `c = num/den`, the **scaled stake** is `a/64` with `a` the
 largest integer from 1 to 32 for which `a² · n · K · num ≤ 37 · 4096 · den`, and `a = 1` if
 there is none. (37 stands for `2·ln 40 / v0` with a guessed flip share `v0 = 1/5`.) The
-planned number of rounds `K` is the budget `k` of the comparison.
+planned number of rounds `K` is the budget `k` of the comparison, and `n` is the size of the
+row's task set (50 or 500 in part K; 50 or 115 in part T).
 
 Five stake sets are counted. Repeated values of `a` in a set are kept once.
 
@@ -100,24 +101,32 @@ separated by two spaces.
 
 - **Outcome.** A task **passes** in a trial if that record's `reward` is a JSON number equal
   to 1. Anything else is a fail, including a `reward` that is not a number. `true` is not a
-  number here. The repository's own `run.py` counts success the same way.
+  number here. A record without `reward` is a fail.
 - **Tasks and runs.** A setup's tasks are its distinct `task_id` values in ascending
   numeric order. Its runs are its trials in ascending numeric order: run 0 is the lowest
-  trial number. Every pair of task and trial must appear exactly once.
+  trial number. In every hashed string below, `run` is that run number (`0 … R−1`), and
+  `task_id` is the value in the file, written in decimal. The count stops with an error
+  unless: the manifest names exactly the four files above; every `task_id` and `trial` is a
+  JSON integer (not `true` or `false`); each file has the numbers of tasks and trials in the
+  table; and every pair of task and trial appears exactly once. (The structure check of
+  `fetch.py`, which reads no `reward`, showed that all of this holds, with tasks numbered
+  from 0 and trials from 0.)
 - **Task set.** The whole task list only, named `all`.
 - **Budgets.** `k = 1` and `2` for a setup with 4 trials; `k = 1, 2, 3, 4` for one with 8.
 - **Class A.** With `R` runs: for `k = 1`, all ordered pairs (old run `b`, new run `c`),
   `b ≠ c`, with `b` ascending and then `c` ascending; split number `i` counts them from 0.
   For `k ≥ 2`, splits `i = 0 … 199`: order the run numbers `0 … R−1` by
-  `H("gate-1|T|A|" + setup + "|k=" + k + "|i=" + i + "|run=" + run)`; the first `k` are the
-  old runs, the next `k` the new runs. With few runs many of the 200 splits repeat one
+  `H("gate-1|T|A|" + setup + "|k=" + k + "|i=" + i + "|run=" + run)`; the first `k`, in that
+  order, are the old runs, and the next `k`, in that order, the new runs. With few runs many of the 200 splits repeat one
   another. They are all counted.
-- **Class B.** As in Gate-0, with `R` in place of ten. `P` is the setup's number of passes
-  over all `R` runs. A loss `L` (2, 5, 10) is skipped when `100·P < 2·L·R·n`. For split `i`
+- **Class B.** As in Gate-0, with `R` in place of ten, on the class A splits of part T
+  (same `k` and `i`). Only passes of new-side runs are drawn. `P` is the setup's number of
+  passes over all `R` runs. A loss `L` (2, 5, 10) is skipped when `100·P < 2·L·R·n`. For split `i`
   at budget `k`, a new-side run with run number `run` and a task with id `task_id`, the draw
   `u` is the first 16 hex digits of
   `H("gate-1|T|flip|" + setup + "|k=" + k + "|i=" + i + "|" + task_id + "|run=" + run)` as
-  an integer. The outcome becomes a fail when `u·100·P < L·R·n·2^64`.
+  an integer. The outcome becomes a fail when `u·100·P < L·R·n·2^64`. A skipped loss
+  leaves the setup's class A rows and its other losses in place.
 - The classical gates are not counted in part T. Their constants are fixed only for 50 and
   500 tasks and the budgets of Gate-0.
 
@@ -143,9 +152,15 @@ separated by two spaces.
     after the fact, gave 84.5%.
   - The decision rate depends mostly on how often a task flips between two runs. Where pairs
     disagree on 37% of tasks, `scaled_1` blocked 41.8%, `tost_bonf` 49.3% and `shipped` 9.1%.
-  - Smaller stakes use more of the 2.5% allowance. Simulated wrong-statement shares of
-    `scaled_1` reached 2.0% in single cells, against 1.6% for `shipped`.
-  - On 50 tasks and five rounds `scaled_1` was within a few points of `shipped` everywhere.
+  - The largest simulated wrong-statement share in a single cell was 2.0% for `scaled_1`
+    and 1.6% for `shipped`. Both were at ten planned rounds, a budget not counted here, in
+    cells of 500 comparisons.
+  - On 50 tasks and five rounds, the BLOCK share of `scaled_1` on planted losses was between
+    1.7 points under and 7.0 points over that of `shipped`. Its PASS share on an agent's own
+    rerun was between 4.3 points under and 3.2 points over.
+  - `sim/README.md` and `sim/selection.json` are the record of the selection rule in its
+    first form, so they say that no candidate is eligible. The amended result can be
+    recomputed from `sim/grid.json`.
 - Whole-study simulations of part K at 500 tasks
   ([gate-1/study_noise.py](gate-1/study_noise.py)) and of part T
   ([gate-1/sim_tau.py](gate-1/sim_tau.py)); their numbers are quoted with the criteria.
@@ -166,9 +181,10 @@ with a newline, lines sorted in byte order. The recount must reproduce both byte
   - `interval`: an object with one key per stake set, each an object with `claims_more`
     (comparisons with `lo ≥ truth`), `claims_less` (`hi ≤ truth`), `lo_sum` and `hi_sum`.
     `truth` is `2·loss` on the `j` grid.
-  A skipped combination has no row.
-- `runs.jsonl`: for each part T setup: `setup`, `n` and `run_totals` (passes of each run, in
-  run order).
+  A row has exactly these keys. All five stake-set names appear in every row, also when two
+  of them are the same set. A skipped combination has no row.
+- `runs.jsonl`: one row for each part T setup, with exactly three keys: `setup`, `n` and
+  `run_totals` (passes of each run over all `n` tasks, in run order).
 
 [gate-1/tables.py](gate-1/tables.py) turns these files into the criteria and tables. It reads
 nothing else.
@@ -177,7 +193,9 @@ nothing else.
 
 "Pooled" means summed over the 12 setups of part K, and for 50 tasks also over the ten
 subsets. Part K criteria are judged at `k = 5`. "At most 2.5%" includes 2.5% exactly. A
-criterion with several numbers fails if any of them is over its bound.
+criterion with several numbers fails if any of them is over its bound. A skipped combination
+is left out of pooled numbers. A number with no comparisons is "not judged", and a criterion
+with such a number and no failing number is "not judged".
 
 - **G1 (error bound, an agent against itself; it can fail).** Part K, class A, `scaled_1`:
   the pooled share of comparisons with `claims_more` is at most 2.5%, and the share with
@@ -191,7 +209,8 @@ criterion with several numbers fails if any of them is over its bound.
   10-point losses that `scaled_1` blocks is at least the share `shipped` blocks, minus 3
   points.
 - **Part T is reported, not judged as pass or fail.** For each setup at its largest budget,
-  and pooled over the four setups (800 comparisons), the result gives the two
+  and pooled over the four setups (800 comparisons; fewer for a planted loss that a setup
+  skips), the result gives the two
   wrong-statement shares of `scaled_1` and of `shipped`, for class A and for each planted
   loss. With 4 or 8 runs per setup the 200 splits are few distinct comparisons. In 200
   simulated studies of this shape with every assumption true, the larger of the two class A
@@ -200,19 +219,23 @@ criterion with several numbers fails if any of them is over its bound.
   reported as evidence against the bound on these records; a share between 2.5% and 6% as
   inside what chance gives in a study this small; a share at or under 2.5% as no sign of a
   problem. None of the three is a proof.
+  **Part T does not test the small stake of the headline.** At these budgets `scaled_1` is
+  32/64 and 25/64 (50 and 115 tasks, two rounds) and 27/64 and 18/64 (four rounds). The 7/64
+  stake used on 500 tasks appears nowhere on the fresh records. Part T tests the stake rule
+  on small suites only.
 
 Where the bars came from:
 
 - 2.5% is the proof's bound.
 - 1,935 in G3: see the next section.
-- 3 points in G4 was fixed in the plan before any simulation. In simulation `scaled_1` was
-  ahead of `shipped` on 10-point losses at 50 tasks on four of five patterns and 0.5 points
-  ahead on the fifth.
+- 3 points in G4 was fixed in [gate-1/SELECTION.md](gate-1/SELECTION.md) before any
+  simulation. In simulation `scaled_1` was ahead of `shipped` on 10-point losses at 50 tasks
+  on all five patterns: by 2.4 to 5.3 points on four, by 0.5 points on the steady one.
 
 ## The G3 bar and what is expected
 
-The plan fixed the rule for this bar before any simulation: the 10th percentile of the
-headline's count across simulated whole studies. [gate-1/study_noise.py](gate-1/study_noise.py)
+[gate-1/SELECTION.md](gate-1/SELECTION.md) fixed the rule for this bar before any simulation:
+the 10th percentile of the headline's count across simulated whole studies. [gate-1/study_noise.py](gate-1/study_noise.py)
 simulated 100 studies shaped like part K at 500 tasks (12 setups, 10 runs, the Gate-0 hand-made
 pass rates, independent tasks). Output: [gate-1/sim/study-noise.json](gate-1/sim/study-noise.json).
 
@@ -225,9 +248,9 @@ pass rates, independent tasks). Output: [gate-1/sim/study-noise.json](gate-1/sim
 **The bar is probably too high for these records, and it stays.** Gate-0 already showed that
 `shipped` blocked 1,522 on the real records. That is below every one of the 100 simulated
 studies. So the real records are harder than the simulation, by about 2.7 points for
-`shipped`. If `scaled_1` loses the same amount, it lands near 79.5%, just under the bar.
-Lowering the bar because of that would be using the seen records to set it. The plan had
-guessed that the rule would give about 75%; the rule gave 80.6%, and the rule is kept.
+`shipped`. If `scaled_1` loses the same amount, it lands near 79.6%, just under the bar.
+Lowering the bar because of that would be using the seen records to set it. The rule is
+kept.
 
 The same simulation with drift between runs
 ([gate-1/sim/drift-0.5.json](gate-1/sim/drift-0.5.json), `drift-0.75.json`, `drift-1.json`,
@@ -245,7 +268,7 @@ registration said.
 > rerun in X of 2,400 comparisons and better in Y of 2,400 (2.5% is 60 each). These records
 > had been counted before with the released stakes. On fresh tau-bench reruns, 4 or 8 per
 > setup, the same interval was wrong about an agent against itself in X′ and Y′ of 800
-> comparisons.
+> comparisons; the stakes there were 18/64 to 32/64, not the 7/64 used on 500 tasks.
 
 ## Secondary counts (descriptive)
 
@@ -268,8 +291,10 @@ registration said.
   byte. If they differ, this text decides which program is right, and the difference and
   its cause are reported.
 - For `shipped`, `wide`, `tost`, `tost_bonf` and `run_t`, the part K rows must equal Gate-0's
-  published counts ([gate-0/a/counts.jsonl](gate-0/a/counts.jsonl)). A difference is a
-  program error and is reported.
+  published counts ([gate-0/a/counts.jsonl](gate-0/a/counts.jsonl)): `shipped` against
+  Gate-0's `arci_2_5`, `wide` against `arci_2_5_wide`, in the gate counts and in the
+  interval's `claims_more`, `claims_less`, `lo_sum` and `hi_sum`. A difference is a program
+  error and is reported.
 - Programs, tests and simulation outputs are frozen by hash in `gate-1/HASHES.sha256`,
   pushed with this page. The push receipt is stored before the count runs.
 - The count is run once. If the program fails, the failure and the fix are reported.
@@ -299,7 +324,7 @@ Maintainer: none given.
   simulation. The constant 37 rests on a guessed flip share of 1/5.
 - **That the bound holds in general.** Part K is three open-weight models, two scaffolds,
   one benchmark, one campaign. Part T is two hosted models on one benchmark with a simulated
-  user, 4 or 8 runs each.
+  user, 4 or 8 runs each, on 50 and 115 tasks, where the scaled stake is 18/64 or more.
 - **Anything about a suite that changes size, or a planned number of rounds chosen after
   looking.** The proof addendum excludes both. Running a subset of a suite changes the
   stake.
