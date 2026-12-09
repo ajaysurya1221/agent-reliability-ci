@@ -186,7 +186,7 @@ criterion with several numbers fails if any of them is over its bound.
   loss of 2, 5 and 10 points: each of the two shares is at most 2.5%, on 500 and on 50
   tasks. Twelve numbers.
 - **G3 (usefulness; it can fail).** Part K, 500 tasks: `scaled_1` gives BLOCK on at least
-  **75%** of class B comparisons with a 5-point loss, pooled. That is 1,800 of 2,400.
+  **1,935 of the 2,400** class B comparisons with a 5-point loss, pooled (80.6%).
 - **G4 (no harm on small suites; it can fail).** Part K, 50 tasks: the pooled share of
   10-point losses that `scaled_1` blocks is at least the share `shipped` blocks, minus 3
   points.
@@ -204,19 +204,43 @@ criterion with several numbers fails if any of them is over its bound.
 Where the bars came from:
 
 - 2.5% is the proof's bound.
-- 75% in G3: see the next section.
+- 1,935 in G3: see the next section.
 - 3 points in G4 was fixed in the plan before any simulation. In simulation `scaled_1` was
   ahead of `shipped` on 10-point losses at 50 tasks on four of five patterns and 0.5 points
   ahead on the fifth.
 
 ## The G3 bar and what is expected
 
-SIMULATION_PARAGRAPH
+The plan fixed the rule for this bar before any simulation: the 10th percentile of the
+headline's count across simulated whole studies. [gate-1/study_noise.py](gate-1/study_noise.py)
+simulated 100 studies shaped like part K at 500 tasks (12 setups, 10 runs, the Gate-0 hand-made
+pass rates, independent tasks). Output: [gate-1/sim/study-noise.json](gate-1/sim/study-noise.json).
+
+- `scaled_1` blocked between 1,895 and 2,050 of 2,400 planted 5-point losses. The mean was
+  82.3%. The 10th percentile (the 10th smallest of 100) was **1,935**. That is the bar.
+- `shipped` blocked between 1,531 and 1,650 in the same studies, mean 66.1%.
+- The larger wrong-statement share of `scaled_1` on class A averaged 0.4% and was never over
+  2.5% (largest 2.2%). For `shipped` it averaged 0.5% and was over 2.5% in one study of 100.
+
+**The bar is probably too high for these records, and it stays.** Gate-0 already showed that
+`shipped` blocked 1,522 on the real records. That is below every one of the 100 simulated
+studies. So the real records are harder than the simulation, by about 2.7 points for
+`shipped`. If `scaled_1` loses the same amount, it lands near 79.5%, just under the bar.
+Lowering the bar because of that would be using the seen records to set it. The plan had
+guessed that the rule would give about 75%; the rule gave 80.6%, and the rule is kept.
+
+The same simulation with drift between runs
+([gate-1/sim/drift-0.5.json](gate-1/sim/drift-0.5.json), `drift-0.75.json`, `drift-1.json`,
+40 studies each) answers whether smaller stakes are more fragile when runs are not
+exchangeable. They were not. With a run-to-run standard deviation of 0.75 points, the larger
+class A share was over 2.5% in 5 of 40 studies for `scaled_1` and in 10 of 40 for `shipped`.
+At 1 point it was 19 and 26 of 40. Both stake sets break under strong drift, as Gate-0's
+registration said.
 
 **The headline sentence, fixed now, whatever the numbers are:**
 
 > On the 120 reruns of Gate-0, with five runs per side, a stake scaled to the suite size
-> blocked Z of 2,400 planted 5-point losses on 500 tasks (registered bar: 1,800; the released
+> blocked Z of 2,400 planted 5-point losses on 500 tasks (registered bar: 1,935; the released
 > stakes blocked 1,522), and its 95% interval wrongly said an agent was worse than its own
 > rerun in X of 2,400 comparisons and better in Y of 2,400 (2.5% is 60 each). These records
 > had been counted before with the released stakes. On fresh tau-bench reruns, 4 or 8 per
@@ -254,7 +278,17 @@ SIMULATION_PARAGRAPH
 
 Orchestrator:
 
-PREDICTIONS
+- G1 holds. The four shares are between 0.2% and 1.5%; larger than Gate-0's 0.2% to 0.5%
+  for the released stakes, because a smaller stake uses more of the allowance.
+- G2 holds. The largest of the twelve shares is under 2%.
+- G3: `scaled_1` blocks between 1,850 and 1,960 of 2,400 (77% to 82%). Best guess 1,905
+  (79.4%), which **misses the bar by about 30 comparisons**. Chance that G3 is met: 30%.
+- G4 holds. On 50 tasks `scaled_1` blocks 10-point losses within 3 points of `shipped`, on
+  either side.
+- `scaled_1` blocks 13 to 17 points more 5-point losses than `shipped` on 500 tasks, and stays
+  under `tost_bonf` (83.5% in Gate-0).
+- Part T: the pooled larger class A share of `scaled_1` is at or under 2.5%. Chance: 85%.
+- `scaled_2` and `scaled_3` are within 2 points of `scaled_1` on G3.
 
 Maintainer: none given.
 
