@@ -16,10 +16,10 @@ The paragraph above is the sentence fixed in the registration, with the counts f
 - **The scaled stake did no worse on 50 tasks (G4).** It blocked 10,525 of 18,800 planted 10-point losses (56.0%). The released stakes blocked 9,530 (50.7%). Both stay undecided on most 50-task comparisons.
 - **The usefulness result is on reused records.** Gate-0 had counted these 120 reruns with other stakes. No count with a scaled stake had been made on them. But the candidates and the guessed flip share of 1/5 were written with every Gate-0 result known, and the simulations used hand-made pass rates in the Gate-0 pattern.
 - **The fresh records are a weak test.** Pooled over four tau-bench setups, the wrong statements on unchanged agents were 8 and 5 of 800 (1.00% and 0.63%; the bound is 2.5%). The registered reading is "no sign of a problem".
-- **All 13 of those came from one setup, and that setup is over the bound.** For it alone the counts were 8 and 5 of 200 (4.0% and 2.5%) at four runs per side, and 12 and 14 of 200 (6.0% and 7.0%) at two. Its larger share is over 2.5% at every number of runs and for the released stakes too. Its eight run totals vary as much as independent tasks could at most allow. This fits runs that differ from one another, which the proof does not cover. It does not show it. See the part T section.
+- **All 13 of those came from one setup, and its own share is over 2.5%.** For it alone the counts were 8 and 5 of 200 (4.0% and 2.5%) at four runs per side, and 12 and 14 of 200 (6.0% and 7.0%) at two. Its larger share is over 2.5% at every number of runs and for the released stakes too. Its eight run totals also vary far more than the other three setups' totals. This fits runs that differ from one another as a whole, which the proof does not cover. It does not show it. Singling out this setup was done after the count, and a share this size turns up in about one simulated setup in ten with every assumption true. See the part T section.
 - **The 7/64 stake of the 500-task headline was never run on fresh records.** Part T used stakes of 18/64 to 32/64.
 - **One rule in the selection was amended before the count, against its own stop rule.** The rule for choosing the headline first required every simulated wrong share to be at most 1.0%, and said the study stops if no candidate passes. No candidate passed; the released stakes also fail that line. The orchestrator did not stop. It changed the line to 2.5%, with the simulation results known, including that all three candidates pass 2.5%. The maintainer was not available and is told with this page. It is recorded in [gate-1/SELECTION.md](gate-1/SELECTION.md) and in the registration.
-- **Two things changed after the freeze.** `check_gate0.py`, which does the registered comparison with Gate-0's counts, was written after the count; it reads output files only. One line of `tables.py` was fixed: in `tables.md`, the part T gate table under each setup heading had pooled every setup with the same number of tasks. `summary.json`, the criteria and the headline numbers did not change. Because of that line, `sha256sum -c gate-1/HASHES.sha256` now fails for `tables.py` and passes for the other 22 entries.
+- **Two things changed after the freeze.** `check_gate0.py`, which does the registered comparison with Gate-0's counts, was written after the count; it reads output files only. One line of `tables.py` was fixed: in `tables.md`, the part T gate table under each setup heading had pooled every setup with the same number of tasks. `summary.json`, the criteria and the headline numbers did not change. Because of that line, `sha256sum -c HASHES.sha256`, run inside `gate-1/`, now fails for `tables.py` and passes for the other 22 entries.
 - Two programs counted separately. The second was written from the registrations and the proof pages, without the first program's code. Their two output files are equal byte for byte.
 
 ## Words used
@@ -68,7 +68,7 @@ Percent of comparisons that end in BLOCK / PASS / undecided. 2,400 comparisons p
 | ARCI, three scaled stakes | 0.00 / 99.83 / 0.17 | 0.42 / 78.54 / 21.04 | **77.83** / 0.83 / 21.33 | 100 / 0 / 0 |
 | Paired test, one look | 0.00 / 100 / 0.00 | 2.88 / 92.46 / 4.67 | **92.00** / 2.88 / 5.13 | 100 / 0 / 0 |
 | Paired test after every round, corrected | 0.00 / 99.96 / 0.04 | 1.71 / 84.67 / 13.63 | **83.46** / 1.71 / 14.83 | 100 / 0 / 0 |
-| t test on run scores, one look | 0.00 / 100 / 0.00 | 2.42 / 82.75 / 14.83 | **83.62** / 1.83 / 14.54 | 100 / 0 / 0 |
+| t test on run scores, one look | 0.00 / 100 / 0.00 | 2.42 / 82.75 / 14.83 | **83.63** / 1.83 / 14.54 | 100 / 0 / 0 |
 
 - On 5-point losses the released stakes were 20.0 points behind the corrected paired test (63.42% against 83.46%). The scaled stake was 3.7 points behind (79.75%).
 - A 2-point loss is inside the "do not block" margin. The scaled stake passed 81.04% of them and blocked 0.42%. The three classical tests blocked 1.71% to 2.88%.
@@ -110,7 +110,7 @@ The setup names are the upstream file names.
 
 - **Registered reading.** The larger pooled share is 8 of 800. That is at or under 2.5%, so the reading is "no sign of a problem". The registration says this is not a proof.
 - **Three of the four setups made no wrong statement and decided almost nothing.** All 600 of their intervals contained zero, which is correct for an unchanged agent. The rule was undecided in 591 of the 600 comparisons and said PASS in 9. With 50 tasks, or with two runs per side, there is too little data for the interval to exclude much. So their 0 of 200 is weak evidence that the bound holds.
-- **The fresh test rests on one setup, and it is over the bound.** For `sonnet-35-new-retail` the scaled stake's counts are:
+- **The fresh test rests on one setup, and its observed share is over 2.5%.** For `sonnet-35-new-retail` the scaled stake's counts are:
 
 | Runs per side | Comparisons | Scaled stake: says worse / says better | Released stakes |
 |---|---|---|---|
@@ -119,13 +119,14 @@ The setup names are the upstream file names.
 | 3 | 200 | 7 / 5 (3.5%, 2.5%) | 5 / 6 (2.5%, 3.0%) |
 | 4 | 200 | 8 / 5 (4.0%, 2.5%) | 4 / 6 (2.0%, 3.0%) |
 
-- **It is about the setup, not about the scaled stake.** The larger share is over 2.5% at every number of runs and for both stake sets.
-- **Its runs vary more than the other setups' runs.** Its eight run totals are 84, 81, 81, 79, 81, 70, 86 and 75 of 115. Their variance is 25.7. If tasks are independent, the variance can be at most 24.5, and only if every task has the same pass rate. The other three setups are at 0.05, 0.13 and 0.32 of their ceilings. This fits runs that differ from one another as a whole, for example through the simulated user. The proof assumes they do not. Eight runs cannot show it.
+- **It is not specific to the scaled stake.** The larger share is over 2.5% at every number of runs for the released stakes too. The scaled stake's counts are somewhat higher at two and four runs per side.
+- **Its run totals vary more than the other setups' totals.** Its eight run totals are 84, 81, 81, 79, 81, 70, 86 and 75 of 115. Their sample variance is 25.7. If tasks are independent, the true variance of a run total is at most about 24.5, and it reaches that only if every task has the same pass rate. The other three setups are at 0.05, 0.13 and 0.32 of their ceilings.
+- **That is a hint, not an excess.** A sample variance of eight totals is noisy. With independent tasks at one common pass rate it is 25.7 or more about four times in ten. Tasks do not all have the same pass rate, so the true ceiling is lower, by an amount these outputs do not give. The pattern fits runs that differ from one another as a whole, for example through the simulated user. The proof assumes they do not. Eight runs cannot show it.
 - **A yardstick from simulation.** [gate-1/sim/tau-shape.json](gate-1/sim/tau-shape.json) holds 200 simulated setups of this shape (115 tasks, 8 runs, setups `d-115-8-*`) with every assumption true. With the scaled stake on unchanged agents, 20 of the 200 (10%) had 8 or more wrong statements of 200 on one side at four runs per side. 6 of the 200 (3%) had 14 or more at two runs per side. Both comparisons were chosen after the count. They are not registered readings, and no program for them is published.
 - **Why 200 is not 200.** A setup's 200 comparisons reuse the same 8 runs, so they are far from 200 independent trials.
 - **What part T does not test.** The stakes here are 18/64 to 32/64. The 7/64 stake of the 500-task headline appears nowhere on fresh records.
 
-The per-setup look is descriptive. It was registered as a secondary count, without a bar.
+The per-setup counts at every number of runs were registered as a secondary count, without a bar. Singling out one setup, the variance of its run totals and the simulation yardstick were chosen after the count and are not registered readings.
 
 ## Planted losses on part T
 
@@ -160,7 +161,7 @@ The maintainer gave no prediction.
 - **On part K the scaled stake blocked more planted losses than the released stakes, and it did not meet its registered bar.** On 500 tasks it blocked 1,914 of 2,400 planted 5-point losses (79.75%) against 1,522 (63.42%). It was undecided on 2 of 2,400 unchanged agents (0.08%) against 60 (2.50%). On 50 tasks it met G4. Its sixteen wrong-statement shares on part K were at most 1.00%. These are descriptive numbers on records already counted once.
 - **It blocked fewer 5-point losses than the corrected paired test**: 79.75% against 83.46%, a gap of 3.7 points. This study does not claim that ARCI beats the classical tests.
 - **Nothing here is in a release.** ARCI 3.7.0 has one margin and fixed stakes, and its stakes are pinned by its rule format. Shipping a two-margin rule with a scaled stake would be a new rule format and a separate decision.
-- **The fresh data did not test the headline stake and gave one informative setup.** That setup was over the bound for both stake sets, and its runs vary more than independent tasks allow for the other three. If runs of a hosted model with a simulated user differ from one another as a whole, ARCI's interval says too much there, whatever the stake. Gate-0's registration named this weakness; these are the first real records that point at it.
+- **The fresh data did not test the headline stake and gave one informative setup.** For that setup the observed wrong-statement share was over 2.5% for both stake sets, and its run totals vary far more than the other three setups' totals. If runs of a hosted model with a simulated user differ from one another as a whole, the proof does not cover them, and ARCI's interval can be wrong more often than 2.5%. Stakes under 18/64 were not tried on fresh records. Gate-0's registration named this weakness, and Gate-0 saw a weak hint of it in one setup (variance ratio 1.97). This setup is a second hint, chosen after the count, on eight runs. Neither is a finding.
 - **A stronger test** needs fresh reruns of several setups on suites of a few hundred tasks, with enough runs to measure how much whole runs differ.
 
 ## Limits
@@ -171,7 +172,7 @@ The maintainer gave no prediction.
 - **The count is below the bar, and low among the simulated studies.** The bar, 1,935, was the 10th smallest of 100 simulated studies. 6 of those 100 had 1,914 or fewer. The registration expected the real records to run below the simulation, as they had for the released stakes, and kept the bar.
 - **The stake rule rests on a guess.** Its constant assumes that one task in five changes result between two runs of the same agent.
 - **The stake rule was picked from three candidates in one simulation.** None passed the first selection rule (1.0%). The rule was changed to 2.5% with the simulation results known.
-- **Part T is small.** It has four setups with 4 or 8 runs on 50 or 115 tasks, from one benchmark with a simulated user. Three of the four made no statement that could be wrong.
+- **Part T is small.** It has four setups with 4 or 8 runs on 50 or 115 tasks, from one benchmark with a simulated user. Three of the four made no wrong statement and decided almost nothing (9 PASS in 600 comparisons), so they test the bound only weakly.
 - **The look at one part T setup was made after the count.** Its variance, its per-run-count table and the simulation yardstick are not registered readings.
 - **Planted losses are not real regressions.** They remove passes at random. A real regression can be concentrated on a few tasks.
 - **Three open-weight models and two hosted ones, two benchmarks.** Nothing here says which model or agent is better.
