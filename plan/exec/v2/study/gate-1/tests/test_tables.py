@@ -312,8 +312,8 @@ def test_reading_uses_the_larger_side_of_scaled_1_only() -> None:
 def test_reading_sentences_are_the_registered_wording() -> None:
     text = " ".join(REGISTRATION.read_text(encoding="utf-8").split())
     found = re.search(
-        r"a pooled class A share of `scaled_1` \*\*over 6%\*\* is reported as (.+?); "
-        r"a share between 2\.5% and 6% as (.+?); "
+        r"a share \*\*over 6%\*\* is reported as (.+?); "
+        r"a share over 2\.5% and up to 6% \(6% included\) as (.+?); "
         r"a share at or under 2\.5% as (.+?)\. ",
         text,
     )

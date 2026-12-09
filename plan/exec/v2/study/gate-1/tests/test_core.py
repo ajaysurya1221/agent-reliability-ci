@@ -491,3 +491,49 @@ def test_identical_sides_pass_with_enough_rounds() -> None:
         old, _, mask = runs(60 + n + rounds, n, rounds, 0.0)
         same, _ = core.evaluate(old, old, mask, n, sets, classical=False)
         assert all(code == PASS for code in same.values()), (n, rounds, same)
+
+
+# --- (8) positivity on the whole grid (PROOF-addendum.md) ------------------------------
+
+
+def test_every_factor_is_positive_on_the_whole_grid() -> None:
+    """Every stake a/64, every margin j/200 and both sides: the whole-number numerators
+    and the common denominator in core.crossed are above 0, and the smallest factors are
+    the ones the addendum lists."""
+    smallest: dict[tuple[str, int], tuple[Fraction, int, int]] = {}
+    checked = 0
+    for side in SIDES:
+        for a in range(1, CAP + 1):
+            for j in range(-GRID + 1, GRID):
+                scale = UNIT * (GRID + j if side == "block" else GRID - j)
+                if side == "block":
+                    tops = (scale + a * (GRID - j), scale - a * j, scale - a * (GRID + j))
+                else:
+                    tops = (scale - a * (GRID - j), scale + a * j, scale + a * (GRID + j))
+                assert scale > 0 and all(top > 0 for top in tops), (side, a, j)
+                q, m = Fraction(a, UNIT), Fraction(j, GRID)
+                for d, top in zip((-1, 0, 1), tops, strict=True):
+                    factor = Fraction(top, scale)
+                    sign, room = (-1, 1 + m) if side == "block" else (1, 1 - m)
+                    assert factor == 1 + sign * q * (d + m) / room  # the definition
+                    smallest[side, d] = min(smallest.get((side, d), (factor, a, j)), (factor, a, j))
+                    checked += 1
+    assert checked == 2 * CAP * (2 * GRID - 1) * 3 == 76_608
+    # (smallest factor, a, j); for the factor 1 - q the margin does not matter
+    assert smallest["block", -1] == (Fraction(25537, 25536), 1, GRID - 1)
+    assert smallest["block", 0] == (Fraction(599, 798), CAP, GRID - 1)
+    assert smallest["block", 1] == (Fraction(1, 2), CAP, -GRID + 1)
+    assert smallest["pass", 1] == (Fraction(25537, 25536), 1, -GRID + 1)
+    assert smallest["pass", 0] == (Fraction(599, 798), CAP, -GRID + 1)
+    assert smallest["pass", -1] == (Fraction(1, 2), CAP, -GRID + 1)
+    assert Fraction(599, 798) > Fraction(3, 4)
+
+
+def test_crossed_rejects_margins_outside_the_grid() -> None:
+    for side in SIDES:
+        for j in (-GRID - 1, -GRID, GRID, GRID + 1, 10 * GRID):
+            for stakes in ((1,), SHIPPED, (CAP,)):
+                with pytest.raises(ValueError, match="margin outside the grid"):
+                    core.crossed(stakes, side, j, 3, 10, 3)
+        for j in (-GRID + 1, GRID - 1):  # the two outermost margins are allowed
+            assert core.crossed((CAP,), side, j, 0, 0, 0) is False

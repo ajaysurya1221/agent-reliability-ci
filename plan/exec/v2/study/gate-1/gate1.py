@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
@@ -105,8 +106,10 @@ class Suite:
 
 
 def is_pass(reward: object) -> bool:
-    """A task run passes when its reward is the number 1."""
-    return isinstance(reward, int | float) and not isinstance(reward, bool) and reward == 1
+    """A task run passes when its reward is the number 1, exactly as written in the file."""
+    return (
+        isinstance(reward, int | float | Decimal) and not isinstance(reward, bool) and reward == 1
+    )
 
 
 def whole(value: object) -> bool:
@@ -121,7 +124,9 @@ def load_tau(directory: Path, manifest: Path) -> list[Suite]:
         body = (directory / name).read_bytes()
         if hashlib.sha256(body).hexdigest() != sha:
             raise SystemExit(f"hash mismatch: {name}")
-        records = json.loads(body)
+        records = json.loads(body, parse_float=Decimal)
+        if not (isinstance(records, list) and all(isinstance(r, dict) for r in records)):
+            raise SystemExit(f"{name}: not a list of objects")
         if not all(whole(r.get("task_id")) and whole(r.get("trial")) for r in records):
             raise SystemExit(f"{name}: a task_id or trial is not an integer")
         tasks = tuple(sorted({record["task_id"] for record in records}))

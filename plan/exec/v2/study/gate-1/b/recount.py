@@ -26,6 +26,7 @@ import os
 import sys
 import time
 from bisect import bisect_left
+from decimal import Decimal
 from fractions import Fraction
 
 # --------------------------------------------------------------------------
@@ -483,7 +484,9 @@ def load_tau(data_dir: str, manifest: str) -> dict:
         setup = name[: -len(".json")]
         if setup not in TAU_SETUPS or setup in out:
             raise SystemExit(f"unexpected or repeated setup in manifest: {name!r}")
-        doc = json.loads(read_checked(os.path.join(data_dir, name), name, sha, size))
+        # Decimals keep every non-integer number exact, so "equal to 1" is not rounded.
+        text = read_checked(os.path.join(data_dir, name), name, sha, size)
+        doc = json.loads(text, parse_float=Decimal)
         if not isinstance(doc, list):
             raise SystemExit(f"{name} is not a JSON list")
         seen: dict[tuple[int, int], bool] = {}
@@ -496,8 +499,9 @@ def load_tau(data_dir: str, manifest: str) -> dict:
             if key in seen:
                 raise SystemExit(f"{name}: task and trial {key} appear twice")
             reward = rec.get("reward")
+            # A pass is a JSON number equal to 1. true, NaN and Infinity are not numbers here.
             seen[key] = (
-                isinstance(reward, (int, float)) and not isinstance(reward, bool) and reward == 1
+                isinstance(reward, (int, Decimal)) and not isinstance(reward, bool) and reward == 1
             )
         task_ids = sorted({t for t, _ in seen})
         trials = sorted({r for _, r in seen})
