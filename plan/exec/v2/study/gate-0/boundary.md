@@ -13,7 +13,8 @@ hand-made pass rates and a seeded random generator. No registered data is involv
 - **Budget.** Five runs per side, with a look after every round.
 
 Scripts: [boundary.py](boundary.py), [null_c1.py](null_c1.py), [synthetic.py](synthetic.py),
-[boundary_page.py](boundary_page.py). Outputs: [boundary/](boundary/).
+[study_noise.py](study_noise.py), [boundary_page.py](boundary_page.py). Outputs:
+[boundary/](boundary/).
 
 ## 1. Each gate at the exact boundaries
 
@@ -89,7 +90,7 @@ What this shows, before the real count:
 
 - The interval is wrong well under 2.5% of the time on each side, as the proof requires.
 - On 500 tasks the headline rule blocks about two thirds of exact 5-point losses within
-  five rounds. Criterion C3 asks for 70%, so C3 is close to the line.
+  five rounds. Criterion C3 asks for 70%. Section 5 shows how rarely that is reached.
 - The classical tests with the same two margins decide more often. The paired test at one
   look, the paired test corrected for five looks, and the t test on run scores all block
   more 5-point losses than the headline rule, and stay near or under 2.5% wrong here.
@@ -143,14 +144,14 @@ multiple of that: it is what criterion C4's ratio would be on average.
 
 - C1 failed in 0 of 40 studies when a run's pass rate drifted by half a point,
   in 8 of 40 at three quarters of a point, and in 35 of 40 at one point.
-  So C1 on 500 tasks is a sharp test of run drift. It starts to fail once run totals
-  vary about one and a half times as much as independent tasks would give.
+  So C1 on 500 tasks is a sharp test of run drift. It starts to fail once the
+  variance of run totals is about one and a half times what independent tasks give.
 - If C1 holds on the real data, drift of about half a point per run is not ruled out.
 - The 50-task shares react far less: their means stay under 2.5% up to a drift of
   2 points. On a small suite, task-level noise swamps the drift.
 - The paired test at one look blocks an unchanged agent only at large drift, because
   a BLOCK needs a loss above the 2-point tolerance. Drift hurts it at the 2-point and
-  5-point boundaries first, which section 4 shows.
+  5-point boundaries first, which the gate tables of section 4 show.
 
 ## 4. The whole count, run on a synthetic study that drifts
 
@@ -158,7 +159,8 @@ multiple of that: it is what criterion C4's ratio would be on average.
 layout. In four of its twelve setups, each run shifts all of its flaky tasks by one
 common amount (standard deviation 4 points of pass probability). One setup passes so
 rarely that its planted losses are skipped. `gate0.py` and `tables.py` were run on it
-([boundary/drift-summary.json](boundary/drift-summary.json)).
+([boundary/drift-summary.json](boundary/drift-summary.json); every table, with all
+fifteen gates, is in [boundary/drift-tables.md](boundary/drift-tables.md)).
 
 | Shipped stakes, five runs per side | Says loss | Says gain |
 |---|---|---|
@@ -170,6 +172,54 @@ rarely that its planted losses are skipped. `gate0.py` and `tables.py` were run 
 - On this study C1 fails, C2 fails and C3 fails.
 - The run-drift test (C4) reports a mean variance ratio of 2.06 and p = 0.005.
 - Skipped planted-loss combinations: 21.
-- The fixed reading for this outcome: "Run drift pushed the interval past its bound on this data. ARCI's claims need round clustering or a wider tolerance here."
+- The fixed reading for this outcome: "C1 failed, and run totals vary more than independent tasks give. If no shuffled version reaches the real count, dependence between tasks within a run is the cause, and ARCI's claims need round clustering or a wider tolerance on data like this."
 - So the registered test can fail, the drift test can see why, and the shuffled
   versions show what the same data would give without drift.
+
+## 5. How much the pooled shares move from study to study
+
+[study_noise.py](study_noise.py) builds 100 synthetic studies of the
+registered size (12 setups of 10 independent runs on 500 tasks) and counts each one at
+five runs per side on the registered splits, with 2-point and 5-point losses planted
+as registered ([boundary/study-noise.json](boundary/study-noise.json)). Every
+assumption holds, so all the movement below is chance. Each study has 2,400
+comparisons per loss.
+
+| Share, 500 tasks | Mean | S.d. across studies (points) | Largest study | Studies over 2.5% |
+|---|---|---|---|---|
+| Interval says loss, own rerun | 0.46% | 0.36 | 1.92% | 0 of 100 |
+| Interval says gain, own rerun | 0.46% | 0.35 | 1.71% | 0 of 100 |
+| Interval says more than a planted 2 points | 0.41% | 0.28 | 1.46% | 0 of 100 |
+| Interval says less than a planted 2 points | 0.40% | 0.29 | 1.29% | 0 of 100 |
+| Interval says more than a planted 5 points | 0.40% | 0.23 | 1.04% | 0 of 100 |
+| Interval says less than a planted 5 points | 0.33% | 0.21 | 0.88% | 0 of 100 |
+| ARCI two-margin (2 and 5), the headline rule: BLOCKs a 2-point loss | 0.41% | 0.28 | 1.46% | 0 of 100 |
+| ARCI two-margin (2 and 5), the headline rule: PASSes a 5-point loss | 0.33% | 0.21 | 0.88% | 0 of 100 |
+| Two-margin paired test, one look: BLOCKs a 2-point loss | 2.41% | 0.70 | 4.21% | 40 of 100 |
+| Two-margin paired test, one look: PASSes a 5-point loss | 2.27% | 0.56 | 3.92% | 33 of 100 |
+| Two-margin paired test after every round, corrected for the looks: BLOCKs a 2-point loss | 1.56% | 0.69 | 3.79% | 9 of 100 |
+| Two-margin paired test after every round, corrected for the looks: PASSes a 5-point loss | 1.59% | 0.59 | 3.04% | 10 of 100 |
+| Two-margin t test on run scores, one look: BLOCKs a 2-point loss | 2.51% | 0.36 | 3.50% | 47 of 100 |
+| Two-margin t test on run scores, one look: PASSes a 5-point loss | 1.32% | 0.31 | 2.12% | 0 of 100 |
+| Two-margin paired test after every round, uncorrected: BLOCKs a 2-point loss | 6.14% | 1.45 | 10.12% | 98 of 100 |
+| Two-margin paired test after every round, uncorrected: PASSes a 5-point loss | 6.43% | 1.31 | 10.25% | 100 of 100 |
+
+| Blocks a 5-point loss, 500 tasks | Mean | Smallest study | Largest study | Studies at 70% or more |
+|---|---|---|---|---|
+| ARCI two-margin (2 and 5), the headline rule | 66.1% | 63.7% | 68.6% | 0 of 100 |
+| ARCI two-margin (2 and 5), wide stakes | 72.5% | 69.7% | 74.9% | 97 of 100 |
+| Two-margin paired test, one look | 94.9% | 91.2% | 97.8% | 100 of 100 |
+| Two-margin paired test after every round, corrected for the looks | 86.4% | 83.4% | 90.2% | 100 of 100 |
+| Two-margin t test on run scores, one look | 88.8% | 80.2% | 96.2% | 100 of 100 |
+
+- The headline rule blocked 63.7% to 68.6% of
+  5-point losses and reached 70% in 0 of 100 studies. So
+  criterion C3 is expected to fail on data as noisy as these hand-made rates. It can
+  hold only if real runs have fewer tasks that flip between runs.
+- The paired test at one look, the paired test corrected for the looks and the t test
+  on run scores are 2.5% tests, and the losses are planted exactly on their margins.
+  So they sit near 2.5% wrong by design. With every assumption true they went over
+  2.5% in 40 and 33, 9 and 10, and 47 and 0 of 100
+  studies (BLOCK of a 2-point loss, PASS of a 5-point loss). The largest single
+  share was 4.21%. A rival a little over 2.5% on the real data is chance.
+- The interval's own shares never passed 2.5% here. Its largest was 1.92%.

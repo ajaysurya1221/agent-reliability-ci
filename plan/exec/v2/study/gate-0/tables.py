@@ -43,13 +43,14 @@ DISPUTED = (
     "r2e-gym-agentica-org__DeepSWE-preview__temp0",
 )
 READINGS = {
-    (True, False): "C1 held and no run drift was detected.",
-    (True, True): "Whole runs drift together, but not by enough to push the interval past its "
-    "bound on this data.",
-    (False, True): "Run drift pushed the interval past its bound on this data. ARCI's claims "
-    "need round clustering or a wider tolerance here.",
-    (False, False): "The interval missed its bound and the drift test does not explain why. "
-    "Reported as an unexplained failure.",
+    (True, False): "C1 held and the drift test found nothing.",
+    (True, True): "Run totals vary more than independent tasks give, but the share of wrong "
+    "interval statements stayed at or under 2.5% on this data.",
+    (False, True): "C1 failed, and run totals vary more than independent tasks give. If no "
+    "shuffled version reaches the real count, dependence between tasks within a run is the "
+    "cause, and ARCI's claims need round clustering or a wider tolerance on data like this.",
+    (False, False): "C1 failed and the drift test does not explain why. Reported as an "
+    "unexplained failure.",
 }
 
 Row = dict[str, Any]
@@ -171,6 +172,12 @@ def criteria(counts: list[Row], keep: Callable[[Row], bool] = lambda row: True) 
         power = verdicts["n500"]["loss5"]
         out[stakes] = {
             "C1": c1,
+            "C1_over": sorted(
+                f"{size}|{side}"
+                for size, cell in c1.items()
+                for side in ("says_loss", "says_gain")
+                if within(cell[side], cell["comparisons"]) is False
+            ),
             "C1_met": every(
                 within(cell[side], cell["comparisons"])
                 for cell in c1.values()

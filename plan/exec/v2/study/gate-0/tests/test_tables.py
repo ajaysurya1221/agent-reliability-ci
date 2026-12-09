@@ -82,10 +82,12 @@ def test_criteria_read_the_registered_cells() -> None:
     assert found["C1"]["n500"] == {"says_loss": 5, "says_gain": 0, "comparisons": 200}
     assert found["C1"]["n50"] == {"says_loss": 0, "says_gain": 5, "comparisons": 200}
     assert found["C1_met"] is True  # 5 of 200 is exactly 2.5%; shuffled rows are not counted
+    assert found["C1_over"] == []
     assert found["C2_met"] is True
     assert found["C3"] == [140, 200] and found["C3_met"] is True
     worse = tables.criteria(counts(6, 139))["shipped"]
     assert worse["C1_met"] is False and worse["C3_met"] is False
+    assert worse["C1_over"] == ["n500|says_loss"]
     # Nothing to judge is not the same as holding.
     empty = tables.criteria([row("A", 500)])["shipped"]
     assert empty["C1_met"] is None and empty["C2_met"] is None and empty["C3_met"] is None

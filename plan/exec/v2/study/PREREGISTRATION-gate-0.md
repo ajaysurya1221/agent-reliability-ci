@@ -66,7 +66,8 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
 | `r2e-gym-mistral_devstral-2512__temp0` | r2e-gym | devstral | temp0 |
 
 - **One oddity, noted before any outcome was read.** In two directories the report file
-  names carry the other scaffold's name. The reports in `nano-agent-agentica-org_DeepSWE-Preview`
+  names carry the other scaffold's name, and in the first also the other temperature setting
+  (`temp_0.0` in a directory labelled default). The reports in `nano-agent-agentica-org_DeepSWE-Preview`
   are named `deepswe_32b_agent_swebv_eval_temp_0.0_…r2egym…`. The reports in
   `r2e-gym-agentica-org__DeepSWE-preview__temp0` are named `nano-agent-hosted_vllm__…`. All
   ten reports in each directory share one pattern. This is what a swap of those two
@@ -80,9 +81,10 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
 - The orchestrator had read the paper's summary: single-run scores on this benchmark move by
   2.2 to 6.0 points between reruns. It had read the dataset's README and its file listing.
 - `fetch.py` had been run. It prints file names, sizes and hashes, and checks that the task
-  list has 500 ids. It prints no pass count. The orchestrator saw the file sizes (about 46
-  to 51 kB each). A report lists every task under some key, so its size says little about
-  how many passed.
+  list has 500 ids. It prints no pass count. The orchestrator saw the file sizes (about 45
+  to 51 kB each). Sizes differ by up to 5 kB, so they may track how many tasks a run lists
+  under more than one key, for example completed against errored or empty-patch. The
+  orchestrator did not compare sizes across runs or setups.
 - **No outcome had been read.** No pass count, pass rate or per-task result of any run or
   setup had been computed, printed or seen by the orchestrator or by any agent it started.
 - All code was developed and tested on hand-made data only
@@ -98,8 +100,10 @@ The interval and the two-margin rule are not in ARCI 3.7.0. The released tool ha
   This page includes their corrections. Two rival gates, `tost_bonf` and `run_t`, were added because the review
   showed they are stronger rivals than the ones in the draft.
 - **Where the bars came from.** The 2.5% in C1 and C2 is the proof's bound. The 70% in C3 was
-  set in the approved plan before any simulation. The simulation then gave 65.9% under ideal
-  conditions, so C3 is more likely to fail than to hold. It was kept as written.
+  set in the approved plan before any simulation. The simulations then gave 63.7% to 68.6%
+  under ideal conditions with hand-made pass rates, and 70% was reached in 0 of 100
+  simulated studies. So C3 is expected to fail unless fewer tasks flip between real runs
+  than in the hand-made rates. It was kept as written.
 - Earlier, on a different dataset (the Terminal-Bench 2.0 leaderboard), the orchestrator had
   simulated ARCI's power. That work chose the 2-point and 5-point margins used here. One number
   from it is withdrawn: "approximate methods are wrong 7–8% of the time at 16 tasks" came from
@@ -156,8 +160,9 @@ fails. For a loss of `L` points (`L` = 2, 5, 10), a setup and a task set of `n` 
 - The task's outcome in that new-side run becomes a fail when `u·100·P < L·10·n·2^64`.
 
 One draw `u` serves all three losses and all task sets. Each pass is flipped with probability
-`L/100` divided by the setup's observed pass rate on the task set. So the planted loss is
-`L` points in expectation, given the observed runs. The true loss of a cell is `L` times the
+`L/100` divided by the setup's observed pass rate on the task set. So a comparison's planted
+loss is `L` points times its new-side runs' pass rate over the setup's ten-run pass rate:
+`L` on average over the runs. The true loss of a cell is `L` times the
 setup's true pass rate over its observed one. For the hand-made pass rates of
 [gate-0/boundary.md](gate-0/boundary.md) and independent tasks, that ratio has a standard
 deviation of about 0.8% on 500 tasks and 2.5% on 50 tasks, by calculation. Setups with low
@@ -255,7 +260,9 @@ used as those decimal fractions.
   correction for looking more than once.
 - `tost_bonf`: as `tost_peek`, but corrected for the `k` looks of the budget: `T` is the
   `1 − 0.025/k` percentile of Student's t with `n − 1` degrees of freedom, the same at every
-  look of a comparison.
+  look of a comparison. This correction is conservative for looks at growing data. A
+  group-sequential constant would decide a little more often; a reviewer's check put the
+  gain at about three points of 5-point losses blocked.
 
 | Tasks | `k = 1` | `k = 2` | `k = 3` | `k = 5` |
 |---|---|---|---|---|
@@ -270,7 +277,8 @@ used as those decimal fractions.
   2.776445 for `k = 3`, 2.306004 for `k = 5`. For `k = 1` it is always INCONCLUSIVE. It does
   not assume that tasks are independent within a run. When all old runs tie and all new runs
   tie, `v = 0` and the rule decides on the estimate alone. On 50 tasks at `k = 2` that is
-  not rare, and it counts against this gate.
+  not rare, and it counts against this gate. On 50 tasks at `k = 5` it passes about 2.7% of
+  exact 5-point losses in the simulation with every assumption true.
 
 **How the gates are scored.** A BLOCK is called wrong when the true loss is 2 points or
 less. Shipping is called wrong when the true loss is 5 points or more. This scoring is the
@@ -282,6 +290,14 @@ headline rule's own claim, and it is not every gate's claim:
 - `drop_2pt` and `drop_5pt` sit on their thresholds, so about half of the losses planted at
   the threshold fall on each side.
 - `arci_shipped` only claims to separate losses above and below 10 points.
+- `tost`, `tost_bonf` and `run_t` are 2.5% tests, and the 2-point and 5-point losses are
+  planted exactly on their margins. So their wrong share is near 2.5% by design. In 100
+  simulated studies of this size with every assumption true
+  ([gate-0/boundary.md](gate-0/boundary.md), section 5), their means were 1.3% to 2.5%, the
+  share moved by 0.3 to 0.7 points from study to study, and the largest single share was
+  4.21%. So for these three a share between 2.5% and 4.5% is not read as a failure of the
+  test. ARCI's interval runs near 0.5% and never passed 2.5% in those studies, so it gets no
+  such allowance: C1 and C2 are judged at 2.5%.
 
 The tables show all three verdict counts for every gate, so each can be read against its own
 claim.
@@ -341,8 +357,10 @@ skipped), the criterion is reported as not judged.
   tasks and on 50 tasks: twelve numbers. Every wrong verdict of the headline rule is one of
   these events or a C1 event (a BLOCK of a 2-point loss needs `lo ≥ 4`; a PASS of a 5-point
   loss needs `hi ≤ 10`), so its wrong-verdict shares are at most these numbers. They are
-  reported beside them. The planted loss of a cell is `L` only in expectation (see class B),
-  so a share just over 2.5% here is weaker evidence than one in C1.
+  reported beside them. The planted loss of a cell is `L` only on average (see class B), so
+  a share just over 2.5% here is weaker evidence than one in C1; a reviewer's check put the
+  effect at no more than about 0.3 points. C2 reuses class A's splits and noise, so it is not
+  independent of C1.
 - **C3 (usefulness; it can fail).** On 500 tasks, `arci_2_5` gives BLOCK on at least 70% of
   class B comparisons with a 5-point loss, pooled. The wide stakes are a secondary count:
   a wide-stakes number of 70% or more does not meet C3. There is no usefulness criterion on
@@ -355,16 +373,23 @@ skipped), the criterion is reported as not judged.
   statistic is the sum of the ratios, and the p-value is (1 + the number of shuffled versions
   0–198 whose statistic is at least the real one) / 200. The null hypothesis is that each
   task's ten outcomes are exchangeable across the runs, independently of the other tasks. The
-  test is one-sided. A p-value of 0.05 or less is reported as "whole runs drift together".
+  test is one-sided. A p-value of 0.05 or less is reported as "tasks within a run move
+  together: run totals vary more than independent tasks give". That covers a shift of the
+  whole run and also blocks of tasks moving together. The test does not see dependence that
+  leaves the variance of run totals unchanged.
 
 **How C1 and C4 are read together, fixed now:**
 
 | C1 | C4 | Reading |
 |---|---|---|
-| holds | p > 0.05 | C1 held and no run drift was detected. |
-| holds | p ≤ 0.05 | Whole runs drift together, but not by enough to push the interval past its bound on this data. |
-| fails | p ≤ 0.05 | Run drift pushed the interval past its bound on this data. ARCI's claims need round clustering or a wider tolerance here. |
-| fails | p > 0.05 | The interval missed its bound and the drift test does not explain why. Reported as an unexplained failure. |
+| holds | p > 0.05 | C1 held and the drift test found nothing. |
+| holds | p ≤ 0.05 | Run totals vary more than independent tasks give, but the share of wrong interval statements stayed at or under 2.5% on this data. |
+| fails | p ≤ 0.05 | C1 failed, and run totals vary more than independent tasks give. If no shuffled version reaches the real count, dependence between tasks within a run is the cause, and ARCI's claims need round clustering or a wider tolerance on data like this. |
+| fails | p > 0.05 | C1 failed and the drift test does not explain why. Reported as an unexplained failure. |
+
+The shuffled versions are the 20 replayed ones: the result page gives how many of them have
+at least as many wrong interval statements as the real data. If C1 fails only through a
+50-task number, that is reported as not explained by the drift test, whatever its p-value.
 
 **What C1 can and cannot show.**
 
@@ -375,20 +400,25 @@ skipped), the criterion is reported as not judged.
 - [gate-0/boundary.md](gate-0/boundary.md) gives the simulated chance that C1 fails by luck
   when tasks are independent (0 of 48 studies), and how often it fails when every run
   drifts by a given amount. On 500 tasks C1 is a sharp test: in the simulation it never
-  failed when run totals varied 1.2 times as much as independent tasks give, failed in 8 of
-  40 studies at 1.4 times, and in 35 of 40 at 1.7 times. The 50-task shares react far
-  less: their simulated means stay under 2.5% while run totals vary up to about four times
-  as much.
+  failed when the variance of run totals was 1.2 times what independent tasks give, failed
+  in 8 of 40 studies at 1.4 times, and in 35 of 40 at 1.7 times. The 50-task shares react
+  far less: their simulated means stay under 2.5% while that variance is up to about four
+  times as large.
+- The proof bounds the chance of a wrong statement in one comparison at 2.5% when its
+  assumptions hold. It does not bound the count in a study: the count can pass 2.5% by luck
+  with every assumption true, and stay under it when the true rate is higher.
 - So C1 holding does not show that tasks are independent. It shows that on these 12 setups
-  the interval's error stayed inside its bound, and it leaves room for drift of about half
-  a point per run.
+  the observed share of wrong statements was at or under 2.5%, and it leaves room for drift
+  of about half a point per run.
 
 **The headline sentence, fixed now, whatever the numbers are:**
 
 > On 120 real reruns of 12 agent setups (60,000 task attempts), with five runs per side and a
 > look after each, ARCI's 95% interval wrongly said an agent was worse than its own rerun in
-> X of 2,400 comparisons and better in Y of 2,400 (the proved bound is 60 each); on 50-task
-> suites, X′ and Y′ of 24,000 (bound 600). The comparisons reuse the same ten runs per setup.
+> X of 2,400 comparisons and better in Y of 2,400 (2.5% of 2,400 is 60 each; the proof bounds
+> the chance of a wrong statement at 2.5% per comparison when its assumptions hold); on
+> 50-task suites, X′ and Y′ of 24,000 (2.5% is 600). The comparisons reuse the same ten runs
+> per setup.
 > Read off that interval, the two-margin rule blocked Z of W planted 5-point losses on 500
 > tasks (registered bar: 70%), and was undecided on U of 24,000 unchanged-agent comparisons
 > on 50 tasks.
@@ -422,8 +452,10 @@ skipped), the criterion is reported as not judged.
 - A second agent wrote its own program, [gate-0/b/recount.py](gate-0/b/recount.py), from
   this page and PROOF.md, without reading `gate0.py`, `tables.py` or any other code of the
   study, and without access to the real data. It uses the Python standard library only, not
-  ARCI. In the dry run it was given the synthetic data and the hashes of the main program's
-  output on it.
+  ARCI. In the first dry run it had the main program's three output files on the synthetic
+  data and checked its rows against them. In the second, after two gates and the fourth
+  file were added, it compared hashes only. The orchestrator then normalised the program's
+  layout with a formatter, without changing a statement, and reran it to the same hashes.
 - The result page is written only if the recount's four files equal the main ones byte for
   byte. If they differ, this text decides which program is right, and the difference and its
   cause are reported. If the text can be read both ways, both counts are reported and the
@@ -443,8 +475,10 @@ Orchestrator, after the hand-made simulations in [gate-0/boundary.md](gate-0/bou
   variance ratio of 1.4 is already enough to fail C1 in one study out of five. If C1 fails,
   it fails on 500 tasks, not on 50.
 - **C2 holds.** Each of the twelve shares is under 1.5%.
-- **C3 is close to the line and more likely fails than holds.** Expected: `arci_2_5` blocks
-  55% to 72% of 5-point losses on 500 tasks. The wide stakes block a few points more.
+- **C3 more likely fails than holds**, about three chances in four. Expected: `arci_2_5`
+  blocks 55% to 75% of 5-point losses on 500 tasks. The simulated 66% depends on how many
+  tasks flip between runs, which the orchestrator does not know for the real data. The wide
+  stakes block about six points more.
 - **C4.** The mean variance ratio is between 1.0 and 1.6. The orchestrator does not know
   whether the drift test will reach p ≤ 0.05; it guesses about even odds.
 - `arci_shipped` gives PASS on at least 90% of 5-point losses on 500 tasks at `k = 5`. This
@@ -454,16 +488,19 @@ Orchestrator, after the hand-made simulations in [gate-0/boundary.md](gate-0/bou
   (simulated: 95%, 86% and 89% against 66%). ARCI's interval is valid at any number of
   looks without choosing that number in advance; it pays for that in power.
 - `tost_peek` blocks more than 2.5% of 2-point losses on 500 tasks and on 50 tasks at
-  `k = 5`. `sign_peek` blocks more than 2.5% of class A at `k = 5`.
-- If whole runs drift (C4), `tost` and `tost_bonf` block more than 2.5% of class A or of
-  2-point losses on 500 tasks, and `run_t` does not.
+  `k = 5`. `sign_peek` blocks more than 2.5% of class A at `k = 5`, on 500 tasks and on 50
+  tasks.
+- If C4 reports that tasks within a run move together, `tost` and `tost_bonf` block more than
+  4.5% of 2-point losses on 500 tasks at `k = 5`, and `run_t` blocks less than 4%. If C4
+  reports nothing, all three stay under 4.5%.
 - On 50 tasks at `k = 5`, a gate that always decides must ship or block every time, so each
   of `drop_any`, `drop_2pt`, `drop_5pt`, `wilson`, `fisher`, `sign` and `sign_peek` either
   blocks more than 2.5% of class A or ships more than 2.5% of 5-point losses. This is close
   to arithmetic, not a discovery.
 - On 50 tasks at `k = 5`, `arci_2_5` is undecided on more than half of class A comparisons
   and on more than 85% of 5-point losses.
-- Median interval width at `k = 5`: 5 to 7 points on 500 tasks, 11 to 15 points on 50 tasks.
+- Median interval width on class A, real data, shipped stakes, at `k = 5`: 5 to 7 points on
+  500 tasks, 11 to 15 points on 50 tasks.
 
 Maintainer: none given.
 

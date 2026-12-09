@@ -456,9 +456,9 @@ def passes(runs: Sequence[int], mask: int) -> int:
 def flip_limit(points: int, n: int, total_passes: int) -> int | None:
     """Largest draw that flips, for a planted loss of `points`; None when it is skipped.
 
-    A pass is flipped with probability f = (points/100) / (pass rate), so the mean
-    planted loss over splits is exactly `points`. Setups whose pass rate on the task
-    set is under twice the loss are skipped.
+    A pass is flipped with probability f = (points/100) / (pass rate over all ten runs),
+    so the planted loss is `points` on average over the runs. Setups whose pass rate on
+    the task set is under twice the loss are skipped.
     """
     trials = RUNS * n
     if total_passes * 100 < 2 * points * trials:

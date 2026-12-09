@@ -475,6 +475,10 @@
     }
    },
    "C1_met": false,
+   "C1_over": [
+    "n500|says_gain",
+    "n500|says_loss"
+   ],
    "C2": {
     "n500|loss10": {
      "comparisons": 2200,
@@ -582,6 +586,10 @@
     }
    },
    "C1_met": false,
+   "C1_over": [
+    "n500|says_gain",
+    "n500|says_loss"
+   ],
    "C2": {
     "n500|loss10": {
      "comparisons": 2200,
@@ -692,6 +700,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -799,6 +808,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -908,6 +918,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1015,6 +1026,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1124,6 +1136,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1231,6 +1244,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1340,6 +1354,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1447,6 +1465,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1556,6 +1578,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1663,6 +1686,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1772,6 +1796,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1879,6 +1904,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -1988,6 +2014,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2095,6 +2125,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2204,6 +2238,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2311,6 +2346,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2420,6 +2456,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2527,6 +2567,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2636,6 +2680,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2743,6 +2791,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2852,6 +2904,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -2959,6 +3012,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 200,
@@ -3068,6 +3122,9 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 0,
@@ -3175,6 +3232,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 0,
@@ -3296,7 +3354,7 @@
    24000
   ]
  },
- "reading": "Run drift pushed the interval past its bound on this data. ARCI's claims need round clustering or a wider tolerance here.",
+ "reading": "C1 failed, and run totals vary more than independent tasks give. If no shuffled version reaches the real count, dependence between tasks within a run is the cause, and ARCI's claims need round clustering or a wider tolerance on data like this.",
  "reports": {
   "ids_summed_over_runs": {
    "empty_patch_ids": 18194,
@@ -3891,6 +3949,7 @@
      }
     },
     "C1_met": true,
+    "C1_over": [],
     "C2": {
      "n500|loss10": {
       "comparisons": 1400,
@@ -3998,6 +4057,9 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 1400,
@@ -4107,6 +4169,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 1600,
@@ -4214,6 +4280,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 1600,
@@ -4323,6 +4393,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 1400,
@@ -4430,6 +4504,10 @@
      }
     },
     "C1_met": false,
+    "C1_over": [
+     "n500|says_gain",
+     "n500|says_loss"
+    ],
     "C2": {
      "n500|loss10": {
       "comparisons": 1400,
