@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased
+
+- **Experimental and opt-in:** `arci check-change --rule interval --max-rounds K
+  [--block-above R] [--pass-below R]` (design record 0030). After every complete round the
+  rule prints a 95% interval for the mean pass-rate loss (old minus new). It gives BLOCK when
+  the lower limit reaches `--block-above` (default `1/50`) and PASS when the upper limit
+  reaches `--pass-below` (default `1/20`). `--max-rounds` is required and is part of the rule.
+  The rule cannot be combined with `--margin`, `--floor`, `--critical`, `--critical-margin`,
+  `--cluster round`, `--example` or `--same`. A plan that cannot reach PASS when every pair
+  ties is refused before any evaluated launch, and the message names the smallest
+  `--max-rounds` that can. It is never the default.
+  [Recipe](docs/recipes/check-change.md#experimental-interval-rule) ·
+  [Statistical contract](docs/STATISTICS_INTERVAL.md)
+- What was measured, misses included. On 120 published reruns of 12 agent setups, the
+  interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%; the
+  bound is 2.5%. On 500 tasks with five rounds the rule blocked 1,914 of 2,400 planted
+  5-point losses (79.75%); the released stakes, read the same way, blocked 1,522 (63.42%).
+  The rule missed the bar registered for it (1,935), and the registered answer of the study
+  is no. That comparison is on records an earlier study had already counted, and the stake
+  used on 500 tasks was never run on fresh records. On fresh reruns of four setups, all 13
+  wrong statements (8 and 5 of 800) came from one setup: 8 and 5 of 200 (4.0% and 2.5%)
+  against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ
+  from one another as a whole are outside the proof; this setup is a hint of that, chosen
+  after the count, not a finding. On 50 tasks with five rounds the rule was undecided on
+  72.8% of comparisons of an agent with its own reruns. Planted losses are not real
+  regressions.
+  [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md) ·
+  [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md)
+- New formats for this rule only: the rule file `arci-change/3`, the decision record
+  `arci-change-decision/3` and the JSON report `arci-change-report/2`. `arci verdict` replays
+  such a rule file and `arci change-report` shows the limits for each round.
+  `arci plan change --pilot` refuses a campaign of this rule. An earlier ARCI refuses an
+  `arci-change/3` rule file with exit 3. [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
+- GitHub Action: new inputs `rule`, `block-above` and `pass-below`, passed through only when
+  set. With `rule: interval` the input `max-rounds` is required, and the Action stops before
+  installing anything when it is missing. When a campaign with one of these inputs is refused
+  before any evaluated launch, the job summary shows the refusal message, including the
+  smallest `max-rounds` of the plan check.
+- Without `--rule interval` and without the three new inputs, commands, files and the Action
+  behave as in 3.7.0. Two visible differences: `arci check-change --help` lists the three new
+  options, and a rule file that declares `arci-change/3` is now read as that format, so an
+  invalid one is refused with a different message (still exit 3).
+
 ## v3.7.0 (2026-12-09)
 
 - New command `arci check-judge RUN1 RUN2 RUN3 ...`: is a model judge stable enough to gate on?

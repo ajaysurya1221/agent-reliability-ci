@@ -36,6 +36,101 @@ One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2
 
 In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
+## Experimental: the check-change interval rule
+
+**Status: experimental and opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#experimental-interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md)
+
+```text
+arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
+```
+
+### What the evidence allows
+
+- On 120 published reruns of 12 agent setups, the interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%. The bound is 2.5%.
+- On 500 tasks with five rounds it blocked 1,914 of 2,400 planted 5-point losses (79.75%). The released stakes, read the same way, blocked 1,522 (63.42%). **The rule missed the bar registered for it** (1,935), and the registered answer of the study is no.
+- That comparison is on records an earlier study had already counted. The stake used on 500 tasks was never run on fresh records.
+- On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.
+- On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.
+- Planted losses are not real regressions.
+
+Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`).
+
+### Options
+
+| Option | Action input | Meaning |
+|---|---|---|
+| `--rule interval` | `rule: interval` | Select the interval rule. `interval` is the only value. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
+| `--block-above R` | `block-above` | BLOCK when the lower limit of the mean loss reaches `R`. Default `1/50` (2 points). At least 0 and below `--pass-below`. |
+| `--pass-below R` | `pass-below` | PASS when the upper limit of the mean loss reaches `R`. Default `1/20` (5 points). Below 1. |
+| `--max-rounds K` | `max-rounds` | Required with this rule. The planned number of rounds, from 1 to 100000, with at most 100000 pairs (tasks times rounds). It is part of the rule: with the number of tasks it fixes the stake. |
+
+`R` is a fraction or a decimal and a whole multiple of `1/200` (half a point). `--block-above` and `--pass-below` are refused without `--rule interval`. Every refusal exits 3 before any evaluated launch. Allowed with this rule, with their usual meaning: `--plan-only`, `--provenance`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
+
+The mean loss is the old pass rate minus the new pass rate over the registered tasks. At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first decision. If neither limit has reached its margin after round `K`, the verdict is INCONCLUSIVE. Before any evaluated launch, a plan that cannot reach PASS when every pair ties is refused, and the message names the smallest `--max-rounds` that can. At the default `--pass-below` that takes 143 pairs.
+
+The Action passes each of the three inputs only when it is set. With `rule: interval` and no `max-rounds`, the Action stops in its first step. When a campaign with one of these inputs is refused before any evaluated launch, the job summary shows the refusal message under `## VERDICT: ERROR (exit 3)`.
+
+### Rule file: `arci-change/3`
+
+`rule.yaml` of a campaign with this rule. Unknown fields are refused. There is no `margin` and no `stakes` field.
+
+| Field | Value |
+|---|---|
+| `schema_version` | `arci-change/3` |
+| `suite_id` | Name of the suite. |
+| `tasks` | The registered task IDs. Their number is `N`. |
+| `alpha` | `"1/20"` |
+| `block_above`, `pass_below` | The two margins as fractions in lowest terms, such as `1/50` and `1/20`. |
+| `grid` | `200`. Margins and limits are whole multiples of `1/200`. |
+| `stake_64ths` | The stake in 64ths, from 1 to 32. It is computed from `N` and `max_rounds`: 24 for 50 tasks and five rounds, 7 for 500 tasks and five rounds. A file with another value is refused. |
+| `max_rounds` | The planned number of rounds `K`. |
+| `max_errored_pairs` | `N * K / 100`, rounded up. More errored pairs than this end the campaign in ERROR. A file with another value is refused. |
+| `score`, `pass_at_least` | Optional, as in the earlier rule formats. |
+| `cluster` | `"none"` |
+| `fixed_before_runs` | `true` |
+
+`rule.sha256` holds the digest of the rule. `plan.json` of such a campaign has no `margin` key. It holds `rule: "interval"`, `block_above`, `pass_below` and `stake_64ths` next to the version-2 campaign keys, and `arci change-report` checks each against the rule. `arci verdict RULE --baseline ... --candidate ...` replays a rule file of this format. An ARCI from before this rule refuses the file with exit 3.
+
+### Decision record: `arci-change-decision/3`
+
+One sealed `decision.json` per complete evaluated round, and the `--json` output of `arci verdict` for a rule of this format. It holds `record_sha256`, `schema_version`, the full `rule`, `rule_sha256`, `normalisation`, `inputs`, `round_digests`, `rounds_registered`, `rounds_supplied`, `last_round_evaluated`, `stopped_at_round`, `history`, per-task counts in `tasks`, `verdict`, `exit_code`, `reasons` and `previous_sha256`.
+
+Each entry of `history` is one round end:
+
+| Field | Meaning |
+|---|---|
+| `round` | Round number, from 1. |
+| `errored_pairs`, `losses`, `ties`, `gains` | Totals through this round, not per round. |
+| `lo_now`, `hi_now` | Lower and upper limit from this round end alone. |
+| `lo`, `hi` | Running limits: the largest `lo_now` and the smallest `hi_now` so far. These decide the verdict. |
+| `verdict` | The verdict at this round end. |
+
+**Units.** The four limits are whole numbers `j` on the grid. A limit `j` is a mean loss of `j/200`, so each step is half a percentage point: `8` is 4.0 points and `-34` is -17.0 points. `-200` in a lower limit and `200` in an upper limit mean **no limit yet**. They are not a loss of 100 points.
+
+### JSON report: `arci-change-report/2`
+
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule. A report of any other campaign stays `arci-change-report/1`. Version 2 has every field of version 1 in the same order, plus these after `margin`:
+
+| Field | Meaning |
+|---|---|
+| `margin` | Always `null` for this rule. |
+| `rule` | `"interval"` |
+| `block_above`, `pass_below` | The two margins as fractions, such as `"1/50"` and `"1/20"`. |
+| `grid` | `200` |
+| `stake_64ths` | The stake in 64ths. |
+| `tasks` | Number of registered tasks. |
+| `interval` | The final interval as text in percentage points, such as `"4.0 to 23.0 points"`. A missing end reads `no lower limit yet` or `no upper limit yet`. `null` when no round was evaluated. |
+| `limits_crossed` | `true` when the lower limit is at or above the upper limit. The conditions probably do not hold then. |
+
+Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `errored_pairs`, the four limits and `verdict`. All counts are totals through the round.
+
+| Field | Unit |
+|---|---|
+| `lo_now`, `hi_now`, `lo`, `hi` | Grid numbers `j` in half points, as in the decision record. `-200` and `200` mean no limit yet. Divide by 2 for percentage points. |
+| `lower_points_now`, `upper_points_now`, `lower_points`, `upper_points` | The same four limits as strings in percentage points, such as `"4.0"`. `null` means no limit yet. |
+
+To plot the limits, use the point strings, or halve the grid numbers and skip `-200` and `200`. The Markdown report prints the limits in points and writes `none yet` for a missing limit.
+
 ## New in 2.4: compare the setting you use now
 
 `arci logs` compares the model and effort used most after the split, instead of the most used over the whole window.
