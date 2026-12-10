@@ -1,0 +1,75 @@
+{
+ "command": [
+  "inspect",
+  "eval",
+  "<study>/tasks.py@tool_suite",
+  "--model",
+  "openai/gpt-5-nano-2025-08-07",
+  "--log-dir",
+  "<log-dir>",
+  "--display",
+  "none",
+  "--no-score-display",
+  "--no-fail-on-error",
+  "--max-retries",
+  "6",
+  "--timeout",
+  "300",
+  "--log-format",
+  "eval",
+  "--max-connections",
+  "30"
+ ],
+ "config": "oa-tool-swap",
+ "cost_usd": 0.192632,
+ "dataset_samples": 500,
+ "ended": "2026-12-10T17:19:42Z",
+ "errors": 0,
+ "eval_config": {
+  "continue_on_fail": false,
+  "epochs": 1,
+  "fail_on_error": false,
+  "log_images": true,
+  "log_realtime": true,
+  "log_samples": true,
+  "log_shared": 0,
+  "sandbox_cleanup": true,
+  "sandbox_prebuilt": false,
+  "score_display": false,
+  "score_on_error": false
+ },
+ "expected_tasks": 500,
+ "generate_config": {
+  "max_connections": 30,
+  "max_retries": 6,
+  "timeout": 300
+ },
+ "inspect_status": "success",
+ "limits": 0,
+ "log_bytes": 7620736,
+ "log_sha256": "4e3fb3a66a917f265001f4aaea71dd01d521e8c5824dd4fc91370340ac46a2a1",
+ "packages": {
+  "inspect_ai": "0.3.297"
+ },
+ "returncode": 0,
+ "returned_models": [
+  "gpt-5-nano-2025-08-07"
+ ],
+ "round": "round-10",
+ "rows": 500,
+ "seconds": 171.2,
+ "started": "2026-12-10T17:16:51Z",
+ "task": "tool_suite",
+ "task_version": 9,
+ "timed_out": false,
+ "usage": {
+  "openai/gpt-5-nano-2025-08-07": {
+   "input_tokens": 213423,
+   "input_tokens_cache_read": 9856,
+   "output_tokens": 454778,
+   "reasoning_tokens": 381760,
+   "total_tokens": 678057
+  }
+ },
+ "void_tasks": 0
+}
