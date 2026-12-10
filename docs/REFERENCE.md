@@ -46,14 +46,16 @@ arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-b
 
 ### What the evidence allows
 
+Words used here: a setup is one agent program with one model and one temperature. A wrong statement is an interval that lies entirely above or entirely below the true loss. A planted loss is made on purpose, by turning a random share of the new side's passes into fails. Registered means fixed in the study's plan before the count. Undecided means neither BLOCK nor PASS by the last round. The stake is one fixed number inside the rule's arithmetic, set by the number of tasks and planned rounds. The bound is the 2.5% limit the proof puts on each kind of wrong statement when its conditions hold. The proof is the mathematical argument in the statistical contract linked above.
+
 - On 120 published reruns of 12 agent setups, the interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%. The bound is 2.5%.
 - On 500 tasks with five rounds it blocked 1,914 of 2,400 planted 5-point losses (79.75%). The released stakes, read the same way, blocked 1,522 (63.42%). **The rule missed the bar registered for it** (1,935), and the registered answer of the study is no.
 - That comparison is on records an earlier study had already counted. The stake used on 500 tasks was never run on fresh records.
 - On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.
 - On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.
-- Planted losses are not real regressions.
+- Planted losses are not real regressions. A real regression can be concentrated on a few tasks.
 
-Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`).
+Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`).
 
 ### Options
 
@@ -66,9 +68,9 @@ Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/b
 
 `R` is a fraction or a decimal and a whole multiple of `1/200` (half a point). `--block-above` and `--pass-below` are refused without `--rule interval`. Every refusal exits 3 before any evaluated launch. Allowed with this rule, with their usual meaning: `--plan-only`, `--provenance`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
 
-The mean loss is the old pass rate minus the new pass rate over the registered tasks. At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first decision. If neither limit has reached its margin after round `K`, the verdict is INCONCLUSIVE. Before any evaluated launch, a plan that cannot reach PASS when every pair ties is refused, and the message names the smallest `--max-rounds` that can. At the default `--pass-below` that takes 143 pairs.
+The mean loss is the old pass rate minus the new pass rate over the registered tasks. At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first decision. If neither limit has reached its margin after round `K`, or a budget option stops the campaign earlier, the verdict is INCONCLUSIVE. Before any evaluated launch, a plan that cannot reach PASS when every pair ties is refused, and the message names the smallest `--max-rounds` that can, if one exists within 100000 pairs. The plan check does not look at budget options. At the default `--pass-below` that takes 143 pairs.
 
-The Action passes each of the three inputs only when it is set. With `rule: interval` and no `max-rounds`, the Action stops in its first step. When a campaign with one of these inputs is refused before any evaluated launch, the job summary shows the refusal message under `## VERDICT: ERROR (exit 3)`.
+The Action passes each of the three inputs only when it is set. A margin that starts with a dash is passed in the form `--block-above=R` or `--pass-below=R`, so that a negative value reaches the range check instead of being read as an option. With `rule: interval` and no `max-rounds`, the Action stops in its first step. When a campaign with one of these inputs is refused before any evaluated launch, the job summary shows the refusal message under `## VERDICT: ERROR (exit 3)`. When the command-line parser refuses a value, for example `max-rounds: eight`, the summary names the option and never the value: `the value given for --max-rounds is not valid`. With one of these inputs the Action keeps the output of `arci check-change` in `$RUNNER_TEMP/arci-check-change.log` for the rest of the job; it is not uploaded.
 
 ### Rule file: `arci-change/3`
 
@@ -80,7 +82,7 @@ The Action passes each of the three inputs only when it is set. With `rule: inte
 | `suite_id` | Name of the suite. |
 | `tasks` | The registered task IDs. Their number is `N`. |
 | `alpha` | `"1/20"` |
-| `block_above`, `pass_below` | The two margins as fractions in lowest terms, such as `1/50` and `1/20`. |
+| `block_above`, `pass_below` | The two margins as fractions in lowest terms, such as `1/50` and `1/20`. A block margin of zero is `0`. |
 | `grid` | `200`. Margins and limits are whole multiples of `1/200`. |
 | `stake_64ths` | The stake in 64ths, from 1 to 32. It is computed from `N` and `max_rounds`: 24 for 50 tasks and five rounds, 7 for 500 tasks and five rounds. A file with another value is refused. |
 | `max_rounds` | The planned number of rounds `K`. |
@@ -122,7 +124,7 @@ Each entry of `history` is one round end:
 | `interval` | The final interval as text in percentage points, such as `"4.0 to 23.0 points"`. A missing end reads `no lower limit yet` or `no upper limit yet`. `null` when no round was evaluated. |
 | `limits_crossed` | `true` when the lower limit is at or above the upper limit. The conditions probably do not hold then. |
 
-Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `errored_pairs`, the four limits and `verdict`. All counts are totals through the round.
+Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `errored_pairs`, the four limits `lo_now`, `hi_now`, `lo`, `hi`, the four point strings `lower_points_now`, `upper_points_now`, `lower_points`, `upper_points`, and `verdict`, in that order. All counts are totals through the round.
 
 | Field | Unit |
 |---|---|

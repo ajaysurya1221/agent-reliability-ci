@@ -10,7 +10,7 @@
   The rule cannot be combined with `--margin`, `--floor`, `--critical`, `--critical-margin`,
   `--cluster round`, `--example` or `--same`. A plan that cannot reach PASS when every pair
   ties is refused before any evaluated launch, and the message names the smallest
-  `--max-rounds` that can. It is never the default.
+  `--max-rounds` that can, if one exists within 100000 pairs. It is never the default.
   [Recipe](docs/recipes/check-change.md#experimental-interval-rule) ·
   [Statistical contract](docs/STATISTICS_INTERVAL.md)
 - What was measured, misses included. On 120 published reruns of 12 agent setups, the
@@ -26,18 +26,24 @@
   after the count, not a finding. On 50 tasks with five rounds the rule was undecided on
   72.8% of comparisons of an agent with its own reruns. Planted losses are not real
   regressions.
-  [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md) ·
-  [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md)
+  [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) ·
+  [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
 - New formats for this rule only: the rule file `arci-change/3`, the decision record
   `arci-change-decision/3` and the JSON report `arci-change-report/2`. `arci verdict` replays
   such a rule file and `arci change-report` shows the limits for each round.
   `arci plan change --pilot` refuses a campaign of this rule. An earlier ARCI refuses an
-  `arci-change/3` rule file with exit 3. [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
+  `arci-change/3` rule file with exit 3.
+  [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
 - GitHub Action: new inputs `rule`, `block-above` and `pass-below`, passed through only when
   set. With `rule: interval` the input `max-rounds` is required, and the Action stops before
   installing anything when it is missing. When a campaign with one of these inputs is refused
   before any evaluated launch, the job summary shows the refusal message, including the
-  smallest `max-rounds` of the plan check.
+  smallest `max-rounds` of the plan check when one exists. When the command-line parser
+  refuses a value, the summary names the option and never the value:
+  `the value given for --max-rounds is not valid`. A margin that starts with a dash is passed
+  as `--block-above=R` or `--pass-below=R`, so a negative value reaches the range check. With
+  one of these inputs the output of `arci check-change` stays in
+  `$RUNNER_TEMP/arci-check-change.log` for the rest of the job; it is not uploaded.
 - Without `--rule interval` and without the three new inputs, commands, files and the Action
   behave as in 3.7.0. Two visible differences: `arci check-change --help` lists the three new
   options, and a rule file that declares `arci-change/3` is now read as that format, so an

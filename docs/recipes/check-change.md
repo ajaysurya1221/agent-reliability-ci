@@ -258,14 +258,22 @@ The interval rule asks two, with two margins:
 After every complete round it also prints a lower and an upper limit for the loss. So you
 see how far the campaign is from a decision, not only the verdict.
 
-Try it if you want "block above 2 points, pass below 5" and your suite has about 150 tasks
-or more, or you can afford several rounds. On a small suite, expect INCONCLUSIVE most of the
-time (see the next section).
+The studies saw this rule decide most of the time only on 500 tasks with five rounds. On 50
+tasks with five rounds it stayed undecided on 72.8% of unchanged agents and on 92.35% of
+planted 5-point losses. Sizes between 115 and 500 tasks were not measured. On a small suite,
+expect INCONCLUSIVE most of the time (see the next section).
 
 ### What the evidence allows
 
 Read this before you rely on the rule. Two studies measured it. These are their results,
 misses included.
+
+Words used here: a **setup** is one agent program with one model and one temperature.
+**Registered** means fixed in the study's plan before the count. **Undecided** means neither
+BLOCK nor PASS by the last round (INCONCLUSIVE). The **stake** is one fixed number inside the
+rule's arithmetic, set by the number of tasks and planned rounds. The **bound** is the 2.5%
+limit that the rule's proof puts on each kind of wrong statement when its conditions hold.
+The **proof** is the mathematical argument in the contract linked below.
 
 - **Wrong statements were rare on published reruns.** On 120 published reruns of 12 agent
   setups, the interval's sixteen registered wrong-statement shares were between 0.33% and
@@ -285,12 +293,13 @@ misses included.
 - **Small suites stay undecided.** On 50 tasks with five rounds the rule was undecided on
   72.8% of comparisons of an agent with its own reruns.
 - **Planted losses are not real regressions.** A planted loss is made on purpose, by turning
-  a random share of passes into fails.
+  a random share of the new side's passes into fails. A real regression can be concentrated
+  on a few tasks.
 
 Sources: the
-[Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md)
+[Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md)
 (commit `2d55b8e`) and the
-[Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md)
+[Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
 (commit `c9d0135`). The full contract is
 [the interval statistics page](../STATISTICS_INTERVAL.md).
 
@@ -329,7 +338,10 @@ With `rule: interval` you must also set `max-rounds`:
 ```
 
 If ARCI refuses the campaign before any scored run, the job summary shows the refusal
-message, including the smallest `max-rounds` that would work.
+message. For a refused plan it names the smallest `max-rounds` that would work, if one
+exists within 100000 pairs. If an input cannot be read at all, for example a `max-rounds`
+of `eight`, the summary names the option and does not repeat the value:
+`the value given for --max-rounds is not valid`.
 
 ### Read the output
 
@@ -361,8 +373,9 @@ How to read it:
 - **PASS** came because the upper limit (5.0) reached the pass margin (5.0 points).
 - **The rule line** repeats what was registered: both margins, the stake, the tasks and the
   planned rounds.
-- The line after it gives the reason in one sentence. It names the margin that was reached
-  and the limit that reached it.
+- The line after it gives the reason. For PASS and BLOCK it names the margin that was
+  reached and the limit that reached it. For INCONCLUSIVE it says that neither limit reached
+  its margin. For ERROR it names the cause, such as `errored pairs exceed max_errored_pairs`.
 - A missing end reads `no lower limit yet` or `no upper limit yet`.
 - If the output says the two limits have crossed, the conditions below probably do not
   hold. Treat that campaign with caution.
@@ -389,16 +402,20 @@ BLOCK came because the lower limit (4.0) is at or above the block margin (2.0 po
 ```
 
 The interval narrows as rounds add up. A pair is one task run on both versions in one round.
-The exit codes are the usual ones: PASS 0, BLOCK 1, INCONCLUSIVE 2, ERROR 3. INCONCLUSIVE
-means the last planned round ended with neither limit at its margin. BLOCK is checked before
-PASS, and the campaign stops at the first decision.
+The exit codes are the usual ones: PASS 0, BLOCK 1, INCONCLUSIVE 2, ERROR 3. BLOCK is
+checked before PASS, and the campaign stops at the first decision.
+
+INCONCLUSIVE means neither limit was at its margin when the campaign ended: after the last
+planned round, or earlier if `--max-launches`, `--max-minutes` or `--max-cost-usd` stopped
+it. The plan check does not look at these budgets, so a budget that cuts rounds can make
+PASS unreachable.
 
 ### Choose `--max-rounds`
 
 ARCI checks your plan before any scored run. The check asks: if the two versions tied on
 every task in every round, could the campaign reach PASS? If not, ARCI refuses the plan
-(exit 3), because the campaign could never pass. The message names the smallest
-`--max-rounds` that works.
+(exit 3), because a new version that never differs from the old one could not pass. The
+message names the smallest `--max-rounds` that works, if one exists within 100000 pairs.
 
 At the default pass margin of 5 points the check needs 143 pairs. Pairs are tasks times
 rounds.
@@ -408,8 +425,9 @@ rounds.
 | 12 | 12 |
 | 20 | 8 |
 | 50 | 3 |
+| 72 | 2 |
 | 115 | 2 |
-| 150 or more | 1 |
+| 143 or more | 1 |
 
 This is the least that can pass when every pair ties. It is not a recommendation. Real
 suites have losses and gains, and those need more rounds.
@@ -488,7 +506,10 @@ allows" above. A PASS says nothing about tasks outside the registered list.
 In the study, on 50 tasks with five rounds, the rule was undecided on 72.8% of comparisons
 of an agent with its own reruns. That is the common outcome for a small suite, not a fault
 in your setup. INCONCLUSIVE still prints the interval, so you can see what the evidence does
-allow. To decide more often you need more tasks or more planned rounds, chosen before the
+allow.
+
+In the study the rule decided far more often on 500 tasks than on 50. More planned rounds are
+the other likely remedy, but no study measured that. Either must be chosen before the
 campaign starts.
 
 ## Run the gate in GitHub Actions
