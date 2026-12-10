@@ -1,0 +1,43 @@
+{
+  "count_date": "11 December 2026",
+  "count_commit": "0123456789abcdef0123456789abcdef01234567",
+  "collection_start_utc": "2026-12-10T14:20:00Z",
+  "collection_end_utc": "2026-12-11T06:13:00Z",
+  "rounds_done": 46,
+  "rounds_not_done": [
+    {
+      "round": "round-17",
+      "state": "missed",
+      "reason": "the round could not start within 10 minutes of its due time; the round before it was still running"
+    },
+    {
+      "round": "round-31",
+      "state": "cut short",
+      "reason": "the runner was stopped during the round and started again with resume"
+    }
+  ],
+  "spend_usd": {
+    "anthropic": 81.37,
+    "openai": 26.92
+  },
+  "byte_identical": true,
+  "differing_files": [],
+  "difference_cause": "",
+  "frozen_files_verified": true,
+  "programs_as_frozen": true,
+  "python_version": "3.13.18",
+  "paths": {
+    "outputs_a": "gate-2/a",
+    "outputs_b": "gate-2/b/out",
+    "page_files": "gate-2/result"
+  },
+  "page_program_commit": "89abcdef0123456789abcdef0123456789abcdef",
+  "page_program_before_count": true,
+  "deviations": [
+    "Example entry: the push of round-22 failed twice and went out with the push of round-23."
+  ],
+  "extra_limits": [
+    "Example entry: the OpenAI lane was stopped by the budget rule after round-44, so its cells have four rounds fewer."
+  ],
+  "made_up_records": false
+}

@@ -1,0 +1,28 @@
+{
+  "count_date": "11 December 2026",
+  "count_commit": "0123456789abcdef0123456789abcdef01234567",
+  "collection_start_utc": "2026-12-10T14:20:00Z",
+  "collection_end_utc": "2026-12-11T06:13:00Z",
+  "rounds_done": 48,
+  "rounds_not_done": [],
+  "spend_usd": {
+    "anthropic": 30.92,
+    "openai": 27.42
+  },
+  "byte_identical": true,
+  "differing_files": [],
+  "difference_cause": "",
+  "frozen_files_verified": true,
+  "programs_as_frozen": true,
+  "python_version": "3.13.18",
+  "paths": {
+    "outputs_a": "gate-2/a",
+    "outputs_b": "gate-2/b/out",
+    "page_files": "gate-2/result"
+  },
+  "page_program_commit": "89abcdef0123456789abcdef0123456789abcdef",
+  "page_program_before_count": true,
+  "deviations": [],
+  "extra_limits": [],
+  "made_up_records": true
+}
