@@ -13,12 +13,25 @@ from fractions import Fraction
 from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from typing import cast
 
 from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS, silence_broken_pipe
+from arci.change_interval import (
+    GRID,
+    NO_LOWER,
+    NO_UPPER,
+    IntervalDecision,
+    IntervalLook,
+    IntervalRule,
+    points,
+    rule_text,
+)
+from arci.change_interval import assumptions as interval_assumptions
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
 from arci.change_rule import (
     ChangeDecision,
+    ChangeLook,
     ChangeRule,
     Component,
     assumptions,
@@ -30,6 +43,7 @@ from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
     decide_change,
+    decide_interval,
     decide_outcomes,
     load_registered_rule,
     read_outcome_rows,
@@ -161,17 +175,34 @@ def _replay(
     *,
     redact_task_ids: bool,
 ) -> tuple[
-    OutcomeRule | ChangeRule, OutcomeDecision | ChangeDecision | None, Path | None, list[Round]
+    OutcomeRule | ChangeRule | IntervalRule,
+    OutcomeDecision | ChangeDecision | IntervalDecision | None,
+    Path | None,
+    list[Round],
 ]:
     rule_path = root / "rule.yaml"
     rule = load_registered_rule(rule_path, read=read)
-    digest = rule_sha256(rule)
+    if isinstance(rule, IntervalRule):
+        # Record 0030: the plan has no margin key and names the rule, both margins and the
+        # stake. Each is checked against the rule. Its history comes from the last decision.
+        digest = rule.digest()
+        terms = (
+            "margin" not in plan
+            and plan.get("rule") == "interval"
+            and plan.get("block_above") == rule.block_above
+            and plan.get("pass_below") == rule.pass_below
+            and type(plan.get("stake_64ths")) is int
+            and plan.get("stake_64ths") == rule.stake_64ths
+        )
+    else:
+        digest = rule_sha256(rule)
+        terms = plan.get("margin") == rule.margin
     if (
         not rule.fixed_before_runs
         or digest != read(root / "rule.sha256").decode().strip()
         or plan.get("rule_sha256") != digest
         or plan.get("tasks") != list(rule.tasks)
-        or plan.get("margin") != rule.margin
+        or not terms
         or type(plan.get("max_rounds")) is not int
         or plan.get("max_rounds") != rule.max_rounds
         or plan.get("arm_order")
@@ -186,7 +217,7 @@ def _replay(
     if not isinstance(fmt, str) or fmt not in ("junit", "jsonl", "csv"):
         raise ValueError("unknown snapshot format")
     ext = "xml" if fmt == "junit" else fmt
-    if isinstance(rule, ChangeRule):
+    if isinstance(rule, ChangeRule | IntervalRule):
         discovery = root / "discovery" / f"baseline.snapshot.{ext}"
         parsed = read_outcome_rows(
             read(discovery).decode("utf-8-sig"),
@@ -201,7 +232,7 @@ def _replay(
     if rounds > rule.max_rounds:
         raise ValueError("too many rounds")
     predecessor: Path | None = None
-    last: OutcomeDecision | ChangeDecision | None = None
+    last: OutcomeDecision | ChangeDecision | IntervalDecision | None = None
     history: list[Round] = []
     labels = _labels(rule, redact_task_ids)
     original_root: Path | None = None
@@ -212,14 +243,22 @@ def _replay(
         if last is not None and last.verdict != Verdict.INCONCLUSIVE:
             raise ValueError("round after crossing")
         path = directory / "decision.json"
-        model = ChangeDecision if isinstance(rule, ChangeRule) else OutcomeDecision
+        model = (
+            IntervalDecision
+            if isinstance(rule, IntervalRule)
+            else ChangeDecision
+            if isinstance(rule, ChangeRule)
+            else OutcomeDecision
+        )
         stored = model.model_validate(_object(read(path)))
         if not stored.validate_seal():
             raise ValueError("invalid decision seal")
         baseline.append(directory / f"baseline.snapshot.{ext}")
         candidate.append(directory / f"candidate.snapshot.{ext}")
         replay = (
-            decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            decide_interval(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            if isinstance(rule, IntervalRule)
+            else decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, ChangeRule)
             else decide_outcomes(
                 rule_path,
@@ -250,7 +289,8 @@ def _replay(
             exclude={"record_sha256", "inputs"}
         ):
             raise ValueError("sealed decision differs from replay")
-        history.append(_round(replay, labels))
+        if not isinstance(replay, IntervalDecision):
+            history.append(_round(replay, labels))
         predecessor, last = path, replay
     return rule, last, original_root, history
 
@@ -428,7 +468,7 @@ class Round:
     critical_block: dict[str, ReportComponent]
 
 
-def _labels(rule: OutcomeRule | ChangeRule, redact: bool) -> dict[str, str]:
+def _labels(rule: OutcomeRule | ChangeRule | IntervalRule, redact: bool) -> dict[str, str]:
     return {task: f"task-{i:03d}" if redact else task for i, task in enumerate(rule.tasks, 1)}
 
 
@@ -508,7 +548,117 @@ class Report:
     replay: str
 
 
-def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
+@dataclass(frozen=True)
+class IntervalRound:
+    """One round end of an interval campaign. Every count is cumulative.
+
+    The four limits are grid indices j for a mean loss of j / grid, as in the decision
+    record: -grid means no lower limit yet and grid means no upper limit yet. lo and hi
+    are the running limits, lo_now and hi_now those of this round end alone. The four
+    *_points fields give the same limits in percentage points, as in the Markdown, and
+    are null where there is no limit yet.
+    """
+
+    round: int
+    pairs: int
+    losses: int
+    ties: int
+    gains: int
+    errored_pairs: int
+    lo_now: int
+    hi_now: int
+    lo: int
+    hi: int
+    lower_points_now: str | None
+    upper_points_now: str | None
+    lower_points: str | None
+    upper_points: str | None
+    verdict: str
+
+
+@dataclass(frozen=True)
+class IntervalReport:
+    """arci-change-report/2 (record 0030): the fields of version 1 and the interval."""
+
+    schema: str
+    verdict: str
+    exit_code: int
+    explanation: str
+    margin: None
+    rule: str
+    block_above: str
+    pass_below: str
+    grid: int
+    stake_64ths: int
+    tasks: int
+    interval: str | None
+    limits_crossed: bool
+    baseline_passes: int
+    candidate_passes: int
+    pairs: int
+    rounds: int
+    cap: int | None
+    stop_reason: str
+    budget: Spend | None
+    cost_fields: dict[str, int]
+    threshold: str | None
+    block_threshold: str | None
+    cluster: str | None
+    floor: str | None
+    critical_margin: str | None
+    critical_losses: dict[str, int]
+    flags: list[str]
+    history: list[IntervalRound]
+    losses: dict[str, int]
+    assumptions: str
+    coverage: str
+    provenance: dict[str, str]
+    replay: str
+
+
+def _points_or_none(j: int) -> str | None:
+    return None if j in (NO_LOWER, NO_UPPER) else points(j)
+
+
+def _interval_round(look: IntervalLook, tasks: int) -> IntervalRound:
+    return IntervalRound(
+        round=look.round,
+        pairs=tasks * look.round,
+        losses=look.losses,
+        ties=look.ties,
+        gains=look.gains,
+        errored_pairs=look.errored_pairs,
+        lo_now=look.lo_now,
+        hi_now=look.hi_now,
+        lo=look.lo,
+        hi=look.hi,
+        lower_points_now=_points_or_none(look.lo_now),
+        upper_points_now=_points_or_none(look.hi_now),
+        lower_points=_points_or_none(look.lo),
+        upper_points=_points_or_none(look.hi),
+        verdict=look.verdict.value,
+    )
+
+
+def _interval_flags(looks: Sequence[IntervalLook]) -> list[str]:
+    flags: list[str] = []
+    if looks and looks[-1].limits_crossed:
+        last = looks[-1]
+        flags.append(
+            f"The two limits have crossed (lower {points(last.lo)}, upper {points(last.hi)} "
+            "points). The conditions for the bound probably do not hold."
+        )
+    # A look holds the errored pairs so far. errored_round_flags wants those of each round
+    # alone, and reads only the round and its errored pairs, as in the campaign transcript.
+    alone: list[IntervalLook] = []
+    before = 0
+    for look in looks:
+        alone.append(look.model_copy(update={"errored_pairs": look.errored_pairs - before}))
+        before = look.errored_pairs
+    return flags + errored_round_flags(cast("Sequence[ChangeLook]", alone))
+
+
+def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | IntervalReport:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
@@ -612,7 +762,9 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     rule, decision, original, history = _replay(
         root, plan, completed, read, redact_task_ids=redact_task_ids
     )
-    if isinstance(rule, ChangeRule) and (not manifest or not provenance or "budget" not in plan):
+    if isinstance(rule, ChangeRule | IntervalRule) and (
+        not manifest or not provenance or "budget" not in plan
+    ):
         raise ValueError("incomplete version-2 campaign")
     rounds = decision.last_round_evaluated if decision else 0
     spend = _spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
@@ -653,6 +805,68 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     elif stop == "cap" and rounds != rule.max_rounds:
         raise ValueError("unconfirmed early stop")
     tasks = decision.tasks if decision else ()
+    if isinstance(rule, IntervalRule):
+        if not manifest or spend is None or isinstance(decision, OutcomeDecision | ChangeDecision):
+            raise ValueError("incomplete interval campaign")
+        looks = decision.history if decision else ()
+        if not looks:
+            explanation = "Stopped by budget before any evaluated round."
+        elif verdict == Verdict.ERROR:
+            explanation = (
+                f"At round {rounds}, {looks[-1].errored_pairs} errored pairs "
+                f"exceeded the registered tolerance of {rule.max_errored_pairs}."
+            )
+        else:
+            explanation = " ".join(looks[-1].reasons(rule))
+        if failure:
+            explanation = failure.explain()
+        stop_text = stop
+        if stop == "budget":
+            base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
+            stop_text = f"{base} ({', '.join(spend.reasons)})"
+        labels = _labels(rule, redact_task_ids)
+        return IntervalReport(
+            schema="arci-change-report/2",
+            verdict=verdict.value,
+            exit_code=code,
+            explanation=explanation,
+            margin=None,
+            rule="interval",
+            block_above=rule.block_above,
+            pass_below=rule.pass_below,
+            grid=GRID,
+            stake_64ths=rule.stake_64ths,
+            tasks=len(rule.tasks),
+            interval=looks[-1].interval() if looks else None,
+            limits_crossed=bool(looks) and looks[-1].limits_crossed,
+            baseline_passes=sum(t.baseline_successes for t in tasks),
+            candidate_passes=sum(t.candidate_successes for t in tasks),
+            pairs=len(rule.tasks) * rounds,
+            rounds=rounds,
+            cap=rule.max_rounds,
+            stop_reason=stop_text,
+            budget=spend,
+            cost_fields=manifest.cost_fields,
+            threshold="40",
+            block_threshold="40",
+            cluster=rule.cluster,
+            floor=None,
+            critical_margin=None,
+            critical_losses={},
+            flags=_interval_flags(looks),
+            history=[_interval_round(look, len(rule.tasks)) for look in looks],
+            losses={labels[t.task_id]: t.counts.minus for t in tasks if t.counts.minus >= 2},
+            assumptions=interval_assumptions(),
+            coverage=coverage,
+            provenance=provenance,
+            replay="Run `arci change-report .` to verify the failed launch and completed rounds."
+            if failure
+            else "From the campaign directory, run `arci change-report .` to verify the "
+            "budget stop."
+            if not rounds
+            else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
+            "in round order. Exclude discovery.",
+        )
     explanation = {
         Verdict.ERROR: (
             f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
@@ -723,12 +937,61 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report:
     )
 
 
-def markdown(r: Report) -> str:
+def _limit(j: int) -> str:
+    return "none yet" if j in (NO_LOWER, NO_UPPER) else points(j)
+
+
+def _interval_terms(r: IntervalReport) -> list[str]:
+    """The interval and the rule, in the words the campaign transcript uses."""
+    lines: list[str] = []
+    if r.interval is not None:
+        lines.append(f"95% interval for the mean pass-rate loss (old minus new): {r.interval}.")
+    # A report of this kind always has the cap of its rule.
+    lines.append(
+        rule_text(
+            _grid_index(r.block_above),
+            _grid_index(r.pass_below),
+            r.stake_64ths,
+            r.tasks,
+            cast(int, r.cap),
+        )
+    )
+    return lines
+
+
+def _grid_index(margin: str) -> int:
+    return int(Fraction(margin) * GRID)
+
+
+def _interval_evidence(r: IntervalReport) -> list[str]:
+    lines = [
+        "| Round | Pairs | Losses | Ties | Gains | Errored | Lower limit | Upper limit "
+        "| Lower, this round | Upper, this round | Verdict |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for h in r.history:
+        lines.append(
+            f"| {h.round} | {h.pairs} | {h.losses} | {h.ties} | {h.gains} | {h.errored_pairs} | "
+            f"{_limit(h.lo)} | {_limit(h.hi)} | {_limit(h.lo_now)} | {_limit(h.hi_now)} | "
+            f"{h.verdict} |"
+        )
+    lines += [
+        "",
+        "Limits are percentage points of mean pass-rate loss (old minus new). Counts are "
+        "totals through the round. The lower and upper limits include earlier complete "
+        "round ends.",
+    ]
+    return lines
+
+
+def markdown(r: Report | IntervalReport) -> str:
     lines = [
         f"## VERDICT: {r.verdict} (exit {r.exit_code})",
         "",
         markdown_label(r.explanation)
-        if r.history and any(c.crossed for c in r.history[-1].critical_block.values())
+        if not isinstance(r, IntervalReport)
+        and r.history
+        and any(c.crossed for c in r.history[-1].critical_block.values())
         else r.explanation,
         "",
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
@@ -737,7 +1000,9 @@ def markdown(r: Report) -> str:
         f"{r.rounds} / {r.cap if r.cap is not None else 'unregistered'} | {r.stop_reason} |",
         "",
     ]
-    if r.cluster is not None:
+    if isinstance(r, IntervalReport):
+        lines.extend(_interval_terms(r))
+    elif r.cluster is not None:
         lines.append(
             f"Cluster: {r.cluster}. Main margin {r.margin}. PASS threshold {r.threshold}. "
             f"BLOCK threshold {r.block_threshold}."
@@ -762,7 +1027,9 @@ def markdown(r: Report) -> str:
     for field, launches in r.cost_fields.items():
         lines.append(f"Reported cost source: `{field}` ({launches} launches).")
     lines += ["", "### Evidence by round", ""]
-    if r.cluster is not None:
+    if isinstance(r, IntervalReport):
+        lines.extend(_interval_evidence(r))
+    elif r.cluster is not None:
         lines += ["| Round | Pairs | Losses | Gains | Verdict |", "|---:|---:|---:|---:|---|"]
         for h in r.history:
             lines.append(f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | {h.verdict} |")

@@ -16,6 +16,16 @@ from typing import Any, Literal, cast
 import yaml
 from pydantic import ValidationError
 
+from arci.change_interval import RULE_SCHEMA as INTERVAL_RULE_SCHEMA
+from arci.change_interval import (
+    IntervalDecision,
+    IntervalLook,
+    IntervalRule,
+    IntervalState,
+    InvalidIntervalRule,
+)
+from arci.change_interval import check_previous as check_previous_interval
+from arci.change_interval import invalid_rule_text as invalid_interval_rule_text
 from arci.change_rule import (
     ChangeDecision,
     ChangeLook,
@@ -254,20 +264,35 @@ def load_rule(path: PathLike) -> OutcomeRule:
         raise OutcomeError(text("E15", reason=reason)) from None
 
 
+def _invalid_rule_text(reason: str) -> str:
+    return text("E15", reason=reason)
+
+
 def load_registered_rule(
     path: PathLike, *, read: Callable[[Path], bytes] = Path.read_bytes
-) -> OutcomeRule | ChangeRule:
+) -> OutcomeRule | ChangeRule | IntervalRule:
     """Select the validating loader from the schema in the same bytes it reads."""
-    error_class = OutcomeError
+    error_class: type[OutcomeError] = OutcomeError
+    worded: Callable[[str], str] = _invalid_rule_text
     try:
         raw = yaml.load(read(Path(path)).decode("utf-8-sig"), Loader=_RuleLoader)
+        if isinstance(raw, dict) and raw.get("schema_version") == INTERVAL_RULE_SCHEMA:
+            # Set before validation, so that every refusal of a file that declared the
+            # v3 schema keeps its class and its reason, as for v2 below.
+            error_class = InvalidIntervalRule
+            worded = invalid_interval_rule_text
+            interval = IntervalRule.from_mapping(cast(dict[str, Any], raw))
+            # A campaign is registered only after the plan check; a rule file that
+            # fails it was not written by check-change. Rules 1 and 2 recheck on load too.
+            interval.check_plan()
+            return interval
         if isinstance(raw, dict) and raw.get("schema_version") == "arci-change/2":
             error_class = InvalidChangeRule
             return change_from_mapping(raw)
         return outcome_rule_from_mapping(raw)
     except Exception as exc:
         reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
-        raise error_class(text("E15", reason=reason)) from None
+        raise error_class(worded(reason)) from None
 
 
 def round_outcomes_sha256(
@@ -501,7 +526,7 @@ def _read_inputs(
     return _Inputs(tuple(inputs), arms["baseline"], arms["candidate"], assigned)
 
 
-def _validate_rounds(data: _Inputs, rule: OutcomeRule | ChangeRule) -> int:
+def _validate_rounds(data: _Inputs, rule: OutcomeRule | ChangeRule | IntervalRule) -> int:
     # E3 follows input order; E4 and E5 follow only after all labels are in range.
     for item in data.inputs:
         for r in item.rounds:
@@ -921,6 +946,101 @@ def decide_change(
         return ChangeDecision.create(
             **common, verdict=Verdict.ERROR, exit_code=3, reasons=(str(exc),)
         )
+
+
+def decide_interval(
+    rule: IntervalRule,
+    baseline: Sequence[PathLike],
+    candidate: Sequence[PathLike],
+    *,
+    fmt: str = "auto",
+    previous: PathLike | None = None,
+    read: Callable[[Path], bytes] = Path.read_bytes,
+) -> IntervalDecision:
+    """Replay a rule v3 campaign prefix (record 0030). Never raises on malformed inputs.
+
+    Mirrors decide_change: whole rounds only, an errored or missing result makes an
+    errored pair, and the history ends at the first decision.
+    """
+    common = dict(rule=rule, rule_sha256=rule.digest(), rounds_registered=rule.max_rounds)
+    try:
+        data = _read_inputs(
+            baseline,
+            candidate,
+            fmt=fmt,
+            tasks=frozenset(rule.tasks),
+            score=rule.score,
+            pass_at_least=rule.pass_at_least,
+            read=read,
+        )
+        k = _validate_rounds(data, rule)
+        counts = {task: _Counts() for task in rule.tasks}
+        state = IntervalState(rule)
+        history: list[IntervalLook] = []
+        for r in range(1, k + 1):
+            a, b = data.baseline[r], data.candidate[r]
+            current = _Counts()
+            for task, c in counts.items():
+                old, new = a.get(task), b.get(task)
+                c.add(old, new)
+                current.add(old, new)
+            look = state.advance(current.minus, current.zero, current.plus, current.errored)
+            history.append(look)
+            if look.verdict is not Verdict.INCONCLUSIVE:
+                break
+        last = history[-1]
+
+        def prefix_tasks(rounds: int) -> tuple[OutcomeTaskCounts, ...]:
+            if rounds == last.round:
+                return _task_counts(counts, rounds)
+            prior = {task: _Counts() for task in rule.tasks}
+            for r in range(1, rounds + 1):
+                for task, c in prior.items():
+                    c.add(data.baseline[r].get(task), data.candidate[r].get(task))
+            return _task_counts(prior, rounds)
+
+        fields = dict(
+            **common,
+            inputs=tuple(
+                OutcomeInput(
+                    path=i.path, sha256=i.sha256, arm=i.arm, format=i.format, rounds=tuple(i.rounds)
+                )
+                for i in data.inputs
+            ),
+            round_digests=tuple(
+                OutcomeRoundDigest(
+                    round=r,
+                    outcomes_sha256=round_outcomes_sha256(
+                        rule.tasks, data.baseline[r], data.candidate[r]
+                    ),
+                )
+                for r in range(1, k + 1)
+            ),
+            rounds_supplied=k,
+            last_round_evaluated=last.round,
+            stopped_at_round=0 if last.verdict is Verdict.ERROR else last.round,
+            history=tuple(history),
+            tasks=_task_counts(counts, last.round),
+            verdict=last.verdict,
+            exit_code=EXIT_CODES[last.verdict],
+            reasons=last.reasons(rule),
+        )
+        result = IntervalDecision.create(**fields)
+        if previous is not None:
+            seal = check_previous_interval(Path(previous), result, prefix_tasks, read=read)
+            result = IntervalDecision.create(**fields, previous_sha256=seal)
+        return result
+    except (ValueError, OSError) as exc:
+        return IntervalDecision.create(
+            **common, verdict=Verdict.ERROR, exit_code=3, reasons=(str(exc),)
+        )
+
+
+def invalid_interval_decision(reason: str) -> IntervalDecision:
+    """The sealed ERROR record for a rule file that declared arci-change/3 and was refused."""
+    return IntervalDecision.create(
+        verdict=Verdict.ERROR, exit_code=3, reasons=(reason,), rounds_registered=0
+    )
 
 
 def decide_outcomes(
