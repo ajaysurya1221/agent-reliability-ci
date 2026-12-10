@@ -1,0 +1,34 @@
+{
+ "ended": "2026-12-10T15:02:29Z",
+ "providers": {
+  "anthropic": {
+   "cost_usd": 1.741479,
+   "order": [
+    "an-agent-base-2",
+    "an-tool-base-2",
+    "an-tool-base-1",
+    "an-agent-base-1",
+    "an-agent-bare",
+    "an-tool-effort",
+    "an-agent-effort",
+    "an-agent-old"
+   ],
+   "void_share": 0.0
+  },
+  "openai": {
+   "cost_usd": 0.550205,
+   "order": [
+    "oa-agent-effort",
+    "oa-agent-base-2",
+    "oa-tool-base-2",
+    "oa-tool-swap",
+    "oa-tool-base-1",
+    "oa-agent-swap",
+    "oa-agent-base-1"
+   ],
+   "void_share": 0.0
+  }
+ },
+ "round": "round-03",
+ "started": "2026-12-10T14:52:28Z"
+}

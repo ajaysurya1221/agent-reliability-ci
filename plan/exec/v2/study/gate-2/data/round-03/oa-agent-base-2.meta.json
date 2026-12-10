@@ -1,0 +1,79 @@
+{
+ "command": [
+  "inspect",
+  "eval",
+  "<study>/tasks.py@agent_suite",
+  "--model",
+  "openai/gpt-6-luna",
+  "--log-dir",
+  "<log-dir>",
+  "--display",
+  "none",
+  "--no-score-display",
+  "--no-fail-on-error",
+  "--max-retries",
+  "6",
+  "--timeout",
+  "300",
+  "--log-format",
+  "eval",
+  "--max-connections",
+  "30",
+  "--message-limit",
+  "60"
+ ],
+ "config": "oa-agent-base-2",
+ "cost_usd": 0.054794,
+ "dataset_samples": 96,
+ "ended": "2026-12-10T14:54:17Z",
+ "errors": 0,
+ "eval_config": {
+  "continue_on_fail": false,
+  "epochs": 1,
+  "fail_on_error": false,
+  "log_images": true,
+  "log_realtime": true,
+  "log_samples": true,
+  "log_shared": 0,
+  "message_limit": 60,
+  "sandbox_cleanup": true,
+  "sandbox_prebuilt": false,
+  "score_display": false,
+  "score_on_error": false
+ },
+ "expected_tasks": 96,
+ "generate_config": {
+  "max_connections": 30,
+  "max_retries": 6,
+  "timeout": 300
+ },
+ "inspect_status": "success",
+ "limits": 0,
+ "log_bytes": 2974394,
+ "log_sha256": "518b4fb1edc9e3ffe7c27aa9371abb7942d24abd37fccf8e74d7d02401d3c874",
+ "packages": {
+  "inspect_ai": "0.3.297"
+ },
+ "returncode": 0,
+ "returned_models": [
+  "gpt-6-luna"
+ ],
+ "round": "round-03",
+ "rows": 96,
+ "seconds": 57.0,
+ "started": "2026-12-10T14:53:20Z",
+ "task": "agent_suite",
+ "task_version": 3,
+ "timed_out": false,
+ "usage": {
+  "openai/gpt-6-luna": {
+   "input_tokens": 73033,
+   "input_tokens_cache_read": 731158,
+   "input_tokens_cache_write": 168278,
+   "output_tokens": 46702,
+   "reasoning_tokens": 25453,
+   "total_tokens": 1019171
+  }
+ },
+ "void_tasks": 0
+}

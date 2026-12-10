@@ -1,7 +1,8 @@
 {
  "done": [
   "round-01",
-  "round-02"
+  "round-02",
+  "round-03"
  ],
  "environment": [
   {
@@ -11,21 +12,23 @@
   }
  ],
  "missed": [],
- "next": 2,
+ "next": 3,
  "round_cost": {
   "anthropic": [
    1.740889,
-   1.677993
+   1.677993,
+   1.741479
   ],
   "openai": [
    0.561972,
-   0.562595
+   0.562595,
+   0.550205
   ]
  },
  "rounds": 48,
  "spent": {
-  "anthropic": 3.418882,
-  "openai": 1.124567
+  "anthropic": 5.160361,
+  "openai": 1.674772
  },
  "stopped": {},
  "t0": 1796911948.9745507,
@@ -33,9 +36,11 @@
  "void": {
   "anthropic": [
    0.0,
+   0.0,
    0.0
   ],
   "openai": [
+   0.0,
    0.0,
    0.0
   ]
