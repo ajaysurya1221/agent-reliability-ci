@@ -1,0 +1,73 @@
+{
+ "command": [
+  "inspect",
+  "eval",
+  "<study>/tasks.py@tool_suite",
+  "--model",
+  "anthropic/claude-haiku-5-5",
+  "--log-dir",
+  "<log-dir>",
+  "--display",
+  "none",
+  "--no-score-display",
+  "--no-fail-on-error",
+  "--max-retries",
+  "6",
+  "--timeout",
+  "300",
+  "--log-format",
+  "eval"
+ ],
+ "config": "an-tool-base-2",
+ "cost_usd": 0.117689,
+ "dataset_samples": 500,
+ "ended": "2026-12-10T12:39:15Z",
+ "errors": 0,
+ "eval_config": {
+  "continue_on_fail": false,
+  "epochs": 1,
+  "fail_on_error": false,
+  "log_images": true,
+  "log_realtime": true,
+  "log_samples": true,
+  "log_shared": 0,
+  "sandbox_cleanup": true,
+  "sandbox_prebuilt": false,
+  "score_display": false,
+  "score_on_error": false
+ },
+ "expected_tasks": 500,
+ "generate_config": {
+  "max_retries": 6,
+  "timeout": 300
+ },
+ "inspect_status": "success",
+ "limits": 0,
+ "log_bytes": 2641115,
+ "log_sha256": "3f1580c585a5c5e60a7a854b3d3b0552d511341cf204f9f9aaf232b2c8ea96e9",
+ "packages": {
+  "inspect_ai": "0.3.297"
+ },
+ "returncode": 0,
+ "returned_models": [
+  "claude-haiku-5-5"
+ ],
+ "round": "pilot",
+ "rows": 500,
+ "seconds": 35.3,
+ "started": "2026-12-10T12:38:40Z",
+ "task": "tool_suite",
+ "task_version": 9,
+ "timed_out": false,
+ "usage": {
+  "anthropic/claude-haiku-5-5": {
+   "input_tokens": 20212,
+   "input_tokens_cache_read": 65577,
+   "input_tokens_cache_write": 500097,
+   "output_tokens": 104999,
+   "reasoning_tokens": 29332,
+   "total_tokens": 690885
+  }
+ },
+ "void_tasks": 0
+}

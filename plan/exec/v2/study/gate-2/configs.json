@@ -1,0 +1,52 @@
+{
+  "seed": "arci-gate-2/collection/1",
+  "interval_minutes": 20,
+  "max_rounds": 48,
+  "min_rounds": 30,
+  "late_start_minutes": 10,
+  "run_timeout_seconds": 480,
+  "lane_deadline_minutes": 17,
+  "common_args": [
+    "--display", "none",
+    "--no-score-display",
+    "--no-fail-on-error",
+    "--max-retries", "6",
+    "--timeout", "300",
+    "--log-format", "eval"
+  ],
+  "provider_args": {
+    "anthropic": ["--max-connections", "10"],
+    "openai": ["--max-connections", "30"]
+  },
+  "suites": {
+    "agent": {"task": "agent_suite", "tasks": 96, "args": ["--message-limit", "60"]},
+    "tool": {"task": "tool_suite", "tasks": 500, "args": []}
+  },
+  "configs": [
+    {"id": "an-agent-base-1", "provider": "anthropic", "suite": "agent", "model": "anthropic/claude-haiku-5-5", "args": []},
+    {"id": "an-agent-base-2", "provider": "anthropic", "suite": "agent", "model": "anthropic/claude-haiku-5-5", "args": []},
+    {"id": "an-agent-bare", "provider": "anthropic", "suite": "agent", "model": "anthropic/claude-haiku-5-5", "args": ["-T", "prompt=bare"]},
+    {"id": "an-agent-effort", "provider": "anthropic", "suite": "agent", "model": "anthropic/claude-haiku-5-5", "args": ["--effort", "low"]},
+    {"id": "an-agent-old", "provider": "anthropic", "suite": "agent", "model": "anthropic/claude-haiku-4-5-20251001", "args": []},
+    {"id": "an-tool-base-1", "provider": "anthropic", "suite": "tool", "model": "anthropic/claude-haiku-5-5", "args": []},
+    {"id": "an-tool-base-2", "provider": "anthropic", "suite": "tool", "model": "anthropic/claude-haiku-5-5", "args": []},
+    {"id": "an-tool-effort", "provider": "anthropic", "suite": "tool", "model": "anthropic/claude-haiku-5-5", "args": ["--effort", "low"]},
+    {"id": "oa-agent-base-1", "provider": "openai", "suite": "agent", "model": "openai/gpt-6-luna", "args": []},
+    {"id": "oa-agent-base-2", "provider": "openai", "suite": "agent", "model": "openai/gpt-6-luna", "args": []},
+    {"id": "oa-agent-swap", "provider": "openai", "suite": "agent", "model": "openai/gpt-5-nano-2025-08-07", "args": []},
+    {"id": "oa-agent-effort", "provider": "openai", "suite": "agent", "model": "openai/gpt-6-luna", "args": ["--reasoning-effort", "low"]},
+    {"id": "oa-tool-base-1", "provider": "openai", "suite": "tool", "model": "openai/gpt-6-luna", "args": []},
+    {"id": "oa-tool-base-2", "provider": "openai", "suite": "tool", "model": "openai/gpt-6-luna", "args": []},
+    {"id": "oa-tool-swap", "provider": "openai", "suite": "tool", "model": "openai/gpt-5-nano-2025-08-07", "args": []}
+  ],
+  "prices_usd_per_million_tokens": {
+    "anthropic/claude-haiku-5-5": {"input": 0.10, "cache_write": 0.125, "cache_read": 0.01, "output": 0.50},
+    "anthropic/claude-haiku-4-5-20251001": {"input": 1.00, "cache_write": 1.25, "cache_read": 0.10, "output": 5.00},
+    "openai/gpt-6-luna": {"input": 0.10, "cache_write": 0.10, "cache_read": 0.01, "output": 0.50},
+    "openai/gpt-5-nano": {"input": 0.05, "cache_write": 0.05, "cache_read": 0.005, "output": 0.40},
+    "openai/gpt-5-nano-2025-08-07": {"input": 0.05, "cache_write": 0.05, "cache_read": 0.005, "output": 0.40}
+  },
+  "collection_budget_usd": {"anthropic": 145.0, "openai": 44.0},
+  "budget_safety_factor": 1.25,
+  "error_share_pause": 0.05
+}
