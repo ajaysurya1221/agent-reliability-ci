@@ -158,6 +158,13 @@ ARCI keeps each original `.json` and scores its `.snapshot.jsonl` conversion.
 For manual replay, list each side's snapshots in numeric
 round order, leaving discovery out. See the [promptfoo recipe](promptfoo.md).
 
+## Using Inspect AI
+
+Not in a release yet. Keep `--format jsonl` and put the launcher in front of each
+`inspect eval` command: `python -m arci.inspect_launch --out {out} -- inspect eval TASK ...`.
+The launcher runs the command with a new log folder, converts its one log to JSONL rows at
+`{out}` and keeps the raw log beside them. See the [Inspect recipe](inspect.md).
+
 ## Read the verdict
 
 - **PASS (0)** means the evidence puts the mean loss below the margin on these tasks.

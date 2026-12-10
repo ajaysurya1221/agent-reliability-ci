@@ -1095,15 +1095,27 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         "convert", help="convert an evaluation export into neutral JSONL", allow_abbrev=False
     )
     convert.add_argument(
-        "--from", required=True, choices=("promptfoo", "claude-plugin-eval", "harbor")
+        "--from", required=True, choices=("promptfoo", "claude-plugin-eval", "harbor", "inspect")
     )
     convert.add_argument(
-        "source", metavar="SOURCE", type=Path, help="an export file, or a harbor job folder"
+        "source",
+        metavar="SOURCE",
+        type=Path,
+        help="an export file, a harbor job folder, or an Inspect log (JSON or .eval)",
     )
     convert.add_argument("--out", required=True, type=Path, metavar="OUT.jsonl")
     convert.add_argument("--arm", choices=("with", "without"))
     convert.add_argument("--prompt", type=int, metavar="N")
     convert.add_argument("--provider", metavar="LABEL")
+    convert.add_argument("--score", metavar="NAME", help="select one Inspect scorer by name")
+    convert.add_argument(
+        "--score-key", metavar="KEY", help="read this key of an Inspect score that is an object"
+    )
+    convert.add_argument(
+        "--pass-at-least",
+        metavar="RATIONAL",
+        help="map numeric Inspect scores at or above this rational to pass",
+    )
 
     attacks = commands.add_parser(
         "check-attacks", help="judge attack success on a fixed case list", allow_abbrev=False
@@ -1284,6 +1296,9 @@ def _dispatch(values: dict[str, object]) -> int:
             arm=cast(str | None, values["arm"]),
             prompt=cast(int | None, values["prompt"]),
             provider=cast(str | None, values["provider"]),
+            score=cast(str | None, values["score"]),
+            score_key=cast(str | None, values["score_key"]),
+            pass_at_least=cast(str | None, values["pass_at_least"]),
         )
     if command == "change-report":
         from arci.change_report import change_report
