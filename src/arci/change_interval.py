@@ -17,6 +17,7 @@ from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, StrictInt, ValidationError, field_validator, model_validator
 
+from arci.change_rounds import rounds_differ_flags
 from arci.change_rule import ChangeLook, errored_round_flags, markdown_label, rate
 from arci.hashing import hash_record
 from arci.importers import OutcomeError, loads_json
@@ -791,6 +792,8 @@ def render_interval(decision: IntervalDecision, *, markdown: bool = False) -> st
         )
     # errored_round_flags reads only the round and its errored pairs from each look.
     lines.extend(errored_round_flags(cast("Sequence[ChangeLook]", _round_errors(decision.history))))
+    # Record 0032: one more line of text when the rounds differ. It decides nothing.
+    lines.extend(rounds_differ_flags(decision.history))
     return "\n".join(lines)
 
 

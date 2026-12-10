@@ -501,6 +501,35 @@ The proof limits wrong statements. It says nothing about how narrow the interval
 often the rule decides. Those were measured, and the measurements are in "What the evidence
 allows" above. A PASS says nothing about tasks outside the registered list.
 
+### When the rounds differ
+
+This check is experimental, like the rule. The bound assumes that whole runs do not shift
+together. After a campaign, ARCI compares the rounds with each other: did the loss change
+from round to round by more than independent tasks would give? If so, the campaign output,
+`arci verdict` and `arci change-report` can add one line:
+
+```text
+Rounds differ: the loss changed from round to round by more than independent tasks would give (statistic 48.00 on 7 degrees of freedom; chance alone passes 18.47 one time in 100). If whole runs shift together, the campaign's error bound does not apply.
+```
+
+The statistic measures how far the rounds are apart. The second number is the value that
+chance alone passes about one time in 100 when nothing shifts. For 500-task campaigns that
+reached round 4, it was nearer 2 to 3 times in 100 in simulation. The line changes no
+verdict and no exit code. Treat a flagged PASS or BLOCK with caution, and
+look for what changed between the runs.
+
+The check is weak. It needs at least 4 rounds, so a campaign that stops in three rounds is
+never flagged. It also needs at least as many differing pairs as rounds, where a differing
+pair is one where one version passed and the other failed. In simulation it missed most
+shifts at every size tried, up to 3 points: it fired in more than half of the campaigns in
+one case of 48. Those runs assume that every task is alike. With a few tasks that always
+lose or always gain it fired several times less often: 21% became 8% in one case and 13%
+became less than 1% in another. A loss that drifts steadily is rarely flagged. One bad
+round is flagged only when it is large: on 96 tasks, a round 10 points worse than the
+others was flagged about one time in four. The check looks only at losses minus gains in
+each round. **A campaign without the line can still have rounds that differ.** The numbers are in
+[design record 0032](../design/0032-rounds-differ.md).
+
 ### Expect INCONCLUSIVE on small suites
 
 In the study, on 50 tasks with five rounds, the rule was undecided on 72.8% of comparisons
