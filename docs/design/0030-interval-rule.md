@@ -250,7 +250,8 @@ The recipe says this.
 5. `--max-rounds` below 1 or above 100000 (before discovery), or `N * K > 100000` (after
    discovery).
 6. The plan check above.
-7. A rule file whose `stake_64ths` is not the value its `N` and `K` give.
+7. A rule file whose `stake_64ths` or `max_errored_pairs` is not the value its `N` and `K`
+   give.
 8. `--rule interval` with `--example` or `--same`. The bundled example has 20 tasks, so this
    rule cannot reach PASS on it in fewer than 8 rounds with all ties, and its pinned rounds in
    record 0026 belong to rule 2.
