@@ -18,6 +18,7 @@ from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
+from arci.change_interval import IntervalRule
 from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
@@ -206,6 +207,9 @@ def _pilot(root: Path) -> OutcomeDecision:
         field = reason.partition(" ")[0].removesuffix(":")
         location = field if field in OutcomeRule.model_fields else "<root>"
         raise ValueError(f"rule.{location}: invalid campaign rule") from None
+    if isinstance(rule, IntervalRule):
+        # Record 0030: projection for the interval rule is not part of that record.
+        raise ValueError("pilot projection is not available for the interval rule")
     if isinstance(rule, ChangeRule):
         raise ValueError("pilot projection is not available for rule v2")
     digest = rule_sha256(rule)

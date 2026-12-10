@@ -1133,7 +1133,18 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         choices=("junit", "csv", "jsonl", "promptfoo", "claude-plugin-eval"),
         default="junit",
     )
-    change.add_argument("--margin", default="1/10", help="allowed mean loss as a rational")
+    # No parser default: check-change applies 1/10 itself, so that an explicit --margin can
+    # be refused together with --rule interval (record 0030).
+    change.add_argument("--margin", help="allowed mean loss as a rational")
+    change.add_argument(
+        "--rule", choices=("interval",), help="experimental: decide by an interval for the loss"
+    )
+    change.add_argument(
+        "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
+    )
+    change.add_argument(
+        "--pass-below", help="with --rule interval: PASS below this mean loss (default 1/20)"
+    )
     change.add_argument(
         "--cluster", choices=("round", "none"), help="unit of statistical independence"
     )
@@ -1307,7 +1318,10 @@ def _dispatch(values: dict[str, object]) -> int:
             example=cast(bool, values["example"]),
             same=cast(bool, values["same"]),
             fmt=cast(ChangeFormat, values["format"]),
-            margin=cast(str, values["margin"]),
+            margin=cast(str | None, values["margin"]),
+            rule=cast(str | None, values["rule"]),
+            block_above=cast(str | None, values["block_above"]),
+            pass_below=cast(str | None, values["pass_below"]),
             max_rounds=cast(int | None, values["max_rounds"]),
             timeout_seconds=cast(float, values["timeout_seconds"]),
             out_dir=cast(str | None, values["out_dir"]),
@@ -1547,10 +1561,23 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
+    from arci.change_interval import (
+        IntervalDecision,
+        IntervalRule,
+        InvalidIntervalRule,
+    )
+    from arci.change_interval import render_replay as render_interval_replay
     from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
-    from arci.outcomes import decide_change, decide_outcomes, empty_decision, load_registered_rule
+    from arci.outcomes import (
+        decide_change,
+        decide_interval,
+        decide_outcomes,
+        empty_decision,
+        invalid_interval_decision,
+        load_registered_rule,
+    )
 
     rule = cast(str | None, values["rule"])
     if values["example"]:
@@ -1583,6 +1610,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     else:
         try:
             registered = load_registered_rule(rule)
+        except InvalidIntervalRule as exc:
+            decision = invalid_interval_decision(exc.reason)
         except InvalidChangeRule as exc:
             decision = ChangeDecision.create(
                 verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
@@ -1595,7 +1624,11 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 cast(list[str], values["candidate"]),
             )
             fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
-            if isinstance(registered, ChangeRule):
+            if isinstance(registered, IntervalRule):
+                decision = decide_interval(
+                    registered, baseline, candidate, fmt=fmt, previous=previous
+                )
+            elif isinstance(registered, ChangeRule):
                 decision = decide_change(
                     registered, baseline, candidate, fmt=fmt, previous=previous
                 )
@@ -1610,6 +1643,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             try:
                 if key == "json":
                     content = decision.model_dump_json(indent=2) + "\n"
+                elif isinstance(decision, IntervalDecision):
+                    content = render_interval_replay(decision, markdown=True) + "\n"
                 elif isinstance(decision, ChangeDecision):
                     content = render_replay(decision, markdown=True) + "\n"
                 else:
@@ -1619,6 +1654,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
         _outcome_error(decision.reasons[0])
+    elif isinstance(decision, IntervalDecision):
+        _print(render_interval_replay(decision))
     else:
         _print(
             render_replay(decision)

@@ -16,9 +16,7 @@ from typing import Any, Literal, cast
 import yaml
 from pydantic import ValidationError
 
-from arci.change_interval import (
-    RULE_SCHEMA as INTERVAL_RULE_SCHEMA,
-)
+from arci.change_interval import RULE_SCHEMA as INTERVAL_RULE_SCHEMA
 from arci.change_interval import (
     IntervalDecision,
     IntervalLook,

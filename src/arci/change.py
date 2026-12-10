@@ -31,6 +31,17 @@ from xml.etree import ElementTree
 import yaml
 
 from arci.change_budget import Budget, BudgetTracker
+from arci.change_interval import (
+    DEFAULT_BLOCK_ABOVE,
+    DEFAULT_PASS_BELOW,
+    MAX_PAIRS,
+    IntervalDecision,
+    IntervalRule,
+    build_rule,
+    render_interval,
+    rule_line,
+)
+from arci.change_interval import assumptions as interval_assumptions
 from arci.change_manifest import write_manifest
 from arci.change_provenance import build_provenance, capture_git
 from arci.change_rule import (
@@ -49,6 +60,7 @@ from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import (
     decide_change,
+    decide_interval,
     decide_outcomes,
     input_format,
     load_registered_rule,
@@ -64,6 +76,7 @@ from arci.schema import Verdict
 from arci.suite_schedule import Arm, arm_order
 from arci.suite_schema import SUITE_MAX_PAIRS, parse_rational
 from arci.suite_stats import (
+    SuitePlanError,
     check_rule_plan,
     default_max_rounds,
     earliest_block_round,
@@ -714,14 +727,130 @@ def _register(
     return discovered.model_copy(update={"fixed_before_runs": True})
 
 
+def _rule_digest(rule: OutcomeRule | ChangeRule | IntervalRule) -> str:
+    return rule.digest() if isinstance(rule, IntervalRule) else rule_sha256(rule)
+
+
+def _interval_options(
+    rule: str | None,
+    margin: str | None,
+    cap: int | None,
+    block_above: str | None,
+    pass_below: str | None,
+    cluster: Cluster | None,
+    floor: str | None,
+    critical: Sequence[str],
+    critical_margin: str | None,
+    example: bool,
+    same: bool,
+) -> tuple[str, str] | None:
+    """Refusals 1 to 5 and 8 of record 0030 that need no discovery; the two margins."""
+    if rule is None:
+        given = [
+            name
+            for name, value in (("--block-above", block_above), ("--pass-below", pass_below))
+            if value is not None
+        ]
+        if given:
+            raise ValueError(f"{' and '.join(given)} require --rule interval")
+        return None
+    if rule != "interval":
+        raise ValueError("--rule must be interval")
+    refused = [
+        name
+        for name, value in (
+            ("--margin", margin is not None),
+            ("--floor", floor is not None),
+            ("--critical", bool(critical)),
+            ("--critical-margin", critical_margin is not None),
+            ("--cluster round", cluster == "round"),
+        )
+        if value
+    ]
+    if refused:
+        raise ValueError(f"--rule interval cannot be combined with {', '.join(refused)}")
+    if cap is None:
+        raise ValueError("--rule interval requires --max-rounds")
+    margins = (block_above or DEFAULT_BLOCK_ABOVE, pass_below or DEFAULT_PASS_BELOW)
+    # One task stands in for the suite: the margins and the range of --max-rounds are
+    # checked here, the pair budget and the plan after discovery.
+    build_rule("margin-check", ("task",), cap, block_above=margins[0], pass_below=margins[1])
+    refused = [name for name, value in (("--example", example), ("--same", same)) if value]
+    if refused:
+        raise ValueError(f"--rule interval cannot be combined with {' or '.join(refused)}")
+    return margins
+
+
+def _interval_plan(rule: IntervalRule) -> list[str]:
+    """The plan lines of record 0030: stake, extremes and errored-pair headroom."""
+    floors = rule.floors()
+
+    def when(key: str) -> str:
+        value = floors[key]
+        return "unreachable within cap" if value is None else f"round {value}"
+
+    headroom = floors["errored_headroom"]
+    return [
+        rule_line(rule),
+        f"Earliest BLOCK: {when('earliest_block_round')} (all losses).",
+        f"Earliest PASS: {when('earliest_pass_round')} (all gains).",
+        f"PASS with all ties: {when('never_differs_pass_round')}. "
+        "These are extremes, not estimates.",
+        (
+            "Errored pairs: with all ties, PASS is not reached, so no errored pair can be absorbed."
+            if headroom is None
+            else f"Errored pairs: with all other pairs tied, PASS is still reached by round "
+            f"{rule.max_rounds} with at most {headroom} errored pairs. "
+            f"More than {rule.max_errored_pairs} errored pairs end the campaign in ERROR."
+        ),
+    ]
+
+
+def _register_interval(
+    discovery: LaunchResult,
+    fmt: ScoredFormat,
+    cap: int,
+    margins: tuple[str, str],
+    emit: Callable[[str], None],
+) -> IntervalRule:
+    n = len(discovery[1])
+    if n * cap > MAX_PAIRS:
+        raise ValueError(
+            f"--max-rounds {cap} on {n} tasks exceeds {MAX_PAIRS} registered pairs "
+            f"(at most {MAX_PAIRS // n} rounds)"
+        )
+    # The released registration checks the captured discovery. Its margin is not used.
+    base = _register(discovery, fmt, "1/10", cap, v2=True)
+    rule = build_rule(
+        base.suite_id,
+        base.tasks,
+        cap,
+        block_above=margins[0],
+        pass_below=margins[1],
+        score=base.score,
+        pass_at_least=base.pass_at_least,
+    )
+    try:
+        rule.check_plan()
+    except SuitePlanError:
+        emit(
+            f"arci check-change plan: {n} tasks, {cap} rounds, "
+            f"at most {1 + 2 * cap} launches including discovery."
+        )
+        for line in _interval_plan(rule):
+            emit(line)
+        raise
+    return rule
+
+
 def _assess_prefix(
-    rule: OutcomeRule | ChangeRule,
+    rule: OutcomeRule | ChangeRule | IntervalRule,
     rule_path: Path,
     fmt: ScoredFormat,
     prefix: list[dict[Arm, CapturedResult]],
-    previous: OutcomeDecision | ChangeDecision | None,
+    previous: OutcomeDecision | ChangeDecision | IntervalDecision | None,
     predecessor: Path | None,
-) -> OutcomeDecision | ChangeDecision:
+) -> OutcomeDecision | ChangeDecision | IntervalDecision:
     paths: dict[Arm, list[Path]] = {"baseline": [], "candidate": []}
     digests: dict[str, str] = {}
     for pair in prefix:
@@ -729,7 +858,11 @@ def _assess_prefix(
             capture.verify()
             paths[arm].append(capture.snapshot)
             digests[str(capture.snapshot)] = capture.digest
-    if isinstance(rule, ChangeRule):
+    if isinstance(rule, IntervalRule):
+        decision = decide_interval(
+            rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
+        )
+    elif isinstance(rule, ChangeRule):
         decision = decide_change(
             rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
         )
@@ -740,7 +873,7 @@ def _assess_prefix(
     if not decision.history:
         raise ValueError(" ".join(decision.reasons))
     if (
-        decision.rule_sha256 != rule_sha256(rule)
+        decision.rule_sha256 != _rule_digest(rule)
         or decision.previous_sha256 != (previous.record_sha256 if previous else None)
         or decision.last_round_evaluated != len(prefix)
         or decision.rounds_supplied != len(prefix)
@@ -782,25 +915,37 @@ def run_rounds(
 def run_rounds(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
-    rule: OutcomeRule | ChangeRule,
+    rule: IntervalRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+) -> tuple[IntervalDecision, bool]: ...
+
+
+@overload
+def run_rounds(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: OutcomeRule | ChangeRule | IntervalRule,
     rule_path: Path,
     fmt: ScoredFormat,
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None,
-) -> tuple[OutcomeDecision | ChangeDecision | None, bool]: ...
+) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]: ...
 
 
 def run_rounds(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
-    rule: OutcomeRule | ChangeRule,
+    rule: OutcomeRule | ChangeRule | IntervalRule,
     rule_path: Path,
     fmt: ScoredFormat,
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None = None,
-) -> tuple[OutcomeDecision | ChangeDecision | None, bool]:
+) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]:
     prefix: list[dict[Arm, CapturedResult]] = []
     identical = True
     previous = None
@@ -877,8 +1022,10 @@ def _run(
     critical: Sequence[str],
     critical_margin: str | None,
     v2: bool,
+    interval: tuple[str, str] | None = None,
 ) -> int:
-    min_pairs = _check_margin_and_cap(margin, cap)
+    # The interval rule has no --margin; _interval_options has checked its options.
+    min_pairs = 0 if interval else _check_margin_and_cap(margin, cap)
     _require_exit_observer()
     if campaign.tracker:
         campaign.tracker.start()
@@ -889,22 +1036,41 @@ def _run(
         cap = max(
             default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
         )
-    registered = _register(discovery, campaign.scored_format, margin, cap, v2=v2)
-    if v2:
-        registered = extend_rule(registered, cluster or "none", floor, critical, critical_margin)
+    registered: OutcomeRule | ChangeRule | IntervalRule
+    if interval:
+        registered = _register_interval(discovery, campaign.scored_format, cap, interval, emit)
+        fields = registered.rule_fields()
+    else:
+        registered = _register(discovery, campaign.scored_format, margin, cap, v2=v2)
+        if v2:
+            registered = extend_rule(
+                registered, cluster or "none", floor, critical, critical_margin
+            )
+        fields = rule_fields(registered)
     rule_path = campaign.root / "rule.yaml"
-    campaign.register(rule_path.name, yaml.safe_dump(rule_fields(registered), sort_keys=False))
+    campaign.register(rule_path.name, yaml.safe_dump(fields, sort_keys=False))
     rule = load_registered_rule(rule_path) if v2 else load_rule(rule_path)
     if rule != registered:
         raise ValueError("registered rule differs from captured discovery rule")
-    digest = rule_sha256(rule)
+    digest = _rule_digest(rule)
     campaign.register("rule.sha256", digest + "\n")
     order = [arm_order(digest, 0, r) for r in range(1, rule.max_rounds + 1)]
+    # Record 0030: a plan of the interval rule has no margin key.
+    terms: dict[str, object] = (
+        dict(
+            rule="interval",
+            block_above=rule.block_above,
+            pass_below=rule.pass_below,
+            stake_64ths=rule.stake_64ths,
+        )
+        if isinstance(rule, IntervalRule)
+        else dict(margin=rule.margin)
+    )
     plan: dict[str, object] = dict(
         baseline=baseline,
         candidate=candidate,
         format=campaign.fmt,
-        margin=rule.margin,
+        **terms,
         max_rounds=rule.max_rounds,
         timeout_seconds=campaign.timeout,
         tasks=rule.tasks,
@@ -932,7 +1098,10 @@ def _run(
         f"arci check-change plan: {len(rule.tasks)} tasks, {rule.max_rounds} rounds, "
         f"at most {1 + 2 * rule.max_rounds} launches including discovery."
     )
-    if isinstance(rule, ChangeRule):
+    if isinstance(rule, IntervalRule):
+        for line in _interval_plan(rule):
+            emit(line)
+    elif isinstance(rule, ChangeRule):
         floors = rule.design.floors(cap)
         emit(
             f"Cluster: {rule.cluster}. PASS threshold 40. "
@@ -996,9 +1165,14 @@ def _run(
         _launch_record(campaign, emit)
         return 2
     n_tasks = len(rule.tasks)
-    points = 100 * parse_rational(rule.margin)
-    loss = rule.margin + (f", {points} points" if points.denominator == 1 else "")
-    if isinstance(decision, ChangeDecision):
+    if isinstance(rule, IntervalRule):
+        loss = ""  # no single allowed loss; render_interval names both margins
+    else:
+        points = 100 * parse_rational(rule.margin)
+        loss = rule.margin + (f", {points} points" if points.denominator == 1 else "")
+    if isinstance(decision, IntervalDecision):
+        emit(render_interval(decision))
+    elif isinstance(decision, ChangeDecision):
         emit(render_change(decision))
     elif decision.verdict is Verdict.PASS:
         emit(
@@ -1096,7 +1270,7 @@ def check_change(
     baseline: str | None,
     candidate: str | None,
     fmt: ChangeFormat,
-    margin: str,
+    margin: str | None,
     max_rounds: int | None,
     timeout_seconds: float,
     out_dir: str | None,
@@ -1112,6 +1286,9 @@ def check_change(
     example: bool = False,
     same: bool = False,
     judge_check: Sequence[str] | None = None,
+    rule: str | None = None,
+    block_above: str | None = None,
+    pass_below: str | None = None,
 ) -> int:
     v2 = example or campaign_format_v2(
         cluster,
@@ -1123,6 +1300,8 @@ def check_change(
         max_cost_usd,
         provenance,
     )
+    # Record 0030: a campaign of the interval rule uses the version-2 campaign format.
+    v2 = v2 or rule == "interval"
     cancellation = _Cancellation()
     try:
         with cancellation.listen_v2() if v2 else nullcontext():
@@ -1147,6 +1326,9 @@ def check_change(
                 judge_check=judge_check,
                 v2=v2,
                 cancellation=cancellation,
+                rule=rule,
+                block_above=block_above,
+                pass_below=pass_below,
             )
     except _Cancelled:
         if not v2:
@@ -1182,7 +1364,7 @@ def _check_change(
     baseline: str | None,
     candidate: str | None,
     fmt: ChangeFormat,
-    margin: str,
+    margin: str | None,
     max_rounds: int | None,
     timeout_seconds: float,
     out_dir: str | None,
@@ -1199,8 +1381,27 @@ def _check_change(
     example: bool = False,
     same: bool = False,
     judge_check: Sequence[str] | None = None,
+    rule: str | None = None,
+    block_above: str | None = None,
+    pass_below: str | None = None,
 ) -> int:
     try:
+        interval = _interval_options(
+            rule,
+            margin,
+            max_rounds,
+            block_above,
+            pass_below,
+            cluster,
+            floor,
+            critical,
+            critical_margin,
+            example,
+            same,
+        )
+        if margin is None:
+            # An absent --margin is the released default. The interval rule never reads it.
+            margin = "1/10"
         if example:
             if baseline is not None or candidate is not None or plan_only:
                 raise ValueError(
@@ -1247,7 +1448,8 @@ def _check_change(
         if out_dir is not None and os.path.lexists(out_dir):
             Path(out_dir).absolute().mkdir(parents=True)  # raises the usual "File exists"
         if judge_check:
-            _check_margin_and_cap(margin, max_rounds)
+            if interval is None:
+                _check_margin_and_cap(margin, max_rounds)
             refused = _refuse_on_judge(judge_check)
             if refused is not None:
                 return refused
@@ -1296,6 +1498,7 @@ def _check_change(
                             critical,
                             critical_margin,
                             v2,
+                            interval,
                         )
                         if plan_only:
                             _launch_record(campaign, emit)
@@ -1323,7 +1526,10 @@ def _check_change(
             code = run_campaign()
             if tracker and tracker.started:
                 emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
-            emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
+            if interval:
+                emit(interval_assumptions())
+            else:
+                emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
             emit(f"Files in {escape_terminal(str(root))}:")
 
             index = campaign_index(root, fmt)
