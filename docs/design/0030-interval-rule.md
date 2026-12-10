@@ -142,9 +142,10 @@ ran.
 ### Validity
 
 Conditions: (A1) within a round, given earlier rounds, task pairs are independent; (A2) the
-mean loss over tasks, given earlier rounds, is the same in every round; (A3) rounds are whole, and the task list,
-the pairing, `K`, the stake and the threshold are fixed before any outcome. With errored
-pairs, A1 and A2 are read for the outcomes all pairs would have had (see Errored pairs).
+mean loss over tasks, given earlier rounds, is the same in every round; (A3) rounds are whole,
+and the task list, the pairing, `K`, the stake and the threshold are fixed before any outcome.
+With errored pairs, A1 and A2 are read for the outcomes all pairs would have had (see Errored
+pairs).
 
 Under these, at the true loss `L` each wealth is a non-negative supermartingale that starts
 at 1, and each wealth is monotone in the margin. By Ville's inequality the chance that `lo`
