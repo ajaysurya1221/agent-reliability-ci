@@ -1,4 +1,7 @@
 {
+ "cut_short_counted": [
+  "round-17"
+ ],
  "done": [
   "round-01",
   "round-02",
@@ -15,17 +18,43 @@
   "round-13",
   "round-14",
   "round-15",
-  "round-16"
+  "round-16",
+  "round-24"
  ],
  "environment": [
   {
    "as_registered": true,
    "at": "2026-12-10T14:12:29Z",
    "sha256": "f79e22b9acea294bb9932e0a80c23fbb2c4db667b158161af1b80cc1adce5b7d"
+  },
+  {
+   "as_registered": true,
+   "at": "2026-12-10T21:38:58Z",
+   "sha256": "f79e22b9acea294bb9932e0a80c23fbb2c4db667b158161af1b80cc1adce5b7d"
   }
  ],
- "missed": [],
- "next": 16,
+ "missed": [
+  "round-18",
+  "round-19",
+  "round-20",
+  "round-21",
+  "round-22",
+  "round-23"
+ ],
+ "next": 24,
+ "restarts": [
+  {
+   "at": "2026-12-10T21:38:57Z",
+   "skipped": [
+    "round-18",
+    "round-19",
+    "round-20",
+    "round-21",
+    "round-22",
+    "round-23"
+   ]
+  }
+ ],
  "round_cost": {
   "anthropic": [
    1.740889,
@@ -43,7 +72,8 @@
    1.673385,
    1.687067,
    1.699428,
-   1.706633
+   1.706633,
+   1.712795
   ],
   "openai": [
    0.561972,
@@ -61,13 +91,14 @@
    0.55645,
    0.554961,
    0.54931,
-   0.554114
+   0.554114,
+   0.563589
   ]
  },
  "rounds": 48,
  "spent": {
-  "anthropic": 27.212053,
-  "openai": 8.872138
+  "anthropic": 29.131271,
+  "openai": 9.486234
  },
  "stopped": {},
  "t0": 1796911948.9745507,
@@ -89,9 +120,11 @@
    0.0,
    0.0,
    0.0,
+   0.0,
    0.0
   ],
   "openai": [
+   0.0,
    0.0,
    0.0,
    0.0,
