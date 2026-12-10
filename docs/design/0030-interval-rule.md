@@ -82,7 +82,8 @@ arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-b
   `fixed_before_runs: true`. It has no `margin` and no `stakes` field. Unknown fields are
   refused. `stake_64ths` is recomputed when a rule is loaded, and a rule whose stored value
   differs is refused. The digest is computed as in rule 2 (`rule.sha256`).
-- `max_errored_pairs` is `ceil(N * K / 100)`, as in rule 2. There is no option for it.
+- `max_errored_pairs` is `ceil(N * K / 100)`, as in rule 2. There is no option for it, and a
+  rule file with another value is refused.
 
 ### Notation
 
@@ -141,7 +142,7 @@ ran.
 ### Validity
 
 Conditions: (A1) within a round, given earlier rounds, task pairs are independent; (A2) the
-mean loss over tasks is the same in every round; (A3) rounds are whole, and the task list,
+mean loss over tasks, given earlier rounds, is the same in every round; (A3) rounds are whole, and the task list,
 the pairing, `K`, the stake and the threshold are fixed before any outcome. With errored
 pairs, A1 and A2 are read for the outcomes all pairs would have had (see Errored pairs).
 
@@ -226,11 +227,15 @@ With all ties the PASS-side wealth at `delta = dj/200` after `n` pairs is
 the check passes exactly when `N * K >= 143`. So 12 tasks need `K >= 12`, 20 tasks `K >= 8`,
 50 tasks `K >= 3`, 115 tasks `K >= 2`, and 150 tasks or more pass with `K = 1`. A smaller
 `delta` needs more pairs: 404 at 3 points, 892 at 2 points, 3,898 at 1 point and 15,663 at
-half a point.
+half a point. Below the default the check is not monotone in `K`, because the stake falls as
+`N * K` grows: at 3 points, pair budgets 420 to 425 fail although 404 passes. The refusal
+message says so when a smaller `K` passes.
 
 The errored-pair number is printed and does not refuse. It is small on small plans: 50 tasks
 and five rounds reach PASS with all ties and at most 2 errored pairs, while
-`max_errored_pairs` is 3 there; 500 tasks and five rounds survive 87. The recipe says this.
+`max_errored_pairs` is 3 there. The number counts wealth only and ignores the ERROR check:
+on 500 tasks and five rounds the wealth survives 87, but the campaign ends in ERROR at 26.
+The recipe says this.
 
 ### Refusals (exit 3, before any evaluated launch)
 
