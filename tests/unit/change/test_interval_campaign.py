@@ -171,7 +171,8 @@ def test_block_campaign_registration_output_and_replay(tmp_path: Path, capsys: C
         "VERDICT: BLOCK (exit 1)",
         "95% interval for the mean pass-rate loss (old minus new): 6.5 to 32.5 points.",
         PLAN_50_5[1],
-        "Mean loss is above the registered block margin 1/50: the lower limit reached 6.5 points.",
+        "Mean loss is above the registered block margin of 2.0 points: the lower limit reached "
+        "6.5 points.",
         f"Rule SHA-256: {digest}",
         "Evaluated through round 2 of 5. Limits include earlier complete round ends.",
     ]
@@ -202,7 +203,8 @@ def test_pass_campaign_and_replay(tmp_path: Path) -> None:
         "VERDICT: PASS (exit 0)",
         "95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.",
         PLAN_50_5[1],
-        "Mean loss is below the registered pass margin 1/20: the upper limit reached 5.0 points.",
+        "Mean loss is below the registered pass margin of 5.0 points: the upper limit reached "
+        "5.0 points.",
     ]
     assert any(line.startswith("Warning: identical outcomes") for line in section)
     assert verify_manifest(root).stop_reason == "crossing"
@@ -353,7 +355,34 @@ PRE_DISCOVERY = [
     # Refusal 4.
     (["--max-rounds", "5", "--block-above", "1/300"], "--block-above must be a whole multiple"),
     (["--max-rounds", "5", "--pass-below", "0.0333"], "--pass-below must be a whole multiple"),
-    (["--max-rounds", "5", "--block-above", "1/20"], "--block-above must be below --pass-below"),
+    # Given alone, a margin that conflicts with the default of the other names that default.
+    (
+        ["--max-rounds", "5", "--block-above", "1/20"],
+        "--block-above must be below the default --pass-below 1/20",
+    ),
+    (
+        ["--max-rounds", "5", "--pass-below", "1/200"],
+        "--pass-below must be above the default --block-above 1/50",
+    ),
+    (
+        ["--max-rounds", "5", "--pass-below", "1/50"],
+        "--pass-below must be above the default --block-above 1/50",
+    ),
+    (
+        ["--max-rounds", "5", "--block-above", "1/20", "--pass-below", "1/20"],
+        "--block-above must be below --pass-below",
+    ),
+    # An empty value is refused. It is never replaced by the default.
+    (["--max-rounds", "5", "--block-above", ""], "--block-above must be a rational or decimal"),
+    (["--max-rounds", "5", "--pass-below", ""], "--pass-below must be a rational or decimal"),
+    (
+        ["--max-rounds", "5", "--block-above", "", "--pass-below", ""],
+        "--block-above must be a rational or decimal",
+    ),
+    (
+        ["--max-rounds", "5", "--block-above", "1/100", "--pass-below", ""],
+        "--pass-below must be a rational or decimal",
+    ),
     (
         ["--max-rounds", "5", "--block-above", "0.06", "--pass-below", "0.05"],
         "--block-above must be below --pass-below",
@@ -366,7 +395,17 @@ PRE_DISCOVERY = [
     # Refusal 5, before discovery.
     (["--max-rounds", "0"], "--max-rounds must be between 1 and 100000"),
     (["--max-rounds", "100001"], "--max-rounds must be between 1 and 100000"),
-    # Refusal 8.
+    # Refusal 8, checked right after refusal 1 and so before refusals 3, 4 and 5.
+    (["--example"], "--rule interval cannot be combined with --example"),
+    (["--same"], "--rule interval cannot be combined with --same"),
+    (
+        ["--max-rounds", "0", "--block-above", "1/300", "--example", "--same"],
+        "--rule interval cannot be combined with --example or --same",
+    ),
+    (
+        ["--margin", "1/10", "--example"],
+        "--rule interval cannot be combined with --margin",
+    ),
     (["--max-rounds", "8", "--example"], "--rule interval cannot be combined with --example"),
     (["--max-rounds", "8", "--same"], "--rule interval cannot be combined with --same"),
     (
@@ -391,13 +430,16 @@ def test_refusals_before_discovery(
 @pytest.mark.parametrize(
     "options,message",
     [
-        (["--block-above", "1/50"], "--block-above require --rule interval"),
-        (["--pass-below", "1/20"], "--pass-below require --rule interval"),
+        (["--block-above", "1/50"], "--block-above requires --rule interval"),
+        (["--pass-below", "1/20"], "--pass-below requires --rule interval"),
         (
             ["--block-above", "1/50", "--pass-below", "1/20", "--max-rounds", "5"],
             "--block-above and --pass-below require --rule interval",
         ),
-        (["--pass-below", "1/20", "--floor", "1/2"], "--pass-below require --rule interval"),
+        (["--pass-below", "1/20", "--floor", "1/2"], "--pass-below requires --rule interval"),
+        # An empty value is a given value.
+        (["--block-above", ""], "--block-above requires --rule interval"),
+        (["--pass-below", ""], "--pass-below requires --rule interval"),
     ],
 )
 def test_refusal_2_margins_without_the_rule(
@@ -478,7 +520,7 @@ def test_refusals_come_before_the_judge_check(tmp_path: Path, capsys: Capture) -
         assert message in out and "judge check" not in out
     assert main(arguments(root, "pass", "--block-above", "0", *labels)) == 3
     out = capsys.readouterr().out
-    assert "require --rule interval" in out and "judge check" not in out
+    assert "--block-above requires --rule interval" in out and "judge check" not in out
     # Valid interval options: the judge check runs, refuses and no command starts.
     assert run(root, "pass", "--max-rounds", "5", *labels) == 3
     assert "the judge check could not be completed" in capsys.readouterr().out
@@ -590,3 +632,72 @@ def test_help_gains_only_the_three_options(capsys: Capture) -> None:
     for option in ("--rule {interval}", "--block-above BLOCK_ABOVE", "--pass-below PASS_BELOW"):
         assert option in text
     assert "1/10" not in text
+
+
+def test_one_planned_round_is_singular(tmp_path: Path, capsys: Capture) -> None:
+    root = tmp_path / "campaign"
+    assert run(root, "pass", "--max-rounds", "1", "--plan-only", n=150) == 0
+    lines = capsys.readouterr().out.splitlines()
+    # The first plan line is the released wording and keeps it.
+    assert lines[0] == (
+        "arci check-change plan: 150 tasks, 1 rounds, at most 3 launches including discovery."
+    )
+    assert lines[1] == (
+        "Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 "
+        "points, stake 31/64, 150 tasks, 1 planned round."
+    )
+
+
+@pytest.mark.parametrize("option", ["--block-above", "--pass-below"])
+def test_an_empty_margin_never_registers_the_default(tmp_path: Path, option: str) -> None:
+    root = tmp_path / "campaign"
+    assert run(root, "pass", "--max-rounds", "5", "--plan-only", option, "") == 3
+    assert run(root, "pass", "--max-rounds", "5", "--plan-only", f"{option}=") == 3
+    assert not root.exists() and not calls(root)
+
+
+@pytest.mark.parametrize(
+    "block,passed,block_reason,pass_reason",
+    [
+        ("0", "0.03", "block margin of 0.0 points", "pass margin of 3.0 points"),
+        ("3/200", "1/8", "block margin of 1.5 points", "pass margin of 12.5 points"),
+    ],
+)
+def test_reasons_give_the_margins_in_points(
+    tmp_path: Path, block: str, passed: str, block_reason: str, pass_reason: str
+) -> None:
+    for mode, verdict, reason in (
+        ("lose10", Verdict.BLOCK, f"Mean loss is above the registered {block_reason}: "),
+        ("pass", Verdict.PASS, f"Mean loss is below the registered {pass_reason}: "),
+    ):
+        root = tmp_path / mode / "campaign"
+        root.parent.mkdir()
+        options = ("--max-rounds", "9", "--block-above", block, "--pass-below", passed)
+        assert run(root, mode, *options) == (1 if verdict is Verdict.BLOCK else 0)
+        last = looks(root)[-1]
+        assert last.verdict is verdict and len(last.reasons) == 1
+        assert last.reasons[0].startswith(reason) and last.reasons[0].endswith(" points.")
+        assert last.reasons[0] in verdict_section(root)
+        assert "1/" not in last.reasons[0] and "3/200" not in last.reasons[0]
+
+
+def test_plan_and_rule_do_not_depend_on_how_the_default_margin_is_given(tmp_path: Path) -> None:
+    """Without --rule, an absent --margin and --margin 1/10 register the same bytes."""
+    written: list[tuple[bytes, bytes, bytes]] = []
+    for name, options in (("absent", ()), ("explicit", ("--margin", "1/10"))):
+        root = tmp_path / name / "campaign"
+        root.parent.mkdir()
+        assert main(arguments(root, "pass", *options, "--plan-only", n=20)) == 0
+        written.append(
+            (
+                (root / "plan.json").read_bytes(),
+                (root / "rule.yaml").read_bytes(),
+                (root / "rule.sha256").read_bytes(),
+            )
+        )
+        plan = json.loads(written[-1][0])
+        assert plan["margin"] == "1/10" and "rule" not in plan and "block_above" not in plan
+        assert yaml.safe_load(written[-1][1])["margin"] == "1/10"
+    # The out-dir is not part of either file, so the bytes are compared as they are.
+    assert written[0] == written[1]
+    assert str(tmp_path).encode() not in written[0][0] + written[0][1]

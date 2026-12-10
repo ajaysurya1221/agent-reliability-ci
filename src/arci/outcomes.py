@@ -25,6 +25,7 @@ from arci.change_interval import (
     InvalidIntervalRule,
 )
 from arci.change_interval import check_previous as check_previous_interval
+from arci.change_interval import invalid_rule_text as invalid_interval_rule_text
 from arci.change_rule import (
     ChangeDecision,
     ChangeLook,
@@ -263,17 +264,23 @@ def load_rule(path: PathLike) -> OutcomeRule:
         raise OutcomeError(text("E15", reason=reason)) from None
 
 
+def _invalid_rule_text(reason: str) -> str:
+    return text("E15", reason=reason)
+
+
 def load_registered_rule(
     path: PathLike, *, read: Callable[[Path], bytes] = Path.read_bytes
 ) -> OutcomeRule | ChangeRule | IntervalRule:
     """Select the validating loader from the schema in the same bytes it reads."""
     error_class: type[OutcomeError] = OutcomeError
+    worded: Callable[[str], str] = _invalid_rule_text
     try:
         raw = yaml.load(read(Path(path)).decode("utf-8-sig"), Loader=_RuleLoader)
         if isinstance(raw, dict) and raw.get("schema_version") == INTERVAL_RULE_SCHEMA:
             # Set before validation, so that every refusal of a file that declared the
             # v3 schema keeps its class and its reason, as for v2 below.
             error_class = InvalidIntervalRule
+            worded = invalid_interval_rule_text
             interval = IntervalRule.from_mapping(cast(dict[str, Any], raw))
             # A campaign is registered only after the plan check; a rule file that
             # fails it was not written by check-change. Rules 1 and 2 recheck on load too.
@@ -285,7 +292,7 @@ def load_registered_rule(
         return outcome_rule_from_mapping(raw)
     except Exception as exc:
         reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
-        raise error_class(text("E15", reason=reason)) from None
+        raise error_class(worded(reason)) from None
 
 
 def round_outcomes_sha256(

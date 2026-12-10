@@ -34,6 +34,7 @@ from arci.change_budget import Budget, BudgetTracker
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
     DEFAULT_PASS_BELOW,
+    MARGIN_ORDER,
     MAX_PAIRS,
     IntervalDecision,
     IntervalRule,
@@ -752,7 +753,8 @@ def _interval_options(
             if value is not None
         ]
         if given:
-            raise ValueError(f"{' and '.join(given)} require --rule interval")
+            verb = "require" if len(given) > 1 else "requires"
+            raise ValueError(f"{' and '.join(given)} {verb} --rule interval")
         return None
     if rule != "interval":
         raise ValueError("--rule must be interval")
@@ -769,15 +771,31 @@ def _interval_options(
     ]
     if refused:
         raise ValueError(f"--rule interval cannot be combined with {', '.join(refused)}")
-    if cap is None:
-        raise ValueError("--rule interval requires --max-rounds")
-    margins = (block_above or DEFAULT_BLOCK_ABOVE, pass_below or DEFAULT_PASS_BELOW)
-    # One task stands in for the suite: the margins and the range of --max-rounds are
-    # checked here, the pair budget and the plan after discovery.
-    build_rule("margin-check", ("task",), cap, block_above=margins[0], pass_below=margins[1])
     refused = [name for name, value in (("--example", example), ("--same", same)) if value]
     if refused:
         raise ValueError(f"--rule interval cannot be combined with {' or '.join(refused)}")
+    if cap is None:
+        raise ValueError("--rule interval requires --max-rounds")
+    # An empty value was given, so it is refused by build_rule and never read as absent.
+    margins = (
+        DEFAULT_BLOCK_ABOVE if block_above is None else block_above,
+        DEFAULT_PASS_BELOW if pass_below is None else pass_below,
+    )
+    # One task stands in for the suite: the margins and the range of --max-rounds are
+    # checked here, the pair budget and the plan after discovery.
+    try:
+        build_rule("margin-check", ("task",), cap, block_above=margins[0], pass_below=margins[1])
+    except ValueError as exc:
+        # With one margin given, the conflict is with the default of the other.
+        if str(exc) != MARGIN_ORDER or (block_above is None) == (pass_below is None):
+            raise
+        if block_above is None:
+            raise ValueError(
+                f"--pass-below must be above the default --block-above {DEFAULT_BLOCK_ABOVE}"
+            ) from None
+        raise ValueError(
+            f"--block-above must be below the default --pass-below {DEFAULT_PASS_BELOW}"
+        ) from None
     return margins
 
 

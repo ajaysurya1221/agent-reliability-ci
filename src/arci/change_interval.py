@@ -48,6 +48,7 @@ RULE_SCHEMA = "arci-change/3"
 DECISION_SCHEMA = "arci-change-decision/3"
 DEFAULT_BLOCK_ABOVE = "1/50"
 DEFAULT_PASS_BELOW = "1/20"
+MARGIN_ORDER = "--block-above must be below --pass-below"
 
 # Precision, in bits, of the truncated bounds tried before a full-integer comparison.
 # It never changes an answer. Tests set it low to force the full comparison.
@@ -302,6 +303,11 @@ class InvalidIntervalRule(OutcomeError):
     """Rule parsing failed after the file declared the v3 schema."""
 
 
+def invalid_rule_text(reason: str) -> str:
+    """The refusal of a rule file that declared the v3 schema, naming that schema."""
+    return f"the rule file is not a valid {RULE_SCHEMA} rule: {reason}"
+
+
 def _first_error(exc: ValidationError) -> str:
     """The first validation error, with the field it belongs to when there is one."""
     error = exc.errors()[0]
@@ -482,7 +488,7 @@ def build_rule(
         if (number * GRID).denominator != 1:
             raise ValueError(f"--{name} must be a whole multiple of 1/{GRID}")
     if tau >= delta:
-        raise ValueError("--block-above must be below --pass-below")
+        raise ValueError(MARGIN_ORDER)
     if type(max_rounds) is not int or not 1 <= max_rounds <= MAX_PAIRS:
         raise ValueError(f"--max-rounds must be between 1 and {MAX_PAIRS}")
     if isinstance(tasks, str):
@@ -569,12 +575,14 @@ class IntervalLook(Model):
             return ("errored pairs exceed max_errored_pairs",)
         if self.verdict is Verdict.BLOCK:
             return (
-                f"Mean loss is above the registered block margin {rule.block_above}: "
+                "Mean loss is above the registered block margin of "
+                f"{points(rule.block_above_j)} points: "
                 f"the lower limit reached {points(self.lo)} points.",
             )
         if self.verdict is Verdict.PASS:
             return (
-                f"Mean loss is below the registered pass margin {rule.pass_below}: "
+                "Mean loss is below the registered pass margin of "
+                f"{points(rule.pass_below_j)} points: "
                 f"the upper limit reached {points(self.hi)} points.",
             )
         return (
@@ -722,12 +730,21 @@ def assumptions() -> str:
     )
 
 
-def rule_line(rule: IntervalRule) -> str:
+def rule_text(
+    block_above_j: int, pass_below_j: int, stake_64ths: int, tasks: int, max_rounds: int
+) -> str:
+    """The one sentence that names the rule, shared by the transcript and the report."""
     return (
         f"Experimental interval rule ({RULE_SCHEMA}): block above "
-        f"{points(rule.block_above_j)} points, pass below {points(rule.pass_below_j)} points, "
-        f"stake {rule.stake_64ths}/{UNIT}, {len(rule.tasks)} tasks, "
-        f"{rule.max_rounds} planned rounds."
+        f"{points(block_above_j)} points, pass below {points(pass_below_j)} points, "
+        f"stake {stake_64ths}/{UNIT}, {tasks} tasks, "
+        f"{max_rounds} planned round{'' if max_rounds == 1 else 's'}."
+    )
+
+
+def rule_line(rule: IntervalRule) -> str:
+    return rule_text(
+        rule.block_above_j, rule.pass_below_j, rule.stake_64ths, len(rule.tasks), rule.max_rounds
     )
 
 

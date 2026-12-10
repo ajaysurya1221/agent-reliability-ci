@@ -115,8 +115,8 @@ def test_block_report_json_holds_the_margins_the_stake_and_four_limits(
         "schema": "arci-change-report/2",
         "verdict": "BLOCK",
         "exit_code": 1,
-        "explanation": "Mean loss is above the registered block margin 1/50: the lower limit "
-        "reached 6.5 points.",
+        "explanation": "Mean loss is above the registered block margin of 2.0 points: the "
+        "lower limit reached 6.5 points.",
         "margin": None,
         "rule": "interval",
         "block_above": "1/50",
@@ -163,10 +163,19 @@ def test_block_report_json_holds_the_margins_the_stake_and_four_limits(
             "hi_now": look.hi_now,
             "lo": look.lo,
             "hi": look.hi,
+            "lower_points_now": points(look.lo_now),
+            "upper_points_now": points(look.hi_now),
+            "lower_points": points(look.lo),
+            "upper_points": points(look.hi),
             "verdict": look.verdict.value,
         }
         for look in last.history
     ]
+    # The same limits in percentage points, as strings, next to the grid indices.
+    assert [
+        (h["lower_points_now"], h["upper_points_now"], h["lower_points"], h["upper_points"])
+        for h in history
+    ] == [("-2.5", "38.5", "-2.5", "38.5"), ("6.5", "32.5", "6.5", "32.5")]
     assert [(h["lo"], h["hi"], h["verdict"]) for h in history] == [
         (-5, 77, "INCONCLUSIVE"),
         (13, 65, "BLOCK"),
@@ -185,7 +194,8 @@ def test_block_report_markdown_shows_the_interval_for_each_round(
     assert lines[:3] == [
         "## VERDICT: BLOCK (exit 1)",
         "",
-        "Mean loss is above the registered block margin 1/50: the lower limit reached 6.5 points.",
+        "Mean loss is above the registered block margin of 2.0 points: the lower limit reached "
+        "6.5 points.",
     ]
     assert "| 100 | 80 | 100 | 2 / 5 | crossing |" in lines
     at = lines.index(
@@ -215,7 +225,8 @@ def test_pass_report_lists_every_round_end(campaigns: Campaigns, tmp_path: Path)
     assert (data["verdict"], data["rounds"], data["stop_reason"]) == ("PASS", 4, "crossing")
     assert data["interval"] == "-5.0 to 5.0 points"
     assert data["explanation"] == (
-        "Mean loss is below the registered pass margin 1/20: the upper limit reached 5.0 points."
+        "Mean loss is below the registered pass margin of 5.0 points: the upper limit reached "
+        "5.0 points."
     )
     assert [h["verdict"] for h in data["history"]] == [*["INCONCLUSIVE"] * 3, "PASS"]
     assert [(h["lo"], h["hi"]) for h in data["history"]][-1] == (-10, 10)
@@ -516,9 +527,15 @@ def handmade(**changes: Any) -> IntervalReport:
 
 def test_markdown_of_one_sided_limits_and_other_margins() -> None:
     rows = [
-        IntervalRound(1, 50, 0, 50, 0, 0, -200, 200, -200, 200, "INCONCLUSIVE"),
-        IntervalRound(2, 100, 9, 91, 0, 0, 3, 200, 3, 200, "INCONCLUSIVE"),
-        IntervalRound(3, 150, 9, 141, 0, 0, -200, 21, 3, 21, "INCONCLUSIVE"),
+        IntervalRound(
+            1, 50, 0, 50, 0, 0, -200, 200, -200, 200, None, None, None, None, "INCONCLUSIVE"
+        ),
+        IntervalRound(
+            2, 100, 9, 91, 0, 0, 3, 200, 3, 200, "1.5", None, "1.5", None, "INCONCLUSIVE"
+        ),
+        IntervalRound(
+            3, 150, 9, 141, 0, 0, -200, 21, 3, 21, None, "10.5", "1.5", "10.5", "INCONCLUSIVE"
+        ),
     ]
     text = markdown(
         handmade(
@@ -765,3 +782,224 @@ def test_rules_1_and_2_refuse_an_interval_decision_as_predecessor(
     assert replay(2, "--previous", str(other)) == 3
     record = json.loads((tmp_path / "out.json").read_text())
     assert record["verdict"] == "ERROR" and record["schema_version"] != "arci-change-decision/3"
+
+
+# --- wording of the refusal of an invalid arci-change/3 rule file ------------------
+
+
+def test_one_planned_round_is_singular_in_the_report() -> None:
+    lines = markdown(handmade(cap=1, tasks=150, stake_64ths=31)).splitlines()
+    rule = build_rule("suite", [f"t{n}" for n in range(150)], 1)
+    assert rule_line(rule) in lines
+    assert rule_line(rule).endswith("stake 31/64, 150 tasks, 1 planned round.")
+
+
+@pytest.mark.parametrize(
+    "block_above,pass_below,cap,tasks",
+    [("1/50", "1/20", 5, 50), ("0", "1/8", 1, 150), ("1/200", "199/200", 2, 7)],
+)
+def test_report_and_transcript_share_the_rule_sentence(
+    block_above: str, pass_below: str, cap: int, tasks: int
+) -> None:
+    rule = build_rule(
+        "suite",
+        [f"t{n}" for n in range(tasks)],
+        cap,
+        block_above=block_above,
+        pass_below=pass_below,
+    )
+    report = handmade(
+        block_above=rule.block_above,
+        pass_below=rule.pass_below,
+        stake_64ths=rule.stake_64ths,
+        tasks=tasks,
+        cap=cap,
+    )
+    assert rule_line(rule) in markdown(report).splitlines()
+
+
+def test_the_report_has_null_points_where_there_is_no_limit_yet(tmp_path: Path) -> None:
+    # One tied pair at the stake 8/64 crosses nothing at the first round end.
+    root = tmp_path / "campaign"
+    assert run(root, "pass", "--max-rounds", "2000", "--max-launches", "3", n=1) == 2
+    _, data, text = written(root, tmp_path)
+    (row,) = data["history"]
+    assert (row["lo"], row["hi"], row["lo_now"], row["hi_now"]) == (-200, 200, -200, 200)
+    assert [
+        row[name]
+        for name in ("lower_points_now", "upper_points_now", "lower_points", "upper_points")
+    ] == [None] * 4
+    assert list(row) == [
+        "round",
+        "pairs",
+        "losses",
+        "ties",
+        "gains",
+        "errored_pairs",
+        "lo_now",
+        "hi_now",
+        "lo",
+        "hi",
+        "lower_points_now",
+        "upper_points_now",
+        "lower_points",
+        "upper_points",
+        "verdict",
+    ]
+    assert "| 1 | 1 | 0 | 1 | 0 | 0 | none yet | none yet | none yet | none yet |" in text
+
+
+def test_report_points_follow_the_grid_indices(campaigns: Campaigns) -> None:
+    for mode in ("lose10", "pass", "lose2"):
+        for row in report_of(campaigns(mode)).history:
+            for index, shown in (
+                (row.lo_now, row.lower_points_now),
+                (row.hi_now, row.upper_points_now),
+                (row.lo, row.lower_points),
+                (row.hi, row.upper_points),
+            ):
+                assert shown == (None if abs(index) == 200 else points(index))
+                assert shown is None or float(shown) * 2 == index
+
+
+V3_REFUSAL = "the rule file is not a valid arci-change/3 rule: "
+INVALID_V3 = [
+    ({"foo": 1}, "unknown rule fields: foo"),
+    ({"stake_64ths": 23}, "stake_64ths must be 24 for 50 tasks and 5 rounds"),
+    ({"block_above": "1/20"}, "block_above must be below pass_below"),
+    ({"grid": 100}, "grid: Input should be 200"),
+]
+
+
+def snapshots(root: Path) -> list[str]:
+    return [
+        "--baseline",
+        str(root / "round-001/baseline.snapshot.csv"),
+        "--candidate",
+        str(root / "round-001/candidate.snapshot.csv"),
+    ]
+
+
+@pytest.mark.parametrize("changes,reason", INVALID_V3)
+def test_verdict_names_the_schema_an_invalid_interval_rule_declared(
+    campaigns: Campaigns, tmp_path: Path, capsys: Capture, changes: dict[str, object], reason: str
+) -> None:
+    root = copy(campaigns("lose10"), tmp_path)
+    rewrite_rule(root, **changes)
+    out = tmp_path / "out.json"
+    assert main(["verdict", str(root / "rule.yaml"), *snapshots(root), "--json", str(out)]) == 3
+    captured = capsys.readouterr()
+    assert captured.err == f"error: {V3_REFUSAL}{reason}\n"
+    assert "arci-outcomes/1" not in captured.out + captured.err
+    record = json.loads(out.read_text())
+    assert record["schema_version"] == "arci-change-decision/3" and record["rule"] is None
+    assert (record["verdict"], record["exit_code"]) == ("ERROR", 3)
+    assert record["reasons"] == [V3_REFUSAL + reason]
+    assert IntervalDecision.model_validate(record).validate_seal()
+
+
+@pytest.mark.parametrize("changes,reason", INVALID_V3)
+def test_the_loader_names_the_schema_an_invalid_interval_rule_declared(
+    campaigns: Campaigns, tmp_path: Path, changes: dict[str, object], reason: str
+) -> None:
+    from arci.change_interval import InvalidIntervalRule, invalid_rule_text
+
+    root = copy(campaigns("lose10"), tmp_path)
+    rewrite_rule(root, **changes)
+    with pytest.raises(InvalidIntervalRule) as refused:
+        load_registered_rule(root / "rule.yaml")
+    assert refused.value.reason == V3_REFUSAL + reason == invalid_rule_text(reason)
+
+
+def test_a_rule_that_fails_the_plan_check_names_the_interval_schema(tmp_path: Path) -> None:
+    from arci.change_interval import InvalidIntervalRule
+
+    # Valid fields, but two rounds of 50 tasks cannot reach PASS: check-change never wrote it.
+    rule = build_rule("suite", [f"t{n}" for n in range(50)], 2)
+    path = tmp_path / "rule.yaml"
+    path.write_text(yaml.safe_dump(rule.rule_fields(), sort_keys=False))
+    with pytest.raises(InvalidIntervalRule) as refused:
+        load_registered_rule(path)
+    assert refused.value.reason.startswith(
+        V3_REFUSAL + "--max-rounds 2 cannot establish PASS below 5.0 points"
+    )
+
+
+def test_check_attacks_names_the_schema_an_invalid_interval_rule_declared(
+    campaigns: Campaigns, tmp_path: Path, capsys: Capture
+) -> None:
+    root = copy(campaigns("lose10"), tmp_path)
+    rewrite_rule(root, foo=1)
+    runs = str(root / "round-001/candidate.snapshot.csv")
+    out = tmp_path / "attacks"
+    assert main(["check-attacks", str(root / "rule.yaml"), "--runs", runs, "--out", str(out)]) == 3
+    captured = capsys.readouterr()
+    reason = V3_REFUSAL + "unknown rule fields: foo"
+    assert reason in captured.out + captured.err
+    assert "arci-outcomes/1 rule" not in captured.out + captured.err
+    # check-attacks writes the ERROR record of rule 1, whatever the file declared.
+    record = json.loads((out / "decision.json").read_text())
+    assert (record["verdict"], record["exit_code"], record["rule"]) == ("ERROR", 3, None)
+    assert record["schema_version"] == "arci-outcomes/1" and record["reasons"] == [reason]
+
+
+@pytest.mark.parametrize(
+    ("changes", "where"),
+    [
+        ({"foo": 1}, "rule.<extra field>: unknown rule field"),
+        ({"stake_64ths": 23}, "rule.stake_64ths: invalid campaign rule"),
+        ({"max_rounds": 6}, "rule.stake_64ths: invalid campaign rule"),
+    ],
+)
+def test_pilot_projection_refuses_an_invalid_interval_rule(
+    campaigns: Campaigns,
+    tmp_path: Path,
+    capsys: Capture,
+    changes: dict[str, object],
+    where: str,
+) -> None:
+    root = copy(campaigns("lose10"), tmp_path)
+    rewrite_rule(root, **changes)
+    capsys.readouterr()
+    assert main(["plan", "change", "--pilot", str(root), "--max-rounds", "5"]) == 3
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    # plan change prints schema-owned names only, and never the reason of the loader.
+    assert captured.err == f"error: {where}\n"
+
+
+@pytest.mark.parametrize("extra", [(), ("--cluster", "none")])
+def test_rules_1_and_2_keep_the_wording_of_their_refusal(
+    tmp_path: Path, capsys: Capture, extra: tuple[str, ...]
+) -> None:
+    from tests.unit.change.test_interval_campaign import arguments
+
+    root = tmp_path / "campaign"
+    assert main(arguments(root, "pass", *extra, "--plan-only", n=20)) == 0
+    declared = yaml.safe_load((root / "rule.yaml").read_text())["schema_version"]
+    assert declared == ("arci-change/2" if extra else "arci-outcomes/1")
+    rewrite_rule(root, foo=1)
+    rows = tmp_path / "rows.csv"
+    rows.write_text("task_id,outcome\n")
+    capsys.readouterr()
+    out = tmp_path / "out.json"
+    code = main(
+        [
+            "verdict",
+            str(root / "rule.yaml"),
+            "--baseline",
+            str(rows),
+            "--candidate",
+            str(rows),
+            "--json",
+            str(out),
+        ]
+    )
+    assert code == 3
+    refusal = "the rule file is not a valid arci-outcomes/1 rule: unknown rule fields: foo"
+    assert capsys.readouterr().err == f"error: {refusal}\n"
+    record = json.loads(out.read_text())
+    assert record["reasons"] == [refusal]
+    assert record["schema_version"] == ("arci-change-decision/2" if extra else "arci-outcomes/1")
+    assert main(["plan", "change", "--pilot", str(root), "--max-rounds", "5"]) == 3
+    assert capsys.readouterr().err == "error: rule.<extra field>: unknown rule field\n"

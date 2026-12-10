@@ -20,11 +20,11 @@ from arci.change_interval import (
     GRID,
     NO_LOWER,
     NO_UPPER,
-    UNIT,
     IntervalDecision,
     IntervalLook,
     IntervalRule,
     points,
+    rule_text,
 )
 from arci.change_interval import assumptions as interval_assumptions
 from arci.change_manifest import ManifestCheck, verify_manifest
@@ -554,7 +554,9 @@ class IntervalRound:
 
     The four limits are grid indices j for a mean loss of j / grid, as in the decision
     record: -grid means no lower limit yet and grid means no upper limit yet. lo and hi
-    are the running limits, lo_now and hi_now those of this round end alone.
+    are the running limits, lo_now and hi_now those of this round end alone. The four
+    *_points fields give the same limits in percentage points, as in the Markdown, and
+    are null where there is no limit yet.
     """
 
     round: int
@@ -567,6 +569,10 @@ class IntervalRound:
     hi_now: int
     lo: int
     hi: int
+    lower_points_now: str | None
+    upper_points_now: str | None
+    lower_points: str | None
+    upper_points: str | None
     verdict: str
 
 
@@ -610,6 +616,10 @@ class IntervalReport:
     replay: str
 
 
+def _points_or_none(j: int) -> str | None:
+    return None if j in (NO_LOWER, NO_UPPER) else points(j)
+
+
 def _interval_round(look: IntervalLook, tasks: int) -> IntervalRound:
     return IntervalRound(
         round=look.round,
@@ -622,6 +632,10 @@ def _interval_round(look: IntervalLook, tasks: int) -> IntervalRound:
         hi_now=look.hi_now,
         lo=look.lo,
         hi=look.hi,
+        lower_points_now=_points_or_none(look.lo_now),
+        upper_points_now=_points_or_none(look.hi_now),
+        lower_points=_points_or_none(look.lo),
+        upper_points=_points_or_none(look.hi),
         verdict=look.verdict.value,
     )
 
@@ -932,11 +946,15 @@ def _interval_terms(r: IntervalReport) -> list[str]:
     lines: list[str] = []
     if r.interval is not None:
         lines.append(f"95% interval for the mean pass-rate loss (old minus new): {r.interval}.")
+    # A report of this kind always has the cap of its rule.
     lines.append(
-        f"Experimental interval rule (arci-change/3): block above "
-        f"{points(_grid_index(r.block_above))} points, pass below "
-        f"{points(_grid_index(r.pass_below))} points, stake {r.stake_64ths}/{UNIT}, "
-        f"{r.tasks} tasks, {r.cap} planned rounds."
+        rule_text(
+            _grid_index(r.block_above),
+            _grid_index(r.pass_below),
+            r.stake_64ths,
+            r.tasks,
+            cast(int, r.cap),
+        )
     )
     return lines
 

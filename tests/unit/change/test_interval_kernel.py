@@ -910,7 +910,7 @@ def test_render_names_the_interval_then_the_rule() -> None:
         "5.0 points, stake 24/64, 50 tasks, 5 planned rounds."
     )
     assert lines[3] == (
-        f"Mean loss is below the registered pass margin 1/20: the upper limit reached "
+        f"Mean loss is below the registered pass margin of 5.0 points: the upper limit reached "
         f"{points(last.hi)} points."
     )
     assert lines[4] == f"Rule SHA-256: {rule.digest()}"
@@ -937,9 +937,10 @@ def test_render_both_limits_block_and_inconclusive() -> None:
     )
     few = decide(rule_for(1, 5), [(0, 0, 0, 1)])
     assert "(old minus new): no lower limit yet, no upper limit yet." in render_interval(few)
-    assert f"above the registered block margin 1/50: the lower limit reached {points(last.lo)}" in (
-        text
-    )
+    assert (
+        "above the registered block margin of 2.0 points: the lower limit reached "
+        f"{points(last.lo)} points."
+    ) in text
     decision = decide(rule, [(3, 44, 3, 0)] * 5)
     assert decision.verdict is Verdict.INCONCLUSIVE and decision.exit_code == 2
     text = render_interval(decision)
@@ -1012,7 +1013,9 @@ def test_render_prints_the_sealed_reasons() -> None:
     rule = rule_for(50, 5)
     look = look_with(12, NO_UPPER, Verdict.BLOCK)
     block_sentence = look.reasons(rule)[0]
-    assert block_sentence.startswith("Mean loss is above the registered block margin 1/50")
+    assert block_sentence.startswith(
+        "Mean loss is above the registered block margin of 2.0 points: "
+    )
     agreed = decision_with(rule, look)
     for markdown in (False, True):
         assert block_sentence in render_interval(agreed, markdown=markdown).split("\n")
@@ -1197,3 +1200,46 @@ def test_hundred_tasks_thousand_rounds_within_the_time_bound() -> None:
         assert (look.lo_now, look.hi_now) == now
     # A campaign prefix of every length and its replay: 2,000 round ends within 30 seconds.
     assert elapsed < 30
+
+
+def test_rule_text_is_the_rule_line_and_counts_one_round_in_the_singular() -> None:
+    for tasks, rounds, options in (
+        (50, 5, {}),
+        (150, 1, {}),
+        (7, 2, {"block_above": "0", "pass_below": "199/200"}),
+    ):
+        rule = rule_for(tasks, rounds, **options)
+        assert ci.rule_line(rule) == ci.rule_text(
+            rule.block_above_j, rule.pass_below_j, rule.stake_64ths, tasks, rounds
+        )
+    assert ci.rule_line(rule_for(150, 1)) == (
+        "Experimental interval rule (arci-change/3): block above 2.0 points, pass below "
+        "5.0 points, stake 31/64, 150 tasks, 1 planned round."
+    )
+    assert ci.rule_line(rule_for(150, 2)).endswith("150 tasks, 2 planned rounds.")
+    assert ci.rule_text(0, 1, 1, 1, 1).endswith("stake 1/64, 1 tasks, 1 planned round.")
+
+
+def test_reasons_write_both_margins_in_points() -> None:
+    rule = rule_for(50, 5, block_above="0", pass_below="0.125")
+    assert look_with(0, NO_UPPER, Verdict.BLOCK).reasons(rule) == (
+        "Mean loss is above the registered block margin of 0.0 points: "
+        "the lower limit reached 0.0 points.",
+    )
+    assert look_with(NO_LOWER, 25, Verdict.PASS).reasons(rule) == (
+        "Mean loss is below the registered pass margin of 12.5 points: "
+        "the upper limit reached 12.5 points.",
+    )
+    rule = rule_for(50, 5, block_above="3/200", pass_below="1/20")
+    assert look_with(7, NO_UPPER, Verdict.BLOCK).reasons(rule) == (
+        "Mean loss is above the registered block margin of 1.5 points: "
+        "the lower limit reached 3.5 points.",
+    )
+    assert look_with(-3, 9, Verdict.PASS).reasons(rule) == (
+        "Mean loss is below the registered pass margin of 5.0 points: "
+        "the upper limit reached 4.5 points.",
+    )
+    assert look_with(1, 12).reasons(rule) == (
+        "No decision: the lower limit has not reached 1.5 points and the upper limit has "
+        "not reached 5.0 points.",
+    )
