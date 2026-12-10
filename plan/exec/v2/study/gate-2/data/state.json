@@ -1,0 +1,38 @@
+{
+ "done": [
+  "round-01"
+ ],
+ "environment": [
+  {
+   "as_registered": true,
+   "at": "2026-12-10T14:12:29Z",
+   "sha256": "f79e22b9acea294bb9932e0a80c23fbb2c4db667b158161af1b80cc1adce5b7d"
+  }
+ ],
+ "missed": [],
+ "next": 1,
+ "round_cost": {
+  "anthropic": [
+   1.740889
+  ],
+  "openai": [
+   0.561972
+  ]
+ },
+ "rounds": 48,
+ "spent": {
+  "anthropic": 1.740889,
+  "openai": 0.561972
+ },
+ "stopped": {},
+ "t0": 1796911948.9745507,
+ "t0_utc": "2026-12-10T14:12:28Z",
+ "void": {
+  "anthropic": [
+   0.0
+  ],
+  "openai": [
+   0.0
+  ]
+ }
+}
