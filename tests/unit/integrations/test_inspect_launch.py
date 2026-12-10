@@ -86,10 +86,11 @@ if mode == "two":
 if mode == "archive":
     names = [stamp + ".eval"]
 text = json.dumps(log)
-deep = "[" * 700 + "]" * 700
-if mode == "deep-status":
+depth = 700 if mode.startswith("deeper") else 40
+deep = "[" * depth + "]" * depth
+if mode in ("deep-status", "deeper-status"):
     text = text.replace('"status": "success"', '"status": ' + deep)
-if mode == "deep-version":
+if mode in ("deep-version", "deeper-version"):
     text = text.replace('"version": 2', '"version": ' + deep)
 for name in names:
     (folder / name).write_text(text, encoding="utf-8")
@@ -316,7 +317,10 @@ def test_the_command_runs_with_one_epoch(given: list[str], tmp_path: Path, fake:
 def test_deeply_nested_values_in_the_log_do_not_crash_the_launcher(
     tmp_path: Path, fake: list[str], capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """A status of 700 nested arrays is one refusal line; such a version is one notice."""
+    """A status of 40 nested arrays is one refusal line; such a version is one notice.
+
+    Beyond the reader's nesting limit both are one refusal line, on every Python.
+    """
     shown = "[" * 37 + "..."
     out = tmp_path / "status.jsonl"
     assert launch(out, [*fake, "eval", "task.py", "-T", "mode=deep-status"]) == 3
@@ -335,6 +339,12 @@ def test_deeply_nested_values_in_the_log_do_not_crash_the_launcher(
         "Notice: inspect/1 was checked against Inspect log version 2; this log declares "
         f"version {shown}."
     ) in captured.out.splitlines()
+
+    for mode in ("deeper-status", "deeper-version"):
+        out = tmp_path / f"{mode}.jsonl"
+        assert launch(out, [*fake, "eval", "task.py", "-T", f"mode={mode}"]) == 3
+        assert only_line(capfd) == "the JSON log: JSON nesting is too deep"
+        assert not out.exists()
 
 
 def test_out_and_log_folder_must_be_new(

@@ -50,6 +50,9 @@ MAX_DIRECTORY_BYTES = 64 << 20
 MAX_MEMBER_BYTES = 256 << 20
 MAX_TOTAL_BYTES = 4 << 30
 MAX_ROWS = 1_000_000
+# Logs of multi-step agent runs nest about 14 levels deep. The limit keeps the result the same
+# on every Python: older parsers give up on deep nesting at a depth that depends on the call.
+MAX_DEPTH = 64
 UNREADABLE_COMPRESSION = (
     "the .eval archive uses a compression method this Python cannot read (Inspect compresses "
     "with Zstandard, which needs Python 3.14 or later): run Inspect with --log-format json, or "
@@ -177,10 +180,29 @@ def _listed(names: list[str]) -> str:
     return shown + (f" and {len(names) - _LISTED} more" if len(names) > _LISTED else "")
 
 
+def _bounded_depth(document: object) -> bool:
+    """Whether no array or object sits more than MAX_DEPTH levels deep."""
+    pending: list[tuple[object, int]] = [(document, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if isinstance(value, dict):
+            children: list[object] = list(cast("dict[str, object]", value).values())
+        elif isinstance(value, list):
+            children = cast("list[object]", value)
+        else:
+            continue
+        if depth > MAX_DEPTH:
+            return False
+        pending.extend((child, depth + 1) for child in children if isinstance(child, (dict, list)))
+    return True
+
+
 def _document(raw: bytes | bytearray, shown: str) -> dict[str, Any]:
     """Parse one JSON object with the importers' strict reader; every refusal names the file."""
     try:
         document = loads_json(raw.decode("utf-8").removeprefix("﻿"), allow_nonfinite=True)
+        if not _bounded_depth(document):
+            raise RecursionError
     except RecursionError as exc:
         raise InspectError(f"{shown}: JSON nesting is too deep") from exc
     except (ValueError, ArithmeticError) as exc:

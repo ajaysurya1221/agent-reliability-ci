@@ -13,8 +13,9 @@ release after 3.7.0.
 
 The reader, `inspect/1`, was checked against real logs written by Inspect AI 0.3.289: two JSON
 logs and two `.eval` archives, 27 samples each, kept in `tests/unit/outcomes/real/inspect/`.
-With another Inspect version the summary prints a notice. The launcher is tested with a
-stand-in program that writes logs of the same shape, not with a real `inspect eval` run.
+With another Inspect version the summary prints a notice. The automated tests of the launcher
+use a stand-in program that writes logs of the same shape. Outside them the launcher was run
+once with Inspect AI 0.3.297 and its built-in mock model, through `check-change` to a verdict.
 
 ## One command: from a task to a verdict
 
@@ -262,7 +263,9 @@ Convert and the launcher refuse, and write no rows, when:
 - one of those members unpacks to more than the size the archive declares for it, or uses a
   compression method that is not read: anything but stored, deflate and Zstandard, or
   Zstandard on a Python before 3.14;
-- the log is not valid UTF-8 JSON or has a duplicate key;
+- the log is not valid UTF-8 JSON, has a duplicate key, or nests arrays and objects more
+  than 64 levels deep. Logs of multi-step agent runs measured for this reader nest 14 levels
+  deep. The fixed limit gives the same answer on every Python;
 - the header lacks `eval.dataset.sample_ids` or `eval.config.epochs`, a sample's id or epoch
   is not in them, a sample appears twice, or an id appears both as a number and as text;
 - the log declares no scorer, the scorer must be chosen and `--score` is absent, or `--score`

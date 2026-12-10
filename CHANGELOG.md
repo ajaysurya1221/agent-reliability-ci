@@ -65,9 +65,10 @@
   TASK ...` is a launcher for `arci check-change --format jsonl`, which is unchanged. It runs
   the command with `--log-format json`, a new `--log-dir` beside the out file and
   `--epochs 1`, requires exactly one log there, writes its rows to the out path and keeps the
-  raw log. A failing command's exit code is passed through. The launcher is tested with a
-  stand-in program, not with a real `inspect eval` run. ARCI does not check that Inspect made
-  fresh model calls.
+  raw log. A failing command's exit code is passed through. The automated tests use a
+  stand-in program. Outside them the launcher was run once with Inspect AI 0.3.297 and its
+  built-in mock model, through `check-change` to a verdict. ARCI does not check that Inspect
+  made fresh model calls.
 - `arci verdict` and `arci verdict-rule` read Inspect JSON logs as before and still refuse
   `.eval`.
 

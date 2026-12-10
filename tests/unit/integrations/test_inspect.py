@@ -937,12 +937,11 @@ def test_a_named_pipe_is_refused_without_waiting_for_a_writer(tmp_path: Path) ->
     assert done.stderr == "convert: the source is not a regular file\n"
 
 
-@pytest.mark.parametrize("depth", [700, 5000])
 def test_deeply_nested_values_are_shown_cut_short(
-    depth: int, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A status, version or score of nested arrays is refused or shown like any other value."""
-    deep = "[" * depth + "]" * depth
+    deep = "[" * 40 + "]" * 40
     shown = "[" * 37 + "..."
     text = json.dumps(log([sample("a")]))
     status = write(tmp_path, "status.json", text.replace('"success"', deep).encode())
@@ -964,6 +963,30 @@ def test_deeply_nested_values_are_shown_cut_short(
         "Notice: inspect/1 was checked against Inspect log version 2; this log declares "
         f"version {shown}."
     ) in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.parametrize("depth", [64, 65, 700, 5000])
+@pytest.mark.parametrize("field", ['"success"', '"value": "C"', '"version": 2'])
+def test_nesting_beyond_the_limit_is_refused_on_every_python(
+    depth: int, field: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The limit is the reader's own, so the answer does not depend on the parser's stack."""
+    deep = "[" * depth + "]" * depth
+    key, _, _ = field.partition(": ")
+    text = json.dumps(log([sample("a")]))
+    assert text.count(field) == 1
+    replaced = text.replace(field, f"{key}: {deep}" if key != field else deep)
+    source = write(tmp_path, "deep.json", replaced.encode())
+    assert refusal(source, tmp_path, capsys) == "the JSON log: JSON nesting is too deep"
+
+
+def test_nesting_at_the_limit_is_read(tmp_path: Path) -> None:
+    assert inspect_eval.MAX_DEPTH == 64
+    deep: object = "x"
+    for _ in range(inspect_eval.MAX_DEPTH - 1):
+        deep = [deep]
+    assert inspect_eval._bounded_depth({"k": deep})  # pyright: ignore[reportPrivateUsage]
+    assert not inspect_eval._bounded_depth({"k": [deep]})  # pyright: ignore[reportPrivateUsage]
 
 
 def test_long_values_are_shown_cut_short(
