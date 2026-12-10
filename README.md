@@ -176,6 +176,11 @@ Stronger gates (3.5 and later):
 - `--judge-check RUN1 RUN2 RUN3` (3.7.0 and later) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 - `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round; the final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 
+Experimental, opt-in and not in a release yet:
+
+- `--rule interval --max-rounds K` prints a 95% interval for the mean loss and decides with two margins: block above 2 points, pass below 5 by default.
+  In its study it missed the bar fixed for it in advance, and small suites mostly end INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
+
 ## Real runs, misses included
 
 | Change | Verdict | Old passed | New passed |

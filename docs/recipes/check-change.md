@@ -240,6 +240,278 @@ pair mode. Round mode needs 79 rounds regardless of the number of tasks. Both mo
 independent rounds. An incident spanning rounds can invalidate the error bound even in round
 mode. [Statistical contract](../STATISTICS_CHANGE.md)
 
+## Experimental interval rule
+
+**Status: experimental and opt-in.** You get this rule only with `--rule interval`. It is
+never the default. Without `--rule`, everything on this page above works as before.
+
+### When to use it
+
+The released rule asks one question: is the mean loss below one margin (10 points by default)?
+The interval rule asks two, with two margins:
+
+- **BLOCK** when the evidence puts the mean loss above `--block-above` (default `1/50`, which
+  is 2 points).
+- **PASS** when the evidence puts the mean loss below `--pass-below` (default `1/20`, which is
+  5 points).
+
+After every complete round it also prints a lower and an upper limit for the loss. So you
+see how far the campaign is from a decision, not only the verdict.
+
+The studies saw this rule decide most of the time only on 500 tasks with five rounds. On 50
+tasks with five rounds it stayed undecided on 72.8% of unchanged agents and on 92.35% of
+planted 5-point losses. Sizes between 115 and 500 tasks were not measured. On a small suite,
+expect INCONCLUSIVE most of the time (see the next section).
+
+### What the evidence allows
+
+Read this before you rely on the rule. Two studies measured it. These are their results,
+misses included.
+
+Words used here: a **setup** is one agent program with one model and one temperature.
+**Registered** means fixed in the study's plan before the count. **Undecided** means neither
+BLOCK nor PASS by the last round (INCONCLUSIVE). The **stake** is one fixed number inside the
+rule's arithmetic, set by the number of tasks and planned rounds. The **bound** is the 2.5%
+limit that the rule's proof puts on each kind of wrong statement when its conditions hold.
+The **proof** is the mathematical argument in the contract linked below.
+
+- **Wrong statements were rare on published reruns.** On 120 published reruns of 12 agent
+  setups, the interval's sixteen registered wrong-statement shares were between 0.33% and
+  1.00%. The bound is 2.5%. A wrong statement is an interval that lies entirely above or
+  entirely below the true loss.
+- **It missed its own bar.** On 500 tasks with five rounds it blocked 1,914 of 2,400 planted
+  5-point losses (79.75%). The released stakes, read the same way, blocked 1,522 (63.42%).
+  The bar registered for the rule was 1,935. It missed that bar, and the registered answer
+  of the study is no.
+- **That comparison reused old records.** An earlier study had already counted them. The
+  stake used on 500 tasks was never run on fresh records.
+- **One setup went over the bound.** On fresh reruns of four setups, all 13 wrong statements
+  (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200
+  (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing.
+  Runs that differ from one another as a whole are outside the proof. This setup is a hint
+  of that, chosen after the count. It is not a finding.
+- **Small suites stay undecided.** On 50 tasks with five rounds the rule was undecided on
+  72.8% of comparisons of an agent with its own reruns.
+- **Planted losses are not real regressions.** A planted loss is made on purpose, by turning
+  a random share of the new side's passes into fails. A real regression can be concentrated
+  on a few tasks.
+
+Sources: the
+[Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md)
+(commit `2d55b8e`) and the
+[Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
+(commit `c9d0135`). The full contract is
+[the interval statistics page](../STATISTICS_INTERVAL.md).
+
+### The command
+
+Add `--rule interval` and `--max-rounds`. Both margins are optional.
+
+```sh
+arci check-change \
+  --baseline "python agent.py old {out}" \
+  --candidate "python agent.py new {out}" \
+  --format csv \
+  --rule interval --max-rounds 5 \
+  --out-dir arci-change
+```
+
+- `--max-rounds K` is required. It is the number of rounds you plan, and it is part of the
+  rule: ARCI uses it, with the number of tasks, to fix one internal setting (the stake)
+  before any scored run. Choose it once. Do not change it after you have seen results.
+- `--block-above R` and `--pass-below R` take a fraction or a decimal, such as `1/50` or
+  `0.02`. Each must be a whole multiple of `1/200` (half a point). `--block-above` must be
+  below `--pass-below`.
+
+In GitHub Actions the same options are the inputs `rule`, `block-above` and `pass-below`.
+With `rule: interval` you must also set `max-rounds`:
+
+```yaml
+- uses: ./
+  with:
+    mode: check-change
+    format: csv
+    baseline: python agent.py old {out}
+    candidate: python agent.py new {out}
+    rule: interval
+    max-rounds: '5'
+```
+
+If ARCI refuses the campaign before any scored run, the job summary shows the refusal
+message. For a refused plan it names the smallest `max-rounds` that would work, if one
+exists within 100000 pairs. If an input cannot be read at all, for example a `max-rounds`
+of `eight`, the summary names the option and does not repeat the value:
+`the value given for --max-rounds is not valid`.
+
+### Read the output
+
+This is a real run: 60 tasks, five rounds, and a stand-in command where each version fails
+two tasks per round. First comes the plan, before any scored run:
+
+```text
+arci check-change plan: 60 tasks, 5 rounds, at most 11 launches including discovery.
+Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
+Earliest BLOCK: round 1 (all losses).
+Earliest PASS: round 1 (all gains).
+PASS with all ties: round 4. These are extremes, not estimates.
+Errored pairs: with all other pairs tied, PASS is still reached by round 5 with at most 3 errored pairs. More than 3 errored pairs end the campaign in ERROR.
+```
+
+Then the verdict:
+
+```text
+VERDICT: PASS (exit 0)
+95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.
+Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
+```
+
+How to read it:
+
+- **The interval line** is the main result. The loss is "old pass rate minus new pass rate"
+  in percentage points. A positive number means the new version passes less often. Here the
+  evidence puts the loss between a 5-point gain and a 5-point loss.
+- **PASS** came because the upper limit (5.0) reached the pass margin (5.0 points).
+- **The rule line** repeats what was registered: both margins, the stake, the tasks and the
+  planned rounds.
+- The line after it gives the reason. For PASS and BLOCK it names the margin that was
+  reached and the limit that reached it. For INCONCLUSIVE it says that neither limit reached
+  its margin. For ERROR it names the cause, such as `errored pairs exceed max_errored_pairs`.
+- A missing end reads `no lower limit yet` or `no upper limit yet`.
+- If the output says the two limits have crossed, the conditions below probably do not
+  hold. Treat that campaign with caution.
+
+A second real run, where the new version failed ten tasks per round, stopped at round 3:
+
+```text
+VERDICT: BLOCK (exit 1)
+95% interval for the mean pass-rate loss (old minus new): 4.0 to 23.0 points.
+```
+
+BLOCK came because the lower limit (4.0) is at or above the block margin (2.0 points).
+
+`arci change-report DIR` shows the limits for every round. For the first run:
+
+```text
+| Round | Pairs | Losses | Ties | Gains | Errored | Lower limit | Upper limit | Lower, this round | Upper, this round | Verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 60 | 2 | 56 | 2 | 0 | -17.0 | 17.0 | -17.0 | 17.0 | INCONCLUSIVE |
+| 2 | 120 | 4 | 112 | 4 | 0 | -10.0 | 10.0 | -10.0 | 10.0 | INCONCLUSIVE |
+| 3 | 180 | 6 | 168 | 6 | 0 | -7.0 | 7.0 | -7.0 | 7.0 | INCONCLUSIVE |
+| 4 | 240 | 8 | 224 | 8 | 0 | -6.0 | 6.0 | -6.0 | 6.0 | INCONCLUSIVE |
+| 5 | 300 | 10 | 280 | 10 | 0 | -5.0 | 5.0 | -5.0 | 5.0 | PASS |
+```
+
+The interval narrows as rounds add up. A pair is one task run on both versions in one round.
+The exit codes are the usual ones: PASS 0, BLOCK 1, INCONCLUSIVE 2, ERROR 3. BLOCK is
+checked before PASS, and the campaign stops at the first decision.
+
+INCONCLUSIVE means neither limit was at its margin when the campaign ended: after the last
+planned round, or earlier if `--max-launches`, `--max-minutes` or `--max-cost-usd` stopped
+it. The plan check does not look at these budgets, so a budget that cuts rounds can make
+PASS unreachable.
+
+### Choose `--max-rounds`
+
+ARCI checks your plan before any scored run. The check asks: if the two versions tied on
+every task in every round, could the campaign reach PASS? If not, ARCI refuses the plan
+(exit 3), because a new version that never differs from the old one could not pass. The
+message names the smallest `--max-rounds` that works, if one exists within 100000 pairs.
+
+At the default pass margin of 5 points the check needs 143 pairs. Pairs are tasks times
+rounds.
+
+| Tasks | Smallest `--max-rounds` |
+|---:|---:|
+| 12 | 12 |
+| 20 | 8 |
+| 50 | 3 |
+| 72 | 2 |
+| 115 | 2 |
+| 143 or more | 1 |
+
+This is the least that can pass when every pair ties. It is not a recommendation. Real
+suites have losses and gains, and those need more rounds.
+
+A smaller pass margin needs more pairs: 404 at 3 points, 892 at 2 points, 3,898 at 1 point
+and 15,663 at half a point. Below the default margin, more rounds do not always help. The
+stake steps down as the plan grows, so a larger plan can fail where a smaller one passes. At
+3 points, 404 pairs pass but 420 to 425 pairs fail. The refusal message says so when a
+smaller `--max-rounds` would pass. Run with `--plan-only` to see the plan check without
+running the campaign.
+
+A real refusal, from 60 tasks with `--max-rounds 2`:
+
+```text
+--max-rounds 2 cannot establish PASS below 5.0 points when every pair ties on 60 tasks; the smallest --max-rounds that can is 3
+```
+
+### Errored pairs
+
+A pair is errored when either side has an error or no result. The rule counts an errored
+pair against whichever claim it is testing. So errors can only widen the interval. They
+never help a PASS or a BLOCK.
+
+Two numbers matter, and both are in the plan's last line:
+
+- **The errored pairs a PASS can absorb.** The plan prints the largest number of errored
+  pairs with which PASS is still reached by the last round, when all other pairs tie. This
+  number is printed only. It refuses nothing.
+- **`max_errored_pairs`**, the hard limit. It is 1% of all planned pairs, rounded up. One
+  errored pair more and the campaign ends in ERROR. There is no option to change it.
+
+The smaller of the two is the one that matters. On small plans the first is smaller: with 50
+tasks and five rounds, a PASS absorbs at most 2 errored pairs, although `max_errored_pairs`
+is 3. So three errored pairs are within the limit and still rule out a PASS when everything
+else ties. On large plans the second is smaller: with 500 tasks and five rounds a PASS could
+absorb 87, but the campaign ends in ERROR at 26.
+
+### What is refused
+
+Each of these stops with exit 3 before any scored run:
+
+1. `--rule interval` together with `--margin`, `--floor`, `--critical`, `--critical-margin`
+   or `--cluster round`.
+2. `--block-above` or `--pass-below` without `--rule interval`.
+3. `--rule interval` without `--max-rounds`.
+4. A margin that is not a whole multiple of `1/200`, a `--block-above` that is negative or
+   not below `--pass-below`, or a `--pass-below` of 1 or more.
+5. `--max-rounds` below 1 or above 100000, or more than 100000 pairs in total.
+6. A plan that cannot reach PASS when every pair ties (the plan check above).
+7. A rule file whose stake or `max_errored_pairs` does not match its tasks and rounds. This
+   protects `arci verdict` and `arci change-report` against an edited rule.
+8. `--rule interval` with `--example` or `--same`. The bundled example has 20 tasks and
+   belongs to the released rule.
+
+`arci plan change --pilot` is also refused for a campaign of this rule. There is no
+projection for it yet.
+
+### What is not covered
+
+The 2.5% bounds hold only under the conditions each verdict prints. They do not cover:
+
+- runs that shift as a whole, for example an outage or a model update that hits many tasks
+  in one round;
+- a mean loss that changes between rounds;
+- a `--max-rounds` chosen or changed after looking at results, including a new campaign that
+  reuses old runs;
+- a subset of the suite. Fewer tasks is a different plan with a different stake;
+- any combination with a floor, critical tasks or `--cluster round`.
+
+The proof limits wrong statements. It says nothing about how narrow the interval gets or how
+often the rule decides. Those were measured, and the measurements are in "What the evidence
+allows" above. A PASS says nothing about tasks outside the registered list.
+
+### Expect INCONCLUSIVE on small suites
+
+In the study, on 50 tasks with five rounds, the rule was undecided on 72.8% of comparisons
+of an agent with its own reruns. That is the common outcome for a small suite, not a fault
+in your setup. INCONCLUSIVE still prints the interval, so you can see what the evidence does
+allow.
+
+In the study the rule decided far more often on 500 tasks than on 50. More planned rounds are
+the other likely remedy, but no study measured that. Either must be chosen before the
+campaign starts.
+
 ## Run the gate in GitHub Actions
 
 After checking out the trusted repository and setting up Python, a workflow testing this

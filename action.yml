@@ -21,7 +21,13 @@ inputs:
   margin:
     description: "Allowed mean loss."
   max-rounds:
-    description: "Maximum evaluated rounds."
+    description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds."
+  rule:
+    description: "Experimental and opt-in. Set to interval for the interval rule (arci-change/3). Leave unset for the released rule."
+  block-above:
+    description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
+  pass-below:
+    description: "Interval rule only: pass when the mean loss is shown to be below this (default 1/20)."
   timeout-seconds:
     description: "Timeout for one launch."
   cluster:
@@ -95,7 +101,20 @@ runs:
         BASELINE: ${{ inputs.baseline }}
         CANDIDATE: ${{ inputs.candidate }}
         OUT_DIR: ${{ inputs.out-dir }}
+        RULE: ${{ inputs.rule }}
+        MAX_ROUNDS: ${{ inputs.max-rounds }}
       run: |
+        refuse() {
+          echo "$1" >&2
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            printf '## VERDICT: ERROR (exit 3)\n\nRefused before any launch: %s\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 3
+        }
+        if [[ "$MODE" == check-change && -n "${RULE:-}" ]]; then
+          [[ "$RULE" == interval ]] || refuse 'rule must be interval or unset'
+          [[ -n "${MAX_ROUNDS:-}" ]] || refuse 'max-rounds is required with rule: interval (the planned number of rounds)'
+        fi
         case "$MODE" in
           run) test -n "$MANIFEST" || { echo 'manifest is required in run mode' >&2; exit 3; } ;;
           check-change)
@@ -207,19 +226,37 @@ runs:
         MAX_LAUNCHES: ${{ inputs.max-launches }}
         MAX_MINUTES: ${{ inputs.max-minutes }}
         MAX_COST_USD: ${{ inputs.max-cost-usd }}
+        RULE: ${{ inputs.rule }}
+        BLOCK_ABOVE: ${{ inputs.block-above }}
+        PASS_BELOW: ${{ inputs.pass-below }}
       run: |
         args=(--provenance --baseline "$BASELINE" --candidate "$CANDIDATE" --format "$FORMAT" --out-dir "$OUT_DIR")
-        for key in MARGIN MAX_ROUNDS TIMEOUT_SECONDS CLUSTER FLOOR CRITICAL_MARGIN MAX_LAUNCHES MAX_MINUTES MAX_COST_USD; do
+        for key in MARGIN MAX_ROUNDS TIMEOUT_SECONDS CLUSTER FLOOR CRITICAL_MARGIN MAX_LAUNCHES MAX_MINUTES MAX_COST_USD RULE BLOCK_ABOVE PASS_BELOW; do
           if [[ -n "${!key}" ]]; then
             flag=$(printf '%s' "$key" | tr '[:upper:]_' '[:lower:]-')
-            args+=("--$flag" "${!key}")
+            # A margin that starts with a dash is passed as one argument. As a separate argument
+            # the parser would take it for an option, and a negative margin would never reach
+            # the range check and its message.
+            if [[ ( "$key" == BLOCK_ABOVE || "$key" == PASS_BELOW ) && "${!key}" == -* ]]; then
+              args+=("--$flag=${!key}")
+            else
+              args+=("--$flag" "${!key}")
+            fi
           fi
         done
         while IFS= read -r task; do
           [[ -z "$task" ]] || args+=(--critical="$task")
         done <<< "$CRITICAL"
+        # With an interval-rule input, keep the output so that a refusal can be shown in the summary.
+        log=/dev/null
+        if [[ -n "${RULE:-}${BLOCK_ABOVE:-}${PASS_BELOW:-}" && -n "${RUNNER_TEMP:-}" ]]; then
+          log="$RUNNER_TEMP/arci-check-change.log"
+          rm -f -- "$log"
+          # Private to this user, like the report beside it. The campaign directory keeps its mode.
+          (umask 077 && : > "$log")
+        fi
         code=0
-        arci check-change "${args[@]}" >/dev/null 2>&1 || code=$?
+        arci check-change "${args[@]}" >"$log" 2>&1 || code=$?
         echo "code=$code" >> "$GITHUB_OUTPUT"
     - name: Verify the campaign and publish the summary
       id: change_report
@@ -229,6 +266,9 @@ runs:
         OUT_DIR: ${{ inputs.out-dir }}
         REDACT: ${{ inputs.redact-task-ids }}
         CAMPAIGN_CODE: ${{ steps.campaign.outputs.code }}
+        RULE: ${{ inputs.rule }}
+        BLOCK_ABOVE: ${{ inputs.block-above }}
+        PASS_BELOW: ${{ inputs.pass-below }}
       run: |
         report=$(mktemp "$RUNNER_TEMP/arci-change-report.XXXXXXXX")
         args=(--markdown "$report")
@@ -241,6 +281,26 @@ runs:
           echo "report=$report" >> "$GITHUB_OUTPUT"
         else
           echo '## VERDICT: ERROR (exit 3)' >> "$GITHUB_STEP_SUMMARY"
+          # An interval-rule campaign refused before any evaluated launch has no report to
+          # verify. Show the refusal from the kept check-change output. Only a message that
+          # starts with an option name is shown: those hold option names and numbers, never
+          # task IDs or command output.
+          log="$RUNNER_TEMP/arci-check-change.log"
+          # Only round-* is a pattern here: out-dir is quoted, so its own characters are literal.
+          rounds=("$OUT_DIR"/round-*)
+          if [[ -n "${RULE:-}${BLOCK_ABOVE:-}${PASS_BELOW:-}" && "$CAMPAIGN_CODE" == 3 && -f "$log" && ! -L "$log" && ! -e "${rounds[0]}" ]]; then
+            message=$(awk 'found && $0 != "VERDICT: ERROR (exit 3)" { print; exit }
+              /^ERROR: the campaign could not be completed/ { found = 1 }' "$log")
+            if [[ "$message" == --* && ${#message} -le 500 ]] && ! LC_ALL=C grep -q '[^ -~]' <<< "$message"; then
+              printf '\nRefused before any evaluated launch:\n\n```text\n%s\n```\n' "${message//\`/}" >> "$GITHUB_STEP_SUMMARY"
+            else
+              # The command-line parser quotes the refused value. Show only the option name.
+              option=$(sed -n '1s/^error: CliError: argument \(--[a-z][a-z-]*\): .*$/\1/p' "$log")
+              if [[ -n "$option" ]]; then
+                printf '\nRefused before any evaluated launch:\n\n```text\nthe value given for %s is not valid\n```\n' "$option" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+          fi
         fi
     - name: Stage change evidence
       id: stage
