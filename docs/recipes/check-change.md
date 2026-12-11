@@ -7,7 +7,9 @@ registered tasks falls above or below that margin. Each task gets equal weight.
 
 ## A pytest example
 
-Suppose your tests read a prompt from the file named by `AGENT_PROMPT`. Keep both prompt
+Suppose your tests read a prompt from the file named by `AGENT_PROMPT`. That file is the one
+difference between the two sides. If your tests ignore `AGENT_PROMPT`, both sides run the
+same thing and the comparison tells you nothing about your change. Keep both prompt
 files in the current checkout. Each test should run the agent afresh and check its answer.
 For this example, assume 20 tests, a 95% pass probability for each version and independent arm outcomes. From the directory containing the tests, check what a cap of 20 rounds would buy under those assumptions.
 
@@ -246,6 +248,16 @@ With 20 tasks, a 10-point margin and no floor, all ties reach PASS after four ro
 pair mode. Round mode needs 79 rounds regardless of the number of tasks. Both modes require
 independent rounds. An incident spanning rounds can invalidate the error bound even in round
 mode. [Statistical contract](../STATISTICS_CHANGE.md)
+
+## Check the judge before the run (3.7.0)
+
+If a model judge grades your tasks, it can give the same answer a different label on a second
+look. Then some of the losses and wins come from the judge and not from your change. Grade the
+same saved answers at least three times and pass the label files with
+`--judge-check RUN1 RUN2 RUN3`. ARCI runs `arci check-judge` on them with its default
+settings. Unless that check answers PASS, no run starts. The
+[check-judge recipe](check-judge.md#gate-a-change-only-on-a-stable-judge) shows how to make
+the label files and what this check cannot see.
 
 ## Interval rule
 
