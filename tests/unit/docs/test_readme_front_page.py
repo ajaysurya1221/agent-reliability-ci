@@ -124,9 +124,8 @@ def test_reference_relative_links() -> None:
 def test_first_screen_fits_200_words() -> None:
     screen = first_screen(README.read_text("utf-8"))
     assert (
-        "ARCI is the statistical regression gate for the evaluations you already have: "
-        "it reruns your suite on the old and the new version and answers PASS, BLOCK or "
-        "INCONCLUSIVE against the loss you fixed in advance."
+        "ARCI gives the old version and the new version the same tasks, several times each, "
+        "and tells you in one word whether to ship."
     ) in screen
     assert count_words(screen) <= 200
 

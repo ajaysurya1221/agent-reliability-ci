@@ -1,14 +1,16 @@
 """The bundled Terminal-Bench example: two real harbor runs with the same score.
 
-The output pasted into the example README and the front page must be what `arci verdict`
-prints on the bundled files, and the bundled rule must be the default one `arci verdict-rule`
-writes for them.
+The output pasted into the example README must be what `arci verdict` prints on the bundled
+files, and the bundled rule must be the default one `arci verdict-rule` writes for them. The
+front page links the example and gives its score. The commands and the walk-through that used
+to be on the front page are on the example page.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shlex
 from collections import Counter
 from pathlib import Path
 
@@ -87,13 +89,57 @@ def test_example_readme_shows_the_printed_output(capsys: pytest.CaptureFixture[s
         assert digest in readme
 
 
-def test_front_page_shows_the_printed_output(capsys: pytest.CaptureFixture[str]) -> None:
+def test_example_readme_runs_from_a_fresh_clone(capsys: pytest.CaptureFixture[str]) -> None:
     out = verdict(capsys)
-    quickstart = (ROOT / "README.md").read_text("utf-8").split("\n## Quickstart\n")[1]
-    section = quickstart.split("\n### 2 ", 1)[1].split("\n### ", 1)[0]
-    (command, shown) = [body for kind, body in FENCE.findall(section) if kind in ("sh", "text")]
-    assert "arci verdict examples/terminal_bench/rule.yaml \\\n" in command
-    assert "--baseline examples/terminal_bench/forge-opus-4.6.jsonl" in command
-    assert "--candidate examples/terminal_bench/forge-gpt-5.4.jsonl" in command
+    readme = (EXAMPLE / "README.md").read_text("utf-8")
+    blocks = FENCE.findall(readme)
+    clone, enter, install, folder, command = next(
+        body for kind, body in blocks if kind == "sh"
+    ).splitlines()
+    assert clone == "git clone https://github.com/ajaysurya1221/agent-reliability-ci"
+    assert enter == "cd agent-reliability-ci"
+    assert install == "pip install ."
+    # The file names in the command are relative to the folder the block enters.
+    change, here = shlex.split(folder)
+    assert change == "cd" and ROOT / here == EXAMPLE
+    assert shlex.split(command) == [
+        "arci",
+        "verdict",
+        RULE.relative_to(ROOT / here).as_posix(),
+        "--baseline",
+        OLD.relative_to(ROOT / here).as_posix(),
+        "--candidate",
+        NEW.relative_to(ROOT / here).as_posix(),
+    ]
+    shown = next(body for kind, body in blocks if kind == "text")
     assert ROUND_2 in shown.splitlines()
     in_order(shown, out)
+    # The walk-through under the output reads its numbers off the printed rounds.
+    rounds = [line for line in out.splitlines() if line.startswith(("| Round |", "| 1 |", "| 2 |"))]
+    names, *rows = ([cell.strip() for cell in line.strip("|").split("|")] for line in rounds)
+    first, second = (dict(zip(names, row, strict=True)) for row in rows)
+    assert (first["Verdict"], second["Verdict"]) == ("INCONCLUSIVE", "PASS")
+    prose = " ".join(readme.split())
+    assert (
+        f"After round 2, {second['Pairs']} pairs held {second['Minus']} minus "
+        f"and {second['Plus']} plus."
+    ) in prose
+    assert (
+        f"the PASS score was {float(first['PASS wealth']):.1f} after round 1 "
+        f"and {float(second['PASS wealth']):.0f} after round 2."
+    ) in prose
+    assert "| regex-chess | 2 | 2 | 0 | 2 | 0 | 0 | 0 |" in shown.splitlines()
+    assert "`regex-chess` failed in both of GPT-5.4's first two trials" in prose
+
+
+def test_front_page_links_the_example_with_its_score() -> None:
+    passed = {
+        sum(json.loads(line)["outcome"] == "pass" for line in path.read_text("utf-8").splitlines())
+        for path in (OLD, NEW)
+    }
+    (trials,) = {len(path.read_text("utf-8").splitlines()) for path in (OLD, NEW)}
+    (score,) = passed
+    front = (ROOT / "README.md").read_text("utf-8")
+    link = "https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md"
+    (row,) = [line for line in front.splitlines() if f"]({link})" in line]
+    assert f"two Terminal-Bench runs that both passed {score} of {trials} task runs" in row

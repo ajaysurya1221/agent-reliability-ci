@@ -135,52 +135,74 @@ def shown_in_order(shown: str, printed: str) -> None:
             assert any(candidate == line for candidate in lines), line
 
 
-def quickstart_blocks() -> tuple[str, list[tuple[str, str]]]:
-    quickstart = README.read_text("utf-8").split("\n## Quickstart\n")[1].split("\n## ", 1)[0]
-    blocks = FENCE.findall(quickstart)
-    assert [kind for kind, _ in blocks] == ["console", "sh", "sh", "text", "sh", "text", "yaml"]
-    return quickstart, blocks
+def front_section(title: str) -> tuple[str, list[tuple[str, str]]]:
+    """One `## ` section of the front page, and its fenced blocks as (kind, body)."""
+    _, found = README.read_text("utf-8").split(f"\n## {title}\n")
+    section = found.split("\n## ", 1)[0]
+    return section, FENCE.findall(section)
 
 
-def test_quickstart_outputs_are_printed_output(
+def code_spans(section: str) -> list[str]:
+    return re.findall(r"`([^`\n]+)`", FENCE.sub("", section))
+
+
+def test_try_it_output_is_printed_output(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _, blocks = quickstart_blocks()
-    command, *shown = blocks[0][1].splitlines()
-    assert command == "$ uvx --from agent-reliability-ci arci check-change --example"
+    section, blocks = front_section("Try it in one minute")
+    # One block to copy, with no prompt sign, and one block of printed lines.
+    assert [kind for kind, _ in blocks] == ["sh", "text"]
+    install, command = blocks[0][1].splitlines()
+    assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
+    assert command == "arci check-change --example"
+    shown = blocks[1][1].splitlines()
     assert "VERDICT: BLOCK (exit 1)" in shown
     capsys.readouterr()
-    assert main(["check-change", "--example", "--out-dir", str(tmp_path / "example")]) == 1
-    shown_in_order("\n".join(shown), capsys.readouterr().out)
-    # Question 3: the flaky judge labels, as the README spells the command.
-    (judge,) = blocks[4][1].strip().splitlines()
-    program, subcommand, *files = shlex.split(judge)
-    assert [program, subcommand] == ["arci", "check-judge"]
-    assert files == [f"examples/judge_stability/flaky/run{n}.jsonl" for n in (1, 2, 3)]
-    assert main([subcommand, *(str(ROOT / name) for name in files)]) == 1
+    example = shlex.split(command)[1:]
+    assert main([*example, "--out-dir", str(tmp_path / "example")]) == 1
     printed = capsys.readouterr().out
-    assert blocks[5][1].startswith("arci check-judge: BLOCK\n")
-    shown_in_order(blocks[5][1], printed)
+    shown_in_order("\n".join(shown), printed)
+    # Without installing: the same command through uvx.
+    spans = code_spans(section)
+    assert f"uvx --from agent-reliability-ci {command}" in spans
+    # The sentence under the block repeats the counts the run printed.
+    plan = re.search(r"^arci check-change plan: (\d+) tasks, ", printed, re.M)
+    passed = re.search(
+        r"^Old version passed (\d+) of (\d+) task runs\. New version passed (\d+) of \2\.$",
+        printed,
+        re.M,
+    )
+    assert plan is not None and passed is not None and passed[0] in shown
+    told = re.search(
+        r"set of (\d+) tasks\. The old version passed (\d+) and the new one (\d+)\.", section
+    )
+    assert told is not None, "the sentence that repeats the example's counts"
+    assert told.groups() == (plan[1], passed[1], passed[3])
 
 
-def test_quickstart_commands_match_the_recipe() -> None:
-    quickstart, blocks = quickstart_blocks()
-    shell, workflow = blocks[1], blocks[-1]
-    assert "`uvx --from agent-reliability-ci arci demo`" in quickstart
-    install, compare = shell[1].replace("\\\n", "").strip().splitlines()
-    assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
-    recipe = shell_blocks((RECIPES / "check-change.md").read_text("utf-8"))
-    # The planner is one sentence away, spelled in full as the recipe that shows it runs it:
-    # a bare `arci plan change` stops with "scenario mode requires --tasks".
-    (planner,) = [
-        span for span in re.findall(r"`([^`\n]+)`", quickstart) if span.startswith("arci plan ")
+def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str]) -> None:
+    section, blocks = front_section("Use it on your own agent")
+    # The small CSV for people without tests, the command, and the CI step.
+    assert [kind for kind, _ in blocks] == ["text", "sh", "yaml"]
+    columns, *rows = (line.strip().split(",") for line in blocks[0][1].splitlines())
+    assert columns == ["task_id", "outcome"] and len(rows) >= 2
+    assert len({task for task, _ in rows}) == len(rows)
+    assert {outcome for _, outcome in rows} <= {"pass", "fail", "error"}
+    (shell,) = shell_blocks(section)
+    (compare,) = shell.splitlines()
+    recipe = [
+        shlex.split(cmd) for cmd in shell_blocks((RECIPES / "check-change.md").read_text("utf-8"))
     ]
+    assert shlex.split(compare) in recipe
+    assert "docs/recipes/check-change.md#a-pytest-example)" in section
+    # The planner is spelled in full, as the recipe that shows it runs it: a bare
+    # `arci plan change` stops with "scenario mode requires --tasks".
+    spans = code_spans(section)
+    (planner,) = [span for span in spans if span.startswith("arci plan ")]
     assert "--tasks" in shlex.split(planner)
-    assert shlex.split(planner) in [shlex.split(cmd) for cmd in recipe]
-    assert "docs/recipes/check-change.md#a-pytest-example)" in quickstart
-    assert shlex.split(compare) in [shlex.split(cmd) for cmd in recipe]
+    assert shlex.split(planner) in recipe
     # The CI example pins the documented release and passes the same inputs as the CLI.
-    (step,) = yaml.safe_load(workflow[1])
+    (step,) = yaml.safe_load(blocks[2][1])
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
     release = re.search(r"^## (v\d+\.\d+\.\d+) \(", changelog, re.M)
     assert release is not None
@@ -193,7 +215,79 @@ def test_quickstart_commands_match_the_recipe() -> None:
         **{key.removeprefix("--"): value for key, value in options.items()},
     }
     assert "upload-evidence" not in step["with"]
-    assert "docs/recipes/check-change.md#forks-and-secrets)" in quickstart
+    inputs = yaml.safe_load((ROOT / "action.yml").read_text("utf-8"))["inputs"]
+    assert set(step["with"]) <= set(inputs)
+    assert "allow-inconclusive: 'true'" in spans and "allow-inconclusive" in inputs
+    assert "docs/recipes/check-change.md#forks-and-secrets)" in section
+    # The fold-out: its cost figures are the planner's own, for the command it shows.
+    capsys.readouterr()
+    assert main(shlex.split(planner)[1:]) == 0
+    header, _, row = (
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("|")
+    )
+    projected = dict(zip(header, row, strict=True))
+    cost = re.search(r"at most (\d+) runs for (\d+) rounds", section)
+    average = re.search(r"projects a PASS after about (\d+) runs on average", section)
+    assert cost is not None and average is not None, "the planner figures in the fold-out"
+    assert projected["Cap"] == options["--max-rounds"]
+    assert cost.groups() == (projected["Max launches"], projected["Cap"])
+    # The same figure stands above the fold-out, beside the command.
+    most = re.search(r"With `--max-rounds (\d+)` the most it can run is (\d+) times", section)
+    assert most is not None, "the cost sentence under the command"
+    assert most.groups() == (projected["Cap"], projected["Max launches"])
+    assert int(average[1]) == round(float(projected["Expected launches"]))
+    assert float(projected["P(PASS)"]) > 0.99
+    # Two checkouts: the wrapped command is the test command of the block above.
+    # The whole template sits in double quotes, so the shell script reaches ARCI as one word.
+    (wrapped,) = [span for span in spans if span.startswith("--baseline ")]
+    flag, template = shlex.split(wrapped)
+    assert flag == "--baseline"
+    shell, option, script = shlex.split(template)
+    assert [shell, option] == ["sh", "-c"]
+    assert script.startswith("cd ") and "{out}" in script
+    tests = shlex.split(script.split(" && ", 1)[1])
+    assert shlex.split(options["--baseline"])[-len(tests) :] == tests
+
+
+def test_check_judge_recipe_shows_the_printed_output(capsys: pytest.CaptureFixture[str]) -> None:
+    # The front page links the recipe; the flaky-judge example and its output live there.
+    assert "blob/main/docs/recipes/check-judge.md)" in README.read_text("utf-8")
+    recipe = (RECIPES / "check-judge.md").read_text("utf-8")
+    bundled = [
+        line
+        for block in shell_blocks(recipe)
+        for line in block.splitlines()
+        if "examples/judge_stability/" in line
+    ]
+    printed: dict[str, str] = {}
+    for line, (folder, answer, code) in zip(
+        bundled, (("steady", "PASS", 0), ("flaky", "BLOCK", 1)), strict=True
+    ):
+        # The page says to run these from the root of a clone, where the shell expands the glob.
+        assert line.split("#", 1)[1].strip() == f"{answer}, exit {code}"
+        program, subcommand, pattern = shlex.split(line, comments=True)
+        assert [program, subcommand] == ["arci", "check-judge"]
+        files = sorted(ROOT.glob(pattern))
+        assert [path.relative_to(ROOT).as_posix() for path in files] == [
+            f"examples/judge_stability/{folder}/run{n}.jsonl" for n in (1, 2, 3)
+        ]
+        capsys.readouterr()
+        assert main([subcommand, *(str(path) for path in files)]) == code
+        printed[folder] = capsys.readouterr().out
+        assert printed[folder].startswith(f"arci check-judge: {answer}\n")
+    # "For that set ARCI prints, in full": the whole output, not an excerpt.
+    (shown,) = [
+        body
+        for kind, body in FENCE.findall(recipe)
+        if kind == "text" and body.startswith("arci check-judge: ")
+    ]
+    assert shown == printed["flaky"]
+    counts = re.search(r"^  (\d+) tasks x 3 judge runs: (\d+) unstable, ", shown, re.M)
+    assert counts is not None
+    assert f"In the flaky set, {counts[2]} of {counts[1]} tasks have one run" in recipe
+    assert "\nIt exits 1. " in recipe
 
 
 def test_v36_release_record_link() -> None:

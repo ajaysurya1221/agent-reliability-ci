@@ -3,7 +3,7 @@
 Standard library only, deterministic, no network. ``--write`` regenerates the files;
 ``--check`` regenerates them in memory and exits 1 if a committed file is missing or differs.
 
-- ``change-{light,dark}.svg``: the first picture, an illustration of paired rounds and a verdict.
+- ``change-{light,dark}.svg``: an illustration of paired rounds and a verdict.
 - ``banner-{light,dark}.svg``: the realornoise banner.
 - ``hero-{light,dark}.svg``: the thesis and the evidence card of the seeded retry demo, with one
   dot per trial.
@@ -12,8 +12,10 @@ Standard library only, deterministic, no network. ``--write`` regenerates the fi
 - ``gate-{light,dark}.svg``: the gate's verdict probabilities, measured against itself.
 - ``mark.svg``: a passed old result connected to a failed new result.
 - ``wordmark-{light,dark}.svg``: the mark and the arci name on transparent ground.
-- ``replay-{light,dark}.svg``: the plugin comparison round by round on a dark stage.
-  Temporary SMIL sets play once; the base drawing is the completed run.
+- ``replay-{light,dark}.svg``: the first picture in the README, the plugin comparison: both
+  pass counts and the verdict, then one column per round. Temporary SMIL sets reveal the columns
+  once; the base drawing is the completed run. Blue marks one thing only, a square on which the
+  new version did better: the old version's pass count is ink, the new version's is orange.
 - ``evidence-{light,dark}.svg``: both evidence scores from that run on a log scale.
 - ``features-{light,dark}.svg``: four cards on importing, sealing, stopping and exit codes.
 - ``social-preview.svg``: a dark sharing image with an illustrative strip of paired results.
@@ -23,8 +25,10 @@ outcome (baseline, agent A, PASS, REPRODUCED), orange for the thing in question 
 (candidate, agent B, BLOCK, injected faults), a neutral bar or quiet outline for INCONCLUSIVE and
 ink for ERROR; one system sans-serif stack for titles and text and one monospace stack for labels.
 
-The SVGs are plain ``<text>``, ``<rect>``, ``<circle>``, ``<line>`` and ``<path>`` elements: no
-``<style>`` blocks, no scripts, no raster images, no external fonts. Text uses system font stacks so
+The SVGs are plain ``<text>``, ``<rect>``, ``<circle>``, ``<line>`` and ``<path>`` elements; the
+replay figure also has a ``<tspan>`` for each bold pass count and a ``<set>`` in each square
+of a round that ran, for the timed reveal. There are no ``<style>`` blocks, no scripts, no raster
+images and no external fonts. Text uses system font stacks so
 GitHub renders it without web fonts. Every line of text is measured (``text_width``) and the
 generator refuses to write a figure in which a line does not fit its box with ``SPARE`` pixels to
 spare, which leaves room for font-metric differences between platforms. ``<title>`` and ``<desc>``
@@ -36,6 +40,8 @@ from the evidence silently:
 
 - ``docs/results/plugin-eval-2026-11-30/v1-v3-report.txt``: the registered plan, per-round
   cumulative counts and evidence, absolute pass totals, verdict and directional error bound.
+- ``docs/recipes/claude-plugin-eval.md``, section "Real runs": the change under test, in the
+  replay figure's heading ("v3 deleted the INCONCLUSIVE instruction").
 - ``docs/results/retry-demo-n200.md``: 200 trials per arm (``n_per_arm`` 200), A 192/200,
   B 132/200, bounds on the difference [-0.405, -0.183], margin (``delta``) 0.10,
   BLOCK with exit 1.
@@ -113,6 +119,8 @@ SOURCES: tuple[tuple[str, str], ...] = (
     ),
     (f"{PLUGIN_DIR}/README.md", "Plugin comparisons of 30 Nov 2026"),
     (f"{PLUGIN_DIR}/README.md", "v3 deleted the INCONCLUSIVE instruction"),
+    # The replay figure's heading: "one instruction deleted".
+    ("docs/recipes/claude-plugin-eval.md", "v3 deleted the INCONCLUSIVE instruction"),
     (
         "docs/results/retry-demo-n200.md",
         "| B (retry removed) | 192/200 | 132/200 | [-0.405, -0.183] | BLOCK | 1 |",
@@ -1780,7 +1788,8 @@ def read_plugin_run() -> PluginRun:
     return PluginRun(tasks, cap, 100 * Fraction(loss[1]), 2 / Fraction(alpha[1]), tuple(rounds))
 
 
-STAGE_INK, STAGE_MUTED, STAGE_LINE, STAGE_EDGE = "#F0F6FC", "#9198A1", "#30363D", "#3D444D"
+STAGE_LINE, STAGE_EDGE = "#30363D", "#3D444D"
+STAGE_INK, STAGE_MUTED, STAGE_SOFT = "#F0F6FC", "#9198A1", "#C9D1D9"
 MARK_DESC = "A filled blue old result (passed) connects to a hollow orange new result (failed)."
 
 
@@ -1812,138 +1821,206 @@ def timed_set(attribute: str, value: str, start: float, end: float) -> str:
     return f'<set attributeName="{attribute}" to="{value}" begin="{start:g}s" end="{end:g}s"/>'
 
 
+REPLAY_W, REPLAY_H = 960, 540
+REPLAY_CELL, REPLAY_PITCH = 22, 28  # one square per task; the distance from square to square
+REPLAY_NAME_GAP = 16  # px between the room of a version name and its pass count
+REPLAY_WIDE = 1.15  # DejaVu Sans, a common fallback font, sets a line up to this much wider
+REPLAY_LEGEND = ("new version worse", "new version better", "same result", "not needed")
+REPLAY_PLAIN = {"BLOCK": "do not ship"}  # the verdict in plain words
+TIMES = chr(0x00D7)  # multiplication sign
+
+
 def replay_time(index: int) -> float:
-    """Reveal round one at 0.8 seconds, then reveal one column every 0.65 seconds."""
-    return 0.8 + index * 0.65
+    """Reveal round one at 0.4 seconds, then one more column every 0.35 seconds."""
+    return round(0.4 + index * 0.35, 2)
 
 
-def replay_grid(canvas: Canvas, run: PluginRun) -> None:
+def replay_wide_fit(room: float, size: int, *parts: tuple[str, int]) -> None:
+    """Refuse a line of ``(text, weight)`` parts that a wide fallback font sets wider than ``room``.
+
+    ``require_fit`` leaves SPARE px, which is too little for a long bold line in DejaVu Sans.
+    """
+    line = "".join(text for text, _ in parts)
+    need = REPLAY_WIDE * sum(text_width(text, size, SANS, weight=weight) for text, weight in parts)
+    if need > room:
+        raise ValueError(f"layout: {line!r} needs {need:.0f}px in a wide font, has {room:.0f}px")
+
+
+def replay_line(
+    canvas: Canvas, x: int, y: int, value: str, limit: int, size: int, fill: str, weight: int = 400
+) -> None:
+    """A measured line from ``x`` that ends before ``limit``, also in a wide fallback font."""
+    replay_wide_fit(limit - x, size, (value, weight))
+    canvas.label(x, y, value, limit - x, size, fill, weight=weight)
+
+
+def replay_totals(run: PluginRun) -> tuple[int, int, int]:
+    """Passes of the old and of the new version and the number of task runs, from the report."""
+    found = re.fullmatch(
+        r"Old version passed (\d+) of (\d+) task runs\. New version passed (\d+) of (\d+)\.",
+        PLUGIN_TOTALS,
+    )
+    if found is None:
+        raise ValueError("PLUGIN_TOTALS: not the report's sentence about pass totals")
+    old, runs, new, new_runs = map(int, found.groups())
+    lost = sum(row.worse - row.better for row in run.rounds)
+    if not (runs == new_runs == run.tasks * len(run.rounds) and old - new == lost):
+        raise ValueError(f"{PLUGIN_REPORT}: pass totals disagree with the table of rounds")
+    return old, new, runs
+
+
+def replay_grid(canvas: Canvas, theme: Theme, run: PluginRun, left: int, top: int) -> None:
+    """One column per round, one square per task; a round that ran is filled, worst on top.
+
+    The squares of a column are sorted (worse, same, better), so a row is not one task.
+    """
+    cell, pitch = REPLAY_CELL, REPLAY_PITCH
+    # Empty slots under the rounds that ran: what a column shows before it is revealed. The
+    # outline lies inside the square, so the filled square covers it completely.
+    canvas.body.append('<g id="round-slots">')
+    for col in range(len(run.rounds)):
+        for task in range(run.tasks):
+            canvas.rect(
+                left + col * pitch + 0.5,
+                top + task * pitch + 0.5,
+                cell - 1,
+                cell - 1,
+                "none",
+                rx=3.5,
+                stroke=theme.line,
+            )
+    canvas.body.append("</g>")
     canvas.body.append('<g id="round-grid">')
     for col in range(run.cap):
-        x = 36 + col * 24
+        x = left + col * pitch
         if col < len(run.rounds):
             row = run.rounds[col]
-            fills = [DARK.new] * row.worse + [STAGE_EDGE] * row.same + [DARK.old] * row.better
+            fills = [theme.new] * row.worse + [theme.neutral] * row.same + [theme.old] * row.better
             for task, fill in enumerate(fills):
                 canvas.rect(
                     x,
-                    211 + task * 26,
-                    19,
-                    19,
+                    top + task * pitch,
+                    cell,
+                    cell,
                     fill,
-                    rx=3,
-                    stroke=STAGE_LINE,
+                    rx=4,
                     # fill-opacity, not fill="none": Chrome ignores a timed set of fill to none.
                     children=timed_set("fill-opacity", "0", 0, replay_time(col)),
                 )
         else:
             for task in range(run.tasks):
                 canvas.rect(
-                    x, 211 + task * 26, 19, 19, "none", rx=3, stroke=STAGE_EDGE, dasharray="3 3"
+                    x + 0.5,
+                    top + task * pitch + 0.5,
+                    cell - 1,
+                    cell - 1,
+                    "none",
+                    rx=3.5,
+                    stroke=STAGE_EDGE,
+                    dasharray="3 3",
                 )
     canvas.body.append("</g>")
-    canvas.label(36, 388, "round 1", 110, 15, STAGE_MUTED, family=MONO)
-    canvas.label(511, 388, f"round {run.cap}", 110, 15, STAGE_MUTED, family=MONO, anchor="end")
-    for x, text, fill, room in (
-        (36, "new worse", DARK.new, 102),
-        (158, "new better", DARK.old, 102),
-        (281, "same result", STAGE_EDGE, 106),
-        (408, "not needed", "none", 105),
-    ):
-        canvas.rect(
-            x,
-            427,
-            12,
-            12,
-            fill,
-            rx=2,
-            stroke=STAGE_EDGE if fill == "none" else None,
-            dasharray="3 2" if fill == "none" else None,
-        )
-        canvas.label(x + 18, 438, text, room, 14, STAGE_MUTED)
-
-
-def replay_meter(canvas: Canvas, run: PluginRun) -> None:
-    scores = [1.0, *(row.block_score for row in run.rounds)]
-    bottom, height = 422, 276
-    # The bar grows upwards in this local coordinate system; only its height changes.
-    heights = [f"{height * math.log10(score) / 2:.3f}" for score in scores]
-    canvas.body.append('<g id="meter">')
-    canvas.rect(563, bottom - height, 24, height, STAGE_LINE, rx=3)
-    canvas.body.append(f'<g transform="translate(0 {bottom}) scale(1 -1)">')
-    times = [0.0, *(replay_time(i) for i in range(len(run.rounds)))]
-    steps = "".join(
-        timed_set("height", h, begin, end)
-        for h, begin, end in zip(heights[:-1], times[:-1], times[1:], strict=True)
-    )
-    canvas.rect(563, 0, 24, float(heights[-1]), DARK.new, rx=3, children=steps)
-    canvas.body.append("</g>")
-    bar_y = round(bottom - height * math.log10(run.bar) / 2, 3)
-    canvas.line(556, bar_y, 594, bar_y, STAGE_INK, width=2)
-    for y, tick in ((136, "100"), (443, "1")):
-        canvas.label(575, y, tick, 65, 14, STAGE_MUTED, family=MONO, anchor="middle")
-    canvas.body.append('<g id="meter-values">')
-    for i, score in enumerate(scores):
-        if i == len(scores) - 1:
-            canvas.body.append("<g>" + timed_set("visibility", "hidden", 0, times[i]))
-        else:
-            # CoreSVG ignores group visibility when rasterizing. Opacity keeps the same
-            # final frame there; both temporary overrides expire together in browsers.
-            canvas.body.append(
-                '<g visibility="hidden" opacity="0">'
-                + timed_set("visibility", "visible", times[i], times[i + 1])
-                + timed_set("opacity", "1", times[i], times[i + 1])
-            )
-        canvas.label(616, 285, f"{score:.1f}", 306, 72, STAGE_INK, weight=700, spacing=-2)
-        canvas.body.append("</g>")
-    canvas.body.append("</g></g>")
 
 
 def replay(theme: Theme, run: PluginRun) -> str:
-    title = "One rule deleted from a Claude Code plugin"
-    subtitle = (
-        f"Replay of a real run · 30 Nov 2026 · {run.tasks} tasks · cap {run.cap} rounds"
-        f" · allowed loss {run.loss_points} points"
-    )
-    grid_label = (
-        f"Each column is one round: the new version against the old on all {run.tasks} tasks"
-    )
-    meter_label = "BLOCK score: mean loss above the margin"
-    bar = f"BLOCK bar: {run.bar}"
-    stopped = f"exit 1 · stopped at round {len(run.rounds)} of {run.cap}"
-    summary = PLUGIN_TOTALS.rstrip(".").replace(". ", " · ") + f" · {PLUGIN_VERDICT}"
+    """The first picture in the README: a dark card with both pass counts, the verdict, the rounds.
+
+    Both colour schemes use the dark card; the light file leaves out the outline.
+    """
+    old, new, runs = replay_totals(run)
+    verdict = PLUGIN_VERDICT.removeprefix("VERDICT: ").split(" ", 1)[0]
+    if verdict not in REPLAY_PLAIN:
+        raise ValueError(f"replay: no plain words for the verdict {verdict!r}")
+    plain = REPLAY_PLAIN[verdict]
+    played = len(run.rounds)
+    stage, ink, muted = DARK, STAGE_INK, STAGE_MUTED
+    eyebrow = f"REAL RUN {DOT} 30 NOV 2026 {DOT} CLAUDE CODE PLUGIN"
+    budget = f"{run.tasks} TASKS {DOT} UP TO {run.cap} ROUNDS"
+    heading = "One instruction deleted. Did the agent get worse?"
+    statements = (("OLD VERSION", old, ink), ("NEW VERSION", new, stage.new))
+    passed = f"of {runs} passed"
+    stopped = f"{plain} {DOT} round {played} of {run.cap}"
+    grid_label = "Each column is one round: every task, run on the old and the new version."
+    worse, better, same, unused = REPLAY_LEGEND
     detail = " ".join(
-        f"Round {i}: {r.worse} new worse, {r.same} same result, {r.better} new better;"
-        f" BLOCK evidence {r.block_score:.1f}."
-        for i, r in enumerate(run.rounds, 1)
+        f"Round {i}: {row.worse} {worse}, {row.same} {same}, {row.better} {better}."
+        for i, row in enumerate(run.rounds, 1)
     )
     desc = (
-        f"{subtitle}. {grid_label}. Round 1 to round {run.cap}, sorted within each column. "
-        f"{meter_label}, log scale 1 to 100. {bar}. {detail} Dashed cells: not needed. "
-        f"BLOCK, {stopped}. {summary}."
+        f"A real run on 30 Nov 2026: one instruction deleted from a Claude Code plugin. {heading} "
+        f"Old version: {old} {passed}. New version: {new} {passed}. "
+        f"Verdict: {verdict}, {plain}, stopped at round {played} of {run.cap}. {grid_label}"
+        " The squares in a column are sorted from"
+        f" top to bottom, so a row is not one task: {worse} on top, then {same}, then {better}."
+        f" {detail} Rounds {played + 1} to {run.cap}: {unused}."
     )
-    canvas = Canvas(960, 560, title, desc)
+    canvas = Canvas(REPLAY_W, REPLAY_H, heading, desc)
+    left, right = 40, REPLAY_W - 40
     canvas.rect(
-        0.5, 0.5, 959, 559, DARK.ground, rx=14, stroke=STAGE_EDGE if theme == DARK else None
+        0.5,
+        0.5,
+        REPLAY_W - 1,
+        REPLAY_H - 1,
+        stage.ground,
+        rx=14,
+        stroke=STAGE_EDGE if theme == DARK else None,
     )
-    canvas.label(36, 58, title, 888, 35, STAGE_INK, weight=700)
-    canvas.label(36, 91, subtitle, 888, 19, STAGE_MUTED)
-    canvas.line(36, 112, 924, 112, STAGE_LINE, width=1)
-    canvas.line(536, 142, 536, 450, STAGE_LINE, width=1)
-    for i, line in enumerate(wrap(grid_label, 494, 18, SANS, weight=600)):
-        canvas.label(36, 157 + i * 24, line, 494, 18, STAGE_INK, weight=600)
-    replay_grid(canvas, run)
-    for i, line in enumerate(wrap(meter_label, 306, 21, SANS, weight=600)):
-        canvas.label(616, 168 + i * 26, line, 306, 21, STAGE_INK, weight=600)
-    replay_meter(canvas, run)
-    canvas.label(619, 319, bar, 305, 19, STAGE_MUTED, family=MONO)
-    canvas.body.append("<g>" + timed_set("visibility", "hidden", 0, replay_time(len(run.rounds))))
-    canvas.rect(618, 347, 155, 53, "none", rx=8, stroke=DARK.new, stroke_width=2)
-    canvas.label(696, 384, "BLOCK", 155, 32, STAGE_INK, family=MONO, weight=700, anchor="middle")
-    canvas.label(618, 435, stopped, 308, 16, STAGE_MUTED)
-    canvas.line(36, 477, 924, 477, STAGE_LINE, width=1)
-    canvas.label(36, 523, summary, 888, 17, STAGE_INK, weight=600)
-    canvas.body.append("</g>")
+    canvas.label(left, 58, eyebrow, 560, 15, muted, family=MONO, spacing=1.5)
+    canvas.label(right, 58, budget, 300, 15, muted, family=MONO, spacing=1.5, anchor="end")
+    replay_line(canvas, left, 102, heading, right, 28, ink, 600)
+    canvas.line(left, 126, right, 126, STAGE_LINE, width=1)
+
+    # The result: both pass counts and the verdict. Never hidden by the animation.
+    for x, (name, count, colour) in zip((left, 370), statements, strict=True):
+        canvas.label(x, 164, name, 200, 15, muted, family=MONO, spacing=1.5)
+        figure = f"{count}"
+        wide = REPLAY_WIDE * text_width(figure, 72, SANS, weight=600)
+        canvas.label(x, 232, figure, wide + SPARE, 72, colour, weight=600, spacing=-2)
+        replay_line(canvas, round(x + wide / REPLAY_WIDE + 14), 232, passed, x + 320, 24, muted)
+    box_w, box_h = 178, 62
+    canvas.rect(right - box_w, 160, box_w, box_h, "none", rx=8, stroke=stage.new, stroke_width=2)
+    canvas.label(
+        right - box_w // 2,
+        203,
+        verdict,
+        box_w,
+        34,
+        ink,
+        family=MONO,
+        weight=700,
+        anchor="middle",
+        spacing=2,
+    )
+    replay_wide_fit(280, 18, (stopped, 400))
+    canvas.label(right, 252, stopped, 280, 18, muted, anchor="end")
+    canvas.line(left, 280, right, 280, STAGE_LINE, width=1)
+
+    # The rounds: revealed column by column, complete in the base drawing.
+    replay_line(canvas, left, 314, grid_label, right, 20, STAGE_SOFT)
+    grid_top = 334
+    replay_grid(canvas, stage, run, left, grid_top)
+    grid_h = (run.tasks - 1) * REPLAY_PITCH + REPLAY_CELL
+    legend_x, chip, legend_lh = 660, 14, 36
+    legend_top = grid_top + (grid_h - len(REPLAY_LEGEND) * legend_lh) / 2
+    fills = (stage.new, stage.old, stage.neutral, "none")
+    for i, (entry, fill) in enumerate(zip(REPLAY_LEGEND, fills, strict=True)):
+        row_top = legend_top + i * legend_lh
+        chip_y = row_top + (legend_lh - chip) / 2
+        if fill == "none":
+            canvas.rect(
+                legend_x + 0.5,
+                chip_y + 0.5,
+                chip - 1,
+                chip - 1,
+                "none",
+                rx=2.5,
+                stroke=STAGE_EDGE,
+                dasharray="3 3",
+            )
+        else:
+            canvas.rect(legend_x, chip_y, chip, chip, fill, rx=3)
+        text_x = legend_x + chip + 10
+        replay_line(canvas, text_x, baseline(row_top, legend_lh, 18), entry, right, 18, muted)
     return canvas.render()
 
 
