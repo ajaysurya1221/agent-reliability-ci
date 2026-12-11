@@ -1,4 +1,4 @@
-"""Experimental change rule v3 (record 0030): an interval for the mean loss, two margins.
+"""Change rule v3 (records 0030 and 0033): an interval for the mean loss, two margins.
 
 One stake a/64, fixed by the number of tasks and the planned rounds, drives two wealths at
 every margin j/200. Exact integers decide every crossing. Truncated bounds only save work:
@@ -736,7 +736,7 @@ def rule_text(
 ) -> str:
     """The one sentence that names the rule, shared by the transcript and the report."""
     return (
-        f"Experimental interval rule ({RULE_SCHEMA}): block above "
+        f"Interval rule ({RULE_SCHEMA}): block above "
         f"{points(block_above_j)} points, pass below {points(pass_below_j)} points, "
         f"stake {stake_64ths}/{UNIT}, {tasks} tasks, "
         f"{max_rounds} planned round{'' if max_rounds == 1 else 's'}."

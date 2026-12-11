@@ -4,7 +4,7 @@ Record by the orchestrator, 2026-12-10. It extends 0030 (the
 interval rule, `arci-change/3`). The orchestrator fixed the statistic, the simulation grids
 and the way to choose the minimum-data condition before any simulation was run. The flag is
 **experimental**, like the rule it belongs to. This record sets no version and authorizes no
-release.
+release. Record 0033 (2026-12-11) later took the experimental label off the rule; the flag stays provisional.
 
 Two reviewers then reviewed the first draft. Their findings added the sections "Larger runs
 of four cells", "Losses only", "With and without stopping", "Tasks that are not alike" and

@@ -30,7 +30,7 @@ Capture = pytest.CaptureFixture[str]
 
 PLAN_50_5 = [
     "arci check-change plan: 50 tasks, 5 rounds, at most 11 launches including discovery.",
-    "Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 "
+    "Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 "
     "points, stake 24/64, 50 tasks, 5 planned rounds.",
     "Earliest BLOCK: round 1 (all losses).",
     "Earliest PASS: round 1 (all gains).",
@@ -317,7 +317,7 @@ def test_plan_printout_follows_the_margins_and_the_suite(tmp_path: Path, capsys:
     assert (rule.block_above, rule.pass_below, rule.stake_64ths) == ("0", "3/100", 18)
     floors = rule.floors()
     assert lines[1] == (
-        "Experimental interval rule (arci-change/3): block above 0.0 points, pass below 3.0 "
+        "Interval rule (arci-change/3): block above 0.0 points, pass below 3.0 "
         "points, stake 18/64, 50 tasks, 9 planned rounds."
     )
     assert lines[4] == (
@@ -643,7 +643,7 @@ def test_one_planned_round_is_singular(tmp_path: Path, capsys: Capture) -> None:
         "arci check-change plan: 150 tasks, 1 rounds, at most 3 launches including discovery."
     )
     assert lines[1] == (
-        "Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 "
+        "Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 "
         "points, stake 31/64, 150 tasks, 1 planned round."
     )
 

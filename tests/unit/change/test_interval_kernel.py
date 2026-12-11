@@ -906,7 +906,7 @@ def test_render_names_the_interval_then_the_rule() -> None:
         "95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points."
     )
     assert lines[2] == (
-        "Experimental interval rule (arci-change/3): block above 2.0 points, pass below "
+        "Interval rule (arci-change/3): block above 2.0 points, pass below "
         "5.0 points, stake 24/64, 50 tasks, 5 planned rounds."
     )
     assert lines[3] == (
@@ -1061,7 +1061,7 @@ def test_render_error_decisions_and_errored_round_flags() -> None:
         reasons=("no rounds",),
     )
     lines = render_interval(early).split("\n")
-    assert lines[0] == "VERDICT: ERROR (exit 3)" and lines[1].startswith("Experimental interval")
+    assert lines[0] == "VERDICT: ERROR (exit 3)" and lines[1].startswith("Interval rule (")
     assert lines[2:] == ["no rounds", f"Rule SHA-256: {rule.digest()}"]
     big = rule_for(500, 5)
     rounds = [(5, 494, 0, 1), (5, 494, 0, 1), (5, 485, 0, 10), (5, 494, 0, 1)]
@@ -1213,7 +1213,7 @@ def test_rule_text_is_the_rule_line_and_counts_one_round_in_the_singular() -> No
             rule.block_above_j, rule.pass_below_j, rule.stake_64ths, tasks, rounds
         )
     assert ci.rule_line(rule_for(150, 1)) == (
-        "Experimental interval rule (arci-change/3): block above 2.0 points, pass below "
+        "Interval rule (arci-change/3): block above 2.0 points, pass below "
         "5.0 points, stake 31/64, 150 tasks, 1 planned round."
     )
     assert ci.rule_line(rule_for(150, 2)).endswith("150 tasks, 2 planned rounds.")

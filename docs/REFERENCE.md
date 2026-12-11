@@ -36,9 +36,9 @@ One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2
 
 In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
-## Experimental: the check-change interval rule
+## The check-change interval rule
 
-**Status: experimental and opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#experimental-interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -54,8 +54,11 @@ Words used here: a setup is one agent program with one model and one temperature
 - On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.
 - On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.
 - Planted losses are not real regressions. A real regression can be concentrated on a few tasks.
+- Gate-2 collected fresh reruns of four hosted models from two providers: 96 agent tasks and 500 tool-calling tasks, 32 of 48 registered rounds, one span of rounds registered as about 16 hours. Two identical setups were compared in campaigns of five rounds. At each size 0 of 400 campaigns claimed a larger loss than the true one and 0 of 400 a smaller one, against a bound of 2.5% for each kind. The campaigns reuse the same 32 rounds. These counts use two of the four models, one for each provider.
+- The study's registration says that this clean count does not show much by itself. No registered check flagged that rounds differ. The proof holds for tasks that vary independently within a round. The study says nothing about other models, other suites or other days.
+- In Gate-2, with five rounds, the rule blocked a planted 5-point loss in 392 of 400 campaigns at 500 tasks. At 96 tasks it blocked 22.5% and 18.5% and was undecided in about 4 of 5. A paired test with one look blocked about 53% there, so the interval rule is the more cautious of the two on a small suite. [How large a suite](recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 
-Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`).
+Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`) and [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) (commit `9b4f9a0`).
 
 ### Options
 
@@ -124,7 +127,7 @@ Each entry of `history` is one round end:
 | `interval` | The final interval as text in percentage points, such as `"4.0 to 23.0 points"`. A missing end reads `no lower limit yet` or `no upper limit yet`. `null` when no round was evaluated. |
 | `limits_crossed` | `true` when the lower limit is at or above the upper limit. The conditions probably do not hold then. |
 
-**Experimental: the "rounds differ" line.** `flags` is a list of text lines, as in version 1. For this rule it can hold one more line, which starts with `Rounds differ:`. The campaign output and `arci verdict` print the same line. It appears when the loss changed from round to round by more than independent tasks would give: a statistic that measures how far the rounds are apart is at or above a value that chance alone passes about one time in 100. The comparison uses exact fractions, and the formula is in design record 0032. A differing pair is one where one version passed and the other failed. The check is not made with fewer than 4 rounds, with more than 200, with fewer differing pairs than rounds, or when every counted pair is a loss or every one is a gain. Errored pairs are not counted. The line changes no verdict, exit code or sealed decision, and a campaign folder written before it existed still verifies. When the line is printed the transcript is one line longer, so its entry in `manifest.json` and the manifest digest differ from those of the same campaign without the line, as for every other flag line. The check is weak on small suites and short campaigns, and a campaign without the line can still have rounds that differ. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-rounds-differ) · [Design record 0032](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0032-rounds-differ.md)
+**Provisional: the "rounds differ" line.** `flags` is a list of text lines, as in version 1. For this rule it can hold one more line, which starts with `Rounds differ:`. The campaign output and `arci verdict` print the same line. It appears when the loss changed from round to round by more than independent tasks would give: a statistic that measures how far the rounds are apart is at or above a value that chance alone passes about one time in 100. The comparison uses exact fractions, and the formula is in design record 0032. A differing pair is one where one version passed and the other failed. The check is not made with fewer than 4 rounds, with more than 200, with fewer differing pairs than rounds, or when every counted pair is a loss or every one is a gain. Errored pairs are not counted. The line changes no verdict, exit code or sealed decision, and a campaign folder written before it existed still verifies. When the line is printed the transcript is one line longer, so its entry in `manifest.json` and the manifest digest differ from those of the same campaign without the line, as for every other flag line. The check is weak on small suites and short campaigns, and a campaign without the line can still have rounds that differ. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-rounds-differ) · [Design record 0032](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0032-rounds-differ.md)
 
 Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `errored_pairs`, the four limits `lo_now`, `hi_now`, `lo`, `hi`, the four point strings `lower_points_now`, `upper_points_now`, `lower_points`, `upper_points`, and `verdict`, in that order. All counts are totals through the round.
 
@@ -706,15 +709,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.7.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.7.0`). See
+This example pins `v3.8.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.8.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.7.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.8.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -871,9 +874,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.7.0 is the current release. Install `agent-reliability-ci==3.7.0` from PyPI
-(`agent-reliability-ci[langchain]==3.7.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.7.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.8.0 is the current release. Install `agent-reliability-ci==3.8.0` from PyPI
+(`agent-reliability-ci[langchain]==3.8.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.8.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main
@@ -885,6 +888,8 @@ for fresh paired runs and [`arci convert --from promptfoo`](https://github.com/a
 for saved promptfoo JSON. `arci convert --from` reads `promptfoo`, `claude-plugin-eval` and,
 from 3.7.0, `harbor` job folders
 (Terminal-Bench): see the [harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md).
+It also reads `inspect` logs, from 3.8.0: see the
+[Inspect recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md).
 **Boundary:** PASS means relative non-inferiority, not absolute reliability. This is not a sandbox.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ajaysurya1221/agent-reliability-ci/ci.yml?branch=main&style=flat-square&label=CI&labelColor=57606A)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)

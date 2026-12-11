@@ -98,3 +98,125 @@ observed-pair-weighted homogeneous scenario
 for exact fractions and the laws in (loss, tie, win) order. A homogeneous law applies to every
 task. A work-limit row keeps the floors and maximum launch count. A refused cap cannot be
 registered.
+
+## Plan for the interval rule
+
+The interval rule (`arci check-change --rule interval`) is opt-in and has its own planner mode.
+Both are in `agent-reliability-ci` 3.8.0 and later.
+Give it three numbers:
+
+- `--tasks`: the number of tasks.
+- `--max-rounds`: the round caps you can pay for. The cap fixes the stake, so each cap is a
+  different rule.
+- `--differ`: the share of task pairs that differ between two runs of the same setup. To
+  measure it, run your current setup twice and count the tasks whose result changed. A suite
+  where 10 of 100 tasks flip has `--differ 1/10`.
+
+Add `--loss` for each true mean loss you want to see, up to 4.
+
+```sh
+arci plan change --rule interval --tasks 96 --max-rounds 5,10 --differ 1/10 --loss 1/20
+```
+
+```text
+# Change plan: interval rule
+
+96 tasks. Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points.
+The stake is fixed by the tasks and the round cap, so each cap is its own rule.
+
+Stated share of task pairs that differ between two runs of one setup: 1/10.
+
+Planning assumptions: task pairs vary independently within a round, rounds are independent of one another, every pair has the same three rates, and the mean loss is the same in every round; no errored pairs. A loss adds to the pairs that lose: with a share v of differing pairs and a mean loss L, a pair is a loss with probability v/2 + L and a gain with probability v/2. If a real loss also removes gains, BLOCK is more likely than shown here. This is a projection from the stated rates. It is not a measurement and not a guarantee.
+
+Estimated from 20000 campaigns for each row, seed 25. Each probability includes its 95% Wilson interval.
+Decimals are truncated to six places. Floors are round numbers.
+Task runs count one discovery launch and two launches for each round. Each launch runs 96 tasks.
+
+## What each cap can catch
+
+Target: BLOCK with probability at least 4/5. Losses are searched in steps of half a point from 2.5 to 50.0 points.
+
+- With 96 tasks and 5 rounds this plan blocks a loss of 9.0 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in about 73% of the simulated campaigns.
+- With 96 tasks and 10 rounds this plan blocks a loss of 6.5 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in about 98% of the simulated campaigns.
+
+## No change
+
+For each pair: loss 1/20, tie 9/10, gain 1/20.
+
+| Cap | Stake | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Mean rounds | Mean task runs | Max task runs | Earliest PASS | Earliest BLOCK | All-ties PASS |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 17/64 | 0.733200 estimated [0.727026, 0.739284] | 0.000000 estimated [0.000000, 0.000192] | 0.266800 estimated [0.260716, 0.272974] | 4.064600 | 876.403200 | 1056 | 1 | 1 | 3 |
+| 10 | 12/64 | 0.980900 estimated [0.978909, 0.982707] | 0.000050 estimated [0.000009, 0.000283] | 0.019050 estimated [0.017246, 0.021039] | 5.622300 | 1175.481600 | 2016 | 1 | 1 | 4 |
+
+## Mean loss 5.0 points
+
+For each pair: loss 1/10, tie 17/20, gain 1/20.
+
+| Cap | Stake | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Mean rounds | Mean task runs | Max task runs | Earliest PASS | Earliest BLOCK | All-ties PASS |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 17/64 | 0.005400 estimated [0.004475, 0.006515] | 0.163650 estimated [0.158587, 0.168842] | 0.830950 estimated [0.825692, 0.836081] | 4.830600 | 1023.475200 | 1056 | 1 | 1 | 3 |
+| 10 | 12/64 | 0.007100 estimated [0.006027, 0.008362] | 0.412550 estimated [0.405745, 0.419389] | 0.580350 estimated [0.573496, 0.587173] | 8.888150 | 1802.524800 | 2016 | 1 | 1 | 4 |
+```
+
+Read the two sentences under "What each cap can catch" first. With 5 rounds this suite blocks
+a 9-point loss about 4 times in 5. With 10 rounds it blocks a 6.5-point loss as often. The
+tables say what happens at the losses you named. A 5-point loss on 96 tasks ends INCONCLUSIVE
+in about 83% of campaigns with 5 rounds and in about 58% with 10. If that is the loss you care
+about, this suite needs more tasks or more rounds.
+
+A study counted a planted 5-point loss on 96 tasks with 5 rounds, on live reruns. In Gate-2
+the rule blocked it in 22.5% and 18.5% of campaigns and was undecided in 77.5% and 81.5%.
+That is a different case from the projection above: the study's suite had its own share of
+differing pairs, and its loss was planted. Do not read the two numbers as a check of this
+planner. The study did not run this planner, and its forecast check does not show that
+forecasts are close. More is in
+[How large a suite, and why this rule](check-change.md#how-large-a-suite-and-why-this-rule)
+and in the [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md).
+
+The smallest blocked loss is an estimate. It can move by half a point with `--seed` when the
+share at that loss is within about 1 point of the target. Here the share at 6.5 points with
+10 rounds is 80.4%, just above the target of 80%: of the seeds 1 to 40, 34 give 6.5 points
+and 6 give 7.0 points. The share at 9.0 points with 5 rounds is 83.2%, and 9.0 points holds
+for every seed tried. `--format json` gives the share at the reported loss and at the loss half
+a point below it.
+
+How the planner works:
+
+- It simulates 20000 campaigns for each row (`--simulations`), from the seed 25 (`--seed`).
+  The same inputs give the same output.
+- A pair is a loss with probability `differ/2 + loss` and a gain with probability `differ/2`.
+  Every pair has the same rates. So a loss adds differing pairs and removes no gain. This is
+  the cautious choice for BLOCK: if a real loss also removes gains, the pairs differ less and
+  BLOCK is more likely than shown. The PASS share with no loss does not depend on this choice.
+  Against two setups whose results are independent, at the same mean loss and with 5 rounds,
+  the planner's BLOCK share is lower by up to about 4 points and its smallest blocked loss
+  is higher by at most half a point when 10% to 20% of pairs differ. On 96 tasks with 42% to
+  50% of differing pairs its BLOCK share at a 10-point loss is lower by 7 to 20 points and
+  its smallest blocked loss is higher by 1.5 to 3 points.
+- Each simulated round end is decided by the exact integer test of `check-change`. Only the
+  counts of a round are drawn with floating-point numbers.
+- The search for the smallest blocked loss goes in steps of half a point, from just above
+  `--block-above` to 50 points, or to `1 - differ` if that is less.
+  `--target-probability` changes the target of 4 in 5.
+- Mean task runs count one discovery launch and two launches for each round.
+- `--simulations` times the sum of the caps can be at most 2000000. With the default 20000
+  campaigns the caps can sum to 100. For more rounds, lower `--simulations` or plan the caps
+  in separate calls. The limit bounds the number of campaigns, not the time. A cap of 100 on
+  20 tasks took about 15 seconds when this was written. A very large suite with many more
+  campaigns can take minutes.
+
+`--block-above` and `--pass-below` take the values they take in `check-change`, with the same
+defaults (`1/50` and `1/20`). A cap that `check-change` would refuse is listed as refused and
+is not simulated. `--format json` gives exact fractions.
+
+This mode cannot be combined with `--pilot`, `--margin`, `--baseline-rate`, `--candidate-rate`,
+`--agreement`, `--cluster`, `--floor`, `--critical` or `--target-verdict PASS`.
+
+What the numbers are not. They are a projection from the rates you state. They are not a
+measurement of your agent and not a guarantee. The planner assumes that task pairs vary
+independently within a round, that rounds are independent of one another and that the mean
+loss is the same in every round. It does not
+model tasks with different rates, runs that shift as a whole, or errored pairs. The 2.5%
+bound of the rule does not depend on this projection: it holds under the conditions each
+verdict prints. Details are in
+[design record 0031](../design/0031-interval-planner.md).

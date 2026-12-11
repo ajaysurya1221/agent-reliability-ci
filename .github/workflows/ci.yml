@@ -462,7 +462,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Run the check-change Action with the experimental interval rule
+      - name: Run the check-change Action with the opt-in interval rule
         id: change
         uses: $/
         continue-on-error: true
@@ -525,7 +525,7 @@ jobs:
             grep -Fx "## VERDICT: $EXPECTED (exit $EXPECTED_CODE)" "$REPORT"
             grep -F "| $EXPECTED_ROUND / $ROUNDS | crossing |" "$REPORT"
             grep -F '95% interval for the mean pass-rate loss (old minus new): ' "$REPORT"
-            grep -F 'Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points' "$REPORT"
+            grep -F 'Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points' "$REPORT"
           fi
           # GitHub clears a step's summary file after that step. Run the Action's own campaign
           # and summary steps again with a caller-owned summary and a new campaign directory.

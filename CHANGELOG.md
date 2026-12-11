@@ -2,33 +2,7 @@
 
 ## Unreleased
 
-- **Experimental and opt-in:** `arci check-change --rule interval --max-rounds K
-  [--block-above R] [--pass-below R]` (design record 0030). After every complete round the
-  rule prints a 95% interval for the mean pass-rate loss (old minus new). It gives BLOCK when
-  the lower limit reaches `--block-above` (default `1/50`) and PASS when the upper limit
-  reaches `--pass-below` (default `1/20`). `--max-rounds` is required and is part of the rule.
-  The rule cannot be combined with `--margin`, `--floor`, `--critical`, `--critical-margin`,
-  `--cluster round`, `--example` or `--same`. A plan that cannot reach PASS when every pair
-  ties is refused before any evaluated launch, and the message names the smallest
-  `--max-rounds` that can, if one exists within 100000 pairs. It is never the default.
-  [Recipe](docs/recipes/check-change.md#experimental-interval-rule) ·
-  [Statistical contract](docs/STATISTICS_INTERVAL.md)
-- What was measured, misses included. On 120 published reruns of 12 agent setups, the
-  interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%; the
-  bound is 2.5%. On 500 tasks with five rounds the rule blocked 1,914 of 2,400 planted
-  5-point losses (79.75%); the released stakes, read the same way, blocked 1,522 (63.42%).
-  The rule missed the bar registered for it (1,935), and the registered answer of the study
-  is no. That comparison is on records an earlier study had already counted, and the stake
-  used on 500 tasks was never run on fresh records. On fresh reruns of four setups, all 13
-  wrong statements (8 and 5 of 800) came from one setup: 8 and 5 of 200 (4.0% and 2.5%)
-  against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ
-  from one another as a whole are outside the proof; this setup is a hint of that, chosen
-  after the count, not a finding. On 50 tasks with five rounds the rule was undecided on
-  72.8% of comparisons of an agent with its own reruns. Planted losses are not real
-  regressions.
-  [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) ·
-  [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
-- **Experimental:** a "rounds differ" line for the interval rule (design record 0032). The
+- **Provisional:** a "rounds differ" line for the interval rule (design record 0032). The
   rule's bound is proved for task pairs that vary independently within a round, with the
   same mean loss in every round. When the loss of a campaign changes from round to round by
   more than independent tasks would give, the campaign output, `arci verdict` and
@@ -48,12 +22,87 @@
   evidence that the rounds agree.
   [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
   [Design record 0032](docs/design/0032-rounds-differ.md)
+
+## v3.8.0 (2026-12-11)
+
+- **Opt-in:** `arci check-change --rule interval --max-rounds K
+  [--block-above R] [--pass-below R]` (design record 0030). After every complete round the
+  rule prints a 95% interval for the mean pass-rate loss (old minus new). It gives BLOCK when
+  the lower limit reaches `--block-above` (default `1/50`) and PASS when the upper limit
+  reaches `--pass-below` (default `1/20`). `--max-rounds` is required and is part of the rule.
+  The rule cannot be combined with `--margin`, `--floor`, `--critical`, `--critical-margin`,
+  `--cluster round`, `--example` or `--same`. A plan that cannot reach PASS when every pair
+  ties is refused before any evaluated launch, and the message names the smallest
+  `--max-rounds` that can, if one exists within 100000 pairs. It is never the default.
+  [Recipe](docs/recipes/check-change.md#interval-rule) ·
+  [Statistical contract](docs/STATISTICS_INTERVAL.md)
+- What was measured, misses included. On 120 published reruns of 12 agent setups, the
+  interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%; the
+  bound is 2.5%. On 500 tasks with five rounds the rule blocked 1,914 of 2,400 planted
+  5-point losses (79.75%); the released stakes, read the same way, blocked 1,522 (63.42%).
+  The rule missed the bar registered for it (1,935), and the registered answer of the study
+  is no. That comparison is on records an earlier study had already counted, and the stake
+  used on 500 tasks was never run on fresh records. On fresh reruns of four setups, all 13
+  wrong statements (8 and 5 of 800) came from one setup: 8 and 5 of 200 (4.0% and 2.5%)
+  against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ
+  from one another as a whole are outside the proof; this setup is a hint of that, chosen
+  after the count, not a finding. On 50 tasks with five rounds the rule was undecided on
+  72.8% of comparisons of an agent with its own reruns. Planted losses are not real
+  regressions.
+  [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) ·
+  [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
+- The interval rule is no longer called experimental (design record 0033). It stays opt-in
+  and is never the default. No verdict logic, number, schema or sealed field changes. The
+  rule sentence in new transcripts and reports now starts `Interval rule (arci-change/3):`,
+  and the help of `--rule` says `opt-in`. Campaigns made before this change keep their own
+  transcript and still verify with `arci change-report`.
+  What was checked: the Gate-2 study collected fresh reruns of four hosted models from two
+  providers, on 96 agent tasks and 500 tool-calling tasks. 32 of 48 registered rounds were
+  completed, in one span of rounds registered as about 16 hours, and every registered
+  criterion was met. Two identical setups were compared in campaigns of five rounds. At
+  each size 0 of 400 campaigns claimed a larger loss than the true one and 0 of 400 a
+  smaller one; the bound is 2.5% for each kind. The campaigns reuse the same 32 rounds.
+  These counts use two of the four models, one for each provider. No registered check
+  flagged that rounds differ.
+  What was not: the study's registration says that such a clean count does not show much by
+  itself. The proof holds for tasks that vary independently within a round. Nothing is
+  claimed for other models, other suites or other days.
+  Suite size, with five rounds. At 500 tasks the rule blocked a planted 5-point loss in 392
+  of 400 campaigns and passed an unchanged agent in 400 of 400. At 96 tasks it blocked a
+  planted 5-point loss in 22.5% and 18.5% of campaigns and was undecided in about 4 of 5; it
+  blocked a planted 10-point loss in 100% and 99.5%; it passed an unchanged agent in 84.5%
+  and 78.5% and was undecided in the rest. On the same campaigns a rule that blocks whenever
+  the new version's total over the five rounds is lower blocked an unchanged agent in 56.0%
+  to 60.5%, and one that blocks on a drop of 2 points or more in 6.5% and 9.5% at 96 tasks
+  and in none at 500. The interval rule did so in 0 of 800.
+  A limit: a paired test with one look blocked a planted 5-point loss at 96 tasks in 52.5%
+  and 53.0% of campaigns, with at most 2.5% wrong verdicts on a planted 2-point loss. On a
+  small suite the interval rule is the more cautious of the two.
+  [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) ·
+  [Design record 0033](docs/design/0033-interval-rule-after-gate-2.md) ·
+  [How large a suite](docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 - New formats for this rule only: the rule file `arci-change/3`, the decision record
   `arci-change-decision/3` and the JSON report `arci-change-report/2`. `arci verdict` replays
   such a rule file and `arci change-report` shows the limits for each round.
   `arci plan change --pilot` refuses a campaign of this rule. An earlier ARCI refuses an
   `arci-change/3` rule file with exit 3.
-  [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
+  [Reference](docs/REFERENCE.md#the-check-change-interval-rule)
+- **Opt-in:** `arci plan change --rule interval --tasks N --max-rounds
+  K[,K,...] --differ V [--loss L]` (design record 0031) projects what a round budget can
+  decide under the interval rule. `--differ` is the share of task pairs that differ between
+  two runs of one setup. For each cap it estimates, from 20000 seeded campaigns, the chances
+  of PASS, BLOCK and INCONCLUSIVE with 95% Wilson intervals, the mean rounds and the mean
+  task runs, and it names the smallest loss that is blocked 4 times in 5. For 96 tasks, 5
+  rounds and 10% of differing pairs that is 9 points; for 500 tasks it is 5 points. Every
+  simulated round end is decided by the exact test of the rule. The numbers are a projection
+  from the stated rates, not a measurement and not a guarantee: the planner assumes that
+  task pairs vary independently within a round, that rounds are independent of one another,
+  that every pair has the same rates and that the mean loss is the same in every round. It
+  models a loss as added losing pairs with no gain removed. That is the cautious choice for
+  BLOCK: if a real loss also removes gains, BLOCK is more likely than shown. `--pilot` stays
+  refused for this rule.
+  [Recipe](docs/recipes/plan-change.md#plan-for-the-interval-rule) ·
+  [Design record](docs/design/0031-interval-planner.md)
 - GitHub Action: new inputs `rule`, `block-above` and `pass-below`, passed through only when
   set. With `rule: interval` the input `max-rounds` is required, and the Action stops before
   installing anything when it is missing. When a campaign with one of these inputs is refused
@@ -68,6 +117,33 @@
   behave as in 3.7.0. Two visible differences: `arci check-change --help` lists the three new
   options, and a rule file that declares `arci-change/3` is now read as that format, so an
   invalid one is refused with a different message (still exit 3).
+- Inspect AI: `arci convert --from inspect LOG --out OUT.jsonl` reads one Inspect log, a JSON
+  file or a `.eval` archive, and writes the neutral JSONL rows of the other converters
+  (`task_id`, `outcome`, `reader` `inspect/1`, `source_sha256`, and `round` for a log with
+  more than one epoch). `--score NAME` chooses the scorer, `--score-key KEY` reads one key of
+  an object-valued score and `--pass-at-least N/D` maps numeric scores. A sample with an error
+  is an `error` row. A log whose status is not `success` is refused. A `.eval` archive is read
+  in memory with the standard library; its Zstandard members need Python 3.14 or later, and on
+  an older Python convert stops with one line that says how to get a JSON log. Members that
+  are stored, deflated or compressed with Zstandard are read. A member is never unpacked past
+  the size the archive declares for it. Limits: a JSON log of 1 GiB, 100,000 archive members,
+  a member list of 64 MiB, 256 MiB per member and 4 GiB in total unpacked. The reader was
+  checked against real logs of Inspect AI 0.3.289.
+  [Recipe](docs/recipes/inspect.md)
+- Inspect AI under `check-change`: `python -m arci.inspect_launch --out {out} -- inspect eval
+  TASK ...` is a launcher for `arci check-change --format jsonl`, which is unchanged. It runs
+  the command with `--log-format json`, a new `--log-dir` beside the out file and
+  `--epochs 1`, requires exactly one log there, writes its rows to the out path and keeps the
+  raw log. A failing command's exit code is passed through. The automated tests use a
+  stand-in program. Outside them the launcher was run once with Inspect AI 0.3.297 and its
+  built-in mock model, through `check-change` to a verdict. ARCI does not check that Inspect
+  made fresh model calls.
+- `arci verdict` and `arci verdict-rule` read Inspect JSON logs as before and still refuse
+  `.eval`.
+- **Not in this release.** No default rule changes. A check for rounds that differ from one
+  another as a whole stays a draft, because no registered check in Gate-2 flagged that
+  rounds differ.
+  [Release record](docs/design/0034-v3.8.0-release.md)
 
 ## v3.7.0 (2026-12-09)
 

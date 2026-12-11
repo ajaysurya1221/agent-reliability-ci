@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tempfile
 from collections import Counter
 from contextlib import suppress
+from fractions import Fraction
 from pathlib import Path
 from typing import TextIO
 
 from arci.hashing import canonical_json, hash_bytes
-from arci.importers import claude_plugin_eval, harbor, promptfoo
+from arci.importers import claude_plugin_eval, harbor, inspect_eval, promptfoo
 from arci.importers.promptfoo import PromptfooError, PromptfooResult
 from arci.outcome_report import escape_terminal
 
@@ -21,17 +23,23 @@ _EXISTING_RESULTS = (
 )
 
 
-def neutral_jsonl(
-    result: PromptfooResult | claude_plugin_eval.PluginEvalResult | harbor.HarborResult,
-    source_sha256: str,
-    reader: str | None = None,
-) -> bytes:
+Converted = (
+    PromptfooResult
+    | claude_plugin_eval.PluginEvalResult
+    | harbor.HarborResult
+    | inspect_eval.InspectResult
+)
+
+
+def neutral_jsonl(result: Converted, source_sha256: str, reader: str | None = None) -> bytes:
     if reader is None:
         reader = (
             claude_plugin_eval.READER
             if isinstance(result, claude_plugin_eval.PluginEvalResult)
             else harbor.READER
             if isinstance(result, harbor.HarborResult)
+            else inspect_eval.READER
+            if isinstance(result, inspect_eval.InspectResult)
             else promptfoo.READER
         )
     lines: list[bytes] = []
@@ -60,7 +68,8 @@ def _remove_temporary(path: str) -> str | None:
     return path
 
 
-def _write_new(out: Path, content: bytes) -> str | None:
+def write_new(out: Path, content: bytes) -> str | None:
+    """Publish the whole content at a path that must not exist; never a partial file."""
     try:
         fd, temporary = tempfile.mkstemp(dir=out.parent)
     except OSError as exc:
@@ -93,6 +102,42 @@ def stream_text(text: str, stream: TextIO) -> str:
     return text.encode(encoding, errors="backslashreplace").decode(encoding)
 
 
+def pass_threshold(value: str | None) -> Fraction | None:
+    """Read --pass-at-least in the form arci verdict-rule takes: a rational n/d."""
+    if value is None:
+        return None
+    if re.fullmatch(r"[+-]?[0-9]{1,400}/[1-9][0-9]{0,399}", value) is None:
+        raise ValueError("--pass-at-least must be a rational n/d, for example 1/2")
+    return Fraction(value)
+
+
+def summary(
+    result: Converted,
+    *,
+    reader: str,
+    digest: str,
+    selection: str,
+    versions: tuple[str, ...] | None,
+    tool: str,
+    notices: list[str],
+) -> list[str]:
+    """What was read, for the terminal: reader, source digest, selection, counts, notices."""
+    version = escape_terminal(result.tool_version or "unknown")
+    counts = Counter(row.outcome for row in result.rows)
+    lines = [
+        f"reader: {reader}",
+        f"tool version: {version}",
+        f"source_sha256: {digest}",
+        selection,
+        f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
+        f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
+    ]
+    if versions is not None and result.tool_version not in versions:
+        lines.append(f"Notice: {reader} was not tested with {tool} version {version}.")
+    lines.extend(escape_terminal(notice) for notice in notices)
+    return lines
+
+
 def convert(
     source: Path,
     out: Path,
@@ -101,6 +146,9 @@ def convert(
     prompt: int | None = None,
     provider: str | None = None,
     arm: str | None = None,
+    score: str | None = None,
+    score_key: str | None = None,
+    pass_at_least: str | None = None,
 ) -> int:
     try:
         if not out.name.endswith(".jsonl"):
@@ -109,10 +157,25 @@ def convert(
             raise PromptfooError("output must differ from the source")
         if not out.parent.is_dir():
             raise PromptfooError("output folder must exist")
+        if fmt != "inspect" and not (score is None and score_key is None and pass_at_least is None):
+            raise ValueError("--score, --score-key and --pass-at-least are only for inspect")
         notices: list[str] = []
-        result: PromptfooResult | claude_plugin_eval.PluginEvalResult | harbor.HarborResult
+        result: Converted
         versions: tuple[str, ...] | None
-        if fmt == "harbor":
+        if fmt == "inspect":
+            if arm is not None or prompt is not None or provider is not None:
+                raise ValueError("--arm, --prompt and --provider do not apply to inspect")
+            result = inspect_eval.read(
+                source,
+                score=score,
+                score_key=score_key,
+                pass_at_least=pass_threshold(pass_at_least),
+            )
+            reader, versions, tool = inspect_eval.READER, inspect_eval.TESTED_VERSIONS, "Inspect AI"
+            selection = escape_terminal(result.selection)
+            notices.extend(result.notices)
+            digest = result.source_sha256
+        elif fmt == "harbor":
             if arm is not None or prompt is not None or provider is not None:
                 raise ValueError("--arm, --prompt and --provider do not apply to harbor")
             if out.resolve().is_relative_to(source.resolve()):
@@ -161,24 +224,20 @@ def convert(
             else:
                 raise ValueError("unknown source format")
             digest = hash_bytes(raw)
-        leftover = _write_new(out, neutral_jsonl(result, digest, reader))
+        leftover = write_new(out, neutral_jsonl(result, digest, reader))
     except (ValueError, OSError) as exc:
         print(stream_text(f"convert: {escape_terminal(str(exc))}", sys.stderr), file=sys.stderr)
         return 3
 
-    version = escape_terminal(result.tool_version or "unknown")
-    counts = Counter(row.outcome for row in result.rows)
-    lines = [
-        f"reader: {reader}",
-        f"tool version: {version}",
-        f"source_sha256: {digest}",
-        selection,
-        f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
-        f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
-    ]
-    if versions is not None and result.tool_version not in versions:
-        lines.append(f"Notice: {reader} was not tested with {tool} version {version}.")
-    lines.extend(escape_terminal(notice) for notice in notices)
+    lines = summary(
+        result,
+        reader=reader,
+        digest=digest,
+        selection=selection,
+        versions=versions,
+        tool=tool,
+        notices=notices,
+    )
     lines.append(_EXISTING_RESULTS)
     if leftover is not None:
         lines.append(f"Notice: could not remove temporary file {escape_terminal(leftover)}")

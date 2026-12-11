@@ -18,12 +18,25 @@ from pydantic import ValidationError
 
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
-from arci.change_interval import IntervalRule, invalid_rule_text
+from arci.change_interval import (
+    DEFAULT_BLOCK_ABOVE,
+    DEFAULT_PASS_BELOW,
+    GRID,
+    MARGIN_ORDER,
+    MAX_PAIRS,
+    RULE_SCHEMA,
+    UNIT,
+    IntervalRule,
+    build_rule,
+    invalid_rule_text,
+    points,
+)
 from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
 from arci.outcomes import decide_outcomes, load_registered_rule, rule_sha256
+from arci.plan_change_interval import Estimate, Simulator, pair_law, smallest_reaching
 from arci.planning import homogeneous_suite_law, projection_work_limit
 from arci.schema import Verdict
 from arci.stats import wilson
@@ -61,6 +74,24 @@ PILOT_NOTE = (
     "pilot, nor the selection in a pilot that stopped at a verdict. The pilot campaign cannot "
     "itself become the decision: a decision needs fresh runs under a rule fixed before them."
 )
+INTERVAL_ASSUMPTIONS = (
+    "Planning assumptions: task pairs vary independently within a round, rounds are "
+    "independent of one another, every pair has the same three rates, and the mean loss is "
+    "the same in every round; no errored pairs. "
+    "A loss adds to the pairs that lose: with a share v of differing pairs and a mean loss L, "
+    "a pair is a loss with probability v/2 + L and a gain with probability v/2. "
+    "If a real loss also removes gains, BLOCK is more likely than shown here. "
+    "This is a projection from the stated rates. It is not a measurement and not a guarantee."
+)
+INTERVAL_OPTIONS = ("--rule", "--block-above", "--pass-below", "--differ", "--loss")
+# Bounds `simulations` times the sum of the caps: the rounds of one estimate for each cap.
+# A cap needs up to 13 estimates, and a round costs more on a large suite, so this bounds
+# the campaigns and not the time.
+MAX_SIMULATED_ROUNDS = 2_000_000
+# The search for the smallest blocked loss stops at 50 points.
+MAX_SEARCHED_LOSS = GRID // 2
+# The pinned 95% quantile of arci.stats: the platform's own value can differ in the last bit.
+_WILSON_Z_95 = 1.9599639845400536
 
 
 class _Options(argparse.Namespace):
@@ -69,7 +100,7 @@ class _Options(argparse.Namespace):
     baseline_rate: str | None
     candidate_rate: list[str]
     agreement: str | None
-    margin: str
+    margin: str | None
     max_rounds: list[list[int]]
     target_verdict: Direction | None
     target_probability: str | None
@@ -79,6 +110,11 @@ class _Options(argparse.Namespace):
     critical: list[str]
     simulations: int | None
     seed: int | None
+    rule: str | None
+    block_above: str | None
+    pass_below: str | None
+    differ: str | None
+    loss: list[str]
 
 
 def _cap_list(value: str) -> list[int]:
@@ -111,9 +147,15 @@ def _rate_spelling(value: str) -> str:
     return value
 
 
-def _parser(*, extended: bool = False) -> argparse.ArgumentParser:
+def _parser(*, extended: bool = False, interval: bool = False) -> argparse.ArgumentParser:
     parser = _Parser(
-        prog="arci plan change", description="Project verdict probabilities and launch counts."
+        prog="arci plan change",
+        description="Project verdict probabilities and launch counts.",
+        epilog=(
+            "Interval rule: see `arci plan change --rule interval --help`."
+            if not interval
+            else None
+        ),
     )
     parser.add_argument("--tasks", type=int, help="number of registered tasks")
     parser.add_argument(
@@ -153,6 +195,36 @@ def _parser(*, extended: bool = False) -> argparse.ArgumentParser:
         )
         parser.add_argument("--simulations", type=int, help="Monte Carlo campaigns (default 20000)")
         parser.add_argument("--seed", type=int, help="Monte Carlo seed (default 25)")
+    parser.set_defaults(rule=None, block_above=None, pass_below=None, differ=None, loss=[])
+    if interval:
+        # An explicit --margin is refused with this rule, so it must be told from the default.
+        parser.set_defaults(margin=None)
+        parser.add_argument(
+            "--rule", choices=("interval",), help="opt-in: plan for the interval rule"
+        )
+        parser.add_argument(
+            "--block-above",
+            type=_rate_spelling,
+            help="with --rule interval: BLOCK above this mean loss (default 1/50)",
+        )
+        parser.add_argument(
+            "--pass-below",
+            type=_rate_spelling,
+            help="with --rule interval: PASS below this mean loss (default 1/20)",
+        )
+        parser.add_argument(
+            "--differ",
+            type=_rate_spelling,
+            help="with --rule interval: share of task pairs that differ between two runs "
+            "of one setup",
+        )
+        parser.add_argument(
+            "--loss",
+            type=_rate_spelling,
+            action="append",
+            default=[],
+            help="with --rule interval: a true mean loss to project; repeat up to 4 times",
+        )
     return parser
 
 
@@ -616,7 +688,8 @@ def _plan(options: _Options) -> _Plan:
             raise ValueError("scenario mode requires --tasks")
         models = _scenario_models(options)
 
-    margin = parse_rational(options.margin)
+    # Only the parser of the interval mode leaves the margin unset, and it never comes here.
+    margin = parse_rational("1/10" if options.margin is None else options.margin)
     if not 0 < margin < 1:
         raise ValueError("--margin must be in (0, 1)")
     min_pairs = never_differs_pass_round(_rule(1, margin, SUITE_MAX_PAIRS))
@@ -795,6 +868,430 @@ def _markdown(plan: _Plan) -> str:
     return _ascii_text("\n".join(lines))
 
 
+# --- interval rule (record 0031) ---------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _IntervalRow:
+    cap: int
+    stake_64ths: int
+    PASS: Fraction
+    BLOCK: Fraction
+    INCONCLUSIVE: Fraction
+    wilson_95: dict[str, tuple[float, float]]
+    mean_rounds: Fraction
+    mean_task_runs: Fraction
+    max_task_runs: int
+    floors: dict[str, int | None]
+
+
+@dataclass(frozen=True)
+class _IntervalScenario:
+    label: str
+    loss: Fraction
+    law: tuple[Fraction, Fraction, Fraction]
+    rows: list[_IntervalRow]
+
+
+@dataclass(frozen=True)
+class _Catch:
+    cap: int
+    status: Literal["found", "not found", "not searched"]
+    loss: Fraction | None
+    block_at_loss: Fraction | None
+    block_half_a_point_below: Fraction | None
+    pass_without_loss: Fraction
+    message: str
+
+
+@dataclass(frozen=True)
+class _IntervalPlan:
+    schema: str
+    rule: dict[str, object]
+    mode: str
+    differ: Fraction
+    scenarios: list[_IntervalScenario]
+    catch: list[_Catch]
+    refused_caps: list[dict[str, object]]
+    target: dict[str, object]
+    searched_losses: tuple[Fraction, Fraction] | None
+    assumptions: str
+
+
+def _wilson_95(count: int, n: int) -> tuple[float, float]:
+    """The 95% Wilson interval, for display, with the formula and quantile of arci.stats.
+
+    arci.stats.wilson takes at most 10000 trials, and the default here is 20000 campaigns.
+    """
+    z_squared = _WILSON_Z_95 * _WILSON_Z_95
+    share = count / n
+    denominator = 1.0 + z_squared / n
+    centre = (share + z_squared / (2.0 * n)) / denominator
+    radius = (
+        _WILSON_Z_95
+        * math.sqrt(share * (1.0 - share) / n + z_squared / (4.0 * n * n))
+        / denominator
+    )
+    return 0.0 if count == 0 else centre - radius, 1.0 if count == n else centre + radius
+
+
+def _interval_rate(value: str, name: str) -> Fraction:
+    try:
+        return rate(value, name, zero=True)
+    except ValueError as exc:
+        if str(exc).startswith(f"--{name} "):
+            raise
+        raise ValueError(
+            f"--{name} needs a numerator and a denominator of at most 7 digits"
+        ) from None
+
+
+def _interval_margins(block_above: str | None, pass_below: str | None) -> tuple[str, str]:
+    """The two margins, refused with the messages of check-change."""
+    margins = (
+        DEFAULT_BLOCK_ABOVE if block_above is None else block_above,
+        DEFAULT_PASS_BELOW if pass_below is None else pass_below,
+    )
+    try:
+        # One task and one round stand in for the plan: only the margins are checked here.
+        build_rule("plan", ("task",), 1, block_above=margins[0], pass_below=margins[1])
+    except ValueError as exc:
+        if str(exc) != MARGIN_ORDER or (block_above is None) == (pass_below is None):
+            raise
+        if block_above is None:
+            raise ValueError(
+                f"--pass-below must be above the default --block-above {DEFAULT_BLOCK_ABOVE}"
+            ) from None
+        raise ValueError(
+            f"--block-above must be below the default --pass-below {DEFAULT_PASS_BELOW}"
+        ) from None
+    return margins
+
+
+def _loss_points(loss: Fraction) -> str:
+    on_grid = loss * GRID
+    if on_grid.denominator == 1:
+        return f"{points(on_grid.numerator)} points"
+    return f"{loss} of all pairs"
+
+
+def _times(probability: Fraction, label: str) -> str:
+    if probability == 1:
+        return "in every simulated campaign"
+    if probability.denominator <= 100:
+        times = "time" if probability.numerator == 1 else "times"
+        return f"about {probability.numerator} {times} in {probability.denominator}"
+    return f"with an estimated probability of at least {label}"
+
+
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}{'' if number == 1 else 's'}"
+
+
+def _share(count: int, total: int) -> str:
+    if count == 0:
+        return "none"
+    if count == total:
+        return "all"
+    percent = (200 * count + total) // (2 * total)
+    if percent == 0:
+        return "less than 1%"
+    if percent == 100:
+        return "more than 99%"
+    return f"about {percent}%"
+
+
+def _interval_row(
+    rule: IntervalRule, floors: dict[str, int | None], estimate: Estimate
+) -> _IntervalRow:
+    n, runs = len(rule.tasks), estimate.simulations
+    mean_rounds = Fraction(estimate.rounds, runs)
+    counts = dict(PASS=estimate.passes, BLOCK=estimate.blocks, INCONCLUSIVE=estimate.inconclusive)
+    return _IntervalRow(
+        rule.max_rounds,
+        rule.stake_64ths,
+        Fraction(estimate.passes, runs),
+        Fraction(estimate.blocks, runs),
+        Fraction(estimate.inconclusive, runs),
+        {verdict: _wilson_95(count, runs) for verdict, count in counts.items()},
+        mean_rounds,
+        n * (1 + 2 * mean_rounds),
+        n * (1 + 2 * rule.max_rounds),
+        floors,
+    )
+
+
+def _interval_cap(
+    rule: IntervalRule,
+    differ: Fraction,
+    losses: list[Fraction],
+    target: tuple[Fraction, str],
+    searched: tuple[int, int],
+    simulations: int,
+    seed: int,
+) -> tuple[list[_IntervalRow], _Catch]:
+    """The rows of one cap, one for each loss, and what the cap can catch."""
+    simulator = Simulator(rule, simulations, seed)
+    estimates: dict[Fraction, Estimate] = {}
+
+    def at(loss: Fraction) -> Estimate:
+        if loss not in estimates:
+            estimates[loss] = simulator.estimate(pair_law(differ, loss))
+        return estimates[loss]
+
+    def blocked(j: int) -> Fraction:
+        return Fraction(at(Fraction(j, GRID)).blocks, simulations)
+
+    floors = rule.floors()
+    rows = [_interval_row(rule, floors, at(loss)) for loss in losses]
+    first_j, last_j = searched
+    n, cap = len(rule.tasks), rule.max_rounds
+    budget = f"With {_count(n, 'task')} and {_count(cap, 'round')}"
+    calm = at(Fraction(0))
+    ending = (
+        f"With no loss it ends PASS in {_share(calm.passes, simulations)} of the "
+        "simulated campaigns."
+    )
+    if first_j > last_j:
+        margin = f"the block margin of {points(rule.block_above_j)} points"
+        if first_j > MAX_SEARCHED_LOSS:
+            limit = points(MAX_SEARCHED_LOSS)
+            reason = f"{margin} is not below the {limit} points where the search stops"
+        else:
+            reason = (
+                f"with a share {differ} of differing pairs no loss above {margin} is "
+                "possible in steps of half a point"
+            )
+        return rows, _Catch(
+            cap,
+            "not searched",
+            None,
+            None,
+            None,
+            Fraction(calm.passes, simulations),
+            f"{budget} no loss was searched: {reason}. {ending}",
+        )
+    found = smallest_reaching(lambda j: at(Fraction(j, GRID)).reaches(target[0]), first_j, last_j)
+    times = _times(*target)
+    if found is None:
+        message = f"{budget} no loss up to {points(last_j)} points is blocked {times}. {ending}"
+        return rows, _Catch(
+            cap, "not found", None, None, None, Fraction(calm.passes, simulations), message
+        )
+    message = (
+        f"{budget} this plan blocks a loss of {points(found)} points or more {times}. "
+        f"A smaller loss is blocked less often. {ending}"
+    )
+    return rows, _Catch(
+        cap,
+        "found",
+        Fraction(found, GRID),
+        blocked(found),
+        blocked(found - 1) if found > first_j else None,
+        Fraction(calm.passes, simulations),
+        message,
+    )
+
+
+def _interval_plan(options: _Options) -> _IntervalPlan:
+    if options.rule is None:
+        given = [
+            name
+            for name, used in (
+                ("--block-above", options.block_above is not None),
+                ("--pass-below", options.pass_below is not None),
+                ("--differ", options.differ is not None),
+                ("--loss", bool(options.loss)),
+            )
+            if used
+        ]
+        verb = "require" if len(given) > 1 else "requires"
+        # Two names read as in check-change: "--block-above and --pass-below require ...".
+        names = " and ".join([", ".join(given[:-1]), given[-1]] if len(given) > 1 else given)
+        raise ValueError(f"{names} {verb} --rule interval")
+    if options.pilot is not None:
+        raise ValueError("pilot projection is not available for the interval rule")
+    refused_options = [
+        name
+        for name, used in (
+            ("--margin", options.margin is not None),
+            ("--baseline-rate", options.baseline_rate is not None),
+            ("--candidate-rate", bool(options.candidate_rate)),
+            ("--agreement", options.agreement is not None),
+            ("--cluster", options.cluster is not None),
+            ("--floor", options.floor is not None),
+            ("--critical", bool(options.critical)),
+            ("--target-verdict PASS", options.target_verdict == "PASS"),
+        )
+        if used
+    ]
+    if refused_options:
+        raise ValueError(f"--rule interval cannot be combined with {', '.join(refused_options)}")
+    n = options.tasks
+    if n is None:
+        raise ValueError("--rule interval requires --tasks")
+    if n < 1:
+        raise ValueError("--tasks must be positive")
+    caps = [k for group in options.max_rounds for k in group]
+    if not caps:
+        raise ValueError("--rule interval requires --max-rounds")
+    if len(caps) > 8 or min(caps) < 1:
+        raise ValueError("supply at most 8 caps, each at least 1")
+    if options.differ is None:
+        raise ValueError("--rule interval requires --differ")
+    differ = _interval_rate(options.differ, "differ")
+    if len(options.loss) > 4:
+        raise ValueError("at most 4 losses are supported")
+    losses = [Fraction(0)]
+    for spelling in options.loss:
+        loss = _interval_rate(spelling, "loss")
+        if differ + loss > 1:
+            raise ValueError("--differ plus --loss must be at most 1")
+        if loss not in losses:
+            losses.append(loss)
+    target_source = "4/5" if options.target_probability is None else options.target_probability
+    target = _probability(target_source)
+    target_label = _rate_label(target, target_source)
+    if target == 0:
+        raise ValueError("--target-probability must be in (0, 1]")
+    simulations = 20000 if options.simulations is None else options.simulations
+    seed = 25 if options.seed is None else options.seed
+    if simulations < 1:
+        raise ValueError("--simulations must be positive")
+    margins = _interval_margins(options.block_above, options.pass_below)
+    if n > MAX_PAIRS:
+        raise ValueError(f"registered pairs exceed {MAX_PAIRS}")
+
+    names = tuple(f"task-{i}" for i in range(n))
+    rules: list[IntervalRule] = []
+    refused: list[dict[str, object]] = []
+    for cap in caps:
+        try:
+            rule = build_rule("plan", names, cap, block_above=margins[0], pass_below=margins[1])
+            rule.check_plan()
+        except ValueError as exc:
+            refused.append({"cap": cap, "message": str(exc)})
+        else:
+            rules.append(rule)
+    if simulations * sum(rule.max_rounds for rule in rules) > MAX_SIMULATED_ROUNDS:
+        raise ValueError(
+            f"--simulations times the sum of the caps exceeds {MAX_SIMULATED_ROUNDS}: "
+            "lower --simulations or give fewer or smaller caps"
+        )
+
+    block_j, pass_j = (int(Fraction(margin) * GRID) for margin in margins)
+    # Losses at or below the block margin are not meant to be blocked.
+    first_j = block_j + 1
+    last_j = min(MAX_SEARCHED_LOSS, int((1 - differ) * GRID))
+    scenarios = [
+        _IntervalScenario(
+            "No change" if loss == 0 else f"Mean loss {_loss_points(loss)}",
+            loss,
+            pair_law(differ, loss),
+            [],
+        )
+        for loss in losses
+    ]
+    catches: list[_Catch] = []
+    for rule in rules:
+        rows, catch = _interval_cap(
+            rule, differ, losses, (target, target_label), (first_j, last_j), simulations, seed
+        )
+        for scenario, row in zip(scenarios, rows, strict=True):
+            scenario.rows.append(row)
+        catches.append(catch)
+    return _IntervalPlan(
+        "arci.plan.change.v3",
+        dict(
+            schema_version=RULE_SCHEMA,
+            alpha=ALPHA,
+            block_above=Fraction(margins[0]),
+            pass_below=Fraction(margins[1]),
+            block_above_j=block_j,
+            pass_below_j=pass_j,
+            n_tasks=n,
+            caps=caps,
+            seed=seed,
+            simulations=simulations,
+        ),
+        "scenario",
+        differ,
+        scenarios,
+        catches,
+        refused,
+        dict(verdict="BLOCK", probability=target_label),
+        (Fraction(first_j, GRID), Fraction(last_j, GRID)) if first_j <= last_j else None,
+        INTERVAL_ASSUMPTIONS,
+    )
+
+
+def _interval_markdown(plan: _IntervalPlan) -> str:
+    n = plan.rule["n_tasks"]
+    block_j, pass_j = plan.rule["block_above_j"], plan.rule["pass_below_j"]
+    assert isinstance(n, int) and isinstance(block_j, int) and isinstance(pass_j, int)
+    tasks = _count(n, "task")
+    lines = [
+        "# Change plan: interval rule",
+        "",
+        f"{tasks}. Interval rule ({RULE_SCHEMA}): block above "
+        f"{points(block_j)} points, pass below {points(pass_j)} points.",
+        "The stake is fixed by the tasks and the round cap, so each cap is its own rule.",
+        "",
+        f"Stated share of task pairs that differ between two runs of one setup: {plan.differ}.",
+        "",
+        plan.assumptions,
+        "",
+        f"Estimated from {plan.rule['simulations']} campaigns for each row, seed "
+        f"{plan.rule['seed']}. Each probability includes its 95% Wilson interval.",
+        "Decimals are truncated to six places. Floors are round numbers.",
+        "Task runs count one discovery launch and two launches for each round. "
+        f"Each launch runs {tasks}.",
+    ]
+    for refused in plan.refused_caps:
+        lines.extend(["", f"Refused cap {refused['cap']}: {refused['message']}"])
+    if plan.catch:
+        lines.extend(["", "## What each cap can catch", ""])
+        target = f"Target: BLOCK with probability at least {plan.target['probability']}."
+        if plan.searched_losses:
+            low, high = (points(int(loss * GRID)) for loss in plan.searched_losses)
+            target += f" Losses are searched in steps of half a point from {low} to {high} points."
+        lines.extend([target, ""])
+        lines.extend(f"- {catch.message}" for catch in plan.catch)
+    for scenario in plan.scenarios:
+        if not scenario.rows:
+            continue
+        loss, tie, gain = scenario.law
+        lines.extend(
+            [
+                "",
+                f"## {scenario.label}",
+                "",
+                f"For each pair: loss {loss}, tie {tie}, gain {gain}.",
+                "",
+                "| Cap | Stake | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | Mean rounds | "
+                "Mean task runs | Max task runs | Earliest PASS | Earliest BLOCK | "
+                "All-ties PASS |",
+                "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for row in scenario.rows:
+            cells = [str(row.cap), f"{row.stake_64ths}/{UNIT}"]
+            for key, value in (
+                ("PASS", row.PASS),
+                ("BLOCK", row.BLOCK),
+                ("INCONCLUSIVE", row.INCONCLUSIVE),
+            ):
+                lo, hi = row.wilson_95[key]
+                cells.append(f"{_decimal(value)} estimated [{lo:.6f}, {hi:.6f}]")
+            cells.extend([_decimal(row.mean_rounds), _decimal(row.mean_task_runs)])
+            cells.append(str(row.max_task_runs))
+            for key in ("earliest_pass_round", "earliest_block_round", "never_differs_pass_round"):
+                floor = row.floors[key]
+                cells.append("n/a" if floor is None else str(floor))
+            lines.append("| " + " | ".join(cells) + " |")
+    return _ascii_text("\n".join(lines))
+
+
 def main(argv: list[str]) -> int:
     # argparse recognizes negative integers and decimals as values, but treats -1/2
     # and -1e-3 as flags. Bind those spellings so domain errors get the same exit 3.
@@ -807,6 +1304,10 @@ def main(argv: list[str]) -> int:
         "--margin",
         "--target-probability",
         "--max-rounds",
+        "--block-above",
+        "--pass-below",
+        "--differ",
+        "--loss",
     }
     for arg in argv:
         if (
@@ -823,7 +1324,10 @@ def main(argv: list[str]) -> int:
             in {"--cluster", "--floor", "--critical", "--simulations", "--seed"}
             for arg in args
         )
-        options = _parser(extended=extended).parse_args(args, namespace=_Options())
+        interval = any(arg.partition("=")[0] in INTERVAL_OPTIONS for arg in args)
+        options = _parser(extended=extended or interval, interval=interval).parse_args(
+            args, namespace=_Options()
+        )
     except BrokenPipeError:
         silence_broken_pipe()
         return 3
@@ -833,12 +1337,13 @@ def main(argv: list[str]) -> int:
     except SystemExit as exc:
         return 0 if exc.code == 0 else 2
     try:
-        plan = _plan(options)
-        text = (
-            json.dumps(asdict(plan), default=_exact_fraction, indent=2)
-            if options.format == "json"
-            else _markdown(plan)
-        )
+        plan = _interval_plan(options) if interval else _plan(options)
+        if options.format == "json":
+            text = json.dumps(asdict(plan), default=_exact_fraction, indent=2)
+        elif isinstance(plan, _IntervalPlan):
+            text = _interval_markdown(plan)
+        else:
+            text = _markdown(plan)
     except (ValueError, OSError) as exc:
         reason = _ascii_text(escape_terminal(str(exc)))
         print(f"error: {reason}", file=sys.stderr)
