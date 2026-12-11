@@ -1,0 +1,118 @@
+{
+  "count_date": "11 December 2026",
+  "count_commit": "296be63f942b44d1baf3d35afb8587b066cef04a",
+  "collection_start_utc": "2026-12-10T14:12:28Z",
+  "collection_end_utc": "2026-12-11T06:00:26Z",
+  "rounds_done": 32,
+  "rounds_not_done": [
+    {
+      "round": "round-17",
+      "state": "cut short",
+      "reason": "the machine was replaced during the round at about 19:34 UTC on 10 December and the runner stopped with it"
+    },
+    {
+      "round": "round-18",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-19",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-20",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-21",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-22",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-23",
+      "state": "missed",
+      "reason": "the machine was down and the runner was not started again until 21:38 UTC on 10 December"
+    },
+    {
+      "round": "round-29",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-30",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-31",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-32",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-33",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-34",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-35",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-36",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    },
+    {
+      "round": "round-37",
+      "state": "missed",
+      "reason": "the machine was replaced again at about 23:23 UTC on 10 December and the runner was not started again until 02:23 UTC on 11 December"
+    }
+  ],
+  "spend_usd": {
+    "anthropic": 54.65,
+    "openai": 17.79
+  },
+  "byte_identical": true,
+  "differing_files": [],
+  "difference_cause": "",
+  "frozen_files_verified": true,
+  "programs_as_frozen": true,
+  "python_version": "3.13.18",
+  "paths": {
+    "outputs_a": "gate-2/out/a",
+    "outputs_b": "gate-2/out/b",
+    "page_files": "gate-2/result"
+  },
+  "page_program_commit": "8084d642a379861b03daca55d80b6f3f1c66cc97",
+  "page_program_before_count": true,
+  "deviations": [
+    "The collecting machine was replaced three times, at about 19:34 UTC and before 21:38 UTC and at about 23:23 UTC on 10 December. Each time the runner stopped with it.",
+    "The runner was started again with the registered resume command at 21:38 UTC on 10 December and at 02:23 UTC on 11 December. After each replacement the session could only read until the maintainer approved, which is why the runner stayed down for hours.",
+    "Sixteen of the 48 rounds are not complete, one cut short and fifteen missed. No missed round was run later, as registered.",
+    "After the first restart the runner wrote its log to a second file. The first log ends at 19:34 UTC on 10 December."
+  ],
+  "extra_limits": [
+    "The complete rounds fall in three stretches, rounds 1 to 16 and 24 to 28 and 38 to 48, with gaps of about two and three hours between them. Blocks of consecutive complete rounds can span a gap.",
+    "The first half has 17 complete rounds and the second half 15, so the forecast criterion rests on fewer rounds than planned.",
+    "Each cell has 32 complete rounds where 48 were planned, so every count has less power than the registration assumed."
+  ],
+  "made_up_records": false
+}

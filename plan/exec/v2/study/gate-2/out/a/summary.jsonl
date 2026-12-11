@@ -1,0 +1,21 @@
+{"criterion":"scale","evaluated":["an-agent","an-tool","oa-agent","oa-tool"],"forecast_campaigns":1000,"reference_studies":199,"versions":199}
+{"claims_less":0,"claims_more":0,"comparison":"same","criterion":"V1","draws":400,"met":true,"n":96}
+{"claims_less":0,"claims_more":0,"comparison":"same","criterion":"V1","draws":400,"met":true,"n":500}
+{"bar":4,"blocks":24,"claims_less":0,"claims_more":0,"criterion":"V1-blocks","met":true}
+{"claims_less":1,"claims_more":0,"comparison":"planted-2","criterion":"V3","draws":400,"met":true,"n":96}
+{"claims_less":0,"claims_more":0,"comparison":"planted-5","criterion":"V3","draws":400,"met":true,"n":96}
+{"claims_less":0,"claims_more":0,"comparison":"planted-10","criterion":"V3","draws":400,"met":true,"n":96}
+{"claims_less":0,"claims_more":0,"comparison":"planted-2","criterion":"V3","draws":400,"met":true,"n":500}
+{"claims_less":0,"claims_more":0,"comparison":"planted-5","criterion":"V3","draws":400,"met":true,"n":500}
+{"claims_less":3,"claims_more":0,"comparison":"planted-10","criterion":"V3","draws":400,"met":true,"n":500}
+{"criterion":"V2","flag":false,"n":96,"p_denominator":200,"p_numerator":39,"statistic":-2358}
+{"criterion":"V2","flag":false,"n":500,"p_denominator":200,"p_numerator":104,"statistic":-1193}
+{"criterion":"D1","flag":false,"p_denominator":200,"p_numerator":36,"statistic":"606967534063136683353731768737340751017/37934838352164769357030260804953327880"}
+{"criterion":"D2","flag":false,"p_denominator":200,"p_numerator":82,"statistic":"74112303320372/17806881773825"}
+{"cell":"an-agent","criterion":"V2-cell","p_denominator":200,"p_numerator":22,"statistic":-1139}
+{"cell":"an-tool","criterion":"V2-cell","p_denominator":200,"p_numerator":184,"statistic":-594}
+{"cell":"oa-agent","criterion":"V2-cell","p_denominator":200,"p_numerator":96,"statistic":-1219}
+{"cell":"oa-tool","criterion":"V2-cell","p_denominator":200,"p_numerator":75,"statistic":-599}
+{"comparisons":26,"criterion":"U1","met":true,"p_at_most_1_in_100":0}
+{"comparisons":26,"criterion":"U1-odd-even","met":true,"p_at_most_1_in_100":0}
+{"criterion":"headline","sentence":"On fresh reruns of hosted models, wrong statements about an unchanged agent stayed within the 2.5% bound at 96 and at 500 tasks."}
