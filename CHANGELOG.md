@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.8.1 (2026-12-11)
+
+- The front page (`README.md`) is rewritten in plain words, so the page on PyPI matches the
+  repository. Its first picture shows the pass counts and the verdict first. It also states
+  how seldom a small loss is blocked on a small set of tasks. No code, command, output or
+  file format changes.
+  [Release record](docs/design/0035-v3.8.1-release.md)
+
 ## v3.8.0 (2026-12-11)
 
 - **Opt-in:** `arci check-change --rule interval --max-rounds K
