@@ -160,7 +160,7 @@ round order, leaving discovery out. See the [promptfoo recipe](promptfoo.md).
 
 ## Using Inspect AI
 
-Not in a release yet. Keep `--format jsonl` and put the launcher in front of each
+In 3.8.0 and later. Keep `--format jsonl` and put the launcher in front of each
 `inspect eval` command: `python -m arci.inspect_launch --out {out} -- inspect eval TASK ...`.
 The launcher runs the command with a new log folder, converts its one log to JSONL rows at
 `{out}` and keeps the raw log beside them. See the [Inspect recipe](inspect.md).
@@ -250,6 +250,7 @@ mode. [Statistical contract](../STATISTICS_CHANGE.md)
 ## Interval rule
 
 **Status: opt-in.** You get this rule only with `--rule interval`. It is never the default.
+It is in `agent-reliability-ci` 3.8.0 and later.
 Without `--rule`, everything on this page above works as before. The rule was checked on
 fresh reruns of four hosted models in the Gate-2 study. What that study shows and what it
 does not show is under [What the evidence allows](#what-the-evidence-allows). Design record

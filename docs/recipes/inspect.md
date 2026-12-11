@@ -8,8 +8,7 @@ per run. ARCI reads that log. There are two paths:
 | A task you can run again | `arci check-change` runs `inspect eval` once per round and side, through a launcher | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds, with the error bound when its conditions hold |
 | Logs you already wrote | `arci convert --from inspect`, then `arci verdict` | A descriptive verdict. No error bound |
 
-Neither path is in a release yet. Install from a checkout of this repository until the
-release after 3.7.0.
+Both paths are in `agent-reliability-ci` 3.8.0 and later (`pip install agent-reliability-ci`).
 
 The reader, `inspect/1`, was checked against real logs written by Inspect AI 0.3.289: two JSON
 logs and two `.eval` archives, 27 samples each, kept in `tests/unit/outcomes/real/inspect/`.

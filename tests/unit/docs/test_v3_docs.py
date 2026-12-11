@@ -231,3 +231,13 @@ def test_v37_release_record_link() -> None:
     assert (ROOT / record).is_file()
     for recipe in ("check-judge", "harbor"):
         assert f"](docs/recipes/{recipe}.md)" in section
+
+
+def test_v38_release_record_link() -> None:
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    section = changelog.split("## v3.8.0 (2026-12-11)\n", 1)[1].split("\n## ", 1)[0]
+    record = "docs/design/0034-v3.8.0-release.md"
+    assert f"]({record})" in section
+    assert (ROOT / record).is_file()
+    for recipe in ("check-change", "plan-change", "inspect"):
+        assert f"](docs/recipes/{recipe}.md" in section
