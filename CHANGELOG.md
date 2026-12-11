@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- **Provisional:** a "rounds differ" line for the interval rule (design record 0032). The
+  rule's bound is proved for task pairs that vary independently within a round, with the
+  same mean loss in every round. When the loss of a campaign changes from round to round by
+  more than independent tasks would give, the campaign output, `arci verdict` and
+  `arci change-report` (Markdown and the `flags` list of the JSON) can add one line that
+  says so. The line changes no verdict, no exit code and no sealed decision, rule or plan,
+  and other rules are not touched. The transcript is one line longer when the line is
+  printed, so its entry in `manifest.json` and the manifest digest differ from those of the
+  same campaign without the line, as for every other flag line. The check needs at least 4
+  rounds and at least as many differing pairs as rounds. In simulation, with nothing shifting, about 1% of campaigns or fewer had the line
+  (largest of 48 cells: 1.05% of 4,000); among 500-task campaigns that reached round 4 it
+  was 2 to 3 in 100. The check is weak. It missed most shifts at every size tried, up to 3
+  points. With 500 tasks, five planned rounds, 10% differing pairs and
+  whole rounds shifting by 3 points, 11.1% of campaigns made a wrong statement and the line
+  marked about half of those (225 of 445). These numbers assume that every task is alike.
+  With a few tasks that always lose or always gain the line appeared several times less
+  often: 21.1% became 7.8% in one case and 13.4% became 0.55% in another. Silence is not
+  evidence that the rounds agree.
+  [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
+  [Design record 0032](docs/design/0032-rounds-differ.md)
+
 ## v3.8.1 (2026-12-11)
 
 - The front page (`README.md`) is rewritten in plain words, so the page on PyPI matches the

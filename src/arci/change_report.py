@@ -29,6 +29,7 @@ from arci.change_interval import (
 from arci.change_interval import assumptions as interval_assumptions
 from arci.change_manifest import ManifestCheck, verify_manifest
 from arci.change_provenance import CI_FIELDS
+from arci.change_rounds import rounds_differ_flags
 from arci.change_rule import (
     ChangeDecision,
     ChangeLook,
@@ -655,7 +656,9 @@ def _interval_flags(looks: Sequence[IntervalLook]) -> list[str]:
     for look in looks:
         alone.append(look.model_copy(update={"errored_pairs": look.errored_pairs - before}))
         before = look.errored_pairs
-    return flags + errored_round_flags(cast("Sequence[ChangeLook]", alone))
+    flags += errored_round_flags(cast("Sequence[ChangeLook]", alone))
+    # Record 0032: computed from the replayed looks, so it does not depend on the transcript.
+    return flags + rounds_differ_flags(looks)
 
 
 def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | IntervalReport:
