@@ -1,4 +1,4 @@
-"""The Action inputs for the experimental interval rule (design record 0030)."""
+"""The Action inputs for the opt-in interval rule (design records 0030 and 0033)."""
 
 import json
 import os
@@ -68,7 +68,7 @@ def test_the_three_inputs_exist_and_are_optional_without_a_default() -> None:
         assert "default" not in entry and not entry.get("required", False)
         assert STEPS["campaign"]["env"][key] == "${{ inputs." + name + " }}"
         assert STEPS["change_report"]["env"][key] == "${{ inputs." + name + " }}"
-    assert "xperimental" in ACTION["inputs"]["rule"]["description"]
+    assert "xperimental" not in ACTION["inputs"]["rule"]["description"]
     assert "opt-in" in ACTION["inputs"]["rule"]["description"]
     assert "default" not in ACTION["inputs"]["max-rounds"]
     validate = STEPS[VALIDATE]["env"]
@@ -376,7 +376,7 @@ def test_real_interval_campaign_publishes_the_verified_report(
     assert summary == report.read_text()
     assert summary.startswith(f"## VERDICT: {verdict} (exit {code})\n")
     assert "\n95% interval for the mean pass-rate loss (old minus new): " in summary
-    assert "\nExperimental interval rule (arci-change/3): block above 2.0 points" in summary
+    assert "\nInterval rule (arci-change/3): block above 2.0 points" in summary
     assert f"| {rounds} / 8 | crossing |" in summary
     assert "Refused before" not in summary
     gate = {"CAMPAIGN_CODE": code, "REPORT": str(report), "ALLOW_INCONCLUSIVE": "false"}

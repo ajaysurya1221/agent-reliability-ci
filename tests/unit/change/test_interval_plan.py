@@ -440,8 +440,7 @@ def test_markdown_states_the_plan_in_plain_sentences(capsys: Capture) -> None:
     lines = text.splitlines()
     assert lines[0] == "# Change plan: interval rule"
     assert lines[2] == (
-        "96 tasks. Experimental interval rule (arci-change/3): block above 2.0 points, "
-        "pass below 5.0 points."
+        "96 tasks. Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points."
     )
     assert plan_change.INTERVAL_ASSUMPTIONS in lines
     for phrase in (
@@ -550,7 +549,7 @@ def test_one_task_and_one_time_read_in_the_singular(capsys: Capture) -> None:
     args = ["--rule", "interval", "--tasks", "1", "--max-rounds", "200", "--differ", "1/10"]
     assert invoke(*args, "--simulations", "50", "--target-probability", "1/3") == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[2].startswith("1 task. Experimental interval rule (arci-change/3): ")
+    assert lines[2].startswith("1 task. Interval rule (arci-change/3): ")
     assert (
         "Task runs count one discovery launch and two launches for each round. "
         "Each launch runs 1 task."
@@ -668,7 +667,7 @@ def test_parser_errors_and_help(capsys: Capture) -> None:
     # one closing line that points to the interval mode and lists none of its options.
     assert invoke("--help") == 0
     released = capsys.readouterr().out
-    pointer = "Experimental interval rule: see `arci plan change --rule interval --help`.\n"
+    pointer = "Interval rule: see `arci plan change --rule interval --help`.\n"
     assert released.endswith(pointer) and pointer not in extended
     body = released.removesuffix(pointer)
     assert not any(option in body for option in plan_change.INTERVAL_OPTIONS)

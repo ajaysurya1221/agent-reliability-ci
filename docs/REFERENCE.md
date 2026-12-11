@@ -36,9 +36,9 @@ One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2
 
 In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
-## Experimental: the check-change interval rule
+## The check-change interval rule
 
-**Status: experimental and opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#experimental-interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -54,8 +54,11 @@ Words used here: a setup is one agent program with one model and one temperature
 - On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.
 - On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.
 - Planted losses are not real regressions. A real regression can be concentrated on a few tasks.
+- Gate-2 collected fresh reruns of four hosted models from two providers: 96 agent tasks and 500 tool-calling tasks, 32 of 48 registered rounds, one span of rounds registered as about 16 hours. Two identical setups were compared in campaigns of five rounds. At each size 0 of 400 campaigns claimed a larger loss than the true one and 0 of 400 a smaller one, against a bound of 2.5% for each kind. The campaigns reuse the same 32 rounds. These counts use two of the four models, one for each provider.
+- The study's registration says that this clean count does not show much by itself. No registered check flagged that rounds differ. The proof holds for tasks that vary independently within a round. The study says nothing about other models, other suites or other days.
+- In Gate-2, with five rounds, the rule blocked a planted 5-point loss in 392 of 400 campaigns at 500 tasks. At 96 tasks it blocked 22.5% and 18.5% and was undecided in about 4 of 5. A paired test with one look blocked about 53% there, so the interval rule is the more cautious of the two on a small suite. [How large a suite](recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 
-Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`).
+Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) (commit `2d55b8e`) and [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md) (commit `c9d0135`) and [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) (commit `9b4f9a0`).
 
 ### Options
 

@@ -101,7 +101,7 @@ registered.
 
 ## Plan for the interval rule
 
-The experimental interval rule (`arci check-change --rule interval`) has its own planner mode.
+The interval rule (`arci check-change --rule interval`) is opt-in and has its own planner mode.
 Give it three numbers:
 
 - `--tasks`: the number of tasks.
@@ -120,7 +120,7 @@ arci plan change --rule interval --tasks 96 --max-rounds 5,10 --differ 1/10 --lo
 ```text
 # Change plan: interval rule
 
-96 tasks. Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points.
+96 tasks. Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points.
 The stake is fixed by the tasks and the round cap, so each cap is its own rule.
 
 Stated share of task pairs that differ between two runs of one setup: 1/10.
@@ -162,6 +162,15 @@ a 9-point loss about 4 times in 5. With 10 rounds it blocks a 6.5-point loss as 
 tables say what happens at the losses you named. A 5-point loss on 96 tasks ends INCONCLUSIVE
 in about 83% of campaigns with 5 rounds and in about 58% with 10. If that is the loss you care
 about, this suite needs more tasks or more rounds.
+
+A study counted a planted 5-point loss on 96 tasks with 5 rounds, on live reruns. In Gate-2
+the rule blocked it in 22.5% and 18.5% of campaigns and was undecided in 77.5% and 81.5%.
+That is a different case from the projection above: the study's suite had its own share of
+differing pairs, and its loss was planted. Do not read the two numbers as a check of this
+planner. The study did not run this planner, and its forecast check does not show that
+forecasts are close. More is in
+[How large a suite, and why this rule](check-change.md#how-large-a-suite-and-why-this-rule)
+and in the [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md).
 
 The smallest blocked loss is an estimate. It can move by half a point with `--seed` when the
 share at that loss is within about 1 point of the target. Here the share at 6.5 points with

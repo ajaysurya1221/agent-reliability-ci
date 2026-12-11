@@ -202,7 +202,7 @@ def test_block_report_markdown_shows_the_interval_for_each_round(
         "95% interval for the mean pass-rate loss (old minus new): 6.5 to 32.5 points."
     )
     assert lines[at + 1] == rule_line(rule_of(root))
-    assert "experimental" in lines[at + 1].lower()
+    assert "experimental" not in lines[at + 1].lower()
     table = lines.index("### Evidence by round") + 2
     assert lines[table : table + 4] == [
         "| Round | Pairs | Losses | Ties | Gains | Errored | Lower limit | Upper limit "
@@ -554,7 +554,7 @@ def test_markdown_of_one_sided_limits_and_other_margins() -> None:
     assert "| 2 | 100 | 9 | 91 | 0 | 0 | 1.5 | none yet | 1.5 | none yet | INCONCLUSIVE |" in lines
     assert "| 3 | 150 | 9 | 141 | 0 | 0 | 1.5 | 10.5 | none yet | 10.5 | INCONCLUSIVE |" in lines
     assert (
-        "Experimental interval rule (arci-change/3): block above 0.0 points, pass below 12.5 "
+        "Interval rule (arci-change/3): block above 0.0 points, pass below 12.5 "
         "points, stake 24/64, 50 tasks, 5 planned rounds."
     ) in lines
     assert "A flag." in lines and "None." in lines

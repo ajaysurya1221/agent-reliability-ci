@@ -1137,7 +1137,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     # be refused together with --rule interval (record 0030).
     change.add_argument("--margin", help="allowed mean loss as a rational")
     change.add_argument(
-        "--rule", choices=("interval",), help="experimental: decide by an interval for the loss"
+        "--rule", choices=("interval",), help="opt-in: decide by an interval for the loss"
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"

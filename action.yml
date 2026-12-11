@@ -23,7 +23,7 @@ inputs:
   max-rounds:
     description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds."
   rule:
-    description: "Experimental and opt-in. Set to interval for the interval rule (arci-change/3). Leave unset for the released rule."
+    description: "Set to interval for the interval rule (arci-change/3). It is opt-in. Leave unset for the default rule."
   block-above:
     description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
   pass-below:

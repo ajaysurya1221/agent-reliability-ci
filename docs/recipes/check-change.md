@@ -240,14 +240,17 @@ pair mode. Round mode needs 79 rounds regardless of the number of tasks. Both mo
 independent rounds. An incident spanning rounds can invalidate the error bound even in round
 mode. [Statistical contract](../STATISTICS_CHANGE.md)
 
-## Experimental interval rule
+## Interval rule
 
-**Status: experimental and opt-in.** You get this rule only with `--rule interval`. It is
-never the default. Without `--rule`, everything on this page above works as before.
+**Status: opt-in.** You get this rule only with `--rule interval`. It is never the default.
+Without `--rule`, everything on this page above works as before. The rule was checked on
+fresh reruns of four hosted models in the Gate-2 study. What that study shows and what it
+does not show is under [What the evidence allows](#what-the-evidence-allows). Design record
+[0033](../design/0033-interval-rule-after-gate-2.md) has the decision.
 
 ### When to use it
 
-The released rule asks one question: is the mean loss below one margin (10 points by default)?
+The default rule asks one question: is the mean loss below one margin (10 points by default)?
 The interval rule asks two, with two margins:
 
 - **BLOCK** when the evidence puts the mean loss above `--block-above` (default `1/50`, which
@@ -258,14 +261,18 @@ The interval rule asks two, with two margins:
 After every complete round it also prints a lower and an upper limit for the loss. So you
 see how far the campaign is from a decision, not only the verdict.
 
-The studies saw this rule decide most of the time only on 500 tasks with five rounds. On 50
+How often the rule decides depends on the size of the suite and on the size of the loss. The
+studies saw it decide most of the time on 500 tasks with five rounds. On 96 tasks with five
+rounds it passed an unchanged agent in 84.5% and 78.5% of campaigns and blocked almost every
+planted 10-point loss, but it stayed undecided on about 4 of 5 planted 5-point losses. On 50
 tasks with five rounds it stayed undecided on 72.8% of unchanged agents and on 92.35% of
 planted 5-point losses. Sizes between 115 and 500 tasks were not measured. On a small suite,
-expect INCONCLUSIVE most of the time (see the next section).
+expect INCONCLUSIVE most of the time for a 5-point loss. See
+[How large a suite, and why this rule](#how-large-a-suite-and-why-this-rule).
 
 ### What the evidence allows
 
-Read this before you rely on the rule. Two studies measured it. These are their results,
+Read this before you rely on the rule. Three studies measured it. These are their results,
 misses included.
 
 Words used here: a **setup** is one agent program with one model and one temperature.
@@ -296,12 +303,81 @@ The **proof** is the mathematical argument in the contract linked below.
   a random share of the new side's passes into fails. A real regression can be concentrated
   on a few tasks.
 
+The third study, Gate-2, collected its own reruns. It ran four hosted models from two
+providers on 96 agent tasks and on 500 tool-calling tasks. 32 of its 48 registered rounds
+were completed, in one span of rounds registered as about 16 hours. Every registered
+criterion was met. A **draw** is a campaign of five rounds built from the collected rounds.
+
+- **An unchanged agent drew no wrong statement.** Two identical setups were compared, so the
+  true loss is zero. At 96 tasks 0 of 400 draws claimed a larger loss than the true one and
+  0 of 400 a smaller one. At 500 tasks both counts were also 0 of 400. The bound is 2.5% for
+  each kind. These counts use two of the four models, one for each provider.
+- **That clean count does not show much by itself.** The study's registration says so. It is
+  the expected result when tasks vary independently within a round. The draws reuse the same
+  32 rounds, so the count is an estimate and not a test.
+- **No check flagged that rounds differ.** Three registered checks looked for runs or rounds
+  that move as a whole. None raised a flag. These checks can miss a small shift. A
+  **series** is the round-by-round totals of one setup, or of one pair of identical setups.
+  At 500 tasks a shift of 1 point was not excluded in 1 of 8 series. At 96 tasks the study
+  could not exclude a shift of 1 point at all.
+- **The proof has a condition.** It holds for tasks that vary independently within a round.
+  Gate-2 does not change that condition.
+- **Nothing is claimed beyond this collection.** The study says nothing about other models,
+  other suites or other days.
+
 Sources: the
 [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md)
 (commit `2d55b8e`) and the
 [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
-(commit `c9d0135`). The full contract is
+(commit `c9d0135`) and the
+[Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md)
+(commit `9b4f9a0`). The full contract is
 [the interval statistics page](../STATISTICS_INTERVAL.md).
+
+### How large a suite, and why this rule
+
+Gate-2 gives numbers you can plan with. They come from its draws: campaigns of five rounds,
+200 for each provider and suite. Each cell below shows the two providers.
+
+| With five rounds | 96 tasks | 500 tasks |
+|---|---|---|
+| Unchanged agent ends PASS | 84.5% and 78.5% | 100% and 100% (400 of 400 draws) |
+| Unchanged agent ends INCONCLUSIVE | 15.5% and 21.5% | 0% and 0% |
+| Unchanged agent ends BLOCK | 0% and 0% | 0% and 0% |
+| Planted 5-point loss ends BLOCK | 22.5% and 18.5% | 100% and 96.0% (392 of 400 draws) |
+| Planted 5-point loss ends INCONCLUSIVE | 77.5% and 81.5% | 0% and 4.0% |
+| Planted 10-point loss ends BLOCK | 100% and 99.5% | 100% and 100% |
+
+**Suite size.** With 500 tasks the rule decided almost every draw within five rounds. With
+96 tasks a planted 5-point loss stayed undecided in about 4 of 5 draws. A planted 10-point
+loss was blocked in almost every draw. An unchanged agent passed in about 4 of 5 draws and
+was undecided in the rest. INCONCLUSIVE is not a wrong verdict. In these draws the rule
+never blocked an unchanged agent and never passed a planted loss of 5 or 10 points. If a
+5-point loss matters to you and your suite has about 100 tasks, plan for more tasks or more
+rounds.
+
+**Why not block on any drop.** The study counted simpler rules on the same draws. One adds up
+the passes of each version over the same five rounds and blocks when the new total is lower.
+It blocked an unchanged agent in 56.0% to 60.5% of draws. A second one blocks when the new
+total is lower by 2 points or more. It blocked an unchanged agent in 6.5% and 9.5% of draws
+at 96 tasks and in none at 500 tasks. The interval rule blocked an unchanged agent in 0 of
+800 draws.
+
+**A limit: this rule is cautious on small suites.** The study also counted a paired test
+that is read once, after round five. The result tables call it `tost`. At 96 tasks it
+blocked a planted 5-point loss in 52.5% and 53.0% of draws. The interval rule blocked 22.5%
+and 18.5%. The paired test blocked a planted 2-point loss, which is a wrong verdict, in at
+most 2.5% of draws. For one provider at 96 tasks it also passed a planted 5-point loss in
+0.5% of draws. The interval rule did neither. So on a small suite the interval rule is the
+more cautious of the two. At 500 tasks
+the paired test blocked 400 of 400 planted 5-point losses and the interval rule 392. The
+interval rule can be read after every round and stops at the first decision. The paired test
+has one look.
+
+These numbers describe one collection. Planted losses are not real regressions. To see what
+your own suite and round budget can decide, use
+`arci plan change --rule interval`:
+[Plan for the interval rule](plan-change.md#plan-for-the-interval-rule).
 
 ### The command
 
@@ -350,7 +426,7 @@ two tasks per round. First comes the plan, before any scored run:
 
 ```text
 arci check-change plan: 60 tasks, 5 rounds, at most 11 launches including discovery.
-Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
+Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
 Earliest BLOCK: round 1 (all losses).
 Earliest PASS: round 1 (all gains).
 PASS with all ties: round 4. These are extremes, not estimates.
@@ -362,7 +438,7 @@ Then the verdict:
 ```text
 VERDICT: PASS (exit 0)
 95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.
-Experimental interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
+Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
 ```
 
 How to read it:
@@ -480,7 +556,7 @@ Each of these stops with exit 3 before any scored run:
 7. A rule file whose stake or `max_errored_pairs` does not match its tasks and rounds. This
    protects `arci verdict` and `arci change-report` against an edited rule.
 8. `--rule interval` with `--example` or `--same`. The bundled example has 20 tasks and
-   belongs to the released rule.
+   belongs to the default rule.
 
 `arci plan change --pilot` is also refused for a campaign of this rule. A projection from a
 finished pilot is not available for it. To plan from stated rates, use
@@ -510,9 +586,9 @@ of an agent with its own reruns. That is the common outcome for a small suite, n
 in your setup. INCONCLUSIVE still prints the interval, so you can see what the evidence does
 allow.
 
-In the study the rule decided far more often on 500 tasks than on 50. More planned rounds are
-the other likely remedy, but no study measured that. Either must be chosen before the
-campaign starts.
+In the studies the rule decided far more often on 500 tasks than on 50. More planned rounds
+are the other likely remedy. The Gate-2 result page has tables for ten rounds. Either must be
+chosen before the campaign starts.
 
 ## Run the gate in GitHub Actions
 
