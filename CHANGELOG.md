@@ -94,6 +94,29 @@
   behave as in 3.7.0. Two visible differences: `arci check-change --help` lists the three new
   options, and a rule file that declares `arci-change/3` is now read as that format, so an
   invalid one is refused with a different message (still exit 3).
+- Inspect AI: `arci convert --from inspect LOG --out OUT.jsonl` reads one Inspect log, a JSON
+  file or a `.eval` archive, and writes the neutral JSONL rows of the other converters
+  (`task_id`, `outcome`, `reader` `inspect/1`, `source_sha256`, and `round` for a log with
+  more than one epoch). `--score NAME` chooses the scorer, `--score-key KEY` reads one key of
+  an object-valued score and `--pass-at-least N/D` maps numeric scores. A sample with an error
+  is an `error` row. A log whose status is not `success` is refused. A `.eval` archive is read
+  in memory with the standard library; its Zstandard members need Python 3.14 or later, and on
+  an older Python convert stops with one line that says how to get a JSON log. Members that
+  are stored, deflated or compressed with Zstandard are read. A member is never unpacked past
+  the size the archive declares for it. Limits: a JSON log of 1 GiB, 100,000 archive members,
+  a member list of 64 MiB, 256 MiB per member and 4 GiB in total unpacked. The reader was
+  checked against real logs of Inspect AI 0.3.289.
+  [Recipe](docs/recipes/inspect.md)
+- Inspect AI under `check-change`: `python -m arci.inspect_launch --out {out} -- inspect eval
+  TASK ...` is a launcher for `arci check-change --format jsonl`, which is unchanged. It runs
+  the command with `--log-format json`, a new `--log-dir` beside the out file and
+  `--epochs 1`, requires exactly one log there, writes its rows to the out path and keeps the
+  raw log. A failing command's exit code is passed through. The automated tests use a
+  stand-in program. Outside them the launcher was run once with Inspect AI 0.3.297 and its
+  built-in mock model, through `check-change` to a verdict. ARCI does not check that Inspect
+  made fresh model calls.
+- `arci verdict` and `arci verdict-rule` read Inspect JSON logs as before and still refuse
+  `.eval`.
 
 ## v3.7.0 (2026-12-09)
 
