@@ -157,6 +157,11 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## 3.8.1
+
+3.8.1 changes documentation and no behaviour. Commands, outputs and file formats are those of
+3.8.0. See [record 0035](design/0035-v3.8.1-release.md).
+
 ## 3.8.0
 
 3.8.0 adds the opt-in interval rule, `arci check-change --rule interval`. Without `--rule`,

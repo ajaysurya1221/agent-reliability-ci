@@ -1,6 +1,6 @@
 [project]
 name = "agent-reliability-ci"
-version = "3.8.0"
+version = "3.8.1"
 description = "Did your change make your AI agent worse? Runs your own tests on the old and new version in paired rounds and answers PASS, BLOCK or INCONCLUSIVE as an exit code. Also compares Claude Code plugin versions and reads Claude Code and Codex logs."
 readme = "README.md"
 license = "Apache-2.0"
