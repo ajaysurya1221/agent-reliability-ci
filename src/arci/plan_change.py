@@ -152,7 +152,7 @@ def _parser(*, extended: bool = False, interval: bool = False) -> argparse.Argum
         prog="arci plan change",
         description="Project verdict probabilities and launch counts.",
         epilog=(
-            "Experimental interval rule: see `arci plan change --rule interval --help`."
+            "Interval rule: see `arci plan change --rule interval --help`."
             if not interval
             else None
         ),
@@ -200,7 +200,7 @@ def _parser(*, extended: bool = False, interval: bool = False) -> argparse.Argum
         # An explicit --margin is refused with this rule, so it must be told from the default.
         parser.set_defaults(margin=None)
         parser.add_argument(
-            "--rule", choices=("interval",), help="experimental: plan for the interval rule"
+            "--rule", choices=("interval",), help="opt-in: plan for the interval rule"
         )
         parser.add_argument(
             "--block-above",
@@ -1233,7 +1233,7 @@ def _interval_markdown(plan: _IntervalPlan) -> str:
     lines = [
         "# Change plan: interval rule",
         "",
-        f"{tasks}. Experimental interval rule ({RULE_SCHEMA}): block above "
+        f"{tasks}. Interval rule ({RULE_SCHEMA}): block above "
         f"{points(block_j)} points, pass below {points(pass_j)} points.",
         "The stake is fixed by the tasks and the round cap, so each cap is its own rule.",
         "",

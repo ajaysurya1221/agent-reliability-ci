@@ -1,10 +1,12 @@
 # Statistical contract for the check-change interval rule
 
-**Status: experimental and opt-in.** This rule is selected only by `--rule interval`. That is
+**Status: opt-in.** This rule is selected only by `--rule interval`. That is
 the one further way to select a rule besides the options described in
 [the rule v2 contract](STATISTICS_CHANGE.md). Without `--rule`, `arci check-change` behaves as
 before. The rule is never a default. This page is not pinned in `FROZEN.sha256` until a
-release pins it. The design record is [0030](design/0030-interval-rule.md).
+release pins it. The design record is [0030](design/0030-interval-rule.md). Record
+[0033](design/0033-interval-rule-after-gate-2.md) says what changed after the Gate-2 study:
+the rule was checked on fresh reruns of four hosted models, and it stays opt-in.
 
 The rule reports a lower and an upper limit for the mean pass-rate loss after every complete
 round. It blocks when the lower limit reaches one margin and passes when the upper limit
@@ -13,14 +15,15 @@ reaches another. It cannot be combined with a floor, critical tasks or `cluster:
 ## What the evidence allows
 
 Read these before relying on the rule. They are the statements the design record requires
-every page about this rule to carry. The two result pages hold more, including limits that
+every page about this rule to carry. The three result pages hold more, including limits that
 are not repeated here.
 
 Words used here: a **setup** is one agent program with one model and one temperature. A
 **wrong statement** is an interval that lies entirely above or entirely below the true loss.
 A **planted loss** is a loss made on purpose, by turning a random share of the new side's
 passes into fails. **Registered** means fixed in the study's registration before the count.
-**Undecided** means neither BLOCK nor PASS by the last round.
+**Undecided** means neither BLOCK nor PASS by the last round. A **draw** is a campaign of
+five rounds built from the rounds a study collected.
 
 - On 120 published reruns of 12 agent setups, the interval's sixteen registered
   wrong-statement shares were between 0.33% and 1.00%. The bound is 2.5%.
@@ -38,12 +41,39 @@ passes into fails. **Registered** means fixed in the study's registration before
   with its own reruns.
 - Planted losses are not real regressions.
 
-Sources, on the branch `study/gate-1`:
+The Gate-2 study collected its own reruns: four hosted models from two providers, 96 agent
+tasks and 500 tool-calling tasks, 32 of 48 registered rounds, in one span of rounds
+registered as about 16 hours. Every registered criterion was met.
+
+- Two identical setups were compared, so the true loss is zero. A draw is a campaign of five
+  rounds built from the collected rounds. At 96 tasks 0 of 400 draws claimed a larger loss
+  than the true one and 0 of 400 a smaller one. At 500 tasks both counts were also 0 of 400.
+  The bound is 2.5% for each kind. These counts use two of the four models, one for each
+  provider.
+- With planted losses of 2, 5 and 10 points, the largest count of wrong statements was 3 of
+  400 draws (0.75%).
+- The study's registration says that a clean count does not show much by itself. It is the
+  expected result when tasks vary independently within a round. Draws reuse the same 32
+  rounds, so a count is an estimate and not a test.
+- Three registered checks looked for runs or rounds that move as a whole. None raised a
+  flag. They can miss a small shift. A series is the round-by-round totals of one setup, or
+  of one pair of identical setups. At 500 tasks a shift of 1 point was not excluded in 1 of
+  8 series. At 96 tasks the study could not exclude a shift of 1 point at all.
+- The proof holds for tasks that vary independently within a round. Gate-2 does not change
+  that condition.
+- The study says nothing about other models, other suites or other days.
+- On 96 tasks with five rounds the rule blocked a planted 5-point loss in 22.5% and 18.5% of
+  draws and was undecided in 77.5% and 81.5%. A paired test with one look blocked more. See
+  [How large a suite, and why this rule](recipes/check-change.md#how-large-a-suite-and-why-this-rule).
+
+Sources, on the branches `study/gate-1` and `study/gate-2`:
 
 - [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e/plan/exec/v2/study/RESULT-gate-0.md)
   (`plan/exec/v2/study/RESULT-gate-0.md` at commit `2d55b8e`);
 - [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135/plan/exec/v2/study/RESULT-gate-1.md)
-  (`plan/exec/v2/study/RESULT-gate-1.md` at commit `c9d0135`).
+  (`plan/exec/v2/study/RESULT-gate-1.md` at commit `c9d0135`);
+- [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md)
+  (`plan/exec/v2/study/RESULT-gate-2.md` at commit `9b4f9a0`).
 
 ## Notation
 

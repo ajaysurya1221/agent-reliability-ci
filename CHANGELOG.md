@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Experimental and opt-in:** `arci check-change --rule interval --max-rounds K
+- **Opt-in:** `arci check-change --rule interval --max-rounds K
   [--block-above R] [--pass-below R]` (design record 0030). After every complete round the
   rule prints a 95% interval for the mean pass-rate loss (old minus new). It gives BLOCK when
   the lower limit reaches `--block-above` (default `1/50`) and PASS when the upper limit
@@ -11,7 +11,7 @@
   `--cluster round`, `--example` or `--same`. A plan that cannot reach PASS when every pair
   ties is refused before any evaluated launch, and the message names the smallest
   `--max-rounds` that can, if one exists within 100000 pairs. It is never the default.
-  [Recipe](docs/recipes/check-change.md#experimental-interval-rule) ·
+  [Recipe](docs/recipes/check-change.md#interval-rule) ·
   [Statistical contract](docs/STATISTICS_INTERVAL.md)
 - What was measured, misses included. On 120 published reruns of 12 agent setups, the
   interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%; the
@@ -28,13 +28,43 @@
   regressions.
   [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md) ·
   [Gate-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md)
+- The interval rule is no longer called experimental (design record 0033). It stays opt-in
+  and is never the default. No verdict logic, number, schema or sealed field changes. The
+  rule sentence in new transcripts and reports now starts `Interval rule (arci-change/3):`,
+  and the help of `--rule` says `opt-in`. Campaigns made before this change keep their own
+  transcript and still verify with `arci change-report`.
+  What was checked: the Gate-2 study collected fresh reruns of four hosted models from two
+  providers, on 96 agent tasks and 500 tool-calling tasks. 32 of 48 registered rounds were
+  completed, in one span of rounds registered as about 16 hours, and every registered
+  criterion was met. Two identical setups were compared in campaigns of five rounds. At
+  each size 0 of 400 campaigns claimed a larger loss than the true one and 0 of 400 a
+  smaller one; the bound is 2.5% for each kind. The campaigns reuse the same 32 rounds.
+  These counts use two of the four models, one for each provider. No registered check
+  flagged that rounds differ.
+  What was not: the study's registration says that such a clean count does not show much by
+  itself. The proof holds for tasks that vary independently within a round. Nothing is
+  claimed for other models, other suites or other days.
+  Suite size, with five rounds. At 500 tasks the rule blocked a planted 5-point loss in 392
+  of 400 campaigns and passed an unchanged agent in 400 of 400. At 96 tasks it blocked a
+  planted 5-point loss in 22.5% and 18.5% of campaigns and was undecided in about 4 of 5; it
+  blocked a planted 10-point loss in 100% and 99.5%; it passed an unchanged agent in 84.5%
+  and 78.5% and was undecided in the rest. On the same campaigns a rule that blocks whenever
+  the new version's total over the five rounds is lower blocked an unchanged agent in 56.0%
+  to 60.5%, and one that blocks on a drop of 2 points or more in 6.5% and 9.5% at 96 tasks
+  and in none at 500. The interval rule did so in 0 of 800.
+  A limit: a paired test with one look blocked a planted 5-point loss at 96 tasks in 52.5%
+  and 53.0% of campaigns, with at most 2.5% wrong verdicts on a planted 2-point loss. On a
+  small suite the interval rule is the more cautious of the two.
+  [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md) ·
+  [Design record 0033](docs/design/0033-interval-rule-after-gate-2.md) ·
+  [How large a suite](docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 - New formats for this rule only: the rule file `arci-change/3`, the decision record
   `arci-change-decision/3` and the JSON report `arci-change-report/2`. `arci verdict` replays
   such a rule file and `arci change-report` shows the limits for each round.
   `arci plan change --pilot` refuses a campaign of this rule. An earlier ARCI refuses an
   `arci-change/3` rule file with exit 3.
-  [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
-- **Experimental and opt-in:** `arci plan change --rule interval --tasks N --max-rounds
+  [Reference](docs/REFERENCE.md#the-check-change-interval-rule)
+- **Opt-in:** `arci plan change --rule interval --tasks N --max-rounds
   K[,K,...] --differ V [--loss L]` (design record 0031) projects what a round budget can
   decide under the interval rule. `--differ` is the share of task pairs that differ between
   two runs of one setup. For each cap it estimates, from 20000 seeded campaigns, the chances
