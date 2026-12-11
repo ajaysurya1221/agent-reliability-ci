@@ -1,9 +1,0 @@
-task_id,outcome
-calendar,pass
-contacts,pass
-documents,pass
-email,fail
-notes,pass
-photos,pass
-search,pass
-tickets,pass

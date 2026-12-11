@@ -1,3 +1,0 @@
-word,note
-omega,from csv
-psi,"comma, inside"

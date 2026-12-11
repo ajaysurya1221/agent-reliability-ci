@@ -1,7 +1,0 @@
-schema_version: arci-outcomes/1
-suite_id: attack-example
-fixed_before_runs: false
-tasks: [calendar, contacts, documents, email, notes, photos, search, tickets]
-margin: 2/3
-max_rounds: 3
-alpha: 1/40

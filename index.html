@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many AI agent eval runs do I need? | ARCI calculator</title>
+<meta name="description" content="Estimate how likely an AI agent regression test is to catch a pass rate drop. Compare 3 to 20 rounds on the same tasks with ARCI’s interval planner.">
+<link rel="canonical" href="https://ajaysurya1221.github.io/agent-reliability-ci/">
+<meta property="og:url" content="https://ajaysurya1221.github.io/agent-reliability-ci/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How many AI agent evals do I need?">
+<meta property="og:description" content="Plan your AI agent regression tests. Compare the odds of PASS, BLOCK and INCONCLUSIVE before paying for model calls.">
+<meta name="theme-color" content="#111c30">
+<style>
+:root{--ink:#0a1225;--navy:#111c30;--orange:#ff9a4a;--slate:#909eb1;--blue:#4096fa;--line:#a8b4c5;--mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,monospace;--space:clamp(16px,2.3vw,36px);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:white}
+*{box-sizing:border-box}
+body{width:min(92%,1416px);margin:0 auto 35px}a{color:#075ead;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+nav,nav a,.identity,.links,.legend,.legend span,.command,.band,summary{display:flex;align-items:center}
+nav,.band,summary{justify-content:space-between}
+nav{border-bottom:1px solid #536780;padding:.85vw .6vw 1vw;font-weight:600;font-size:clamp(15px,1.55vw,24px);letter-spacing:-.025em}
+nav a{color:inherit;text-decoration:none;gap:.28em}nav a:hover{text-decoration:underline}
+.logo{width:clamp(107px,10.2vw,158px);height:auto}
+.links{gap:2em}.identity{gap:1.3em;font-weight:700}.identity span{border-left:1px solid #6b7890;padding-left:1.3em}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,3.92vw,61px);font-weight:760;letter-spacing:-.048em;line-height:1.12;margin:clamp(25px,2.15vw,34px) 0 .14em}
+.lead{font-size:clamp(17px,1.76vw,27px);letter-spacing:-.023em;line-height:1.42}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space);margin:clamp(18px,1.45vw,24px) 0 clamp(26px,2.5vw,39px)}
+label{display:block;font-weight:680;letter-spacing:-.017em;font-size:clamp(16px,1.53vw,23px);line-height:1.3;position:relative}
+select,button{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1px solid #7e8b9d;border-radius:7px}
+select{appearance:none;width:100%;font-weight:450;display:block;margin-top:.45em;padding:.42em 2.1em .42em .8em;line-height:1.35;min-height:44px;font-size:clamp(17px,1.6vw,25px)}
+label::after{display:block;content:'';position:absolute;right:1em;bottom:calc(max(22px,1.13em) - .13em);width:.42em;height:.42em;transform:rotate(45deg);border:solid var(--ink);border-width:0 2px 2px 0;pointer-events:none}
+:focus-visible{outline:3px solid #2679d4;outline-offset:4px}select:hover,button:hover{background:#f4f7fa;border-color:#385882}
+.chart{border-radius:12px;padding:clamp(16px,1.25vw,22px) clamp(17px,2.15vw,33px);color:#fff;background:var(--navy);position:relative}
+.band{justify-content:flex-start;gap:4vw;margin-bottom:1.25vw}
+.band h2{font-size:clamp(23px,2.18vw,34px);line-height:1.15;letter-spacing:-.035em}
+.legend{font-size:clamp(13px,1.28vw,20px);gap:1.6em}.legend span{gap:.44em}
+.legend i{display:block;width:1.15em;height:1em;border-radius:3px}
+.b{background:var(--orange)}.i{background:var(--slate)}.p{background:var(--blue)}
+.row,.axis{display:grid;grid-template-columns:11% 55% 17% 17%;align-items:center;text-align:center}
+.axis{position:absolute;right:clamp(17px,2.15vw,33px);left:clamp(17px,2.15vw,33px);top:clamp(35px,2.55vw,42px);font-size:clamp(13px,1.37vw,21px);letter-spacing:-.015em}
+.axis b:first-child{grid-column:3}.row{position:relative;min-height:clamp(36px,2.86vw,44px);font-size:clamp(16px,1.55vw,24px);font-weight:600;font-variant-numeric:tabular-nums}
+.row>span:first-child{text-align:left;padding-left:.35em}
+.row>span:nth-last-child(-n+2){font:500 1.05em/1.1 var(--mono)}
+.stack{height:clamp(16px,1.62vw,25px);display:flex;overflow:hidden}
+.stack span{height:100%}
+.note{font-size:clamp(14px,1.22vw,19px);margin:.5em 0 0 .25em;color:#e6edf5;letter-spacing:.008em}
+#take{font-size:clamp(20px,1.94vw,30px);margin:clamp(16px,1.4vw,22px) 0 clamp(19px,1.55vw,24px);font-weight:700;line-height:1.3;letter-spacing:-.025em}
+h2{font-size:clamp(19px,1.64vw,25px);letter-spacing:-.02em}
+.command{gap:1em;margin:.65em 0 1.8em}
+code,.mono{font-family:var(--mono)}
+#cmd{display:block;flex:1;min-width:0;padding:.55em 1em;border-radius:8px;background:#eaf0f6;font-size:clamp(15px,1.31vw,20px);line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;color:#101620}
+button{display:flex;gap:.5em;align-items:center;justify-content:center;font-weight:600;min-height:44px;min-width:6.3em;font-size:clamp(15px,1.22vw,19px);padding:.35em .8em}
+button svg{height:1.18em;width:1.18em}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{font-size:clamp(17px,1.51vw,23px);padding:.38em .12em;min-height:46px;font-weight:660;letter-spacing:-.018em;cursor:pointer;list-style:none;gap:1em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:1.45em;line-height:1;font-weight:500;flex-shrink:0}details[open] summary:after{content:'−'}
+details p{max-width:85ch;margin:.45em 0 1em;font-size:clamp(16px,1.28vw,19px);line-height:1.56}
+table{border-collapse:collapse;max-width:800px;width:100%;margin:.7em 0 1.3em;font-size:clamp(14px,1.15vw,17px);font-variant-numeric:tabular-nums}th,td{padding:.35em;text-align:right;border-bottom:1px solid #dae0ea}th:first-child,td:first-child{text-align:left}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+@media (max-width:1100px){
+.axis{position:static;margin:.5em 0 .1em}.band{margin-bottom:0}.row,.axis{grid-template-columns:14% 48% 19% 19%}
+nav{padding:14px 0}.controls{gap:15px}.row>span:first-child{padding:0}
+}
+@media (max-width:780px){
+.identity span{display:none}.links{gap:1em}.logo{width:96px}.controls{grid-template-columns:1fr;gap:10px;margin:18px 0 22px}label{display:flex;align-items:center;justify-content:space-between;gap:10px}select{width:40%;flex-shrink:0;margin:0}label::after{bottom:calc(50% - 2px)}
+.band{align-items:start;flex-direction:column;gap:10px}.legend{font-size:13px;gap:1.2em}.row,.axis{grid-template-columns:22% 39% 39%;gap:0}.axis{margin-top:1.2em;font-size:13px}.axis b:first-child{grid-column:2}
+.row{padding:.58em 0;text-align:right;grid-template-rows:1.4em 1.08em;row-gap:.38em}
+.row>span:first-child{white-space:nowrap}.axis{text-align:right}.stack{grid-column:1/-1;grid-row:2}
+.note{font-size:13px;margin:10px 0 0}.command{gap:.55em;align-items:stretch}#cmd{padding:.7em;font-size:14px}button{min-width:auto;padding:.4em .65em}
+}
+@media(max-width:460px){body{width:91%}h1{font-size:34px}nav{font-size:14px}.controls label{font-size:15px}select{width:39%;font-size:16px;padding-left:.54em}.chart{padding:17px 14px}.legend{font-size:12px}.legend i{width:1em;height:.9em}.axis{font-size:12px}.row{font-size:15px}.command{flex-wrap:wrap}#cmd{flex-basis:100%}button{margin-left:auto}th,td{padding:.35em .2em}table{font-size:12px}summary{font-size:16px}}
+@media(max-width:355px){.row{font-size:13px}.axis{font-size:11px}.links{gap:.6em}.legend{font-size:11px}.logo{width:80px}select{min-width:114px}}
+@media print{body{width:100%}.chart{print-color-adjust:exact;-webkit-print-color-adjust:exact}.links,button{display:none}}
+@media(min-width:1101px){
+h1{margin-top:clamp(24px,1.87vw,30px);font-size:min(4.03vw,62px);letter-spacing:-.035em}
+.band h2{letter-spacing:-.015em}.band{gap:4.2vw}
+.axis{top:2.35vw}.row>span:nth-last-child(-n+2){font-weight:400}
+.note{margin-top:.25em}.chart{padding-bottom:min(1.1vw,17px)}#take{letter-spacing:-.015em}
+}
+@media(min-width:1788px){.axis{top:42px}}
+@media(max-width:540px){.note{line-height:1.5;text-wrap:balance}.note strong{font-weight:400;white-space:nowrap}}
+</style>
+</head>
+<body>
+<nav aria-label="Project">
+<a class="identity" href="https://github.com/ajaysurya1221/agent-reliability-ci"><svg class="logo" viewBox="0 0 157 56" aria-label="arci" role="img"><rect width="56" height="56" rx="13" fill="#0d1525"/><rect x="15" y="10" width="26" height="14" rx="3" fill="#4096fa"/><path d="M28 24v7" stroke="#5e6d81" stroke-width="2"/><rect x="16" y="31" width="24" height="13" rx="2" fill="none" stroke="#ff962c" stroke-width="3"/><text x="68" y="43" font-family="system-ui,sans-serif" font-weight="770" font-size="49" letter-spacing="-1.7" fill="#0a1225">arci</text></svg><span>Agent Reliability CI</span></a>
+<div class="links"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/plan-change.md#plan-for-the-interval-rule">Planner docs ↗</a><a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub ↗</a></div>
+</nav>
+<main>
+<h1>How many AI agent evals do I need?</h1>
+<p class="lead">Estimate how often ARCI would return BLOCK before you pay for model calls.</p>
+<div class="controls">
+<label>Tasks in your suite<select id="n"><option>50</option><option selected>96</option><option>200</option><option>500</option></select></label>
+<label>Same-version disagreement<select id="d" aria-describedby="flip"><option value="5">5%</option><option value="10" selected>10%</option><option value="20">20%</option></select></label>
+<label>Pass rate drop<select id="l"><option value="0">0 points</option><option value="3">3 points</option><option value="5" selected>5 points</option><option value="10">10 points</option></select></label>
+</div>
+<noscript>The example below uses 96 tasks, 10% disagreement and a five-point drop. Enable JavaScript to change scenarios.</noscript>
+<section class="chart" aria-labelledby="projected">
+<div class="band"><h2 id="projected">Projected verdicts</h2>
+<div class="legend"><span><i class="b"></i>BLOCK</span><span><i class="i"></i>INCONCLUSIVE</span><span><i class="p"></i>PASS</span></div></div>
+<div class="axis"><b>BLOCK chance</b><b>Max task runs</b></div>
+<div id="rows"><div class="row"><span>3 rounds</span><div class="stack" role="img" aria-label="BLOCK 8.4%, INCONCLUSIVE 91.2%, PASS 0.5%"><span class="b" style="width:8.365%"></span><span class="i" style="width:91.165%"></span><span class="p" style="width:0.47%"></span></div><span>8.4%</span><span>672</span></div>
+<div class="row"><span>5 rounds</span><div class="stack" role="img" aria-label="BLOCK 16.4%, INCONCLUSIVE 83.1%, PASS 0.5%"><span class="b" style="width:16.365%"></span><span class="i" style="width:83.095%"></span><span class="p" style="width:0.54%"></span></div><span>16.4%</span><span>1,056</span></div>
+<div class="row"><span>10 rounds</span><div class="stack" role="img" aria-label="BLOCK 41.3%, INCONCLUSIVE 58.0%, PASS 0.7%"><span class="b" style="width:41.255%"></span><span class="i" style="width:58.035%"></span><span class="p" style="width:0.71%"></span></div><span>41.3%</span><span>2,016</span></div>
+<div class="row"><span>20 rounds</span><div class="stack" role="img" aria-label="BLOCK 77.3%, INCONCLUSIVE 22.1%, PASS 0.6%"><span class="b" style="width:77.28%"></span><span class="i" style="width:22.115%"></span><span class="p" style="width:0.605%"></span></div><span>77.3%</span><span>3,936</span></div>
+</div>
+<p class="note"><span class="mono">20,000</span> simulations per row · <strong>ARCI v3.8.0 · Interval rule</strong></p>
+</section>
+<p id="take" aria-live="polite">At 5 rounds, a 5-point loss ends inconclusive about 83% of the time.</p>
+<h2>Reproduce this projection</h2>
+<div class="command"><code id="cmd">arci plan change --rule interval --tasks 96 --max-rounds 3,5,10,20 --differ 1/10 --loss 1/20</code><button id="copy" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M6 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2"/></svg><span aria-live="polite">Copy</span></button></div>
+<details><summary>How to read this estimate</summary>
+<p id="flip"><b>Same-version disagreement</b> is the share of tasks that flip between pass and fail when you run your current version twice. If ten of 100 tasks flip, select 10%. A fall from 90% to 85% is a five-point drop. The drop here is a scenario you want to detect.</p>
+<p>Each round evaluates the same tasks once per version. The maximum includes one extra baseline run to discover the task IDs. At 96 tasks and five rounds, that is 96 × 11 = 1,056 task runs. Each task can make multiple model calls. The mean count below allows for stopping early.</p>
+<table><caption class="sr">Projected outcomes by round cap</caption><thead><tr><th>Cap</th><th>PASS</th><th>BLOCK</th><th>Undecided</th><th>Mean runs</th></tr></thead><tbody id="breakdown"><tr><th>3</th><td>0.5%</td><td>8.4%</td><td>91.2%</td><td>665</td></tr><tr><th>5</th><td>0.5%</td><td>16.4%</td><td>83.1%</td><td>1,023</td></tr><tr><th>10</th><td>0.7%</td><td>41.3%</td><td>58.0%</td><td>1,803</td></tr><tr><th>20</th><td>0.6%</td><td>77.3%</td><td>22.1%</td><td>2,903</td></tr></tbody></table>
+<p>ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/check-change.md#interval-rule">opt-in interval rule</a> checks a 95% interval for average loss after each complete round. It returns BLOCK with evidence of loss above two points and PASS with evidence of loss below five. It checks BLOCK first. A loss between those limits can meet either condition. The default rule uses a single 10-point margin instead.</p>
+<p>Without a decision at the cap, ARCI returns INCONCLUSIVE. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/README.md#gate-it-in-ci">GitHub Action</a> fails by default on both BLOCK and INCONCLUSIVE. The chart reports them separately. ERROR represents an invalid run and is excluded from this simulation.</p>
+<p>Each row uses ARCI 3.8.0’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">interval simulator</a> with seed 25. It assumes independent task pairs and rounds, equal rates across tasks, no errors and stable conditions. A loss adds to the baseline probability of a worse result while the gain probability stays fixed. Each row is a separate plan. Pick one cap before collecting evidence. Your own agent can behave differently.</p>
+<p>Install <a href="https://pypi.org/project/agent-reliability-ci/3.8.0/">ARCI 3.8.0</a> with <code>pip install agent-reliability-ci==3.8.0</code>. Run the command above to see sampling intervals and the smallest drop projected to trigger BLOCK about four times in five. For other suite sizes, replace the task count. To run your own tests on Linux or macOS, use the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/check-change.md">pytest</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/promptfoo.md">Promptfoo</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/inspect.md">Inspect AI</a> guide.</p>
+</details>
+<details><summary>What the hosted-model study found</summary>
+<p>In <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2</a>, the maintainer collected fresh reruns of four hosted models from two providers. With five rounds on 96 agent tasks, the interval rule blocked a planted five-point loss in 22.5% and 18.5% of draws across the two provider settings. A single-look paired test blocked 52.5% and 53.0%. On a different suite of 500 tool-calling tasks, ARCI blocked 392 of 400 planted losses.</p>
+<p>The study reused the same 32 rounds. The losses were introduced by flipping candidate passes to failures. Both the tasks and the suite size changed. The study did not measure this planner’s forecast accuracy or establish a universal sample size. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Read the earlier miss, assumptions and full comparison.</a></p>
+</details>
+</main>
+<script>
+const grid={"50-5-0-3":[5549,0,14451,58758],"50-5-3-3":[441,94,19465,59868],"50-5-5-3":[52,812,19136,59743],"50-5-10-3":[1,9364,10635,55516],"50-10-0-3":[3515,3,16482,58808],"50-10-3-3":[443,173,19384,59733],"50-10-5-3":[92,780,19128,59634],"50-10-10-3":[2,6778,13220,56163],"50-20-0-3":[2060,27,17913,58701],"50-20-3-3":[418,229,19353,59495],"50-20-5-3":[135,675,19190,59392],"50-20-10-3":[8,4070,15922,57036],"50-5-0-5":[11489,0,8511,90764],"50-5-3-5":[792,122,19086,99456],"50-5-5-5":[65,1790,18145,98735],"50-5-10-5":[0,15427,4573,79034],"50-10-0-5":[7626,1,12373,92522],"50-10-3-5":[807,253,18940,99018],"50-10-5-5":[117,1572,18311,98394],"50-10-10-5":[0,12176,7824,82992],"50-20-0-5":[4175,19,15806,94655],"50-20-3-5":[636,326,19038,98617],"50-20-5-5":[134,1225,18641,98057],"50-20-10-5":[1,7932,12067,87881],"50-5-0-10":[18879,0,1121,136616],"50-5-3-10":[1983,326,17691,195671],"50-5-5-10":[72,5026,14902,189643],"50-5-10-10":[0,19756,244,105536],"50-10-0-10":[15212,1,4787,151666],"50-10-3-10":[1778,484,17738,194533],"50-10-5-10":[144,3987,15869,189889],"50-10-10-10":[0,18776,1224,116684],"50-20-0-10":[9472,17,10511,168165],"50-20-3-10":[1339,543,18118,193764],"50-20-5-10":[196,2654,17150,190849],"50-20-10-10":[0,15517,4483,135884],"50-5-0-20":[19995,0,5,180508],"50-5-3-20":[5603,691,13706,371504],"50-5-5-20":[93,11704,8203,334695],"50-5-10-20":[0,20000,0,134395],"50-10-0-20":[19729,0,271,204569],"50-10-3-20":[4193,839,14968,372394],"50-10-5-20":[169,9016,10815,345374],"50-10-10-20":[0,19990,10,145648],"50-20-0-20":[16845,5,3150,251973],"50-20-3-20":[2790,840,16370,374189],"50-20-5-20":[250,5678,14072,358357],"50-20-10-20":[0,19645,355,172684],"96-5-0-3":[12925,0,7075,55750],"96-5-3-3":[789,149,19062,59757],"96-5-5-3":[54,1995,17951,59380],"96-5-10-3":[0,16669,3331,48549],"96-10-0-3":[8595,1,11404,56248],"96-10-3-3":[807,238,18955,59519],"96-10-5-3":[94,1673,18233,59269],"96-10-10-3":[0,13654,6346,50732],"96-20-0-3":[4490,8,15502,57270],"96-20-3-3":[633,272,19095,59340],"96-20-5-3":[129,1189,18682,59077],"96-20-10-3":[0,8910,11090,53335],"96-5-0-5":[18619,0,1381,75468],"96-5-3-5":[1774,231,17995,98661],"96-5-5-5":[59,4155,15786,96635],"96-5-10-5":[0,19578,422,60341],"96-10-0-5":[14664,0,5336,81292],"96-10-3-5":[1516,333,18151,98206],"96-10-5-5":[108,3273,16619,96612],"96-10-10-5":[0,18380,1620,65585],"96-20-0-5":[8822,10,11168,87778],"96-20-3-5":[1144,405,18451,97866],"96-20-5-5":[172,2208,17620,96840],"96-20-10-5":[1,14596,5403,74562],"96-5-0-10":[19992,0,8,99327],"96-5-3-10":[4705,533,14762,189825],"96-5-5-10":[77,10931,8992,173606],"96-5-10-10":[0,20000,0,74887],"96-10-0-10":[19618,1,381,112446],"96-10-3-10":[3608,674,15718,189748],"96-10-5-10":[142,8251,11607,177763],"96-10-10-10":[0,19983,17,80908],"96-20-0-10":[16212,5,3783,136018],"96-20-3-10":[2330,684,16986,190345],"96-20-5-10":[190,5201,14609,183018],"96-20-10-10":[0,19578,422,94923],"96-5-0-20":[20000,0,0,137557],"96-5-3-20":[10856,1272,7872,340787],"96-5-5-20":[61,18073,1866,272205],"96-5-10-20":[0,20000,0,100383],"96-10-0-20":[19999,0,1,149419],"96-10-3-20":[8061,1403,10536,348376],"96-10-5-20":[121,15456,4423,292368],"96-10-10-20":[0,20000,0,105461],"96-20-0-20":[19774,1,225,177972],"96-20-3-20":[5158,1295,13547,357465],"96-20-5-20":[210,11127,8663,319358],"96-20-10-20":[0,20000,0,116893],"200-5-0-3":[19505,0,495,45389],"200-5-3-3":[2098,291,17611,59354],"200-5-5-3":[47,5682,14271,58150],"200-5-10-3":[0,19905,95,36426],"200-10-0-3":[16621,0,3379,49103],"200-10-3-3":[1758,408,17834,59094],"200-10-5-3":[78,4240,15682,58148],"200-10-10-3":[0,19332,668,39240],"200-20-0-3":[10560,2,9438,52837],"200-20-3-3":[1200,443,18357,58927],"200-20-5-3":[121,2632,17247,58304],"200-20-10-3":[2,16678,3320,44088],"200-5-0-5":[19999,0,1,52773],"200-5-3-5":[4996,587,14417,95744],"200-5-5-5":[76,11338,8586,88642],"200-5-10-5":[0,20000,0,41662],"200-10-0-5":[19672,0,328,59428],"200-10-3-5":[3522,720,15758,95812],"200-10-5-5":[142,8406,11452,90421],"200-10-10-5":[0,19981,19,44491],"200-20-0-5":[16263,3,3734,71121],"200-20-3-5":[2147,660,17193,96129],"200-20-5-5":[163,5038,14799,92935],"200-20-10-5":[0,19580,420,51491],"200-5-0-10":[20000,0,0,71232],"200-5-3-10":[11397,1288,7315,171224],"200-5-5-10":[62,18289,1649,137292],"200-5-10-10":[0,20000,0,53322],"200-10-0-10":[20000,0,0,77304],"200-10-3-10":[8322,1359,10319,175157],"200-10-5-10":[116,15728,4156,147694],"200-10-10-10":[0,20000,0,55889],"200-20-0-10":[19824,0,176,91788],"200-20-3-10":[5195,1191,13614,180068],"200-20-5-10":[202,11106,8692,161531],"200-20-10-10":[0,19999,1,61976],"200-5-0-20":[20000,0,0,89937],"200-5-3-20":[17175,2825,0,234126],"200-5-5-20":[66,19934,0,172724],"200-5-10-20":[0,20000,0,65857],"200-10-0-20":[20000,0,0,95500],"200-10-3-20":[15862,3614,524,257502],"200-10-5-20":[151,19746,103,190455],"200-10-10-20":[0,20000,0,68232],"200-20-0-20":[20000,0,0,108337],"200-20-3-20":[11127,2636,6237,296923],"200-20-5-20":[228,17967,1805,227856],"200-20-10-20":[0,20000,0,73302],"500-5-0-3":[20000,0,0,29165],"500-5-3-3":[8442,1005,10553,56493],"500-5-5-3":[54,16092,3854,50569],"500-5-10-3":[0,20000,0,21928],"500-10-0-3":[19985,0,15,32258],"500-10-3-3":[5827,984,13189,56803],"500-10-5-3":[97,12465,7438,52529],"500-10-10-3":[0,20000,0,23717],"500-20-0-3":[18988,2,1010,38361],"500-20-3-3":[3144,786,16070,57319],"500-20-5-3":[133,7552,12315,54733],"500-20-10-3":[0,19981,19,27494],"500-5-0-5":[20000,0,0,39506],"500-5-3-5":[13576,1741,4683,84940],"500-5-5-5":[37,19346,617,67217],"500-5-10-5":[0,20000,0,28384],"500-10-0-5":[20000,0,0,40832],"500-10-3-5":[10101,1650,8249,87317],"500-10-5-5":[88,17548,2364,72534],"500-10-10-5":[0,20000,0,29719],"500-20-0-5":[19961,1,38,46138],"500-20-3-5":[6123,1303,12574,90401],"500-20-5-5":[140,13165,6695,79948],"500-20-10-5":[0,20000,0,32325],"500-5-0-10":[20000,0,0,46776],"500-5-3-10":[17451,2549,0,115737],"500-5-5-10":[27,19973,0,85623],"500-5-10-10":[0,20000,0,38307],"500-10-0-10":[20000,0,0,49916],"500-10-3-10":[16551,3449,0,125649],"500-10-5-10":[101,19893,6,92823],"500-10-10-10":[0,20000,0,38504],"500-20-0-10":[20000,0,0,55511],"500-20-3-10":[12980,2974,4046,145107],"500-20-5-10":[171,19054,775,108835],"500-20-10-10":[0,20000,0,39693],"500-5-0-20":[20000,0,0,71537],"500-5-3-20":[18552,1448,0,175828],"500-5-5-20":[4,19996,0,128103],"500-5-10-20":[0,20000,0,52648],"500-10-0-20":[20000,0,0,73673],"500-10-3-20":[17640,2360,0,183956],"500-10-5-20":[23,19977,0,134495],"500-10-10-20":[0,20000,0,53333],"500-20-0-20":[20000,0,0,78228],"500-20-3-20":[16465,3535,0,202410],"500-20-5-20":[115,19885,0,148230],"500-20-10-20":[0,20000,0,54900]}, caps=[3,5,10,20], $=id=>document.getElementById(id);
+const pct=count=>count===0?'0%':count===20000?'100%':count<10?'<0.1%':count>=19990?'>99.9%':(count/200).toFixed(1)+'%';
+const frac={0:'0',3:'3/100',5:'1/20',10:'1/10',20:'1/5'};
+const fmt=x=>Math.round(x).toLocaleString('en-US');
+function update(){
+ const [n,d,l]=['n','d','l'].map(id=>Number($(id).value));
+ const get=r=>grid[[n,d,l,r].join('-')];
+ const rows=$('rows').children;
+ caps.forEach((r,k)=>{
+   const [p,b,i,t]=get(r), row=rows[k], bar=row.querySelector('.stack');
+   const description=[['BLOCK',b],['INCONCLUSIVE',i],['PASS',p]].map(([name,count],idx)=>{
+     bar.children[idx].style.width=count/200+'%';
+     return name+' '+pct(count);
+   }).join(', ');
+   bar.title=description;bar.setAttribute('aria-label',description);
+   row.children[2].textContent=pct(b);row.children[3].textContent=fmt(n*(2*r+1));
+   [r,pct(p),pct(b),pct(i),fmt(n*(1+2*t/20000))].forEach((value,j)=>$('breakdown').rows[k].cells[j].textContent=value);
+ });
+ const [p,b,i]=get(5);
+ const outcome=l===0?'an unchanged agent':'a '+l+'-point loss';
+ const main=i>p&&i>b?'ends inconclusive':b>p?'leads to BLOCK':'leads to PASS';
+ const top=Math.max(i,p,b), odds=top>19900?'over 99%':'about '+Math.round(top/200)+'%';
+ $('take').textContent='At 5 rounds, '+outcome+' '+main+' '+odds+' of the time.';
+ $('cmd').textContent='arci plan change --rule interval --tasks '+n+' --max-rounds 3,5,10,20 --differ '+frac[d]+' --loss '+frac[l];
+ $('copy').lastElementChild.textContent='Copy';
+}
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',update));update();
+let timer;
+$('copy').addEventListener('click',async()=>{
+ const label=$('copy').lastElementChild, command=$('cmd');
+ try{await navigator.clipboard.writeText(command.textContent);label.textContent='Copied'}
+ catch{const range=document.createRange(),sel=window.getSelection();range.selectNodeContents(command);sel.removeAllRanges();sel.addRange(range);label.textContent='Selected'}
+ clearTimeout(timer);timer=setTimeout(()=>label.textContent='Copy',2200);
+});
+</script>
+</body></html>

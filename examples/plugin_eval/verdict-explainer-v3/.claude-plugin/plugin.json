@@ -1,6 +1,0 @@
-{
-  "name": "verdict-explainer",
-  "version": "1.2.0",
-  "description": "Example plugin for ARCI's plugin-eval recipe: explains a pasted ARCI verdict in plain words.",
-  "license": "Apache-2.0"
-}
