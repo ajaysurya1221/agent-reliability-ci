@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.8.0 (2026-12-11)
 
 - **Opt-in:** `arci check-change --rule interval --max-rounds K
   [--block-above R] [--pass-below R]` (design record 0030). After every complete round the
@@ -117,6 +117,10 @@
   made fresh model calls.
 - `arci verdict` and `arci verdict-rule` read Inspect JSON logs as before and still refuse
   `.eval`.
+- **Not in this release.** No default rule changes. A check for rounds that differ from one
+  another as a whole stays a draft, because no registered check in Gate-2 flagged that
+  rounds differ.
+  [Release record](docs/design/0034-v3.8.0-release.md)
 
 ## v3.7.0 (2026-12-09)
 

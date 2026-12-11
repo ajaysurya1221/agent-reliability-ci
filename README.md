@@ -111,7 +111,7 @@ PASS exits 0 when the evidence puts the mean loss below your margin on these tas
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.7.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.8.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -136,7 +136,7 @@ In a synthetic regression where the new version loses 17 points but still passes
 | A Claude Code plugin or skill with eval cases | [`--format claude-plugin-eval`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) | The same verdict, version 1 against version 2 |
 | Local Claude Code or Codex session logs | [`uvx --python 3.14 realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md) | A separate diagnostic for changes in session measures such as reasoning tokens per response |
 | harbor job folders (Terminal-Bench), one per agent | [`arci convert --from harbor`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md) (3.7.0 and later) | A descriptive verdict on the saved trials, with repeated trials as rounds |
-| An Inspect AI task, or saved Inspect logs | [`arci.inspect_launch` and `arci convert --from inspect`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) (not in a release yet) | The `check-change` verdict on fresh `inspect eval` runs, or a descriptive verdict on the saved logs |
+| An Inspect AI task, or saved Inspect logs | [`arci.inspect_launch` and `arci convert --from inspect`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) (3.8.0 and later) | The `check-change` verdict on fresh `inspect eval` runs, or a descriptive verdict on the saved logs |
 | Pass and fail results from another tool | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md) | A descriptive verdict, with no new runs |
 | Labels from grading the same frozen outputs three or more times with a model judge | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md) | PASS, BLOCK or INCONCLUSIVE on whether the judge agrees with itself often enough to gate on, and the tasks it flipped on |
 
@@ -179,7 +179,7 @@ Stronger gates (3.5 and later):
 
 Opt-in, and never the default:
 
-- `--rule interval --max-rounds K` prints a 95% interval for the mean loss and decides with two margins: block above 2 points, pass below 5 by default.
+- `--rule interval --max-rounds K` (3.8.0 and later) prints a 95% interval for the mean loss and decides with two margins: block above 2 points, pass below 5 by default.
   In an earlier study it missed the bar fixed for it in advance. In the [Gate-2 study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md), on fresh reruns of hosted models from two providers, 0 of 400 five-round campaigns drawn from the same 32 rounds made a wrong statement about an unchanged agent at 96 tasks, and 0 of 400 at 500 tasks. The bound is 2.5% on each side. A clean count like this does not show much by itself. Nothing is claimed for other models, suites or days. On small suites a 5-point loss mostly ends INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
 
 ## Real runs, misses included

@@ -156,3 +156,17 @@ other version. See the [harbor recipe](recipes/harbor.md).
 3.7.0 also adds the command `arci check-judge` (record format `arci-judge-stability/1` with
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
+
+## 3.8.0
+
+3.8.0 adds the opt-in interval rule, `arci check-change --rule interval`. Without `--rule`,
+`check-change`, `arci verdict`, `arci change-report` and `arci plan change` behave as in
+3.7.0, and the default rule is unchanged. The rule has its own formats: the rule file
+`arci-change/3`, the decision record `arci-change-decision/3`, the JSON report
+`arci-change-report/2` and the planner output `arci.plan.change.v3`. The earlier formats are
+unchanged. ARCI 3.7.0 and earlier refuse an `arci-change/3` rule file with exit 3. From 3.8.0
+an invalid one is refused with a different message, still with exit 3.
+
+3.8.0 also adds `inspect` to `arci convert --from` (reader `inspect/1`) and the launcher
+module `arci.inspect_launch`. `arci verdict` and `arci verdict-rule` read Inspect JSON logs as
+before and still refuse `.eval`. See [record 0034](design/0034-v3.8.0-release.md).

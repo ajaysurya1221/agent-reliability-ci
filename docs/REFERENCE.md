@@ -38,7 +38,7 @@ In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK a
 
 ## The check-change interval rule
 
-**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -707,15 +707,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.7.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.7.0`). See
+This example pins `v3.8.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.8.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.7.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.8.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -872,9 +872,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.7.0 is the current release. Install `agent-reliability-ci==3.7.0` from PyPI
-(`agent-reliability-ci[langchain]==3.7.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.7.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.8.0 is the current release. Install `agent-reliability-ci==3.8.0` from PyPI
+(`agent-reliability-ci[langchain]==3.8.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.8.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main
@@ -886,7 +886,7 @@ for fresh paired runs and [`arci convert --from promptfoo`](https://github.com/a
 for saved promptfoo JSON. `arci convert --from` reads `promptfoo`, `claude-plugin-eval` and,
 from 3.7.0, `harbor` job folders
 (Terminal-Bench): see the [harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md).
-It also reads `inspect` logs, which is not in a release yet: see the
+It also reads `inspect` logs, from 3.8.0: see the
 [Inspect recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md).
 **Boundary:** PASS means relative non-inferiority, not absolute reliability. This is not a sandbox.
 

@@ -102,6 +102,7 @@ registered.
 ## Plan for the interval rule
 
 The interval rule (`arci check-change --rule interval`) is opt-in and has its own planner mode.
+Both are in `agent-reliability-ci` 3.8.0 and later.
 Give it three numbers:
 
 - `--tasks`: the number of tasks.

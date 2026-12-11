@@ -51,7 +51,7 @@ def readme() -> str:
 
 def changelog() -> str:
     text = (ROOT / "CHANGELOG.md").read_text()
-    start = text.index("\n## Unreleased\n")
+    start = text.index("\n## v3.8.0 (2026-12-11)\n")
     return flat(text[start : text.index("\n## ", start + 1)])
 
 
@@ -213,13 +213,13 @@ def test_the_record_exists_and_is_linked() -> None:
     assert "/home/" not in record and "@" not in record
     for name in ("reference", "recipe", "contract"):
         assert "0033-interval-rule-after-gate-2.md" in PAGES[name]
-    unreleased = changelog()
-    assert "docs/design/0033-interval-rule-after-gate-2.md" in unreleased
-    assert GATE_2 in unreleased
-    assert "xperimental and opt-in" not in unreleased
-    assert "no longer called experimental" in unreleased
-    assert "missed the bar" in unreleased
-    assert TOO_STRONG.findall(unreleased.replace("not a guarantee", "")) == []
+    released = changelog()
+    assert "docs/design/0033-interval-rule-after-gate-2.md" in released
+    assert GATE_2 in released
+    assert "xperimental and opt-in" not in released
+    assert "no longer called experimental" in released
+    assert "missed the bar" in released
+    assert TOO_STRONG.findall(released.replace("not a guarantee", "")) == []
 
 
 def test_the_earlier_records_are_left_as_they_were() -> None:

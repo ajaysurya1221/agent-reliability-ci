@@ -44,7 +44,7 @@ One JSON log per arm; its epochs are the rounds. A `.eval` file is not read dire
 `inspect log dump FILE.eval > FILE.json` first. When a log has more than one scorer, name the
 one to read with `--score` when you write the rule. To read a `.eval` file, a score whose
 value is an object, or several one-epoch logs per arm, convert each log first with
-`arci convert --from inspect` (not in a release yet): see the [Inspect recipe](inspect.md).
+`arci convert --from inspect` (3.8.0 and later): see the [Inspect recipe](inspect.md).
 
 ```sh
 arci verdict-rule --tasks tests/unit/outcomes/real/inspect/baseline.json --score match --out inspect-rule.yaml

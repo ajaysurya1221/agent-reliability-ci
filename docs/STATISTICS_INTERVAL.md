@@ -3,8 +3,8 @@
 **Status: opt-in.** This rule is selected only by `--rule interval`. That is
 the one further way to select a rule besides the options described in
 [the rule v2 contract](STATISTICS_CHANGE.md). Without `--rule`, `arci check-change` behaves as
-before. The rule is never a default. This page is not pinned in `FROZEN.sha256` until a
-release pins it. The design record is [0030](design/0030-interval-rule.md). Record
+before. The rule is never a default. This page is pinned in `FROZEN.sha256` from
+release 3.8.0. The design record is [0030](design/0030-interval-rule.md). Record
 [0033](design/0033-interval-rule-after-gate-2.md) says what changed after the Gate-2 study:
 the rule was checked on fresh reruns of four hosted models, and it stays opt-in.
 
