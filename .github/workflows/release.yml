@@ -226,6 +226,7 @@ jobs:
       name: pypi
       url: https://pypi.org/p/agent-reliability-ci
     permissions:
+      actions: read
       id-token: write
     steps:
       - name: Download dist
@@ -239,11 +240,30 @@ jobs:
           sha256sum -c SHA256SUMS
           rm SHA256SUMS
           ls -l
+      - name: Check whether the previous attempt failed at Rekor
+        id: retry-context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip_existing=false
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            previous_attempt=$((GITHUB_RUN_ATTEMPT - 1))
+            gh run view "$GITHUB_RUN_ID" \
+              --attempt "$previous_attempt" \
+              --repo "$GITHUB_REPOSITORY" \
+              --log-failed > "$RUNNER_TEMP/previous-attempt.log"
+            if grep -Fq '500 Server Error: Internal Server Error for url: https://rekor.sigstore.dev/api/v1/log/entries' \
+              "$RUNNER_TEMP/previous-attempt.log"; then
+              skip_existing=true
+              echo "Previous attempt failed at Rekor; allowing already-uploaded files on retry."
+            fi
+          fi
+          echo "skip-existing=$skip_existing" >> "$GITHUB_OUTPUT"
       - name: Publish to PyPI with attestations
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           attestations: true
-          skip-existing: false
+          skip-existing: ${{ steps.retry-context.outputs.skip-existing }}
 
   publish-realornoise:
     name: publish realornoise to PyPI
@@ -254,6 +274,7 @@ jobs:
       name: pypi
       url: https://pypi.org/p/realornoise
     permissions:
+      actions: read
       id-token: write
     steps:
       - name: Download realornoise dist
@@ -267,9 +288,28 @@ jobs:
           sha256sum -c SHA256SUMS
           rm SHA256SUMS
           ls -l
+      - name: Check whether the previous attempt failed at Rekor
+        id: retry-context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip_existing=false
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            previous_attempt=$((GITHUB_RUN_ATTEMPT - 1))
+            gh run view "$GITHUB_RUN_ID" \
+              --attempt "$previous_attempt" \
+              --repo "$GITHUB_REPOSITORY" \
+              --log-failed > "$RUNNER_TEMP/previous-attempt.log"
+            if grep -Fq '500 Server Error: Internal Server Error for url: https://rekor.sigstore.dev/api/v1/log/entries' \
+              "$RUNNER_TEMP/previous-attempt.log"; then
+              skip_existing=true
+              echo "Previous attempt failed at Rekor; allowing already-uploaded files on retry."
+            fi
+          fi
+          echo "skip-existing=$skip_existing" >> "$GITHUB_OUTPUT"
       - name: Publish to PyPI with attestations
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist-realornoise/
           attestations: true
-          skip-existing: false
+          skip-existing: ${{ steps.retry-context.outputs.skip-existing }}

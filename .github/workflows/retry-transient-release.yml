@@ -1,0 +1,40 @@
+name: Retry transient release failures
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check failed logs for a Rekor server error
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run view "$RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --log-failed > "$RUNNER_TEMP/failed-logs.txt"
+          if grep -Fq '500 Server Error: Internal Server Error for url: https://rekor.sigstore.dev/api/v1/log/entries' \
+            "$RUNNER_TEMP/failed-logs.txt"; then
+            echo "matched=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No qualifying Rekor 500 found; not retrying."
+            echo "matched=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for the transparency log to recover
+        if: ${{ steps.check.outputs.matched == 'true' }}
+        run: sleep 30
+      - name: Retry the release workflow once
+        if: ${{ steps.check.outputs.matched == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun"
