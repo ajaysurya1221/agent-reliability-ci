@@ -150,21 +150,21 @@ def test_try_it_output_is_printed_output(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     section, blocks = front_section("Try it in one minute")
-    ((kind, body),) = blocks
-    assert kind == "console"
-    install, command, *shown = body.splitlines()
-    assert shlex.split(install) == ["$", "pip", "install", "agent-reliability-ci"]
-    assert command == "$ arci check-change --example"
+    # One block to copy, with no prompt sign, and one block of printed lines.
+    assert [kind for kind, _ in blocks] == ["sh", "text"]
+    install, command = blocks[0][1].splitlines()
+    assert shlex.split(install) == ["pip", "install", "agent-reliability-ci"]
+    assert command == "arci check-change --example"
+    shown = blocks[1][1].splitlines()
     assert "VERDICT: BLOCK (exit 1)" in shown
     capsys.readouterr()
-    example = shlex.split(command)[2:]
+    example = shlex.split(command)[1:]
     assert main([*example, "--out-dir", str(tmp_path / "example")]) == 1
     printed = capsys.readouterr().out
     shown_in_order("\n".join(shown), printed)
-    # Without installing: the same command through uvx, and the longer demo.
+    # Without installing: the same command through uvx.
     spans = code_spans(section)
-    assert f"uvx --from agent-reliability-ci {command.removeprefix('$ ')}" in spans
-    assert "uvx --from agent-reliability-ci arci demo" in spans
+    assert f"uvx --from agent-reliability-ci {command}" in spans
     # The sentence under the block repeats the counts the run printed.
     plan = re.search(r"^arci check-change plan: (\d+) tasks, ", printed, re.M)
     passed = re.search(
@@ -182,7 +182,9 @@ def test_try_it_output_is_printed_output(
 
 def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str]) -> None:
     section, blocks = front_section("Use it on your own agent")
-    assert [kind for kind, _ in blocks] == ["sh", "yaml"]
+    # The small CSV for people without tests, the command, and the CI step.
+    assert [kind for kind, _ in blocks] == ["text", "sh", "yaml"]
+    assert blocks[0][1].splitlines()[0].strip() == "task_id,outcome"
     (shell,) = shell_blocks(section)
     (compare,) = shell.splitlines()
     recipe = [
@@ -197,7 +199,7 @@ def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str])
     assert "--tasks" in shlex.split(planner)
     assert shlex.split(planner) in recipe
     # The CI example pins the documented release and passes the same inputs as the CLI.
-    (step,) = yaml.safe_load(blocks[1][1])
+    (step,) = yaml.safe_load(blocks[2][1])
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
     release = re.search(r"^## (v\d+\.\d+\.\d+) \(", changelog, re.M)
     assert release is not None
@@ -231,8 +233,12 @@ def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str])
     assert int(average[1]) == round(float(projected["Expected launches"]))
     assert float(projected["P(PASS)"]) > 0.99
     # Two checkouts: the wrapped command is the test command of the block above.
-    (wrapped,) = [span for span in spans if span.startswith("sh -c ")]
-    _, _, script = shlex.split(wrapped)
+    # The whole template sits in double quotes, so the shell script reaches ARCI as one word.
+    (wrapped,) = [span for span in spans if span.startswith("--baseline ")]
+    flag, template = shlex.split(wrapped)
+    assert flag == "--baseline"
+    shell, option, script = shlex.split(template)
+    assert [shell, option] == ["sh", "-c"]
     assert script.startswith("cd ") and "{out}" in script
     tests = shlex.split(script.split(" && ", 1)[1])
     assert shlex.split(options["--baseline"])[-len(tests) :] == tests
