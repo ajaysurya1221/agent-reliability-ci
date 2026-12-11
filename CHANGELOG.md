@@ -34,6 +34,22 @@
   `arci plan change --pilot` refuses a campaign of this rule. An earlier ARCI refuses an
   `arci-change/3` rule file with exit 3.
   [Reference](docs/REFERENCE.md#experimental-the-check-change-interval-rule)
+- **Experimental and opt-in:** `arci plan change --rule interval --tasks N --max-rounds
+  K[,K,...] --differ V [--loss L]` (design record 0031) projects what a round budget can
+  decide under the interval rule. `--differ` is the share of task pairs that differ between
+  two runs of one setup. For each cap it estimates, from 20000 seeded campaigns, the chances
+  of PASS, BLOCK and INCONCLUSIVE with 95% Wilson intervals, the mean rounds and the mean
+  task runs, and it names the smallest loss that is blocked 4 times in 5. For 96 tasks, 5
+  rounds and 10% of differing pairs that is 9 points; for 500 tasks it is 5 points. Every
+  simulated round end is decided by the exact test of the rule. The numbers are a projection
+  from the stated rates, not a measurement and not a guarantee: the planner assumes that
+  task pairs vary independently within a round, that rounds are independent of one another,
+  that every pair has the same rates and that the mean loss is the same in every round. It
+  models a loss as added losing pairs with no gain removed. That is the cautious choice for
+  BLOCK: if a real loss also removes gains, BLOCK is more likely than shown. `--pilot` stays
+  refused for this rule.
+  [Recipe](docs/recipes/plan-change.md#plan-for-the-interval-rule) ·
+  [Design record](docs/design/0031-interval-planner.md)
 - GitHub Action: new inputs `rule`, `block-above` and `pass-below`, passed through only when
   set. With `rule: interval` the input `max-rounds` is required, and the Action stops before
   installing anything when it is missing. When a campaign with one of these inputs is refused

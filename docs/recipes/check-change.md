@@ -489,8 +489,10 @@ Each of these stops with exit 3 before any scored run:
 8. `--rule interval` with `--example` or `--same`. The bundled example has 20 tasks and
    belongs to the released rule.
 
-`arci plan change --pilot` is also refused for a campaign of this rule. There is no
-projection for it yet.
+`arci plan change --pilot` is also refused for a campaign of this rule. A projection from a
+finished pilot is not available for it. To plan from stated rates, use
+`arci plan change --rule interval`: see
+[Plan for the interval rule](plan-change.md#plan-for-the-interval-rule).
 
 ### What is not covered
 
