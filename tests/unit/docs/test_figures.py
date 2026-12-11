@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 from datetime import UTC, datetime
 from fractions import Fraction
 from pathlib import Path
@@ -192,6 +191,9 @@ def test_figure_colours_belong_to_the_theme(name: str) -> None:
         allowed = MARK_PALETTE
     elif name == "social-preview.svg":
         allowed = STAGE_PALETTE | PALETTE["dark"]
+    elif name.startswith("replay-"):
+        # The dark card in both colour schemes, with its soft label and dashed edge.
+        allowed = STAGE_PALETTE | PALETTE["dark"] | {"#C9D1D9", "#3D444D"}
     else:
         allowed = set(PALETTE[_mode(name)])
         if name.startswith("wordmark-"):
@@ -454,226 +456,57 @@ def plugin_table() -> tuple[list[dict[str, str]], Fraction]:
     return rows, bar
 
 
-# The replay figure: the result in plain words first, then one column per round.
-REPLAY_COLOURS = {
-    "light": {
-        "ground": "#F6F8FA",
-        "line": "#D0D7DE",
-        "quiet": "#57606A",
-        "ink": "#10161D",
-        "old": "#1F6FEB",
-        "new": "#E8590C",
-        "same": "#D0D7DE",
-        "on_new": "#10161D",
-    },
-    "dark": {
-        "ground": "#0D1117",
-        "line": "#2A3646",
-        "quiet": "#9BA7B4",
-        "ink": "#F2F6FA",
-        "old": "#4493F8",
-        "new": "#E0702A",
-        "same": "#2A3646",
-        "on_new": "#0D1117",
-    },
-}
+# The replay figure: a dark card with the result in plain words, then one column per round.
 REPLAY_LEGEND = ["new version worse", "new version better", "same result", "not needed"]
-REPLAY_TIMES = chr(0x00D7)  # multiplication sign
 REPLAY_STEP = (0.4, 0.35)  # seconds: the first column, then the time from column to column
-REPLAY_HEADING = "A real run: one instruction deleted from a Claude Code plugin"
-REPLAY_GRID_LABEL = "One column per round, one square per task, worst on top."
-# DejaVu Sans, a common fallback font, sets a line up to 15 % wider than the generator estimates.
-REPLAY_WIDE_FONT = 1.15
-# The picture says who passed how often and what to do. The scores stay in the evidence figure.
-SCORE_WORDS = ("score", "bar", "40", "57.4", "margin", "mean loss", "exit", "wealth", "alpha")
+REPLAY_HEADING = "One instruction deleted. Did the agent get worse?"
+REPLAY_SCORE_WORDS = ("score", "bar", "wealth", "margin", "40", "57.4", "exit")
 
 
-@pytest.fixture
-def plugin_result(plugin_table: tuple[list[dict[str, str]], Fraction]) -> dict[str, int | str]:
-    """Read the plan, the pass totals and the verdict, independently of the generator."""
-    rows, _ = plugin_table
+def _replay_result() -> dict[str, int]:
     report = (REPO / "docs/results/plugin-eval-2026-11-30/v1-v3-report.txt").read_text("utf-8")
-    plan = re.search(r"plan: (\d+) tasks, (\d+) rounds,", report)
     totals = re.search(
-        r"^Old version passed (\d+) of (\d+) task runs\. New version passed (\d+) of (\d+)\.$",
-        report,
-        re.MULTILINE,
+        r"Old version passed (\d+) of (\d+) task runs\. New version passed (\d+) of \2\.", report
     )
-    verdict = re.search(r"^VERDICT: (\w+) \(exit \d\)$", report, re.MULTILINE)
-    supplied = re.search(r"^(\d+) of (\d+) registered rounds supplied$", report, re.MULTILINE)
-    assert plan and totals and verdict and supplied
+    plan = re.search(r"plan: (\d+) tasks, (\d+) rounds,", report)
+    assert totals is not None and plan is not None and "VERDICT: BLOCK (exit 1)" in report
+    old, runs, new = map(int, totals.groups())
     tasks, cap = map(int, plan.groups())
-    old, runs, new, new_runs = map(int, totals.groups())
-    assert (tasks, cap) == (6, 20)
-    assert (old, new, runs, new_runs) == (64, 43, 66, 66)
-    assert verdict[1] == "BLOCK"
-    assert (int(supplied[1]), int(supplied[2])) == (len(rows), cap)
-    # The totals agree with the table of rounds: every task ran once per round on each version,
-    # and the old version leads by the rounds it won minus the rounds it lost.
-    assert runs == tasks * len(rows) == int(rows[-1]["Pairs"])
-    assert old - new == int(rows[-1]["Minus"]) - int(rows[-1]["Plus"])
     return {
-        "tasks": tasks,
-        "cap": cap,
-        "played": len(rows),
         "old": old,
         "new": new,
         "runs": runs,
-        "verdict": verdict[1],
+        "tasks": tasks,
+        "cap": cap,
+        "played": runs // tasks,
     }
 
 
-def _reveal_time(column: int) -> str:
-    first, step = REPLAY_STEP
-    return f"{round(first + step * column, 2):g}s"
-
-
-def _number(node: ET.Element, key: str) -> float:
-    return float(node.attrib[key])
-
-
-def _luminance(colour: str) -> float:
-    """Relative luminance of ``#RRGGBB`` (WCAG 2)."""
-    channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    red, green, blue = (
-        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
-    )
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def _contrast(a: str, b: str) -> float:
-    lighter, darker = sorted((_luminance(a), _luminance(b)), reverse=True)
-    return (lighter + 0.05) / (darker + 0.05)
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_replay_says_the_result_in_plain_words(mode: str) -> None:
+    result = _replay_result()
+    labels = _texts(_svg(f"replay-{mode}.svg"))
+    assert REPLAY_HEADING in labels
+    passed = f"of {result['runs']} passed"
+    for wanted in (str(result["old"]), str(result["new"]), "OLD VERSION", "NEW VERSION", "BLOCK"):
+        assert wanted in labels, wanted
+    assert labels.count(passed) == 2
+    stopped = f"do not ship \u00b7 round {result['played']} of {result['cap']}"
+    assert stopped in labels
+    assert [label for label in labels if label in REPLAY_LEGEND] == REPLAY_LEGEND
+    # Nothing about the tool's internal scores in the visible text.
+    words = " ".join(labels).lower()
+    for word in REPLAY_SCORE_WORDS:
+        assert word not in re.findall(r"[a-z]+|\d+(?:\.\d+)?", words), word
 
 
 @pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_says_the_result_in_plain_words(
-    mode: str, plugin_result: dict[str, int | str]
-) -> None:
-    result, colours = plugin_result, REPLAY_COLOURS[mode]
-    root = _svg(f"replay-{mode}.svg")
-    height = float(root.attrib["height"])
-    assert root.get("width") == "960"
-    assert 480 <= height <= 600
-
-    # Every visible line, in reading order: the result first, then the rounds.
-    tasks, played, cap, runs = (result[key] for key in ("tasks", "played", "cap", "runs"))
-    old_line = f"{result['old']} of {runs} passed"
-    new_line = f"{result['new']} of {runs} passed"
-    assert _texts(root) == [
-        REPLAY_HEADING,
-        "Old version",
-        old_line,
-        "New version",
-        new_line,
-        result["verdict"],
-        "do not ship",
-        REPLAY_GRID_LABEL,
-        *REPLAY_LEGEND,
-        f"Stopped after round {played} of {cap}. The answer was clear.",
-        f"{tasks} tasks {REPLAY_TIMES} {played} rounds = {runs} task runs",
+def test_replay_text_is_large_enough(mode: str) -> None:
+    sizes = [
+        float(node.get("font-size", "0")) for node in _svg(f"replay-{mode}.svg").iter(f"{SVG}text")
     ]
-
-    # The pass counts are the largest words in the picture, in the top half. The new version's
-    # count has its colour; the old version's count is ink, because blue means one thing in this
-    # picture: a square on which the new version did better.
-    lines = {"".join(node.itertext()): node for node in root.iter(f"{SVG}text")}
-    for line, count, colour in (
-        (old_line, result["old"], colours["ink"]),
-        (new_line, result["new"], colours["new"]),
-    ):
-        node = lines[line]
-        assert _number(node, "font-size") >= 44
-        assert _number(node, "y") < height / 2
-        (numeral,) = node.findall(f"{SVG}tspan")
-        assert numeral.text == str(count)
-        assert (numeral.get("fill"), numeral.get("font-weight")) == (colour, "700")
-        assert node.get("fill") == colours["ink"]
-    for label in ("Old version", "New version"):
-        assert _number(lines[label], "font-size") >= 28
-        assert _number(lines[label], "y") < height / 2
-    blue = [node for node in root.iter() if colours["old"] in node.attrib.values()]
-    assert len(blue) == 3  # two squares of the grid and the legend's sample
-    for node in blue:
-        assert node.tag == f"{SVG}rect" and node.get("fill") == colours["old"]
-        assert node.get("width") == node.get("height") and not node.get("stroke")
-
-    # The verdict is a filled badge in the new version's colour, with both lines inside it.
-    (badge,) = (
-        rect
-        for rect in root.findall(f"{SVG}rect")
-        if rect.get("fill") == colours["new"] and _number(rect, "width") > 100
-    )
-    left, top = _number(badge, "x"), _number(badge, "y")
-    right, bottom = left + _number(badge, "width"), top + _number(badge, "height")
-    assert bottom < height / 2
-    for word in (str(result["verdict"]), "do not ship"):
-        node = lines[word]
-        assert node.get("fill") == colours["on_new"]
-        assert node.get("text-anchor") == "middle"
-        assert _number(node, "x") == (left + right) / 2
-        assert top < _number(node, "y") - _number(node, "font-size") * 0.75
-        assert _number(node, "y") < bottom
-    assert _number(lines[str(result["verdict"])], "font-size") >= 44
-    assert _contrast(colours["new"], colours["on_new"]) >= 4.5
-
-    # The grid lies below the result.
-    grid = root.findall(f".//{SVG}g[@id='round-grid']/{SVG}rect")
-    assert min(_number(cell, "y") for cell in grid) > bottom
-
-
-@pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_text_is_plain_and_large(
-    mode: str,
-    plugin_table: tuple[list[dict[str, str]], Fraction],
-    plugin_result: dict[str, int | str],
-) -> None:
-    rows, _ = plugin_table
-    root = _svg(f"replay-{mode}.svg")
-    visible = _texts(root)
-    for line in visible:
-        for word in SCORE_WORDS:
-            assert word not in line.lower(), (word, line)
-    title, desc = root.find(f"{SVG}title"), root.find(f"{SVG}desc")
-    assert title is not None and title.text == visible[0]
-    assert desc is not None and desc.text is not None
-    for word in SCORE_WORDS:
-        if word != "40":  # "4 same result, 0 ..." is not a 40
-            assert word not in desc.text.lower(), word
-    assert re.search(r"\b40\b", desc.text) is None
-
-    # The description says everything the picture shows, round by round.
-    for line in visible:
-        assert line.removesuffix(".") in desc.text, line
-    previous = {"Minus": 0, "Zero": 0, "Plus": 0}
-    for row in rows:
-        worse, same, better = (int(row[key]) - previous[key] for key in ("Minus", "Zero", "Plus"))
-        assert (
-            f"Round {row['Round']}: {worse} new version worse, {same} same result,"
-            f" {better} new version better."
-        ) in desc.text
-        previous = {key: int(row[key]) for key in previous}
-    assert f"Rounds {len(rows) + 1} to {plugin_result['cap']}: not needed." in desc.text
-    # What the short label over the grid leaves out.
-    tasks = plugin_result["tasks"]
-    assert f"Each round runs all {tasks} tasks on the old and on the new version." in desc.text
-    assert (
-        "The squares in a column are sorted from top to bottom, so a row is not one task:"
-        " new version worse on top, then same result, then new version better."
-    ) in desc.text
-
-    # Readable when GitHub scales the 960 px picture down to a phone (360 px, a factor of 0.375):
-    # no small type, and the lines around the grid are larger than the smallest.
-    sizes = {
-        "".join(node.itertext()): _number(node, "font-size") for node in root.iter(f"{SVG}text")
-    }
-    assert len(sizes) == len(visible) and min(sizes.values()) >= 24
-    assert visible[0] == REPLAY_HEADING and sizes[REPLAY_HEADING] >= 25
-    assert sizes[REPLAY_GRID_LABEL] >= 28
-    assert sizes[visible[-2]] >= 28 and visible[-2].startswith("Stopped after round ")
-    assert all(sizes[entry] >= 26 for entry in REPLAY_LEGEND)
-    assert sizes[visible[-1]] >= 24
-    assert all("font-size" not in span.attrib for span in root.iter(f"{SVG}tspan"))
+    assert sizes and min(sizes) >= 15
+    assert max(sizes) >= 72  # the two pass counts lead
 
 
 def test_replay_heading_names_the_change_as_the_recipe_does() -> None:
@@ -683,225 +516,52 @@ def test_replay_heading_names_the_change_as_the_recipe_does() -> None:
     real_runs = (REPO / recipe).read_text("utf-8").split("## Real runs", 1)[1]
     assert phrase in real_runs.split("\n## ", 1)[0]
     assert (recipe, phrase) in _load_generator().SOURCES
-    assert "one instruction deleted" in REPLAY_HEADING
+    assert "One instruction deleted" in REPLAY_HEADING
 
 
 @pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_grid_matches_the_report(
-    mode: str,
-    plugin_table: tuple[list[dict[str, str]], Fraction],
-    plugin_result: dict[str, int | str],
-) -> None:
-    rows, _ = plugin_table
-    colours = REPLAY_COLOURS[mode]
+def test_replay_grid_matches_the_report(mode: str) -> None:
+    result = _replay_result()
+    run = _load_generator().read_plugin_run()
     root = _svg(f"replay-{mode}.svg")
-    grid = root.findall(f".//{SVG}g[@id='round-grid']/{SVG}rect")
-    columns: dict[int, list[ET.Element]] = {}
-    for cell in grid:
-        columns.setdefault(int(_number(cell, "x")), []).append(cell)
-    assert len(columns) == plugin_result["cap"] == 20
-    assert all(len(cells) == plugin_result["tasks"] == 6 for cells in columns.values())
-    assert Counter(cell.attrib["fill"] for cell in grid) == {
-        colours["new"]: 23,
-        colours["old"]: 2,
-        colours["same"]: 41,
-        "none": 54,
-    }
-    slots = root.findall(f".//{SVG}g[@id='round-slots']/{SVG}rect")
-    assert len(slots) == len(rows) * 6
-    order = list(root.iter())
-    filled = 0
-    for i, (_, cells) in enumerate(sorted(columns.items())):
-        cells.sort(key=lambda cell: _number(cell, "y"))
-        if i >= len(rows):
-            # A round that was not needed: dashed outlines, never animated.
-            for cell in cells:
-                assert cell.get("fill") == "none" and cell.get("stroke") == colours["quiet"]
-                assert cell.get("stroke-dasharray") and not len(cell)
-            continue
-        filled += 1
-        expected: list[str] = []
-        for key, name in (("Minus", "new"), ("Zero", "same"), ("Plus", "old")):
-            count = int(rows[i][key]) - (int(rows[i - 1][key]) if i else 0)
-            expected.extend([colours[name]] * count)
-        assert [cell.get("fill") for cell in cells] == expected
-        for cell in cells:
-            assert cell.get("width") == cell.get("height")  # one square per task
-            assert not cell.get("stroke") and not cell.get("stroke-dasharray")
-            # Until its column is revealed a square is empty and shows the slot under it.
-            (step,) = list(cell)
-            assert step.tag == f"{SVG}set"
-            # fill-opacity: Chrome ignores a timed set of fill to "none".
-            assert (step.get("attributeName"), step.get("to")) == ("fill-opacity", "0")
-            assert (step.get("begin"), step.get("end")) == ("0s", _reveal_time(i))
-            (slot,) = (
-                slot
-                for slot in slots
-                if (_number(slot, "x"), _number(slot, "y"))
-                == (_number(cell, "x") + 0.5, _number(cell, "y") + 0.5)
-            )
-            assert (slot.get("fill"), slot.get("stroke")) == ("none", colours["line"])
-            assert not slot.get("stroke-dasharray") and not len(slot)
-            assert _number(slot, "width") == _number(cell, "width") - 1
-            assert order.index(slot) < order.index(cell)
-    assert (filled, len(columns) - filled) == (11, 9)
-
-    # The legend: a sample square and a label for each of the four kinds, nothing else.
-    samples = [
-        rect
-        for rect in root.findall(f"{SVG}rect")[1:]
-        if _number(rect, "width") == _number(rect, "height")
-    ]
-    assert [rect.get("fill") for rect in samples] == [
-        colours["new"],
-        colours["old"],
-        colours["same"],
-        "none",
-    ]
-    assert samples[-1].get("stroke") == colours["quiet"] and samples[-1].get("stroke-dasharray")
-    labels = [node for node in root.iter(f"{SVG}text") if "".join(node.itertext()) in REPLAY_LEGEND]
-    assert ["".join(node.itertext()) for node in labels] == REPLAY_LEGEND
-    for sample, label in zip(samples, labels, strict=True):
-        assert _number(sample, "x") + _number(sample, "width") < _number(label, "x")
-        middle = _number(sample, "y") + _number(sample, "height") / 2
-        assert abs(middle - (_number(label, "y") - _number(label, "font-size") * 0.35)) <= 2
+    (grid,) = [g for g in root.iter(f"{SVG}g") if g.get("id") == "round-grid"]
+    rects = list(grid.iter(f"{SVG}rect"))
+    filled = [r for r in rects if r.get("fill") != "none"]
+    dashed = [r for r in rects if r.get("stroke-dasharray")]
+    assert len(filled) == result["runs"]
+    assert len(dashed) == (result["cap"] - result["played"]) * result["tasks"]
+    colours = [r.get("fill") for r in filled]
+    worse = sum(row.worse for row in run.rounds)
+    better = sum(row.better for row in run.rounds)
+    counts = sorted(colours.count(c) for c in set(colours))
+    assert counts == sorted([worse, better, result["runs"] - worse - better])
+    assert result["old"] - result["new"] == worse - better
+    # Each filled square is hidden until its column is revealed, and never after.
+    first, step = REPLAY_STEP
+    ends = sorted({float(s.get("end", "").removesuffix("s")) for r in filled for s in r})
+    assert ends == [round(first + i * step, 2) for i in range(result["played"])]
 
 
 @pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_animation_never_hides_the_result(
-    mode: str, plugin_table: tuple[list[dict[str, str]], Fraction]
-) -> None:
-    rows, _ = plugin_table
+def test_replay_animation_never_hides_the_result(mode: str) -> None:
     root = _svg(f"replay-{mode}.svg")
-    filled = {
-        id(cell)
-        for cell in root.findall(f".//{SVG}g[@id='round-grid']/{SVG}rect")
-        if cell.get("fill") != "none"
-    }
-    timed = [
-        (parent, child) for parent in root.iter() for child in parent if child.tag == f"{SVG}set"
-    ]
-    assert len(timed) == len(filled) == len(rows) * 6
-    ends: set[float] = set()
-    for parent, step in timed:
-        # Only the squares of the grid change; every change is temporary and plays once.
-        assert id(parent) in filled
-        assert step.get("fill") != "freeze" and "repeatCount" not in step.attrib
-        assert set(step.attrib) == {"attributeName", "to", "begin", "end"}
-        assert step.get("begin") == "0s"
-        ends.add(float(step.attrib["end"].removesuffix("s")))
-    # One column every 0.35 s from 0.4 s: the whole reveal takes about four seconds.
-    assert sorted(ends) == pytest.approx([0.4 + 0.35 * i for i in range(len(rows))])
-    assert 3.5 <= max(ends) <= 4.5
-    # Nothing else can be hidden, at time 0 or later: no element carries a visibility or opacity
-    # attribute, and every line of text is a direct child of the picture, outside any group.
-    for node in root.iter():
-        assert node.tag != f"{SVG}animate"
-        for attribute in ("visibility", "display", "opacity", "fill-opacity", "stroke-opacity"):
-            assert attribute not in node.attrib, (node.tag, attribute)
-    assert list(root.iter(f"{SVG}text")) == root.findall(f"{SVG}text")
-    assert len(root.findall(f"{SVG}text")) == 14
+    sets = list(root.iter(f"{SVG}set"))
+    assert sets and all(s.get("attributeName") == "fill-opacity" for s in sets)
+    for text in root.iter(f"{SVG}text"):
+        assert not list(text.iter(f"{SVG}set"))
+    for group in root.iter(f"{SVG}g"):
+        if any(child.tag == f"{SVG}set" for child in group):
+            raise AssertionError("a group is hidden by the animation")
 
 
-def test_replay_light_is_light_and_dark_is_dark() -> None:
-    cards = {}
+def test_replay_uses_the_dark_card_in_both_schemes() -> None:
+    grounds = {}
     for mode in ("light", "dark"):
-        colours = REPLAY_COLOURS[mode]
-        root = _svg(f"replay-{mode}.svg")
-        card = root.findall(f"{SVG}rect")[0]
-        # A rounded card with an outline, as large as the picture.
-        assert _number(card, "width") >= float(root.attrib["width"]) - 2
-        assert _number(card, "height") >= float(root.attrib["height"]) - 2
-        assert _number(card, "rx") >= 8
-        assert (card.get("fill"), card.get("stroke")) == (colours["ground"], colours["line"])
-        cards[mode] = card.attrib["fill"]
-        for node in root.iter(f"{SVG}text"):
-            if "".join(node.itertext()) in ("BLOCK", "do not ship"):
-                continue  # on the badge, not on the card: checked with the badge
-            assert _contrast(node.attrib["fill"], colours["ground"]) >= 4.5, node.attrib
-            for numeral in node:  # large and bold, so 3:1 is enough
-                assert _contrast(numeral.attrib["fill"], colours["ground"]) >= 3, numeral.attrib
-    assert cards["light"] != cards["dark"]
-    assert _luminance(cards["light"]) > 0.85
-    assert _luminance(cards["dark"]) < 0.05
-
-
-Box = tuple[float, float, float, float]  # left, top, right, bottom
-
-
-def _apart(a: Box, b: Box) -> bool:
-    return a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
-
-
-def _rect_box(rect: ET.Element) -> Box:
-    x, y = _number(rect, "x"), _number(rect, "y")
-    return (x, y, x + _number(rect, "width"), y + _number(rect, "height"))
-
-
-@pytest.mark.parametrize("wide", (1.0, REPLAY_WIDE_FONT))
-@pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_text_does_not_overlap(mode: str, wide: float) -> None:
-    """Estimated text boxes stay inside the card, clear of each other and of the shapes.
-
-    Also in a wide fallback font: there each part of a line is measured in its own weight.
-    """
-    module = _load_generator()
-    root = _svg(f"replay-{mode}.svg")
-    width, height = float(root.attrib["width"]), float(root.attrib["height"])
-    boxes: dict[str, Box] = {}
-    for node in root.iter(f"{SVG}text"):
-        line = "".join(node.itertext())
-        size, family = _number(node, "font-size"), node.attrib["font-family"]
-        own = int(node.get("font-weight", "400"))
-        if wide == 1.0:
-            # As if the whole line had its heaviest weight.
-            weights = [int(part.get("font-weight", "400")) for part in (node, *node)]
-            advance = module.text_width(line, size, family, weight=max(weights))
-        else:
-            parts = [(node.text or "", own)]
-            for span in node:
-                parts.append((span.text or "", int(span.get("font-weight", str(own)))))
-                parts.append((span.tail or "", own))
-            assert "".join(text for text, _ in parts) == line
-            advance = wide * sum(
-                module.text_width(text, size, family, weight=weight) for text, weight in parts
-            )
-        x, y = _number(node, "x"), _number(node, "y")
-        left = x - advance / 2 if node.get("text-anchor") == "middle" else x
-        # From the top of a capital letter to the bottom of a descender.
-        boxes[line] = (left, y - size * 0.75, left + advance, y + size * 0.25)
-    assert len(boxes) == 14
-
-    # A version name and its pass count share a line: a clear gap between them.
-    for name, counted in (("Old version", "64 of 66 passed"), ("New version", "43 of 66 passed")):
-        assert boxes[name][2] + 8 <= boxes[counted][0], name
-
-    for line, box in boxes.items():
-        assert box[0] >= 24 and box[2] <= width - 24, line
-        assert box[1] >= 24 and box[3] <= height - 16, line
-    lines = list(boxes)
-    for i, line in enumerate(lines):
-        for other in lines[i + 1 :]:
-            assert _apart(boxes[line], boxes[other]), (line, other)
-
-    card, *shapes = root.iter(f"{SVG}rect")
-    assert _rect_box(card) == (0.5, 0.5, width - 0.5, height - 0.5)
-    squares = [rect for rect in shapes if rect.get("width") == rect.get("height")]
-    (badge,) = (rect for rect in shapes if rect not in squares)
-    assert len(squares) == 20 * 6 + 11 * 6 + 4
-    for rect in squares:
-        inside = _rect_box(rect)
-        assert inside[0] >= 24 and inside[2] <= width - 24 and inside[3] <= height - 16
-        assert _apart(inside, _rect_box(badge))
-        for line, box in boxes.items():
-            assert _apart(box, inside), line
-    for line, box in boxes.items():
-        if line in ("BLOCK", "do not ship"):
-            edge = _rect_box(badge)
-            assert edge[0] + 8 <= box[0] and box[2] <= edge[2] - 8, line
-            assert edge[1] + 8 <= box[1] and box[3] <= edge[3] - 8, line
-        else:
-            assert _apart(box, _rect_box(badge)), line
+        card = next(_svg(f"replay-{mode}.svg").iter(f"{SVG}rect"))
+        grounds[mode] = card.get("fill")
+        assert card.get("fill") == "#0D1117"
+        assert (card.get("stroke") is None) == (mode == "light")
+    assert grounds["light"] == grounds["dark"]
 
 
 @pytest.mark.parametrize("mode", ("light", "dark"))

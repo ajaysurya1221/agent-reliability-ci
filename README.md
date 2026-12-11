@@ -19,7 +19,7 @@ ARCI gives the old version and the new version the same tasks, several times eac
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="A real run: one instruction deleted from a Claude Code plugin. Old version: 64 of 66 passed. New version: 43 of 66 passed. BLOCK, do not ship. A grid shows one column per round and one square per task, with the worst results on top. In each of the 11 rounds the new version did worse on two or three of the 6 tasks, and in two rounds it did better on one task. ARCI stopped after round 11 of 20 because the answer was clear. 6 tasks times 11 rounds is 66 task runs." width="100%">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="A real run on 30 Nov 2026: one instruction deleted from a Claude Code plugin. Did the agent get worse? Old version: 64 of 66 passed. New version: 43 of 66 passed. BLOCK, do not ship, at round 11 of 20. A grid shows one column per round with every task, run on the old and the new version. In each of the 11 rounds the new version did worse on two or three of the 6 tasks, and in two rounds it did better on one task. Rounds 12 to 20 were not needed." width="100%">
 </picture>
 
 A real run. One instruction was deleted from a Claude Code plugin. After that, two of its six test tasks failed in every round. ARCI answered BLOCK after 11 of the 20 rounds it was allowed. The run cost about US$0.27.

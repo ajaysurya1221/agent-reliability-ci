@@ -184,7 +184,10 @@ def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str])
     section, blocks = front_section("Use it on your own agent")
     # The small CSV for people without tests, the command, and the CI step.
     assert [kind for kind, _ in blocks] == ["text", "sh", "yaml"]
-    assert blocks[0][1].splitlines()[0].strip() == "task_id,outcome"
+    columns, *rows = (line.strip().split(",") for line in blocks[0][1].splitlines())
+    assert columns == ["task_id", "outcome"] and len(rows) >= 2
+    assert len({task for task, _ in rows}) == len(rows)
+    assert {outcome for _, outcome in rows} <= {"pass", "fail", "error"}
     (shell,) = shell_blocks(section)
     (compare,) = shell.splitlines()
     recipe = [
@@ -230,6 +233,10 @@ def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str])
     assert cost is not None and average is not None, "the planner figures in the fold-out"
     assert projected["Cap"] == options["--max-rounds"]
     assert cost.groups() == (projected["Max launches"], projected["Cap"])
+    # The same figure stands above the fold-out, beside the command.
+    most = re.search(r"With `--max-rounds (\d+)` the most it can run is (\d+) times", section)
+    assert most is not None, "the cost sentence under the command"
+    assert most.groups() == (projected["Cap"], projected["Max launches"])
     assert int(average[1]) == round(float(projected["Expected launches"]))
     assert float(projected["P(PASS)"]) > 0.99
     # Two checkouts: the wrapped command is the test command of the block above.

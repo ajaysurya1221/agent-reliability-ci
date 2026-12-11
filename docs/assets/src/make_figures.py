@@ -1789,6 +1789,7 @@ def read_plugin_run() -> PluginRun:
 
 
 STAGE_LINE, STAGE_EDGE = "#30363D", "#3D444D"
+STAGE_INK, STAGE_MUTED, STAGE_SOFT = "#F0F6FC", "#9198A1", "#C9D1D9"
 MARK_DESC = "A filled blue old result (passed) connects to a hollow orange new result (failed)."
 
 
@@ -1820,8 +1821,8 @@ def timed_set(attribute: str, value: str, start: float, end: float) -> str:
     return f'<set attributeName="{attribute}" to="{value}" begin="{start:g}s" end="{end:g}s"/>'
 
 
-REPLAY_W, REPLAY_H = 960, 560
-REPLAY_CELL, REPLAY_PITCH = 24, 28  # one square per task; the distance from square to square
+REPLAY_W, REPLAY_H = 960, 540
+REPLAY_CELL, REPLAY_PITCH = 22, 28  # one square per task; the distance from square to square
 REPLAY_NAME_GAP = 16  # px between the room of a version name and its pass count
 REPLAY_WIDE = 1.15  # DejaVu Sans, a common fallback font, sets a line up to this much wider
 REPLAY_LEGEND = ("new version worse", "new version better", "same result", "not needed")
@@ -1915,95 +1916,93 @@ def replay_grid(canvas: Canvas, theme: Theme, run: PluginRun, left: int, top: in
                     cell - 1,
                     "none",
                     rx=3.5,
-                    stroke=theme.quiet,
+                    stroke=STAGE_EDGE,
                     dasharray="3 3",
                 )
     canvas.body.append("</g>")
 
 
 def replay(theme: Theme, run: PluginRun) -> str:
-    """The first picture in the README: both pass counts and the verdict, then the rounds."""
+    """The first picture in the README: a dark card with both pass counts, the verdict, the rounds.
+
+    Both colour schemes use the dark card; the light file leaves out the outline.
+    """
     old, new, runs = replay_totals(run)
     verdict = PLUGIN_VERDICT.removeprefix("VERDICT: ").split(" ", 1)[0]
     if verdict not in REPLAY_PLAIN:
         raise ValueError(f"replay: no plain words for the verdict {verdict!r}")
     plain = REPLAY_PLAIN[verdict]
     played = len(run.rounds)
-    heading = "A real run: one instruction deleted from a Claude Code plugin"
-    # The old count is ink, not blue: blue means "new version better" and nothing else here.
-    statements = (
-        ("Old version", f"{old}", f" of {runs} passed", theme.ink),
-        ("New version", f"{new}", f" of {runs} passed", theme.new),
-    )
-    grid_label = "One column per round, one square per task, worst on top."
-    closing = f"Stopped after round {played} of {run.cap}. The answer was clear."
-    explain = f"{run.tasks} tasks {TIMES} {played} rounds = {runs} task runs"
+    stage, ink, muted = DARK, STAGE_INK, STAGE_MUTED
+    eyebrow = f"REAL RUN {DOT} 30 NOV 2026 {DOT} CLAUDE CODE PLUGIN"
+    budget = f"{run.tasks} TASKS {DOT} UP TO {run.cap} ROUNDS"
+    heading = "One instruction deleted. Did the agent get worse?"
+    statements = (("OLD VERSION", old, ink), ("NEW VERSION", new, stage.new))
+    passed = f"of {runs} passed"
+    stopped = f"{plain} {DOT} round {played} of {run.cap}"
+    grid_label = "Each column is one round: every task, run on the old and the new version."
     worse, better, same, unused = REPLAY_LEGEND
     detail = " ".join(
         f"Round {i}: {row.worse} {worse}, {row.same} {same}, {row.better} {better}."
         for i, row in enumerate(run.rounds, 1)
     )
     desc = (
-        f"{heading}, on 30 Nov 2026. "
-        + " ".join(f"{name}: {count}{rest}." for name, count, rest, _ in statements)
-        + f" Verdict: {verdict}, {plain}. {grid_label} Each round runs all {run.tasks} tasks on"
-        " the old and on the new version. The squares in a column are sorted from top to"
-        f" bottom, so a row is not one task: {worse} on top, then {same}, then {better}. {detail} "
-        f"Rounds {played + 1} to {run.cap}: {unused}. {closing} {explain}."
+        f"A real run on 30 Nov 2026: one instruction deleted from a Claude Code plugin. {heading} "
+        f"Old version: {old} {passed}. New version: {new} {passed}. "
+        f"Verdict: {verdict}, {plain}, stopped at round {played} of {run.cap}. {grid_label}"
+        " The squares in a column are sorted from"
+        f" top to bottom, so a row is not one task: {worse} on top, then {same}, then {better}."
+        f" {detail} Rounds {played + 1} to {run.cap}: {unused}."
     )
     canvas = Canvas(REPLAY_W, REPLAY_H, heading, desc)
     left, right = 40, REPLAY_W - 40
-    canvas.rect(0.5, 0.5, REPLAY_W - 1, REPLAY_H - 1, theme.ground, rx=14, stroke=theme.line)
-    # 25 px: the largest size at which the bold heading still fits in a wide fallback font.
-    replay_line(canvas, left, 58, heading, right, 25, theme.ink, 600)
+    canvas.rect(
+        0.5,
+        0.5,
+        REPLAY_W - 1,
+        REPLAY_H - 1,
+        stage.ground,
+        rx=14,
+        stroke=STAGE_EDGE if theme == DARK else None,
+    )
+    canvas.label(left, 58, eyebrow, 560, 15, muted, family=MONO, spacing=1.5)
+    canvas.label(right, 58, budget, 300, 15, muted, family=MONO, spacing=1.5, anchor="end")
+    replay_line(canvas, left, 102, heading, right, 28, ink, 600)
+    canvas.line(left, 126, right, 126, STAGE_LINE, width=1)
 
     # The result: both pass counts and the verdict. Never hidden by the animation.
-    top, row_h, badge_x = 78, 64, 696
-    name_room = 212
-    # The count starts a gap after the room of the name, so the two stay apart in a wider font.
-    count_x = left + name_room + REPLAY_NAME_GAP
-    for i, (name, count, rest, colour) in enumerate(statements):
-        y = baseline(top + i * row_h, row_h, 48)
-        replay_wide_fit(count_x - 8 - left, 30, (name, 600))
-        canvas.label(left, y, name, name_room, 30, theme.ink, weight=600)
-        # Measured as if the whole line were bold, which is the wider case.
-        require_fit(count + rest, 48, SANS, badge_x - 16 - count_x, weight=700)
-        replay_wide_fit(badge_x - 8 - count_x, 48, (count, 700), (rest, 400))
-        canvas.text(
-            count_x,
-            y,
-            [Span(count, fill=colour, weight=700), Span(rest)],
-            size=48,
-            family=SANS,
-            fill=theme.ink,
-        )
-    badge_w, badge_h = right - badge_x, 2 * row_h
-    canvas.rect(badge_x, top, badge_w, badge_h, theme.new, rx=12)
-    middle = badge_x + badge_w // 2
+    for x, (name, count, colour) in zip((left, 370), statements, strict=True):
+        canvas.label(x, 164, name, 200, 15, muted, family=MONO, spacing=1.5)
+        figure = f"{count}"
+        wide = REPLAY_WIDE * text_width(figure, 72, SANS, weight=600)
+        canvas.label(x, 232, figure, wide + SPARE, 72, colour, weight=600, spacing=-2)
+        replay_line(canvas, round(x + wide / REPLAY_WIDE + 14), 232, passed, x + 320, 24, muted)
+    box_w, box_h = 178, 62
+    canvas.rect(right - box_w, 160, box_w, box_h, "none", rx=8, stroke=stage.new, stroke_width=2)
     canvas.label(
-        middle,
-        top + 72,
+        right - box_w // 2,
+        203,
         verdict,
-        badge_w,
-        56,
-        theme.on_orange,
+        box_w,
+        34,
+        ink,
         family=MONO,
         weight=700,
         anchor="middle",
+        spacing=2,
     )
-    replay_wide_fit(badge_w - 16, 26, (plain, 600))
-    canvas.label(
-        middle, top + 108, plain, badge_w, 26, theme.on_orange, weight=600, anchor="middle"
-    )
+    replay_wide_fit(280, 18, (stopped, 400))
+    canvas.label(right, 252, stopped, 280, 18, muted, anchor="end")
+    canvas.line(left, 280, right, 280, STAGE_LINE, width=1)
 
     # The rounds: revealed column by column, complete in the base drawing.
-    replay_line(canvas, left, 256, grid_label, right, 28, theme.ink)
-    grid_top = 278
-    replay_grid(canvas, theme, run, left, grid_top)
+    replay_line(canvas, left, 314, grid_label, right, 20, STAGE_SOFT)
+    grid_top = 334
+    replay_grid(canvas, stage, run, left, grid_top)
     grid_h = (run.tasks - 1) * REPLAY_PITCH + REPLAY_CELL
-    legend_x, chip, legend_lh = 624, 24, 41
+    legend_x, chip, legend_lh = 660, 14, 36
     legend_top = grid_top + (grid_h - len(REPLAY_LEGEND) * legend_lh) / 2
-    fills = (theme.new, theme.old, theme.neutral, "none")
+    fills = (stage.new, stage.old, stage.neutral, "none")
     for i, (entry, fill) in enumerate(zip(REPLAY_LEGEND, fills, strict=True)):
         row_top = legend_top + i * legend_lh
         chip_y = row_top + (legend_lh - chip) / 2
@@ -2014,17 +2013,14 @@ def replay(theme: Theme, run: PluginRun) -> str:
                 chip - 1,
                 chip - 1,
                 "none",
-                rx=3.5,
-                stroke=theme.quiet,
+                rx=2.5,
+                stroke=STAGE_EDGE,
                 dasharray="3 3",
             )
         else:
-            canvas.rect(legend_x, chip_y, chip, chip, fill, rx=4)
+            canvas.rect(legend_x, chip_y, chip, chip, fill, rx=3)
         text_x = legend_x + chip + 10
-        replay_line(canvas, text_x, baseline(row_top, legend_lh, 26), entry, right, 26, theme.ink)
-    grid_bottom = grid_top + grid_h
-    replay_line(canvas, left, grid_bottom + 46, closing, right, 28, theme.ink, 600)
-    replay_line(canvas, left, grid_bottom + 80, explain, right, 24, theme.quiet)
+        replay_line(canvas, text_x, baseline(row_top, legend_lh, 18), entry, right, 18, muted)
     return canvas.render()
 
 
