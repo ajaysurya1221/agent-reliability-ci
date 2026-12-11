@@ -54,7 +54,8 @@ DeepEval sketch.
 arci check-judge judge-run1.jsonl judge-run2.jsonl judge-run3.jsonl
 ```
 
-Try it offline with the bundled labels:
+Try it offline with the bundled labels. They are in this repository and not in the PyPI
+package, so run these from the root of a clone:
 
 ```sh
 arci check-judge examples/judge_stability/steady/run*.jsonl   # PASS, exit 0
@@ -62,7 +63,32 @@ arci check-judge examples/judge_stability/flaky/run*.jsonl    # BLOCK, exit 1
 ```
 
 The bundled labels are synthetic. In the flaky set, 8 of 40 tasks have one run that disagrees
-with the other two.
+with the other two. For that set ARCI prints, in full:
+
+```text
+arci check-judge: BLOCK
+  the unstable share is above 5%: lower bound 10.36% at confidence 95%
+
+  40 tasks x 3 judge runs: 8 unstable, 0 with an errored label (allowed 1); limit 5%, alpha 1/20
+
+  Tasks whose labels disagreed or errored (pass/fail/error):
+    case-00  1/2/0
+    case-01  2/1/0
+    case-02  2/1/0
+    case-03  2/1/0
+    case-04  2/1/0
+    case-05  2/1/0
+    case-06  2/1/0
+    case-07  1/2/0
+
+  The share judged is over these tasks and these frozen outputs, graded by this judge configuration.
+  A task that agreed in every run can still flip in a later run; more runs find more of them.
+  Stability is not correctness: a judge can agree with itself and still be wrong.
+  ARCI read the labels and ran nothing. It did not verify that the outputs were frozen, that the runs happened, or that this is the judge your comparison uses.
+```
+
+It exits 1. A judge that flips this often is not safe to gate on. `case-00  1/2/0` means one
+run said pass, two said fail and none errored.
 
 | Answer | Meaning | Exit |
 |---|---|---|

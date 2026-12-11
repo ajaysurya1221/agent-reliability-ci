@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 from datetime import UTC, datetime
 from fractions import Fraction
 from pathlib import Path
@@ -91,8 +90,9 @@ def test_figure_is_text_only_svg(name: str) -> None:
         tags = {node.tag.removeprefix(SVG) for node in _svg(name).iter()}
         allowed = {"svg", "title", "desc", "text", "rect", "circle", "line", "path", "g"}
         if name.startswith("replay-"):
-            allowed |= {"set", "animate"}
-            assert tags & {"set", "animate"}
+            # The timed reveal, and one coloured numeral inside each pass-count line.
+            allowed |= {"set", "tspan"}
+            assert "set" in tags
         assert tags <= allowed
 
 
@@ -189,10 +189,11 @@ def test_figure_colours_belong_to_the_theme(name: str) -> None:
     text = (REPO / "docs" / "assets" / name).read_text("utf-8")
     if name == "mark.svg":
         allowed = MARK_PALETTE
-    elif name.startswith("replay-"):
-        allowed = STAGE_PALETTE
     elif name == "social-preview.svg":
         allowed = STAGE_PALETTE | PALETTE["dark"]
+    elif name.startswith("replay-"):
+        # The dark card in both colour schemes, with its soft label and dashed edge.
+        allowed = STAGE_PALETTE | PALETTE["dark"] | {"#C9D1D9", "#3D444D"}
     else:
         allowed = set(PALETTE[_mode(name)])
         if name.startswith("wordmark-"):
@@ -455,100 +456,112 @@ def plugin_table() -> tuple[list[dict[str, str]], Fraction]:
     return rows, bar
 
 
+# The replay figure: a dark card with the result in plain words, then one column per round.
+REPLAY_LEGEND = ["new version worse", "new version better", "same result", "not needed"]
+REPLAY_STEP = (0.4, 0.35)  # seconds: the first column, then the time from column to column
+REPLAY_HEADING = "One instruction deleted. Did the agent get worse?"
+REPLAY_SCORE_WORDS = ("score", "bar", "wealth", "margin", "40", "57.4", "exit")
+
+
+def _replay_result() -> dict[str, int]:
+    report = (REPO / "docs/results/plugin-eval-2026-11-30/v1-v3-report.txt").read_text("utf-8")
+    totals = re.search(
+        r"Old version passed (\d+) of (\d+) task runs\. New version passed (\d+) of \2\.", report
+    )
+    plan = re.search(r"plan: (\d+) tasks, (\d+) rounds,", report)
+    assert totals is not None and plan is not None and "VERDICT: BLOCK (exit 1)" in report
+    old, runs, new = map(int, totals.groups())
+    tasks, cap = map(int, plan.groups())
+    return {
+        "old": old,
+        "new": new,
+        "runs": runs,
+        "tasks": tasks,
+        "cap": cap,
+        "played": runs // tasks,
+    }
+
+
 @pytest.mark.parametrize("mode", ("light", "dark"))
-def test_replay_rounds_and_final_state(
-    mode: str, plugin_table: tuple[list[dict[str, str]], Fraction]
-) -> None:
-    rows, bar = plugin_table
-    root = _svg(f"replay-{mode}.svg")
-    for node in root.iter():
-        assert "repeatCount" not in node.attrib
-        if node.tag in (f"{SVG}set", f"{SVG}animate"):
-            assert node.get("fill") != "freeze"
-            assert float(node.attrib["end"].removesuffix("s")) <= 9
+def test_replay_says_the_result_in_plain_words(mode: str) -> None:
+    result = _replay_result()
+    labels = _texts(_svg(f"replay-{mode}.svg"))
+    assert REPLAY_HEADING in labels
+    passed = f"of {result['runs']} passed"
+    for wanted in (str(result["old"]), str(result["new"]), "OLD VERSION", "NEW VERSION", "BLOCK"):
+        assert wanted in labels, wanted
+    assert labels.count(passed) == 2
+    stopped = f"do not ship \u00b7 round {result['played']} of {result['cap']}"
+    assert stopped in labels
+    assert [label for label in labels if label in REPLAY_LEGEND] == REPLAY_LEGEND
+    # Nothing about the tool's internal scores in the visible text.
+    words = " ".join(labels).lower()
+    for word in REPLAY_SCORE_WORDS:
+        assert word not in re.findall(r"[a-z]+|\d+(?:\.\d+)?", words), word
 
-    grid = root.findall(f".//{SVG}g[@id='round-grid']/{SVG}rect")
-    columns: dict[int, list[ET.Element]] = {}
-    for cell in grid:
-        columns.setdefault(int(cell.attrib["x"]), []).append(cell)
-    assert len(columns) == 20
-    totals = Counter(cell.attrib["fill"] for cell in grid)
-    assert totals == {"#E0702A": 23, "#4493F8": 2, "#3D444D": 41, "none": 54}
-    for i, (_, cells) in enumerate(sorted(columns.items())):
-        cells.sort(key=lambda cell: int(cell.attrib["y"]))
-        assert len(cells) == 6
-        if i >= len(rows):
-            assert all(
-                c.get("fill") == "none" and c.get("stroke-dasharray") and not len(c) for c in cells
-            )
-            continue
-        expected: list[str] = []
-        for key, colour in (("Minus", "#E0702A"), ("Zero", "#3D444D"), ("Plus", "#4493F8")):
-            count = int(rows[i][key]) - (int(rows[i - 1][key]) if i else 0)
-            expected.extend([colour] * count)
-        assert [c.get("fill") for c in cells] == expected
-        for cell in cells:
-            step = cell.find(f"{SVG}set")
-            assert cell.get("stroke") and not cell.get("stroke-dasharray")
-            assert (
-                step is not None
-                # fill-opacity: Chrome ignores a timed set of fill to "none".
-                and step.get("attributeName") == "fill-opacity"
-                and step.get("to") == "0"
-            )
-            assert (step.get("begin"), step.get("end")) == ("0s", f"{0.8 + 0.65 * i:g}s")
 
-    values = root.findall(f".//{SVG}g[@id='meter-values']/{SVG}g")
-    scores = [1.0, *(float(row["BLOCK wealth"]) for row in rows)]
-    times = ["0s", *(f"{0.8 + 0.65 * i:g}s" for i in range(len(rows)))]
-    for i, (group, score) in enumerate(zip(values, scores, strict=True)):
-        assert _texts(group) == [f"{score:.1f}"]
-        step = group.find(f"{SVG}set")
-        assert step is not None and step.get("attributeName") == "visibility"
-        if i < len(rows):
-            assert group.get("visibility") == "hidden" and step.get("to") == "visible"
-            assert (step.get("begin"), step.get("end")) == (times[i], times[i + 1])
-            opacity = group.find(f"{SVG}set[@attributeName='opacity']")
-            assert group.get("opacity") == "0" and opacity is not None
-            assert (opacity.get("to"), opacity.get("begin"), opacity.get("end")) == (
-                "1",
-                times[i],
-                times[i + 1],
-            )
-        else:
-            assert group.get("visibility", "visible") == "visible" and step.get("to") == "hidden"
-            assert (step.get("begin"), step.get("end")) == ("0s", times[-1])
-
-    meter = root.find(f".//{SVG}g[@id='meter']")
-    assert meter is not None
-    track, fill = meter.iter(f"{SVG}rect")
-    height = float(track.attrib["height"])
-    steps = fill.findall(f"{SVG}set")
-    for i, step in enumerate(steps):
-        assert step.get("attributeName") == "height"
-        assert (step.get("begin"), step.get("end")) == (times[i], times[i + 1])
-    drawn = [float(step.attrib["to"]) for step in steps] + [float(fill.attrib["height"])]
-    assert drawn == pytest.approx([height * math.log(score, 100) for score in scores], abs=0.001)
-    threshold = meter.find(f"{SVG}line")
-    assert threshold is not None
-    assert float(threshold.attrib["y1"]) == pytest.approx(
-        float(track.attrib["y"]) + height * (1 - math.log(bar, 100)), abs=0.001
-    )
-    assert f"BLOCK bar: {bar}" in _texts(root)
-    verdict = next(group for group in root.findall(f"{SVG}g") if "BLOCK" in _texts(group))
-    reveal = verdict.find(f"{SVG}set")
-    assert reveal is not None and reveal.get("attributeName") == "visibility"
-    assert (reveal.get("to"), reveal.get("begin"), reveal.get("end")) == (
-        "hidden",
-        "0s",
-        f"{0.8 + 0.65 * len(rows):g}s",
-    )
-    assert _texts(verdict) == [
-        "BLOCK",
-        "exit 1 · stopped at round 11 of 20",
-        "Old version passed 64 of 66 task runs · New version passed 43 of 66 · "
-        "VERDICT: BLOCK (exit 1)",
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_replay_text_is_large_enough(mode: str) -> None:
+    sizes = [
+        float(node.get("font-size", "0")) for node in _svg(f"replay-{mode}.svg").iter(f"{SVG}text")
     ]
+    assert sizes and min(sizes) >= 15
+    assert max(sizes) >= 72  # the two pass counts lead
+
+
+def test_replay_heading_names_the_change_as_the_recipe_does() -> None:
+    """The change under test is a deleted instruction; the generator pins the recipe's words."""
+    phrase = "v3 deleted the INCONCLUSIVE instruction"
+    recipe = "docs/recipes/claude-plugin-eval.md"
+    real_runs = (REPO / recipe).read_text("utf-8").split("## Real runs", 1)[1]
+    assert phrase in real_runs.split("\n## ", 1)[0]
+    assert (recipe, phrase) in _load_generator().SOURCES
+    assert "One instruction deleted" in REPLAY_HEADING
+
+
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_replay_grid_matches_the_report(mode: str) -> None:
+    result = _replay_result()
+    run = _load_generator().read_plugin_run()
+    root = _svg(f"replay-{mode}.svg")
+    (grid,) = [g for g in root.iter(f"{SVG}g") if g.get("id") == "round-grid"]
+    rects = list(grid.iter(f"{SVG}rect"))
+    filled = [r for r in rects if r.get("fill") != "none"]
+    dashed = [r for r in rects if r.get("stroke-dasharray")]
+    assert len(filled) == result["runs"]
+    assert len(dashed) == (result["cap"] - result["played"]) * result["tasks"]
+    colours = [r.get("fill") for r in filled]
+    worse = sum(row.worse for row in run.rounds)
+    better = sum(row.better for row in run.rounds)
+    counts = sorted(colours.count(c) for c in set(colours))
+    assert counts == sorted([worse, better, result["runs"] - worse - better])
+    assert result["old"] - result["new"] == worse - better
+    # Each filled square is hidden until its column is revealed, and never after.
+    first, step = REPLAY_STEP
+    ends = sorted({float(s.get("end", "").removesuffix("s")) for r in filled for s in r})
+    assert ends == [round(first + i * step, 2) for i in range(result["played"])]
+
+
+@pytest.mark.parametrize("mode", ("light", "dark"))
+def test_replay_animation_never_hides_the_result(mode: str) -> None:
+    root = _svg(f"replay-{mode}.svg")
+    sets = list(root.iter(f"{SVG}set"))
+    assert sets and all(s.get("attributeName") == "fill-opacity" for s in sets)
+    for text in root.iter(f"{SVG}text"):
+        assert not list(text.iter(f"{SVG}set"))
+    for group in root.iter(f"{SVG}g"):
+        if any(child.tag == f"{SVG}set" for child in group):
+            raise AssertionError("a group is hidden by the animation")
+
+
+def test_replay_uses_the_dark_card_in_both_schemes() -> None:
+    grounds = {}
+    for mode in ("light", "dark"):
+        card = next(_svg(f"replay-{mode}.svg").iter(f"{SVG}rect"))
+        grounds[mode] = card.get("fill")
+        assert card.get("fill") == "#0D1117"
+        assert (card.get("stroke") is None) == (mode == "light")
+    assert grounds["light"] == grounds["dark"]
 
 
 @pytest.mark.parametrize("mode", ("light", "dark"))

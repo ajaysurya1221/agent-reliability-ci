@@ -17,9 +17,13 @@ the loss in pass rate you accept, 1/10 (ten points) by default.
 
 ## Run it
 
-From a clone of this repository (any release from 3.6.0 reads these files):
+The three files are in this repository and not in the PyPI package, so clone it first. Any
+release from 3.6.0 reads these files.
 
 ```sh
+git clone https://github.com/ajaysurya1221/agent-reliability-ci
+cd agent-reliability-ci
+pip install .
 cd examples/terminal_bench
 arci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl
 ```
@@ -71,6 +75,14 @@ How to read it:
 - After round 2, 178 pairs held 11 minus and 10 plus. That was enough evidence that GPT-5.4 is
   not worse by ten points or more on these 89 tasks, so the answer is PASS and rounds 3 to 5 are
   not used. PASS never means the new run is better.
+- "Enough evidence" has a fixed meaning. The PASS score (`PASS wealth` in the table) grows with
+  evidence that the loss is below the margin. The BLOCK score grows with evidence that it is
+  above. The first to cross its bar of 40 decides. Here the PASS score was 8.6 after round 1
+  and 162 after round 2. Had the minus pairs outweighed the plus pairs by enough, the BLOCK
+  score would have crossed first and the answer would have been BLOCK.
+- Equal totals say only that the two runs scored the same. The pairs show where they
+  disagreed. The verdict says whether that disagreement leaves room for a loss of the margin
+  or more.
 - The task list shows where GPT-5.4 did worse (it lists minus pairs and errored pairs, not plus
   pairs): `regex-chess` failed in both of GPT-5.4's first two trials and passed in both of Opus
   4.6's.
