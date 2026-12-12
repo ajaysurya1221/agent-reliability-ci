@@ -1688,25 +1688,501 @@ async function checkCost({ withPage, load }) {
     if (s.invalid === 'true') fails.push('after typing "0,02": #cost has aria-invalid="true", want no aria-invalid');
     notInUrl(s, 'after typing "0,02"');
 
-    // 2. A thousands separator is refused on purpose, in the field, the line and #announce.
-    await type('1,000');
-    const refused = (v) =>
-      v.invalid === 'true' && v.liveVisible && v.live.startsWith('Cost not used') && v.announce.startsWith('Cost not used');
-    s = await waitValue(page, read, refused, 2500);
-    if (s.invalid !== 'true') fails.push(`after typing "1,000": #cost aria-invalid is ${JSON.stringify(s.invalid)}, want "true"`);
-    if (!s.liveVisible || !s.live.startsWith('Cost not used')) {
-      fails.push(`after typing "1,000": ${seen(s)}, want a visible message starting "Cost not used"`);
-    }
-    if (!s.announce.startsWith('Cost not used')) {
-      fails.push(`after typing "1,000": #announce says "${s.announce.slice(0, 120)}", want a message starting "Cost not used"`);
-    }
+    // Without a typed currency symbol the output says so.
+    if (!s.live.includes('in your currency')) fails.push(`after typing "0,02": ${seen(s)}, want it to say "in your currency"`);
 
-    // 3. A leading dollar sign is accepted.
+    // 2. A thousands separator is refused on purpose, in the field, the line under it and #announce.
+    const ERR = 'Enter a number like 0.02. Use a dot or a comma for decimals and no thousands separators.';
+    for (const bad of ['1,000', '0.0.2']) {
+      await type(bad);
+      const refused = (v) => v.invalid === 'true' && v.liveVisible && v.live === ERR && v.announce === ERR;
+      s = await waitValue(page, read, refused, 2500);
+      if (s.invalid !== 'true') fails.push(`after typing "${bad}": #cost aria-invalid is ${JSON.stringify(s.invalid)}, want "true"`);
+      if (!s.liveVisible || s.live !== ERR) fails.push(`after typing "${bad}": ${seen(s)}, want the visible message "${ERR}"`);
+      if (s.announce !== ERR) fails.push(`after typing "${bad}": #announce says "${s.announce.slice(0, 120)}", want "${ERR}"`);
+    }
+    // The message sits under the field, inside the cost field.
+    const place = await page.evaluate(() => {
+      const input = document.getElementById('cost').getBoundingClientRect();
+      const live = document.getElementById('costLive');
+      const r = live.getBoundingClientRect();
+      return { below: r.top >= input.bottom - 0.5, inField: !!live.closest('.cost-field'), gap: Math.round(r.top - input.bottom) };
+    });
+    if (!place.below || !place.inField) fails.push(`the cost message is not under the field (below ${place.below}, in .cost-field ${place.inField})`);
+
+    // 3. A leading dollar sign is accepted and kept in the output.
     await type('$0.02');
-    s = await waitValue(page, read, (v) => v.invalid !== 'true' && v.liveVisible && v.live.includes('67.30'), 2500);
+    s = await waitValue(page, read, (v) => v.invalid !== 'true' && v.liveVisible && v.live.includes('$67.30'), 2500);
     if (s.invalid === 'true') fails.push('after typing "$0.02": #cost has aria-invalid="true", want no aria-invalid');
-    if (!s.liveVisible || !s.live.includes('67.30')) fails.push(`after typing "$0.02": ${seen(s)}, want a visible line containing "67.30"`);
+    if (!s.liveVisible || !s.live.includes('$67.30')) fails.push(`after typing "$0.02": ${seen(s)}, want a visible line containing "$67.30"`);
     notInUrl(s, 'after typing "$0.02"');
+    const out = await page.evaluate(() => document.getElementById('costOut').textContent);
+    if (!out.includes('$67.30')) fails.push(`after typing "$0.02": #costOut says "${out.slice(0, 120)}", want "$67.30" in it`);
+
+    // 4. A trailing euro sign is kept after the number.
+    await type('0,02 €');
+    s = await waitValue(page, read, (v) => v.liveVisible && v.live.includes('67.30 €'), 2500);
+    if (!s.live.includes('67.30 €')) fails.push(`after typing "0,02 €": ${seen(s)}, want a visible line containing "67.30 €"`);
+
+    const ph = await page.evaluate(() => document.getElementById('cost').getAttribute('placeholder'));
+    if (ph !== 'e.g. 0.02') fails.push(`#cost placeholder is ${JSON.stringify(ph)}, want "e.g. 0.02"`);
+  });
+  return { fails, infos };
+}
+
+
+// ---------------------------------------------------------------------------
+// n. recommend
+
+// The recommendation rule for a 5- or 10-point drop: the smallest listed cap that reaches the
+// target and goes red on at most 1,000 of 20,000 unchanged campaigns (5%). Worked out here from
+// forecast() alone and compared with the page's recommend() for every listed scenario, then
+// checked on screen for the scenarios below.
+const REC_CASES = [
+  { q: '/', cap: '30', title: 'Recommended cap', score: '94.3%', red: '0%', met: 'true' },
+  { q: '/?loss=10', cap: '10', title: 'Recommended cap', score: '99.9%', red: '1.9%', met: 'true', noisy: ['5'] },
+  { q: '/?tasks=200&differ=20&loss=10', cap: '10', title: 'Recommended cap', score: '>99.9%', red: '0.9%', met: 'true', noisy: ['3', '5'] },
+  { q: '/?tasks=50&differ=20&loss=10', cap: '30', title: 'Recommended cap', score: '99.9%', red: '4.0%', met: 'true', noisy: ['20'] },
+  { q: '/?tasks=50&differ=20', cap: '30', title: 'Closest cap', score: '44.5%', red: '4.0%', met: 'false', noisy: [] },
+];
+const REC_DEF = 'Recommended means: the smallest listed cap that reaches your target and keeps CI green on at least 95% of unchanged PRs.';
+
+async function checkRecommend({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/');
+    const r = await page.evaluate(() => {
+      if (typeof forecast !== 'function' || typeof recommend !== 'function') return { missing: true };
+      const out = { checked: 0, changed: 0, diffs: [] };
+      for (const tasks of [50, 96, 200, 500]) for (const differ of [5, 10, 20]) for (const loss of [5, 10]) for (const target of [80, 90, 95]) {
+        const plan = { tasks, differ, loss, target };
+        const f = forecast(plan);
+        const same = forecast({ ...plan, loss: 0 }).rows;
+        const reach = f.rows.map((row, i) => ({ row, red: same[i].fail })).filter((x) => x.row.score >= target * 200);
+        const quiet = reach.find((x) => x.red <= 1000);
+        const noisy = reach.filter((x) => x.red > 1000);
+        const want = quiet ? quiet.row.cap : noisy.length ? noisy.reduce((a, b) => (b.red < a.red ? b : a)).row.cap : f.pick.cap;
+        const got = recommend(plan);
+        out.checked++;
+        if (want !== f.pick.cap) out.changed++;
+        if (got.pick.cap !== want || got.met !== Boolean(quiet)) out.diffs.push(`${tasks}/${differ}/${loss}/${target}: recommend() ${got.pick.cap} met=${got.met}, want ${want} met=${Boolean(quiet)}`);
+      }
+      // 0 pt and 3 pt keep forecast()'s own pick.
+      for (const loss of [0, 3]) for (const tasks of [50, 96, 200, 500]) {
+        const plan = { tasks, differ: 10, loss, target: 80 };
+        if (recommend(plan).pick.cap !== forecast(plan).pick.cap) out.diffs.push(`${tasks}/10/${loss}/80: recommend() differs from forecast() at ${loss} pt`);
+      }
+      return out;
+    });
+    if (r.missing) {
+      fails.push('global forecast() or recommend() not found');
+      return;
+    }
+    fails.push(...r.diffs);
+    infos.push(`${r.checked} detection scenarios agree with the rule; ${r.changed} pick a longer cap than forecast() alone`);
+  });
+
+  for (const c of REC_CASES) {
+    await withPage({ width: 1280, height: 800 }, async (page) => {
+      await load(page, c.q);
+      const s = await page.evaluate(() => {
+        const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+        const rows = [...document.querySelectorAll('#plot li[data-cap]')].map((li) => ({
+          cap: li.dataset.cap,
+          best: li.classList.contains('best'),
+          badge: text(li.querySelector('.c-cap .badge')),
+          noisy: !!li.querySelector('.c-same.noisy'),
+        }));
+        const trs = [...document.querySelectorAll('#outcomes tr[data-cap]')].map((tr) => ({
+          cap: tr.dataset.cap,
+          badge: text(tr.querySelector('th .badge')),
+          noisy: !!tr.querySelector('td.noisy'),
+        }));
+        return {
+          cap: text(document.getElementById('capValue')),
+          title: text(document.getElementById('capTitle')),
+          score: text(document.getElementById('chanceValue')),
+          red: text(document.querySelector('#redSame b')),
+          met: document.getElementById('display').getAttribute('data-met'),
+          badge: text(document.getElementById('quietBadge')),
+          def: text(document.getElementById('recDef')),
+          rows,
+          trs,
+        };
+      });
+      const where = c.q;
+      for (const k of ['cap', 'title', 'score', 'red', 'met']) {
+        if (s[k] !== c[k]) fails.push(`${where}: ${k} is ${JSON.stringify(s[k])}, want ${JSON.stringify(c[k])}`);
+      }
+      const wantBadge = c.met === 'true' ? 'Meets target · quiet if unchanged' : null;
+      if (s.badge !== wantBadge) fails.push(`${where}: #quietBadge is ${JSON.stringify(s.badge)}, want ${JSON.stringify(wantBadge)}`);
+      if (s.def !== REC_DEF) fails.push(`${where}: #recDef is ${JSON.stringify(s.def)}, want ${JSON.stringify(REC_DEF)}`);
+      const best = s.rows.filter((r) => r.best).map((r) => r.cap);
+      if (best.join() !== (c.met === 'true' ? c.cap : '')) fails.push(`${where}: chart row marked best is [${best}], want [${c.met === 'true' ? c.cap : ''}]`);
+      for (const r of s.rows) {
+        const wantRowBadge = c.met === 'true' && r.cap === c.cap ? 'Recommended' : (c.noisy ?? []).includes(r.cap) ? 'Meets target · noisy' : c.met === 'false' && r.cap === c.cap ? 'Closest' : null;
+        if (r.badge !== wantRowBadge) fails.push(`${where}: chart row ${r.cap} badge is ${JSON.stringify(r.badge)}, want ${JSON.stringify(wantRowBadge)}`);
+        if ((c.noisy ?? []).includes(r.cap) && !r.noisy) fails.push(`${where}: chart row ${r.cap} reaches the target but its red-if-unchanged value is not marked noisy`);
+      }
+      for (const r of s.trs) {
+        if ((c.noisy ?? []).includes(r.cap) && (r.badge !== 'Meets target · noisy' || !r.noisy)) {
+          fails.push(`${where}: table row ${r.cap} badge ${JSON.stringify(r.badge)}, noisy cell ${r.noisy}; want "Meets target · noisy" and a noisy cell`);
+        }
+      }
+      infos.push(`${where}: ${s.title} ${s.cap}, ${s.score}, red if unchanged ${s.red}`);
+    });
+  }
+
+  // 0 pt: no quiet badge and no definition line; the pick is forecast()'s.
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/?loss=0');
+    const s = await page.evaluate(() => ({ badge: !!document.getElementById('quietBadge'), def: !!document.getElementById('recDef'), cap: document.getElementById('capValue')?.textContent }));
+    if (s.badge || s.def) fails.push(`/?loss=0: quiet badge ${s.badge}, definition ${s.def}; want neither at 0 pt`);
+    if (s.cap !== '10') fails.push(`/?loss=0: cap is ${JSON.stringify(s.cap)}, want "10" (unchanged pass-chance pick)`);
+  });
+
+  // A rounded "<0.1%" is spelt out inside a sentence.
+  for (const q of ['/?tasks=50&differ=5&target=90', '/?tasks=50&differ=5&loss=3&target=90']) {
+    await withPage({ width: 1280, height: 800 }, async (page) => {
+      await load(page, q);
+      const steps = await page.evaluate(() => [...document.querySelectorAll('#nextSteps li, #band3 li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()));
+      const drop = steps.find((t) => /10-point drop/.test(t));
+      if (!drop || !drop.includes('CI goes red on under 0.1% of unchanged PRs')) fails.push(`${q}: the 10-pt step says ${JSON.stringify(drop ?? null)}, want "CI goes red on under 0.1% of unchanged PRs"`);
+      const symbol = steps.find((t) => t.includes('<0.1%'));
+      if (symbol) fails.push(`${q}: a next step writes "<0.1%" inside a sentence: ${JSON.stringify(symbol.slice(0, 160))}`);
+    });
+  }
+
+  // Next steps follow the same rule and say when the plan stays green.
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/?tasks=50&differ=20');
+    const steps = await page.evaluate(() => [...document.querySelectorAll('#nextSteps li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()));
+    const tasks = steps.find((s) => s.startsWith('More tasks'));
+    const loss = steps.find((s) => s.startsWith('A larger drop'));
+    if (!tasks || !tasks.includes('with 200 tasks, 20 rounds reach it (89.8%) and stay green when nothing changed')) {
+      fails.push(`/?tasks=50&differ=20: the more-tasks step says ${JSON.stringify(tasks ?? null)}, want "with 200 tasks, 20 rounds reach it (89.8%) and stay green when nothing changed"`);
+    }
+    if (!loss || !loss.includes('at 30 rounds') || !loss.includes('(99.9%)') || !loss.includes('CI goes red on 4.0% of unchanged PRs')) {
+      fails.push(`/?tasks=50&differ=20: the larger-drop step says ${JSON.stringify(loss ?? null)}, want 30 rounds, 99.9% and "CI goes red on 4.0% of unchanged PRs"`);
+    }
+  });
+  return { fails, infos };
+}
+
+// ---------------------------------------------------------------------------
+// o. noisy-callout
+
+// When a smaller cap reaches the target but is noisy, the readout says so with live numbers.
+async function checkNoisyCallout({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  const cases = [
+    {
+      q: '/?tasks=200&differ=20&loss=10',
+      want: [
+        '3 rounds also reaches your target (83.4%), but it is noisy.',
+        'On an unchanged agent, CI would go red on 47.2% of pull requests, almost all INCONCLUSIVE: the cap runs out before the rule can decide.',
+        'With allow-inconclusive: true those stay green, and only BLOCK fails (under 0.1%).',
+      ],
+    },
+    { q: '/?tasks=200&differ=20&loss=10', want: ['5 rounds is noisy too: it reaches 97.9%, and CI goes red on 18.7% of unchanged PRs.'] },
+    {
+      q: '/?differ=5&loss=10',
+      want: [
+        '3 rounds also reaches your target (83.3%), but it is noisy.',
+        'CI would go red on 35.4% of pull requests',
+        '5 rounds is noisy too: it reaches 97.9%, and CI goes red on 6.9% of unchanged PRs.',
+      ],
+    },
+    { q: '/?loss=10', want: ['5 rounds also reaches your target (91.9%), but it is noisy.', 'CI would go red on 26.7% of pull requests'], not: ['noisy too'] },
+    { q: '/?tasks=50&differ=20&loss=10', want: ['20 rounds also reaches your target (98.2%), but it is noisy.', 'CI would go red on 15.8% of pull requests'] },
+    { q: '/', want: null },
+    { q: '/?tasks=50&differ=20', want: null },
+  ];
+  for (const c of cases) {
+    await withPage({ width: 1280, height: 800 }, async (page) => {
+      await load(page, c.q);
+      const s = await inPage(page, () => {
+        const n = document.getElementById('noiseNote');
+        return n ? { visible: window.__dev.visible(n), text: n.textContent.replace(/\s+/g, ' ').trim(), inDisplay: !!n.closest('#display') } : null;
+      });
+      if (!c.want) {
+        if (s) fails.push(`${c.q}: #noiseNote is shown ("${s.text.slice(0, 80)}"), want none`);
+        return;
+      }
+      if (!s) {
+        fails.push(`${c.q}: no #noiseNote`);
+        return;
+      }
+      if (!s.visible || !s.inDisplay) fails.push(`${c.q}: #noiseNote visible ${s.visible}, inside #display ${s.inDisplay}; want both`);
+      for (const w of c.want) if (!s.text.includes(w)) fails.push(`${c.q}: #noiseNote lacks "${w}"; it says "${s.text.slice(0, 240)}"`);
+      for (const w of c.not ?? []) if (s.text.includes(w)) fails.push(`${c.q}: #noiseNote says "${w}", want it only when another smaller cap is noisy`);
+      infos.push(`${c.q}: "${s.text.slice(0, 90)}..."`);
+    });
+  }
+  return { fails, infos };
+}
+
+// ---------------------------------------------------------------------------
+// p. honest-caption
+
+// The real-drop card must not ask for "red high" when most red is INCONCLUSIVE.
+async function checkHonestCaption({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  const read = (page) =>
+    page.evaluate(() => {
+      const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+      return {
+        drop: text(document.getElementById('redDrop')),
+        dropFoot: text(document.querySelector('#redDropCell .cell-foot span')),
+        sameFoot: text(document.querySelector('#redSameCell .cell-foot span')),
+      };
+    });
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/?tasks=50&differ=20');
+    const s = await read(page);
+    const want = 'CI goes red 98.7% of the time, but most of that is INCONCLUSIVE (54.2%): the cap runs out before the rule decides. Only 44.5% is a caught drop.';
+    if (!s.drop?.includes(want)) fails.push(`/?tasks=50&differ=20: #redDrop says ${JSON.stringify(s.drop)}, want it to contain "${want}"`);
+    if (/red high/.test(s.dropFoot ?? '')) fails.push(`/?tasks=50&differ=20: the real-drop caption still says ${JSON.stringify(s.dropFoot)}`);
+    if (s.sameFoot !== 'you want this low · at most 5% to be recommended') fails.push(`/?tasks=50&differ=20: the unchanged caption is ${JSON.stringify(s.sameFoot)}`);
+    infos.push(`/?tasks=50&differ=20: "${s.dropFoot}"`);
+  });
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/');
+    const s = await read(page);
+    if (s.dropFoot !== 'you want this high · mostly BLOCK') fails.push(`/: the real-drop caption is ${JSON.stringify(s.dropFoot)}, want "you want this high · mostly BLOCK"`);
+    if (s.sameFoot !== 'you want this low · at most 5% to be recommended') fails.push(`/: the unchanged caption is ${JSON.stringify(s.sameFoot)}, want "you want this low · at most 5% to be recommended"`);
+    if (/most of that is INCONCLUSIVE/.test(s.drop ?? '')) fails.push('/: #redDrop uses the INCONCLUSIVE caption although BLOCK is the larger share');
+  });
+  return { fails, infos };
+}
+
+// ---------------------------------------------------------------------------
+// q. phone-jump
+
+// On a phone the readout links to the controls, the sticky bar has an Edit link, focus follows
+// both, and the one-sentence description of ARCI is visible.
+async function checkPhoneJump({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  // Runs in the page (through waitValue).
+  const state = () => {
+    const D = window.__dev;
+    const form = document.getElementById('scenario').getBoundingClientRect();
+    const a = document.activeElement;
+    return {
+      formTop: Math.round(form.top),
+      active: a ? D.describe(a) : 'none',
+      inForm: !!a?.closest?.('#scenario'),
+      onResult: a?.id === 'result',
+      y: Math.round(scrollY),
+    };
+  };
+  await withPage({ width: 390, height: 844, mobile: true, reducedMotion: 'reduce' }, async (page) => {
+    await load(page, '/');
+    const top = await inPage(page, () => {
+      const D = window.__dev;
+      const link = document.querySelector('#display a.to-scenario');
+      const numbers = document.querySelector('#display .numbers');
+      const lede = document.querySelector('.lede');
+      return {
+        link: link ? { visible: D.visible(link), text: link.textContent.trim(), before: !!(numbers && link.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING) } : null,
+        lede: lede ? { visible: D.visible(lede), text: lede.innerText.replace(/\s+/g, ' ').trim() } : null,
+      };
+    });
+    if (!top.lede?.visible || !/ARCI runs your own tests/.test(top.lede.text)) fails.push(`390: the sentence on what ARCI does is not visible (${JSON.stringify(top.lede)})`);
+    if (!top.link) {
+      fails.push('390: no a.to-scenario in #display');
+      return;
+    }
+    if (!top.link.visible || !top.link.before || !top.link.text.startsWith('Change the scenario')) {
+      fails.push(`390: a.to-scenario visible ${top.link.visible}, above the numbers ${top.link.before}, text ${JSON.stringify(top.link.text)}`);
+    }
+    await page.click('#display a.to-scenario');
+    let s = await waitValue(page, state, (v) => v.inForm && Math.abs(v.formTop) < 60, 2500);
+    if (Math.abs(s.formTop) >= 60) fails.push(`390: after "Change the scenario" the form starts at y=${s.formTop}, want it at the top of the screen`);
+    if (!s.inForm) fails.push(`390: after "Change the scenario" focus is on ${s.active}, want #scenario or inside it`);
+    else infos.push(`390: "Change the scenario" scrolled to the form and focused ${s.active}`);
+
+    // Scroll to the compare chart: the sticky bar shows with an Edit link.
+    await page.evaluate(() => document.getElementById('compare').scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.frames(2);
+    await sleep(250);
+    const bar = await inPage(page, () => {
+      const D = window.__dev;
+      const edit = document.querySelector('#echo a.echo-edit');
+      return edit ? { visible: D.visible(edit) && D.inViewport(edit), text: edit.textContent.replace(/\s+/g, ' ').trim() } : null;
+    });
+    if (!bar?.visible) {
+      fails.push(`390: with the compare chart on screen the sticky bar's Edit link is not visible (${JSON.stringify(bar)})`);
+      return;
+    }
+    await page.click('#echo a.echo-edit');
+    s = await waitValue(page, state, (v) => v.inForm && Math.abs(v.formTop) < 60, 2500);
+    if (Math.abs(s.formTop) >= 60 || !s.inForm) fails.push(`390: after Edit the form starts at y=${s.formTop} and focus is on ${s.active}; want the form at the top and focus in it`);
+    else infos.push(`390: Edit in the sticky bar scrolled to the form and focused ${s.active}`);
+
+    // See result goes back to the result heading.
+    const result = await page.evaluate(() => !!document.querySelector('#echo a.echo-result'));
+    if (result) {
+      await page.evaluate(() => document.querySelector('#echo a.echo-result').click());
+      s = await waitValue(page, state, (v) => v.onResult, 2500);
+      if (!s.onResult) fails.push(`390: after "See result" focus is on ${s.active}, want #result`);
+    }
+  });
+  // At 1280 the controls sit beside the result, so the jump link is not shown.
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    await load(page, '/');
+    const shown = await inPage(page, () => {
+      const l = document.querySelector('#display a.to-scenario');
+      return l ? window.__dev.visible(l) : null;
+    });
+    if (shown) fails.push('1280: a.to-scenario is visible, want it hidden where the controls sit beside the result');
+  });
+  return { fails, infos };
+}
+
+// ---------------------------------------------------------------------------
+// r. chart-rows
+
+// At 1280 px every compare row has the same height, badges stay on the cap's line, and the
+// task-runs cell shows "avg" over "max" with no word left alone on a line.
+async function checkChartRows({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  const states = ['/', '/?loss=10', '/?tasks=200&differ=20&loss=10', '/?tasks=50', '/?loss=0', '/?loss=3'];
+  await withPage({ width: 1280, height: 800 }, async (page) => {
+    for (const q of states) {
+      await load(page, q);
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll('#plot li[data-cap]')].map((li) => {
+          const box = (el) => el?.getBoundingClientRect();
+          const line = (el) => {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size;
+          };
+          const cap = li.querySelector('.c-cap');
+          const badge = cap.querySelector('.badge');
+          const avg = li.querySelector('.r-avg');
+          const max = li.querySelector('.r-max');
+          return {
+            cap: li.dataset.cap,
+            height: Math.round(box(li.querySelector('.row')).height),
+            badgeBelow: badge ? box(badge).top > box(cap).top + 6 : false,
+            avgLines: avg ? line(avg) : 0,
+            maxLines: max ? line(max) : 0,
+            stacked: avg && max ? box(max).top > box(avg).top + 4 : false,
+          };
+        }),
+      );
+      const heights = [...new Set(rows.map((r) => r.height))];
+      if (heights.length !== 1) fails.push(`${q}: compare rows have heights ${rows.map((r) => `${r.cap}:${r.height}`).join(', ')}, want one height`);
+      for (const r of rows) {
+        if (r.badgeBelow) fails.push(`${q}: the badge in row ${r.cap} wraps below the cap`);
+        if (r.avgLines !== 1 || r.maxLines !== 1 || !r.stacked) fails.push(`${q}: row ${r.cap} task runs: avg ${r.avgLines} line(s), max ${r.maxLines} line(s), max below avg ${r.stacked}; want one line each, max below avg`);
+      }
+      infos.push(`${q}: ${rows.length} rows of ${heights.join('/')} px`);
+    }
+  });
+  return { fails, infos };
+}
+
+// ---------------------------------------------------------------------------
+// s. readout-fit
+
+// The readout card holds no empty band on desktop, the answer is on a phone's first screen,
+// badges do not break after their middle dot, noisy values carry a mark besides colour, and
+// the small links in the controls work.
+async function checkReadoutFit({ withPage, load }) {
+  const fails = [];
+  const infos = [];
+  // Desktop: the Share plan row follows "Where the task runs go".
+  await withPage({ width: 1280, height: 900 }, async (page) => {
+    for (const q of ['/', '/?loss=0', '/?loss=10', '/?tasks=50&differ=20&loss=10']) {
+      await load(page, q);
+      const s = await page.evaluate(() => {
+        const b = (sel) => document.querySelector(sel).getBoundingClientRect();
+        const ranges = document.getElementById('differRanges');
+        return { gap: Math.round(b('#more .actions').top - b('#ledgerText').bottom), ranges: ranges.open };
+      });
+      if (s.gap >= 60) fails.push(`1280 ${q}: ${s.gap} px between the ledger text and the Share plan row, want under 60`);
+      if (s.ranges) fails.push(`1280 ${q}: the Same-1 ranges start open, want them closed`);
+      infos.push(`1280 ${q}: ledger to Share plan ${s.gap} px`);
+    }
+  });
+  // Phone: the cap and the catch rate end on the first screen.
+  await withPage({ width: 390, height: 844, dpr: 2, mobile: true }, async (page) => {
+    await load(page, '/');
+    const s = await inPage(page, () => {
+      const D = window.__dev;
+      const bottom = (id) => Math.round(document.getElementById(id).getBoundingClientRect().bottom);
+      const badge = document.getElementById('quietBadge');
+      return {
+        cap: bottom('capValue'),
+        chance: bottom('chanceValue'),
+        tagline: D.visible(document.querySelector('.tagline')),
+        parts: badge ? [...badge.children].filter((c) => !c.classList.contains('sr')).map((c) => c.textContent) : null,
+      };
+    });
+    // The sticky bar shows once the numbers scroll away.
+    await page.evaluate(() => document.getElementById('compare').scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.frames(2);
+    await sleep(250);
+    s.result = await inPage(page, () => {
+      const label = document.querySelector('#echo .echo-result');
+      return label && window.__dev.visible(label) ? label.innerText.replace(/\s+/g, ' ').trim() : null;
+    });
+    for (const k of ['cap', 'chance']) if (s[k] > 844) fails.push(`390x844: #${k}Value ends at y=${s[k]}, want it on the first screen (844)`);
+    if (s.tagline) fails.push('390x844: the tagline shows above the one-sentence description, want only the sentence (Phone.dc.html)');
+    if (JSON.stringify(s.parts) !== JSON.stringify(['Meets target', 'quiet if unchanged'])) fails.push(`390x844: #quietBadge shows ${JSON.stringify(s.parts)}, want two lines "Meets target" and "quiet if unchanged"`);
+    if (s.result !== 'Result') fails.push(`390x844: the sticky bar's result link reads ${JSON.stringify(s.result)}, want a visible "Result"`);
+    infos.push(`390x844: cap ends at ${s.cap}, catch rate at ${s.chance}`);
+  });
+  // Noisy values: a visible mark, and badges that wrap as a whole.
+  for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844, dpr: 2, mobile: true }]) {
+    await withPage(vp, async (page) => {
+      await load(page, '/?differ=5&loss=10');
+      const s = await inPage(page, () => {
+        const D = window.__dev;
+        const lines = (el) => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size;
+        };
+        return {
+          chart: [...document.querySelectorAll('#plot .c-same.noisy')].map((c) => D.visible(c.querySelector('.warn-mark'))),
+          table: [...document.querySelectorAll('#outcomes td.noisy')].map((c) => !!c.querySelector('.warn-mark')),
+          quiet: document.querySelectorAll('#plot .c-same:not(.noisy) .warn-mark, #outcomes td:not(.noisy) .warn-mark').length,
+          badges: [...document.querySelectorAll('#plot .c-cap .badge')].map((b) => [b.textContent, lines(b)]),
+        };
+      });
+      const where = `${vp.width} /?differ=5&loss=10`;
+      if (s.chart.length !== 2 || !s.chart.every(Boolean)) fails.push(`${where}: noisy chart values with a visible mark: ${JSON.stringify(s.chart)}, want two, both marked`);
+      if (s.table.length !== 2 || !s.table.every(Boolean)) fails.push(`${where}: noisy table values with a mark: ${JSON.stringify(s.table)}, want two, both marked`);
+      if (s.quiet) fails.push(`${where}: ${s.quiet} quiet value(s) carry the noisy mark`);
+      for (const [text, n] of s.badges) if (n !== 1) fails.push(`${where}: the chart badge "${text}" breaks over ${n} lines`);
+    });
+  }
+  // The Same-1 summary is one text item, and the command links in the controls move focus to the command.
+  await withPage({ width: 390, height: 844, dpr: 2, mobile: true, reducedMotion: 'reduce' }, async (page) => {
+    await load(page, '/');
+    const summary = await page.evaluate(() => {
+      const s = document.querySelector('#differRanges summary');
+      return { text: [...s.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).length, spans: s.querySelectorAll(':scope > span').length };
+    });
+    if (summary.text || summary.spans !== 1) fails.push(`390: the Same-1 summary has ${summary.text} loose text node(s) and ${summary.spans} span(s), want its label in one span`);
+    for (const id of ['otherSize', 'otherDiffer']) {
+      const ok = await page.evaluate((i) => {
+        const a = document.getElementById(i);
+        if (!a || a.getAttribute('href') !== '#reproduce') return false;
+        a.click();
+        return document.activeElement?.id === 'cmd';
+      }, id);
+      if (!ok) fails.push(`390: #${id} does not link to #reproduce and focus the command`);
+    }
   });
   return { fails, infos };
 }
@@ -1728,6 +2204,12 @@ const CHECKS = [
   ['modes', checkModes],
   ['copy-fallback', checkCopyFallback],
   ['cost', checkCost],
+  ['recommend', checkRecommend],
+  ['noisy-callout', checkNoisyCallout],
+  ['honest-caption', checkHonestCaption],
+  ['phone-jump', checkPhoneJump],
+  ['chart-rows', checkChartRows],
+  ['readout-fit', checkReadoutFit],
 ];
 
 function parseArgs(argv) {
