@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the studies index lists Same-1, an exploratory re-count of how often two runs of one
+  unchanged setup differ, setup by setup, in records earlier studies published; the
+  plan-change recipe gives the measured `--differ` ranges by kind of setup.
+
 ## v3.8.1 (2026-12-11)
 
 - The front page (`README.md`) is rewritten in plain words, so the page on PyPI matches the
