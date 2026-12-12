@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Docs and an example only. A new recipe section,
+  [Record the model server's state next to each round](docs/recipes/check-change.md#record-the-model-servers-state-next-to-each-round),
+  puts a small probe in front of each `arci check-change` command. The probe, in
+  `examples/model_server_state/`, uses only the Python standard library. It prints one JSON
+  line about a local Ollama server (version, process uptimes, model runners and loaded
+  models), then runs the command, so the line is kept in each launch's stdout. Ollama shows
+  no cache contents, so these are stand-ins. The line changes no verdict. No change to code,
+  command, output or file format.
+
 ## v3.8.1 (2026-12-11)
 
 - The front page (`README.md`) is rewritten in plain words, so the page on PyPI matches the
