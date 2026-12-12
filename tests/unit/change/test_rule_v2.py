@@ -11,7 +11,7 @@ from random import Random
 
 import pytest
 
-from arci.change_rule import Cluster, Design, RoundState
+from arci.change_rule import Cluster, Design, RoundState, scope_line
 from arci.cli import main
 from arci.schema import Verdict
 from arci.stats import clopper_pearson_tail
@@ -21,18 +21,30 @@ from arci.suite_stats import SuiteRule
 F = Fraction
 
 
-def test_no_options_preserve_origin_main_bytes(capsysbinary: pytest.CaptureFixture[bytes]) -> None:
+def with_scope_line(released: str) -> str:
+    """The 3.0.0 text with the scope line of record 0036 after its one VERDICT line."""
+    verdict = "VERDICT: PASS (exit 0)\n"
+    assert released.count(verdict) == 1
+    return released.replace(verdict, verdict + scope_line(1) + "\n")
+
+
+def test_no_options_print_origin_main_bytes_plus_the_scope_line(
+    capsysbinary: pytest.CaptureFixture[bytes],
+) -> None:
     fixture = json.loads(Path(__file__).with_name("test_rule_v2_origin_main.json").read_bytes())
     assert fixture["revision"] == "40b35bcfe6f4f6c008e36b00008b19f095ed359b"
     root = Path(fixture["argv"][-1])
+    # Record 0036: stdout and verdict.txt gain one line; every other file keeps its bytes.
+    files = dict(fixture["files"])
+    files["verdict.txt"] = with_scope_line(files["verdict.txt"])
     # The original absolute path is itself sealed. Exclusively own the parent for this run.
     root.parent.mkdir(mode=0o700)
     try:
         assert main(fixture["argv"]) == 0
-        assert capsysbinary.readouterr().out == fixture["stdout"].encode()
+        assert capsysbinary.readouterr().out == with_scope_line(fixture["stdout"]).encode()
         assert {
             str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()
-        } == {name: blob.encode() for name, blob in fixture["files"].items()}
+        } == {name: blob.encode() for name, blob in files.items()}
     finally:
         shutil.rmtree(root.parent)
 

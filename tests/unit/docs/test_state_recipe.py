@@ -138,10 +138,14 @@ def test_readme_names_the_stand_ins_and_llama_server() -> None:
 
 def test_changelog_entry_is_docs_and_example_only() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    # The entry sits in the newest section, next to other entries of the same release.
     first = re.search(r"^## .+$", changelog, re.M)
-    assert first is not None and first[0] == "## Unreleased"
-    entry = " ".join(section(changelog, "## Unreleased").split())
-    assert f"(docs/recipes/check-change.md{ANCHOR})" in entry
+    assert first is not None
+    bullets = re.split(r"\n(?=- )", section(changelog, first[0]))
+    found = [b for b in bullets if f"(docs/recipes/check-change.md{ANCHOR})" in b]
+    assert len(found) == 1
+    entry = " ".join(found[0].split())
+    assert entry.startswith("- Docs and an example only.")
     assert "`examples/model_server_state/`" in entry
     assert "The line changes no verdict." in entry
     assert entry.endswith("No change to code, command, output or file format.")

@@ -17,7 +17,7 @@ from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, StrictInt, ValidationError, field_validator, model_validator
 
-from arci.change_rule import ChangeLook, errored_round_flags, markdown_label, rate
+from arci.change_rule import ChangeLook, errored_round_flags, markdown_label, rate, scope_line
 from arci.hashing import hash_record
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
@@ -768,6 +768,8 @@ def render_interval(decision: IntervalDecision, *, markdown: bool = False) -> st
     if not (rule and last and reasons == last.reasons(rule)):
         reasons = tuple(label(reason) for reason in reasons)
     lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})"]
+    if rule and last and decision.verdict is not Verdict.ERROR:
+        lines.append(scope_line(len(rule.tasks)))
     if rule and last:
         lines.append(
             f"95% interval for the mean pass-rate loss (old minus new): {last.interval()}."

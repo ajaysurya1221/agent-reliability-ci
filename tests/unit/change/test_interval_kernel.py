@@ -40,6 +40,7 @@ from arci.change_interval import (
     smallest_rounds,
     stake_unit,
 )
+from arci.change_rule import scope_line
 from arci.importers import OutcomeError
 from arci.schema import EXIT_CODES, Verdict
 from arci.suite_stats import SuitePlanError
@@ -902,20 +903,21 @@ def test_render_names_the_interval_then_the_rule() -> None:
     assert decision.verdict is Verdict.PASS and (last.lo, last.hi) == (-10, 10)
     lines = render_interval(decision).split("\n")
     assert lines[0] == "VERDICT: PASS (exit 0)"
-    assert lines[1] == (
+    assert lines[1] == scope_line(50)
+    assert lines[2] == (
         "95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points."
     )
-    assert lines[2] == (
+    assert lines[3] == (
         "Interval rule (arci-change/3): block above 2.0 points, pass below "
         "5.0 points, stake 24/64, 50 tasks, 5 planned rounds."
     )
-    assert lines[3] == (
+    assert lines[4] == (
         f"Mean loss is below the registered pass margin of 5.0 points: the upper limit reached "
         f"{points(last.hi)} points."
     )
-    assert lines[4] == f"Rule SHA-256: {rule.digest()}"
-    assert lines[5] == "Evaluated through round 4 of 5. Limits include earlier complete round ends."
-    assert len(lines) == 6
+    assert lines[5] == f"Rule SHA-256: {rule.digest()}"
+    assert lines[6] == "Evaluated through round 4 of 5. Limits include earlier complete round ends."
+    assert len(lines) == 7
     assert render_interval(decision, markdown=True) == render_interval(decision)
     replay = render_replay(decision)
     assert replay == render_interval(decision) + "\n" + ci.assumptions()
@@ -951,7 +953,7 @@ def test_render_both_limits_block_and_inconclusive() -> None:
     assert last.lo != NO_LOWER and last.hi != NO_UPPER
     assert (
         f"(old minus new): {points(last.lo)} to {points(last.hi)} points."
-        in render_interval(both).split("\n")[1]
+        in render_interval(both).split("\n")[2]
     )
 
 
@@ -1037,9 +1039,9 @@ def test_render_prints_the_sealed_reasons() -> None:
     # Reasons this module did not write are escaped for the output they go to.
     odd = decision_with(rule, look, reasons=("bad\x1b[31m | <b>", "second"))
     lines = render_interval(odd).split("\n")
-    assert lines[3:5] == ["bad\\x1b[31m | <b>", "second"]
+    assert lines[4:6] == ["bad\\x1b[31m | <b>", "second"]
     marked = render_interval(odd, markdown=True).split("\n")
-    assert "<" not in marked[3] and "|" not in marked[3] and marked[4] == "second"
+    assert "<" not in marked[4] and "|" not in marked[4] and marked[5] == "second"
     assert "second" in render_replay(odd) and block_sentence not in render_replay(odd)
 
 
