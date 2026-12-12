@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.9.0 (2026-12-12)
+## Unreleased
 
 - **Provisional:** a "rounds differ" line for the interval rule (design record 0032). The
   rule's bound is proved for task pairs that vary independently within a round, with the
@@ -22,6 +22,9 @@
   evidence that the rounds agree.
   [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
   [Design record 0032](docs/design/0032-rounds-differ.md)
+
+## v3.9.0 (2026-12-12)
+
 - Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
   line, ARCI prints `This covers the 20 tasks you gave. Behaviour that no task tests is not
   covered.` (`1 task` for one task). The line is printed for PASS, BLOCK and INCONCLUSIVE,
