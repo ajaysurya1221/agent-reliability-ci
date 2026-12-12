@@ -41,7 +41,7 @@ from arci.change_rule import (
 )
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
-from arci.outcome_schema import OutcomeDecision, OutcomeRule
+from arci.outcome_schema import OutcomeDecision, OutcomeRule, OutcomeTaskCounts
 from arci.outcomes import (
     decide_change,
     decide_interval,
@@ -51,6 +51,7 @@ from arci.outcomes import (
     rule_of,
     rule_sha256,
 )
+from arci.per_task import TaskCounts, warning_markdown
 from arci.schema import Verdict
 from arci.suite_schedule import arm_order
 
@@ -660,6 +661,17 @@ def _interval_flags(looks: Sequence[IntervalLook]) -> list[str]:
 
 
 def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | IntervalReport:
+    return verified_report(campaign, redact_task_ids=redact_task_ids)[0]
+
+
+def verified_report(
+    campaign: Path, *, redact_task_ids: bool = False
+) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
+    """The verified report and the per-task counts of its warning (record 0038).
+
+    The counts hold (label, losses, wins) for every registered task through the evaluated
+    rounds. The Markdown prints the warning from them; the JSON report never holds them.
+    """
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
@@ -727,7 +739,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
         spend = _spend(lines, plan, 0, paths, manifest, failure)
         if not failure or not spend or spend.reasons:
             raise ValueError("incomplete discovery failure")
-        return Report(
+        report = Report(
             schema="arci-change-report/1",
             verdict="ERROR",
             exit_code=3,
@@ -755,6 +767,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
             provenance=provenance,
             replay="Run `arci change-report .` to verify the discovery failure.",
         )
+        return report, ()
     plan = _object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
@@ -826,7 +839,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
             base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
             stop_text = f"{base} ({', '.join(spend.reasons)})"
         labels = _labels(rule, redact_task_ids)
-        return IntervalReport(
+        interval_report = IntervalReport(
             schema="arci-change-report/2",
             verdict=verdict.value,
             exit_code=code,
@@ -868,6 +881,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
             else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
             "in round order. Exclude discovery.",
         )
+        return interval_report, _task_counts(tasks, labels)
     explanation = {
         Verdict.ERROR: (
             f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
@@ -899,7 +913,7 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
         base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
         stop_text = f"{base} ({named})" if named else base
     threshold = "40" if isinstance(rule, ChangeRule) else str(rule_of(rule).threshold)
-    return Report(
+    report = Report(
         schema="arci-change-report/1",
         verdict=verdict.value,
         exit_code=code,
@@ -936,6 +950,13 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
         else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
     )
+    return report, _task_counts(tasks, labels)
+
+
+def _task_counts(
+    tasks: Sequence[OutcomeTaskCounts], labels: Mapping[str, str]
+) -> tuple[TaskCounts, ...]:
+    return tuple((labels[t.task_id], t.counts.minus, t.counts.plus) for t in tasks)
 
 
 def _limit(j: int) -> str:
@@ -994,7 +1015,15 @@ def _scope(r: Report | IntervalReport) -> list[str]:
     return [scope_line(tasks), ""]
 
 
-def markdown(r: Report | IntervalReport) -> str:
+def _warning(r: Report | IntervalReport, tasks: Sequence[TaskCounts]) -> list[str]:
+    """The per-task warning section (record 0038); never for ERROR or before a round."""
+    if r.verdict == Verdict.ERROR.value or not r.rounds or not tasks:
+        return []
+    return ["", *warning_markdown(tasks, r.rounds, label=markdown_label)]
+
+
+def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> str:
+    """The report as Markdown. tasks, from verified_report, adds the per-task warning."""
     lines = [
         f"## VERDICT: {r.verdict} (exit {r.exit_code})",
         "",
@@ -1078,6 +1107,7 @@ def markdown(r: Report | IntervalReport) -> str:
     lines.extend(r.flags)
     lines += ["", "### Tasks lost in two or more rounds", ""]
     lines.extend([f"- {markdown_label(t)} ({n} losses)" for t, n in r.losses.items()] or ["None."])
+    lines.extend(_warning(r, tasks))
     if r.critical_losses:
         lines += ["", "### Critical tasks", ""]
         lines.extend(
@@ -1127,10 +1157,10 @@ def change_report(
         if markdown_path and json_path and _same_destination(markdown_path, json_path):
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
-        report = build_report(campaign, redact_task_ids=redact_task_ids)
+        report, tasks = verified_report(campaign, redact_task_ids=redact_task_ids)
         for path in paths:
             content = (
-                markdown(report)
+                markdown(report, tasks)
                 if path == markdown_path
                 else json.dumps(asdict(report), indent=2)
                 .replace("&", "\\u0026")
@@ -1150,7 +1180,7 @@ def change_report(
                 finally:
                     tmp.unlink(missing_ok=True)
         if not paths:
-            sys.stdout.write(markdown(report))
+            sys.stdout.write(markdown(report, tasks))
             sys.stdout.flush()
         return report.exit_code
     except BrokenPipeError:

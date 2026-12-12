@@ -54,6 +54,7 @@ from arci.change_rule import (
     render_change,
     rule_fields,
     scope_line,
+    task_warning,
 )
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
@@ -1240,6 +1241,9 @@ def _run(
         emit("Tasks lost in two or more rounds:")
     for task in losses:
         emit(f"  {escape_terminal(task.task_id)}: {task.counts.minus} losses")
+    # Record 0038: printed for every rule, never sealed, and the verdict stays as it is.
+    for line in task_warning(decision.tasks, decision.last_round_evaluated, decision.verdict):
+        emit(line)
     return decision.exit_code
 
 

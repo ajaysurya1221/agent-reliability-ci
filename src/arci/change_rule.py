@@ -23,6 +23,7 @@ from arci.outcome_schema import (
     OutcomeRule,
     OutcomeTaskCounts,
 )
+from arci.per_task import warning_lines
 from arci.schema import EXIT_CODES, Model, Sealed, Sha256, Verdict
 from arci.suite_schema import parse_rational
 from arci.suite_stats import SuitePlanError, wealth_text
@@ -488,6 +489,24 @@ def scope_line(tasks: int) -> str:
     return f"This covers the {tasks} {noun} you gave. Behaviour that no task tests is not covered."
 
 
+def task_warning(
+    tasks: Sequence[OutcomeTaskCounts],
+    rounds: int,
+    verdict: Verdict,
+    label: Callable[[str], str] = escape_terminal,
+) -> list[str]:
+    """The per-task warning lines of record 0038 for a verdict, or none.
+
+    None for ERROR or before an evaluated round. Losses and wins are the counts of each
+    registered task through the evaluated rounds; errored pairs are left out. The lines are
+    printed, never sealed: no reason, record, digest or report field holds them.
+    """
+    if verdict is Verdict.ERROR or not rounds or not tasks:
+        return []
+    counts = [(t.task_id, t.counts.minus, t.counts.plus) for t in tasks]
+    return warning_lines(counts, rounds, label=label)
+
+
 def markdown_label(value: str) -> str:
     # Numeric character references make opaque identifiers inert in GFM table cells,
     # including embedded pipes, links, mentions and HTML tags.
@@ -566,4 +585,9 @@ def errored_round_flags(history: Sequence[ChangeLook]) -> list[str]:
 
 def render_replay(decision: ChangeDecision, *, markdown: bool = False) -> str:
     result = render_change(decision, markdown=markdown)
-    return result + "\n" + assumptions(decision.rule.cluster) if decision.rule else result
+    if decision.rule is None:
+        return result
+    rounds = decision.last_round_evaluated if decision.history else 0
+    label = markdown_label if markdown else escape_terminal
+    warning = task_warning(decision.tasks, rounds, decision.verdict, label)
+    return "\n".join([result, *warning, assumptions(decision.rule.cluster)])

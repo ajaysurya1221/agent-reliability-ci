@@ -157,6 +157,29 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## Unreleased
+
+This change adds printed output and changes no rule, record format or exit status. See
+[record 0038](design/0038-per-task-warning.md).
+
+After every check-change verdict that evaluated at least one round, a few printed lines list
+the tasks that got worse on their own, checked across all registered tasks at a false
+discovery rate of at most 1 in 40, or say `None flagged.`; they also give the losses one task
+alone needs to be flagged, the rounds evaluated and, for a shorter run, that it could flag no
+task or the smallest group it could flag together. On `arci check-change` stdout and in
+`verdict.txt` they follow the tasks lost in two or more rounds, for every rule, including a
+campaign without options. `arci verdict` prints them before the conditions when it replays
+an `arci-change/2` or `arci-change/3` rule; on `arci-outcomes/1` rules it is unchanged. The
+`arci change-report` Markdown, which is also the Action's job summary, gains a section
+`### Tasks that got worse on their own` after the tasks lost in two or more rounds. Nothing
+is printed for ERROR or when no round was evaluated.
+
+Nothing stored changes: no sealed reason, decision record, rule digest, manifest, plan, JSON
+report field or exit status. A campaign without options no longer prints the bytes of 3.9.0:
+stdout and `verdict.txt` gain these lines, and every other file keeps its bytes. Campaigns
+made by 3.9.0 and earlier keep their own transcript, without the lines, and still verify with
+`arci change-report` with the same exit status and JSON report.
+
 ## 3.9.0
 
 3.9.0 changes printed output and no rule, record format or exit status. See

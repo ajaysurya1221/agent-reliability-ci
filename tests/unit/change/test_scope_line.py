@@ -27,6 +27,7 @@ from arci.change_rule import (
 from arci.change_rule import from_mapping as change_from_mapping
 from arci.cli import main
 from arci.outcomes import decide_change, load_registered_rule
+from arci.per_task import CAVEAT
 from arci.schema import Verdict
 from tests.unit.action.test_change_mode import outputs
 from tests.unit.action.test_interval_inputs import campaign as action_campaign
@@ -406,6 +407,15 @@ def with_scope_paragraph(released: str, tasks: int) -> str:
     return f"{heading}\n\n{scope_line(tasks)}\n\n{rest}"
 
 
+def without_warning(text: str) -> str:
+    """The Markdown without the per-task warning section of record 0038."""
+    start = text.find("\n\n### Tasks that got worse on their own\n")
+    if start < 0:
+        return text
+    end = text.index(CAVEAT + "\n", start) + len(CAVEAT)
+    return text[:start] + text[end:]
+
+
 def test_campaigns_from_an_earlier_release_still_verify(tmp_path: Path) -> None:
     # Those campaigns hold the absolute paths they were made in, so they are not kept in the
     # repository. The stripped and resealed campaigns above run every time instead.
@@ -427,7 +437,7 @@ def test_campaigns_from_an_earlier_release_still_verify(tmp_path: Path) -> None:
         tasks = built.pairs // built.rounds
         released = source / kind / "report-381.md"
         if released.is_file():
-            assert text == with_scope_paragraph(released.read_text(), tasks), kind
+            assert without_warning(text) == with_scope_paragraph(released.read_text(), tasks), kind
 
 
 # --- the Action -------------------------------------------------------------------------
