@@ -157,7 +157,10 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## Unreleased
+## 3.9.0
+
+3.9.0 changes printed output and no rule, record format or exit status. See
+[record 0037](design/0037-v3.9.0-release.md).
 
 Every check-change verdict gains one printed line directly under its `VERDICT:` line:
 `This covers the N tasks you gave. Behaviour that no task tests is not covered.` (`1 task`
