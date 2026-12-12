@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.9.0 (2026-12-12)
 
 - Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
   line, ARCI prints `This covers the 20 tasks you gave. Behaviour that no task tests is not
@@ -25,6 +25,7 @@
 - Docs: the studies index lists Same-1, an exploratory re-count of how often two runs of one
   unchanged setup differ, setup by setup, in records earlier studies published; the
   plan-change recipe gives the measured `--differ` ranges with a link.
+- [Release record](docs/design/0037-v3.9.0-release.md)
 
 ## v3.8.1 (2026-12-11)
 
