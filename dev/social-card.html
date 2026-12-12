@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=1200">
+<title>ARCI social card (1200x630)</title>
+<!-- Source of ../social-card.png. Render with: node dev/card.mjs -->
+<style>
+:root{
+  --bg:#0D1117;--panel:#151C26;--line:#3D444D;--panel-line:#30363D;
+  --ink:#F2F6FA;--soft:#C9D1D9;--muted:#9BA7B4;--faint:#8B98A7;
+  --block:#FF9F45;--pass:#6CB6FF;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{width:1200px;height:630px}
+body{
+  margin:0;overflow:hidden;position:relative;color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  background:
+    radial-gradient(700px 420px at 100% 0,rgb(255 159 69 / .14),transparent 70%),
+    radial-gradient(600px 360px at 0 100%,rgb(108 182 255 / .08),transparent 70%),
+    var(--bg);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+p{margin:0}
+
+/* 64px safe area: brand row, two columns, bottom row.
+   The 378px panel (1px border, 28px padding) leaves exactly 320px for the bar. */
+.frame{
+  position:absolute;inset:64px;display:grid;
+  grid-template-columns:minmax(0,1fr) 378px;grid-template-rows:48px minmax(0,1fr) 52px;column-gap:58px;
+}
+
+.brand{grid-column:1/-1;display:flex;align-items:center}
+.brand svg{width:48px;height:48px;flex:none;display:block}
+.brand strong{font-size:40px;font-weight:700;letter-spacing:-.036em;line-height:1;margin-left:16px;color:var(--ink)}
+.brand i{width:1px;height:28px;background:var(--line);margin:0 20px 0 22px}
+.brand span{font-size:22px;color:var(--muted);letter-spacing:-.005em}
+
+.copy{grid-column:1;align-self:center;padding-bottom:6px}
+.eyebrow{font:17px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{margin:22px 0 0;font-size:60px;line-height:68px;font-weight:700;letter-spacing:-.028em;color:var(--ink);text-wrap:balance;max-width:620px}
+.sub{margin-top:24px;font-size:25px;line-height:1.4;color:var(--soft);letter-spacing:-.006em}
+
+.panel{
+  grid-column:2;align-self:center;padding:28px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--panel-line);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .035),0 24px 48px -20px rgb(0 0 0 / .65);
+}
+.label,.foot-note{font-family:var(--mono);text-transform:uppercase;color:var(--muted)}
+.label{font-size:14px;line-height:18px;letter-spacing:.08em}
+.big{display:flex;align-items:baseline;gap:12px;margin-top:10px;line-height:1}
+.big b{font-size:96px;font-weight:680;letter-spacing:-.035em;line-height:76px;color:var(--ink)}
+.big span{font-size:26px;color:var(--soft);letter-spacing:-.01em}
+
+/* Outcome bar: BLOCK, INCONCLUSIVE, PASS; dashed tick at the 80% target */
+.meter{position:relative;width:320px;margin-top:18px;padding-bottom:23px}
+.bar{display:flex;gap:2px;height:14px}
+.bar span{flex:0 0 0;min-width:3px}
+.bar span:first-child{border-radius:3px 0 0 3px}
+.bar span:last-child{border-radius:0 3px 3px 0}
+.bar .block{flex-grow:94.3;background:var(--block)}
+.bar .inc{flex-grow:4.8;background:repeating-linear-gradient(45deg,#6E7B8C 0 3px,#8995A5 3px 5px)}
+.bar .pass{flex-grow:.9;background:var(--pass)}
+.tick{position:absolute;left:80%;top:-5px;height:24px;width:0;border-left:1.5px dashed var(--ink);transform:translateX(-.75px)}
+.tick-label{position:absolute;left:80%;top:25px;transform:translateX(-50%);font:13px/1 var(--mono);color:var(--muted);white-space:nowrap}
+
+.claim{margin-top:14px;font-size:18px;line-height:1.38;color:var(--ink);letter-spacing:-.006em}
+.null{margin-top:8px;font-size:16px;line-height:1.4;color:var(--soft)}
+/* 11px keeps the footer on one line: Cascadia Mono needs about 313px of the 320px */
+.foot-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--panel-line);font-size:11px;line-height:1.3;letter-spacing:.02em;white-space:nowrap}
+
+.foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.pip{font:22px/26px var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;white-space:nowrap}
+.pip span{color:var(--faint)}
+.url{font:18px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.label{font:600 19px/24px var(--sans);letter-spacing:0;text-transform:none;color:var(--soft)}.panel{padding:22px 28px}.big{margin-top:6px}.big b{font-size:76px;line-height:62px}.big span{font-size:24px}.meter{margin-top:14px}.claim{font-size:22px;line-height:1.3;margin-top:10px}.null{font-size:18px;line-height:1.3}.tick-label{font-size:15px}.foot-note{font-size:14px;white-space:normal;margin-top:10px;padding-top:8px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="brand">
+    <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#0D1117" stroke="#3D444D" stroke-width="1"/><rect x="19" y="10" width="18" height="15" rx="3" fill="#4493F8"/><path d="M28 26v5" stroke="#3D444D" stroke-width="2.5" stroke-linecap="round"/><rect x="20.25" y="32.25" width="15.5" height="12.5" rx="2.5" fill="none" stroke="#E0702A" stroke-width="2.5"/></svg>
+    <strong>arci</strong><i></i><span>Agent Reliability CI</span>
+  </div>
+
+  <div class="copy">
+    <p class="eyebrow">AI agent eval calculator · interval rule</p>
+    <h1>How many runs do I need to catch a drop?</h1>
+    <p class="sub">Know if a change made your AI agent worse,<br> before you ship it.</p>
+  </div>
+
+  <div class="panel">
+    <p class="label">Example: 96 tasks, <span class="nw">5-point</span> drop,<br>10% same-version disagreement</p>
+    <p class="big"><b>30</b><span>rounds at most</span></p>
+    <div class="meter">
+      <div class="bar"><span class="block"></span><span class="inc"></span><span class="pass"></span></div>
+      <span class="tick"></span>
+      <span class="tick-label">80% target</span>
+    </div>
+    <p class="claim">Projected to catch a real <span class="nw">5-point</span> drop about 94 times in 100.</p>
+    <p class="null">If nothing changed: CI red in 0 of 20,000 simulated campaigns.</p>
+    <p class="foot-note">Projection · 20,000 simulated campaigns per cap</p>
+  </div>
+
+  <div class="foot">
+    <p class="pip"><span>$</span> pip install agent-reliability-ci</p>
+    <p class="url">ajaysurya1221.github.io/agent-reliability-ci</p>
+  </div>
+</div>
+</body>
+</html>
