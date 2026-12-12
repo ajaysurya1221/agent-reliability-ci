@@ -19,6 +19,7 @@ import yaml
 FAKE = Path(__file__).with_name("blind_fake.py").absolute()
 REGISTRATION = ("rule.yaml", "rule.sha256", "plan.json")
 ARMS = ("baseline", "candidate")
+SCOPE_20 = "This covers the 20 tasks you gave. Behaviour that no task tests is not covered."
 
 
 class Launch(TypedDict):
@@ -286,7 +287,12 @@ def test_blind_item_06_manual_verdict(tmp_path: Path, fmt: str) -> None:
     decision = result.decision(4)
     for key in ("last_round_evaluated", "stopped_at_round", "history", "tasks"):
         assert decision[key] == reference[key], key
-    assert manual.stdout.strip() in result.cli.stdout
+    # Record 0036: the campaign shows this block with one line added after its VERDICT line.
+    lines = manual.stdout.strip().split("\n")
+    (at,) = [i for i, line in enumerate(lines) if line.startswith("VERDICT: ")]
+    lines.insert(at + 1, SCOPE_20)
+    assert "\n".join(lines) in result.cli.stdout
+    assert "This covers" not in manual.stdout
 
 
 def test_blind_item_07_all_losses_block(tmp_path: Path) -> None:
