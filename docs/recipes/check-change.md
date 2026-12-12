@@ -152,6 +152,34 @@ Each such pair counts against both PASS and BLOCK. The rule allows one percent o
 registered pairs to have errors, rounded up to a whole pair. If the total exceeds
 that allowance, ARCI reports ERROR at the end of the round.
 
+## Record the model server's state next to each round
+
+A model server that stays up across launches, such as a local Ollama, can carry state from
+one launch to the next. To keep a record of it, copy the example probe
+[`ollama_state.py`](../../examples/model_server_state/ollama_state.py) into your project and
+put it in front of each command:
+
+```sh
+arci check-change \
+  --baseline 'python3 ollama_state.py -- env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'python3 ollama_state.py -- env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
+  --max-rounds 20 --provenance --out-dir prompt-comparison
+```
+
+The probe prints one JSON line, then runs your command in its place, so the process, its
+timeout and its exit status are your command's own. The line is the first line of
+`discovery/baseline.stdout`, and of `baseline.stdout` and `candidate.stdout` in each
+`round-NNN/` folder. It holds the time, the arm and round, the server's version and uptime,
+each model runner's process ID and uptime, and the loaded models with their expiry time.
+Ollama shows no cache contents, so these are stand-ins. A new runner process means a fresh
+cache. If the probe cannot reach the server, the line says so and your command still runs.
+
+The line changes no verdict. In the version-2 campaign format, here chosen with
+`--provenance`, `manifest.json` hashes these files as launch output. `arci change-report`
+never prints launch output. The Action uploads it only with `include-launch-output: 'true'`.
+The [example's README](../../examples/model_server_state/README.md) lists the fields, what
+they leave out, the llama-server equivalents and a short script that tabulates the lines.
+
 ## Using promptfoo
 
 With `--format promptfoo`, have each command run one prompt with one provider, use
@@ -213,6 +241,11 @@ most 2.5%. These bounds require all of the following.
 A new file can contain old model answers from a response cache. A command can also create
 a fresh hard link, a new name for an old results file. File contents and matching outcomes
 cannot tell you whether the model ran again. Disable caches and have the command write new results.
+
+A model server shared across launches can carry state from one launch to the next, such as a
+warm cache; ARCI cannot see it, its bound assumes the rounds are independent, and
+[recording the server's state](#record-the-model-servers-state-next-to-each-round) lets you
+check afterwards.
 
 Use test commands you trust. A command runs with your permissions and can deliberately
 rewrite ARCI's own files while it reads them. ARCI checks for changes at specific times.
