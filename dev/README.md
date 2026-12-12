@@ -3,9 +3,11 @@
 These are tools for maintainers of the calculator page. The page does not load any of them:
 `index.html` is self-contained, and `social-card.png` is the only other file it points to.
 
-You need Node 24 (tested with Node 24.23), git, and Chrome or Edge. Nothing needs installing:
-the scripts use only Node built-ins. Run every command from the repository root (the folder
-that holds `index.html`).
+You need Node 24 (tested with Node 24.23; the scripts also ran on Node 22.23), git, and Chrome
+or Edge. Nothing needs installing: the scripts use only Node built-ins. Run every command from
+the repository root (the folder that holds `index.html`). The browser scripts take the browser
+from `CHROME_PATH` or `--chrome`. Chrome refuses to start as root without `--no-sandbox`, so in a
+container that runs as root, point `CHROME_PATH` at a small wrapper script that adds that flag.
 
 ## Files
 
@@ -17,7 +19,7 @@ that holds `index.html`).
 | `prerender.mjs` | Copies the page's default JavaScript render into the no-JavaScript regions of `index.html`. `--check` only reports whether anything would change. |
 | `serve.mjs` | Serves the page locally for browser testing. |
 | `cdp.mjs` | Small Chrome DevTools Protocol client used by the browser scripts. |
-| `browser-checks.mjs` | Checks the page's behaviour in a real browser. |
+| `browser-checks.mjs` | Checks the page's behaviour in a real browser, including the recommendation rule, the note on noisy caps, the real-drop caption, the cost field, the phone jump links, even compare rows, and a readout that fits: no empty band in the desktop card and the answer on a phone's first screen. `--list` prints every check. |
 | `shots.mjs` | Saves screenshots of the page to a folder. |
 
 `browser-checks.mjs` and `shots.mjs` both use `dev/cdp.mjs` and `dev/serve.mjs`.

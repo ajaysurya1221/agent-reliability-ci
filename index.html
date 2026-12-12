@@ -134,6 +134,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --block-text:#9C3A06;--pass-text:#0B57D0;--tint-block:#FFF4EC;--tint-pass:#EAF2FE;
  --focus:#0B57D0;--btn-bg:#0B57D0;--btn-ink:#FFFFFF;--btn-hover:#0A4CB8;
  --edge:transparent;--mark-edge:transparent;--rule-line:#30363D;
+ --warn-text:#8A5A00;--warn-line:#B7860B;
  --shadow-card:0 1px 2px rgb(16 22 29 / .05),0 10px 28px -16px rgb(16 22 29 / .16);
  --shadow-display:0 28px 56px -28px rgb(16 22 29 / .55),0 2px 8px rgb(16 22 29 / .08);
  --glow-top:rgb(31 111 235 / .08);
@@ -148,6 +149,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --block-text:#FF9F45;--pass-text:#6CB6FF;--tint-block:#2C2929;--tint-pass:#1F2E40;
  --focus:#6CB6FF;--btn-bg:#6CB6FF;--btn-ink:#0D1117;--btn-hover:#8CC6FF;
  --edge:#3D444D;--mark-edge:#3D444D;
+ --warn-text:#F5C451;--warn-line:#7A5A14;
  --shadow-card:inset 0 1px 0 rgb(255 255 255 / .03);
  --shadow-display:0 32px 64px -32px rgb(0 0 0 / .8);
  --glow-top:rgb(108 182 255 / .07);
@@ -159,6 +161,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --block:#FF9F45;--pass:#6CB6FF;--inc:#6E7B8C;--inc-hatch:#8995A5;
  --block-text:#FF9F45;--pass-text:#6CB6FF;--tint-block:#2C2929;--tint-pass:#1F2E40;
  --focus:#6CB6FF;--btn-bg:#6CB6FF;--btn-ink:#0D1117;--btn-hover:#8CC6FF;
+ --warn-text:#F5C451;--warn-line:#7A5A14;
  color:var(--ink);background-color:#0D1117;color-scheme:dark;
 }
 
@@ -201,13 +204,15 @@ code{font-family:var(--mono)}
 .nav-links .git{fill:currentColor;stroke:none;width:1.2em;height:1.2em}
 
 /* Title band */
-.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end;padding:28px 0 16px}
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:start;padding:28px 0 16px}
 .eyebrow{font:560 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
 h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .tagline{margin-top:12px;font-size:20px;line-height:1.4;letter-spacing:-.01em;color:var(--soft);text-wrap:pretty}
 .tagline strong{color:var(--ink);font-weight:660}
 .lede{margin-top:8px;max-width:76ch;font-size:16px;line-height:1.55;color:var(--quiet);text-wrap:pretty}
-.install{border-radius:16px;padding:18px 20px 12px;border:1px solid var(--edge);box-shadow:var(--shadow-display);position:relative;overflow:hidden;isolation:isolate}
+.lede strong{color:var(--ink);font-weight:620}
+.lede-short{display:none}
+.install{margin-top:26px;border-radius:16px;padding:18px 20px 12px;border:1px solid var(--edge);box-shadow:var(--shadow-display);position:relative;overflow:hidden;isolation:isolate}
 .install::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px 200px at 100% 0,rgb(108 182 255 / .10),transparent 70%)}
 .pill{display:flex;align-items:center;gap:10px;margin-top:10px;padding:5px 5px 5px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .pill code{flex:1;min-width:0;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
@@ -215,6 +220,9 @@ h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-
 .btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:9px;background:transparent;color:var(--ink);font-size:15px;font-weight:560;white-space:nowrap}
 .btn-ghost:hover{background:rgb(255 255 255 / .06)}
 .install-meta{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--quiet)}
+.install-defs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--soft)}
+.install-defs dt{font-weight:650;color:var(--ink)}
+.install-defs dd{margin:0}
 .install-links{display:flex;flex-wrap:wrap;gap:0 22px}
 .install-links a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:560}
 .ext{font-weight:560}
@@ -224,10 +232,11 @@ h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-
 .is-done .ico-done{display:inline-block}
 
 /* Rule strip */
-.rule-note{margin-top:14px;max-width:72ch;padding:2px 0 2px 14px;border-left:3px solid var(--block);font-size:15px;line-height:1.5;color:var(--soft);text-wrap:pretty}
-.rule-note code{font-size:14px;color:var(--ink);white-space:nowrap}
-.rule-note a{font-weight:560;white-space:nowrap}
-.rule-short{display:none}
+.rule-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;list-style:none}
+.rchip{display:inline-flex;align-items:center;gap:.3em;min-height:32px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px;line-height:1.3;color:var(--soft);white-space:nowrap}
+.rchip b{font-weight:650;color:var(--ink)}
+.rchip code{font-size:12px;color:var(--ink)}
+.rule-chips a{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 2px 0 4px;font-size:13.5px;font-weight:560;white-space:nowrap}
 .rule-fig{margin-top:12px}
 .rule-fig svg{display:block;width:100%;max-width:340px;height:auto}
 .rule-truth{margin-top:4px;font-size:14px;line-height:1.4;color:var(--soft)}
@@ -265,6 +274,14 @@ h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-
 .chip-dash{border-style:dashed;border-color:var(--quiet)}
 .d-echo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-top:8px;font:13px/1.45 var(--mono);color:var(--soft)}
 .d-echo .proj{color:var(--quiet)}
+.to-scenario{display:none}
+.qbadge{display:inline-flex;flex-direction:column;padding:4px 8px;border:1px solid #2B6B47;border-radius:7px;background:#13301F;color:#7EE2A8;font:600 12.5px/1.25 var(--mono)}
+.qbadge.noisy{border-color:#7A5A14;background:#2A2210;color:#F5C451}
+.noise-note{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:14px 16px;border:1px solid #7A5A14;border-radius:12px;background:#2A2210;color:#E9D9B4;font-size:14.5px;line-height:1.5;text-wrap:pretty}
+.noise-note .icon{width:20px;height:20px;margin-top:2px;color:#F5C451}
+.noise-note strong{display:block;margin-bottom:2px;font-size:15px;font-weight:620;color:#FFE2A3}
+.noise-note code{font-size:13.5px;color:#FFE2A3}
+.rec-def{color:var(--ink)}
 .mode-line{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:10px 14px;border-left:3px solid #6CB6FF;border-radius:8px;background:#182533;font-size:14.5px;line-height:1.45;color:var(--ink)}
 .mode-line::before{content:"";flex:none;margin-top:.5em;width:8px;height:8px;border-radius:50%;background:#6CB6FF}
 .numbers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr);margin-top:14px}
@@ -295,6 +312,7 @@ h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-
 .mode-block :is(h4,h5){font-size:15px;line-height:1.55;color:var(--soft)}
 .mode-block .steps-head{margin-top:18px}
 .phone-defs{margin-top:12px;font-size:14px;line-height:1.5;color:var(--soft)}
+.phone-defs p+p{margin-top:6px}
 .phone-defs b{font-weight:650;color:var(--ink)}
 @media (min-width:690px){.phone-defs{display:none}}
 .mode-block .mono-label{margin-bottom:8px}
@@ -320,6 +338,9 @@ h1{margin-top:8px;font-size:clamp(30px,1.1rem + 2vw,44px);line-height:1.07;font-
 .stmt .lead::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:#E0702A}
 .stmt .lead.calm::before{background:#4493F8}
 .stmt b{font-size:26px;font-weight:650;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.stmt b.noisy{color:var(--warn-text)}
+.stmt strong{font-weight:650;color:var(--ink)}
+.stmt .caught{color:var(--block-text)}
 .vbar{position:relative;height:10px;margin-top:14px}
 .vbar-track{display:flex;height:100%;overflow:hidden;border-radius:3px}
 .seg{flex:none;height:100%;min-width:3px}
@@ -367,10 +388,26 @@ fieldset{min-width:0;margin:0;padding:0;border:0}
 .f-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
 .f-label{font-size:15px;font-weight:620;line-height:1.3;color:var(--ink)}
 .f-sub{margin-top:2px;font-size:14px;line-height:1.4;color:var(--soft)}
-.f-aside{font-size:14px;line-height:1.7}
 .hint{margin-top:8px;font-size:14px;line-height:1.45;color:var(--quiet);text-wrap:pretty}
 .hint strong{color:var(--ink);font-weight:620}
 .hint code{font-size:13.5px;color:var(--ink)}
+.ranges{margin-top:10px;border-top:1px solid var(--line)}
+.ranges summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font:560 13px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.ranges summary::-webkit-details-marker{display:none}
+.ranges summary .chev{color:var(--quiet);transition:transform .16s ease}
+.ranges[open] summary .chev{transform:rotate(90deg)}
+.rg-scale{position:relative;height:16px;font:560 12px/16px var(--mono);color:var(--quiet)}
+.rg-scale span{position:absolute;top:0;transform:translateX(-50%)}
+.rg-scale .rg-opt{color:var(--pass-text)}
+.rg-scale span:first-child{transform:none}
+.rg-scale span:last-child{transform:translateX(-100%)}
+.rg-row{margin-top:8px}
+.rg-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;font-size:13.5px;line-height:1.35;color:var(--soft)}
+.rg-head b{flex:none;font:600 13px/1.35 var(--mono);color:var(--ink)}
+.rg-track{position:relative;height:10px;margin-top:4px;border-radius:5px;background:var(--sunken)}
+.rg-bar{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--pass)}
+.rg-track::after{content:"";position:absolute;inset:-2px 0;background:linear-gradient(90deg,transparent calc(10% - 1px),var(--ink) 0 calc(10% + 1px),transparent 0 calc(20% - 1px),var(--ink) 0 calc(20% + 1px),transparent 0 calc(40% - 1px),var(--ink) 0 calc(40% + 1px),transparent 0);opacity:.55}
+.ranges .hint{margin-top:10px}
 .chip-mode{display:inline-flex;margin-left:6px;padding:1px 7px;border:1.5px solid var(--pass);border-radius:6px;font:600 12.5px/1.5 var(--mono);letter-spacing:.06em;color:var(--ink);vertical-align:1px}
 .select{position:relative;margin-top:8px}
 select{appearance:none;width:100%;min-height:44px;padding:0 40px 0 14px;border:1px solid var(--control);border-radius:10px;background:var(--panel);font-size:15px;font-weight:520;cursor:pointer}
@@ -387,11 +424,13 @@ fieldset:disabled .segments input{cursor:not-allowed}
 .cost-field{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .cost-row{display:flex;align-items:center;gap:10px;margin-top:8px}
 .cost-row input{width:10rem;min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:10px;background:var(--panel);font-family:var(--mono);font-size:15px}
+.cost-row input::placeholder{color:var(--quiet);opacity:1}
 .cost-live{margin-top:8px;font-size:14.5px;line-height:1.45;font-weight:560;color:var(--ink)}
 .cost-live:empty{margin:0}
 .cost-live.bad{color:var(--block-text)}
 .cost-row input[aria-invalid=true]{border-color:var(--block-text);border-width:2px}
 .echo{display:none}
+.echo-result .lbl-short{display:none}
 
 /* Compare round caps */
 .panel{padding:26px 30px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--shadow-card)}
@@ -405,7 +444,7 @@ h2,h3{text-wrap:balance}
 .switch [aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--link);color:var(--link);font-weight:640}
 .switch .fill-icon{fill:currentColor;stroke:none}
 .c-legend{margin-top:18px}
-.c-axis,.row{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 5.25rem 6.75rem 10.5rem 1.25rem;gap:0 16px;align-items:center}
+.c-axis,.row{display:grid;grid-template-columns:14rem minmax(0,1fr) 5.25rem 6.75rem 6.5rem 1.25rem;gap:0 16px;align-items:center}
 .c-axis{margin-top:14px;padding:0 12px 8px;border-bottom:1px solid var(--line);font:560 13px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--quiet)}
 .c-axis>span{text-align:right}
 .c-axis>span:first-child,.c-axis .ax-bar{text-align:left}
@@ -430,9 +469,14 @@ html[data-mode=pass] li.best .row{background:var(--tint-pass);box-shadow:inset 3
 li.best .cap-row[open] .row,li.best .cap-row summary:hover .row{background:var(--tint-block);--gap:var(--tint-block)}
 html[data-mode=pass] li.best .cap-row[open] .row,html[data-mode=pass] li.best .cap-row summary:hover .row{background:var(--tint-pass);--gap:var(--tint-pass)}
 .c-cap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;font-weight:600}
-.badge{display:inline-flex;padding:1px 7px;border:1.5px solid var(--block);border-radius:6px;font:600 12.5px/1.45 var(--mono);color:var(--ink)}
+.badge{display:inline-flex;padding:1px 7px;white-space:nowrap;border:1.5px solid var(--block);border-radius:6px;font:600 12.5px/1.45 var(--mono);color:var(--ink)}
 html[data-mode=pass] .badge{border-color:var(--pass)}
 .badge.closest{border-style:dashed;border-color:var(--quiet)}
+.badge.noisy,html[data-mode=pass] .badge.noisy{border-color:var(--warn-line);color:var(--warn-text)}
+.c-same.noisy,td.noisy{color:var(--warn-text);font-weight:650}
+.warn-mark{width:.95em;height:.95em;margin-right:.3em;vertical-align:-.1em}
+.legend .warn-key .icon{width:1em;height:1em}
+.legend .warn-key{color:var(--warn-text)}
 .c-bar{position:relative;height:14px}
 .c-bar::after{content:"";position:absolute;left:var(--target);top:50%;height:52px;transform:translateY(-50%);border-left:1.5px dashed var(--ink);opacity:.8;transition:left .24s cubic-bezier(.2,.8,.2,1)}
 .c-bar .vbar-track{border-radius:3px}
@@ -549,6 +593,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  #dataTable td::before{content:attr(data-label) / ""}
  .wrap{width:min(100% - 40px,1200px)}
  .intro{grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+ .install{margin-top:0}
  .calc-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"display" "rail" "more";gap:16px}
  #display{border-bottom:1px solid var(--edge);border-radius:20px;padding-bottom:26px}
  .more{border-top:1px solid var(--edge);border-radius:20px;padding-top:22px}
@@ -556,9 +601,12 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  #inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
  #inputs legend{position:absolute}
  html{scroll-padding-bottom:84px}
- .js .echo.away{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px -22px -24px;padding:6px 8px 6px 16px;border-radius:0 0 18px 18px;border-top:1px solid #30363D}
- .echo span{font:560 13.5px/1.35 var(--mono);color:var(--ink);min-width:0}
+ .js .echo.away{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:24px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid #30363D;box-shadow:0 -8px 24px rgb(13 17 23 / .18)}
+ #echoText{font:560 13.5px/1.35 var(--mono);color:var(--ink);min-width:0}
+ .echo-links{display:flex;flex:none;align-items:center;gap:4px}
  .echo a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;white-space:nowrap;font-weight:600}
+ .echo .echo-edit{padding:0 14px;border:1px solid var(--control);border-radius:9px;color:var(--ink);text-decoration:none}
+ .to-scenario{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;min-height:44px;margin-top:12px;padding:0 14px;border:1px solid var(--control);border-radius:10px;color:var(--ink);font-size:15px;font-weight:620;text-decoration:none}
  .c-axis{display:none}
  .c-axis-wrap{padding-top:12px}
  .row{align-items:start;grid-template-columns:minmax(0,1fr) auto 1.25rem;grid-template-areas:"cap score chev" "bar bar bar" "runs runs runs";gap:6px 12px;padding:12px}
@@ -571,7 +619,12 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .c-bar::after{height:24px}
  .limits-grid{grid-template-columns:minmax(0,1fr)}
 }
-@media (min-width:960px){.c-meta-line{display:contents}}
+@media (min-width:960px){
+ .c-meta-line{display:contents}
+ .c-cap{flex-wrap:nowrap;white-space:nowrap}
+ .r-avg,.r-max{display:block}
+ .r-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media (max-width:689px){
  .wrap{width:min(100% - 32px,1200px)}
  .descriptor,.nav-links .nav-wide,.nav-links .nav-label{display:none}
@@ -582,7 +635,13 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .intro{padding:16px 0 10px;gap:12px}
  h1{font-size:clamp(27px,7.4vw,32px);line-height:1.1;letter-spacing:-.035em}
  .tagline{margin-top:10px;font-size:17px;line-height:1.4}
- .lede{display:none}
+ .lede{margin-top:10px;font-size:15px;line-height:1.5;color:var(--soft)}
+ .tagline,.rule-chips,.install-links{display:none}
+ .lede-long{display:none}
+ .lede-short{display:inline}
+ .install{margin-top:0}
+ .install-defs{display:none}
+ .to-scenario{width:100%;min-height:46px;border-color:#EEF2F8;background:#EEF2F8;color:#0D1117}
  .install{padding:12px 12px 4px;border-radius:14px}
  .install .mono-label{display:none}
  .pill{margin-top:0;padding-left:12px}
@@ -594,9 +653,9 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .cell-cap .n-label,.cell-chance .n-label{min-height:2.7em}
  .eyebrow{display:none}
  h1{margin-top:0}
- .rule-long{display:none}
- .rule-short{display:inline}
- .rule-note{margin-top:12px;font-size:14.5px;padding-left:12px}
+ .rule-chips{margin-top:12px;gap:6px}
+ .rchip{min-height:30px;padding:3px 8px;font-size:13px}
+ .rchip code{font-size:12.5px}
  .calc{padding-top:10px}
  .display,#display{padding:20px 16px 18px;border-radius:16px}
  .more{padding:18px 16px;border-radius:16px}
@@ -613,7 +672,6 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .actions .btn-primary{width:100%}
  .rail{padding:18px 16px 20px;border-radius:16px}
  #inputs{display:block}
- .js .echo.away{margin:18px -16px -20px;border-radius:0 0 16px 16px}
  .panel{padding:20px 16px;border-radius:16px}
  .switch{width:100%}
  .switch button{flex:1;justify-content:center}
@@ -625,6 +683,8 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .foot{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:400px){
+ .echo-result .lbl-long{display:none}
+ .echo-result .lbl-short{display:inline}
  .pill code::before{content:none}
  .next-cmd{flex-wrap:wrap;padding:8px 8px 8px 12px}
  .next-cmd code{flex:1 1 100%}
@@ -644,13 +704,12 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
  .display{padding:18px 14px}
 }
 @media (min-width:690px){.nav-sr{display:none}}
-@media (min-width:960px){.rail{align-self:start}.more{align-self:stretch;display:flex;flex-direction:column}.more .actions{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}.more .ledger{padding-bottom:20px}}
+@media (min-width:960px){.rail{align-self:start}.more{align-self:start;display:flex;flex-direction:column}.more .actions{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}.more .ledger{padding-bottom:20px}}
 .cost-out{margin-top:12px;max-width:62ch}
 .mid{overflow-wrap:anywhere}
 @media (min-width:380px) and (max-width:459px){.mid{font-size:min(42px,9.8vw)}}
 .nav-links a{white-space:nowrap}
 @media (max-width:719px){.site-head .descriptor{display:none}}
-@media (min-width:324px) and (max-width:407px){.rule-note{min-height:calc(4 * 1.5em + 4px)}}
 @media (forced-colors:active){
  .segments input:checked+span,.switch [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
  .seg,.sw,.slot.full,.slot.part,.slot.list{forced-color-adjust:none}
@@ -663,7 +722,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 @media print{
  .dark-surface,.display{--bg:#FFFFFF;--panel:#FFFFFF;--line:#D0D7DE;--ink:#10161D;--soft:#3D4752;--quiet:#57606A;--block:#E8590C;--pass:#1F6FEB;--inc:#7D8590;--inc-hatch:#5E6671;--block-text:#9C3A06;--pass-text:#0B57D0;background-color:#FFFFFF;color:#10161D;box-shadow:none;border:1px solid #D0D7DE}
  .display::before,.display::after,body::before,.install::before{display:none}
- .site-head nav,.skip,#share,.btn-ghost,#restorePlan,.switch,.cost-field,.echo,#chart,.steps button{display:none!important}
+ .site-head nav,.skip,#share,.btn-ghost,#restorePlan,.switch,.cost-field,.echo,.to-scenario,#chart,.steps button{display:none!important}
  #dataTable{display:block!important}
  .display,.rail,.cmd,table{break-inside:avoid}
  body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -687,6 +746,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <symbol id="i-down-s" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 9a9 9 0 1 1 .5 7"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 13h4v8H3zm7-5h4v13h-4zm7-6h4v19h-4z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zm0 7v4m0 3h.01"/></symbol>
 <symbol id="i-table" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="M2.5 12h19M12 4v16"/></symbol>
 <symbol id="lines" viewBox="0 0 340 64"><rect class="ln-band" x="107.2" y="26" width="76.8" height="14"/><path class="ln-axis" d="M56 40H312"/><path class="ln-tick" d="M56 36v8M312 36v8"/><path class="ln-block" d="M107.2 20v26"/><path class="ln-pass" d="M184 20v26"/><text class="ln-text" x="103.2" y="15" text-anchor="end">BLOCK line</text><text class="ln-text" x="188" y="15" text-anchor="start">PASS line</text><text class="ln-text" x="56" y="60" text-anchor="middle">0</text><text class="ln-text" x="107.2" y="60" text-anchor="middle">2</text><text class="ln-text" x="184" y="60" text-anchor="middle">5</text><text class="ln-text" x="306" y="60" text-anchor="middle">10 pt</text></symbol>
 </svg>
@@ -695,9 +755,9 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <div class="wrap nav">
 <a class="identity" href="https://github.com/ajaysurya1221/agent-reliability-ci"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><rect class="tile" x=".75" y=".75" width="54.5" height="54.5" rx="13.5" fill="#0D1117"/><rect x="19" y="10" width="18" height="15" rx="3" fill="#4493F8"/><path d="M28 26v5" stroke="#3D444D" stroke-width="2.5" stroke-linecap="round"/><rect x="20.25" y="32.25" width="15.5" height="12.5" rx="2.5" fill="none" stroke="#E0702A" stroke-width="2.5"/></svg><span class="word">arci</span><span class="descriptor"><span class="sr">, </span>Agent Reliability CI</span></a>
 <nav class="nav-links" aria-label="Project">
-<a class="nav-wide" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md">README</a>
-<a class="nav-wide" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md#check-every-pull-request">GitHub Action</a>
-<a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/plan-change.md#plan-for-the-interval-rule"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="nav-label">Planner docs</span><span class="sr nav-sr">Planner docs</span></a>
+<a class="nav-wide" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md">README</a>
+<a class="nav-wide" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md#check-every-pull-request">GitHub Action</a>
+<a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="nav-label">Planner docs</span><span class="sr nav-sr">Planner docs</span></a>
 <a href="https://github.com/ajaysurya1221/agent-reliability-ci"><svg class="icon git" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.57.1.78-.25.78-.55l-.02-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18A11 11 0 0 1 12 6.02a11 11 0 0 1 2.89.39c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.13l-.01 3.18c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .5Z"/></svg><span class="nav-label">GitHub</span><span class="sr nav-sr">GitHub</span></a>
 </nav>
 </div>
@@ -708,14 +768,15 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <p class="eyebrow">AI agent eval calculator</p>
 <h1 id="pageTitle">How many runs do I need to catch a drop?</h1>
 <p class="tagline"><strong>ARCI</strong> · Know if a change made your AI agent worse, before you ship it.</p>
-<p class="lede">You change a prompt, a model or a tool. ARCI runs your own tests on the old and the new version in paired rounds and answers PASS, BLOCK or INCONCLUSIVE as an exit code.</p>
-<p class="rule-note"><span class="rule-long">This page plans the interval rule (<code>--rule interval</code>), ARCI’s opt-in rule for small drops: BLOCK needs evidence of a drop above 2 points, PASS needs evidence of a drop below 5. The default rule uses one <span class="nw">10-point</span> margin.</span><span class="rule-short">This page plans the interval rule (<code>--rule interval</code>), ARCI’s opt-in rule for small drops. The default rule uses one <span class="nw">10-point</span> margin.</span> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#interval-rule">How the rule works<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+<p class="lede"><span class="lede-long">You change a prompt, a model or a tool. ARCI runs your own tests on the old and the new version in paired rounds and answers <strong>PASS</strong>, <strong>BLOCK</strong> or <strong>INCONCLUSIVE</strong> as an exit code.</span><span class="lede-short">ARCI runs your own tests on the old and new version of your AI agent and answers PASS, BLOCK or INCONCLUSIVE.</span></p>
+<ul class="rule-chips" aria-label="The rule this page plans"><li class="rchip">opt-in <code>--rule interval</code></li><li class="rchip"><b>BLOCK:</b> drop above 2 pts</li><li class="rchip"><b>PASS:</b> drop below 5 pts</li><li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#interval-rule">How the rule works<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></li></ul>
 </div>
 <div class="install dark-surface" role="group" aria-labelledby="installTitle">
 <p class="mono-label" id="installTitle">Install</p>
 <div class="pill"><code id="installCmd">pip install <span class="nw">agent-reliability-ci</span></code><button type="button" class="btn-ghost" id="copyInstall"><svg class="icon ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon ico-done" aria-hidden="true"><use href="#i-check"/></svg><span class="btn-label">Copy</span><span class="sr"> install command</span></button></div>
-<p class="install-meta">Simulator from v3.8.0, unchanged in 3.8.1<span class="py"> · Python&nbsp;3.11 or newer</span></p>
-<p class="install-links"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md">README<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md#check-every-pull-request">GitHub Action<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+<p class="install-meta">Version 3.9.0<span class="py"> · Python&nbsp;3.11 or newer</span></p>
+<dl class="install-defs"><div><dt>Task</dt><dd>one test case</dd></div><div><dt>Round</dt><dd>every task once on old and new</dd></div><div><dt>Cap</dt><dd>the most rounds ARCI runs</dd></div></dl>
+<p class="install-links"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md">README<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md#check-every-pull-request">GitHub Action<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
 </div>
 </section>
 <section id="calculator" class="wrap calc" tabindex="-1" aria-labelledby="calcTitle">
@@ -723,22 +784,24 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <noscript><p class="nojs-note">JavaScript is off, so this shows the example: 96 tasks, 10% disagreement, a 5-point drop and an 80% target. Turn on JavaScript to change it, copy the command or share a link.</p></noscript>
 <p class="nojs-note" id="bootFail" hidden>The calculator could not start, so this shows the example: 96 tasks, 10% disagreement, a 5-point drop and an 80% target.</p>
 <div class="calc-grid">
-<!--@r:display--><article id="display" class="display dark-surface" data-render="" aria-labelledby="result" data-mode="drop" data-band="" data-met="true"><div class="d-status"><h3 id="result" tabindex="-1">Your plan · interval rule</h3><p class="chips" id="chips"><span class="chip chip-drop">Detection · BLOCK rate</span></p></div><p class="d-echo"><span id="echoLine"><span class="nw">96 tasks ·</span> <span class="nw">10% disagreement ·</span> <span class="nw">5-pt drop ·</span> <span class="nw">80% target</span></span><span class="proj">Projection, not a measurement</span></p><div class="numbers"><div class="cell cell-cap"><p class="n-label" id="capTitle">Recommended cap</p><p class="n-value"><span class="big" id="capValue">30</span><span class="unit">rounds</span></p><p class="n-sub" id="reason">Smallest listed cap that reaches your 80% target.</p></div><div class="cell cell-chance"><p class="n-label" id="metricTitle">Catches a <span class="nw">5-pt</span> drop</p><p class="n-value"><span class="mid" id="chanceValue">94.3%</span></p><p class="pill-row"><span class="vpill" id="verdictPill">BLOCK · exit 1</span></p><p class="n-sub" id="chanceSub"><span class="sub-line">of 20,000 simulated campaigns</span><span class="sub-line">95% simulation interval 93.9–94.6%</span></p></div><div class="cell cell-runs"><p class="n-label">Task runs</p><p class="n-value"><span class="runs-num" id="runsMean">3,365</span><span class="unit">on average</span></p><p class="n-sub"><span class="sub-line">if the drop is real</span>at most <b id="runsMax">5,856</b> <span class="formula" id="runsFormula">(96 × 61)</span></p></div></div><p class="n-sub cost-out" id="costOut" hidden=""></p><p class="sentence" id="sentence">With 96 tasks, running the old and new version side by side for up to 30 rounds is projected to catch a real <span class="nw">5-point</span> drop about 94 times in 100.</p><p class="phone-defs"><b>BLOCK</b>: evidence of a drop above 2 <span class="nw">points (exit 1).</span> <b>PASS</b>: evidence of a drop below <span class="nw">5 (exit 0).</span> <b>INCONCLUSIVE</b>: no decision by the <span class="nw">cap (exit 2).</span></p><div class="pair" id="pair"><div class="red-cell" id="redDropCell"><p class="stmt" id="redDrop"><span class="lead">If the drop is real,</span> CI goes red <b>99.1%</b> of the time (BLOCK 94.3%, INCONCLUSIVE 4.8%).</p><div class="vbar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:94.265%"></span><span class="seg seg-inc" data-mark="" style="width:4.815%"></span><span class="seg seg-pass" data-mark="" style="width:0.92%"></span></span><span class="tick" style="left:80%"></span></div><p class="cell-foot"><span>you want red high</span><span aria-hidden="true">BLOCK share vs 80% target</span></p></div><div class="red-cell" id="redSameCell"><p class="stmt" id="redSame"><span class="lead calm">If nothing changed,</span> CI goes red <b>0%</b> at this cap. That is 0 of 20,000 simulated campaigns.</p><div class="vbar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-pass" data-mark="" style="width:100%"></span></span></div><p class="cell-foot"><span>you want red low</span><span aria-hidden="true">same tasks and cap, no drop</span></p></div></div><p class="legend" aria-hidden="true"><span><i class="sw sw-block"></i>BLOCK · exit 1</span><span><i class="sw sw-inc"></i>INCONCLUSIVE · exit 2</span><span><i class="sw sw-pass"></i>PASS · exit 0</span><span><i class="sw sw-target"></i>80% target</span></p><p class="footnote">Red means BLOCK or INCONCLUSIVE, which fail the GitHub Action by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red. ERROR always fails and is not simulated. These are projections from 20,000 simulated campaigns per cap under the assumptions below, not guarantees. Percentages are rounded independently.</p></article><!--@/r:display-->
+<!--@r:display--><article id="display" class="display dark-surface" data-render="" aria-labelledby="result" data-mode="drop" data-band="" data-met="true"><div class="d-status"><h3 id="result" tabindex="-1">Your plan · interval rule</h3><p class="chips" id="chips"><span class="chip chip-drop">Detection · BLOCK rate</span></p></div><p class="d-echo"><span id="echoLine"><span class="nw">96 tasks ·</span> <span class="nw">10% disagreement ·</span> <span class="nw">5-pt drop ·</span> <span class="nw">80% target</span></span><span class="proj">Projection, not a measurement</span></p><a class="to-scenario" href="#scenario" data-jump="scenario">Change the scenario<svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></a><div class="numbers"><div class="cell cell-cap"><p class="n-label" id="capTitle">Recommended cap</p><p class="n-value"><span class="big" id="capValue">30</span><span class="unit">rounds</span></p><p class="pill-row"><span class="qbadge" id="quietBadge"><span>Meets target</span><span class="sr"> · </span><span>quiet if unchanged</span></span></p></div><div class="cell cell-chance"><p class="n-label" id="metricTitle">Catches a <span class="nw">5-pt</span> drop</p><p class="n-value"><span class="mid" id="chanceValue">94.3%</span></p><p class="pill-row"><span class="vpill" id="verdictPill">BLOCK · exit 1</span></p><p class="n-sub" id="chanceSub"><span class="sub-line">of 20,000 simulated campaigns</span><span class="sub-line">95% simulation interval 93.9–94.6%</span></p></div><div class="cell cell-runs"><p class="n-label">Task runs</p><p class="n-value"><span class="runs-num" id="runsMean">3,365</span><span class="unit">on average</span></p><p class="n-sub"><span class="sub-line">if the drop is real</span>at most <b id="runsMax">5,856</b> <span class="formula" id="runsFormula">(96 × 61)</span></p></div></div><p class="n-sub cost-out" id="costOut" hidden=""></p><p class="sentence" id="sentence">With 96 tasks, running the old and new version side by side for up to 30 rounds is projected to catch a real <span class="nw">5-point</span> drop about 94 times in 100, and to keep an unchanged agent green in all 20,000 simulated campaigns.</p><div class="phone-defs"><p><b>Task</b>: one test case. <b>Round</b>: every task once on the old and once on the new version. <b>Cap</b>: the most rounds ARCI will run.</p><p><b>BLOCK</b>: evidence of a drop above 2 <span class="nw">points (exit 1).</span> <b>PASS</b>: evidence of a drop below <span class="nw">5 (exit 0).</span> <b>INCONCLUSIVE</b>: no decision by the <span class="nw">cap (exit 2).</span> <a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#interval-rule">How the rule <span class="nw">works<svg class="icon" aria-hidden="true"><use href="#i-ext"></use></svg></span></a></p></div><div class="pair" id="pair"><div class="red-cell" id="redDropCell"><p class="stmt" id="redDrop"><span class="lead">If the drop is real,</span> CI goes red <b>99.1%</b> of the time (BLOCK 94.3%, INCONCLUSIVE 4.8%).</p><div class="vbar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:94.265%"></span><span class="seg seg-inc" data-mark="" style="width:4.815%"></span><span class="seg seg-pass" data-mark="" style="width:0.92%"></span></span><span class="tick" style="left:80%"></span></div><p class="cell-foot"><span>you want this high · mostly BLOCK</span><span aria-hidden="true">BLOCK share vs 80% target</span></p></div><div class="red-cell" id="redSameCell"><p class="stmt" id="redSame"><span class="lead calm">If nothing changed,</span> CI goes red <b>0%</b> at this cap. That is 0 of 20,000 simulated campaigns.</p><div class="vbar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-pass" data-mark="" style="width:100%"></span></span></div><p class="cell-foot"><span>you want this low · at most 5% to be recommended</span><span aria-hidden="true">same tasks and cap, no drop</span></p></div></div><p class="legend" aria-hidden="true"><span><i class="sw sw-block"></i>BLOCK · exit 1</span><span><i class="sw sw-inc"></i>INCONCLUSIVE · exit 2</span><span><i class="sw sw-pass"></i>PASS · exit 0</span><span><i class="sw sw-target"></i>80% target</span></p><p class="footnote"><span class="rec-def" id="recDef">Recommended means: the smallest listed cap that reaches your target and keeps CI green on at least 95% of unchanged PRs.</span> Red means BLOCK or INCONCLUSIVE, which fail the GitHub Action by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red. ERROR always fails and is not simulated. These are projections from 20,000 simulated campaigns per cap under the assumptions below, not guarantees. Percentages are rounded independently.</p></article><!--@/r:display-->
 <form id="scenario" class="rail" autocomplete="off" aria-labelledby="railTitle">
-<div class="rail-head"><h3 id="railTitle">Change the scenario</h3><button type="button" class="text-btn" id="restorePlan"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset to example</button></div>
+<div class="rail-head"><h3 id="railTitle" tabindex="-1">Change the scenario</h3><button type="button" class="text-btn" id="restorePlan"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset to example</button></div>
 <p id="linkNote" class="link-note" role="status" hidden></p>
 <fieldset id="inputs" disabled>
 <legend class="sr">Scenario</legend>
 <div class="field">
-<div class="f-head"><label class="f-label" for="tasks">Tasks in your suite</label><a class="f-aside" id="otherSize" href="#reproduce">Other size? Edit --tasks in the command</a></div>
+<div class="f-head"><label class="f-label" for="tasks">Tasks in your suite</label></div>
 <div class="select"><select id="tasks" name="tasks" aria-describedby="tasksHint"><option>50</option><option selected>96</option><option>200</option><option>500</option></select><svg class="icon" aria-hidden="true"><use href="#i-down-s"/></svg></div>
-<p class="hint" id="tasksHint">A task is one distinct test case. Each round runs every task once on each version.</p>
+<p class="hint" id="tasksHint">A task is one distinct test case. If your size is not listed, the nearest one gives a rough idea; for yours, <a id="otherSize" href="#reproduce">edit <code>--tasks</code> in the command</a>.</p>
 </div>
-<div class="field" role="radiogroup" aria-labelledby="differLabel" aria-describedby="differSub differHint">
+<div class="field" role="radiogroup" aria-labelledby="differLabel" aria-describedby="differSub differEdit">
 <p class="f-label" id="differLabel">Same-version disagreement</p>
 <p class="f-sub" id="differSub">Share of tasks that flip between pass and fail when you run the same version twice<span class="sr">.</span></p>
 <div class="segments"><label><input type="radio" name="differ" value="5"><span>5%</span></label><label><input type="radio" name="differ" value="10" checked><span>10%</span></label><label><input type="radio" name="differ" value="20"><span>20%</span></label></div>
-<p class="hint" id="differHint"><strong>Not sure? Keep 10%</strong> for now, then measure it: run your current version twice. If 10 of 100 tasks switch between pass and fail, that is 10%.</p>
+<p class="hint" id="differEdit">Not measured yet? Start at 10%. Between two options? Pick the higher one. Higher than 20%? <a id="otherDiffer" href="#reproduce">Edit <code>--differ</code> in the command below</a>; the page lists only these three.</p>
+<details class="ranges" id="differRanges"><summary><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg><span>Measured on published reruns <span class="nw">(Same-1)</span></span></summary><div class="rg-scale" aria-hidden="true"><span>0%</span><span class="rg-opt" style="left:10%">5</span><span class="rg-opt" style="left:20%">10</span><span class="rg-opt" style="left:40%">20</span><span style="left:100%">50%</span></div><div class="rg-row"><p class="rg-head"><span>Hosted models, two copies in one round</span><b>1.5–7.1%</b></p><div class="rg-track" aria-hidden="true"><span class="rg-bar" data-mark="" style="left:3%;width:11.2%"></span></div></div><div class="rg-row"><p class="rg-head"><span>Published SWE-bench and tau-bench reruns</span><b>10.6–34.0%</b></p><div class="rg-track" aria-hidden="true"><span class="rg-bar" data-mark="" style="left:21.2%;width:46.8%"></span></div></div><div class="rg-row"><p class="rg-head"><span>Small local models</span><b>0–46.9%</b></p><div class="rg-track" aria-hidden="true"><span class="rg-bar" data-mark="" style="left:0;width:93.8%"></span></div></div><p class="hint">Another setup’s share is not a measurement of yours, and a share set too low makes both BLOCK and PASS look likelier than they are. <a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/5c65fab/plan/exec/v2/study/same-1/RESULT.md">Same-1 result<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p></details>
+<p class="hint" id="differHint"><strong>Measure yours.</strong> Run the unchanged agent against itself for several rounds. Count D, the task pairs where one run passed and the other failed, out of N scored pairs, and use <code>--differ D/N</code>. Two runs of 16 tasks give 16 pairs; 10 rounds give 160.</p>
 </div>
 <div class="field" role="radiogroup" aria-labelledby="lossLabel" aria-describedby="lossSub lossHint">
 <p class="f-label" id="lossLabel">Pass-rate drop to catch</p>
@@ -754,14 +817,13 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 </div>
 <div class="field cost-field">
 <label class="f-label" for="cost">Cost per task run (optional)</label>
-<div class="cost-row"><input id="cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" aria-describedby="costLive costHint"></div>
+<div class="cost-row"><input id="cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" placeholder="e.g. 0.02" aria-describedby="costLive costHint"></div>
 <p class="cost-live" id="costLive"></p>
 <p class="hint" id="costHint">Your own number, in any currency. It stays on this page and is not added to shared links.</p>
 </div>
 </fieldset>
-<div class="echo dark-surface" id="echo"><!--@r:echoText--><span id="echoText" data-render="" aria-hidden="true">30 rounds · BLOCK 94.3% · red if unchanged 0%</span><!--@/r:echoText--><a href="#result">See result<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></div>
 </form>
-<!--@r:more--><section id="more" class="more dark-surface" data-render="" aria-labelledby="moreTitle"><div class="ledger"><h3 class="mono-label" id="moreTitle">Where the task runs go</h3><div class="strip" aria-hidden="true" style="--n:31"><span class="slot list" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot part" data-mark="decor" style="--p:2.5%"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span></div><p class="strip-cap" aria-hidden="true"><span class="nw">list tasks ·</span> <span class="nw">17.0 rounds on average ·</span> <span class="nw">cap 30</span></p><p class="ledger-text" id="ledgerText">A <dfn>task</dfn> is one test case. A <dfn>round</dfn> runs every task once on the old version and once on the new one. The <dfn>cap</dfn> is the most rounds ARCI will run: 30 here. A <dfn>campaign</dfn> is one full check of a change: rounds until ARCI decides or reaches the cap. ARCI stops at its first decision, after 17.0 rounds on average in these simulations of a real 5-point drop (8.3 if nothing changed); one campaign can stop sooner or use all 30. At most 96 tasks × 61 launches = 5,856 task runs: 30 rounds on each version plus one first run of the old version that lists the tasks. A task can make several model calls, so task runs are not model calls or cost.</p></div><div class="actions"><button type="button" class="btn-primary" id="share"><svg class="icon ico-copy" aria-hidden="true"><use href="#i-link"></use></svg><svg class="icon ico-done" aria-hidden="true"><use href="#i-check"></use></svg><span class="btn-label">Share plan</span></button><a href="#reproduce">Reproduce this plan<svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></a></div></section><!--@/r:more-->
+<!--@r:more--><section id="more" class="more dark-surface" data-render="" aria-labelledby="moreTitle"><div class="ledger"><h3 class="mono-label" id="moreTitle">Where the task runs go</h3><div class="strip" aria-hidden="true" style="--n:31"><span class="slot list" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot full" data-mark="decor"></span><span class="slot part" data-mark="decor" style="--p:2.5%"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span><span class="slot" data-mark="decor"></span></div><p class="strip-cap" aria-hidden="true"><span class="nw">first launch lists the task IDs ·</span> <span class="nw">17.0 rounds on average ·</span> <span class="nw">cap 30</span></p><p class="ledger-text" id="ledgerText">A <dfn>task</dfn> is one test case. A <dfn>round</dfn> runs every task once on the old version and once on the new one. The <dfn>cap</dfn> is the most rounds ARCI will run: 30 here. A <dfn>campaign</dfn> is one full check of a change: rounds until ARCI decides or reaches the cap. ARCI stops at its first decision, after 17.0 rounds on average in these simulations of a real 5-point drop (8.3 if nothing changed); one campaign can stop sooner or use all 30. At most 96 tasks × 61 launches = 5,856 task runs: 30 rounds on each version plus one first run of the old version that lists the tasks. A task can make several model calls, so task runs are not model calls or cost.</p></div><div class="actions"><button type="button" class="btn-primary" id="share"><svg class="icon ico-copy" aria-hidden="true"><use href="#i-link"></use></svg><svg class="icon ico-done" aria-hidden="true"><use href="#i-check"></use></svg><span class="btn-label">Share plan</span></button><a href="#reproduce">Reproduce this plan<svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></a></div></section><!--@/r:more-->
 </div>
 </section>
 <section class="wrap compare" id="compare" aria-labelledby="compareTitle">
@@ -774,9 +836,9 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <button type="button" id="tableMode" aria-pressed="false" aria-controls="dataTable"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>Table</button>
 </div>
 </div>
-<!--@r:chart--><div id="chart" data-render=""><p class="legend c-legend" aria-hidden="true"><span><i class="sw sw-block"></i>BLOCK</span><span><i class="sw sw-inc"></i>INCONCLUSIVE</span><span><i class="sw sw-pass"></i>PASS</span><span><i class="sw sw-target"></i>80% target</span><span class="legend-note">CI goes red on BLOCK and INCONCLUSIVE by&nbsp;default</span></p><div class="c-axis-wrap" style="--target:80%"><div class="c-axis" aria-hidden="true"><span>Cap</span><span class="ax-bar"><span class="flag">80% target</span><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></span><span>BLOCK</span><span class="col-same">Red if unchanged</span><span>Task runs, real drop</span><span></span></div></div><span id="chartHelp" hidden="">Select a cap to show its details below it.</span><ol id="plot" aria-label="Projected verdicts by round cap" aria-describedby="chartHelp" style="--target:80%"><li data-cap="3"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">3 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:8.365%"></span><span class="seg seg-inc" data-mark="" style="width:91.165%"></span><span class="seg seg-pass" data-mark="" style="width:0.47%"></span></span></span><span class="c-score">8.4%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>57.0%</span><span class="c-runs"><span class="sr">, </span>665 avg · 672 max<span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 8.4%</b> · INCONCLUSIVE 91.2% · PASS 0.5%</p><p>CI goes red 99.5% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 8.4%.</p><p>If nothing changed at this cap: CI goes red 57.0% (BLOCK &lt;0.1%, INCONCLUSIVE 57.0%).</p><p>About 665 task runs on average if the drop is real (3.0 rounds; 636 if nothing changed), at most 672.</p><p>95% simulation interval for BLOCK: 7.9–8.8%.</p></div></details></li><li data-cap="5"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">5 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:16.365%"></span><span class="seg seg-inc" data-mark="" style="width:83.095%"></span><span class="seg seg-pass" data-mark="" style="width:0.54%"></span></span></span><span class="c-score">16.4%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>26.7%</span><span class="c-runs"><span class="sr">, </span>1,023 avg · 1,056 max<span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 16.4%</b> · INCONCLUSIVE 83.1% · PASS 0.5%</p><p>CI goes red 99.5% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 16.4%.</p><p>If nothing changed at this cap: CI goes red 26.7% (BLOCK 0%, INCONCLUSIVE 26.7%).</p><p>About 1,023 task runs on average if the drop is real (4.8 rounds; 876 if nothing changed), at most 1,056.</p><p>95% simulation interval for BLOCK: 15.8–16.9%.</p></div></details></li><li data-cap="10"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">10 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:41.255%"></span><span class="seg seg-inc" data-mark="" style="width:58.035%"></span><span class="seg seg-pass" data-mark="" style="width:0.71%"></span></span></span><span class="c-score">41.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>1.9%</span><span class="c-runs"><span class="sr">, </span>1,803 avg · 2,016 max<span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 41.3%</b> · INCONCLUSIVE 58.0% · PASS 0.7%</p><p>CI goes red 99.3% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 41.3%.</p><p>If nothing changed at this cap: CI goes red 1.9% (BLOCK &lt;0.1%, INCONCLUSIVE 1.9%).</p><p>About 1,803 task runs on average if the drop is real (8.9 rounds; 1,175 if nothing changed), at most 2,016.</p><p>95% simulation interval for BLOCK: 40.5–42.0%.</p></div></details></li><li data-cap="20"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">20 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:77.28%"></span><span class="seg seg-inc" data-mark="" style="width:22.115%"></span><span class="seg seg-pass" data-mark="" style="width:0.605%"></span></span></span><span class="c-score">77.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>&lt;0.1%</span><span class="c-runs"><span class="sr">, </span>2,903 avg · 3,936 max<span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 77.3%</b> · INCONCLUSIVE 22.1% · PASS 0.6%</p><p>CI goes red 99.4% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 77.3%.</p><p>If nothing changed at this cap: CI goes red &lt;0.1% (BLOCK 0%, INCONCLUSIVE &lt;0.1%). That is 1 of 20,000 simulated campaigns.</p><p>About 2,903 task runs on average if the drop is real (14.6 rounds; 1,530 if nothing changed), at most 3,936.</p><p>95% simulation interval for BLOCK: 76.6–77.9%.</p></div></details></li><li data-cap="30" class="best"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">30 rounds<span class="badge">Recommended</span></span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:94.265%"></span><span class="seg seg-inc" data-mark="" style="width:4.815%"></span><span class="seg seg-pass" data-mark="" style="width:0.92%"></span></span></span><span class="c-score">94.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>0%</span><span class="c-runs"><span class="sr">, </span>3,365 avg · 5,856 max<span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 94.3%</b> · INCONCLUSIVE 4.8% · PASS 0.9%</p><p>CI goes red 99.1% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 94.3%.</p><p>If nothing changed at this cap: CI goes red 0%. That is 0 of 20,000 simulated campaigns.</p><p>About 3,365 task runs on average if the drop is real (17.0 rounds; 1,686 if nothing changed), at most 5,856.</p><p>95% simulation interval for BLOCK: 93.9–94.6%.</p><p>Recommended: the smallest listed cap that reaches your 80% target.</p></div></details></li></ol></div><!--@/r:chart-->
-<!--@r:dataTable--><div id="dataTable" data-render="" hidden=""><div class="table-wrap"><table role="table"><caption>Projected outcomes and task runs for each listed cap, from 20,000 simulated campaigns per cap. CI red means BLOCK or INCONCLUSIVE, the GitHub Action’s default. Average task runs are for campaigns where the drop is real.</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cap</th><th scope="col" role="columnheader">BLOCK</th><th scope="col" role="columnheader">INCONCLUSIVE</th><th scope="col" role="columnheader">PASS</th><th scope="col" role="columnheader">CI red</th><th scope="col" role="columnheader" class="col-same">Red if unchanged</th><th scope="col" role="columnheader">Avg task runs</th><th scope="col" role="columnheader">Max task runs</th></tr></thead><tbody id="outcomes" role="rowgroup"><tr role="row" data-cap="3"><th scope="row" role="rowheader">3 rounds</th><td role="cell" data-label="BLOCK">8.4%</td><td role="cell" data-label="INCONCLUSIVE">91.2%</td><td role="cell" data-label="PASS">0.5%</td><td role="cell" data-label="CI red">99.5%</td><td role="cell" data-label="Red if unchanged" class="col-same">57.0%</td><td role="cell" data-label="Avg task runs">665</td><td role="cell" data-label="Max task runs">672</td></tr><tr role="row" data-cap="5"><th scope="row" role="rowheader">5 rounds</th><td role="cell" data-label="BLOCK">16.4%</td><td role="cell" data-label="INCONCLUSIVE">83.1%</td><td role="cell" data-label="PASS">0.5%</td><td role="cell" data-label="CI red">99.5%</td><td role="cell" data-label="Red if unchanged" class="col-same">26.7%</td><td role="cell" data-label="Avg task runs">1,023</td><td role="cell" data-label="Max task runs">1,056</td></tr><tr role="row" data-cap="10"><th scope="row" role="rowheader">10 rounds</th><td role="cell" data-label="BLOCK">41.3%</td><td role="cell" data-label="INCONCLUSIVE">58.0%</td><td role="cell" data-label="PASS">0.7%</td><td role="cell" data-label="CI red">99.3%</td><td role="cell" data-label="Red if unchanged" class="col-same">1.9%</td><td role="cell" data-label="Avg task runs">1,803</td><td role="cell" data-label="Max task runs">2,016</td></tr><tr role="row" data-cap="20"><th scope="row" role="rowheader">20 rounds</th><td role="cell" data-label="BLOCK">77.3%</td><td role="cell" data-label="INCONCLUSIVE">22.1%</td><td role="cell" data-label="PASS">0.6%</td><td role="cell" data-label="CI red">99.4%</td><td role="cell" data-label="Red if unchanged" class="col-same">&lt;0.1%</td><td role="cell" data-label="Avg task runs">2,903</td><td role="cell" data-label="Max task runs">3,936</td></tr><tr role="row" data-cap="30" class="best"><th scope="row" role="rowheader">30 rounds <span class="badge">Recommended</span></th><td role="cell" data-label="BLOCK">94.3%</td><td role="cell" data-label="INCONCLUSIVE">4.8%</td><td role="cell" data-label="PASS">0.9%</td><td role="cell" data-label="CI red">99.1%</td><td role="cell" data-label="Red if unchanged" class="col-same">0%</td><td role="cell" data-label="Avg task runs">3,365</td><td role="cell" data-label="Max task runs">5,856</td></tr></tbody></table></div></div><!--@/r:dataTable-->
-<p class="c-meta">20,000 simulated campaigns per cap · seed&nbsp;25 · simulator from v3.8.0, unchanged in 3.8.1 · interval rule</p>
+<!--@r:chart--><div id="chart" data-render=""><p class="legend c-legend" aria-hidden="true"><span><i class="sw sw-block"></i>BLOCK</span><span><i class="sw sw-inc"></i>INCONCLUSIVE</span><span><i class="sw sw-pass"></i>PASS</span><span><i class="sw sw-target"></i>80% target</span><span class="legend-note">CI goes red on BLOCK and INCONCLUSIVE by&nbsp;default</span><span class="legend-note warn-key"><svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg>Red if unchanged above 5%: too noisy to recommend</span></p><div class="c-axis-wrap" style="--target:80%"><div class="c-axis" aria-hidden="true"><span>Cap</span><span class="ax-bar"><span class="flag">80% target</span><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></span><span>BLOCK</span><span class="col-same">Red if unchanged</span><span>Task runs, real drop</span><span></span></div></div><span id="chartHelp" hidden="">Select a cap to show its details below it.</span><ol id="plot" aria-label="Projected verdicts by round cap" aria-describedby="chartHelp" style="--target:80%"><li data-cap="3"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">3 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:8.365%"></span><span class="seg seg-inc" data-mark="" style="width:91.165%"></span><span class="seg seg-pass" data-mark="" style="width:0.47%"></span></span></span><span class="c-score">8.4%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same noisy"><span class="sr">, </span><span class="c-k">red if unchanged </span><svg class="icon warn-mark" aria-hidden="true"><use href="#i-warn"></use></svg>57.0%<span class="sr"> (more than 5%)</span></span><span class="c-runs"><span class="sr">, </span><span class="r-avg">665 avg</span><span class="r-sep"> · </span><span class="r-max">672 max</span><span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 8.4%</b> · INCONCLUSIVE 91.2% · PASS 0.5%</p><p>CI goes red 99.5% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 8.4%.</p><p>If nothing changed at this cap: CI goes red 57.0% (BLOCK &lt;0.1%, INCONCLUSIVE 57.0%).</p><p>About 665 task runs on average if the drop is real (3.0 rounds; 636 if nothing changed), at most 672.</p><p>95% simulation interval for BLOCK: 7.9–8.8%.</p></div></details></li><li data-cap="5"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">5 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:16.365%"></span><span class="seg seg-inc" data-mark="" style="width:83.095%"></span><span class="seg seg-pass" data-mark="" style="width:0.54%"></span></span></span><span class="c-score">16.4%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same noisy"><span class="sr">, </span><span class="c-k">red if unchanged </span><svg class="icon warn-mark" aria-hidden="true"><use href="#i-warn"></use></svg>26.7%<span class="sr"> (more than 5%)</span></span><span class="c-runs"><span class="sr">, </span><span class="r-avg">1,023 avg</span><span class="r-sep"> · </span><span class="r-max">1,056 max</span><span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 16.4%</b> · INCONCLUSIVE 83.1% · PASS 0.5%</p><p>CI goes red 99.5% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 16.4%.</p><p>If nothing changed at this cap: CI goes red 26.7% (BLOCK 0%, INCONCLUSIVE 26.7%).</p><p>About 1,023 task runs on average if the drop is real (4.8 rounds; 876 if nothing changed), at most 1,056.</p><p>95% simulation interval for BLOCK: 15.8–16.9%.</p></div></details></li><li data-cap="10"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">10 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:41.255%"></span><span class="seg seg-inc" data-mark="" style="width:58.035%"></span><span class="seg seg-pass" data-mark="" style="width:0.71%"></span></span></span><span class="c-score">41.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>1.9%</span><span class="c-runs"><span class="sr">, </span><span class="r-avg">1,803 avg</span><span class="r-sep"> · </span><span class="r-max">2,016 max</span><span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 41.3%</b> · INCONCLUSIVE 58.0% · PASS 0.7%</p><p>CI goes red 99.3% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 41.3%.</p><p>If nothing changed at this cap: CI goes red 1.9% (BLOCK &lt;0.1%, INCONCLUSIVE 1.9%).</p><p>About 1,803 task runs on average if the drop is real (8.9 rounds; 1,175 if nothing changed), at most 2,016.</p><p>95% simulation interval for BLOCK: 40.5–42.0%.</p></div></details></li><li data-cap="20"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">20 rounds</span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:77.28%"></span><span class="seg seg-inc" data-mark="" style="width:22.115%"></span><span class="seg seg-pass" data-mark="" style="width:0.605%"></span></span></span><span class="c-score">77.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>&lt;0.1%</span><span class="c-runs"><span class="sr">, </span><span class="r-avg">2,903 avg</span><span class="r-sep"> · </span><span class="r-max">3,936 max</span><span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 77.3%</b> · INCONCLUSIVE 22.1% · PASS 0.6%</p><p>CI goes red 99.4% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 77.3%.</p><p>If nothing changed at this cap: CI goes red &lt;0.1% (BLOCK 0%, INCONCLUSIVE &lt;0.1%). That is 1 of 20,000 simulated campaigns.</p><p>About 2,903 task runs on average if the drop is real (14.6 rounds; 1,530 if nothing changed), at most 3,936.</p><p>95% simulation interval for BLOCK: 76.6–77.9%.</p></div></details></li><li data-cap="30" class="best"><details class="cap-row" name="cap"><summary><span class="row"><span class="c-cap">30 rounds<span class="badge">Recommended</span></span><span class="c-bar" aria-hidden="true"><span class="vbar-track"><span class="seg seg-block" data-mark="" style="width:94.265%"></span><span class="seg seg-inc" data-mark="" style="width:4.815%"></span><span class="seg seg-pass" data-mark="" style="width:0.92%"></span></span></span><span class="c-score">94.3%<span class="c-k"> BLOCK</span></span><span class="c-meta-line"><span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>0%</span><span class="c-runs"><span class="sr">, </span><span class="r-avg">3,365 avg</span><span class="r-sep"> · </span><span class="r-max">5,856 max</span><span class="c-k"> task runs if the drop is real</span></span></span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary><div class="cap-details"><p><b>BLOCK 94.3%</b> · INCONCLUSIVE 4.8% · PASS 0.9%</p><p>CI goes red 99.1% by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: 94.3%.</p><p>If nothing changed at this cap: CI goes red 0%. That is 0 of 20,000 simulated campaigns.</p><p>About 3,365 task runs on average if the drop is real (17.0 rounds; 1,686 if nothing changed), at most 5,856.</p><p>95% simulation interval for BLOCK: 93.9–94.6%.</p><p>Recommended: the smallest listed cap that reaches your 80% target and keeps CI green on at least 95% of unchanged PRs.</p></div></details></li></ol></div><!--@/r:chart-->
+<!--@r:dataTable--><div id="dataTable" data-render="" hidden=""><div class="table-wrap"><table role="table"><caption>Projected outcomes and task runs for each listed cap, from 20,000 simulated campaigns per cap. CI red means BLOCK or INCONCLUSIVE, the GitHub Action’s default. Average task runs are for campaigns where the drop is real.</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cap</th><th scope="col" role="columnheader">BLOCK</th><th scope="col" role="columnheader">INCONCLUSIVE</th><th scope="col" role="columnheader">PASS</th><th scope="col" role="columnheader">CI red</th><th scope="col" role="columnheader" class="col-same">Red if unchanged</th><th scope="col" role="columnheader">Avg task runs</th><th scope="col" role="columnheader">Max task runs</th></tr></thead><tbody id="outcomes" role="rowgroup"><tr role="row" data-cap="3"><th scope="row" role="rowheader">3 rounds</th><td role="cell" data-label="BLOCK">8.4%</td><td role="cell" data-label="INCONCLUSIVE">91.2%</td><td role="cell" data-label="PASS">0.5%</td><td role="cell" data-label="CI red">99.5%</td><td role="cell" data-label="Red if unchanged" class="col-same noisy"><svg class="icon warn-mark" aria-hidden="true"><use href="#i-warn"></use></svg>57.0%<span class="sr"> (more than 5%)</span></td><td role="cell" data-label="Avg task runs">665</td><td role="cell" data-label="Max task runs">672</td></tr><tr role="row" data-cap="5"><th scope="row" role="rowheader">5 rounds</th><td role="cell" data-label="BLOCK">16.4%</td><td role="cell" data-label="INCONCLUSIVE">83.1%</td><td role="cell" data-label="PASS">0.5%</td><td role="cell" data-label="CI red">99.5%</td><td role="cell" data-label="Red if unchanged" class="col-same noisy"><svg class="icon warn-mark" aria-hidden="true"><use href="#i-warn"></use></svg>26.7%<span class="sr"> (more than 5%)</span></td><td role="cell" data-label="Avg task runs">1,023</td><td role="cell" data-label="Max task runs">1,056</td></tr><tr role="row" data-cap="10"><th scope="row" role="rowheader">10 rounds</th><td role="cell" data-label="BLOCK">41.3%</td><td role="cell" data-label="INCONCLUSIVE">58.0%</td><td role="cell" data-label="PASS">0.7%</td><td role="cell" data-label="CI red">99.3%</td><td role="cell" data-label="Red if unchanged" class="col-same">1.9%</td><td role="cell" data-label="Avg task runs">1,803</td><td role="cell" data-label="Max task runs">2,016</td></tr><tr role="row" data-cap="20"><th scope="row" role="rowheader">20 rounds</th><td role="cell" data-label="BLOCK">77.3%</td><td role="cell" data-label="INCONCLUSIVE">22.1%</td><td role="cell" data-label="PASS">0.6%</td><td role="cell" data-label="CI red">99.4%</td><td role="cell" data-label="Red if unchanged" class="col-same">&lt;0.1%</td><td role="cell" data-label="Avg task runs">2,903</td><td role="cell" data-label="Max task runs">3,936</td></tr><tr role="row" data-cap="30" class="best"><th scope="row" role="rowheader">30 rounds <span class="badge">Recommended</span></th><td role="cell" data-label="BLOCK">94.3%</td><td role="cell" data-label="INCONCLUSIVE">4.8%</td><td role="cell" data-label="PASS">0.9%</td><td role="cell" data-label="CI red">99.1%</td><td role="cell" data-label="Red if unchanged" class="col-same">0%</td><td role="cell" data-label="Avg task runs">3,365</td><td role="cell" data-label="Max task runs">5,856</td></tr></tbody></table></div></div><!--@/r:dataTable-->
+<p class="c-meta">20,000 simulated campaigns per cap · seed&nbsp;25 · simulator from v3.8.0, unchanged through 3.9.0 · interval rule</p>
 </div>
 </section>
 <section class="wrap repro" id="reproduce" aria-labelledby="reproTitle">
@@ -787,9 +849,10 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <ul class="notes">
 <li>Other size? Edit <code>--tasks</code> in the command. The numbers will change, and the CLI refuses a cap that is too small or too large for the suite and says why.</li>
 <li>Run the command to see sampling intervals and the smallest drop projected to trigger BLOCK about four times in five.</li>
-<li>For an exact match with this page: <code class="wrap">pip install agent-reliability-ci==3.8.1</code>. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">simulator is from v3.8.0</a>, unchanged in 3.8.1.</li>
-<li>In the GitHub Action, set <code>mode: check-change</code>, <code>rule: interval</code> and <code>max-rounds</code> to the cap you chose, and leave <code>block-above</code> and <code>pass-below</code> at their defaults (2 and 5 points), or these numbers do not apply. Red here assumes <code>allow-inconclusive</code> is false, the default. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#run-the-gate-in-github-actions">Run the gate in GitHub Actions</a></li>
-<li>To run your own tests on Linux or macOS, use the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#a-pytest-example">pytest</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/promptfoo.md">Promptfoo</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/inspect.md">Inspect AI</a> guide.</li>
+<li>For a <span class="nw">5-</span> or <span class="nw">10-point</span> drop the recommendation also reads the command’s <q>No change</q> table: a cap needs a P(PASS) of at least 0.95 there, so that CI stays green on at least 95% of unchanged PRs.</li>
+<li>For an exact match with this page: <code class="wrap">pip install agent-reliability-ci==3.9.0</code>. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">simulator is from v3.8.0</a>, unchanged through 3.9.0.</li>
+<li>In the GitHub Action, set <code>mode: check-change</code>, <code>rule: interval</code> and <code>max-rounds</code> to the cap you chose, and leave <code>block-above</code> and <code>pass-below</code> at their defaults (2 and 5 points), or these numbers do not apply. Red here assumes <code>allow-inconclusive</code> is false, the default. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#run-the-gate-in-github-actions">Run the gate in GitHub Actions</a></li>
+<li>To run your own tests on Linux or macOS, use the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#a-pytest-example">pytest</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/promptfoo.md">Promptfoo</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/inspect.md">Inspect AI</a> guide.</li>
 </ul>
 </section>
 <section class="wrap limits" id="limits" aria-labelledby="limitsTitle">
@@ -798,7 +861,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <div class="panel">
 <h3>This is a projection</h3>
 <ul class="bullets">
-<li>Every projection on this page comes from the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">v3.8.0 interval simulator</a>, unchanged in 3.8.1, with 20,000 simulated campaigns per cap and seed 25.</li>
+<li>Every projection on this page comes from the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">v3.8.0 interval simulator</a>, with 20,000 simulated campaigns per cap and seed 25.</li>
 <li>The model assumes independent task pairs and rounds, equal rates across tasks, stable conditions and no errors. It does not model tasks with different rates or runs that shift as a whole.</li>
 <li>A drop adds to the chance that a task does worse on the new version, while the chance that it does better stays fixed. If a real loss also removes gains, BLOCK is more likely than shown here.</li>
 <li>Real agents can behave differently. A projection is not a measurement of your agent and not a guarantee.</li>
@@ -806,7 +869,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <li>If the cap is reached without a decision, ARCI returns INCONCLUSIVE. The GitHub Action fails on BLOCK and INCONCLUSIVE by default. With <code>allow-inconclusive: true</code>, only BLOCK fails in these projections. ERROR always fails and is excluded from the simulation.</li>
 <li>Each cap changes the rule, and a larger cap can catch less. Choose one before you collect evidence.</li>
 <li>Between 2 and 5 points either verdict is possible. The default ARCI rule uses one margin, 10 points unless you change it.</li>
-<li>On a small suite with five rounds, expect INCONCLUSIVE most of the time for a <span class="nw">5-point</span> drop. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why small suites often end INCONCLUSIVE</a></li>
+<li>On a small suite with five rounds, expect INCONCLUSIVE most of the time for a <span class="nw">5-point</span> drop. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why small suites often end INCONCLUSIVE</a></li>
 </ul>
 </div>
 <div class="panel">
@@ -826,13 +889,15 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 </div>
 </div>
 <div class="prose">
-<p>In <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2</a>, the maintainer collected fresh reruns of four hosted models from two providers. With five rounds on 96 agent tasks, the interval rule blocked a planted <span class="nw">five-point</span> loss in 22.5% and 18.5% of draws across the two provider settings. A <span class="nw">single-look</span> paired test blocked 52.5% and 53.0%.</p>
+<p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2</a> study collected fresh reruns of four hosted models from two providers. With five rounds on 96 agent tasks, the interval rule blocked a planted <span class="nw">five-point</span> loss in 22.5% and 18.5% of draws across the two provider settings. A <span class="nw">single-look</span> paired test blocked 52.5% and 53.0%.</p>
+<p>The <span class="nw">single-look</span> paired test also made wrong calls the interval rule did not. It blocked a planted <span class="nw">2-point</span> loss, a wrong verdict, in at most 2.5% of draws, and for one provider at 96 tasks it passed a planted <span class="nw">5-point</span> loss in 0.5% of draws. The interval rule did neither.</p>
 <p class="exact">On a different suite of 500 <span class="nw">tool-calling</span> tasks, the interval rule blocked 392 of 400 planted <span class="nw">5-point</span> losses with five rounds (the <span class="nw">single-look</span> paired test blocked 400).</p>
 <p>Gate-2’s draws are all built from the same 32 collected rounds. The losses were planted by turning a random share of the new version’s passes into failures. Between the <span class="nw">96-task</span> and <span class="nw">500-task</span> results, both the tasks and the suite size changed. Gate-2 did not run this planner, and its forecast check does not show that forecasts are close. It did not establish a universal sample size.</p>
 <p>The trade-off: the interval rule looks after every round and can stop early, but its cap is fixed before the first run; a <span class="nw">single-look</span> test must fix its sample size in advance.</p>
+<p class="exact">Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE. On about 100 tasks it decides less often than the single-look test, so plan for more tasks or rounds if a <span class="nw">5-point</span> drop matters.</p>
 <p>An earlier study on 500 tasks, which reused old records, blocked 1,914 of 2,400 planted <span class="nw">5-point</span> losses with five rounds (79.75%), short of the bar registered for the rule, 1,935. With the released settings, read the same way, it blocked 1,522 (63.42%).</p>
 </div>
-<p class="link-list"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#what-the-evidence-allows">Read the earlier miss and the assumptions<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Full comparison<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+<p class="link-list"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#what-the-evidence-allows">Read the earlier miss and the assumptions<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Full comparison<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
 </div>
 </div>
 <details class="disclosure">
@@ -842,10 +907,10 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <!--@r:explainCost--><p id="explainCost" data-render="">With 96 tasks and a 30-round cap, the maximum is 96 × 61 = 5,856 task runs. Early stopping brings the simulated average to 3,365 if the drop is real (1,686 if nothing changed).</p><!--@/r:explainCost-->
 <p>A round runs every task once on the old version (the baseline) and once on the new one (the candidate). The maximum includes one first launch of the old version that lists the task IDs. A task can make several model calls, so task runs are not model calls or cost. The table shows average and maximum task runs separately.</p>
 <h3>What counts as detection?</h3>
-<p>ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#interval-rule">opt-in interval rule</a> checks a 95% interval for the average loss after each round. BLOCK requires evidence of a loss above two points. PASS requires evidence of a loss below five. BLOCK is checked first. In the overlap, either verdict is possible. The standard ARCI rule uses a single <span class="nw">ten-point</span> margin.</p>
-<p>If the cap is reached without a decision, ARCI returns INCONCLUSIVE. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md#check-every-pull-request">GitHub Action</a> fails on BLOCK and INCONCLUSIVE by default. With <code>allow-inconclusive: true</code>, only BLOCK fails in these projections. ERROR always fails and is excluded from the simulation.</p>
+<p>ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#interval-rule">opt-in interval rule</a> checks a 95% interval for the average loss after each round. BLOCK requires evidence of a loss above two points. PASS requires evidence of a loss below five. BLOCK is checked first. In the overlap, either verdict is possible. The standard ARCI rule uses a single <span class="nw">ten-point</span> margin.</p>
+<p>If the cap is reached without a decision, ARCI returns INCONCLUSIVE. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md#check-every-pull-request">GitHub Action</a> fails on BLOCK and INCONCLUSIVE by default. With <code>allow-inconclusive: true</code>, only BLOCK fails in these projections. ERROR always fails and is excluded from the simulation.</p>
 <h3>Choosing a cap</h3>
-<p>Compare the share of simulated campaigns ending in BLOCK for a drop, or PASS for an unchanged agent. The recommendation uses the smallest listed cap whose unrounded estimate reaches your target. When none qualifies, the calculator shows the highest estimate, breaking ties in favor of fewer rounds. Each cap changes the rule. Choose one before collecting evidence.</p>
+<p>Compare the share of simulated campaigns ending in BLOCK for a drop, or PASS for an unchanged agent. For a <span class="nw">5-</span> or <span class="nw">10-point</span> drop, the recommendation is the smallest listed cap whose unrounded estimate reaches your target and that goes red on at most 5% of unchanged PRs (1,000 of 20,000 simulated campaigns with no drop). If caps reach the target but none is that quiet, the calculator shows the quietest of them and says it is not recommended. At 0 and 3 points it is the smallest listed cap that reaches your target. When no cap reaches the target, the calculator shows the highest estimate, breaking ties in favor of fewer rounds. Each cap changes the rule. Choose one before collecting evidence.</p>
 <!--@r:uncertainty--><p id="uncertainty" data-render="">At 30 rounds the estimated BLOCK rate is 94.3%. The 95% Wilson interval is 93.93% to 94.58%. It measures simulation sampling error. It does not capture how well the assumptions describe your agent. Percentages are rounded independently.</p><!--@/r:uncertainty-->
 </div>
 </details>
@@ -862,10 +927,11 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <li><strong>Small suites stay undecided.</strong> On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.</li>
 <li><strong>Planted losses are not real regressions.</strong> A planted loss is made on purpose, by turning a random share of the new side’s passes into fails. A real regression can be concentrated on a few tasks.</li>
 </ul>
-<p>Sources: the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md">Gate-0 result</a>, the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md">Gate-1 result</a> and the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 result</a>. The full contract is <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/STATISTICS_INTERVAL.md">the interval statistics page</a>. The full text is in the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#what-the-evidence-allows">check-change guide</a>.</p>
+<p>Sources: the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md">Gate-0 result</a>, the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md">Gate-1 result</a> and the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 result</a>. The full contract is <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/STATISTICS_INTERVAL.md">the interval statistics page</a>. The full text is in the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#what-the-evidence-allows">check-change guide</a>.</p>
 </div>
 </details>
 </section>
+<div class="echo dark-surface" id="echo"><!--@r:echoText--><span id="echoText" data-render="" aria-hidden="true">30 rounds · BLOCK 94.3% · red if unchanged 0%</span><!--@/r:echoText--><span class="echo-links"><a class="echo-edit" href="#scenario" data-jump="scenario">Edit<span class="sr"> the scenario</span></a><a class="echo-result" href="#result" data-jump="result"><span class="btn-label"><span class="lbl-long">See result</span><span class="lbl-short">Result</span></span><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></span></div>
 </main>
 <footer class="site-foot">
 <div class="wrap foot">
@@ -875,13 +941,13 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 </div>
 <ul class="foot-links" aria-label="Project links">
 <li><a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub repository</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md">README</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/README.md#check-every-pull-request">GitHub Action</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md">README</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/README.md#check-every-pull-request">GitHub Action</a></li>
 <li><a href="https://pypi.org/project/agent-reliability-ci/">PyPI</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/LICENSE">License: Apache-2.0</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/plan-change.md#plan-for-the-interval-rule">Planner docs</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/LICENSE">License: Apache-2.0</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/plan-change.md#plan-for-the-interval-rule">Planner docs</a></li>
 </ul>
-<p class="foot-small">Simulator from v3.8.0, unchanged in 3.8.1. A static page: no trackers and no requests to other sites. Inter typeface by The Inter Project Authors, under the SIL Open Font License 1.1 (included in this page’s source).</p>
+<p class="foot-small">A static page: no trackers and no requests to other sites. Inter typeface by The Inter Project Authors, under the SIL Open Font License 1.1 (included in this page’s source).</p>
 </div>
 </footer>
 <div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
@@ -990,40 +1056,74 @@ function lineX(points) {
   return 56+25.6*points;
 }
 
-// Truthful next steps when no listed cap reaches the target, computed only through forecast().
+// The recommendation, read only through forecast(). For a 5- or 10-point drop a cap is recommended
+// only if it reaches the target and an unchanged agent goes red in at most 5% of its campaigns.
+// 0 pt and 3 pt keep forecast()'s own pick.
+const QUIET=1000;
+function recommend(plan) {
+  const f=forecast(plan);
+  const same=forecast({...plan,loss:0}).rows;
+  const redIf=row=>same[f.rows.indexOf(row)].fail;
+  const detect=plan.loss===5||plan.loss===10;
+  if(!detect) return {...f,same,redIf,detect,state:f.met?'met':'none',noisy:[],skipped:[]};
+  const reach=f.rows.filter(row=>row.score>=plan.target*200);
+  const noisy=reach.filter(row=>redIf(row)>QUIET);
+  const quiet=reach.find(row=>redIf(row)<=QUIET);
+  const pick=quiet ?? (noisy.length ? noisy.reduce((a,b)=>redIf(b)<redIf(a)?b:a) : f.pick);
+  return {rows:f.rows,same,redIf,detect,pick,met:Boolean(quiet),state:quiet?'met':noisy.length?'noisy':'none',
+    noisy,skipped:noisy.filter(row=>row.cap<pick.cap)};
+}
+const under=p=>p==='<0.1%'?'under 0.1%':p;
+// "and stay green when nothing changed" for a detection plan; nothing at 0 pt.
+function quietSaid(r) {
+  if(!r.detect) return '';
+  const red=r.redIf(r.pick);
+  return red===0?' and stay green when nothing changed':', and CI goes red on '+under(percent(red))+' of unchanged PRs';
+}
+
+// Truthful next steps when no listed cap is recommended, computed only through recommend().
 function nextSteps(plan,f) {
   if(f.met) return [];
   const steps=[];
+  const step=(kind,value,r,goal)=>({kind,value,cap:r.pick.cap,score:r.pick.score,close:crosses(r.pick.score,goal),quiet:quietSaid(r)});
   if(plan.loss!==3) {
     for(const t of allowed.tasks.filter(t=>t>plan.tasks)) {
-      const r=forecast({...plan,tasks:t});
-      if(r.met) { steps.push({kind:'tasks',value:t,cap:r.pick.cap,score:r.pick.score,close:crosses(r.pick.score,plan.target)}); break; }
+      const r=recommend({...plan,tasks:t});
+      if(r.met) { steps.push(step('tasks',t,r,plan.target)); break; }
     }
   }
   if(plan.loss>0) {
     for(const l of allowed.loss.filter(l=>l>plan.loss)) {
-      const r=forecast({...plan,loss:l});
-      if(r.met) { steps.push({kind:'loss',value:l,cap:r.pick.cap,score:r.pick.score,close:crosses(r.pick.score,plan.target)}); break; }
+      const r=recommend({...plan,loss:l});
+      if(r.met) { steps.push(step('loss',l,r,plan.target)); break; }
     }
   }
-  if(plan.loss>=5 && f.pick.cap===30 && f.rows[4].score>f.rows[3].score) steps.push({kind:'rounds'});
-  if(plan.loss!==3) {
+  if(plan.loss>=5 && f.state!=='noisy' && f.pick.cap===30 && f.rows[4].score>f.rows[3].score) steps.push({kind:'rounds'});
+  if(plan.loss!==3 && f.state!=='noisy') {
     for(const g of [90,80].filter(g=>g<plan.target)) {
-      const r=forecast({...plan,target:g});
-      if(r.met) { steps.push({kind:'target',value:g,cap:r.pick.cap,score:r.pick.score,close:crosses(r.pick.score,g)}); break; }
+      const r=recommend({...plan,target:g});
+      if(r.met) { steps.push(step('target',g,r,g)); break; }
     }
   }
   return steps;
 }
+// Jump links: move to the controls or the result and put focus there.
+function jump(to) {
+  const result=to==='result';
+  (result?$('display'):$('scenario')).scrollIntoView({behavior:reduceMotion.matches?'auto':'smooth',block:'start'});
+  (result?$('result'):$('railTitle')).focus({preventScroll:true});
+}
+// "3", "3 and 5", "3, 5 and 10"
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 
 function render(announce) {
   const plan=readPlan();
   const {tasks,differ,loss,target}=plan;
-  const f=forecast(plan);
-  const {rows,pick,met}=f;
-  const same=forecast({...plan,loss:0}).rows;
+  const f=recommend(plan);
+  const {rows,pick,met,same,detect}=f;
   const at=rows.indexOf(pick);
   const zero=same[at];
+  const noisyPick=f.state==='noisy';
   const passMode=loss===0, three=loss===3;
   const verdict=passMode?'PASS':'BLOCK';
   const [low,high]=interval(pick.score);
@@ -1038,7 +1138,7 @@ function render(announce) {
     three?'Between the lines, so either answer is allowed.':
     'BLOCK is the true answer; PASS would be wrong.';
   $('ruleFig').innerHTML='<svg viewBox="0 0 340 64" aria-hidden="true" focusable="false"><use href="#lines"></use>'+
-    '<g class="ln-move" style="transform:translateX('+mx+'px)"><path class="ln-marker" d="M-6 24h12l-6 9z"></path></g></svg>'+
+    '<g class="ln-move" style="transform:translateX('+mx+'px)"><path class="ln-marker" d="'+(passMode?'M-5 48h10l-5-6z':'M-6 24h12l-6 9z')+'"></path></g></svg>'+
     '<p class="rule-truth" id="ruleTruth">Your drop: '+loss+' pt. '+truth+'</p>';
 
   // The display
@@ -1048,48 +1148,70 @@ function render(announce) {
   d.dataset.met=String(met);
   const chips=[passMode?'<span class="chip chip-pass">Pass chance · no drop</span>':'<span class="chip chip-drop">Detection · BLOCK rate</span>'];
   if(three) chips.push('<span class="chip chip-dash">Between the lines</span>');
+  else if(noisyPick) chips.push('<span class="chip chip-dash">No listed cap is quiet if unchanged</span>');
   else if(!met) chips.push('<span class="chip chip-dash">No listed cap reaches '+target+'%</span>');
   const echoParts=[tasks+' tasks',differ+'% disagreement',...(passMode?['no drop',target+'% pass target']:[loss+'-pt drop',target+'% target'])];
   const echo=echoParts.map((p,i)=>'<span class="nw">'+p+(i<echoParts.length-1?' ·':'')+'</span>').join(' ');
 
-  let reason=met?'Smallest listed cap that reaches your '+target+'% '+(passMode?'pass ':'')+'target.':
+  let reason=noisyPick?'Not recommended: every listed cap that reaches your '+target+'% target goes red on more than 5% of unchanged PRs. This one, the quietest, goes red on '+percent(zero.fail)+'.':
+    met?'Smallest listed cap that reaches your '+target+'% '+(passMode?'pass ':'')+'target.':
     three?'Highest BLOCK estimate. PASS ('+percent(pick.pass)+') is also allowed at 3 points.':
     'Highest listed estimate. Below your '+target+'% target.';
   if(!three && borderline) reason+=' The simulation interval crosses the target.';
+  if(detect && met) reason=borderline?'The simulation interval crosses the target.':'';
   const caution=!met||borderline||three;
+  const badge=detect&&(met||noisyPick)?'<p class="pill-row"><span class="qbadge'+(noisyPick?' noisy':'')+'" id="quietBadge">'+'<span>Meets target</span><span class="sr"> · </span><span>'+(noisyPick?'noisy':'quiet if unchanged')+'</span>'+'</span></p>':'';
   const metric=passMode?'Pass chance, no drop':three?'BLOCK at a 3-pt drop':'Catches a '+loss+'-pt drop';
 
   let sentence;
   if(passMode) sentence=met?'With '+tasks+' tasks, running the old and new version side by side for up to '+pick.cap+' rounds is projected to pass an unchanged agent '+times(pick.pass)+'.':
     'With '+tasks+' tasks, no listed cap reaches your '+target+'% pass target. The closest, '+pick.cap+' rounds, is projected to pass an unchanged agent '+times(pick.pass)+'.';
   else if(three) sentence='With '+tasks+' tasks and up to '+pick.cap+' rounds, a real 3-point drop is projected to end in BLOCK '+times(pick.block)+' and in PASS '+times(pick.pass)+'. Both answers are allowed here.';
-  else sentence=met?'With '+tasks+' tasks, running the old and new version side by side for up to '+pick.cap+' rounds is projected to catch a real '+loss+'-point drop '+times(pick.block)+'.':
+  else if(noisyPick) sentence='With '+tasks+' tasks, every listed cap that reaches your '+target+'% target is noisy. The quietest, '+pick.cap+' rounds, is projected to catch a real '+loss+'-point drop '+times(pick.block)+', but to turn CI red on an unchanged agent '+times(zero.fail)+'.';
+  else sentence=met?'With '+tasks+' tasks, running the old and new version side by side for up to '+pick.cap+' rounds is projected to catch a real '+loss+'-point drop '+times(pick.block)+
+    (zero.fail===0?', and to keep an unchanged agent green in all 20,000 simulated campaigns.':', and to turn CI red on an unchanged agent '+times(zero.fail)+'.'):
     'With '+tasks+' tasks, no listed cap reaches your '+target+'% target. The closest, '+pick.cap+' rounds, is projected to catch a real '+loss+'-point drop '+times(pick.block)+'.';
 
   // Mode blocks
   let modeBlock='';
   if(three) {
-    const bigger=[5,10].map(l=>({l,r:forecast({...plan,loss:l})})).find(x=>x.r.met);
+    const bigger=[5,10].map(l=>({l,r:recommend({...plan,loss:l})})).find(x=>x.r.met);
     modeBlock='<div class="mode-block" id="band3"><h4 class="mono-label">Between the two lines</h4>'+
       '<p>A 3-point drop sits between the rule’s two lines. It is above 2, so BLOCK is a true answer, and below 5, so PASS is true too. Neither counts as an error.</p>'+
       (pick.pass>pick.block?'<p>PASS comes first more often here: <b>'+percent(pick.pass)+'</b> PASS against <b>'+percent(pick.block)+'</b> BLOCK. 3 is 2 points below the PASS line but only 1 point above the BLOCK line, so evidence for “below 5” usually builds first.</p>':'')+
       '<p>No listed cap or suite size on this page is projected to BLOCK a 3-point drop '+target+'% of the time; the highest anywhere on this page is '+percent(maxBlock3)+'. More tasks or rounds mostly make PASS more likely.</p>'+
       '<p>Ends in a decision, BLOCK or PASS, both allowed here: <b>'+percent(pick.pass+pick.block)+'</b>. The rest ends INCONCLUSIVE, which is not a wrong verdict.</p>'+
-      (bigger?'<h5 class="mono-label steps-head">What you can do</h5><ol class="steps"><li><span>At '+bigger.r.pick.cap+' rounds this suite is projected to catch a '+bigger.l+'-point drop ('+percent(bigger.r.pick.score)+(crosses(bigger.r.pick.score,target)?'; close: the simulation interval crosses the target':'')+').</span><button type="button" class="btn-ghost" data-apply="loss:'+bigger.l+'">Show '+bigger.l+' pt</button></li></ol>':'')+
+      (bigger?'<h5 class="mono-label steps-head">What you can do</h5><ol class="steps"><li><span>At '+bigger.r.pick.cap+' rounds this suite is projected to catch a '+bigger.l+'-point drop ('+percent(bigger.r.pick.score)+(crosses(bigger.r.pick.score,target)?'; close: the simulation interval crosses the target':'')+')'+quietSaid(bigger.r)+'.</span><button type="button" class="btn-ghost" data-apply="loss:'+bigger.l+'">Show '+bigger.l+' pt</button></li></ol>':'')+
       '</div>';
   }
   const steps=three?[]:nextSteps(plan,f);
   if(steps.length) {
     const items=steps.map(s=>{
       const close=s.close?'; close: the simulation interval crosses the target':'';
-      if(s.kind==='tasks') return '<li><span>More tasks: with '+s.value+' tasks, '+s.cap+' rounds reach it ('+percent(s.score)+close+'). Other size? Edit <code>--tasks</code> in the command.</span><button type="button" class="btn-ghost" data-apply="tasks:'+s.value+'">Show '+s.value+' tasks</button></li>';
-      if(s.kind==='loss') return '<li><span>A larger drop: at '+s.cap+' rounds this suite is projected to catch a '+s.value+'-point drop ('+percent(s.score)+close+').</span><button type="button" class="btn-ghost" data-apply="loss:'+s.value+'">Show '+s.value+' pt</button></li>';
-      if(s.kind==='rounds') return '<li><span>More rounds: this page stops at 30 rounds. To plan a larger cap, replace the caps in the command, for example <code>--max-rounds 40,60</code>. At the default 20,000 simulations the caps can add up to 100. A larger cap may still miss the target. If the CLI refuses a cap, it prints the reason. Choose the cap before you collect results. <a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#choose---max-rounds">Choosing <span class="nw">--max-rounds'+icon('i-ext')+'</span></a></span>'+
+      if(s.kind==='tasks') return '<li><span>More tasks: with '+s.value+' tasks, '+s.cap+' rounds reach it ('+percent(s.score)+close+')'+s.quiet+'. Other size? Edit <code>--tasks</code> in the command.</span><button type="button" class="btn-ghost" data-apply="tasks:'+s.value+'">Show '+s.value+' tasks</button></li>';
+      if(s.kind==='loss') return '<li><span>A larger drop: at '+s.cap+' rounds this suite is projected to catch a '+s.value+'-point drop ('+percent(s.score)+close+')'+s.quiet+'.</span><button type="button" class="btn-ghost" data-apply="loss:'+s.value+'">Show '+s.value+' pt</button></li>';
+      if(s.kind==='rounds') return '<li><span>More rounds: this page stops at 30 rounds. To plan a larger cap, replace the caps in the command, for example <code>--max-rounds 40,60</code>. At the default 20,000 simulations the caps can add up to 100. A larger cap may still miss the target. If the CLI refuses a cap, it prints the reason. Choose the cap before you collect results. <a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#choose---max-rounds">Choosing <span class="nw">--max-rounds'+icon('i-ext')+'</span></a></span>'+
         '<span class="next-cmd"><code id="nextCmd"><span>arci plan change</span> '+['--rule interval','--tasks '+tasks,'--max-rounds 40,60','--differ '+fraction[differ],'--loss '+fraction[loss]].map(p=>'<span>'+p+'</span>').join(' ')+'</code><button type="button" class="btn-ghost" id="copyNext">'+copyIcons()+'<span class="btn-label">Copy</span><span class="sr"> larger-cap command</span></button></span></li>';
-      return '<li><span><span class="sub-head">Or choose a lower target</span>'+s.cap+' rounds meet a'+(s.value===80?'n':'')+' '+s.value+'% target ('+percent(s.score)+close+').</span><button type="button" class="btn-ghost" data-apply="target:'+s.value+'">Show '+s.value+'%</button></li>';
+      return '<li><span><span class="sub-head">Or choose a lower target</span>'+s.cap+' rounds meet a'+(s.value===80?'n':'')+' '+s.value+'% target ('+percent(s.score)+close+')'+s.quiet+'.</span><button type="button" class="btn-ghost" data-apply="target:'+s.value+'">Show '+s.value+'%</button></li>';
     }).join('');
     modeBlock+='<div class="mode-block" id="nextSteps"><h4 class="mono-label">Next steps</h4><ol class="steps">'+items+'</ol>'+
-      '<p><a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.1/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why small suites often end <span class="nw">INCONCLUSIVE'+icon('i-ext')+'</span></a></p></div>';
+      '<p><a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why small suites often end <span class="nw">INCONCLUSIVE'+icon('i-ext')+'</span></a></p></div>';
+  }
+
+  // A smaller cap that reaches the target but is noisy, or a noisy pick: say so, with live numbers.
+  let noiseNote='';
+  if(detect && (f.skipped.length || noisyPick)) {
+    const row=noisyPick?pick:f.skipped[0];
+    const others=noisyPick?[]:f.skipped.slice(1);
+    const z=same[rows.indexOf(row)];
+    const kind=z.block===0?'all INCONCLUSIVE':z.inc>=z.fail*0.9?'almost all INCONCLUSIVE':z.inc>z.block?'mostly INCONCLUSIVE':'mostly BLOCK';
+    const head=noisyPick?'No listed cap reaches your '+target+'% target and stays quiet. '+row.cap+' rounds is the quietest that reaches it ('+percent(row.score)+').':
+      row.cap+' rounds also reaches your target ('+percent(row.score)+'), but it is noisy.';
+    noiseNote='<div class="noise-note" id="noiseNote">'+icon('i-warn')+'<p><strong>'+head+'</strong> On an unchanged agent, CI would go red on '+percent(z.fail)+' of pull requests, '+kind+
+      (z.inc>z.block?': the cap runs out before the rule can decide. With <code>allow-inconclusive: true</code> those stay green, and only BLOCK fails ('+under(percent(z.block))+').':
+        '. With <code>allow-inconclusive: true</code>, only BLOCK fails ('+under(percent(z.block))+').')+
+      (others.length?' '+andList(others.map(o=>String(o.cap)))+' rounds '+(others.length>1?'are':'is')+' noisy too: '+(others.length>1?'they reach ':'it reaches ')+andList(others.map(o=>percent(o.score)))+', and CI goes red on '+andList(others.map(o=>under(percent(same[rows.indexOf(o)].fail))))+' of unchanged PRs.':'')+
+      (noisyPick?' More tasks can make a cap both catch the drop and stay quiet.':'')+'</p></div>';
   }
 
   // The two red statements
@@ -1109,13 +1231,15 @@ function render(announce) {
       (highShare(pick)?'<p class="cell-note">'+highShare(pick).trim()+'</p>':'')+'</div>'+
       '<div class="red-cell muted" id="redDropCell"><p class="stmt" id="redDrop"><span class="lead">Catching a real drop:</span> You chose 0 pt, so this view shows pass chance. Pick 3, 5 or 10 pt under <span class="nw">Pass-rate drop</span> to see how often a real drop ends in BLOCK.</p></div>';
   } else {
-    pair='<div class="red-cell" id="redDropCell"><p class="stmt" id="redDrop"><span class="lead">'+(three?'If the 3-point drop is real,':'If the drop is real,')+'</span> CI goes red <b>'+percent(pick.fail)+'</b> of the time'+split(pick)+'.'+countNote(pick.fail)+
+    const honest=!three && pick.inc>pick.block;
+    pair='<div class="red-cell" id="redDropCell"><p class="stmt" id="redDrop"><span class="lead">'+(three?'If the 3-point drop is real,':'If the drop is real,')+'</span> CI goes red <b>'+percent(pick.fail)+'</b> of the time'+
+      (honest?', but most of that is <strong>INCONCLUSIVE ('+percent(pick.inc)+')</strong>: the cap runs out before the rule decides. Only <strong class="caught">'+percent(pick.block)+'</strong> is a caught drop.':split(pick)+'.'+countNote(pick.fail))+
       (three?' PASS ('+percent(pick.pass)+') is also an allowed answer here.':'')+'</p>'+
       '<div class="vbar" aria-hidden="true">'+bar(pick,DROP_ORDER,true,target)+'</div>'+
-      '<p class="cell-foot"><span>'+(three?'PASS is also allowed here':'you want red high')+'</span><span aria-hidden="true">BLOCK share vs '+target+'% target</span></p></div>'+
-      '<div class="red-cell" id="redSameCell"><p class="stmt" id="redSame"><span class="lead calm">If nothing changed,</span> CI goes red <b>'+percent(zero.fail)+'</b> at this cap'+split(zero)+'.'+countNote(zero.fail)+'</p>'+
+      '<p class="cell-foot"><span>'+(three?'PASS is also allowed here':honest?'mostly INCONCLUSIVE · only BLOCK is a caught drop':'you want this high · mostly BLOCK')+'</span><span aria-hidden="true">BLOCK share vs '+target+'% target</span></p></div>'+
+      '<div class="red-cell" id="redSameCell"><p class="stmt" id="redSame"><span class="lead calm">If nothing changed,</span> CI goes red <b'+(detect&&zero.fail>QUIET?' class="noisy"':'')+'>'+percent(zero.fail)+'</b> at this cap'+split(zero)+'.'+countNote(zero.fail)+'</p>'+
       '<div class="vbar" aria-hidden="true">'+bar(zero,DROP_ORDER,false,target)+'</div>'+
-      '<p class="cell-foot"><span>you want red low</span><span aria-hidden="true">same tasks and cap, no drop</span></p>'+
+      '<p class="cell-foot"><span>'+(detect?'you want this low · at most 5% to be recommended':'you want red low')+'</span><span aria-hidden="true">same tasks and cap, no drop</span></p>'+
       (highShare(zero)?'<p class="cell-note">'+highShare(zero).trim()+'</p>':'')+'</div>';
   }
 
@@ -1132,11 +1256,12 @@ function render(announce) {
   d.innerHTML=
     '<div class="d-status"><h3 id="result" tabindex="-1">Your plan · interval rule</h3><p class="chips" id="chips">'+chips.join('')+'</p></div>'+
     '<p class="d-echo"><span id="echoLine">'+echo+'</span><span class="proj">Projection, not a measurement</span></p>'+
+    '<a class="to-scenario" href="#scenario" data-jump="scenario">Change the scenario'+icon('i-down')+'</a>'+
     (rejected.length?'<p class="mode-line link-flag"><a href="#linkNote">This link asked for values this page does not list. See what changed.</a></p>':'')+
     '<div class="numbers">'+
-      '<div class="cell cell-cap"><p class="n-label" id="capTitle">'+(met?'Recommended cap':'Closest cap')+'</p>'+
-        '<p class="n-value"><span class="big" id="capValue">'+pick.cap+'</span><span class="unit">rounds</span></p>'+
-        '<p class="n-sub'+(caution?' caution':'')+'" id="reason">'+reason+'</p></div>'+
+      '<div class="cell cell-cap"><p class="n-label" id="capTitle">'+(met?'Recommended cap':noisyPick?'Quietest cap':'Closest cap')+'</p>'+
+        '<p class="n-value"><span class="big" id="capValue">'+pick.cap+'</span><span class="unit">rounds</span></p>'+badge+
+        (reason?'<p class="n-sub'+(caution?' caution':'')+'" id="reason">'+reason+'</p>':'')+'</div>'+
       '<div class="cell cell-chance"><p class="n-label" id="metricTitle">'+nwPoints(metric)+'</p>'+
         '<p class="n-value"><span class="mid" id="chanceValue">'+percent(pick.score)+'</span></p>'+
         '<p class="pill-row"><span class="vpill" id="verdictPill">'+(passMode?'PASS · exit 0':'BLOCK · exit 1')+'</span></p>'+
@@ -1148,20 +1273,22 @@ function render(announce) {
     '</div>'+
     '<p class="n-sub cost-out" id="costOut"'+(cost===null?' hidden':'')+'>'+costText(cost,pick,passMode?null:zero)+'</p>'+
     '<p class="sentence" id="sentence">'+nwPoints(sentence)+'</p>'+
+    nwPoints(noiseNote)+
     (passMode?'<p class="mode-line" id="modeLine">0 pt: showing how often an unchanged agent passes (pass chance), not detection.</p>':'')+
-    '<p class="phone-defs"><b>BLOCK</b>: evidence of a drop above 2 <span class="nw">points (exit 1).</span> <b>PASS</b>: evidence of a drop below <span class="nw">5 (exit 0).</span> <b>INCONCLUSIVE</b>: no decision by the <span class="nw">cap (exit 2).</span></p>'+
+    '<div class="phone-defs"><p><b>Task</b>: one test case. <b>Round</b>: every task once on the old and once on the new version. <b>Cap</b>: the most rounds ARCI will run.</p>'+
+      '<p><b>BLOCK</b>: evidence of a drop above 2 <span class="nw">points (exit 1).</span> <b>PASS</b>: evidence of a drop below <span class="nw">5 (exit 0).</span> <b>INCONCLUSIVE</b>: no decision by the <span class="nw">cap (exit 2).</span> <a class="ext" href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.9.0/docs/recipes/check-change.md#interval-rule">How the rule <span class="nw">works'+icon('i-ext')+'</span></a></p></div>'+
     nwPoints(modeBlock)+
     '<div class="pair" id="pair">'+pair+'</div>'+
     '<p class="legend" aria-hidden="true">'+(passMode?
       '<span><i class="sw sw-pass"></i>PASS · exit 0</span><span><i class="sw sw-inc"></i>INCONCLUSIVE · exit 2</span><span><i class="sw sw-block"></i>BLOCK · exit 1</span>':
       '<span><i class="sw sw-block"></i>BLOCK · exit 1</span><span><i class="sw sw-inc"></i>INCONCLUSIVE · exit 2</span><span><i class="sw sw-pass"></i>PASS · exit 0</span>')+
       '<span><i class="sw sw-target"></i>'+target+'% target</span></p>'+
-    '<p class="footnote">Red means BLOCK or INCONCLUSIVE, which fail the GitHub Action by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red. ERROR always fails and is not simulated. These are projections from 20,000 simulated campaigns per cap under the assumptions below, not guarantees. Percentages are rounded independently.</p>';
+    '<p class="footnote">'+(detect?'<span class="rec-def" id="recDef">Recommended means: the smallest listed cap that reaches your target and keeps CI green on at least 95% of unchanged PRs.</span> ':'')+'Red means BLOCK or INCONCLUSIVE, which fail the GitHub Action by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red. ERROR always fails and is not simulated. These are projections from 20,000 simulated campaigns per cap under the assumptions below, not guarantees. Percentages are rounded independently.</p>';
   if(watch) { watch.disconnect(); watch.observe(d.querySelector('.numbers')); }
   $('more').innerHTML=
     '<div class="ledger"><h3 class="mono-label" id="moreTitle">Where the task runs go</h3>'+
       '<div class="strip" aria-hidden="true" style="--n:'+(pick.cap+1)+'">'+slots+'</div>'+
-      '<p class="strip-cap" aria-hidden="true"><span class="nw">list tasks ·</span> <span class="nw">'+avgRounds(pick)+' rounds on average ·</span> <span class="nw">cap '+pick.cap+'</span></p>'+
+      '<p class="strip-cap" aria-hidden="true"><span class="nw">first launch lists the task IDs ·</span> <span class="nw">'+avgRounds(pick)+' rounds on average ·</span> <span class="nw">cap '+pick.cap+'</span></p>'+
       '<p class="ledger-text" id="ledgerText">A <dfn>task</dfn> is one test case. A <dfn>round</dfn> runs every task once on the old version and once on the new one. The <dfn>cap</dfn> is the most rounds ARCI will run: '+pick.cap+' here. A <dfn>campaign</dfn> is one full check of a change: rounds until ARCI decides or reaches the cap. ARCI stops at its first decision, after '+avgRounds(pick)+' rounds on average in these simulations'+(passMode?'':' of a real '+loss+'-point drop ('+avgRounds(zero)+' if nothing changed)')+'; one campaign can stop sooner or use all '+pick.cap+'. At most '+number(tasks)+' tasks × '+(2*pick.cap+1)+' launches = '+number(pick.max)+' task runs: '+pick.cap+' rounds on each version plus one first run of the old version that lists the tasks. A task can make several model calls, so task runs are not model calls or cost.</p></div>'+
     '<div class="actions"><button type="button" class="btn-primary" id="share">'+icon('i-link','ico-copy')+icon('i-check','ico-done')+'<span class="btn-label">Share plan</span></button>'+
       '<a href="#reproduce">Reproduce this plan'+icon('i-down')+'</a></div>';
@@ -1172,16 +1299,17 @@ function render(announce) {
     '<p class="f-label" id="targetLabel">Detection target</p><p class="f-sub" id="targetSub">How often a real drop should end in BLOCK<span class="sr">.</span></p>';
   $('targetHint').textContent=passMode?'With no drop, the goal is PASS. Your target applies to the share of simulated campaigns that pass.':
     '80% is the planner’s reference. Higher targets may need more rounds.';
-  $('lossHint').innerHTML=nwPoints(passMode?'90% passing down to 85% is a 5-point drop. Pick 3, 5 or 10 pt to see how often a real drop ends in BLOCK.':
-    '90% passing down to 85% is a 5-point drop. Choose 0 pt to switch the page to pass chance: how often an unchanged agent passes.');
+  $('lossHint').innerHTML=nwPoints(passMode?'0 pt means no drop: the page shows how often an unchanged agent passes. Pick 3, 5 or 10 pt to see how often a real drop ends in BLOCK.':
+    '90% passing down to '+(90-loss)+'% is a '+loss+'-point drop. Choose 0 pt to switch the page to pass chance: how often an unchanged agent passes.');
   $('echoText').textContent=passMode?pick.cap+' rounds · PASS '+percent(pick.pass)+' · red '+percent(pick.fail):
-    (met?'':'Closest: ')+pick.cap+' rounds · BLOCK '+percent(pick.block)+' · red if unchanged '+percent(zero.fail);
+    (met?'':noisyPick?'Noisy: ':'Closest: ')+pick.cap+' rounds · BLOCK '+percent(pick.block)+' · red if unchanged '+percent(zero.fail);
 
   // Compare round caps: chart
   const order=passMode?PASS_ORDER:DROP_ORDER;
   const items=rows.map((row,i)=>{
-    const best=row===pick && met, closest=row===pick && !met;
+    const best=row===pick && met, closest=row===pick && !met && !noisyPick;
     const z=same[i];
+    const loud=detect && z.fail>QUIET, meetsLoud=f.noisy.includes(row);
     const details=[
       '<p><b>BLOCK '+percent(row.block)+'</b> · INCONCLUSIVE '+percent(row.inc)+' · PASS '+percent(row.pass)+'</p>',
       '<p>CI goes red '+percent(row.fail)+' by default. With <code>allow-inconclusive: true</code>, only BLOCK goes red: '+percent(row.block)+'.</p>',
@@ -1189,15 +1317,16 @@ function render(announce) {
       '<p>About '+number(row.mean)+' task runs on average'+(passMode?' ('+avgRounds(row)+' rounds)':' if the drop is real ('+avgRounds(row)+' rounds; '+number(z.mean)+' if nothing changed)')+', at most '+number(row.max)+'.</p>',
       '<p>95% simulation interval for '+verdict+': '+band(row.score)+'.</p>',
       three?'<p>Ends in a decision (BLOCK or PASS, both allowed here): '+percent(row.pass+row.block)+'.</p>':'',
-      best?'<p>Recommended: the smallest listed cap that reaches your '+target+'% '+(passMode?'pass ':'')+'target.</p>':'',
+      meetsLoud?'<p>Meets your '+target+'% target, but if nothing changed CI goes red '+percent(z.fail)+', more than 5%, so it is not recommended.</p>':'',
+      best?'<p>Recommended: the smallest listed cap that reaches your '+target+'% '+(passMode?'pass ':'')+'target'+(detect?' and keeps CI green on at least 95% of unchanged PRs':'')+'.</p>':'',
       closest?'<p>Closest: no listed cap reaches '+target+'%; this one has the highest estimate.</p>':''
     ].join('');
     return '<li data-cap="'+row.cap+'"'+(best?' class="best"':'')+'><details class="cap-row" name="cap"><summary><span class="row">'+
-      '<span class="c-cap">'+row.cap+' rounds'+(best?'<span class="badge">Recommended</span>':closest?'<span class="badge closest">Closest</span>':'')+'</span>'+
+      '<span class="c-cap">'+row.cap+' rounds'+(best?'<span class="badge">Recommended</span>':meetsLoud?'<span class="badge noisy">'+(row===pick?'Quietest · noisy':'Meets target · noisy')+'</span>':closest?'<span class="badge closest">Closest</span>':'')+'</span>'+
       '<span class="c-bar" aria-hidden="true">'+bar(row,order,false,target)+'</span>'+
       '<span class="c-score">'+percent(row.score)+'<span class="c-k"> '+verdict+'</span></span>'+
-      '<span class="c-meta-line">'+(passMode?'':'<span class="c-same col-same"><span class="sr">, </span><span class="c-k">red if unchanged </span>'+percent(z.fail)+'</span>')+
-      '<span class="c-runs"><span class="sr">, </span>'+number(row.mean)+' avg · '+number(row.max)+' max<span class="c-k"> task runs'+(passMode?'':' if the drop is real')+'</span></span></span>'+
+      '<span class="c-meta-line">'+(passMode?'':'<span class="c-same col-same'+(loud?' noisy':'')+'"><span class="sr">, </span><span class="c-k">red if unchanged </span>'+(loud?icon('i-warn','warn-mark'):'')+percent(z.fail)+(loud?'<span class="sr"> (more than 5%)</span>':'')+'</span>')+
+      '<span class="c-runs"><span class="sr">, </span><span class="r-avg">'+number(row.mean)+' avg</span><span class="r-sep"> · </span><span class="r-max">'+number(row.max)+' max</span><span class="c-k"> task runs'+(passMode?'':' if the drop is real')+'</span></span></span>'+
       '<svg class="icon chev" aria-hidden="true"><use href="#i-chev"></use></svg></span></summary>'+
       '<div class="cap-details">'+details+'</div></details></li>';
   }).join('');
@@ -1205,7 +1334,8 @@ function render(announce) {
     '<p class="legend c-legend" aria-hidden="true">'+(passMode?
       '<span><i class="sw sw-pass"></i>PASS</span><span><i class="sw sw-inc"></i>INCONCLUSIVE</span><span><i class="sw sw-block"></i>BLOCK</span>':
       '<span><i class="sw sw-block"></i>BLOCK</span><span><i class="sw sw-inc"></i>INCONCLUSIVE</span><span><i class="sw sw-pass"></i>PASS</span>')+
-      '<span><i class="sw sw-target"></i>'+target+'% '+(passMode?'pass ':'')+'target</span><span class="legend-note">CI goes red on BLOCK and INCONCLUSIVE by\u00a0default</span></p>'+
+      '<span><i class="sw sw-target"></i>'+target+'% '+(passMode?'pass ':'')+'target</span><span class="legend-note">CI goes red on BLOCK and INCONCLUSIVE by\u00a0default</span>'+
+      (detect?'<span class="legend-note warn-key">'+icon('i-warn')+'Red if unchanged above 5%: too noisy to recommend</span>':'')+'</p>'+
     '<div class="c-axis-wrap" style="--target:'+target+'%"><div class="c-axis" aria-hidden="true"><span>Cap</span>'+
       '<span class="ax-bar"><span class="flag">'+target+'% '+(passMode?'pass ':'')+'target</span><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></span>'+
       '<span>'+verdict+'</span><span class="col-same">Red if unchanged</span><span>'+(passMode?'Task runs':'Task runs, real drop')+'</span><span></span></div></div>'+
@@ -1215,10 +1345,10 @@ function render(announce) {
   // Compare round caps: table
   const labels=['BLOCK','INCONCLUSIVE','PASS','CI red','Red if unchanged','Avg task runs','Max task runs'];
   const body=rows.map((row,i)=>{
-    const best=row===pick && met;
-    const values=[percent(row.block),percent(row.inc),percent(row.pass),percent(row.fail),percent(same[i].fail),number(row.mean),number(row.max)];
-    return '<tr role="row" data-cap="'+row.cap+'"'+(best?' class="best"':'')+'><th scope="row" role="rowheader">'+row.cap+' rounds'+(best?' <span class="badge">Recommended</span>':(row===pick?' <span class="badge closest">Closest</span>':''))+'</th>'+
-      values.map((v,k)=>'<td role="cell" data-label="'+labels[k]+'"'+(k===4?' class="col-same"':'')+'>'+v+'</td>').join('')+'</tr>';
+    const best=row===pick && met, meetsLoud=f.noisy.includes(row), loud=detect && same[i].fail>QUIET;
+    const values=[percent(row.block),percent(row.inc),percent(row.pass),percent(row.fail),(loud?icon('i-warn','warn-mark'):'')+percent(same[i].fail)+(loud?'<span class="sr"> (more than 5%)</span>':''),number(row.mean),number(row.max)];
+    return '<tr role="row" data-cap="'+row.cap+'"'+(best?' class="best"':'')+'><th scope="row" role="rowheader">'+row.cap+' rounds'+(best?' <span class="badge">Recommended</span>':meetsLoud?' <span class="badge noisy">'+(row===pick?'Quietest · noisy':'Meets target · noisy')+'</span>':(row===pick?' <span class="badge closest">Closest</span>':''))+'</th>'+
+      values.map((v,k)=>'<td role="cell" data-label="'+labels[k]+'"'+(k===4?' class="col-same'+(loud?' noisy':'')+'"':'')+'>'+v+'</td>').join('')+'</tr>';
   }).join('');
   const table=$('dataTable');
   table.innerHTML='<div class="table-wrap"><table role="table"><caption>Projected outcomes and task runs for each listed cap, from 20,000 simulated campaigns per cap. CI red means BLOCK or INCONCLUSIVE, the GitHub Action’s default.'+(passMode?'':' Average task runs are for campaigns where the drop is real.')+'</caption>'+
@@ -1250,9 +1380,14 @@ function render(announce) {
 }
 
 // Optional cost per task run: never read from or written to the URL.
+// The currency symbol typed before or after the number, kept for the output.
+let costUnit=['',''];
 function costValue() {
   const input=$('cost');
-  const typed=input.value.trim().replace(/^[$€£¥₹]\s*|\s*[$€£¥₹]$/g,'');
+  const value=input.value.trim();
+  const pre=/^[$€£¥₹]/.exec(value), post=/[$€£¥₹]$/.exec(value);
+  costUnit=pre?[pre[0],'']:post?['',' '+post[0]]:['',''];
+  const typed=value.replace(/^[$€£¥₹]\s*|\s*[$€£¥₹]$/g,'');
   const raw=typed.replace(',','.');
   if(raw==='') { input.removeAttribute('aria-invalid'); return null; }
   // 1,000 or 1,500 could be a thousands separator: refuse it rather than read 1 or 1.5.
@@ -1263,23 +1398,24 @@ function costValue() {
   return Number(raw);
 }
 function money(n) {
-  return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return costUnit[0]+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+costUnit[1];
 }
+const inYours=()=>costUnit[0]||costUnit[1]?'':', in your currency';
 // zero is the no-drop row at the same cap; null at 0 pt, where row already is the no-drop row.
 function costPart(cost,row,zero) {
   return 'about '+money(cost*row.mean)+' on average'+(zero?' if the drop is real, '+money(cost*zero.mean)+' if nothing changed;':',')+' at most '+money(cost*row.max)+'.';
 }
 function costText(cost,row,zero) {
-  return cost===null?'':'At your cost: '+costPart(cost,row,zero);
+  return cost===null?'':'At your cost'+inYours()+': '+costPart(cost,row,zero);
 }
 function costNear(cost,row,zero) {
-  return cost===null?'':'At the '+row.cap+'-round cap: '+costPart(cost,row,zero);
+  return cost===null?'':'At the '+row.cap+'-round cap'+inYours()+': '+costPart(cost,row,zero);
 }
-const COST_ERR='Cost not used. Type a number like 0.02 or 0,02, without thousands separators: 1500, not 1,500.';
+const COST_ERR='Enter a number like 0.02. Use a dot or a comma for decimals and no thousands separators.';
 function costRows() {
   const plan=readPlan();
-  const f=forecast(plan);
-  return {pick:f.pick,zero:plan.loss===0?null:forecast({...plan,loss:0}).rows[f.rows.indexOf(f.pick)]};
+  const f=recommend(plan);
+  return {pick:f.pick,zero:plan.loss===0?null:f.same[f.rows.indexOf(f.pick)]};
 }
 function costLine(cost,pick,zero) {
   const bad=$('cost').getAttribute('aria-invalid')==='true';
@@ -1339,7 +1475,7 @@ function syncAddress() {
 }
 const NOTE_TEXT={
   tasks:['a task count','This page reads only 50, 96, 200 or 500 tasks, so it shows the example’s 96. For another size, edit --tasks in the command.'],
-  differ:['a disagreement share','This page reads only 5, 10 or 20 (percent), so it shows the example’s 10%.'],
+  differ:['a disagreement share','This page reads only 5, 10 or 20 (percent), so it shows the example’s 10%. For another share, edit --differ in the command.'],
   loss:['a drop','This page reads only 0, 3, 5 or 10 (points), so it shows the example’s 5 points.'],
   target:['a target','This page reads only 80, 90 or 95 (percent), so it shows the example’s 80%.']
 };
@@ -1458,12 +1594,14 @@ function boot() {
     $('feedback').textContent='Scenario reset to the example.';
   });
   for(const id of ['chartMode','tableMode']) $(id).addEventListener('click',()=>{ view(id==='tableMode'); syncAddress(); resetCopy(); });
-  $('otherSize').addEventListener('click',e=>{
+  for(const id of ['otherSize','otherDiffer']) $(id).addEventListener('click',e=>{
     e.preventDefault();
     $('reproduce').scrollIntoView({behavior:reduceMotion.matches?'auto':'smooth',block:'start'});
     $('cmd').focus({preventScroll:true});
   });
   document.addEventListener('click',e=>{
+    const j=e.target.closest('a[data-jump]');
+    if(j) { e.preventDefault(); jump(j.dataset.jump); return; }
     const t=e.target.closest('button');
     if(!t) return;
     if(t.dataset.apply) apply(t.dataset.apply);
