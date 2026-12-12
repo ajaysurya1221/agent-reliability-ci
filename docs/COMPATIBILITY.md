@@ -157,7 +157,9 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## Unreleased
+## 3.10.0
+
+Release record: [0039](design/0039-v3.10.0-release.md).
 
 This change adds printed output and changes no rule, record format or exit status. See
 [record 0038](design/0038-per-task-warning.md).
