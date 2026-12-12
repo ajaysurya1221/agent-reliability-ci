@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from arci.change_rule import ChangeDecision
+from arci.change_rule import ChangeDecision, markdown_label
 from arci.cli import main
 from tests.unit.blind.v35.cli_support import Campaign, invoke, status
 
@@ -162,4 +162,7 @@ def test_markdown_escapes_critical_rows_and_reasons(tmp_path: Path) -> None:
     assert f"Critical task {task}" in terminal and f"Critical BLOCK {task}" in terminal
     md = path.read_text()
     assert task not in md
-    assert md.count("checkout") == 2
+    # The reason, the critical row and, escaped the same way, the per-task warning of
+    # record 0038: the task lost all 13 rounds.
+    assert md.count("checkout") == 3
+    assert f"  {markdown_label(task)}: 13 losses, 0 wins" in md.splitlines()

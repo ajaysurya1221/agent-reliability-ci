@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- Every check-change verdict that evaluated at least one round now lists the tasks that got
+  worse on their own, checked across all registered tasks at a false discovery rate of at
+  most 1 in 40. Each task's losses and wins (rounds where the old version passed and the new
+  one failed, and the reverse) give an exact e-value; the e-Benjamini-Hochberg procedure
+  combines all tasks once, at the round where the campaign stopped. The lines also say how
+  many losses with no win one task alone needs to be flagged (11 among 6 tasks, 15 among 96)
+  and how many rounds the run evaluated; a shorter run is told that it could flag no task
+  (below 8 rounds) or the smallest group of tasks it could flag together. They appear on
+  stdout and in `verdict.txt` for every rule, after the tasks lost in two or more rounds; in
+  `arci verdict` when it replays an `arci-change/2` or `arci-change/3` rule; and as their own
+  section of the `arci change-report` Markdown. They are not printed for ERROR or when no
+  round was evaluated. The list is a warning: no verdict, exit status, sealed record, rule
+  digest, manifest, plan or JSON report changes, and campaigns made by 3.9.0 still verify
+  with `arci change-report`. To let a named task veto, use `--critical`.
+  [Recipe](docs/recipes/check-change.md#tasks-that-got-worse-on-their-own),
+  [design record 0038](docs/design/0038-per-task-warning.md)
+
 ## v3.9.0 (2026-12-12)
 
 - Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
