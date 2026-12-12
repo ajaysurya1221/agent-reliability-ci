@@ -53,6 +53,7 @@ from arci.change_rule import (
     extend_rule,
     render_change,
     rule_fields,
+    scope_line,
 )
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
@@ -1212,7 +1213,7 @@ def _run(
     _pass_counts(campaign, emit)
     if isinstance(decision, OutcomeDecision):
         block_text = render_terminal(decision).rstrip("\n")
-        emit(block_text)
+        emit(_with_scope_line(block_text, decision, n_tasks))
         if re.search(
             r"^\d+" + re.escape(TERMINAL_TASK_OVERFLOW.format(n="")) + "$", block_text, re.M
         ):
@@ -1244,6 +1245,18 @@ def _run(
 
 CANCELLATION_LINE = "ERROR: the campaign was cancelled, so there is no verdict."
 ERROR_SENTENCE = "ERROR: the campaign could not be completed, so there is no verdict."
+
+
+def _with_scope_line(block: str, decision: OutcomeDecision, tasks: int) -> str:
+    """The released verdict block with the scope line after its VERDICT line (record 0036)."""
+    if decision.verdict is Verdict.ERROR or not decision.last_round_evaluated:
+        return block
+    lines = block.split("\n")
+    for index, line in enumerate(lines):
+        if line.startswith("VERDICT: "):
+            lines.insert(index + 1, scope_line(tasks))
+            break
+    return "\n".join(lines)
 
 
 def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:

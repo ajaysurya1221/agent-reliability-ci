@@ -20,6 +20,7 @@ from arci.change_interval import (
     smallest_rounds,
 )
 from arci.change_manifest import verify_manifest
+from arci.change_rule import scope_line
 from arci.cli import main
 from arci.outcomes import load_registered_rule
 from arci.schema import Verdict
@@ -167,8 +168,9 @@ def test_block_campaign_registration_output_and_replay(tmp_path: Path, capsys: C
     section = verdict_section(root)
     rendered = render_interval(last).splitlines()
     assert section[1 : 1 + len(rendered)] == rendered
-    assert section[1:7] == [
+    assert section[1:8] == [
         "VERDICT: BLOCK (exit 1)",
+        scope_line(50),
         "95% interval for the mean pass-rate loss (old minus new): 6.5 to 32.5 points.",
         PLAN_50_5[1],
         "Mean loss is above the registered block margin of 2.0 points: the lower limit reached "
@@ -199,8 +201,9 @@ def test_pass_campaign_and_replay(tmp_path: Path) -> None:
     assert [d.verdict for d in history] == [*[Verdict.INCONCLUSIVE] * 3, Verdict.PASS]
     assert history[-1].stopped_at_round == 4 and len(calls(root)) == 9
     section = verdict_section(root)
-    assert section[1:5] == [
+    assert section[1:6] == [
         "VERDICT: PASS (exit 0)",
+        scope_line(50),
         "95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.",
         PLAN_50_5[1],
         "Mean loss is below the registered pass margin of 5.0 points: the upper limit reached "
@@ -218,11 +221,12 @@ def test_inconclusive_at_the_cap_and_replay(tmp_path: Path) -> None:
     assert [d.verdict for d in history] == [Verdict.INCONCLUSIVE] * 5
     assert len(calls(root)) == 11
     section = verdict_section(root)
-    assert section[1:3] == [
+    assert section[1:4] == [
         "VERDICT: INCONCLUSIVE (exit 2)",
+        scope_line(50),
         "95% interval for the mean pass-rate loss (old minus new): -1.0 to 9.0 points.",
     ]
-    assert section[4] == (
+    assert section[5] == (
         "No decision: the lower limit has not reached 2.0 points and the upper limit has not "
         "reached 5.0 points."
     )
@@ -287,6 +291,7 @@ def test_replay_prints_the_interval_and_writes_markdown(tmp_path: Path, capsys: 
     out = capsys.readouterr().out
     assert out.startswith(
         "VERDICT: BLOCK (exit 1)\n"
+        f"{scope_line(50)}\n"
         "95% interval for the mean pass-rate loss (old minus new): 6.5 to 32.5 points.\n"
     )
     assert assumptions() in out and assumptions() in markdown.read_text()

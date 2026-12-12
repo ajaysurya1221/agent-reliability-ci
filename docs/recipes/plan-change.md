@@ -108,9 +108,17 @@ Give it three numbers:
 - `--tasks`: the number of tasks.
 - `--max-rounds`: the round caps you can pay for. The cap fixes the stake, so each cap is a
   different rule.
-- `--differ`: the share of task pairs that differ between two runs of the same setup. To
-  measure it, run your current setup twice and count the tasks whose result changed. A suite
-  where 10 of 100 tasks flip has `--differ 1/10`.
+- `--differ`: the share of task pairs that differ between two runs of the same setup. A suite
+  where 10 of 100 tasks flip between two runs has `--differ 1/10`. Measured shares ranged
+  widely from setup to setup. In the published reruns that Same-1 counted they were 1.5% to
+  7.1% for hosted models within a round, 10.6% to 34.0% for other people's SWE-bench Verified
+  and tau-bench reruns, and 0% to 46.9% for local models compared round by round
+  ([Same-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/5c65fab/plan/exec/v2/study/same-1/RESULT.md)).
+  Another setup's share is not a measurement of yours. To measure your own, run the unchanged
+  agent against itself for several rounds on your tasks, or take the two sides of a pilot of
+  an identical copy. Count D, the task pairs where one run passed and the other failed, and N,
+  the pairs where both runs gave a pass or a fail, and pass `--differ D/N`. Two runs of 16
+  tasks give 16 pairs; 10 rounds give 160. This mode takes no `--pilot`.
 
 Add `--loss` for each true mean loss you want to see, up to 4.
 
@@ -166,12 +174,14 @@ about, this suite needs more tasks or more rounds.
 
 A study counted a planted 5-point loss on 96 tasks with 5 rounds, on live reruns. In Gate-2
 the rule blocked it in 22.5% and 18.5% of campaigns and was undecided in 77.5% and 81.5%.
-That is a different case from the projection above: the study's suite had its own share of
-differing pairs, and its loss was planted. Do not read the two numbers as a check of this
-planner. The study did not run this planner, and its forecast check does not show that
-forecasts are close. More is in
-[How large a suite, and why this rule](check-change.md#how-large-a-suite-and-why-this-rule)
-and in the [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md).
+That is a different case from the projection above. In Same-1's count of the study's records,
+two identical configurations in one round differed in 179 of 3,072 task pairs for one provider
+and in 218 of 3,072 for the other (the projection above assumes 1 in 10). The study's loss was
+planted. Do not read the study's block shares as a check of this planner. The study did not run
+this planner, and its forecast check does not show that forecasts are close. More is in
+[How large a suite, and why this rule](check-change.md#how-large-a-suite-and-why-this-rule),
+in the [Gate-2 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md)
+and in the [Same-1 result](https://github.com/ajaysurya1221/agent-reliability-ci/blob/5c65fab/plan/exec/v2/study/same-1/RESULT.md).
 
 The smallest blocked loss is an estimate. It can move by half a point with `--seed` when the
 share at that loss is within about 1 point of the target. Here the share at 6.5 points with

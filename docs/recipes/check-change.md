@@ -152,6 +152,34 @@ Each such pair counts against both PASS and BLOCK. The rule allows one percent o
 registered pairs to have errors, rounded up to a whole pair. If the total exceeds
 that allowance, ARCI reports ERROR at the end of the round.
 
+## Record the model server's state next to each round
+
+A model server that stays up across launches, such as a local Ollama, can carry state from
+one launch to the next. To keep a record of it, copy the example probe
+[`ollama_state.py`](../../examples/model_server_state/ollama_state.py) into your project and
+put it in front of each command:
+
+```sh
+arci check-change \
+  --baseline 'python3 ollama_state.py -- env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'python3 ollama_state.py -- env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
+  --max-rounds 20 --provenance --out-dir prompt-comparison
+```
+
+The probe prints one JSON line, then runs your command in its place, so the process, its
+timeout and its exit status are your command's own. The line is the first line of
+`discovery/baseline.stdout`, and of `baseline.stdout` and `candidate.stdout` in each
+`round-NNN/` folder. It holds the time, the arm and round, the server's version and uptime,
+each model runner's process ID and uptime, and the loaded models with their expiry time.
+Ollama shows no cache contents, so these are stand-ins. A new runner process means a fresh
+cache. If the probe cannot reach the server, the line says so and your command still runs.
+
+The line changes no verdict. In the version-2 campaign format, here chosen with
+`--provenance`, `manifest.json` hashes these files as launch output. `arci change-report`
+never prints launch output. The Action uploads it only with `include-launch-output: 'true'`.
+The [example's README](../../examples/model_server_state/README.md) lists the fields, what
+they leave out, the llama-server equivalents and a short script that tabulates the lines.
+
 ## Using promptfoo
 
 With `--format promptfoo`, have each command run one prompt with one provider, use
@@ -175,10 +203,17 @@ The launcher runs the command with a new log folder, converts its one log to JSO
 - **INCONCLUSIVE (2)** means the cap was reached with too little evidence in either direction.
 - **ERROR (3)** means the campaign could not give a usable verdict.
 
+Directly under the `VERDICT:` line, ARCI says which tasks the answer covers, for example
+`This covers the 20 tasks you gave. Behaviour that no task tests is not covered.` The line is
+not printed for ERROR or when no round was evaluated. It is printed, not sealed, and the
+`arci change-report` Markdown repeats it under the verdict heading.
+[A PASS says nothing about tasks outside the registered list](#what-is-not-covered).
+
 ARCI reads the released rule at each complete round end and stops on a decision. Look in
 `discovery/` and `round-NNN/` for each child's result, stdout, stderr and exit status.
 Each complete evaluated round has a sealed decision. `verdict.txt` contains the printed plan,
-verdict, launch record, absolute passes, repeated losses, conditions and file index.
+verdict, the line that says which tasks it covers, launch record, absolute passes, repeated
+losses, conditions and file index.
 The imported-verdict block describes the result reader. The separate launch record shows
 which commands check-change started. If the terminal table is shortened, the next line after
 the verdict block gives the path to the sealed decision with the full table.
@@ -206,6 +241,11 @@ most 2.5%. These bounds require all of the following.
 A new file can contain old model answers from a response cache. A command can also create
 a fresh hard link, a new name for an old results file. File contents and matching outcomes
 cannot tell you whether the model ran again. Disable caches and have the command write new results.
+
+A model server shared across launches can carry state from one launch to the next, such as a
+warm cache; ARCI cannot see it, its bound assumes the rounds are independent, and
+[recording the server's state](#record-the-model-servers-state-next-to-each-round) lets you
+check afterwards.
 
 Use test commands you trust. A command runs with your permissions and can deliberately
 rewrite ARCI's own files while it reads them. ARCI checks for changes at specific times.
@@ -457,12 +497,15 @@ Then the verdict:
 
 ```text
 VERDICT: PASS (exit 0)
+This covers the 60 tasks you gave. Behaviour that no task tests is not covered.
 95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.
 Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
 ```
 
 How to read it:
 
+- **The line under VERDICT** says which tasks the answer covers: the 60 tasks given.
+  Behaviour that no task tests is not covered.
 - **The interval line** is the main result. The loss is "old pass rate minus new pass rate"
   in percentage points. A positive number means the new version passes less often. Here the
   evidence puts the loss between a 5-point gain and a 5-point loss.
@@ -480,6 +523,7 @@ A second real run, where the new version failed ten tasks per round, stopped at 
 
 ```text
 VERDICT: BLOCK (exit 1)
+This covers the 60 tasks you gave. Behaviour that no task tests is not covered.
 95% interval for the mean pass-rate loss (old minus new): 4.0 to 23.0 points.
 ```
 

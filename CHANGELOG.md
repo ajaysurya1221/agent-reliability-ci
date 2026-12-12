@@ -22,6 +22,29 @@
   evidence that the rounds agree.
   [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
   [Design record 0032](docs/design/0032-rounds-differ.md)
+- Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
+  line, ARCI prints `This covers the 20 tasks you gave. Behaviour that no task tests is not
+  covered.` (`1 task` for one task). The line is printed for PASS, BLOCK and INCONCLUSIVE,
+  never for ERROR or when no round was evaluated. It appears on stdout and in `verdict.txt`
+  for every rule, in `arci verdict` when it replays an `arci-change/2` or `arci-change/3`
+  rule, and as its own paragraph under the verdict heading of the `arci change-report`
+  Markdown, which is also the Action's job summary and pull request comment. The line is
+  presentation: no sealed reason, decision record, rule digest, manifest field, plan, JSON
+  report or exit status changes. Campaigns made before this change keep their own transcript
+  and still verify with `arci change-report`. A campaign without options now prints its
+  3.0.0 bytes plus this line, on stdout and in `verdict.txt`.
+  [Design record 0036](docs/design/0036-verdict-scope-line.md)
+- Docs and an example only. A new recipe section,
+  [Record the model server's state next to each round](docs/recipes/check-change.md#record-the-model-servers-state-next-to-each-round),
+  puts a small probe in front of each `arci check-change` command. The probe, in
+  `examples/model_server_state/`, uses only the Python standard library. It prints one JSON
+  line about a local Ollama server (version, process uptimes, model runners and loaded
+  models), then runs the command, so the line is kept in each launch's stdout. Ollama shows
+  no cache contents, so these are stand-ins. The line changes no verdict. No change to code,
+  command, output or file format.
+- Docs: the studies index lists Same-1, an exploratory re-count of how often two runs of one
+  unchanged setup differ, setup by setup, in records earlier studies published; the
+  plan-change recipe gives the measured `--differ` ranges with a link.
 
 ## v3.8.1 (2026-12-11)
 

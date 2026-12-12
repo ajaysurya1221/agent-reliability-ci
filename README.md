@@ -49,6 +49,7 @@ You will see, among other lines:
 
 ```text
 VERDICT: BLOCK (exit 1)
+This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
 ...
 Old version passed 18 of 20 task runs. New version passed 4 of 20.
 ```
@@ -108,7 +109,7 @@ arci check-change \
 
 </details>
 
-ARCI prints a `VERDICT:` line, the pass counts and the tasks where the new version did worse. More in the [check-change recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example).
+ARCI prints a `VERDICT:` line, the number of tasks it covers, the pass counts and the tasks where the new version did worse. More in the [check-change recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example).
 
 ### Check every pull request
 
@@ -180,7 +181,7 @@ The plugin rows are single runs by the maintainer, not a study ([plugin recipe](
 
 ## What it does not tell you
 
-- It answers for the tasks and the two versions you give it, nothing wider.
+- It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
 - PASS never means better. It is about the average, so one task can break completely inside a PASS. Read the list of tasks, or protect a task with `--critical`.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
 - Small losses need large sets of tasks. In the Gate-2 study, with 96 tasks and five rounds, the opt-in interval rule blocked a planted 5-point loss in 22.5% and 18.5% of campaigns, and a plain paired test in 52.5% and 53.0%. It blocked a planted 10-point loss in 100% and 99.5%. With 500 tasks it blocked the 5-point loss in 392 of 400. [The numbers](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)

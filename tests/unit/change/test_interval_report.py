@@ -29,6 +29,7 @@ from arci.change_report import (
     build_report,
     markdown,
 )
+from arci.change_rule import scope_line
 from arci.cli import main
 from arci.hashing import hash_bytes
 from arci.outcomes import load_registered_rule
@@ -191,8 +192,10 @@ def test_block_report_markdown_shows_the_interval_for_each_round(
     assert main(["change-report", str(root)]) == 1
     assert capsys.readouterr().out == text
     lines = text.splitlines()
-    assert lines[:3] == [
+    assert lines[:5] == [
         "## VERDICT: BLOCK (exit 1)",
+        "",
+        scope_line(50),
         "",
         "Mean loss is above the registered block margin of 2.0 points: the lower limit reached "
         "6.5 points.",
