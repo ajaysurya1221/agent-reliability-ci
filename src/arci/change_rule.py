@@ -479,6 +479,15 @@ def assumptions(cluster: Cluster) -> str:
     )
 
 
+def scope_line(tasks: int) -> str:
+    """The line under a check-change verdict that names the tasks it covers (record 0036).
+
+    It is printed, never sealed: no reason, record, digest or report field holds it.
+    """
+    noun = "task" if tasks == 1 else "tasks"
+    return f"This covers the {tasks} {noun} you gave. Behaviour that no task tests is not covered."
+
+
 def markdown_label(value: str) -> str:
     # Numeric character references make opaque identifiers inert in GFM table cells,
     # including embedded pipes, links, mentions and HTML tags.
@@ -499,7 +508,10 @@ def render_change(decision: ChangeDecision, *, markdown: bool = False) -> str:
             if rule and decision.history
             else tuple(label(reason) for reason in reasons)
         )
-    lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})", *reasons]
+    lines = [f"VERDICT: {decision.verdict} (exit {decision.exit_code})"]
+    if rule and decision.history and decision.verdict is not Verdict.ERROR:
+        lines.append(scope_line(len(rule.tasks)))
+    lines.extend(reasons)
     if rule is None:
         return "\n".join(lines)
     lines.extend(

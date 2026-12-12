@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
+  line, ARCI prints `This covers the 20 tasks you gave. Behaviour that no task tests is not
+  covered.` (`1 task` for one task). The line is printed for PASS, BLOCK and INCONCLUSIVE,
+  never for ERROR or when no round was evaluated. It appears on stdout and in `verdict.txt`
+  for every rule, in `arci verdict` when it replays an `arci-change/2` or `arci-change/3`
+  rule, and as its own paragraph under the verdict heading of the `arci change-report`
+  Markdown, which is also the Action's job summary and pull request comment. The line is
+  presentation: no sealed reason, decision record, rule digest, manifest field, plan, JSON
+  report or exit status changes. Campaigns made before this change keep their own transcript
+  and still verify with `arci change-report`. A campaign without options now prints its
+  3.0.0 bytes plus this line, on stdout and in `verdict.txt`.
+  [Design record 0036](docs/design/0036-verdict-scope-line.md)
 - Docs and an example only. A new recipe section,
   [Record the model server's state next to each round](docs/recipes/check-change.md#record-the-model-servers-state-next-to-each-round),
   puts a small probe in front of each `arci check-change` command. The probe, in

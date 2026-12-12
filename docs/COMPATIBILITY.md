@@ -157,6 +157,22 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## Unreleased
+
+Every check-change verdict gains one printed line directly under its `VERDICT:` line:
+`This covers the N tasks you gave. Behaviour that no task tests is not covered.` (`1 task`
+for one task). It appears on `arci check-change` stdout and in `verdict.txt` for every rule,
+in `arci verdict` when it replays an `arci-change/2` or `arci-change/3` rule, and as its own
+paragraph after the verdict heading of the `arci change-report` Markdown. It is not printed
+for ERROR, when no round was evaluated, or when there is no rule.
+
+The line is presentation. No sealed reason, decision record, rule digest, manifest, plan,
+JSON report or exit status changes. Campaigns made before this change keep their own
+transcript, without the line, and still verify with `arci change-report` with the same exit
+status. A campaign without options no longer prints the same bytes as 3.0.0: stdout and
+`verdict.txt` gain this line, and every other file keeps its bytes. `arci verdict` on
+`arci-outcomes/1` rules is unchanged. See [record 0036](design/0036-verdict-scope-line.md).
+
 ## 3.8.1
 
 3.8.1 changes documentation and no behaviour. Commands, outputs and file formats are those of
