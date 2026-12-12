@@ -138,10 +138,8 @@ def test_readme_names_the_stand_ins_and_llama_server() -> None:
 
 def test_changelog_entry_is_docs_and_example_only() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
-    # The entry sits in the newest section, next to other entries of the same release.
-    first = re.search(r"^## .+$", changelog, re.M)
-    assert first is not None
-    bullets = re.split(r"\n(?=- )", section(changelog, first[0]))
+    # The entry stays in the section of the release that shipped it, among other entries.
+    bullets = re.split(r"\n(?=- |## )", changelog)
     found = [b for b in bullets if f"(docs/recipes/check-change.md{ANCHOR})" in b]
     assert len(found) == 1
     entry = " ".join(found[0].split())
