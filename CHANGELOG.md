@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Every check-change verdict now says which tasks it covers. Directly under the `VERDICT:`
+  line, ARCI prints `This covers the 20 tasks you gave. Behaviour that no task tests is not
+  covered.` (`1 task` for one task). The line is printed for PASS, BLOCK and INCONCLUSIVE,
+  never for ERROR or when no round was evaluated. It appears on stdout and in `verdict.txt`
+  for every rule, in `arci verdict` when it replays an `arci-change/2` or `arci-change/3`
+  rule, and as its own paragraph under the verdict heading of the `arci change-report`
+  Markdown, which is also the Action's job summary and pull request comment. The line is
+  presentation: no sealed reason, decision record, rule digest, manifest field, plan, JSON
+  report or exit status changes. Campaigns made before this change keep their own transcript
+  and still verify with `arci change-report`. A campaign without options now prints its
+  3.0.0 bytes plus this line, on stdout and in `verdict.txt`.
+  [Design record 0036](docs/design/0036-verdict-scope-line.md)
+
 ## v3.8.1 (2026-12-11)
 
 - The front page (`README.md`) is rewritten in plain words, so the page on PyPI matches the

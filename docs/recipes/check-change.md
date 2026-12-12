@@ -175,10 +175,17 @@ The launcher runs the command with a new log folder, converts its one log to JSO
 - **INCONCLUSIVE (2)** means the cap was reached with too little evidence in either direction.
 - **ERROR (3)** means the campaign could not give a usable verdict.
 
+Directly under the `VERDICT:` line, ARCI says which tasks the answer covers, for example
+`This covers the 20 tasks you gave. Behaviour that no task tests is not covered.` The line is
+not printed for ERROR or when no round was evaluated. It is printed, not sealed, and the
+`arci change-report` Markdown repeats it under the verdict heading.
+[A PASS says nothing about tasks outside the registered list](#what-is-not-covered).
+
 ARCI reads the released rule at each complete round end and stops on a decision. Look in
 `discovery/` and `round-NNN/` for each child's result, stdout, stderr and exit status.
 Each complete evaluated round has a sealed decision. `verdict.txt` contains the printed plan,
-verdict, launch record, absolute passes, repeated losses, conditions and file index.
+verdict, the line that says which tasks it covers, launch record, absolute passes, repeated
+losses, conditions and file index.
 The imported-verdict block describes the result reader. The separate launch record shows
 which commands check-change started. If the terminal table is shortened, the next line after
 the verdict block gives the path to the sealed decision with the full table.
@@ -457,12 +464,15 @@ Then the verdict:
 
 ```text
 VERDICT: PASS (exit 0)
+This covers the 60 tasks you gave. Behaviour that no task tests is not covered.
 95% interval for the mean pass-rate loss (old minus new): -5.0 to 5.0 points.
 Interval rule (arci-change/3): block above 2.0 points, pass below 5.0 points, stake 22/64, 60 tasks, 5 planned rounds.
 ```
 
 How to read it:
 
+- **The line under VERDICT** says which tasks the answer covers: the 60 tasks given.
+  Behaviour that no task tests is not covered.
 - **The interval line** is the main result. The loss is "old pass rate minus new pass rate"
   in percentage points. A positive number means the new version passes less often. Here the
   evidence puts the loss between a 5-point gain and a 5-point loss.
@@ -480,6 +490,7 @@ A second real run, where the new version failed ten tasks per round, stopped at 
 
 ```text
 VERDICT: BLOCK (exit 1)
+This covers the 60 tasks you gave. Behaviour that no task tests is not covered.
 95% interval for the mean pass-rate loss (old minus new): 4.0 to 23.0 points.
 ```
 

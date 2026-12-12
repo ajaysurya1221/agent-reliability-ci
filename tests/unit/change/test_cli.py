@@ -19,6 +19,7 @@ from typing import Any
 import pytest
 
 from arci import change
+from arci.change_rule import scope_line
 from arci.cli import main
 from arci.outcome_report import render_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
@@ -53,6 +54,14 @@ def run(
 
 def calls(root: Path) -> list[list[str | int]]:
     return [json.loads(line) for line in (root.parent / "calls.jsonl").read_text().splitlines()]
+
+
+def printed_block(decision: OutcomeDecision) -> str:
+    """The released verdict block with the scope line after its VERDICT line (record 0036)."""
+    block = render_terminal(decision)
+    verdict = f"VERDICT: {decision.verdict.value} (exit {decision.exit_code})\n"
+    assert block.count(verdict) == 1
+    return block.replace(verdict, verdict + scope_line(len(decision.tasks)) + "\n")
 
 
 def look(root: Path, r: int) -> OutcomeDecision:
@@ -182,7 +191,7 @@ def test_item_06_manual_verdict_matches(tmp_path: Path, fmt: str, suffix: str) -
     final = look(root, 4)
     assert manual.tasks == final.tasks and manual.history == final.history
     assert manual.stopped_at_round == final.stopped_at_round == 4
-    assert render_terminal(manual) in (root / "verdict.txt").read_text()
+    assert printed_block(manual) in (root / "verdict.txt").read_text()
     assert final == change.decide_outcomes(
         root / "rule.yaml",
         sorted(root.glob(f"round-*/baseline.snapshot.{suffix}")),
@@ -458,7 +467,7 @@ def test_item_26_overflow_followed_by_full_table_path(tmp_path: Path) -> None:
     root = tmp_path / "run"
     assert run(root, "pass", "lose11") == 1
     final = look(root, len(list(root.glob("round-*"))))
-    block = render_terminal(final)
+    block = printed_block(final)
     assert "--markdown PATH or --json PATH" in block
     assert (
         block + f"Full task table: round-{final.stopped_at_round:03d}/decision.json\n"

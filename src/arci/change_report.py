@@ -37,6 +37,7 @@ from arci.change_rule import (
     assumptions,
     errored_round_flags,
     markdown_label,
+    scope_line,
 )
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
@@ -984,10 +985,20 @@ def _interval_evidence(r: IntervalReport) -> list[str]:
     return lines
 
 
+def _scope(r: Report | IntervalReport) -> list[str]:
+    """The scope paragraph under the verdict heading (record 0036); never in the JSON."""
+    if r.verdict == Verdict.ERROR.value or not r.rounds:
+        return []
+    # Every campaign kind records tasks x rounds pairs, so the quotient is the task count.
+    tasks = r.tasks if isinstance(r, IntervalReport) else r.pairs // r.rounds
+    return [scope_line(tasks), ""]
+
+
 def markdown(r: Report | IntervalReport) -> str:
     lines = [
         f"## VERDICT: {r.verdict} (exit {r.exit_code})",
         "",
+        *_scope(r),
         markdown_label(r.explanation)
         if not isinstance(r, IntervalReport)
         and r.history
