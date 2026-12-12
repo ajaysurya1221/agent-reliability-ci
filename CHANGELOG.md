@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.9.0 (2026-12-12)
 
 - **Provisional:** a "rounds differ" line for the interval rule (design record 0032). The
   rule's bound is proved for task pairs that vary independently within a round, with the
@@ -45,6 +45,7 @@
 - Docs: the studies index lists Same-1, an exploratory re-count of how often two runs of one
   unchanged setup differ, setup by setup, in records earlier studies published; the
   plan-change recipe gives the measured `--differ` ranges with a link.
+- [Release record](docs/design/0037-v3.9.0-release.md)
 
 ## v3.8.1 (2026-12-11)
 
