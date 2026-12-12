@@ -22,6 +22,9 @@
   models), then runs the command, so the line is kept in each launch's stdout. Ollama shows
   no cache contents, so these are stand-ins. The line changes no verdict. No change to code,
   command, output or file format.
+- Docs: the studies index lists Same-1, an exploratory re-count of how often two runs of one
+  unchanged setup differ, setup by setup, in records earlier studies published; the
+  plan-change recipe gives the measured `--differ` ranges with a link.
 
 ## v3.8.1 (2026-12-11)
 

@@ -29,6 +29,7 @@ ARCHIVE_LINK = re.compile(r"^/ajaysurya1221/agent-reliability-ci/(blob|tree)/([^
 NOTE0_PIN = "3a63511"
 NOTE0_FILES = re.compile(r"^/[^/]+/[^/]+/(?:blob|tree)/3a63511/plan/exec/v2/study/note-0(?:/|$)")
 STUDY_FILES = {
+    "5c65fab": {"same-1/RESULT.md", "same-1/SPEC.md"},
     "9b4f9a0": {
         "RESULT-gate-2.md",
         "PREREGISTRATION-gate-2.md",
