@@ -13,6 +13,7 @@ import pytest
 
 from arci.change_rule import Cluster, Design, RoundState, scope_line
 from arci.cli import main
+from arci.per_task import warning_lines
 from arci.schema import Verdict
 from arci.stats import clopper_pearson_tail
 from arci.suite_gate import RoundIncrement, walk_rounds
@@ -22,10 +23,20 @@ F = Fraction
 
 
 def with_scope_line(released: str) -> str:
-    """The 3.0.0 text with the scope line of record 0036 after its one VERDICT line."""
+    """The 3.0.0 text with the printed lines of records 0036 and 0038.
+
+    The scope line follows its one VERDICT line. The per-task warning follows the absolute
+    passes: the one task, a, was won in both rounds and lost in none.
+    """
     verdict = "VERDICT: PASS (exit 0)\n"
     assert released.count(verdict) == 1
-    return released.replace(verdict, verdict + scope_line(1) + "\n")
+    passes = "Absolute passes: baseline 0, candidate 2.\n"
+    assert released.count(passes) == 1
+    warning = "".join(line + "\n" for line in warning_lines([("a", 0, 2)], 2))
+    assert warning.startswith("Tasks that got worse on their own (checked across the 1 task,")
+    return released.replace(verdict, verdict + scope_line(1) + "\n").replace(
+        passes, passes + warning
+    )
 
 
 def test_no_options_print_origin_main_bytes_plus_the_scope_line(
@@ -34,7 +45,8 @@ def test_no_options_print_origin_main_bytes_plus_the_scope_line(
     fixture = json.loads(Path(__file__).with_name("test_rule_v2_origin_main.json").read_bytes())
     assert fixture["revision"] == "40b35bcfe6f4f6c008e36b00008b19f095ed359b"
     root = Path(fixture["argv"][-1])
-    # Record 0036: stdout and verdict.txt gain one line; every other file keeps its bytes.
+    # Records 0036 and 0038: stdout and verdict.txt gain printed lines; every other file
+    # keeps its bytes.
     files = dict(fixture["files"])
     files["verdict.txt"] = with_scope_line(files["verdict.txt"])
     # The original absolute path is itself sealed. Exclusively own the parent for this run.

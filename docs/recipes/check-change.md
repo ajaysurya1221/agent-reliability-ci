@@ -213,7 +213,7 @@ ARCI reads the released rule at each complete round end and stops on a decision.
 `discovery/` and `round-NNN/` for each child's result, stdout, stderr and exit status.
 Each complete evaluated round has a sealed decision. `verdict.txt` contains the printed plan,
 verdict, the line that says which tasks it covers, launch record, absolute passes, repeated
-losses, conditions and file index.
+losses, the [per-task warning](#tasks-that-got-worse-on-their-own), conditions and file index.
 The imported-verdict block describes the result reader. The separate launch record shows
 which commands check-change started. If the terminal table is shortened, the next line after
 the verdict block gives the path to the sealed decision with the full table.
@@ -252,13 +252,79 @@ rewrite ARCI's own files while it reads them. ARCI checks for changes at specifi
 
 A deterministic command can reach PASS on ties even when both sides fail every task. Read
 the identical-outcomes warning and the absolute passes. A mean can also hide one failing
-task. The report names every task the candidate lost in two or more rounds and gives its count.
+task. The report names every task the candidate lost in two or more rounds and gives its count,
+and [warns about tasks that got worse on their own](#tasks-that-got-worse-on-their-own).
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out
-versions, run launches in parallel, resume an interrupted campaign or add new statistics.
+versions, run launches in parallel, resume an interrupted campaign or add new statistics to
+the verdict.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
+
+## Tasks that got worse on their own
+
+The verdict is about the mean, so one task can get much worse inside a PASS. After every
+verdict that evaluated at least one round, ARCI also checks each registered task by itself
+and lists the tasks that got worse, across all of them at a false discovery rate of at most
+1 in 40. In this test campaign, two of six tasks passed on the old version and failed on the
+new one in every round. With `--margin 1/2`, the mean loss of 1/3 passed at round 13, and the
+warning names both tasks:
+
+```text
+Tasks that got worse on their own (checked across all 6 tasks, false discovery rate at most 1 in 40):
+  task-0: 13 losses, 0 wins
+  task-1: 13 losses, 0 wins
+One task alone needs at least 11 losses and no win to be flagged among 6 tasks; 13 rounds were evaluated.
+This is a warning and does not change the verdict. An empty list is not evidence that no task got worse.
+```
+
+How it decides, in plain words:
+
+- For each task, a **loss** is a round where the old version passed and the new one failed,
+  and a **win** is the reverse. Rounds where both agree, and errored pairs, do not count.
+- The **e-value** of a task is what a bet that the new version is worse on that task would
+  be worth, starting from 1 and averaged over every bet size b from 0 to 1: each loss
+  multiplies the bet by 1 + b and each win by 1 - b. If the new version is not worse on the
+  task, its expected value never rises above 1, however long the campaign runs. It is
+  `e = integral from 0 to 1 of (1 + b)^losses (1 - b)^wins db`, computed exactly as a
+  fraction; with no win it is `(2^(losses + 1) - 1) / (losses + 1)`.
+- The tasks are combined once, at the round where the campaign stopped, with the
+  **e-Benjamini-Hochberg** procedure. With K registered tasks, ARCI sorts the e-values from
+  largest to smallest and flags the k largest, for the largest k whose k-th e-value is at
+  least 40 K / k. Then, on average, at most 1 in 40 of the flagged tasks did not get worse,
+  whatever the dependence between tasks. Every registered task counts in K, including tasks
+  with no loss and no win.
+
+Each loss can at most double a task's e-value. At the 1-in-40 rate, a run of fewer than 8
+rounds cannot flag any task, however many tasks are registered, and the output says so. To be
+flagged alone, one task needs at least this many losses and no win:
+
+| Registered tasks | Losses with no win |
+|---:|---:|
+| 6 | 11 |
+| 20 | 13 |
+| 50 | 14 |
+| 96 | 15 |
+| 200 | 17 |
+| 500 | 18 |
+
+With 96 tasks and five rounds the line reads `... 5 rounds were evaluated, so no task could
+have been flagged in this run.` Tasks that got worse together need fewer losses each: two of
+six need 10 each. So a run of at least 8 rounds but fewer than the table asks can still flag a
+group, and the line gives the smallest group the run allowed. With 6 tasks and 10 rounds it
+ends `... 10 rounds were evaluated, so in this run a task could be flagged only as one of at
+least 2 flagged tasks.`
+
+The list is a warning. It changes no verdict, exit status, sealed record, digest, manifest,
+plan or JSON report, and an empty list is not evidence that no task got worse. To let a named
+task veto the verdict, register it before the run with `--critical` (not available with
+`--rule interval`). The 1-in-40 bound needs the rounds to be independent of one another given
+what is registered, as for the verdict; within a round the two versions and the tasks may
+depend on each other. The warning is printed on stdout and in `verdict.txt` for every rule,
+by `arci verdict` when it replays an `arci-change/2` or `arci-change/3` rule, and as its own
+section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
+was evaluated. See [record 0038](../design/0038-per-task-warning.md).
 
 ## Choose a rule before evaluation (3.5)
 

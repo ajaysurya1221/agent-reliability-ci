@@ -18,7 +18,14 @@ from typing import Annotated, Any, Literal, cast
 from pydantic import Field, StrictInt, ValidationError, field_validator, model_validator
 
 from arci.change_rounds import rounds_differ_flags
-from arci.change_rule import ChangeLook, errored_round_flags, markdown_label, rate, scope_line
+from arci.change_rule import (
+    ChangeLook,
+    errored_round_flags,
+    markdown_label,
+    rate,
+    scope_line,
+    task_warning,
+)
 from arci.hashing import hash_record
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
@@ -801,4 +808,9 @@ def render_interval(decision: IntervalDecision, *, markdown: bool = False) -> st
 
 def render_replay(decision: IntervalDecision, *, markdown: bool = False) -> str:
     result = render_interval(decision, markdown=markdown)
-    return result + "\n" + assumptions() if decision.rule else result
+    if decision.rule is None:
+        return result
+    rounds = decision.last_round_evaluated if decision.history else 0
+    label = markdown_label if markdown else escape_terminal
+    warning = task_warning(decision.tasks, rounds, decision.verdict, label)
+    return "\n".join([result, *warning, assumptions()])

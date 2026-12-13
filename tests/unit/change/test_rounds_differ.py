@@ -27,7 +27,7 @@ from arci.change_interval import (
     render_interval,
     render_replay,
 )
-from arci.change_report import IntervalReport, build_report, markdown
+from arci.change_report import IntervalReport, build_report, markdown, verified_report
 from arci.change_rounds import (
     CRITICAL_99,
     MAX_DEGREES,
@@ -673,8 +673,8 @@ def test_the_report_differs_only_by_the_flag(
 ) -> None:
     pair = campaigns("swing")
     code, data, text, _ = _written(pair.new, tmp_path / "now")
-    report = build_report(pair.new)
-    assert isinstance(report, IntervalReport) and markdown(report) == text
+    report, task_counts = verified_report(pair.new)
+    assert isinstance(report, IntervalReport) and markdown(report, task_counts) == text
     _without_flag(monkeypatch)
     old_code, old_data, old_text, _ = _written(pair.new, tmp_path / "before")
     assert code == old_code == 0
