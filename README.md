@@ -116,7 +116,7 @@ ARCI prints a `VERDICT:` line, the number of tasks it covers, the pass counts an
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.9.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.10.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}

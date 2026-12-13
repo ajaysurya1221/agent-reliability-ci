@@ -601,7 +601,8 @@ def test_the_front_page_and_the_changelog_name_the_warning() -> None:
     readme = (ROOT / "README.md").read_text()
     (bullet,) = [line for line in readme.splitlines() if "PASS never means better" in line]
     assert "the tasks that got worse on their own" in bullet
+    # The entry sits above 3.9.0, under Unreleased or under the release that shipped it.
     changelog = (ROOT / "CHANGELOG.md").read_text()
-    assert changelog.index("\n## Unreleased\n") < changelog.index("\n## v3.9.0 ")
+    assert "0038-per-task-warning.md" in changelog[: changelog.index("\n## v3.9.0 ")]
     compatibility = (ROOT / "docs/COMPATIBILITY.md").read_text()
-    assert compatibility.index("\n## Unreleased\n") < compatibility.index("\n## 3.9.0\n")
+    assert "0038-per-task-warning.md" in compatibility[: compatibility.index("\n## 3.9.0\n")]

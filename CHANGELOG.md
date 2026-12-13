@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.10.0 (2026-12-13)
 
 - Every check-change verdict that evaluated at least one round now lists the tasks that got
   worse on their own, checked across all registered tasks at a false discovery rate of at
@@ -18,6 +18,7 @@
   with `arci change-report`. To let a named task veto, use `--critical`.
   [Recipe](docs/recipes/check-change.md#tasks-that-got-worse-on-their-own),
   [design record 0038](docs/design/0038-per-task-warning.md)
+- [Release record](docs/design/0039-v3.10.0-release.md)
 
 ## v3.9.0 (2026-12-12)
 
