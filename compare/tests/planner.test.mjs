@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import test from "node:test";
+import {runInNewContext} from "node:vm";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const source = read("../planner.js");
+const html = read("../planner.html");
+// Exercise the private calculations without exposing a second API in the browser.
+const {handoff, economics, budget} = runInNewContext(
+  source.replace("return { init, setTasks };", "return { handoff, economics, budget };") + "\nArciPlan",
+  {URLSearchParams}
+);
+const defaults = {tasks: "96", differ: "10", target: "80", loss: "3", caps: "3,5,10,20,30", block: "2", pass: "5"};
+const prices = {old: "2", next: "1", failure: "50", volume: "100000", loss: "3"};
+
+test("all 144 published scenarios hand off exactly, with no private URL", () => {
+  for (const tasks of ["50", "96", "200", "500"]) {
+    for (const differ of ["5", "10", "20"]) {
+      for (const loss of ["0", "3", "5", "10"]) {
+        for (const target of ["80", "90", "95"]) {
+          const scenario = {...defaults, tasks, differ, loss, target};
+          const url = new URL(handoff(scenario, false).url);
+          assert.equal(url.origin + url.pathname, "https://ajaysurya1221.github.io/agent-reliability-ci/");
+          assert.deepEqual(Object.fromEntries(url.searchParams), {tasks, differ, loss, target});
+          assert.equal(handoff(scenario, true).url, null);
+        }
+      }
+    }
+  }
+});
+
+test("custom inputs never round onto a preset or send changed caps or limits", () => {
+  for (const edits of [{tasks: "89"}, {differ: "10.0001"}, {loss: "2.9999"}, {target: "99"},
+    {block: "1.5"}, {pass: "4"}, {caps: "3,5"}]) {
+    const result = handoff({...defaults, ...edits}, false);
+    assert.ok(result.command);
+    assert.equal(result.url, null);
+  }
+  const result = handoff({...defaults, tasks: "89", differ: "7.25", caps: " 12, 100 ", block: "0", pass: ".5"});
+  assert.equal(result.command, "arci plan change --rule interval --tasks 89 --max-rounds 12,100 " +
+    "--differ 29/400 --loss 3/100 --block-above 0 --pass-below 1/200 --target-probability 4/5 --simulations 17857");
+});
+
+test("explicit zero disagreement is valid and a PASS target never becomes a CLI detection target", () => {
+  const {command} = handoff({...defaults, differ: "0", loss: "0", target: "90"});
+  assert.match(command, /--differ 0 --loss 0 /);
+  assert.doesNotMatch(command, /--target/);
+});
+
+test("reject blank, non-numeric, infeasible and over-precision inputs before interpolating commands", () => {
+  const cases = [
+    {differ: ""}, {differ: "  "}, {differ: "99"}, {differ: "-1"}, {differ: "1e1"}, {differ: ".00001"},
+    {loss: "100"}, {loss: "-2"}, {target: "0"}, {target: "102"}, {target: "1; echo text"},
+    {block: "1.1"}, {pass: "1.5"}, {block: "5"}, {pass: "100"}, {pass: "5.00001"},
+    {tasks: ""}, {tasks: "1.5"}, {tasks: "0"}, {tasks: "100001"}, {tasks: "5000"},
+    {caps: ""}, {caps: "1,1"}, {caps: "1,2,3,4,5,6,7,8,9"}, {caps: "0,1"}, {caps: "1, --tasks 2"}
+  ];
+  for (const edits of cases) {
+    const result = handoff({...defaults, ...edits}, false);
+    assert.ok(result.error, JSON.stringify(edits));
+    assert.equal(result.command, undefined);
+    assert.equal(result.url, undefined);
+  }
+});
+
+test("business loss and unit savings stay separate, including at exact break-even", () => {
+  assert.deepEqual({...economics(prices)}, {gross: 100000, points: 2, net: -50000});
+  assert.equal(economics({...prices, loss: "2"}).net, 0);
+  assert.equal(economics({...prices, old: ".3", next: ".1", failure: "10", loss: "2"}).net, 0);
+  for (const next of ["2", "3"]) assert.equal(economics({...prices, next}).points, null);
+  for (const edits of [{failure: "0"}, {failure: ""}, {old: "-1"}, {next: ""}, {volume: ".5"}, {loss: "-1"}]) {
+    assert.ok(economics({...prices, ...edits}).error);
+  }
+});
+
+test("evaluation spend counts discovery and both sides separately from production", () => {
+  const input = {...defaults, caps: "5,11,10", price: "0.1", budget: "220.80"};
+  assert.deepEqual({...budget(input)}, {runs: 2208, cost: 220.8, largest: 11, affordable: 11});
+  assert.equal(budget({...input, budget: "220.799999"}).affordable, 10);
+  assert.equal(budget({...input, budget: "0"}).affordable, 0);
+  assert.equal(budget({...input, price: "", budget: ""}), null);
+  for (const edits of [{price: ""}, {budget: ""}, {price: "0"}, {budget: "-1"}, {tasks: ""}, {caps: "-1"}]) {
+    assert.ok(budget({...input, ...edits}).error);
+  }
+});
+
+// Load the unmodified classic script against the real fragment's IDs and defaults.
+function page() {
+  const elements = {};
+  for (const [tag, id] of html.matchAll(/<[\w-]+[^>]*\bid="plan-([^"]+)"[^>]*>/g)) {
+    const value = tag.match(/\bvalue="([^"]*)"/)?.[1] ?? "";
+    elements[id] = {
+      value, defaultValue: value, hidden: tag.includes(" hidden"),
+      addEventListener(name, callback) { this[name] = callback; },
+      removeAttribute(name) { delete this[name]; },
+      focus() {}
+    };
+  }
+  const document = {getElementById: id => elements[id.slice("plan-".length)]};
+  const api = runInNewContext(source + "\nArciPlan", {URLSearchParams, document, clearTimeout, setTimeout() {}});
+  api.init();
+  return {api, elements};
+}
+
+test("switching to private data removes stale links, previously entered costs and commands", () => {
+  const {api, elements: el} = page();
+  api.setTasks(96, false);
+  assert.equal(el.grid.hidden, false);
+  assert.equal(el.tasks.value, "96");
+  assert.equal(el.differ.value, "");
+  assert.equal(el.command.textContent, "");
+  assert.match(el.savings.textContent, /2 points.*₹1,00,000.*lose ₹50,000/);
+  assert.match(el.caution.textContent, /erase the savings/);
+  el.differ.value = "10";
+  el.differ.input();
+  assert.ok(el.calculator.href);
+  el.budget.value = "111";
+  api.setTasks(50, true);
+  assert.equal(el.grid.hidden, true);
+  assert.equal(el.tasks.value, "50");
+  assert.equal(el.budget.value, "");
+  assert.equal(el.calculator.href, undefined);
+  assert.ok(el.calculator.hidden);
+  assert.equal(el.command.textContent, "");
+  el.differ.value = "10";
+  el.differ.input();
+  assert.match(el.command.textContent, /--tasks 50 /);
+  assert.equal(el.calculator.href, undefined);
+  api.setTasks(89, false);
+  assert.equal(el.tasks.value, "89");
+  assert.equal(el.differ.value, "");
+});
+
+test("the precomputed 89-task table requires an explicit exact scenario", () => {
+  const {api,elements:el} = page();
+  api.setTasks(89, false);
+  assert.equal(el.try.hidden, false);
+  assert.equal(el.forecast.hidden, true);
+  el.try.click();
+  assert.equal(el.forecast.hidden, false);
+  assert.match(el.command.textContent, /--tasks 89 --max-rounds 3,5,10,20,30 --differ 1\/10 --loss 3\/100/);
+  el.loss.value = "4";
+  el.loss.input();
+  assert.equal(el.forecast.hidden, true);
+  api.setTasks(89, true);
+  el.differ.value = "10";
+  el.differ.input();
+  assert.equal(el.try.hidden, true);
+  assert.equal(el.forecast.hidden, true);
+});
+
+test("the 96-task example reproduces the interval feasibility check exactly", async () => {
+  const {api, elements: el} = page();
+  api.setTasks(89, false);
+  el.example.click();
+  assert.equal(el.command.textContent, "arci plan change --rule interval --tasks 96 --max-rounds 5,10,11 " +
+    "--differ 1/10 --loss 3/100 --block-above 1/100 --pass-below 1/50 --target-probability 4/5");
+  assert.equal(el.calculator.href, undefined);
+  assert.equal(el.caution.textContent, "");
+  await el.copy.click();
+  assert.equal(el.copy.textContent, "Select text to copy");
+  el.differ.value = "";
+  el.differ.input();
+  assert.equal(el.command.textContent, "");
+  assert.ok(el.cli.hidden);
+});

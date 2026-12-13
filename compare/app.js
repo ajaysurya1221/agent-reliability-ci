@@ -1,0 +1,360 @@
+// All user-supplied strings go through text nodes. No URL state or persistence.
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const set = (id, text) => { $(id).textContent = text; };
+  const make = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const btn = (text, cls, click) => {
+    const el = make("button", text, cls);
+    el.onclick = click;
+    return el;
+  };
+  const percent = fraction => +(fraction * 100).toFixed(2) + "%";
+  const plural = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+  const frac = raw => {
+    const [n, d] = raw.split("/");
+    return Number(n) / Number(d);
+  };
+  const group = t => t.errors ? "errors" : t.newPass === t.oldPass ? "same" :
+    t.newPass < t.oldPass ? "worse" : "better";
+  const marks = {worse: "↓", better: "↑", same: "–", errors: "!"};
+  const titles = {worse: "Worse", better: "Better", same: "Unchanged", errors: "Incomplete"};
+  const note = t => t.errors ? plural(t.errors, "incomplete pair") :
+    `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
+  const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
+    (c.errors ? ` · ${c.errors} incomplete` : "");
+  const coverage = c => `Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  let comparison, record, local, names, counts, filter, page;
+  const pageSize = 24;
+  const trialSigns = {pass: "✓", fail: "×", error: "!", missing: "?"};
+  function mark(outcome) {
+    const kind = outcome || "missing";
+    const icon = make("span", trialSigns[kind], "trial " + kind);
+    icon.setAttribute("aria-hidden", "true");
+    icon.title = kind;
+    return icon;
+  }
+
+  function openTask(t) {
+    set("taskName", t.id);
+    const body = $("trialDetail");
+    const message = t.errors ? coverage({...t, pairs: comparison.roundCount}) :
+      names.map((name, i) => name + " " + percent((i ? t.newPass : t.oldPass) / comparison.roundCount)).join(" → ");
+    body.replaceChildren(make("p", message), make("p", pairLine({...t, pairs: comparison.roundCount})));
+    const box = make("div");
+    box.tabIndex = 0;
+    const table = make("table");
+    const row = table.createTHead().insertRow();
+    for (const name of ["Round", ...names]) row.append(make("th", name));
+    const rows = table.createTBody();
+    for (let i = 0; i < comparison.roundCount; i++) {
+      const item = rows.insertRow();
+      item.append(make("th", i + 1));
+      for (const outcome of [t.old[i], t.new[i]]) item.insertCell().append(mark(outcome), outcome || "missing");
+    }
+    box.append(table);
+    body.append(box);
+    $("inspectTask").showModal();
+  }
+
+  function resultCell(t, side, name) {
+    const cell = make("span");
+    cell.append(make("span", name, "mobileLabel"));
+    const trials = make("span", null, "outcomes");
+    if (comparison.roundCount <= 8) {
+      for (const outcome of t[side]) trials.append(mark(outcome));
+      cell.append(trials);
+    }
+    cell.append(t.errors ? t[side + "Pass"] + " passed" :
+      percent(t[side + "Pass"] / comparison.roundCount));
+    return cell;
+  }
+
+  function renderRows() {
+    const q = $("find").value.trim().toLowerCase();
+    const matching = comparison.tasks.filter(t => {
+      if (!t.id.toLowerCase().includes(q)) return false;
+      if (filter === "changed") return !t.errors && t.oldPass !== t.newPass;
+      return filter === "all" || group(t) === filter;
+    });
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, matching.length);
+    const head = make("div", null, "taskRow head");
+    for (const value of ["Task", ...names, "Change"]) head.append(make("span", value));
+    head.lastChild.className = "change";
+    $("rows").replaceChildren(head);
+    for (const t of matching.slice(start, end)) {
+      const row = btn(null, "taskRow", () => openTask(t));
+      const difference = +((t.newPass - t.oldPass) * 100 / comparison.roundCount).toFixed(2);
+      const delta = t.errors ? "Incomplete" : difference === 0 && t.newPass !== t.oldPass ?
+        (t.newPass > t.oldPass ? "+<0.01" : "−<0.01") + " pp" : (difference > 0 ? "+" : "") + difference + " pp";
+      const tag = make("span", null, "change");
+      tag.append(make("span", delta, "tag " + group(t)));
+      row.append(make("bdi", t.id, "id"), resultCell(t, "old", names[0]), resultCell(t, "new", names[1]), tag);
+      row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");
+      $("rows").append(row);
+    }
+    if (!matching.length) $("rows").append(make("p", "No matching tasks.", "panel"));
+    set("pageCount", matching.length ? `${start + 1}–${end} of ${matching.length}` : "0 tasks");
+    $("prev").disabled = !page;
+    $("next").disabled = end >= matching.length;
+    for (const button of $("filters").children) {
+      button.setAttribute("aria-pressed", String(filter === button.dataset.filter));
+    }
+  }
+
+  function choose(key, jump = false) {
+    filter = key;
+    page = 0;
+    if (jump) $("find").value = "";
+    renderRows();
+    if (jump) {
+      $("details").focus({preventScroll: true});
+      $("details").scrollIntoView();
+    }
+  }
+  $("prev").onclick = () => { page--; renderRows(); $("details").scrollIntoView(); };
+  $("next").onclick = () => { page++; renderRows(); $("details").scrollIntoView(); };
+  $("find").oninput = () => choose(filter);
+  function renderMap(c) {
+    $("map").replaceChildren();
+    $("legend").replaceChildren();
+    $("filters").replaceChildren();
+    const hint = c.taskCount > 180 ? "Use the breakdown to see every task" : "Select a tile to inspect a task";
+    const reset = () => set("mapHint", hint);
+    reset();
+    for (const t of c.tasks.slice(0, 180)) {
+      const key = group(t);
+      const tile = btn(marks[key], "tile " + key, () => openTask(t));
+      tile.tabIndex = $("map").childElementCount ? -1 : 0;
+      const value = `${t.id} · ${titles[key]} · ${note(t)}`;
+      tile.setAttribute("aria-label", value);
+      tile.onmouseenter = () => set("mapHint", value);
+      tile.onfocus = () => {
+        $("map").querySelector('[tabindex="0"]').tabIndex = -1;
+        tile.tabIndex = 0;
+        set("mapHint", value);
+      };
+      tile.onmouseleave = tile.onblur = reset;
+      $("map").append(tile);
+    }
+    const labels = {all: "All", changed: "Changed", ...titles};
+    for (const [key, title] of Object.entries(labels)) {
+      const f = btn(title + " " + counts[key], "", () => choose(key));
+      f.dataset.filter = key;
+      $("filters").append(f);
+      if (!marks[key] || (key === "errors" && !counts.errors)) continue;
+      const legend = btn(null, key, () => choose(key, true));
+      legend.append(make("i", marks[key]), make("b", counts[key]), title.toLowerCase());
+      $("legend").append(legend);
+    }
+    set("mapCaption", (c.taskCount > 180 ? "First 180 of " : "") + plural(c.taskCount, "task") +
+      " · " + plural(c.roundCount, "round") + " each");
+    $("explore").firstChild.textContent = counts.changed ? "Explore " + plural(counts.changed, "changed task") : "Explore all tasks";
+    $("explore").onclick = () => choose(counts.changed ? "changed" : "all", true);
+    choose(counts.changed ? "changed" : "all");
+  }
+  $("map").onkeydown = event => {
+    const grid = $("map");
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const i = Array.prototype.indexOf.call(grid.children, event.target);
+    const steps = {ArrowUp: -cols, ArrowDown: cols, ArrowLeft: -1, ArrowRight: 1,
+      Home: -i, End: grid.childElementCount - 1 - i};
+    if (!Object.hasOwn(steps, event.key)) return;
+    event.preventDefault();
+    grid.children[i + steps[event.key]]?.focus();
+  };
+
+  function renderComparison(c) {
+    counts = {worse: 0, better: 0, same: 0, errors: 0, all: c.taskCount};
+    for (const t of c.tasks) counts[group(t)]++;
+    counts.changed = counts.worse + counts.better;
+    set("source", local ? "Local files · Descriptive comparison" : "Terminal-Bench 2.0   /   ForgeCode");
+    const title = !local ? "Both models scored 81.8%." : c.errors ? "Coverage is incomplete." :
+      percent(c.oldRate) + " → " + percent(c.newRate);
+    const message = !local ? "Would you ship the swap?" : counts.errors === c.taskCount ?
+      "No fully observed tasks." : plural(counts.changed, "task score") + " changed.";
+    $("headline").replaceChildren(title, make("br"), make("span", message));
+    $("coverage").hidden = !local;
+    set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
+      " This comparison has no statistical verdict.") : "");
+    $("models").hidden = !!c.errors;
+    for (const label of document.querySelectorAll("#models small")) label.hidden = local;
+    set("baseName", names[0]);
+    set("nextName", names[1]);
+    set("relation", c.oldPass === c.newPass ? "=" : "→");
+    $("baseScore").replaceChildren(c.oldPass + " ", make("em", "/ " + c.pairs));
+    $("nextScore").replaceChildren(c.newPass + " ", make("em", "/ " + c.pairs));
+    set("pairs", pairLine(c));
+    $("alignment").hidden = local;
+    renderMap(c);
+  }
+
+  function showRound(index) {
+    const step = record.history[index];
+    $("earlier").disabled = index === 0;
+    $("later").disabled = index === record.history.length - 1;
+    $("round").selectedIndex = index;
+    const panel = $("readout");
+    panel.replaceChildren(make("h3", `Round ${step.round} · ${step.verdict}`), make("p", pairLine(step)));
+    const scores = make("div", null, "evidence");
+    for (const [key, label, score] of [["better", "PASS", step.passWealth], ["worse", "BLOCK", step.blockWealth]]) {
+      const cell = make("div", label + " evidence", key);
+      const value = Number(score);
+      const display = value >= .001 && value < 1e5 ? String(+value.toPrecision(6)) : score;
+      cell.append(make("b", display));
+      scores.append(cell);
+    }
+    const threshold = +(2 / frac(record.alpha)).toPrecision(8);
+    panel.append(scores, make("p", "Threshold for each score ≈ " + threshold +
+      ". Cumulative counts stop at this round. Scores come from the saved file."));
+  }
+  $("round").onchange = () => showRound($("round").selectedIndex);
+  $("earlier").onclick = () => showRound($("round").selectedIndex - 1);
+  $("later").onclick = () => showRound($("round").selectedIndex + 1);
+
+  function renderRecord(r) {
+    set("recordType", r.descriptive ? "Descriptive · Rule chosen after the runs · No error bound" : "Imported verdict · Unverified");
+    set("recordTitle", `${r.verdict} at round ${r.roundCount}`);
+    set("recordNote", `ARCI evaluated ${r.pairs} of ${r.suppliedRounds * r.taskCount} supplied pairs. ` +
+      `${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied · ${r.maxRounds} registered. ` +
+      (r.roundCount < r.suppliedRounds ? "Later rounds are excluded." : ""));
+    $("round").replaceChildren();
+    for (const step of r.history) $("round").append(new Option("Round " + step.round));
+    showRound(r.history.length - 1);
+    const paragraphs = local ? r.limitations : [
+      "The PASS score rose from 8.61 to 162.201, crossing 40 at round two. The BLOCK score stayed below 40. The last three rounds affect the full task comparison, never this verdict.",
+      "The rule permits a loss below 10 percentage points averaged across tasks. Even a task that fails every time can coexist with PASS. For example, regex-chess fell from 2/2 to 0/2 in these two rounds.",
+      "Even all five supplied rounds fall short of the eight needed for any per-task statistical warning. The 24 observed changes are descriptive.",
+      "The rule was written after the runs. This example has no prospective error guarantee. For a release decision, freeze the rule and task list first, then run fresh paired trials."
+    ];
+    $("explanation").replaceChildren(...paragraphs.map(line => make("p", line)));
+    $("recordInfo").replaceChildren(
+      make("p", `${r.schema} · Exit ${r.exitCode} · Margin ${r.margin}` + (r.descriptive ? "" : " · Alpha " + r.alpha)),
+      make("p", "Recorded SHA-256 · " + r.seal),
+      make("p", "A displayed digest does not authenticate a record. Verify it against trusted input files using the CLI."));
+    $("recordInfo").parentNode.open = false;
+  }
+
+  function view(key, focus = true) {
+    for (const section of ["overview", "replay", "plan"]) $(section).hidden = section !== key;
+    for (const tab of document.querySelectorAll("nav button")) {
+      if (tab.dataset.view === key) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    }
+    if (focus) {
+      $("main").focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
+  }
+  function activate(c, r, privateMode, focus = true) {
+    comparison = c;
+    record = r;
+    local = privateMode;
+    names = local ? ["Baseline", "Candidate"] : ["Claude Opus 4.6", "GPT-5.4"];
+    $("local").hidden = !local;
+    for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
+    set("shareLabel", local ? "Export" : "Share");
+    for (const button of document.querySelectorAll("[data-view]")) {
+      button.hidden = (button.dataset.view === "overview" && !c) || (button.dataset.view === "replay" && !r);
+    }
+    $("find").value = "";
+    for (const id of ["taskName", "trialDetail", "map", "mapHint", "rows", "legend", "recordInfo", "readout", "printout"]) $(id).replaceChildren();
+    if (c) renderComparison(c);
+    if (r) renderRecord(r);
+    ArciPlan.setTasks((c || r).taskCount, local);
+    ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
+    view(c ? "overview" : "replay", focus);
+  }
+
+  let single = false, ticket = 0;
+  const inputs = [...document.querySelectorAll("#importer input")];
+  function clearFiles() {
+    ticket++;
+    $("openFile").disabled = false;
+    set("importError", "");
+    for (const input of inputs) {
+      input.value = "";
+      input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "JSONL");
+    }
+  }
+  function mode(one) {
+    single = one;
+    clearFiles();
+    $("inputs").hidden = one;
+    $("single").hidden = !one;
+    $("two").setAttribute("aria-pressed", String(!one));
+    $("one").setAttribute("aria-pressed", String(one));
+    set("openFile", one ? "Inspect decision" : "Compare locally");
+  }
+  $("two").onclick = () => mode(false);
+  $("one").onclick = () => mode(true);
+  $("importer").onclose = clearFiles;
+  for (const input of inputs) {
+    input.onchange = () => {
+      ticket++;
+      $("openFile").disabled = false;
+      input.nextElementSibling.textContent = input.files[0]?.name || "Select a file";
+      set("importError", "");
+    };
+  }
+  // Prevent the browser navigating to a dropped file outside a file input.
+  for (const type of ["dragover", "drop"]) document.addEventListener(type, event => {
+    if (!inputs.includes(event.target)) event.preventDefault();
+  });
+  async function read(id) {
+    const file = $(id).files[0];
+    if (!file) throw new Error(single ? "Select a decision JSON file." : "Select both JSONL files.");
+    if (file.size > ArciData.limits.maxBytes) throw new Error("Each file must be 8 MiB or smaller.");
+    try {
+      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
+    } catch {
+      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
+    }
+  }
+  $("openFile").onclick = async () => {
+    const pending = ++ticket;
+    $("openFile").disabled = true;
+    try {
+      const files = single ? [await read("recordFile")] : await Promise.all([read("oldFile"), read("newFile")]);
+      if (ticket !== pending || !$("importer").open) return;
+      if (single) activate(null, ArciData.inspect(files[0]), true);
+      else activate(ArciData.compare(...files), null, true);
+      $("importer").close();
+      $("main").focus({preventScroll: true});
+    } catch (error) {
+      if (ticket === pending) set("importError", error.message);
+    } finally {
+      if (ticket === pending) $("openFile").disabled = false;
+    }
+  };
+  for (const [name, template] of [
+    ["Promptfoo", "promptfoo RUN.json"], ["Inspect AI", "inspect RUN.json --score match"], ["Harbor", "harbor jobs/RUN"]
+  ]) {
+    const cmd = ["old", "new"].map(side => "arci convert --from " + template.replace("RUN", side) + " --out " + side + ".jsonl").join("\n");
+    $("commands").append(make("h3", name), ArciShare.command(cmd));
+  }
+  const demo = () => activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false);
+  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => view(b.dataset.view);
+  for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => {
+    switch (b.dataset.action) {
+      case "demo": demo(); break;
+      case "share": $("exporter").showModal(); break;
+      case "review": $("review").showModal(); break;
+      case "import": mode(false); $("importer").showModal(); break;
+      case "close": b.closest("dialog").close(); break;
+    }
+  };
+  window.addEventListener("pagehide", () => {
+    clearFiles();
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    if (local) demo();
+  });
+  ArciPlan.init();
+  activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, false);
+})();

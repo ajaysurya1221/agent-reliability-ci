@@ -21,6 +21,28 @@ env:
   UV_VERSION: "0.13.4"
 
 jobs:
+  compare:
+    name: ARCI Compare / static app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source and pinned calculator history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Verify public fixtures, imports, calculator and both static targets
+        run: |
+          node compare/build.mjs --check
+          node --test compare/tests/*.test.mjs
+          node compare/stage.mjs "$RUNNER_TEMP/arci-compare"
+          node compare/browser-checks.mjs "$RUNNER_TEMP/arci-compare"
+
   check:
     name: check / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest

@@ -1,0 +1,129 @@
+<h2>Plan a fresh comparison</h2>
+<p class="pl-intro">ARCI’s default rule tests against a 10-point loss. This planner uses the optional interval rule.
+  Its starting limits are BLOCK above 2 points and PASS below 5. In between, either verdict is possible.</p>
+
+<div class="pl-card">
+  <h3>What drop should the test catch?</h3>
+  <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
+  <div class="pl-fields">
+    <label>Tasks
+      <input id="plan-tasks" inputmode="numeric" autocomplete="off" placeholder="Task count">
+    </label>
+    <label>Same-version disagreement (%)
+      <input id="plan-differ" inputmode="decimal" autocomplete="off" placeholder="Enter a rate" aria-describedby="plan-how">
+    </label>
+    <label>Drop to test (points)
+      <input id="plan-loss" value="3" inputmode="decimal" autocomplete="off">
+    </label>
+    <label>Target probability (%)
+      <input id="plan-target" value="80" inputmode="decimal" autocomplete="off">
+    </label>
+  </div>
+  <p class="pl-note" id="plan-how">Run the <strong>same version twice</strong> on the same tasks. Divide pairs with different
+    grades by pairs with two valid grades. Differences between versions cannot supply this rate.
+    Target how often to BLOCK the drop, or enter zero drop to target PASS.</p>
+  <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
+  <section id="plan-forecast" class="pl-result" hidden aria-label="Illustrative 89-task projection">
+    <h3>What could five fresh rounds tell you?</h3>
+    <p class="pl-note">At a 3-point loss, about 91% of these five-round simulations were inconclusive.
+      That loss is between the two limits. The simulation assumes 10% same-version disagreement.
+      The public model comparison cannot tell us that rate.</p>
+    <table>
+      <thead><tr><th>Cap</th><th>Max task runs</th><th>PASS<br>no loss</th><th>BLOCK<br>3 pt loss</th><th>Unsure<br>3 pt loss</th></tr></thead>
+      <tbody>{{FORECAST}}</tbody>
+    </table>
+    <p class="pl-note">“Unsure” means INCONCLUSIVE. Each cap is a separate plan. Estimates from ARCI 3.10.0,
+      20,000 simulations per scenario and cap, seed 25. Even 100% in simulation is no guarantee.
+      Reproduce with the command below.</p>
+  </section>
+
+  <details id="plan-limits">
+    <summary>Change interval limits or round caps</summary>
+    <div class="pl-fields pl-three">
+      <label>BLOCK above (points)
+        <input id="plan-block" value="2" inputmode="decimal" autocomplete="off">
+      </label>
+      <label>PASS below (points)
+        <input id="plan-pass" value="5" inputmode="decimal" autocomplete="off">
+      </label>
+      <label>Round caps
+        <input id="plan-caps" value="3,5,10,20,30" autocomplete="off">
+      </label>
+    </div>
+    <p class="pl-note">Use half-point steps and keep BLOCK below PASS. Each cap sets a different rule.
+      The CLI checks feasibility and simulates each accepted cap.</p>
+  </details>
+
+  <p class="pl-note" id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
+    drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and caps.
+    <a href="https://ajaysurya1221.github.io/agent-reliability-ci/?tasks=96&amp;differ=10&amp;loss=5&amp;target=80"
+       target="_blank" rel="noopener noreferrer">Try its 96-task example ↗</a>
+    (10% disagreement, 5-point drop, 80% target).</p>
+  <div class="pl-action">
+    <a id="plan-calculator" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>Open calculator ↗</a>
+    <p id="plan-status" role="status"></p>
+  </div>
+  <div id="plan-cli" hidden>
+    <code id="plan-command" tabindex="0"></code>
+    <button type="button" class="btn" id="plan-copy" aria-live="polite">Copy command</button>
+  </div>
+  <p class="pl-note">Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
+    Choose the rule and cap before collecting fresh outcomes.
+    <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
+       target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
+</div>
+
+<details class="pl-card" id="plan-economics">
+  <summary>What would a model switch save? <span>Optional example · ₹</span></summary>
+  <p class="pl-note">Replace the example prices with your own. Use the extra cost of a failed task,
+    including rework or refunds. If you cannot price failures credibly, leave the field blank.</p>
+  <div class="pl-fields">
+    <label>Current cost per task (₹)
+      <input id="plan-old" value="2" inputmode="decimal" autocomplete="off">
+    </label>
+    <label>New cost per task (₹)
+      <input id="plan-next" value="1" inputmode="decimal" autocomplete="off">
+    </label>
+    <label>Extra cost per failure (₹)
+      <input id="plan-failure" value="50" inputmode="decimal" autocomplete="off">
+    </label>
+    <label>Production tasks per month
+      <input id="plan-volume" value="100000" inputmode="numeric" autocomplete="off">
+    </label>
+  </div>
+  <div class="pl-result" role="status">
+    <p id="plan-savings"></p>
+    <p id="plan-caution"></p>
+  </div>
+  <p class="pl-note">Break-even loss in points = 100 × unit savings ÷ extra cost per failure.
+    This assumes the drop above also applies to production. A fixed suite cannot establish that.
+    Keep critical failures separate.</p>
+  <h3>Evaluation budget</h3>
+  <div class="pl-fields pl-two">
+    <label>Budget for one comparison (₹)
+      <input id="plan-budget" inputmode="decimal" autocomplete="off" placeholder="Enter budget">
+    </label>
+    <label>Price per evaluation task run (₹)
+      <input id="plan-price" inputmode="decimal" autocomplete="off" placeholder="Include grading">
+    </label>
+  </div>
+  <p id="plan-spend" role="status"></p>
+  <p class="pl-note">Allow one full discovery run plus two runs of every task per round.
+    This cost ceiling assumes a flat price per run. Check feasibility separately with the CLI. US$1 ≈ ₹92.7024
+    (<a href="https://data.indiadispatch.com/capital-markets/daily-benchmarks/fbil-usd-inr-reference-rate"
+        target="_blank" rel="noopener noreferrer">FBIL, 11 Dec 2026</a>).</p>
+</details>
+
+<div class="pl-example">
+  <div>
+    <h3>Can 96 tasks rule out a 2-point drop?</h3>
+    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI refuses caps of 5 and 10 rounds.
+      Even all ties cannot reach PASS. <strong>11 rounds</strong> is the first feasible cap.
+      At that cap an unchanged agent reached PASS in only about 22% of 20,000 simulations
+      with 10% disagreement (seed 25). Feasibility alone says nothing about detection power.
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/src/arci/change_interval.py#L223-L304"
+         target="_blank" rel="noopener noreferrer">ARCI 3.10.0 feasibility check</a></p>
+    <p class="pl-note">The example also tests a 3-point drop against an 80% BLOCK target.</p>
+  </div>
+  <button type="button" class="btn" id="plan-example">Load 96-task example</button>
+</div>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ARCI Compare · What identical agent scores hide</title>
+<meta name="description" content="Explore 89 Terminal-Bench tasks. Two ForgeCode runs scored 81.8% but 24 task scores changed. Compare your own evals privately in your browser.">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:title" content="Both models scored 81.8%. Would you ship the swap?">
+<meta property="og:description" content="Explore all 24 changed task scores in two Terminal-Bench runs, or compare your own results locally.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{URL}}social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b57d0'/%3E%3Cpath d='M6 24 16 7 26 24M12 21h8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<style>{{STYLE}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v12M6 10l6-6 6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="m8 10 8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="4.5" r="3"/><circle cx="19" cy="19.5" r="3"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <div class="wrap bar">
+  <button class="brand" data-action="demo" aria-label="ARCI Compare, return to public example"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0b57d0"/><path d="M7 25 17 8l10 17M13 22h8" fill="none" stroke="white" stroke-width="3.2"/></svg>ARCI<span>Compare</span></button>
+  <nav aria-label="Analysis">
+   <button data-view="overview">Comparison</button>
+   <button data-view="replay">Decision replay</button>
+   <button data-view="plan">Plan a run</button>
+  </nav>
+  <div class="tools">
+   <button class="btn compact" data-action="share"><svg class="ico"><use href="#share"/></svg><span id="shareLabel">Share</span></button>
+   <a class="github" href="{{REPO}}" aria-label="ARCI on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.49.05-.48.05-.48.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.94.29.25.55.74.55 1.49v2.21c0 .21.15.45.55.38A8 8 0 0 0 8 0"/></svg></a>
+  </div>
+ </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+ <div id="local" hidden><b>Private session</b><span>Files stay in this tab.</span><button class="txt" data-action="import">Open files</button><button class="txt" data-action="demo">Clear &amp; return to demo</button></div>
+ <noscript>Enable JavaScript for local comparison. The two ForgeCode submissions each solved 364 of 445 trials. GPT-5.4 scored lower on 13 tasks, higher on 11 and the same on 65.</noscript>
+ <section id="overview" aria-label="Task comparison">
+  <div class="hero">
+   <div class="eyebrow"><svg class="ico"><use href="#layers"/></svg><span id="source">Terminal-Bench 2.0 &nbsp; / &nbsp; ForgeCode</span></div>
+   <h1 id="headline">Both models scored 81.8%.<br><span>Would you ship the swap?</span></h1>
+   <p id="coverage" hidden></p>
+   <div id="models">
+    <div><small>Baseline</small><span id="baseName">Claude Opus 4.6</span><strong id="baseScore">364 <em>/ 445</em></strong></div>
+    <span id="relation" aria-hidden="true">=</span>
+    <div><small>Candidate</small><span id="nextName">GPT-5.4</span><strong id="nextScore">364 <em>/ 445</em></strong></div>
+   </div>
+  </div>
+  <div class="mapPanel">
+   <div id="legend" aria-label="Filter tasks"></div>
+   <div id="map" role="group" aria-label="Task map. Use arrow keys to move and Enter to inspect."></div>
+   <div id="mapFoot"><span id="mapCaption"></span><span id="mapHint">Select a tile to inspect a task</span></div>
+  </div>
+  <div class="actions">
+   <button class="btn primary" id="explore"><span>Explore 24 changed tasks</span><svg class="ico"><use href="#arrow"/></svg></button>
+   <button class="btn" data-action="import"><svg class="ico"><use href="#upload"/></svg>Compare my own results</button>
+  </div>
+   <p class="caveat">Observed differences are descriptive. They don’t establish a regression or a cause.</p>
+   <button class="txt reviewLink" data-action="review">See a written release review →</button>
+  <section id="details" tabindex="-1">
+   <div class="sectionHead"><h2>Task breakdown</h2><input type="search" id="find" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" maxlength="256"></div>
+   <div id="filters" aria-label="Show tasks"></div>
+   <div id="rows"></div>
+   <div class="pager"><button class="btn compact" id="prev">Previous</button><span id="pageCount" role="status"></span><button class="btn compact" id="next">Next</button></div>
+   <p id="pairs"></p>
+   <div id="method">
+    <p>Each tile represents one task. Select a row to inspect each trial. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
+    <p id="alignment">These are separate public submissions. The trial indices provide a reproducible alignment, with no guarantee of shared random seeds. Reordering trials can change pair counts while preserving task scores.</p>
+   </div>
+   <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button></div>
+  </section>
+ </section>
+ <section id="replay" hidden>
+  <div class="eyebrow" id="recordType"></div>
+  <h2 id="recordTitle"></h2>
+  <p id="recordNote"></p>
+  <div class="panel">
+   <div id="stepper"><label for="round">Evaluated round</label><button class="btn compact" id="earlier" aria-label="Previous round">←</button><select id="round"></select><button class="btn compact" id="later" aria-label="Next round">→</button></div>
+   <div id="readout" aria-live="polite"></div>
+  </div>
+  <div id="explanation"></div>
+  <details><summary>Record details</summary><div id="recordInfo"></div></details>
+  <div class="actions"><button class="btn primary" data-view="plan">Plan the next run →</button><button class="btn" data-action="import">Open another file</button></div>
+ </section>
+ <section id="plan" hidden>{{PLANNER}}
+  <button class="txt reviewLink" data-action="review">See a written release review →</button>
+ </section>
+</main>
+<footer class="wrap">
+ <div><strong>ARCI Compare</strong><span>Local analysis · No uploads</span></div>
+ <div><a href="{{REPO}}/tree/v3.10.0/examples/terminal_bench">Example &amp; attribution</a><a href="https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard">Terminal-Bench data ↗</a><a href="{{REPO}}/blob/v3.10.0/README.md#check-every-pull-request">GitHub Action ↗</a></div>
+</footer>
+<dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+ <button class="x" aria-label="Close" data-action="close">×</button>
+ <h2 id="reviewTitle">Would I ship this switch?</h2>
+ <p>Sample written review · Fictional release using the public ForgeCode results</p>
+ <h3>Hold if Windows installation is required.</h3>
+ <p>The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. A gain on a chess task cannot compensate for an installer that users need.</p>
+ <p>Reproduce the installation in a clean environment and check the installed runtime. Decide in advance whether a failed installation blocks release. For the average, choose a fresh paired test that fits the budget.</p>
+ <button id="sample" class="btn">Download the worked assessment · Markdown</button>
+ <h3>Written review · ₹18,500 / US$200</h3>
+ <p>One agent, one suite and one release decision. The proposed 48-hour review covers hidden failures, test costs and a CI policy. No call or credentials required.</p>
+ <p>Preview offer. Orders are closed. Never post private results in public issues.</p>
+</dialog>
+<dialog id="importer" aria-labelledby="openTitle">
+ <button class="x" aria-label="Close" data-action="close">×</button>
+ <h2 id="openTitle">Compare your results</h2>
+ <p>Read files in this tab, up to 8 MiB each. Nothing is uploaded or saved by ARCI.</p>
+ <div class="modes"><button id="two">Two JSONL runs</button><button id="one">Decision JSON</button></div>
+ <div id="inputs">
+  <div id="files"><label>Baseline<input id="oldFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label><label>Candidate<input id="newFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label></div>
+  <p>One outcome per line. Use pass, fail or error. Match tasks and rounds starting at 1. Use the same grader and trial order for both runs. Missing or errored pairs prevent a complete comparison.</p>
+  <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
+  <details><summary>Convert Promptfoo, Inspect AI or Harbor</summary>
+   <p>Run these locally with agent-reliability-ci 3.10.0. Choose your Inspect score in place of <code>match</code>. Check converter notices before comparing.</p>
+   <div id="commands"></div>
+  </details>
+ </div>
+ <div id="single" hidden>
+  <label>ARCI verdict record<input type="file" accept=".json" id="recordFile"><span>Drop or select JSON</span></label>
+  <p>Open the <code>arci-outcomes/1</code> JSON saved by <code>arci verdict --json</code>. This viewer reads the recorded rounds. It does not run a test or verify the seal.</p>
+ </div>
+ <p id="importError" role="alert"></p>
+ <button id="openFile" class="btn primary">Compare locally</button>
+</dialog>
+<dialog id="exporter" aria-labelledby="exportTitle">
+ <button class="x" aria-label="Close" data-action="close">×</button>
+ <h2 id="exportTitle">Share the comparison</h2>
+ <p id="exportNote"></p>
+ <div class="stack"><button id="image" class="btn">Download image · 1200 × 630</button><button class="btn" id="print">Print one-page report</button><button id="markdown" class="btn">Download Markdown</button></div>
+ <div id="publicTools"><h3>Public demo link</h3><div id="linkBox"></div><h3>Reproduce from the repository root</h3><p>Use agent-reliability-ci 3.10.0 with the original LF files.</p><div id="reproBox"></div><button id="getRecord" class="txt">Download decision JSON</button></div>
+ <p role="status" id="exportStatus"></p>
+</dialog>
+<div id="printout"></div>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
