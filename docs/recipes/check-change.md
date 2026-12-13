@@ -326,6 +326,40 @@ by `arci verdict` when it replays an `arci-change/2` or `arci-change/3` rule, an
 section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
 was evaluated. See [record 0038](../design/0038-per-task-warning.md).
 
+### Recheck only some tasks
+
+A short run often cannot flag any task, but the output still names every task the new
+version lost in two or more rounds. To look closer at a few tasks without rerunning the
+whole suite:
+
+1. Choose the tasks before any new run. Any way of choosing is fine, such as the tasks lost
+   in two or more rounds, as long as the choice is fixed before the new rounds.
+2. Filter both of your commands to those tasks (for pytest, add `-k` with their names), keep
+   the same two versions and setup, and start one new campaign for all of them with a new
+   `--out-dir`.
+3. Read that campaign's own verdict and list. Its warning counts only the tasks you chose,
+   so one task needs fewer losses with no win to be flagged: 10 among 3 tasks, 11 among 5.
+
+Two shortcuts break the 1-in-40 bound. Do not add the first run's losses and wins to the
+new ones: the first run chose these tasks because they looked worse, so their old counts
+lean that way. Do not repeat the recheck until something is flagged: each try has its own
+chance of a false flag, so five tries can have up to five times the chance of one. For the
+same reason, use one campaign for all the chosen tasks, not one campaign for each.
+
+What the recheck can tell you:
+
+- If every chosen task got worse, the new campaign blocks before any one task can be named.
+  In a test campaign of 3 tasks that lose every round, the verdict is BLOCK at round 5 and
+  the list says `None flagged.` That BLOCK is about the chosen tasks together, not about
+  your whole suite.
+- If one of them got worse, the list can name it. In a test campaign of 3 tasks where one
+  loses every round and the other two pass on both sides, the verdict is BLOCK at round 17
+  and the list names that task. With each chosen task registered by `--critical`, that
+  task's own test blocks at round 15. When every chosen task loses, `--critical` does not
+  help: the main BLOCK still comes first, at round 6.
+- A task that got only a little worse is often missed, and the recheck often ends
+  INCONCLUSIVE. An empty list is still not evidence that no task got worse.
+
 ## Choose a rule before evaluation (3.5)
 
 The examples above use the 3.0.0 rule. For a new campaign, register any of the following

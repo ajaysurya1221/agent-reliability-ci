@@ -597,6 +597,63 @@ def test_the_recipe_sample_is_the_printed_warning(campaigns: Campaigns) -> None:
     assert "(../design/0038-per-task-warning.md)" in text and "`--critical`" in text
 
 
+def recheck_section() -> str:
+    text = recipe_section()
+    return text[text.index("\n### Recheck only some tasks\n") :]
+
+
+EVERY = ("--critical", "task-0", "--critical", "task-1", "--critical", "task-2")
+
+
+@pytest.mark.parametrize(
+    ("name", "lose", "options", "stop", "named"),
+    [
+        ("all", "lose3", (), 5, ()),
+        ("one", "lose1", (), 17, ("task-0",)),
+        ("one-critical", "lose1", EVERY, 15, ("task-0",)),
+        ("all-critical", "lose3", EVERY, 6, ()),
+    ],
+)
+def test_the_recheck_campaigns_of_the_recipe(
+    tmp_path: Path,
+    capsys: Capture,
+    name: str,
+    lose: str,
+    options: tuple[str, ...],
+    stop: int,
+    named: tuple[str, ...],
+) -> None:
+    root = tmp_path / name
+    assert run_default(root, "pass", lose, *options, n=3) == 1
+    capsys.readouterr()
+    text = (root / "verdict.txt").read_text()
+    assert "VERDICT: BLOCK (exit 1)" in text
+    assert sorted(p.name for p in root.glob("round-*"))[-1] == f"round-{stop:03d}"
+    lines = block(text)
+    assert [line.split(":")[0].strip() for line in lines[1:-2]] == list(named or ["None flagged."])
+    critical = [line for line in text.splitlines() if line.startswith("Critical BLOCK ")]
+    if options:
+        crossed = [line.split()[2] for line in critical if line.endswith("crossed True.")]
+        assert crossed == list(named)
+    else:
+        assert not critical
+    flat = " ".join(recheck_section().split())
+    phrase = {
+        "all": "3 tasks that lose every round, the verdict is BLOCK at round 5",
+        "one": "the verdict is BLOCK at round 17 and the list names that task",
+        "one-critical": "that task's own test blocks at round 15",
+        "all-critical": "the main BLOCK still comes first, at round 6",
+    }[name]
+    assert phrase in flat
+
+
+def test_the_recheck_counts_only_the_chosen_tasks() -> None:
+    flat = " ".join(recheck_section().split())
+    assert f"{losses_to_flag(3)} among 3 tasks, {losses_to_flag(5)} among 5" in flat
+    assert "`None flagged.`" in flat and NONE.strip() == "None flagged."
+    assert "five tries can have up to five times the chance of one" in flat
+
+
 def test_the_front_page_and_the_changelog_name_the_warning() -> None:
     readme = (ROOT / "README.md").read_text()
     (bullet,) = [line for line in readme.splitlines() if "PASS never means better" in line]
