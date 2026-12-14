@@ -1,4 +1,4 @@
-// The commercial page and worksheet live in one document. No handoff URL.
+// The cost illustration, quick estimate and sample share the same local session.
 const SwitchSite = (() => {
   "use strict";
   const $ = key => document.getElementById(key);
@@ -70,23 +70,15 @@ const SwitchSite = (() => {
     $("quick").oninput = $("q-unit").onchange = estimate;
     $("q-reset").onclick = reset;
     const open = input => {
-      $("landing").hidden = true;
       actions.enter(input);
-      reset();
+      if (input !== "import") reset();
     };
     $("worksheet").onclick = () => open(read());
     $("siteImport").onclick = () => open("import");
     $("reprice").onclick = () => open("terminal");
     $("printSample").onclick = () => window.print();
-    $("home").onclick = () => {
-      actions.clear();
-      $("landing").hidden = false;
-      $("experiment").focus({preventScroll:true});
-      window.scrollTo(0,0);
-    };
-    window.addEventListener("pagehide", reset);
     render();
     reset();
   }
-  return {init};
+  return {init, reset};
 })();

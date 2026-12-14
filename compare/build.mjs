@@ -5,11 +5,12 @@ import {readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runInNewContext, Script} from "node:vm";
+import {siteRoot} from "./hosting.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const hash = (s, encoding = "hex") => createHash("sha256").update(s).digest(encoding);
 const source = "../examples/terminal_bench/";
-export const canonical = "https://ajaysurya1221.github.io/agent-reliability-ci/compare/";
+export const canonical = siteRoot;
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
 export function fixture() {
   const parser = runInNewContext(read("data.js") + "\nArciData");
@@ -64,8 +65,14 @@ function exampleRows() {
 const enquiry = "https://docs.google.com/forms/d/e/1FAIpQLScvMa1pUpetPHQLHjpcLDeRJHcqGMyqvU_cTZfsxWBq-FqlZA/viewform";
 
 export function build(start = "compare") {
-  assert(["compare", "switch", "site"].includes(start));
-  const site = start === "site";
+  assert(["compare", "switch", "site", "site-switch", "site-plan"].includes(start));
+  const site = start.startsWith("site");
+  const route = start === "site-plan" ? "plan" : start === "site-switch" || start === "switch" ? "switch" : "";
+  const url = canonical + (route ? route + "/" : "");
+  const meta = route === "switch"
+    ? ["ARCI Switch · Will switching models save money?", "Estimate the cost of failures, check a proposed model change and see which assumption could reverse your decision."]
+    : ["ARCI Plan · How many agent evaluations do I need?", "Plan a fresh comparison for your whole suite or one workflow. Check the budget and generate an exact ARCI command."];
+  const mark = "data:image/svg+xml;base64," + Buffer.from(read("../docs/assets/mark.svg")).toString("base64");
   // Make the public sample's repository links usable from a downloaded report.
   const review = read("../docs/compare/sample.md").replace(/\]\(([^:)]+\.md(?:#[^)]+)?|[^:)]+\.yaml)\)/g, (_, path) =>
     "](" + new URL(path, repo + "/blob/main/docs/compare/").href + ")");
@@ -78,13 +85,19 @@ export function build(start = "compare") {
   const values = {
     SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css",
       ...(site ? ["site.css"] : [])].map(read).join("\n"),
-    SWITCH: read("switch.html"),
+    SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?
+      '<div class="scenarios"><button class="txt" data-story="experiment">Explore the ₹98,000 example</button>' +
+      '<button class="txt" data-story="quick">Quick estimate</button><button class="txt" data-story="memo">Sample report</button></div>' : ""),
     LANDING: site ? read("site.html").replace("{{CONTACT}}", enquiry) : "",
     INTAKE: site ? '<p>Google Forms stores your reply address and selections for the maintainer until manually deleted. Your results stay here.</p>' +
       '<a class="btn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + enquiry + '">Request a free review ↗</a>' :
       '<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">Read the sample and request a free review ↗</a></p>',
-    HOME: site ? '<button id="home" class="txt">← Clear inputs and return to Switch home</button>' : "",
-    META: site ? read("site-meta.html") : read("compare-meta.html").replaceAll("{{URL}}", canonical),
+    MARK: mark,
+    REVIEW: site ? '<button class="txt freeLink" data-story="written">Free review</button>' :
+      '<button class="txt freeLink" data-action="review">Free review</button>',
+    META: (route ? read("site-meta.html") : read("compare-meta.html"))
+      .replaceAll("{{URL}}", url).replaceAll("{{IMAGE}}", canonical + "social-card.png")
+      .replaceAll("{{TITLE}}", meta[0]).replaceAll("{{DESCRIPTION}}", meta[1]),
     PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()),
     URL: canonical, REPO: repo, HASH: hash(script, "base64"), START: start
   };

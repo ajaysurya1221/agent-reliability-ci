@@ -29,11 +29,11 @@ The verdict covers the average across your tasks. A single task can fail every t
 
 </details>
 
-1. **[Explore 24 changed tasks in ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/)**. Both ForgeCode runs solved 364 of 445 Terminal-Bench trials (81.8%). Compared with Claude Opus 4.6, GPT-5.4 scored lower on 13 tasks and higher on 11.
-2. **[Compare saved results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#compare-saved-results)**. Open two JSONL files in your browser or use `arci verdict`. No new model calls.
-3. **[Protect your next release](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#use-it-on-your-own-agent)**. Choose the loss you can tolerate before running fresh tests with `arci check-change` or the [GitHub Action](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#check-every-pull-request).
+1. **[Compare](https://arci-switch.pages.dev/)** two ForgeCode runs. Both passed 364 of 445 Terminal-Bench trials (81.8%). Yet 24 task scores changed. GPT-5.4 scored lower than Claude Opus 4.6 on 13 tasks and higher on 11.
+2. **[Switch](https://arci-switch.pages.dev/switch/)** to the cost worksheet. Would a cheaper model still save money if it failed your most expensive task?
+3. **[Plan](https://arci-switch.pages.dev/plan/)** a fresh test. Choose the loss you can tolerate before running `arci check-change` or the [GitHub Action](#check-every-pull-request).
 
-**Would switching save money?** [Try ARCI Switch for free](https://arci-switch.pages.dev/) or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare#arci-switch). In our fictional example, two systems resolve 95.4% of requests. Billing mistakes put monthly costs ₹98,000 apart.
+[Open your saved results](#compare-saved-results) in the same browser tab or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). No signup, file uploads or new model calls.
 
 Deciding within 30 days with grades for both versions? The first ten qualifying teams can [request a free written review](https://arci-switch.pages.dev/#written).
 
@@ -48,11 +48,13 @@ Deciding within 30 days with grades for both versions? The first ten qualifying 
 
 ## Compare saved results
 
-Open [ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) or use the [offline instructions](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). No setup is needed.
+Open [ARCI](https://arci-switch.pages.dev/) or use the [offline instructions](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). No setup is needed.
 
-The demo shows all five rounds. Select **Compare my own results** to open two JSONL files locally. Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For repeated trials, include a `round` number starting at 1. Use the same task IDs and round order on both sides.
+The demo shows all five rounds. Select **Compare my runs** to open two JSONL files locally. Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For repeated trials, include a `round` number starting at 1. Use the same task IDs and round order on both sides.
 
 Your files stay in the browser. It shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
+
+Select **Switch** to estimate costs from the same runs. In **Plan**, choose the whole suite or one workflow, then enter disagreement measured on repeated runs of the same version. In a separate [fictional support example](https://arci-switch.pages.dev/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
 
 <details>
 <summary>Get a recorded decision from two files with the CLI</summary>

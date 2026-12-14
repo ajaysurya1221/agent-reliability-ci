@@ -1,11 +1,7 @@
-body:has(#landing:not([hidden])){background:#f7f8fb}
-body:has(#landing:not([hidden]))>:is(.skip,header,main,footer){display:none}
 #landing{
-  --indigo:#3e43c9;--type:#171b37;--gray:#4e566c;--edge:#d9dde8;--coral:#fc8662;
-  color:var(--type);font-size:16px;line-height:1.6;overflow-wrap:anywhere;
-  background:radial-gradient(ellipse at 75% 14%,#e7e9ff 0,transparent 28%),#f8f9fc
+  --indigo:var(--blue);--type:var(--ink);--gray:var(--quiet);--edge:var(--border);--coral:#fc8662;
+  color:var(--type);font-size:16px;line-height:1.6;overflow-wrap:anywhere
 }
-#home{margin:14px 0 0;font-size:13px}
 #landing a,#landing button{font-weight:600;text-decoration:none;color:var(--indigo);font-size:14px}
 #landing a:hover,#landing button:hover{text-decoration:underline;text-underline-offset:4px}
 #landing small{color:var(--gray);display:block;font-size:13px;line-height:1.6}
@@ -17,15 +13,10 @@ body:has(#landing:not([hidden]))>:is(.skip,header,main,footer){display:none}
 }
 #landing .s-button:hover{background:#252da6}
 .s-button span{font-size:19px;line-height:1}
-.s-shell{width:min(1130px,90%);margin-inline:auto}
-.s-bar,.s-links,.s-caption,.s-key,.s-row,.s-read,.s-adjust label,.s-ends,.s-line,.s-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.s-bar{height:84px;border-bottom:1px solid var(--edge)}
-#landing .s-logo{display:flex;align-items:center;color:var(--type);font-size:22px;letter-spacing:-.045em;font-weight:480;text-decoration:none}
-.s-logo b{margin-right:5px;font-weight:805}
-.s-logo svg{width:34px;margin-right:10px;color:var(--indigo)}
-.s-links{gap:32px;width:auto;height:auto}
-#landing .s-links a:not(.s-button){color:var(--gray)}
-#landing .s-links .s-button{font-size:14px;padding:11px 16px;background:var(--type)}
+.s-shell{margin-inline:auto}
+.s-caption,.s-key,.s-row,.s-read,.s-adjust label,.s-ends,.s-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#landing .back{margin-top:24px}
+#landing .s-intro{padding-top:32px}
 .s-intro,.s-half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7%}
 .s-intro{padding:74px 0 38px;align-items:center;gap:4.5%;grid-template-columns:1.06fr minmax(0,1fr)}
 .s-story{min-width:0}
@@ -87,13 +78,10 @@ body:has(#landing:not([hidden]))>:is(.skip,header,main,footer){display:none}
 #written h3{margin-top:0}
 #written small{margin-top:14px}
 #written details{margin-top:16px}
-.s-bottom{border-top:1px solid var(--edge);padding:25px 0;flex-wrap:wrap}
-.s-bottom b{margin-right:auto}
 @media(max-width:980px){
  .s-intro{gap:3%}
  .s-board,.s-quick-result{padding:22px}
  .s-half{gap:4%}
- .s-links{gap:20px}
 }
 @media(max-width:810px){
  .s-intro,.s-half{grid-template-columns:100%;gap:28px}
@@ -102,20 +90,13 @@ body:has(#landing:not([hidden]))>:is(.skip,header,main,footer){display:none}
  .s-story>p:not(.s-kicker){max-width:none}
  #landing h1{font-size:clamp(32px,8.3vw,54px);margin:14px 0}
  .s-story .s-line{margin:18px 0 8px}
- .s-bar{height:70px}
- .s-links a:first-child{display:none}
  .s-method{margin-bottom:22px}
  .s-section{padding:40px 0}
  #paper{padding:26px}
  #paper .s-half{gap:0}
 }
 @media(max-width:550px){
- .s-shell{width:91%}
- #landing .s-logo{font-size:18px}
- .s-logo svg{width:27px;margin-right:6px}
- .s-links{gap:12px}
- #landing .s-links a{font-size:13px}
- .s-links .s-button{display:none!important}
+
  .s-intro{padding-top:28px;gap:22px}
  #landing .s-kicker{font-size:11px}
  .s-board,.s-quick-result,#paper{padding:17px}
@@ -134,13 +115,14 @@ body:has(#landing:not([hidden]))>:is(.skip,header,main,footer){display:none}
  #quick label{font-size:12px}
  .s-fields label{display:flex;flex-direction:column;justify-content:space-between}
  #landing .s-line>a:not(.s-button){font-size:13px}
- #landing .s-bottom a{font-size:12px}
 }
 @media print{
  body:has(#landing:not([hidden])){background:white}
  body:has(#landing:not([hidden])) :is(#printout,#switchPrint){display:none!important}
- body:has(#landing:not([hidden])) #landing{display:block!important;background:#fff}
- #landing>*:not(main),#landing main>*:not(#memo),#memo>*:not(#paper){display:none!important}
+ body:has(#landing:not([hidden])) #main,body:has(#landing:not([hidden])) #landing{display:block!important;background:#fff}
+ #main:has(#landing:not([hidden])){width:100%;min-height:0}
+ #main:has(#landing:not([hidden]))>*:not(#landing){display:none!important}
+ #landing .s-shell>*:not(#memo),#memo>*:not(#paper){display:none!important}
  #landing .s-shell,#memo,#paper{width:100%;max-width:none;padding:0;margin:0;border:none;box-shadow:none}
  #landing #paper .s-half{grid-template-columns:1fr 1fr;font-size:11pt;gap:5%}
  #landing #paper p,#paper .s-note{font-size:11pt;margin:8pt 0;line-height:1.45}

@@ -21,9 +21,10 @@
 .sw-total,.sw-ledger{min-width:0;padding:26px 30px}
 .sw-total{background:var(--tint-pass)}
 .sw-hold .sw-total{background:var(--tint-block)}
-#switch #sw-title{font-size:16px;letter-spacing:-.018em}
-#sw-net{display:block;color:var(--link);font-size:clamp(25px,3.05vw,39px);line-height:1.15;letter-spacing:-.05em;margin:8px 0}
-.sw-hold #sw-net,#sw-error,.sw-warn,#switch .sw-warn p{color:var(--block-text)}
+#switch #sw-title{font-size:clamp(26px,3vw,36px);letter-spacing:-.045em;color:var(--link)}
+#sw-net{display:block;font-weight:600;font-size:21px;line-height:1.25;letter-spacing:-.035em;margin:10px 0}
+#sw-inspect{display:block;margin-top:8px}
+#switch .sw-hold #sw-title,#sw-error,.sw-warn,#switch .sw-warn p{color:var(--block-text)}
 #sw-error{padding:16px 20px;border-radius:10px;background:var(--tint-block)}
 #switch #sw-advice{color:var(--soft)}
 #switch #sw-driver{font-weight:570;color:var(--ink);margin-top:4px}
@@ -65,12 +66,8 @@
 #sw-mapping label{display:grid;grid-template-columns:1fr 150px minmax(120px,30%);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
 #sw-mapping span{color:var(--quiet)}
 .sw-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0}
-#sw-suggest{margin-top:8px}
-#sw-plan{margin:12px auto}
-#sw-plan .command{margin-top:12px}
-#sw-ci{border-top:1px solid var(--border);padding-top:18px}
-#sw-ci label{max-width:300px;margin:14px 0}
-#sw-step .command{margin-top:12px}
+.sw-next-step{margin-top:18px;padding:20px;background:var(--tint-pass);border-radius:12px}
+#switch .sw-next-step p{color:var(--soft)}
 .command [role=status]:not(:empty){display:block;color:var(--link);font-size:14px;margin-top:8px;font-weight:590}
 #draft .command{padding-right:14px}
 #draft .command button{position:static;display:block;background:white;border:1px solid var(--line);width:auto;padding:0 12px;margin:10px 0 0}
@@ -107,14 +104,14 @@
   #switch .sw-source select{width:100%}
   #sw-origin{width:auto;margin:0}
   #switch .sw-head p{font-size:14px}
-  #sw-net{font-size:clamp(23px,6.6vw,32px)}
+  #sw-net{font-size:19px}
   .sw-total,.sw-ledger{padding:18px}
   #switch .sw-check{gap:4px;font-size:12px}
   #sw-mapping,#sw-rows{overflow-wrap:anywhere}
 }
 @media(max-width:500px){
-  nav button span{display:none}
-  nav button{text-transform:capitalize}
+  .sw-next-step{padding:14px}
+  #planWorkflow{width:100%}
   .sw-fields{grid-template-columns:1fr}
   #switch details{padding:10px 12px}
   .sw-audit section,.sw-stress{padding:14px}

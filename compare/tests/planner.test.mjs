@@ -20,7 +20,7 @@ test("all 144 published scenarios hand off exactly, with no private URL", () => 
         for (const target of ["80", "90", "95"]) {
           const scenario = {...defaults, tasks, differ, loss, target};
           const url = new URL(handoff(scenario, false).url);
-          assert.equal(url.origin + url.pathname, "https://ajaysurya1221.github.io/agent-reliability-ci/");
+          assert.equal(url.origin + url.pathname, "https://arci-switch.pages.dev/plan/calculator/");
           assert.deepEqual(Object.fromEntries(url.searchParams), {tasks, differ, loss, target});
           assert.equal(handoff(scenario, true).url, null);
         }
@@ -92,6 +92,7 @@ function page() {
     elements[id] = {
       value, defaultValue: value, hidden: tag.includes(" hidden"),
       addEventListener(name, callback) { this[name] = callback; },
+      setAttribute(name, value) { this[name] = value; },
       removeAttribute(name) { delete this[name]; },
       focus() {}
     };
@@ -101,6 +102,37 @@ function page() {
   api.init();
   return {api, elements};
 }
+
+test("moving between scopes preserves a private whole-suite plan until a new dataset arrives", () => {
+  const {api, elements: el} = page();
+  api.setTasks(96, true);
+  el.differ.value = "10";
+  el.budget.value = "705";
+  el.price.value = "0.15";
+  el.limits.open = true;
+  el.price.input();
+  const command = el.command.textContent;
+  assert.match(command, /--tasks 96 /);
+  assert.equal(el.calculator.href, undefined);
+  el["workflow-button"].click();
+  assert.ok(el.all.hidden && !el.workflow.hidden);
+  assert.equal(el["workflow-button"]["aria-pressed"], "true");
+  assert.equal(el["all-button"]["aria-pressed"], "false");
+  el["all-button"].click();
+  assert.ok(!el.all.hidden && el.workflow.hidden);
+  assert.equal(el.command.textContent, command);
+  assert.equal(el.budget.value, "705");
+  assert.equal(el.differ.value, "10");
+  assert.equal(el.limits.open, true);
+  assert.equal(el.calculator.href, undefined);
+  api.scope("workflow");
+  api.setTasks(89, false);
+  assert.ok(!el.all.hidden && el.workflow.hidden);
+  assert.equal(el["all-button"]["aria-pressed"], "true");
+  assert.equal(el.budget.value, "");
+  assert.equal(el.differ.value, "");
+  assert.equal(el.command.textContent, "");
+});
 
 test("switching to private data removes stale links, previously entered costs and commands", () => {
   const {api, elements: el} = page();

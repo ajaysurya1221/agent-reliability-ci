@@ -1,42 +1,54 @@
-# ARCI Compare
+# ARCI
 
-Open [index.html](index.html) from your local checkout in a current browser. It runs from disk. You can also download the raw HTML and open the saved file. No server, API key, account or package installation is needed for the demo.
+[Compare](https://arci-switch.pages.dev/) · [Switch](https://arci-switch.pages.dev/switch/) · [Plan](https://arci-switch.pages.dev/plan/)
 
-[Open ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) or read the [worked release assessment](../docs/compare/sample.md).
+Both ForgeCode runs passed 364 of 445 Terminal-Bench trials. **24 of 89 task scores changed.** Inspect those tasks, put a price on failures, then plan a fresh test. Use the navigation in the same tab to keep your inputs. Reloading starts a new session.
 
-## ARCI Switch
-
-[Try the interactive example](https://arci-switch.pages.dev/) · [Read the one-page memo](https://arci-switch.pages.dev/#memo)
-
-The dedicated Switch site uses the same local worksheet as Compare. Its **₹98,000** example compares two ways to route support requests. Each spends ₹120,000 on AI and resolves 95,400 of 100,000. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's ₹740,000 total the two options save ₹84,000 and lose ₹14,000. These fictional alternatives differ from the full replacement example below.
-
-One possible joint table for the demo lists successes on both models, only the current model, only the replacement and neither, in that order. The FAQ counts are 75,600 / 400 / 800 / 3,200. The billing counts are 18,400 / 600 / 200 / 800. Route FAQs to the cheaper model and billing to the current model. In each queue send 200 the other way. At slider position t, the 200 are drawn from 200 − t both-success and t current-only cases in each queue. This constructs a possible outcome table for illustration. A real router must act before grading. Test the actual policy on fresh cases.
-
-The quick calculation assumes one recovery price. Its first loss occurs strictly beyond break-even. The worksheet accepts counts or rates, group price overrides, extra monthly overhead and one-time costs spread across a chosen horizon. Shared costs are allocated equally per request. For counts, it checks feasible one-grade changes in each arm and ranks by monthly impact toward reversal. It also finds the nearest positive break-even failure price by relative change, holding other inputs fixed. A mandatory failure or a group with no candidate successes holds the switch independently of money.
-
-[Try Switch for free](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Explore the Terminal-Bench example](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch-example) · [Request a free review](https://arci-switch.pages.dev/#written)
-
-Open the local [index.html](index.html) and choose **Switch**. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. No setup, model calls or data upload. The app supports the fixed shortcuts `#switch`, `#switch-example` and `#review`. Inputs stay out of the URL.
-
-1. **See an equal score turn into a loss.** In the support example, 400 fewer FAQ failures save ₹4,000 and 400 more billing failures cost ₹200,000. Despite 95% success on both sides and ₹100,000 of model savings, the proposed switch adds ₹96,000 per month. Try invoice processing for a mandatory failure or code assistance for a potential saving. These are fictional examples.
-2. **Reproduce the worked review.** Choose **Terminal-Bench comparison**. The rates come from all five rounds of the public runs. The traffic, prices, penalty and mandatory task are illustrative. The candidate saves ₹6,000 per month on those assumptions but fails the required installation. Read the [sample](../docs/compare/sample.md).
-3. **Use your data.** Select **Use my saved runs** and open two [normalized JSONL files](#local-input-and-exports). Enter prices in a single currency, monthly production volume and the additional cost of handling one failure. Add groups for different costs, then assign tasks by name. A missing or errored pair blocks the estimate. Empty groups need tasks or removal. A decision JSON alone cannot supply both complete runs. Use **Enter my own rates** for a separate manual scenario. Changing source or resetting discards edits.
-4. **Check the economics.** Each group contributes monthly volume × (current request price − replacement price − extra cost per failure × the drop in success probability). Task weights are equal within a group. Production volumes set the weights across groups. Break-even loss in points is 100 × price saving / cost per failure for that group alone. Each penalty varies independently from 50% to 150% in the stress test. This ignores sampling error, changing traffic, transition costs and correlated failures. A positive estimate still needs fresh evidence. A must-succeed group with any candidate failure triggers a hold.
-5. **Plan one fresh test.** Choose one representative group, measure disagreement on independent runs of the same version and set your limits before collecting new data. The optional interval rule uses half-point steps. A break-even loss under 0.5 points cannot be protected by its PASS limit. The grouped scenario itself has no statistical guarantee. The [interval recipe](../docs/recipes/check-change.md) explains assumptions and limits. For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Pricing assumes a common conservative cost per attempt. Run the generated `arci plan change` command locally with ARCI 3.10.0 to check feasibility and power. It makes no model calls.
-6. **Take the decision to the team.** After checking a cap you can select it to include an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands scoped to precisely that group. Check the task list and run mandatory tests separately. Live evaluations may cost money. Review **Brief** before downloading Markdown or printing to PDF. The brief includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
-
-Switch supports 1–20 nonempty groups with up to a billion monthly requests each and prices up to a million currency units with eight decimal places. Budget fields accept six decimals. Changing currency relabels the amounts. No exchange rates are fetched.
-
-The free, open-source worksheet works without a review. The maintainer also offers [one free written review per team](../docs/compare/review.md) for the first ten qualifying teams. You need a decision within 30 days and graded results for both versions. The [private request form](https://arci-switch.pages.dev/#written) asks for a reply address and a few selections. Google Forms stores your response for the maintainer. The worksheet never attaches your results.
+**Work offline.** Open [index.html](index.html) from a checkout, or save the raw HTML and open the file in a current browser. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. Both files work without a server, account, API key or package installation.
 
 ## Try the comparison
 
-1. Select **Explore 24 changed tasks**. Inspect `regex-chess` or `chess-best-move`. Each trial mark opens with its task, and **Change** uses candidate minus baseline in percentage points.
-2. Select **Decision replay**. Step between the two recorded looks. The full comparison covers five rounds. The retrospective rule crossed PASS after two. It provides no prospective error guarantee.
-3. Select **Compare my own results**. Drop [the first JSONL](../examples/terminal_bench/forge-opus-4.6.jsonl) and [the second JSONL](../examples/terminal_bench/forge-gpt-5.4.jsonl) onto the baseline and candidate fields. These become a private session without a verdict. Alternatively select **Decision JSON** and open [the saved record](fixture/decision.json).
-4. In **Plan a run**, enter disagreement from repetitions of the *same version*. For 89 tasks, copy the command for the exact scenario. The [calculator](https://ajaysurya1221.github.io/agent-reliability-ci/) has a smaller set of presets. Its planning rule is the optional interval rule.
+1. Select **Explore 24 changed tasks** in Compare. Inspect `regex-chess` or `chess-best-move`. Each task shows five attempts per model. **Change** is candidate minus baseline in percentage points.
+2. Select **Replay the decision**. The full comparison covers five rounds. A rule chosen after the runs reached PASS after two rounds, using 178 of the 445 pairs. This retrospective decision carries no error guarantee.
+3. Try **Compare my runs** with the [baseline JSONL](../examples/terminal_bench/forge-opus-4.6.jsonl) and [candidate JSONL](../examples/terminal_bench/forge-gpt-5.4.jsonl). This starts a private comparison without a verdict. Alternatively select **Decision JSON** and inspect the [saved record](fixture/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.
 
-### Local input and exports
+## ARCI Switch
+
+**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arci-switch.pages.dev/switch/) in a fresh tab, or select **Terminal-Bench comparison** in the offline example. The worksheet uses all five rounds. Traffic, prices, failure penalties and the mandatory Windows installation are fictional. The candidate would save ₹6,000 per month on those assumptions but failed every installation attempt. [Read the one-page memo](https://arci-switch.pages.dev/#memo).
+
+**Use your data.** After opening two [normalized JSONL files](#local-input-and-exports), choose **Switch**. A missing or errored pair blocks the estimate. Enter prices in one currency, monthly production volume and the extra cost of handling one failure. Add groups for different costs, then assign tasks by name. Empty groups need tasks or removal. You can also enter rates or success counts manually. Resetting or switching examples discards worksheet edits.
+
+**Check the arithmetic.** Each group contributes monthly volume × (current request price − replacement price − extra cost per failure × drop in success probability). Tasks have equal weight within each group. Production volumes set the weights across groups. The worksheet allocates shared overhead and amortized setup costs equally per request. Any candidate failure on a required workflow or a group with zero candidate successes puts the switch on hold.
+
+For counts, Switch ranks the effect of a plausible one-grade change on either side. It also finds the nearest positive break-even failure price by relative change, holding other inputs fixed. The stress test varies each failure cost independently from 50% to 150%. It leaves out sampling error, traffic changes and correlated failures.
+
+Switch supports 1–20 nonempty groups with up to a billion monthly requests each and prices up to a million currency units with eight decimal places. Budget fields accept six decimals. Changing currency relabels amounts without converting them.
+
+### Other cost examples
+
+- The [quick calculation](https://arci-switch.pages.dev/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
+- The [₹98,000 routing example](https://arci-switch.pages.dev/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
+- The **Support inbox** worksheet models a different, full replacement. Both versions resolve 95% of requests. The candidate saves ₹100,000 on inference and ₹4,000 on FAQ failures, but 400 extra billing failures cost ₹200,000. Net monthly cost rises by ₹96,000.
+
+<details>
+<summary>How the routing example keeps the overall score fixed</summary>
+
+One possible joint table for the demo lists successes on both models, only the current model, only the replacement and neither, in that order. The FAQ counts are 75,600 / 400 / 800 / 3,200. The billing counts are 18,400 / 600 / 200 / 800. Route FAQs to the cheaper model and billing to the current model. In each queue send 200 the other way. At slider position t, the 200 are drawn from 200 − t both-success and t current-only cases in each queue. This constructs a possible outcome table for illustration. A real router must act before grading. Test the actual policy on fresh cases.
+
+</details>
+
+## Plan a fresh test
+
+In [Plan](https://arci-switch.pages.dev/plan/), choose **All tasks** for the suite or **One workflow** for a group from Switch. Measure disagreement between independent runs of the **same version** on that task set. A difference between models cannot supply that rate. Use the task count for testing and the monthly request volume for production costs.
+
+- **Set limits before testing.** The CLI default uses a single ten-point margin. The browser plans for the [optional interval rule](../docs/recipes/check-change.md) in half-point steps. A break-even loss under 0.5 points cannot be protected by its PASS limit. The cost estimate itself carries no statistical guarantee.
+- **Check power and budget.** For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Use a conservative cost per attempt. Run the generated `arci plan change` command with ARCI 3.10.0 to check feasibility and power without calling a model. The [advanced calculator](https://arci-switch.pages.dev/plan/calculator/) covers public presets. The 89-task example, custom scenarios, private runs and workflow plans use the exact local command.
+- **Prepare a CI step.** After checking a cap for one workflow, select it to generate an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands for that group. Check the task list and run mandatory tests separately. Live evaluations may cost money.
+- **Review the decision.** In Switch, read the brief before downloading Markdown or printing to PDF. It includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
+
+The first ten qualifying teams can [request a free written review](https://arci-switch.pages.dev/#written). You need a decision within 30 days and graded results for both versions. Google Forms stores your reply address and selections. ARCI never attaches your results. [Read the scope](../docs/compare/review.md).
+
+## Local input and exports
 
 Supply one UTF-8 object per line, for example `{"task_id":"case-7","round":1,"outcome":"pass"}`. Valid outcomes are `pass`, `fail` and `error`. A single unnumbered attempt per task is round 1. Keep round labels consistent within a file, consecutive from 1 and aligned between files. Repeated identities and inconsistent round sets are rejected. No fuzzy matching is performed. Missing rows are shown across the union of task IDs. If a pair is incomplete, the page suppresses global rates and excludes the affected task from the counts of changes. The CLI has its own stricter input contract.
 
@@ -83,6 +95,11 @@ node compare/stage.mjs /absolute/path/to/an-empty-folder
 node compare/browser-checks.mjs /absolute/path/to/an-empty-folder
 ```
 
-Choose a new or empty directory outside this repository. The output contains a static Space, a GitHub Pages tree, an offline Switch file and a dedicated `site/` bundle. Upload only the contents of `site/` to Cloudflare Pages. Keep `SHA256SUMS` with the release. The staging script requires local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It runs the original offline verifier and leaves branch state untouched. Check for upstream changes before adopting the staged tree. Preserve the calculator’s own `dev/` checks. Its installation instructions and links point to 3.10.0.
+Choose a new or empty directory outside the repository. The staging script uses local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It preserves `pages/` as an internal test baseline, runs the original offline verifier and leaves branch state untouched. Browser checks use the calculator’s headless driver with Chrome or Edge. No command above publishes anything.
 
-Browser checks reuse the staged calculator’s headless driver with Chrome or Edge. They load both pages from disk with HTTP and HTTPS requests blocked. Before publication run the repository’s [POSIX checks](../.github/workflows/ci.yml). Verify the real hosting URLs, preview metadata, downloads and clipboard behavior in the hosting frame. No command above publishes anything.
+### Publish a verified build
+
+1. Run the repository’s [POSIX checks](../.github/workflows/ci.yml). Retain `SHA256SUMS`, the previous release and the `offline/` download separately from the website.
+2. Deploy the contents of `site/` to Cloudflare Pages. Check the root comparison, `/switch/`, `/plan/`, `/plan/calculator/`, social preview, sample, review link and local exports on the public host.
+3. Publish `space/` to the static Hugging Face Space. Verify the embedded app, downloads and clipboard behavior.
+4. After the Cloudflare routes work, copy the two HTML files from `redirects/` to the matching `index.html` and `compare/index.html` paths on the existing `gh-pages` branch. Preserve its history and `dev/` checks. Verify old calculator bookmarks and Compare shortcuts. Keep `pages/` for tests, since publishing it would restore the former site.

@@ -1,10 +1,18 @@
-<h2>Plan a fresh comparison</h2>
-<p class="pl-intro">ARCI’s default rule tests against a 10-point loss. This planner uses the optional interval rule.
-  Its starting limits are BLOCK above 2 points and PASS below 5. In between, either verdict is possible.</p>
+<h1>Plan a <span>fresh test</span></h1>
+<p class="pl-intro">Choose what to test, estimate the budget and get a command to check your chances of a decision.</p>
+<div class="pl-scopes" role="group" aria-label="What to test">
+  <button type="button" id="plan-all-button" aria-controls="plan-all" aria-pressed="true">All tasks</button>
+  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One workflow</button>
+</div>
 
+<section id="plan-all" aria-labelledby="plan-all-button">
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
+  <p class="pl-note">Plan for the whole suite. ARCI’s default rule tests against a 10-point loss.
+    This planner uses the optional interval rule, starting with BLOCK above 2 points and PASS below 5.
+    In between, either verdict is possible.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
+  <p id="plan-offgrid" class="pl-note" hidden></p>
   <div class="pl-fields">
     <label>Tasks
       <input id="plan-tasks" inputmode="numeric" autocomplete="off" placeholder="Task count">
@@ -19,10 +27,10 @@
       <input id="plan-target" value="80" inputmode="decimal" autocomplete="off">
     </label>
   </div>
+  <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
   <p class="pl-note" id="plan-how">Run the <strong>same version twice</strong> on the same tasks. Divide pairs with different
     grades by pairs with two valid grades. Differences between versions cannot supply this rate.
     Target how often to BLOCK the drop, or enter zero drop to target PASS.</p>
-  <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
   <section id="plan-forecast" class="pl-result" hidden aria-label="Illustrative 89-task projection">
     <h3>What could five fresh rounds tell you?</h3>
     <p class="pl-note">At a 3-point loss, about 91% of these five-round simulations were inconclusive.
@@ -56,9 +64,9 @@
 
   <p class="pl-note" id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
     drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and caps.
-    <a href="https://ajaysurya1221.github.io/agent-reliability-ci/?tasks=96&amp;differ=10&amp;loss=5&amp;target=80"
-       target="_blank" rel="noopener noreferrer">Try its 96-task example ↗</a>
-    (10% disagreement, 5-point drop, 80% target).</p>
+    <a href="https://arci-switch.pages.dev/plan/calculator/?tasks=96&amp;differ=10&amp;loss=5&amp;target=80"
+       target="_blank" rel="noopener noreferrer">Try the advanced calculator ↗</a>
+    (96 tasks, 10% disagreement, 5-point drop, 80% target).</p>
   <div class="pl-action">
     <a id="plan-calculator" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>Open calculator ↗</a>
     <p id="plan-status" role="status"></p>
@@ -74,8 +82,9 @@
 </div>
 
 <details class="pl-card" id="plan-economics">
-  <summary>What would a model switch save? <span>Optional example · ₹</span></summary>
-  <p class="pl-note">Replace the example prices with your own. Use the extra cost of a failed task,
+  <summary>Budget and savings for all tasks <span>Optional example · ₹</span></summary>
+  <p class="pl-note">This separate example uses one price for all tasks. For your groups and prices from Switch, choose <strong>One workflow</strong>.
+    Replace the example prices with your own. Use the extra cost of a failed task,
     including rework or refunds. If you cannot price failures credibly, leave the field blank.</p>
   <div class="pl-fields">
     <label>Current cost per task (₹)
@@ -127,3 +136,51 @@
   </div>
   <button type="button" class="btn" id="plan-example">Load 96-task example</button>
 </div>
+</section>
+
+<section id="plan-workflow" class="pl-card" aria-labelledby="plan-workflow-button" hidden>
+  <div class="sw-line">
+    <h3>Test one group from Switch</h3>
+    <button class="txt" data-view="switch" type="button">Edit in Switch →</button>
+  </div>
+  <p id="sw-unavailable" class="pl-note" role="status"></p>
+  <div id="sw-planning" hidden>
+    <p class="pl-note" id="sw-plan-source"></p>
+    <div class="pl-fields pl-three">
+      <label>Group<select id="sw-group"></select></label>
+      <label>Tasks in test<input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label>Same-version disagreement (%)<input id="sw-differ" inputmode="decimal" placeholder="Measure separately" maxlength="10" autocomplete="off" aria-describedby="sw-noise"></label>
+    </div>
+    <p class="pl-note" id="sw-noise">Run the same version twice on this group. Divide disagreements by pairs with two valid grades.
+      Count each task once, regardless of its monthly traffic. Changing group clears this test’s settings.</p>
+    <div class="pl-result">
+      <p id="sw-threshold"></p>
+      <button class="txt" id="sw-suggest" type="button">Use break-even limits</button>
+    </div>
+    <div class="pl-fields pl-three">
+      <label>BLOCK above (points)<input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>PASS below (points)<input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Loss to simulate (points)<input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Target (%)<input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Round caps<input id="sw-caps" maxlength="64" autocomplete="off"></label>
+    </div>
+    <p class="pl-note">This test uses the optional interval rule. Either decision is possible between BLOCK and PASS.
+      ARCI’s default rule has a single 10-point margin. For zero simulated loss, check PASS against your target manually.</p>
+    <div class="pl-fields pl-two">
+      <label>Budget <span id="sw-budget-unit"></span> (optional)<input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+      <label>Cost per task run <span id="sw-price-unit"></span> (optional)<input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+    </div>
+    <p class="pl-note">Use a conservative price per attempt on either side, including grading.
+      The budget covers one discovery run and both versions in each round.</p>
+    <div id="sw-plan" role="status"></div>
+    <div id="sw-ci" hidden>
+      <h3>Prepare a CI step</h3>
+      <p class="pl-note">Select a cap only after checking feasibility, power and budget. Unaffordable caps are disabled.
+        Leave this blank to omit the CI step from the Switch brief.</p>
+      <label>Verified round cap<select id="sw-cap"></select></label>
+      <div id="sw-step"></div>
+    </div>
+    <p class="pl-note">Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee.
+      Keep must-succeed checks separate. This plan stays in your tab and is included in the Switch brief.</p>
+  </div>
+</section>

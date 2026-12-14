@@ -1,4 +1,4 @@
-// All user-supplied strings go through text nodes. No URL state or persistence.
+// User-supplied strings go through text nodes. History only stores fixed public paths.
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -24,7 +24,7 @@
   const group = t => t.errors ? "errors" : t.newPass === t.oldPass ? "same" :
     t.newPass < t.oldPass ? "worse" : "better";
   const marks = {worse: "↓", better: "↑", same: "–", errors: "!"};
-  const titles = {worse: "Worse", better: "Better", same: "Unchanged", errors: "Incomplete"};
+  const titles = {worse: "Lower", better: "Higher", same: "Unchanged", errors: "Incomplete"};
   const note = t => t.errors ? plural(t.errors, "incomplete pair") :
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
@@ -132,6 +132,7 @@
     for (const t of c.tasks.slice(0, 180)) {
       const key = group(t);
       const tile = btn(marks[key], "tile " + key, () => openTask(t));
+      tile.style.setProperty("--delay", ($("map").childElementCount * 4) + "ms");
       tile.tabIndex = $("map").childElementCount ? -1 : 0;
       const value = `${t.id} · ${titles[key]} · ${note(t)}`;
       tile.setAttribute("aria-label", value);
@@ -156,6 +157,7 @@
     }
     set("mapCaption", (c.taskCount > 180 ? "First 180 of " : "") + plural(c.taskCount, "task") +
       " · " + plural(c.roundCount, "round") + " each");
+    set("mapDirection", names[1] + " compared with " + names[0]);
     $("explore").firstChild.textContent = counts.changed ? "Explore " + plural(counts.changed, "changed task") : "Explore all tasks";
     $("explore").onclick = () => choose(counts.changed ? "changed" : "all", true);
     choose(counts.changed ? "changed" : "all");
@@ -178,9 +180,10 @@
     set("source", local ? "Local files · Descriptive comparison" : "Terminal-Bench 2.0   /   ForgeCode");
     const title = !local ? "Both models scored 81.8%." : c.errors ? "Coverage is incomplete." :
       percent(c.oldRate) + " → " + percent(c.newRate);
-    const message = !local ? "Would you ship the swap?" : counts.errors === c.taskCount ?
+    const message = !local ? "24 task scores changed." : counts.errors === c.taskCount ?
       "No fully observed tasks." : plural(counts.changed, "task score") + " changed.";
     $("headline").replaceChildren(title, make("br"), make("span", message));
+    $("intro").hidden = local;
     $("coverage").hidden = !local;
     set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
       " This comparison has no statistical verdict.") : "");
@@ -242,19 +245,44 @@
     $("recordInfo").parentNode.open = false;
   }
 
-  function view(key, focus = true) {
+  const start = document.body.dataset.start;
+  const site = start.startsWith("site");
+  const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};
+  const stories = ["experiment","quick","memo","written"];
+  const hosted = site && /^https?:$/.test(location.protocol);
+
+  function view(key, focus = true, push = false) {
+    if (key === "replay" && !record) key = "overview";
+    if (!comparison && (key === "overview" || key === "switch")) key = "replay";
+    const story = site && stories.includes(key);
+    const active = story ? "switch" : key === "replay" ? "overview" : key;
+    if (site) $("landing").hidden = !story;
     for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
     set("shareLabel", local ? "Export" : "Share");
-    set("brandName", key === "switch" ? "Switch" : "Compare");
+    $("shareLabel").closest("button").hidden = story || key === "plan";
     $("shareLabel").closest("button").disabled = false;
     if (key === "switch") ArciSwitch.enableBrief();
     for (const tab of document.querySelectorAll("nav button")) {
-      if (tab.dataset.view === key) tab.setAttribute("aria-current", "page");
+      if (tab.dataset.view === active) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
+    if (site) {
+      const title = {overview:"Compare agent runs", replay:"Decision replay", switch:"Estimate switching costs",
+        plan:"Plan a fresh test", experiment:"Fictional support example", quick:"Quick estimate",
+        memo:"Sample assessment", written:"Free written review"};
+      document.title = "ARCI · " + title[key];
+      const path = story ? "/#" + key : paths[key];
+      const target = hosted ? path : "#" + key;
+      if (push && target !== (hosted ? location.pathname + location.search + location.hash : location.hash)) {
+        history.pushState(null, "", target);
+      }
+    }
     if (focus) {
-      $("main").focus({preventScroll: true});
-      window.scrollTo(0, 0);
+      const anchor = story && key !== "experiment" ? $(key) : $("main");
+      anchor.tabIndex = -1;
+      anchor.focus({preventScroll:true});
+      if (anchor === $("main")) window.scrollTo(0, 0);
+      else anchor.scrollIntoView({block:"start"});
     }
   }
   function activate(c, r, privateMode, focus = true) {
@@ -264,20 +292,29 @@
     names = local ? ["Baseline", "Candidate"] : ["Claude Opus 4.6", "GPT-5.4"];
     $("local").hidden = !local;
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
+    if (site) {
+      $("reprice").hidden = local;
+      $("worksheet").hidden = !c;
+    }
     set("shareLabel", local ? "Export" : "Share");
     for (const button of document.querySelectorAll("[data-view]")) {
-      button.hidden = (["overview", "switch"].includes(button.dataset.view) && !c) ||
+      button.hidden = (button.dataset.view === "switch" && !c && !button.closest("nav")) ||
         (button.dataset.view === "replay" && !r);
+      if (button.dataset.view === "switch") {
+        button.disabled = !c;
+        button.title = c ? "" : "Open two complete runs to estimate costs";
+      }
     }
     $("find").value = "";
-    for (const id of ["taskName", "trialDetail", "map", "mapHint", "rows", "legend", "recordInfo", "readout", "printout"]) $(id).replaceChildren();
+    for (const id of ["taskName", "trialDetail", "map", "mapHint", "rows", "legend", "recordInfo",
+      "readout", "printout", "recordNote", "recordTitle", "explanation", "round"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
     ArciPlan.setTasks((c || r).taskCount, local);
     const stayInSwitch = local && c && !$("switch").hidden;
     ArciSwitch.reset(c, local);
     ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
-    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus);
+    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);
   }
 
   let single = false, ticket = 0;
@@ -347,21 +384,33 @@
     const cmd = ["old", "new"].map(side => "arci convert --from " + template.replace("RUN", side) + " --out " + side + ".jsonl").join("\n");
     $("commands").append(make("h3", name), ArciShare.command(cmd));
   }
-  const demo = () => activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false);
-  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
-    if (b.id === "priceDemo") ArciSwitch.openTerminal();
-    view(b.dataset.view);
+  function demo(focus = true) {
+    clearFiles();
+    if (site) SwitchSite.reset();
+    activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, focus);
+  }
+  const go = key => view(key, true, true);
+  $("home").onclick = () => go("overview");
+  $("sw-inspect").addEventListener("inspect-task", event => openTask(event.detail));
+  $("planWorkflow").onclick = () => {
+    ArciPlan.scope("workflow");
+    go("plan");
   };
+  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
+    go(b.dataset.view);
+  };
+  for (const b of document.querySelectorAll("[data-story]")) b.onclick = () => go(b.dataset.story);
+  function review() {
+    if ($("brief").open) $("brief").close();
+    $("enquiry").open = true;
+    if (!$("review").open) $("review").showModal();
+    $("review").scrollTop = 0;
+  }
   for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => {
     switch (b.dataset.action) {
       case "demo": demo(); break;
       case "share": $("switch").hidden ? $("exporter").showModal() : ArciSwitch.preview(); break;
-      case "review":
-        if ($("brief").open) $("brief").close();
-        $("enquiry").open = true;
-        $("review").showModal();
-        $("review").scrollTop = 0;
-        break;
+      case "review": review(); break;
       case "import": mode(false); $("importer").showModal(); break;
       case "close": b.closest("dialog").close(); break;
     }
@@ -369,36 +418,35 @@
   window.addEventListener("pagehide", () => {
     clearFiles();
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
-    if (local) demo();
-    else ArciSwitch.reset(Demo.comparison, false);
+    demo(false);
   });
   ArciPlan.init();
-  activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, false);
-  if (document.body.dataset.start === "site") {
+  if (site) {
     SwitchSite.init({
-      clear() { clearFiles(); demo(); },
       enter(input) {
-        view("switch");
+        go("switch");
         if (input === "terminal") ArciSwitch.openTerminal();
         else if (input === "import") { mode(false); $("importer").showModal(); }
         else ArciSwitch.start(input);
       },
     });
-    return;
   }
+  demo(false);
   function shortcut() {
-    if (location.hash === "#switch" && comparison) view("switch");
-    if (location.hash === "#switch-example" && !local) {
-      ArciSwitch.openTerminal();
-      view("switch");
-    }
-    if (location.hash === "#review") {
-      $("enquiry").open = true;
-      $("review").showModal();
-      $("requestKind").focus();
-    }
+    const fragment = location.hash.slice(1);
+    if (fragment === "main") return;
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    if (fragment === "review") return review();
+    if (site && stories.includes(fragment)) return view(fragment);
+    if (site && fragment === "landing") return view("experiment");
+    if (fragment === "switch-example") return view("switch");
+    if (Object.hasOwn(paths,fragment)) return view(fragment);
+    const path = hosted ? location.pathname : "";
+    const initial = Object.keys(paths).find(key => paths[key] === path);
+    view(initial || (start === "site-plan" ? "plan" : start.endsWith("switch") ? "switch" : "overview"), false);
   }
-  if (!location.hash && document.body.dataset.start === "switch") view("switch", false);
   shortcut();
-  window.addEventListener("hashchange", shortcut);
+  window.addEventListener("popstate", shortcut);
+  window.addEventListener("pageshow", event => { if (event.persisted) shortcut(); });
+  if (!site) window.addEventListener("hashchange", shortcut);
 })();

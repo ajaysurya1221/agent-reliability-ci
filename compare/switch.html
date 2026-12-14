@@ -21,6 +21,7 @@
     <div role="status"><h2 id="sw-title"></h2><strong id="sw-net"></strong></div>
     <p id="sw-advice"></p>
     <p id="sw-driver"></p>
+    <button class="txt" id="sw-inspect" hidden>Inspect the required task →</button>
     <button class="btn compact" id="sw-export">Preview decision brief →</button>
   </div>
   <div class="sw-ledger">
@@ -32,6 +33,7 @@
     <p id="sw-weight"></p>
   </div>
 </div>
+{{SCENARIOS}}
 <div id="sw-editor">
   <div class="sw-prices">
     <h2>Price per request</h2>
@@ -78,34 +80,12 @@
     <p id="sw-range"></p>
     <p>Each failure cost varies independently by ±50% with success rates fixed. This scenario excludes sampling uncertainty. A fixed test suite may miss real traffic and rare failures.</p>
   </div>
-  <details id="sw-planning">
-    <summary>Budget a fresh test for one group</summary>
-    <p>Pick one group before collecting fresh evidence. Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee. Any must-succeed check remains separate.</p>
-    <div class="sw-fields">
-      <label>Group<select id="sw-group"></select></label>
-      <label>Tasks in test<input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
-      <label>Same-version disagreement (%)<input id="sw-differ" inputmode="decimal" placeholder="Measure separately" maxlength="10" autocomplete="off"></label>
+  <div class="sw-next-step sw-line">
+    <div><h3>How much testing can you afford?</h3>
+      <p>Choose one group and use its break-even loss to plan a fresh test.</p>
     </div>
-    <p id="sw-threshold"></p>
-    <button class="txt" id="sw-suggest">Use break-even limits</button>
-    <div class="sw-fields">
-      <label>BLOCK above (points)<input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>PASS below (points)<input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Loss to simulate (points)<input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Target (%)<input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Round caps<input id="sw-caps" maxlength="64" autocomplete="off"></label>
-      <label>Budget (optional)<input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
-      <label>Cost per task run (optional)<input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
-    </div>
-    <p>Use the same currency and a conservative cost on either side. The optional interval rule can decide either way between BLOCK and PASS. ARCI’s default rule has a single 10-point margin. For zero simulated loss, check PASS against your target manually.</p>
-    <div id="sw-plan" role="status"></div>
-    <div id="sw-ci" hidden>
-      <h3>Prepare a CI step</h3>
-      <p>Only select a cap after checking feasibility, power and budget. Unaffordable caps are disabled. Leave it blank to omit this step from the brief.</p>
-      <label>Verified round cap<select id="sw-cap"></select></label>
-      <div id="sw-step"></div>
-    </div>
-  </details>
+    <button class="btn primary" id="planWorkflow" type="button">Plan this workflow →</button>
+  </div>
 </div>
 <div class="sw-foot">
   <div><h3>Want a second opinion in writing?</h3><p>Free for the first ten qualifying teams. One switch, up to two workflows. No call required.</p></div>

@@ -1,16 +1,12 @@
-<div id="landing">
- <a class="skip" href="#experiment">Skip to interactive demo</a>
- <div class="s-shell s-bar">
-  <a class="s-logo" href="#landing" aria-label="ARCI Switch home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M7 26 18 8l11 18M14 23h8" fill="none" stroke="white" stroke-width="3.6"/></svg><b>ARCI</b> Switch</a>
-  <nav class="s-links" aria-label="Switch"><a href="#memo">Sample report</a><a href="https://github.com/ajaysurya1221/agent-reliability-ci" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#written">Free review</a><a class="s-button" href="#quick">Try your numbers <span>↓</span></a></nav>
- </div>
- <main class="s-shell">
+<div id="landing" hidden>
+ <div class="s-shell">
+  <button class="txt back" data-view="switch">← Switch worksheet</button>
   <section class="s-intro" aria-label="Switching AI models">
    <div class="s-story">
-    <p class="s-kicker">Switching AI models?</p>
+    <p class="s-kicker">Fictional support example</p>
     <h1>Same success rate.<br>Same AI bill.<br><em>₹98,000 apart.</em></h1>
     <p>See what the average hides. Both systems here resolve 95.4% of requests. System B misses 200 more billing questions and 200 fewer FAQs each month. Each billing mistake costs ₹490 more to fix.</p>
-    <div class="s-line"><a class="s-button" href="#quick">Try your numbers <span>↓</span></a><a href="https://ajaysurya1221.github.io/agent-reliability-ci/compare/" target="_blank" rel="noopener noreferrer">Explore the real benchmark ↗</a></div>
+    <div class="s-line"><a class="s-button" href="#quick">Try your numbers <span>↓</span></a><button class="txt" data-view="overview">Back to comparison →</button></div>
     <small>Free · Open source · Private by design</small>
     <small>Runs in your browser. No signup or file uploads.</small>
    </div>
@@ -59,7 +55,7 @@
     <div class="s-quick-result">
      <h3>First monthly loss</h3><div id="q-result" role="status"></div>
      <p>These inputs assume equal recovery cost for every failure. If mistakes have different consequences, separate the workflows before drawing a conclusion.</p>
-     <button class="s-button" id="worksheet">Add success rates and costs <span>→</span></button>
+     <button class="s-button" id="worksheet" title="Replaces the current worksheet inputs">Start a new worksheet with these prices <span>→</span></button>
      <button id="siteImport">Compare two saved runs instead</button>
      <small>Your results stay in this browser. Requesting a review never attaches them.</small>
     </div>
@@ -101,7 +97,5 @@
     </details>
    </div>
   </section>
-  <div class="s-bottom"><b>ARCI Switch</b><a href="https://github.com/ajaysurya1221/agent-reliability-ci" target="_blank" rel="noopener noreferrer">Open source ↗</a><a href="#landing">Back to top ↑</a></div>
- </main>
- <noscript>Enable JavaScript to adjust the examples or calculate your own scenario. The sample above is illustrative.</noscript>
+ </div>
 </div>

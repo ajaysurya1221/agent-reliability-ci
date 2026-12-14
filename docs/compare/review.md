@@ -1,8 +1,8 @@
-# ARCI Switch · Free model migration review
+# ARCI · Free model migration review
 
 Would switching models still make sense if the most expensive failures became more common? I maintain ARCI and will review one proposed switch for each of the first ten qualifying engineering teams. Everything happens in writing. No call or obligation.
 
-[Request a free review](https://arci-switch.pages.dev/#written) · [Read a sample](sample.md) · [Use the free worksheet](https://arci-switch.pages.dev/)
+[Request a free review](https://arci-switch.pages.dev/#written) · [Read a sample](sample.md) · [Open the Switch worksheet](https://arci-switch.pages.dev/switch/)
 
 ## Who qualifies
 
@@ -18,7 +18,7 @@ I use your existing evidence. I won’t run models or need access to your system
 
 ## How to request a review privately
 
-1. Select **Request a free review** on the [Switch page](https://arci-switch.pages.dev/#written). Enter only your reply email, decision type, evidence category, decision window and time zone. The worksheet sends no results. Google Forms stores your request for me until manually deleted. You can ask me to delete it when you reply.
+1. Select **Request a free review** on the [ARCI review page](https://arci-switch.pages.dev/#written). Enter only your reply email, decision type, evidence category, decision window and time zone. The worksheet sends no results. Google Forms stores your request for me until manually deleted. You can ask me to delete it when you reply.
 2. If I can take your review, we’ll confirm the deadline, private channel and how long to keep review materials before you share anything. Once the agreed redacted inputs are ready, we’ll confirm the start time.
 3. Share only authorized, redacted counts of passes, failures and errors by workflow for each version. Include the grading rule, required checks and any cost assumptions we agree are relevant. Keep customer data, credentials, raw logs, prompts, traces, code and private links out of the form and correspondence. Never post results in public issues.
 

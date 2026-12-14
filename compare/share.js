@@ -3,7 +3,7 @@
 const ArciShare = (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const url = "https://ajaysurya1221.github.io/agent-reliability-ci/compare/";
+  const url = "https://arci-switch.pages.dev/";
   const reproduction = "cd examples/terminal_bench\narci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json decision.json";
   const pairs = c => `${c.losses} losses · ${c.wins} gains · ${c.ties} ties · ${c.errors} incomplete`;
   function summary({comparison: c, record: r, local, counts}) {
@@ -24,12 +24,12 @@ const ArciShare = (() => {
       "The rule was written after the runs. No error bound applies."
     );
     return {
-      title: !local ? "Both models scored 81.8%." : c.errors ? "Coverage is incomplete." :
+      title: !local ? "Both models scored 81.8%. 24 task scores changed." : c.errors ? "Coverage is incomplete." :
         `${counts.changed} of ${c.taskCount} task scores changed`,
       score: c.errors ? `${c.pairs - c.errors} of ${c.pairs} pairs complete · Rates withheld` :
         (local ? "Baseline " : "Claude Opus 4.6  ") + c.oldPass + "/" + c.pairs +
         (local ? "   →   Candidate " : "   →   GPT-5.4  ") + c.newPass + "/" + c.pairs,
-      counts: `${counts.worse} worse · ${counts.better} better · ${counts.same} unchanged` +
+      counts: `${counts.worse} lower · ${counts.better} higher · ${counts.same} unchanged` +
         (counts.errors ? " · " + counts.errors + " incomplete" : ""),
       detail: `${c.pairs} pairs · ${pairs(c)}`,
       scope: c.errors ? "Incomplete tasks excluded from changes. Descriptive comparison." :
@@ -78,34 +78,64 @@ const ArciShare = (() => {
     canvas.width = 1200;
     canvas.height = 630;
     const g = canvas.getContext("2d");
-    const rect = (x, y, w, h, color) => {
+    const rect = (x, y, w, h, color, radius = 10) => {
       g.fillStyle = color;
       g.beginPath();
-      g.roundRect(x, y, w, h, 10);
+      g.roundRect(x, y, w, h, radius);
       g.fill();
     };
-    const line = (text, x, y, size, weight, color) => {
+    const line = (text, x, y, size, weight, color, width = 1072) => {
       g.fillStyle = color;
       g.font = weight + " " + size + "px Inter, sans-serif";
-      g.fillText(text, x, y, 1060);
+      g.fillText(text, x, y, width);
     };
-    const blue = "#135ad5", ink = "#10161d", quiet = "#475569";
+    const blue = "#135ad5", ink = "#101b33", quiet = "#475569", orange = "#b23e0b";
     g.fillStyle = "#f6f9ff";
     g.fillRect(0, 0, 1200, 630);
-    rect(65, 57, 50, 50, blue);
+    // Use the geometry from docs/assets/mark.svg without fetching an image.
+    rect(64, 46, 56, 56, "#0d1117", 14);
+    rect(83, 56, 18, 15, "#4493f8", 3);
+    rect(90.75, 72, 2.5, 7.5, "#3d444d", 1.25);
     g.beginPath();
-    g.moveTo(75,94); g.lineTo(90,69); g.lineTo(105,94);
-    g.moveTo(84,90); g.lineTo(96,90);
-    g.strokeStyle = "white"; g.lineWidth = 4.6; g.stroke();
-    line("ARCI Compare", 131, 94, 34, 720, ink);
-    if (!local) line("FORGECODE  /  TERMINAL-BENCH 2.0", 702, 89, 22, 680, quiet);
-    line(s.title, 62, 215, 69, 750, ink);
-    line(s.score, 67, 282, 34, 550, quiet);
-    rect(63, 327, 1074, 91, "#e3edff");
-    line((local ? "" : "24 changed   /   ") + s.counts, 84, 386, 39, 700, blue);
-    line(s.detail, 67, 474, 29, 600, ink);
-    line(s.scope, 67, 522, 25, 480, quiet);
-    line(local ? "ARCI Compare  /  Local report" : url, 67, 588, 21, 550, blue);
+    g.roundRect(84.25, 78.25, 15.5, 12.5, 2.5);
+    g.strokeStyle = "#e0702a"; g.lineWidth = 2.5; g.stroke();
+    line("ARCI", 135, 88, 38, 790, ink);
+    g.textAlign = "right";
+    line(local ? "LOCAL REPORT" : "FORGECODE  /  TERMINAL-BENCH 2.0", 1136, 83, 22, 650, quiet);
+    g.textAlign = "left";
+    if (local) {
+      line(s.title, 62, 215, 66, 750, ink);
+      line(s.score, 65, 281, 34, 550, quiet);
+      rect(64, 321, 1072, 91, "#e3edff");
+      line(s.counts, 85, 380, 39, 700, blue, 1030);
+      line(s.detail, 65, 475, 29, 600, ink);
+      line(s.scope, 65, 535, 25, 480, quiet);
+      return canvas;
+    }
+    // The public fixture is fixed at 89 tasks. Private exports omit the map.
+    const tasks = Demo.comparison.tasks;
+    const lower = tasks.filter(t => t.newPass < t.oldPass).length;
+    const higher = tasks.filter(t => t.newPass > t.oldPass).length;
+    line("Both scored 81.8%.", 61, 220, 71, 770, ink, 675);
+    line(`${lower + higher} task scores changed.`, 62, 295, 57, 730, blue, 675);
+    line(s.score, 65, 361, 27, 550, quiet, 675);
+    line(lower + " lower", 65, 446, 32, 710, orange);
+    line(higher + " higher", 259, 446, 32, 710, blue);
+    line((tasks.length - lower - higher) + " unchanged", 467, 446, 32, 710, quiet);
+    g.textAlign = "center";
+    tasks.forEach((task, i) => {
+      const x = 782 + i % 10 * 36, y = 156 + Math.floor(i / 10) * 36;
+      const change = Math.sign(task.newPass - task.oldPass);
+      rect(x, y, 31, 31, change < 0 ? orange : change > 0 ? blue : "#dde5f0", 6);
+      line(change < 0 ? "↓" : change > 0 ? "↑" : "–", x + 15.5, y + 22,
+        20, 680, change ? "#ffffff" : "#64748b");
+    });
+    g.textAlign = "left";
+    rect(64, 507, 1072, 2, "#d8e1ef", 1);
+    line(s.detail, 65, 551, 24, 620, ink);
+    line(s.scope, 65, 590, 21, 480, quiet, 733);
+    g.textAlign = "right";
+    line(url, 1136, 590, 21, 600, blue, 330);
     return canvas;
   }
   $("linkBox").append(command(url));
@@ -122,7 +152,7 @@ const ArciShare = (() => {
     $("exportNote").textContent = local ?
       "Local exports include aggregate counts. Names, identifiers, file paths and links are omitted. Review the totals before sharing." :
       "Download an aggregate summary or copy the public example. Results are descriptive.";
-    const lines = ["ARCI Compare", s.title, s.score, s.counts, s.detail, s.scope, ...s.notes];
+    const lines = ["ARCI · Comparison report", s.title, s.score, s.counts, s.detail, s.scope, ...s.notes];
     if (!local) lines.push("Reproduce the example · " + url);
     $("printout").replaceChildren(...lines.map((line, i) => {
       const block = document.createElement(i === 1 ? "h2" : "p");

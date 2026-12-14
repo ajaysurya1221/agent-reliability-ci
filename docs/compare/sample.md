@@ -24,7 +24,7 @@ I used the public [ForgeCode results and conversion notes](../../examples/termin
 
 ## Evidence from the full files
 
-Each side passed **364/445 (81.8%)**. The observed difference is zero percentage points. GPT-5.4 passed less often on 13 tasks, more often on 11 and equally often on 65. [Explore all 24 changed tasks](https://ajaysurya1221.github.io/agent-reliability-ci/compare/).
+Each side passed **364/445 (81.8%)**. The observed difference is zero percentage points. GPT-5.4 passed less often on 13 tasks, more often on 11 and equally often on 65. [Explore all 24 changed task scores](https://arci-switch.pages.dev/).
 
 | Selected task | Opus successes / 5 | GPT successes / 5 | Follow-up |
 |---|---:|---:|---|
@@ -52,7 +52,7 @@ The lower request price saves ₹45,000. Extra Windows recovery costs ₹42,000,
 
 **The switch breaks even at ₹80 per Windows failure** if other inputs stay fixed. Each ₹10 increase in that cost consumes ₹6,000 a month. Varying both recovery costs independently by ±50% gives outcomes from **₹16,500 more spent to ₹28,500 saved** per month. This stress test holds success rates fixed. Five attempts cannot establish a production failure rate.
 
-To reproduce this locally, open **Switch**, choose **Terminal-Bench comparison** and select **Reset inputs**. Under **Assign tasks to groups**, check that only `install-windows-3.11` belongs to the mandatory group. Even the best cost scenario leaves the mandatory failure unresolved.
+To reproduce this calculation, open [Switch](https://arci-switch.pages.dev/switch/) in a fresh tab. In the offline version, choose **Terminal-Bench comparison**. Under **Assign tasks to groups**, check that only `install-windows-3.11` belongs to the mandatory group. Even the best cost scenario leaves the mandatory failure unresolved.
 
 ## Plan before spending money
 
@@ -88,6 +88,6 @@ cd examples/terminal_bench
 arci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json verdict.json
 ```
 
-[ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) can show the two normalized JSONL files or inspect the saved `arci-outcomes/1` decision. Keep the original files, the rule and each run's report. A digest detects a change to the recorded inputs. It cannot establish how the submissions were run.
+[Compare](https://arci-switch.pages.dev/) can show the two normalized JSONL files or inspect the saved `arci-outcomes/1` decision. Keep the original files, the rule and each run's report. A digest detects a change to the recorded inputs. It cannot establish how the submissions were run.
 
 *Historical counts use the [derived leaderboard files](../../examples/terminal_bench/README.md#provenance-and-licence). Planning figures use the stated hypothetical inputs and [launch accounting](../recipes/check-change.md#budget-before-running). Dollar conversions use the [FBIL rate](https://data.indiadispatch.com/capital-markets/daily-benchmarks/fbil-usd-inr-reference-rate) of ₹92.7024 per US dollar on 11 December 2026. No customer engagement, fresh trials or model charges are represented.*

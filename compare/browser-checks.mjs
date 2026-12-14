@@ -19,12 +19,26 @@ assert.ok(readFileSync(index, "utf8") === build(), "Stage the current public pag
 
 async function siteJourney(page) {
   const site = file("site/index.html");
-  assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the Switch site");
+  assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the ARCI site");
   await page.emulate({reducedMotion:"reduce"});
+  for (const section of ["switch","plan"]) {
+    const target = file("site/" + section + "/index.html");
+    assert.equal(digest(target), createHash("sha256").update(build("site-" + section)).digest("hex"));
+    await page.goto(target.href);
+    assert.equal(await page.evaluate(() => document.querySelector("nav [aria-current]").dataset.view),section);
+  }
   await page.goto(site.href);
   await page.evaluate(async () => { await document.fonts.ready; });
-  for (const width of [320,390,768,1440]) {
+  for (const width of [320,390,768,1280,1440]) {
     await page.setViewport({width, height:844, mobile:width < 600});
+    for (const key of ["overview","switch","plan"]) {
+      await page.click("nav [data-view=" + key + "]");
+      assert(await page.evaluate(key => document.documentElement.scrollWidth <= innerWidth &&
+        document.querySelector("nav [aria-current]").dataset.view === key &&
+        document.getElementById(key).getBoundingClientRect().height > 0,key), key + " at " + width + "px");
+    }
+    await page.click("nav [data-view=switch]");
+    await page.click("[data-story=experiment]");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       document.querySelector("#landing").getBoundingClientRect().height > 0 &&
       document.querySelector("#landing").innerText.includes("98,000")), "Landing page at " + width + "px");
@@ -82,11 +96,71 @@ async function siteJourney(page) {
     .some(url => url.includes("543217")));
   assert(await cleanLinks(), "Private volume in link");
   await page.click("#home");
-  assert(await page.evaluate(() => document.querySelector("#landing").getBoundingClientRect().height > 0 &&
-    ![...document.querySelectorAll("input")].some(input => input.value === "543217")));
+  assert(await page.evaluate(() => !document.querySelector("#overview").hidden));
+  await page.click("nav [data-view=switch]");
+  assert.equal(await page.evaluate(() => document.querySelector("#sw-rows [data-field=volume]").value), "543217");
+  await page.click("#sw-reset");
+  assert(await page.evaluate(() => ![...document.querySelectorAll("input")].some(input => input.value === "543217")));
   assert(await cleanLinks());
   await page.emulate({reducedMotion:"no-preference"});
   console.log("PASS landing page, keyboard, 201 displayed prices, private handoff and reset");
+}
+
+async function sessionJourney(page) {
+  const step = direction => page.evaluate(direction => new Promise(resolve => {
+    window.addEventListener("popstate", () => resolve(document.querySelector("nav [aria-current]").dataset.view), {once:true});
+    history[direction]();
+  }), direction);
+  await page.goto("about:blank");
+  await page.goto(file("site/index.html").href);
+  await page.click("#priceDemo");
+  assert.match(await page.evaluate(() => document.querySelector("#sw-advice").textContent), /0\/5.*install-windows-3\.11.*3\/5/);
+  await page.click("#sw-inspect");
+  assert.equal(await page.evaluate(() => document.querySelector("#taskName").textContent),"install-windows-3.11");
+  await page.key("Escape");
+  await page.click("[data-story=quick]");
+  await page.evaluate(() => { document.querySelector("#q-volume").value = "654321"; });
+  await page.click("#siteImport");
+  await page.key("Escape");
+  await page.click("[data-story=quick]");
+  assert.equal(await page.evaluate(() => document.querySelector("#q-volume").value),"654321");
+  await page.click("#home");
+  await page.click("#overview [data-action=import]");
+  await page.evaluate(async () => {
+    for (const [id,outcome] of [["oldFile","pass"],["newFile","fail"]]) {
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify({task_id:"history-canary",outcome})],"canary.jsonl"));
+      const field = document.getElementById(id);
+      field.files = files.files;
+      field.dispatchEvent(new Event("change"));
+    }
+    await document.querySelector("#openFile").onclick();
+  });
+  await page.click("#priceDemo");
+  await page.evaluate(() => {
+    const field = document.querySelector("#sw-current");
+    field.value = "3.89123";
+    field.dispatchEvent(new Event("input"));
+  });
+  await page.click("nav [data-view=plan]");
+  await page.evaluate(() => {
+    const field = document.querySelector("#plan-differ");
+    field.value = "7.6543";
+    field.dispatchEvent(new Event("input"));
+  });
+  assert.equal(await step("back"),"switch");
+  assert.equal(await step("forward"),"plan");
+  await page.click("#home");
+  assert.equal(await page.evaluate(() => document.querySelector("button.taskRow .id").textContent),"history-canary");
+  await page.click("nav [data-view=switch]");
+  assert.deepEqual(await page.evaluate(() => ["sw-source","sw-current","plan-tasks","plan-differ"].map(id =>
+    document.getElementById(id).value)),["runs","3.89123","1","7.6543"]);
+  assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href,history.state,document.title,
+    ...Array.from(document.links,a => a.href)])), /canary|3\.89123|7\.6543|654321/);
+  await page.click("#local [data-action=demo]");
+  assert.doesNotMatch(await page.evaluate(() => document.body.textContent +
+    Array.from(document.querySelectorAll("input"),field => field.value).join(" ")), /history-canary|3\.89123|7\.6543|654321/);
+  console.log("PASS in-tab history, task inspection, cancelled import, private planning, clearing and source continuity");
 }
 
 async function worksheetChecks(page) {
@@ -134,12 +208,18 @@ async function switchExamples(page) {
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.deepEqual(await page.evaluate(() => [
     document.querySelector("#switch").hidden, document.querySelector("#sw-source").value
-  ]), [false,"support"]);
+  ]), [false,"runs"]);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
+  await page.evaluate(() => {
+    const source = document.querySelector("#sw-source");
+    source.value = "support";
+    source.dispatchEvent(new Event("change"));
+  });
   const title = () => page.evaluate(() => document.querySelector("#sw-title").innerText);
   assert.match(await title(), /Hold/i);
   assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /96,000/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹260 per failure/);
-  for (const width of [320,390,768,1440]) {
+  for (const width of [320,390,768,1280,1440]) {
     await page.setViewport({width,height:844});
     assert(await page.evaluate(() => {
       const total = document.querySelector("#sw-net").getBoundingClientRect();
@@ -147,8 +227,9 @@ async function switchExamples(page) {
         total.top >= 0 && total.bottom <= innerHeight;
     }), "Switch first screen at " + width + "px");
   }
+  await page.click("#planWorkflow");
+  assert(await page.evaluate(() => !document.querySelector("#plan-workflow").hidden && !document.querySelector("#plan").hidden));
   const command = await page.evaluate(() => {
-    document.querySelector("#sw-planning").open = true;
     const group = document.querySelector("#sw-group");
     group.value = "0";
     group.dispatchEvent(new Event("change", {bubbles:true}));
@@ -166,7 +247,7 @@ async function switchExamples(page) {
     const empty = document.querySelector("#sw-step").textContent;
     cap.value = "11";
     cap.dispatchEvent(new Event("change"));
-    document.querySelector("#sw-planning").open = false;
+    document.querySelector("nav [data-view=switch]").click();
     document.querySelector("#sw-export").click();
     const report = document.querySelector("#briefPreview").textContent;
     document.querySelector("#brief").close();
@@ -343,7 +424,7 @@ try {
   await page.key("Escape");
   await page.evaluate(() => document.querySelector("#explore").click());
   assert.equal(await page.evaluate(() => document.querySelectorAll("button.taskRow").length),24);
-  await page.evaluate(() => document.querySelector("nav [data-view=replay]").click());
+  await page.click("#replayLink");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /178 pairs.+11 losses.+10 gains.+157 ties/);
   await page.click("#earlier");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /INCONCLUSIVE/);
@@ -366,12 +447,14 @@ try {
     .map(a => a.href)), [], "External links must leave the embedded comparison open");
   assert.equal(await page.evaluate(() => document.querySelector('a[href="#main"]').target), "");
   console.log("PASS external links open separately and in-page navigation stays local");
-  await page.goto(file("pages/index.html").href + params);
-  assert.deepEqual(await page.evaluate(() => [
-    document.querySelector("#bootFail").hidden,document.querySelector("#tasks").value,
-    ...["differ","loss","target"].map(key => document.querySelector("input[name=" + key + "]:checked").value),
-  ]),[true,"200","5","10","90"]);
-  console.log("PASS calculator handoff into the original offline page");
+  for (const path of ["pages/index.html","site/plan/calculator/index.html"]) {
+    await page.goto(file(path).href + params);
+    assert.deepEqual(await page.evaluate(() => [
+      document.querySelector("#bootFail").hidden,document.querySelector("#tasks").value,
+      ...["differ","loss","target"].map(key => document.querySelector("input[name=" + key + "]:checked").value),
+    ]),[true,"200","5","10","90"]);
+  }
+  console.log("PASS calculator handoff into both the verified original and the hosted calculator");
   await switchExamples(page);
   await page.goto(index.href);
   const result = await page.evaluate(async () => {
@@ -398,9 +481,9 @@ try {
     el("plan-example").click();
     return {
       duplicate, incomplete, tasks, link: el("plan-calculator").getAttribute("href"),
-      injected: !!document.querySelector("img"), summary: el("printout").innerText,
+      injected: !!document.querySelector("img:not(.brand img)"), summary: el("printout").innerText,
       noPublicTools: el("publicTools").hidden, url: location.href,
-      noVerdict: document.querySelector("nav [data-view=replay]").hidden
+      noVerdict: [...document.querySelectorAll("[data-view=replay]")].every(b => b.hidden)
     };
   });
   assert.match(result.duplicate,/repeats a task/);
@@ -414,6 +497,7 @@ try {
   assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
   await switchImports(page);
   await siteJourney(page);
+  await sessionJourney(page);
   assert.deepEqual(requests,[]);
   assert.deepEqual(page.consoleErrors(),[]);
   console.log("PASS private imports, redacted print page, no private URL state, no outbound requests");

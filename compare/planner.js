@@ -2,7 +2,7 @@ const ArciPlan = (() => {
   'use strict';
 
   // The published calculator is a lookup table. Only hand it an exact match.
-  const calculator = 'https://ajaysurya1221.github.io/agent-reliability-ci/';
+  const calculator = 'https://arci-switch.pages.dev/plan/calculator/';
   const grid = {
     tasks: [50, 96, 200, 500],
     differ: [5, 10, 20],
@@ -144,6 +144,11 @@ const ArciPlan = (() => {
 
   function renderPlan(input) {
     const result = handoff(input, privateMode);
+    const tasks = integer(input.tasks);
+    const offGrid = !privateMode && tasks && tasks <= 100000 && !grid.tasks.includes(tasks);
+    get('offgrid').hidden = !offGrid;
+    get('offgrid').textContent = offGrid ?
+      'For ' + tasks + ' tasks, use the local command below. The preset calculator has no exact match.' : '';
     const sample = !privateMode && input.tasks === '89' && input.caps === gridCaps &&
       input.block === '2' && input.pass === '5' && input.loss === '3' && input.target === '80';
     get('try').hidden = !sample || input.differ !== '';
@@ -213,8 +218,18 @@ const ArciPlan = (() => {
     renderCosts(input);
   }
 
+  // A view change never recomputes either plan or overwrites a verified CI cap.
+  function scope(selected) {
+    for (const name of ['all', 'workflow']) {
+      const active = name === selected;
+      get(name).hidden = !active;
+      get(name + '-button').setAttribute('aria-pressed', String(active));
+    }
+  }
+
   function setTasks(n, isPrivate) {
     privateMode = Boolean(isPrivate);
+    scope('all');
     for (const key of fields) get(key).value = get(key).defaultValue;
     get('tasks').value = Number.isSafeInteger(n) && n > 0 ? String(n) : '';
     get('private').hidden = !privateMode;
@@ -241,6 +256,9 @@ const ArciPlan = (() => {
   }
 
   function init() {
+    for (const name of ['all', 'workflow']) {
+      get(name + '-button').addEventListener('click', () => scope(name));
+    }
     for (const key of fields) get(key).addEventListener('input', render);
     get('try').addEventListener('click', () => {
       get('differ').value = '10';
@@ -258,5 +276,5 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, handoff, budget, economics, interpretation, fraction };
+  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction };
 })();

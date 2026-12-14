@@ -1,4 +1,5 @@
-#plan h2 { font-size: clamp(26px, 3.2vw, 38px); letter-spacing: -.035em; }
+#plan { overflow-wrap: anywhere; }
+#plan h1 { font-size: clamp(32px, 3.4vw, 45px); margin: 0; }
 #plan h3, #plan #plan-economics > summary {
   font-size: 18px;
   font-weight: 680;
@@ -6,6 +7,30 @@
 }
 #plan p { margin: 0; line-height: 1.55; }
 #plan .pl-intro { margin: 10px 0 24px; color: var(--soft); max-width: 78ch; }
+.pl-scopes {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.pl-scopes button {
+  color: var(--soft);
+  padding: 8px 18px;
+  min-height: 40px;
+  line-height: 1.35;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.pl-scopes button[aria-pressed="true"] {
+  color: var(--link);
+  background: var(--panel);
+  font-weight: 680;
+  box-shadow: 0 1px 4px #112a541f, 0 0 0 1px var(--line);
+}
+.pl-scopes button:hover { color: var(--link); }
 #plan .pl-card {
   margin: 16px 0;
   padding: clamp(16px, 3vw, 26px);
@@ -23,7 +48,7 @@
 #plan .pl-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #plan .pl-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #plan label { font-size: 14px; font-weight: 600; color: var(--soft); }
-#plan input {
+#plan input, #plan select {
   display: block;
   width: 100%;
   min-width: 0;
@@ -36,8 +61,22 @@
   color: var(--ink);
   font: 500 16px/1.4 var(--mono);
 }
+#plan select { font-family: var(--sans); text-overflow: ellipsis; }
+#plan input:read-only { background: var(--bg); }
+#plan #sw-unavailable {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--tint-block);
+  color: var(--block-text);
+}
+#sw-suggest { margin-top: 8px; text-align: left; }
+#sw-plan { margin: 20px 0; font-size: 14px; }
+#sw-plan p + p { margin-top: 6px; }
+#sw-plan .command, #sw-step .command { margin-top: 12px; }
+#sw-ci { border-top: 1px solid var(--border); padding-top: 18px; }
+#sw-ci label { display: block; max-width: 300px; margin: 14px 0; }
 #plan input::placeholder { color: var(--quiet); font: 400 15px/1.4 var(--sans); }
-#plan input:focus { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 1px; }
+#plan :is(input, select):focus { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 1px; }
 #plan .pl-note, #plan #plan-status {
   font-size: 14px;
   color: var(--quiet);
@@ -103,4 +142,6 @@
 }
 @media (max-width: 480px) {
   #plan .pl-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pl-scopes { display: grid; }
+  .pl-scopes button { padding-inline: 6px; }
 }

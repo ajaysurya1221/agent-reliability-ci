@@ -204,13 +204,16 @@ const ArciSwitch = (() => {
         el('cap').append(option);
       }
     }
-    el('plan').classList.toggle('sw-warn', !!plan.error || plan.affordable === 0);
+    el('plan').classList.toggle('sw-warn', Boolean(planning && plan.error) || plan.affordable === 0);
   }
 
   function update() {
-    const incomplete = fromRuns() && comparison.errors;
+    el('inspect').hidden = true;
+    el('inspect').onclick = null;
+    const incomplete = fromRuns() && comparison?.errors;
     let error = '';
-    if (incomplete) error = `${incomplete} of ${comparison.pairs} pairs are incomplete. Resolve missing or errored observations before projecting costs.`;
+    if (!comparison) error = 'A verdict alone cannot price a workflow. Open two complete runs in Compare to plan a group test.';
+    else if (incomplete) error = `${incomplete} of ${comparison.pairs} pairs are incomplete. Resolve missing or errored observations before projecting costs.`;
     else if (fromRuns() && !totals) error = 'The assignment is incomplete. Reset inputs before continuing.';
     else if (totals?.some(t => !t.trials)) error = 'Assign at least one task to every group or remove empty groups.';
     else if (!el('deadline').validity.valid) error = 'Enter a complete decision date or leave it blank.';
@@ -228,6 +231,12 @@ const ArciSwitch = (() => {
     el('editor').hidden = !!incomplete;
     el('result').hidden = el('analysis').hidden = invalid;
     el('assign').hidden = !fromRuns() || !!incomplete;
+    // A new data source or invalid edit must not leave a usable stale group plan.
+    el('planning').hidden = invalid;
+    el('unavailable').hidden = !invalid;
+    text('unavailable', summary.error || '');
+    text('plan-source', invalid ? '' : el('origin').textContent);
+    for (const key of ['budget-unit', 'price-unit']) text(key, '(' + el('unit').value + ')');
     id('switchPrint').replaceChildren();
     id('briefPreview').replaceChildren();
     for (const detail of el('rows').querySelectorAll('.sw-effect')) {
@@ -245,6 +254,19 @@ const ArciSwitch = (() => {
     const [title, advice] = SwitchBrief.decision(s);
     text('title', title);
     text('advice', advice);
+    const veto = s.rows.findIndex(row => row.critical && !row.newPerfect);
+    if (veto >= 0 && fromRuns()) {
+      const task = comparison.tasks.find((task, index) =>
+        assignment[index] === veto && task.newPass < comparison.roundCount);
+      if (task) {
+        const rounds = comparison.roundCount;
+        text('advice', groupName(veto) + ' is required. The replacement passed ' + task.newPass +
+          '/' + rounds + ' attempts on ' + task.id + ', compared with ' + task.oldPass + '/' + rounds +
+          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither system clears this requirement.'));
+        el('inspect').hidden = false;
+        el('inspect').onclick = () => id('sw-inspect').dispatchEvent(new CustomEvent('inspect-task', {detail:task}));
+      }
+    }
     const pivot = SwitchBrief.tippingPoint(s, el('unit').value);
     const driver = s.rows.reduce((best, r, i) => Math.abs(r.impact) > Math.abs(s.rows[best].impact) ? i : best, 0);
     const change = s.rows[driver].impact;
@@ -261,7 +283,8 @@ const ArciSwitch = (() => {
     text('fixed', cash(s.overhead));
     text('transition', cash(s.monthlySetup));
     text('balance', cash(s.net));
-    text('weight', `Weighted success ${SwitchBrief.rates(s)} across ${number(s.volume)} monthly requests. Scenario only.`);
+    text('weight', `Weighted success ${SwitchBrief.rates(s)} across ${number(s.volume)} monthly requests. ` +
+      (fromRuns() ? 'This projection weights workflows by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
     text('range', `Monthly savings could range from ${cash(s.lowNet)} to ${cash(s.highNet)}. Total monthly cost at your inputs goes from ${cash(s.oldTotal)} to ${cash(s.newTotal)}.`);
     s.rows.forEach((r, i) => {
       const detail = el('rows').children[i].querySelector('.sw-effect');
@@ -278,8 +301,9 @@ const ArciSwitch = (() => {
 
   function describeSource() {
     manual = counts() || el('source').value === 'blank';
-    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Terminal-Bench · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds · all supplied trials` :
+    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Claude Opus 4.6 → GPT-5.4 · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds` :
       counts() ? 'Manual counts · local only' : manual ? 'Manual rates · local only' : 'Illustrative assumptions · editable');
+    id('priceDemo').textContent = fromRuns() ? 'Estimate switch costs →' : 'Resume separate worksheet →';
     text('help', fromRuns() ? 'Success counts come from all supplied pairs. Enter the expected monthly volume for each group.' :
       counts() ? 'Use the same complete, graded cases for both systems. Enter trials per system and each success count. Include every failed case.' :
       'Enter success percentages for each group. Choose “Enter success counts” to test how much one grade matters.');
@@ -297,7 +321,7 @@ const ArciSwitch = (() => {
       (key === 'months' ? '12' : key === 'deadline' ? '' : '0');
     page = 0;
     el('search').value = '';
-    el('planning').open = el('assign').open = el('costs').open = false;
+    el('assign').open = el('costs').open = false;
     totals = null;
     assignment = fromRuns() ? comparison.tasks.map(task =>
       terminal && task.id === 'install-windows-3.11' ? 1 : 0) : [];
@@ -314,8 +338,11 @@ const ArciSwitch = (() => {
   function reset(data, privateMode) {
     comparison = data;
     local = privateMode;
-    el('source').querySelector('[value=runs]').textContent = local ? 'My saved runs' : 'Terminal-Bench comparison';
-    el('source').value = local && data ? 'runs' : 'support';
+    const runs = el('source').querySelector('[value=runs]');
+    runs.textContent = local ? 'My saved runs' : 'Terminal-Bench comparison';
+    runs.disabled = !data;
+    const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
+    el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';
     id('enquiry').open = true;
     id('reviewExample').open = false;
     for (const field of id('enquiry').querySelectorAll('select')) field.selectedIndex = 0;
