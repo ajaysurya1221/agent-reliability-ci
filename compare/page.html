@@ -88,7 +88,7 @@
  </section>
  <section id="switch" aria-label="ARCI Switch" hidden>{{SWITCH}}</section>
  <section id="plan" hidden>{{PLANNER}}
-  <button class="txt reviewLink" data-action="review">See a written release review →</button>
+  <button class="txt reviewLink" data-action="review">See a sample and request a free review →</button>
  </section>
 </main>
 <footer class="wrap">
@@ -102,10 +102,10 @@
 <dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
- <h2 id="reviewTitle">Written model review · {{PILOT}}</h2>
- <p>One switch, up to two workflow groups and existing graded results. Get a one-page recommendation, the assumption most likely to change it and one check you can repeat. Up to 90 minutes of analysis and one written clarification.</p>
- <p>The comprehensive review ({{FULL}} total) adds grading, test budget and release policy analysis for one agent and suite, up to four hours. The first fee counts toward the same decision.</p>
- <p>Delivery within 48 hours of the agreed start, after scope, payment and suitable redacted inputs are confirmed. Model fees are excluded. No calls, certification or guaranteed outcome.</p>
+ <h2 id="reviewTitle">Free model migration review</h2>
+ <p>Deciding within 30 days and have graded results for both versions? The ARCI maintainer will review one change for each of the first ten qualifying teams, in request order. Up to two workflows per team.</p>
+ <p>Get a one-page recommendation, the assumption most likely to change it and one check to repeat. Includes up to 90 minutes of analysis and one written clarification. No call or obligation.</p>
+ <p>One review at a time. Your place needs written confirmation. Delivery is within 48 hours of the agreed start once redacted inputs are ready. Feedback is optional. Sharing your story requires separate permission.</p>
  <details id="reviewExample">
   <summary>Read a sample recommendation</summary>
   <p>Fictional release using the public ForgeCode results</p>
@@ -115,18 +115,17 @@
  </details>
 {{INTAKE}}
  <details id="enquiry" open>
-  <summary>Prepare a private enquiry</summary>
-  <p>Free to enquire. This form only drafts a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
-  <label>Review<select id="requestTier"><option>Model migration · {{PILOT}}</option><option>Comprehensive · {{FULL}}</option><option>Help me choose</option></select></label>
-  <label>What is changing?<select id="requestKind"><option>Model switch</option><option>Prompt change</option><option>Agent release</option></select></label>
-  <label>Available evidence<select id="requestData"><option>Two saved runs</option><option>Existing CI report</option><option>Planning a new test</option></select></label>
-  <label>Quote currency<select id="requestMoney"><option>INR</option><option>USD</option></select></label>
-  <h3>1. Copy your enquiry</h3>
+  <summary>Prefer to draft a private request here?</summary>
+  <p>These selections only prepare a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
+  <label>Decision<select id="requestKind"><option>Lower costs</option><option>Replace a retiring model</option><option>Improve quality</option><option>Another model change</option></select></label>
+  <label>Evidence<select id="requestData"><option>Two graded runs</option><option>Counts by workflow for both versions</option><option>A single run</option><option>Still planning</option></select></label>
+  <label>Decision window<select id="requestWindow"><option>Within a month</option><option>Within a week</option><option>Within 48 hours</option><option>Flexible</option></select></label>
+  <label>Time zone<select id="requestZone"><option>Confirm in writing</option><option>India (IST)</option><option>UTC</option><option>US Eastern</option><option>US Pacific</option></select></label>
+  <h3>1. Copy your request</h3>
   <div id="draft"></div>
   <h3>2. Send it privately</h3>
-  <p>Use the work email or LinkedIn message link on the maintainer’s profile. Ask for written confirmation and a private invoice before paying. Never send logs, credentials or customer details in an enquiry. Keep private work out of public issues.</p>
+  <p>Use a private contact on the maintainer’s profile. Leave out files, logs, credentials and customer details. Keep private work out of public issues.</p>
   <a class="btn primary" href="https://github.com/ajaysurya1221#readme" target="_blank" rel="noopener noreferrer">Find private contact options ↗</a>
-  <p>Optional CI implementation costs {{SETUP}} total, including credit for prior review fees. Agree this separately after the review.</p>
  </details>
 </dialog>
 <dialog id="brief" aria-labelledby="briefTitle">
@@ -135,8 +134,8 @@
  <p>Check before sharing. Prices, dates, counts, volumes, rates and test settings may be confidential. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
  <div id="briefPreview"></div>
  <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
- <button class="txt" data-action="review">Request a written review · {{PILOT}} →</button>
- <p>The enquiry leaves out your decision brief and all of its inputs.</p>
+ <button class="txt" data-action="review">Request a free review →</button>
+ <p>The request leaves out your decision brief and all of its inputs.</p>
 </dialog>
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>

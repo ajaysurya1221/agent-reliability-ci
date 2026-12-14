@@ -14,7 +14,7 @@ One possible joint table for the demo lists successes on both models, only the c
 
 The quick calculation assumes one recovery price. Its first loss occurs strictly beyond break-even. The worksheet accepts counts or rates, group price overrides, extra monthly overhead and one-time costs spread across a chosen horizon. Shared costs are allocated equally per request. For counts, it checks feasible one-grade changes in each arm and ranks by monthly impact toward reversal. It also finds the nearest positive break-even failure price by relative change, holding other inputs fixed. A mandatory failure or a group with no candidate successes holds the switch independently of money.
 
-[Try Switch](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Explore the Terminal-Bench example](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch-example) · [Prepare a private enquiry](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#review)
+[Try Switch for free](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Explore the Terminal-Bench example](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch-example) · [Request a free review](https://arci-switch.pages.dev/#written)
 
 Open the local [index.html](index.html) and choose **Switch**. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. No setup, model calls or data upload. The app supports the fixed shortcuts `#switch`, `#switch-example` and `#review`. Inputs stay out of the URL.
 
@@ -27,7 +27,7 @@ Open the local [index.html](index.html) and choose **Switch**. The standalone re
 
 Switch supports 1–20 nonempty groups with up to a billion monthly requests each and prices up to a million currency units with eight decimal places. Budget fields accept six decimals. Changing currency relabels the amounts. No exchange rates are fetched.
 
-The optional [written review](../docs/compare/review.md) has a [private enquiry route](https://arci-switch.pages.dev/#written). Google Forms receives only what you submit there. The offline worksheet can prepare a draft without any results. Payment and scope are agreed privately.
+The free, open-source worksheet works without a review. The maintainer also offers [one free written review per team](../docs/compare/review.md) for the first ten qualifying teams. You need a decision within 30 days and graded results for both versions. The [private request form](https://arci-switch.pages.dev/#written) asks for a reply address and a few selections. Google Forms stores your response for the maintainer. The worksheet never attaches your results.
 
 ## Try the comparison
 

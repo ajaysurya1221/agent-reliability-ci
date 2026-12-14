@@ -1,46 +1,25 @@
-# ARCI Switch · Written model switch review
+# ARCI Switch · Free model migration review
 
-Would a cheaper model still save money if more requests failed? Get a written recommendation to switch, hold or run a specific test before deciding.
+Would switching models still make sense if the most expensive failures became more common? I maintain ARCI and will review one proposed switch for each of the first ten qualifying engineering teams. Everything happens in writing. No call or obligation.
 
-**Model migration · ₹4,500 / US$49.** Bring existing graded results for one change and up to two workflow groups. Get a one-page recommendation, the strongest contrary evidence, a price or grade to verify and one check your team can repeat. With aggregate counts this may be an arithmetic check and a description of the missing evidence. Up to 90 minutes of analysis.
+[Request a free review](https://arci-switch.pages.dev/#written) · [Read a sample](sample.md) · [Use the free worksheet](https://arci-switch.pages.dev/)
 
-**Comprehensive review · ₹18,500 / US$200 total.** One agent, one suite and one proposed switch. Up to four hours of analysis including grading, budget and release policy. The initial review is credited toward the same decision.
+## Who qualifies
 
-Both include one written clarification and delivery within **48 hours** of the agreed start, after payment and receipt of suitable redacted inputs. One active review at a time, subject to availability. No calls or repository access required. Model usage and implementation are separate.
+Your team has a real decision due within 30 days, existing graded results for both versions and permission to share a redacted summary. Each review covers one model change and up to two workflows.
 
-[Try ARCI Switch for free](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Read a sample release review](sample.md) · [Prepare a private enquiry](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#review)
+I consider eligible requests in the order they arrive, one review per independent team. I work on one review at a time and close applications once all ten places are allocated. A submission does not reserve a place. Wait for written confirmation of availability and timing.
 
-## Request a review privately
+## What you receive
 
-1. [Open the written review page](https://arci-switch.pages.dev/#written) and select **Enquire privately**. Enter a reply address, review type, decision, evidence category, quote currency, decision window and time zone. Google Forms stores responses for the maintainer. No results are attached. Confirm the exact deadline by email.
-2. If you prefer to send your own message, use the local draft or the template below with the [maintainer’s professional contact information](https://github.com/ajaysurya1221#readme). Leave out attachments and project details.
-3. I’ll confirm availability and the inputs needed. We’ll agree in writing on the scope, fee, data handling, start time and delivery deadline. If the question is outside scope, I’ll say so before invoicing.
-4. Once we both accept, I’ll send a private invoice. Work starts after payment and confirmation that the agreed, redacted inputs are complete. Sending a request costs nothing and places no order.
+Within **48 hours of our agreed start**, I’ll send a one-page recommendation to switch, hold or run a specific check first. It covers the most consequential failures, what could change the recommendation and one calculation or test your team can repeat. The review includes up to 90 minutes of analysis and one written clarification.
 
-```text
-ARCI Switch — written review request
+I use your existing evidence. I won’t run models or need access to your systems. Counts alone cannot verify pairings or reconstruct a stopping decision. If the results are insufficient, I’ll identify what’s missing. A rule chosen after seeing results is descriptive only. The review gives no statistical clearance, certification or guarantee of savings.
 
-I’m considering one model switch for one agent and one evaluation suite.
-My decision is due [date and time zone]. I prefer [INR or USD].
-Please confirm availability, what to redact and how to order in writing.
-```
+## How to request a review privately
 
-## What the comprehensive report covers
+1. Select **Request a free review** on the [Switch page](https://arci-switch.pages.dev/#written). Enter only your reply email, decision type, evidence category, decision window and time zone. The worksheet sends no results. Google Forms stores your request for me until manually deleted. You can ask me to delete it when you reply.
+2. If I can take your review, we’ll confirm the deadline, private channel and how long to keep review materials before you share anything. Once the agreed redacted inputs are ready, we’ll confirm the start time.
+3. Share only authorized, redacted counts of passes, failures and errors by workflow for each version. Include the grading rule, required checks and any cost assumptions we agree are relevant. Keep customer data, credentials, raw logs, prompts, traces, code and private links out of the form and correspondence. Never post results in public issues.
 
-- **Quality.** Which tasks got worse or better, whether grading and coverage match, and how errors, retries or shared infrastructure affect the comparison.
-- **Cost.** How much quality loss would erase the savings at your prices and failure cost, and how sensitive the answer is to those assumptions.
-- **Next decision.** What I’d do, what could change my recommendation and how to reproduce the analysis. You’ll get a test plan with a loss limit, a cost estimate and a CI policy for failures and inconclusive results.
-
-If your budget cannot settle the question, I’ll explain why. I may recommend a fixed-size test or a deterministic check. A rule chosen after seeing the results is descriptive only. The review offers no certification, guaranteed savings or statistical clearance.
-
-## What to share after acceptance
-
-Use the agreed private channel. Share only authorized, redacted [pass/fail/error results](../recipes/verdict.md) with opaque task IDs, or counts by task if individual results must stay local. Counts alone cannot verify pairings or reconstruct a stopping decision. Include your grading rule, critical requirements, cost assumptions and test budget.
-
-Keep credentials, customer data, prompts, traces, code and raw logs private. Never post results in a public issue. ARCI Switch sends nothing to me automatically.
-
-## Optional CI implementation
-
-**₹50,000 / US$539 total** for the same switch, with the full review fee credited. The remaining fee is **₹31,500 / US$339**. We agree on scope and timing separately in writing.
-
-For one supported CI job using your existing test command, I’ll provide a configuration patch, a rule to register before fresh runs, failure handling and a reproducible verification example. You apply the patch and run it privately. Both offers exclude new benchmarks, hosting, model charges and ongoing support.
+Feedback is voluntary. I’ll ask for separate, explicit permission before publishing a case study, testimonial or any details of your review.

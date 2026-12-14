@@ -357,12 +357,11 @@ const ArciSwitch = (() => {
 
   function draft() {
     const request = [
-      'ARCI Switch — written review request', '',
-      'I would like a written review for one agent and one suite.',
-      ...(id('requestTier') ? ['Review · ' + id('requestTier').value] : []),
-      'Change · ' + id('requestKind').value, 'Evidence · ' + id('requestData').value,
-      'Quote currency · ' + id('requestMoney').value,
-      'Please confirm availability, what to redact and how to pay privately. No call needed.',
+      'ARCI Switch — free model migration review request', '',
+      'I would like a written second opinion on one model switch.',
+      'Decision · ' + id('requestKind').value, 'Evidence · ' + id('requestData').value,
+      'Decision window · ' + id('requestWindow').value, 'Time zone · ' + id('requestZone').value,
+      'Please confirm whether I qualify, when a review could start and what to redact.',
     ].join('\n');
     const box = ArciShare.command(request);
     box.querySelector('button').setAttribute('aria-label', 'Copy private enquiry');

@@ -113,7 +113,30 @@ test("single-grade advice agrees with exhaustive rescoring, including ties and m
   }
 });
 
-test("the commercial page is self-contained and blocks automatic submissions", () => {
+test("all public builds and guides keep service pricing out of the free review", () => {
+  // Model costs and the worked examples are still essential inputs and outputs.
+  // Check the old service prices and sales instructions, not all currency values.
+  const price = /₹\s*(?:4,?500|18,?500|31,?500)\b|(?:US)?\$\s*(?:49|200|339|539)\b(?!,\d)|(?:review|implementation)(?: costs)?\s*[·:–-]?\s*₹50,?000\b/i;
+  const sales = /request(?:Money|Tier)|quote currency|private (?:quote|invoice)|after payment|how to pay|pay privately|review fees?|prior fees|comprehensive (?:release )?review|optional CI implementation/i;
+  function check(text, name) {
+    const stale = text.match(price) || text.match(sales);
+    assert.ok(!stale, name + " contains old offer wording " + stale?.[0]);
+  }
+  for (const mode of ["compare","switch","site"]) {
+    const html = build(mode);
+    check(html, mode);
+    const dialog = html.match(/<dialog id="review"[\s\S]+?<\/dialog>/)?.[0] || "";
+    assert.match(dialog, /\bfree\b[^<]{0,50}\breview/i, mode);
+    assert.match(dialog, /\b(?:ten|10)\b/i, mode);
+    assert.match(dialog, /\b48 hours\b/i, mode);
+    assert.match(dialog, /₹6,000/, "Retain the sample scenario");
+  }
+  for (const file of ["../README.md","README.md","space.md","../docs/compare/review.md","../docs/compare/sample.md"]) {
+    check(read(file), file);
+  }
+});
+
+test("the Switch site is self-contained and blocks automatic submissions", () => {
   const html = build("site");
   for (const page of [html,build("switch"),build()]) {
     assert.ok(!/\{\{[A-Z]+\}\}/.test(page), "Unfilled template tag in a static page");

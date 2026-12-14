@@ -16,7 +16,9 @@ The verdict covers the average across your tasks. A single task can fail every t
 2. **[Compare saved results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#compare-saved-results)**. Open two JSONL files in your browser or use `arci verdict`. No new model calls.
 3. **[Protect your next release](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#use-it-on-your-own-agent)**. Choose the loss you can tolerate before running fresh tests with `arci check-change` or the [GitHub Action](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#check-every-pull-request).
 
-**Would a cheaper model save money?** [Try ARCI Switch](https://arci-switch.pages.dev/) or [run the worksheet offline](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare#arci-switch). In a fictional support inbox, two systems resolve 95.4% of requests at the same AI spend. Billing mistakes put their total monthly costs ₹98,000 apart. Try your own numbers, see which grade or price could reverse the estimate and export a decision brief locally.
+**Would a cheaper model save money?** [Try ARCI Switch for free](https://arci-switch.pages.dev/) or [run the worksheet offline](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare#arci-switch). In a fictional support inbox, two systems resolve 95.4% of requests at the same AI spend. Billing mistakes put their total monthly costs ₹98,000 apart. Try your own numbers, see which grade or price could reverse the estimate and export a decision brief locally.
+
+Deciding within 30 days and already have graded results for both versions? The maintainer is offering [a free written review](https://arci-switch.pages.dev/#written) to the first ten qualifying teams. Keep your results out of the request.
 
 <div align="center">
 

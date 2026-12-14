@@ -19,7 +19,7 @@ assert.ok(readFileSync(index, "utf8") === build(), "Stage the current public pag
 
 async function siteJourney(page) {
   const site = file("site/index.html");
-  assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the customer site");
+  assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the Switch site");
   await page.emulate({reducedMotion:"reduce"});
   await page.goto(site.href);
   await page.evaluate(async () => { await document.fonts.ready; });
@@ -43,6 +43,8 @@ async function siteJourney(page) {
   });
   assert.match(enquire[0], /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/);
   assert.deepEqual(enquire.slice(1),["no-referrer","noopener noreferrer",true]);
+  assert.match(await page.evaluate(() => document.querySelector("#enquire").innerText), /request a free review/i);
+  assert.match(await page.evaluate(() => document.querySelector("#written").innerText), /\b(?:10|ten)\b/i);
   await page.evaluate(() => document.querySelector("#mix").focus());
   await page.key("ArrowLeft");
   assert.equal(await page.evaluate(() => document.querySelector("#mix").value), "199");
@@ -208,14 +210,26 @@ async function switchExamples(page) {
   await page.goto("about:blank");
   await page.goto(index.href + "#review");
   assert(await page.evaluate(() => document.querySelector("#review").open && document.querySelector("#enquiry").open));
-  const draft = await page.evaluate(() => {
-    const currency = document.querySelector("#requestMoney");
-    currency.value = "USD";
-    currency.dispatchEvent(new Event("change", {bubbles:true}));
-    return document.querySelector("#draft").textContent;
+  const request = await page.evaluate(() => {
+    const text = () => document.querySelector("#draft code").textContent;
+    const drafts = [text()], choices = [];
+    for (const id of ["requestKind","requestData","requestWindow","requestZone"]) {
+      const field = document.getElementById(id);
+      field.selectedIndex = 1;
+      field.dispatchEvent(new Event("change", {bubbles:true}));
+      drafts.push(text());
+      choices.push(field.value);
+    }
+    return {drafts,choices,removed:!document.querySelector("#requestMoney,#requestTier")};
   });
-  assert.match(draft,/USD|US\$200/);
-  assert.doesNotMatch(draft,/96,000|arci plan change/);
+  assert(request.removed, "No service tier or quote currency in the review form");
+  assert.equal(new Set(request.drafts).size,request.choices.length + 1, "Each selection updates the local draft");
+  for (const choice of request.choices) assert(choice && request.drafts.at(-1).includes(choice));
+  for (const draft of request.drafts) {
+    assert.match(draft,/\bfree\b/i);
+    assert.doesNotMatch(draft,/quote|invoice|how to pay|USD|INR|₹|\$|96,000|arci plan change/i);
+  }
+  assert.equal(await page.evaluate(() => location.href),index.href + "#review");
   const denied = await page.evaluate(async () => {
     Object.defineProperty(navigator, "clipboard", {value:undefined, configurable:true});
     await document.querySelector("#draft button").onclick();
@@ -223,7 +237,7 @@ async function switchExamples(page) {
   });
   assert.match(denied, /Not copied/);
   await page.goto("about:blank");
-  console.log("PASS Switch layout, economics examples, fresh plan and private enquiry links");
+  console.log("PASS Switch layout, economics examples, fresh plan and free review draft");
 }
 
 async function switchImports(page) {

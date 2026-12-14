@@ -61,9 +61,7 @@ function exampleRows() {
   }).join("\n");
 }
 
-const fees = {PILOT: "₹4,500 / US$49", FULL: "₹18,500 / US$200", SETUP: "₹50,000 / US$539"};
 const enquiry = "https://docs.google.com/forms/d/e/1FAIpQLScvMa1pUpetPHQLHjpcLDeRJHcqGMyqvU_cTZfsxWBq-FqlZA/viewform";
-const offers = html => html.replace(/\{\{(PILOT|FULL|SETUP)\}\}/g, (_, name) => fees[name]);
 
 export function build(start = "compare") {
   assert(["compare", "switch", "site"].includes(start));
@@ -80,11 +78,11 @@ export function build(start = "compare") {
   const values = {
     SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css",
       ...(site ? ["site.css"] : [])].map(read).join("\n"),
-    ...fees, SWITCH: offers(read("switch.html")),
-    LANDING: site ? offers(read("site.html")).replace("{{CONTACT}}", enquiry) : "",
-    INTAKE: site ? '<p>Share only a reply address and selections with the maintainer through Google Forms. Your results stay here.</p>' +
-      '<a class="btn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + enquiry + '">Enquire privately ↗</a>' :
-      '<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">See the one-page example and private enquiry options ↗</a></p>',
+    SWITCH: read("switch.html"),
+    LANDING: site ? read("site.html").replace("{{CONTACT}}", enquiry) : "",
+    INTAKE: site ? '<p>Google Forms stores your reply address and selections for the maintainer until manually deleted. Your results stay here.</p>' +
+      '<a class="btn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + enquiry + '">Request a free review ↗</a>' :
+      '<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">Read the sample and request a free review ↗</a></p>',
     HOME: site ? '<button id="home" class="txt">← Clear inputs and return to Switch home</button>' : "",
     META: site ? read("site-meta.html") : read("compare-meta.html").replaceAll("{{URL}}", canonical),
     PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()),
