@@ -4,6 +4,23 @@ Open [index.html](index.html) from your local checkout in a current browser. It 
 
 [Open ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) or read the [worked release assessment](../docs/compare/sample.md).
 
+## ARCI Switch
+
+[Try Switch](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Explore the Terminal-Bench example](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch-example) · [Prepare a private enquiry](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#review)
+
+Open the local [index.html](index.html) and choose **Switch**. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. No setup, model calls or data upload. The app supports the fixed shortcuts `#switch`, `#switch-example` and `#review`. Inputs stay out of the URL.
+
+1. **See an equal score turn into a loss.** In the support example, 400 fewer FAQ failures save ₹4,000 and 400 more billing failures cost ₹200,000. Despite 95% success on both sides and ₹100,000 of model savings, the proposed switch adds ₹96,000 per month. Try invoice processing for a mandatory failure or code assistance for a potential saving. These are fictional examples.
+2. **Reproduce the worked review.** Choose **Terminal-Bench comparison**. The rates come from all five rounds of the public runs. The traffic, prices, penalty and mandatory task are illustrative. The candidate saves ₹6,000 per month on those assumptions but fails the required installation. Read the [sample](../docs/compare/sample.md).
+3. **Use your data.** Select **Use my saved runs** and open two [normalized JSONL files](#local-input-and-exports). Enter prices in a single currency, monthly production volume and the additional cost of handling one failure. Add groups for different costs, then assign tasks by name. A missing or errored pair blocks the estimate. Empty groups need tasks or removal. A decision JSON alone cannot supply both complete runs. Use **Enter my own rates** for a separate manual scenario. Changing source or resetting discards edits.
+4. **Check the economics.** Each group contributes monthly volume × (current request price − replacement price − extra cost per failure × the drop in success probability). Task weights are equal within a group. Production volumes set the weights across groups. Break-even loss in points is 100 × price saving / cost per failure for that group alone. Each penalty varies independently from 50% to 150% in the stress test. This ignores sampling error, changing traffic, transition costs and correlated failures. A positive estimate still needs fresh evidence. A must-succeed group with any candidate failure triggers a hold.
+5. **Plan one fresh test.** Choose one representative group, measure disagreement on independent runs of the same version and set your limits before collecting new data. The optional interval rule uses half-point steps. A break-even loss under 0.5 points cannot be protected by its PASS limit. The grouped scenario itself has no statistical guarantee. The [interval recipe](../docs/recipes/check-change.md) explains assumptions and limits. For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Pricing assumes a common conservative cost per attempt. Run the generated `arci plan change` command locally with ARCI 3.10.0 to check feasibility and power. It makes no model calls.
+6. **Take the decision to the team.** After checking a cap you can select it to include an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands scoped to precisely that group. Check the task list and run mandatory tests separately. Live evaluations may cost money. Review **Brief** before downloading Markdown or printing to PDF. The brief includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
+
+Switch supports 1–20 nonempty groups with up to a billion monthly requests each and prices up to a million currency units with eight decimal places. Budget fields accept six decimals. Changing currency relabels the amounts. No exchange rates are fetched.
+
+The optional [written review](../docs/compare/review.md) uses a free enquiry form. It prepares a text draft locally. Copy and send it privately yourself. Pricing and delivery are agreed in writing. No submission, checkout or payment is built into the app.
+
 ## Try the comparison
 
 1. Select **Explore 24 changed tasks**. Inspect `regex-chess` or `chess-best-move`. Each trial mark opens with its task, and **Change** uses candidate minus baseline in percentage points.
@@ -58,6 +75,6 @@ node compare/stage.mjs /absolute/path/to/an-empty-folder
 node compare/browser-checks.mjs /absolute/path/to/an-empty-folder
 ```
 
-Choose a new or empty directory outside this repository. The output contains a static Space and a Pages tree. The staging script requires local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It runs the original offline verifier and leaves branch state untouched. Check for upstream changes before adopting the staged tree. Preserve the calculator’s own `dev/` checks. Its installation instructions and links point to 3.10.0.
+Choose a new or empty directory outside this repository. The output contains a static Space, a Pages tree and a standalone Switch file with LICENSE and NOTICE. The staging script requires local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It runs the original offline verifier and leaves branch state untouched. Check for upstream changes before adopting the staged tree. Preserve the calculator’s own `dev/` checks. Its installation instructions and links point to 3.10.0.
 
 Browser checks reuse the staged calculator’s headless driver with Chrome or Edge. They load both pages from disk with HTTP and HTTPS requests blocked. Before publication run the repository’s [POSIX checks](../.github/workflows/ci.yml). Verify the real hosting URLs, preview metadata, downloads and clipboard behavior in the hosting frame. No command above publishes anything.

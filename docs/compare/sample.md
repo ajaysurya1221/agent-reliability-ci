@@ -2,7 +2,7 @@
 
 **Worked example · 13 December 2026 · Public benchmark data, fictional release brief**
 
-**Recommendation — hold the proposed switch pending a targeted check.** The two submissions have equal totals, but the candidate failed all five attempts at `install-windows-3.11`. The reference passed three. If that workflow matters to the release, investigate the failures before relying on the average. This is a human release recommendation. The statistical cause of the difference is unknown.
+**Hold the switch and test Windows installation first.** The proposed switch saves an estimated ₹6,000 a month under the assumptions below. Windows installation is mandatory, and the candidate failed all five attempts at `install-windows-3.11`. The reference passed three. The cause of those failures is unknown.
 
 ## Question and constraints
 
@@ -34,6 +34,21 @@ Each side passed **364/445 (81.8%)**. The observed difference is zero percentage
 For the recorded pairing, 337 pairs passed on both sides, 54 failed on both, 27 were losses and 27 were wins. Reordering attempts within each task gives between 48 and 56 disagreements overall. The task totals stay the same.
 
 **Separate CLI result — descriptive PASS after round 2.** The supplied rule checks the equal-weight average against a ten-point loss. It stopped at 178 pairs (11 losses, 10 wins, 157 ties). The last three rounds contribute to the table above only. There is no task-level clearance or proof of equivalence.
+
+## Would the switch pay for itself?
+
+Assume 45,000 requests a month at ₹2 each today and ₹1 after the switch, including retries and tools. Give Windows installation 1,000 requests and each of the other 88 tasks 500. For this illustration, apply the observed success fractions to that traffic and charge extra for staff time spent fixing failures. The traffic mix, prices and recovery costs are fictional.
+
+| Workload | Successes, current → candidate | Recovery per failure | Monthly change in failures | Net monthly savings |
+|---|---|---:|---:|---:|
+| Other 88 tasks | 361/440 → 364/440 | ₹10 | 300 fewer | ₹47,000 |
+| Windows installation, mandatory | 3/5 → 0/5 | ₹70 | 600 more | −₹41,000 |
+
+The lower request price saves ₹45,000. Extra Windows recovery costs ₹42,000, and fewer failures elsewhere save ₹3,000. **Monthly cost falls from ₹197,000 to ₹191,000** before migration costs.
+
+**The switch breaks even at ₹80 per Windows failure** if other inputs stay fixed. Each ₹10 increase in that cost consumes ₹6,000 a month. Varying both recovery costs independently by ±50% gives outcomes from **₹16,500 more spent to ₹28,500 saved** per month. This stress test holds success rates fixed. Five attempts cannot establish a production failure rate.
+
+To reproduce this locally, open **Switch**, choose **Terminal-Bench comparison** and select **Reset inputs**. Under **Assign tasks to groups**, check that only `install-windows-3.11` belongs to the mandatory group. Even the best cost scenario leaves the mandatory failure unresolved.
 
 ## Plan before spending money
 

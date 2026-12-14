@@ -19,7 +19,8 @@ test("prebuilt offline page matches its sources, script and content policy", () 
   const ids = [...html.split("<script>")[0].matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size);
   const forbidden = /\b(?:eval|fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/;
-  for (const file of ["app.js","data.js","planner.js","share.js"]) assert.doesNotMatch(read(file), forbidden);
+  for (const file of ["app.js","data.js","planner.js","share.js","switch.js","switch-brief.js",
+    "switch-math.js","switch-plans.js"]) assert.doesNotMatch(read(file), forbidden);
   assert.ok(!/([A-Z]:\\Users\\|\.env\b|localhost|127\.0\.0\.1)/i.test(html));
 });
 

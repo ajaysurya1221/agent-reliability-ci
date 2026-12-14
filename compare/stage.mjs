@@ -28,8 +28,11 @@ function emit(dir, files) {
 }
 emit(join(pages, "compare"), inputs);
 emit(join(out, "space"), {...inputs, "README.md": read("space.md")});
+emit(join(out, "offline"), {
+  "ARCI-Switch.html": build("switch"), LICENSE: inputs.LICENSE, NOTICE: inputs.NOTICE
+});
 const sums = [];
-for (const dir of ["pages", "space"]) {
+for (const dir of ["pages", "space", "offline"]) {
   for (const entry of readdirSync(join(out, dir), {recursive: true, withFileTypes: true})) {
     if (!entry.isFile()) continue;
     const path = join(entry.parentPath, entry.name);

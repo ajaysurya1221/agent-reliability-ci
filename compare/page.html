@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ARCI Compare · What identical agent scores hide</title>
+<title>ARCI Compare &amp; Switch · What does a cheaper model really cost?</title>
 <meta name="description" content="Explore 89 Terminal-Bench tasks. Two ForgeCode runs scored 81.8% but 24 task scores changed. Compare your own evals privately in your browser.">
 <link rel="canonical" href="{{URL}}">
 <meta property="og:title" content="Both models scored 81.8%. Would you ship the swap?">
@@ -19,7 +19,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b57d0'/%3E%3Cpath d='M6 24 16 7 26 24M12 21h8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <style>{{STYLE}}</style>
 </head>
-<body>
+<body data-start="{{START}}">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
   <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v12M6 10l6-6 6 6"/></symbol>
@@ -31,11 +31,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header>
  <div class="wrap bar">
-  <button class="brand" data-action="demo" aria-label="ARCI Compare, return to public example"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0b57d0"/><path d="M7 25 17 8l10 17M13 22h8" fill="none" stroke="white" stroke-width="3.2"/></svg>ARCI<span>Compare</span></button>
+  <button class="brand" data-action="demo" aria-label="ARCI Compare, return to public example"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0b57d0"/><path d="M7 25 17 8l10 17M13 22h8" fill="none" stroke="white" stroke-width="3.2"/></svg>ARCI<span id="brandName">Compare</span></button>
   <nav aria-label="Analysis">
    <button data-view="overview">Comparison</button>
-   <button data-view="replay">Decision replay</button>
-   <button data-view="plan">Plan a run</button>
+   <button data-view="replay"><span>Decision </span>replay</button>
+   <button data-view="switch">Switch</button>
+   <button data-view="plan">Plan<span> a run</span></button>
   </nav>
   <div class="tools">
    <button class="btn compact" data-action="share"><svg class="ico"><use href="#share"/></svg><span id="shareLabel">Share</span></button>
@@ -67,7 +68,7 @@
    <button class="btn" data-action="import"><svg class="ico"><use href="#upload"/></svg>Compare my own results</button>
   </div>
    <p class="caveat">Observed differences are descriptive. They don’t establish a regression or a cause.</p>
-   <button class="txt reviewLink" data-action="review">See a written release review →</button>
+   <button class="txt reviewLink" id="priceDemo" data-view="switch">Estimate the cost of this switch →</button>
   <section id="details" tabindex="-1">
    <div class="sectionHead"><h2>Task breakdown</h2><input type="search" id="find" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" maxlength="256"></div>
    <div id="filters" aria-label="Show tasks"></div>
@@ -93,6 +94,7 @@
   <details><summary>Record details</summary><div id="recordInfo"></div></details>
   <div class="actions"><button class="btn primary" data-view="plan">Plan the next run →</button><button class="btn" data-action="import">Open another file</button></div>
  </section>
+ <section id="switch" aria-label="ARCI Switch" hidden>{{SWITCH}}</section>
  <section id="plan" hidden>{{PLANNER}}
   <button class="txt reviewLink" data-action="review">See a written release review →</button>
  </section>
@@ -108,15 +110,37 @@
 <dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
- <h2 id="reviewTitle">Would I ship this switch?</h2>
- <p>Sample written review · Fictional release using the public ForgeCode results</p>
- <h3>Hold if Windows installation is required.</h3>
- <p>The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. A gain on a chess task cannot compensate for an installer that users need.</p>
- <p>Reproduce the installation in a clean environment and check the installed runtime. Decide in advance whether a failed installation blocks release. For the average, choose a fresh paired test that fits the budget.</p>
- <button id="sample" class="btn">Download the worked assessment · Markdown</button>
- <h3>Written review · ₹18,500 / US$200</h3>
- <p>One agent, one suite and one release decision. The proposed 48-hour review covers hidden failures, test costs and a CI policy. No call or credentials required.</p>
- <p>Preview offer. Orders are closed. Never post private results in public issues.</p>
+ <h2 id="reviewTitle">Written review · ₹18,500 / US$200</h2>
+ <p>One agent, one suite, one decision. Get a written assessment of costly failures, testing budget and release policy. Up to four hours of analysis and one written clarification. Delivery within 48 hours of agreeing scope, receiving suitable redacted inputs and confirming payment. Model fees excluded. No calls, certification or guaranteed outcome.</p>
+ <details id="reviewExample">
+  <summary>Read a sample recommendation</summary>
+  <p>Fictional release using the public ForgeCode results</p>
+  <h3>Hold despite ₹6,000 in projected monthly savings.</h3>
+  <p>Windows installation is mandatory. The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. Reproduce the installation in a clean environment and check the installed runtime before considering a switch.</p>
+  <button id="sample" class="btn">Download the worked assessment · Markdown</button>
+ </details>
+ <details id="enquiry" open>
+  <summary>Prepare a private enquiry</summary>
+  <p>Free to enquire. This form only drafts a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
+  <label>What is changing?<select id="requestKind"><option>Model switch</option><option>Prompt change</option><option>Agent release</option></select></label>
+  <label>Available evidence<select id="requestData"><option>Two saved runs</option><option>Existing CI report</option><option>Planning a new test</option></select></label>
+  <label>Quote currency<select id="requestMoney"><option>INR</option><option>USD</option></select></label>
+  <h3>1. Copy your enquiry</h3>
+  <div id="draft"></div>
+  <h3>2. Send it privately</h3>
+  <p>Use the work email or LinkedIn message link on the maintainer’s profile. Ask for written confirmation and a private invoice before paying. Never send logs, credentials or customer details in an enquiry. Keep private work out of public issues.</p>
+  <a class="btn primary" href="https://github.com/ajaysurya1221#readme" target="_blank" rel="noopener noreferrer">Find private contact options ↗</a>
+  <p>Optional CI implementation costs ₹50,000 / US$539 total, including credit for the review. Agree this separately after the review.</p>
+ </details>
+</dialog>
+<dialog id="brief" aria-labelledby="briefTitle">
+ <button class="x" aria-label="Close" data-action="close">×</button>
+ <h2 id="briefTitle">Switch decision brief</h2>
+ <p>Review before sharing. Prices, volumes, rates and test settings are included. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
+ <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
+ <div id="briefPreview"></div>
+ <button class="txt" data-action="review">Request a written review · ₹18,500 / US$200 →</button>
+ <p>The enquiry leaves out your decision brief and all of its inputs.</p>
 </dialog>
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
@@ -148,6 +172,7 @@
  <p role="status" id="exportStatus"></p>
 </dialog>
 <div id="printout"></div>
+<div id="switchPrint"></div>
 <script>{{SCRIPT}}</script>
 </body>
 </html>

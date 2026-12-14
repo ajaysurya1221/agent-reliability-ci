@@ -1,0 +1,89 @@
+<div class="sw-head">
+  <div><h1>Will switching models <span>save money?</span></h1>
+  <p>ARCI Switch counts the price of mistakes alongside the cost of each request.</p></div>
+  <button class="btn primary" data-action="import"><svg class="ico"><use href="#upload"/></svg>Use my saved runs</button>
+</div>
+<div class="sw-line sw-source">
+  <label>Source <select id="sw-source">
+    <option value="support">Example · Support inbox</option>
+    <option value="invoices">Example · Invoice processing</option>
+    <option value="coding">Example · Code assistance</option>
+    <option value="blank">Enter my own rates</option>
+    <option value="runs">Current comparison</option>
+  </select></label>
+  <button class="txt" id="sw-reset">Reset inputs</button>
+  <span id="sw-origin"></span>
+</div>
+<div id="sw-error" role="status" hidden></div>
+<div id="sw-result">
+  <div class="sw-total">
+    <div role="status"><h2 id="sw-title"></h2><strong id="sw-net"></strong></div>
+    <p id="sw-advice"></p>
+    <p id="sw-driver"></p>
+    <button class="btn compact" id="sw-export">Preview decision brief →</button>
+  </div>
+  <div class="sw-ledger">
+    <div><span>Model savings</span><b id="sw-gross"></b></div>
+    <div><span>Change in failure costs</span><b id="sw-impact"></b></div>
+    <div><span>Net savings</span><b id="sw-balance"></b></div>
+    <p id="sw-weight"></p>
+  </div>
+</div>
+<div id="sw-editor">
+  <div class="sw-prices">
+    <h2>Price per request</h2>
+    <label>Currency<select id="sw-unit"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+    <label>Current<input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+    <label>Replacement<input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+  </div>
+  <p>Use one currency for all costs. Changing currency only changes the label. Count retries and tools once.</p>
+  <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
+    <p>Enter monthly volume, extra cost per failure and both success rates. Mark “Must succeed” if even one candidate failure rules out a switch.</p>
+  <div id="sw-rows"></div>
+  <details id="sw-assign" hidden>
+    <summary>Assign tasks to groups</summary>
+    <p>Each task belongs to one group and counts equally within it. Start by adding a group above. Assign all tasks before planning. Moving tasks clears the test settings.</p>
+    <input type="search" placeholder="Find a task" aria-label="Find a task to assign" maxlength="256" id="sw-search" autocomplete="off">
+    <div id="sw-mapping"></div>
+    <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
+  </details>
+</div>
+<div id="sw-analysis">
+  <div class="sw-section"><h2>What could change the answer?</h2>
+    <p id="sw-pivot"></p>
+    <p id="sw-range"></p>
+    <p>Vary each failure cost independently by ±50%, holding success rates fixed. This stress test has no statistical coverage. A fixed evaluation suite may miss real traffic, rare failures and one-time migration costs.</p>
+  </div>
+  <details id="sw-planning">
+    <summary>Budget a fresh test for one group</summary>
+    <p>Pick one group before collecting fresh evidence. Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee. Any must-succeed check remains separate.</p>
+    <div class="sw-fields">
+      <label>Group<select id="sw-group"></select></label>
+      <label>Tasks in test<input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label>Same-version disagreement (%)<input id="sw-differ" inputmode="decimal" placeholder="Measure separately" maxlength="10" autocomplete="off"></label>
+    </div>
+    <p id="sw-threshold"></p>
+    <button class="txt" id="sw-suggest">Use break-even limits</button>
+    <div class="sw-fields">
+      <label>BLOCK above (points)<input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>PASS below (points)<input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Loss to simulate (points)<input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Target (%)<input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Round caps<input id="sw-caps" maxlength="64" autocomplete="off"></label>
+      <label>Budget (optional)<input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+      <label>Cost per task run (optional)<input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+    </div>
+    <p>Use the same currency and a conservative cost on either side. The optional interval rule can decide either way between BLOCK and PASS. ARCI’s default rule has a single 10-point margin. For zero simulated loss, check PASS against your target manually.</p>
+    <div id="sw-plan" role="status"></div>
+    <div id="sw-ci" hidden>
+      <h3>Prepare a CI step</h3>
+      <p>Only select a cap after checking feasibility, power and budget. Unaffordable caps are disabled. Leave it blank to omit this step from the brief.</p>
+      <label>Verified round cap<select id="sw-cap"></select></label>
+      <div id="sw-step"></div>
+    </div>
+  </details>
+</div>
+<div class="sw-foot">
+  <div><h3>Want a second opinion in writing?</h3><p>One release review, testing budget and CI policy within 48 hours. ₹18,500 / US$200. No calls required.</p></div>
+  <button class="btn" data-action="review">Sample &amp; private enquiry →</button>
+</div>

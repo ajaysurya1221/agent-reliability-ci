@@ -6,9 +6,8 @@ import {runInNewContext} from "node:vm";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const source = read("../planner.js");
 const html = read("../planner.html");
-// Exercise the private calculations without exposing a second API in the browser.
 const {handoff, economics, budget} = runInNewContext(
-  source.replace("return { init, setTasks };", "return { handoff, economics, budget };") + "\nArciPlan",
+  source + "\nArciPlan",
   {URLSearchParams}
 );
 const defaults = {tasks: "96", differ: "10", target: "80", loss: "3", caps: "3,5,10,20,30", block: "2", pass: "5"};

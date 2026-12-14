@@ -242,7 +242,11 @@
   }
 
   function view(key, focus = true) {
-    for (const section of ["overview", "replay", "plan"]) $(section).hidden = section !== key;
+    for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
+    set("shareLabel", local ? "Export" : "Share");
+    set("brandName", key === "switch" ? "Switch" : "Compare");
+    $("shareLabel").closest("button").disabled = false;
+    if (key === "switch") ArciSwitch.enableBrief();
     for (const tab of document.querySelectorAll("nav button")) {
       if (tab.dataset.view === key) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
@@ -261,15 +265,18 @@
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
     set("shareLabel", local ? "Export" : "Share");
     for (const button of document.querySelectorAll("[data-view]")) {
-      button.hidden = (button.dataset.view === "overview" && !c) || (button.dataset.view === "replay" && !r);
+      button.hidden = (["overview", "switch"].includes(button.dataset.view) && !c) ||
+        (button.dataset.view === "replay" && !r);
     }
     $("find").value = "";
     for (const id of ["taskName", "trialDetail", "map", "mapHint", "rows", "legend", "recordInfo", "readout", "printout"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
     ArciPlan.setTasks((c || r).taskCount, local);
+    const stayInSwitch = local && c && !$("switch").hidden;
+    ArciSwitch.reset(c, local);
     ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
-    view(c ? "overview" : "replay", focus);
+    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus);
   }
 
   let single = false, ticket = 0;
@@ -340,12 +347,20 @@
     $("commands").append(make("h3", name), ArciShare.command(cmd));
   }
   const demo = () => activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false);
-  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => view(b.dataset.view);
+  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
+    if (b.id === "priceDemo") ArciSwitch.openTerminal();
+    view(b.dataset.view);
+  };
   for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => {
     switch (b.dataset.action) {
       case "demo": demo(); break;
-      case "share": $("exporter").showModal(); break;
-      case "review": $("review").showModal(); break;
+      case "share": $("switch").hidden ? $("exporter").showModal() : ArciSwitch.preview(); break;
+      case "review":
+        if ($("brief").open) $("brief").close();
+        $("enquiry").open = true;
+        $("review").showModal();
+        $("review").scrollTop = 0;
+        break;
       case "import": mode(false); $("importer").showModal(); break;
       case "close": b.closest("dialog").close(); break;
     }
@@ -354,7 +369,23 @@
     clearFiles();
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     if (local) demo();
+    else ArciSwitch.reset(Demo.comparison, false);
   });
   ArciPlan.init();
   activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, false);
+  function shortcut() {
+    if (location.hash === "#switch" && comparison) view("switch");
+    if (location.hash === "#switch-example" && !local) {
+      ArciSwitch.openTerminal();
+      view("switch");
+    }
+    if (location.hash === "#review") {
+      $("enquiry").open = true;
+      $("review").showModal();
+      $("requestKind").focus();
+    }
+  }
+  if (!location.hash && document.body.dataset.start === "switch") view("switch", false);
+  shortcut();
+  window.addEventListener("hashchange", shortcut);
 })();

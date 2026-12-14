@@ -112,7 +112,7 @@ const ArciPlan = (() => {
     const price = fixed(input.price, 6);
     const available = fixed(input.budget, 6);
     if (!price || available === null) {
-      return { error: 'Enter an evaluation budget and a cost above ₹0 per task run to compare caps.' };
+      return { error: 'Enter a nonnegative evaluation budget and a positive cost per task run. Use the same currency and up to six decimal places.' };
     }
     const runsAt = cap => plan.tasks * (2 * cap + 1);
     const costAt = cap => BigInt(runsAt(cap)) * BigInt(price);
@@ -134,6 +134,13 @@ const ArciPlan = (() => {
   let copyTimeout;
   const fields = ['tasks', 'differ', 'loss', 'target', 'caps', 'block', 'pass',
     'old', 'next', 'failure', 'volume', 'budget', 'price'];
+
+  function interpretation(result) {
+    if (!result.loss) return 'Check unchanged PASS against ' + result.target / 10000 + '%. The CLI’s detection target applies only to BLOCK.';
+    if (result.loss <= result.block) return 'At or below the BLOCK limit, a BLOCK would be a wrong call under this rule.';
+    if (result.loss < result.pass) return 'This drop is between the limits. Either PASS or BLOCK is allowed.';
+    return 'At or above the PASS limit, a PASS would be a wrong call under this rule.';
+  }
 
   function renderPlan(input) {
     const result = handoff(input, privateMode);
@@ -161,13 +168,7 @@ const ArciPlan = (() => {
     if (privateMode) note.push('Private comparison. Run the command locally.');
     else if (!result.url) note.push('Outside the calculator grid. Use this exact CLI scenario.');
     else note.push('The calculator opens with these four inputs.');
-    if (!result.loss) {
-      note.push('Check unchanged PASS against ' + result.target / 10000 + '%. The CLI’s detection target applies only to BLOCK.');
-    } else if (result.loss <= result.block) {
-      note.push('At or below the BLOCK limit, a BLOCK would be a wrong call under this rule.');
-    } else if (result.loss < result.pass) {
-      note.push('This drop is between the limits. Either PASS or BLOCK is allowed.');
-    }
+    note.push(interpretation(result));
     get('status').textContent = note.join(' ');
   }
 
@@ -257,5 +258,5 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks };
+  return { init, setTasks, handoff, budget, economics, interpretation, fraction };
 })();

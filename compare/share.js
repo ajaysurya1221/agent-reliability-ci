@@ -37,11 +37,11 @@ const ArciShare = (() => {
       notes
     };
   }
-  function download(blob, suffix) {
+  function download(blob, suffix, base = "arci-compare") {
     if (!blob) throw new Error("Export unavailable");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "arci-compare." + suffix;
+    link.download = base + "." + suffix;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
@@ -51,12 +51,15 @@ const ArciShare = (() => {
     const code = document.createElement("code");
     code.textContent = text;
     const button = document.createElement("button");
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
     button.setAttribute("aria-label", "Copy " + text.split("\n")[0]);
     button.textContent = "⧉";
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text);
         button.textContent = "✓";
+        status.textContent = "Copied.";
         setTimeout(() => { button.textContent = "⧉"; }, 1800);
       } catch {
         const range = document.createRange();
@@ -64,10 +67,10 @@ const ArciShare = (() => {
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        button.title = "Text selected. Use your device’s copy command.";
+        status.textContent = "Not copied. Copy the selected text manually and check it before sending.";
       }
     };
-    box.append(code, button);
+    box.append(code, button, status);
     return box;
   }
   function card(s, local) {
@@ -135,5 +138,5 @@ const ArciShare = (() => {
       } catch { fail(); }
     };
   }
-  return {command, prepare};
+  return {command, download, prepare};
 })();
