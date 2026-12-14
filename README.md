@@ -12,6 +12,23 @@ The verdict covers the average across your tasks. A single task can fail every t
 
 </div>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="Plugin run on 30 Nov 2026. The old version passed 64 of 66 trials and the new one passed 43 of 66. Each column shows the six tasks in one round. The new version did worse on two or three tasks in every round. The run stopped at round 11 with BLOCK." width="100%">
+</picture>
+
+<details>
+<summary>See why ARCI blocked this change at round 11</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
+</picture>
+
+[How it decides](#how-it-decides) · [More real runs](#checked-on-real-runs-misses-included)
+
+</details>
+
 1. **[Explore 24 changed tasks in ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/)**. Both ForgeCode runs solved 364 of 445 Terminal-Bench trials (81.8%). Compared with Claude Opus 4.6, GPT-5.4 scored lower on 13 tasks and higher on 11.
 2. **[Compare saved results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#compare-saved-results)**. Open two JSONL files in your browser or use `arci verdict`. No new model calls.
 3. **[Protect your next release](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#use-it-on-your-own-agent)**. Choose the loss you can tolerate before running fresh tests with `arci check-change` or the [GitHub Action](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#check-every-pull-request).
@@ -187,11 +204,6 @@ A wrong PASS and a wrong BLOCK each happen at most 1 time in 40, under condition
 
 Why 40? A wrong PASS and a wrong BLOCK each happen at most 1 time in 40. This holds when everything is fixed before the run, every round really reruns the agent, no round is dropped or replaced, tasks and rounds do not affect each other, each task behaves the same in every round, and both versions are graded the same way. Every report lists the full conditions, and ARCI cannot check them for you.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
-</picture>
-
 The [plugin run below](#checked-on-real-runs-misses-included) crossed 40 on the BLOCK score in round 11. [The printed report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/plugin-eval-2026-11-30/v1-v3-report.txt)
 
 Before round 1, ARCI writes down the limit and the task list with a fingerprint. A finished verdict can be recomputed from its saved files. Exit codes: PASS 0, BLOCK 1, INCONCLUSIVE 2, ERROR 3.
@@ -203,11 +215,6 @@ For sceptics: this is a sequential test for a tolerable loss. Two one-sided bett
 ## Checked on real runs, misses included
 
 When the maintainer deleted one instruction from a Claude Code plugin, two of its six tasks failed in every round. ARCI answered BLOCK after 11 of the 20 rounds allowed. The run cost about US$0.27.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="Plugin run on 30 Nov 2026. The old version passed 64 of 66 trials and the new one passed 43 of 66. Each column shows the six tasks in one round. The new version did worse on two or three tasks in every round. The run stopped at round 11 with BLOCK." width="100%">
-</picture>
 
 | Change | Verdict | Old passed | New passed |
 |---|---|---:|---:|
