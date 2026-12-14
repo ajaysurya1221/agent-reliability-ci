@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9aycT9hoNqtX6ExfhLQlWip9v6SXI3kiGmURX3IC8g='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kkJkJahxSF0mmyuvXt4m8A1AJaCas0AXRt9ovd3X3kE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ARCI Compare · What identical agent scores hide</title>
+<title>ARCI Compare &amp; Switch · What does a cheaper model really cost?</title>
 <meta name="description" content="Explore 89 Terminal-Bench tasks. Two ForgeCode runs scored 81.8% but 24 task scores changed. Compare your own evals privately in your browser.">
 <link rel="canonical" href="https://ajaysurya1221.github.io/agent-reliability-ci/compare/">
 <meta property="og:title" content="Both models scored 81.8%. Would you ship the swap?">
@@ -455,9 +455,131 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 @media (max-width: 480px) {
   #plan .pl-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+
+/* Switch extends the comparison page's existing palette, type and controls. */
+#switch{margin:38px auto 0;overflow-wrap:anywhere}
+#switch h1{font-size:clamp(32px,3.4vw,45px);margin:0}
+#switch h2{font-size:22px}
+#switch p,#sw-origin{font-size:14px;color:var(--quiet);margin-top:6px}
+#switch .sw-head p{font-size:16px}
+.sw-head,.sw-line,.sw-foot,.sw-ledger>div{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sw-source{margin:26px 0 16px;justify-content:flex-start}
+#sw-origin{margin:0 0 0 auto}
+#switch label,#enquiry label{display:grid;gap:5px;font-size:13px;color:var(--soft);font-weight:570;min-width:0}
+#switch input:not([type=checkbox]),#switch select,#enquiry select{
+  font-size:15px;color:var(--ink);width:100%;border:1px solid #c6d1de;border-radius:8px;
+  padding:8px 10px;min-height:40px;background:white;font-weight:490;line-height:1.3
+}
+#switch input:read-only:not([type=checkbox]){background:var(--bg);border-color:var(--border)}
+#switch .sw-source label{display:flex;align-items:center;gap:12px}
+#switch .sw-source select{width:auto;max-width:100%}
+#switch .txt{font-size:14px}
+#sw-result{display:grid;grid-template-columns:1.2fr 1fr;background:white;border:1px solid #d8e1ec;
+  border-radius:17px;box-shadow:0 8px 32px #213b6407,0 2px 4px #213b6406;overflow:hidden}
+.sw-total,.sw-ledger{min-width:0;padding:26px 30px}
+.sw-total{background:var(--tint-pass)}
+.sw-hold .sw-total{background:var(--tint-block)}
+#switch #sw-title{font-size:16px;letter-spacing:-.018em}
+#sw-net{display:block;color:var(--link);font-size:clamp(25px,3.05vw,39px);line-height:1.15;letter-spacing:-.05em;margin:8px 0}
+.sw-hold #sw-net,#sw-error,.sw-warn,#switch .sw-warn p{color:var(--block-text)}
+#sw-error{padding:16px 20px;border-radius:10px;background:var(--tint-block)}
+#switch #sw-advice{color:var(--soft)}
+#switch #sw-driver{font-weight:570;color:var(--ink);margin-top:4px}
+#sw-driver:empty{display:none}
+#switch #sw-pivot{font-weight:590;color:var(--ink)}
+#sw-export{margin-top:18px}
+.sw-ledger{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.sw-ledger>div{font-size:15px;gap:4px 12px;color:var(--soft)}
+.sw-ledger b{color:var(--ink);font-size:17px;letter-spacing:-.02em}
+.sw-ledger>div:last-of-type{border-top:1px solid var(--line);padding-top:13px;font-weight:640}
+.sw-prices{display:grid;grid-template-columns:minmax(190px,1fr) 110px repeat(2,minmax(125px,190px));align-items:end;gap:14px;margin-top:30px}
+.sw-prices h2{padding-bottom:7px}
+.sw-section{margin-top:29px}
+#sw-rows{margin-top:14px;border-top:1px solid var(--line)}
+.sw-row{display:grid;align-items:end;grid-template-columns:1.3fr 1.1fr 1fr .8fr .8fr auto 28px;gap:10px 14px;border-bottom:1px solid var(--border);padding:16px 0}
+#switch .sw-check{display:flex;align-items:center;gap:6px;min-height:40px}
+.sw-check input{width:17px;height:17px;accent-color:var(--link);margin:0}
+.sw-row>button{font-size:22px;color:var(--quiet);height:40px}
+.sw-row>button:hover{color:var(--orange)}
+.sw-effect{grid-column:1/-1;display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--quiet);font-size:14px}
+.sw-effect strong{color:var(--link)}
+.sw-effect strong.sw-warn{color:var(--block-text)}
+.sw-effect :empty{display:none}
+.sw-effect small{font-size:14px}
+#switch details{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 20px}
+#switch summary{font-size:17px;letter-spacing:-.025em}
+#switch details[open] summary{margin-bottom:12px}
+#sw-search{margin:16px 0 6px;max-width:380px}
+#sw-mapping label{display:grid;grid-template-columns:1fr 150px minmax(120px,30%);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+#sw-mapping span{color:var(--quiet)}
+.sw-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0}
+#sw-suggest{margin-top:8px}
+#sw-plan{margin:12px auto}
+#sw-plan .command{margin-top:12px}
+#sw-ci{border-top:1px solid var(--border);padding-top:18px}
+#sw-ci label{max-width:300px;margin:14px 0}
+#sw-step .command{margin-top:12px}
+.command [role=status]:not(:empty){display:block;color:var(--link);font-size:14px;margin-top:8px;font-weight:590}
+#draft .command{padding-right:14px}
+#draft .command button{position:static;display:block;background:white;border:1px solid var(--line);width:auto;padding:0 12px;margin:10px 0 0}
+#draft .command button::after{content:' Copy enquiry'}
+.sw-foot{padding:22px 0 0;margin-top:18px}
+#enquiry label{display:flex;align-items:center;justify-content:space-between;background:white;border:0;padding:5px 0;text-align:left}
+#enquiry select{width:58%}
+#enquiry label:hover,#enquiry label:focus-within{outline:0}
+#brief{width:min(740px,94vw)}
+#brief .sw-line{justify-content:flex-start;gap:8px;margin:16px 0 24px}
+#briefPreview{border-top:1px solid var(--border)}
+#briefPreview h3{margin-top:16px}
+#switchPrint{display:none}
+@media(max-width:940px){
+  .sw-row{grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding-right:36px}
+  .sw-row>button{position:absolute;right:0;top:36px;width:32px}
+  .sw-total,.sw-ledger{padding:22px}
+  #sw-origin{width:100%;margin-left:0}
+  .sw-source{gap:8px 15px}
+}
+@media(max-width:720px){
+  #switch{margin-top:22px}
+  .sw-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sw-result{grid-template-columns:1fr}
+  .sw-ledger{gap:8px}
+  .sw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sw-mapping label{grid-template-columns:1fr}
+  .sw-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-right:0}
+  .sw-row>button{position:static;text-align:left;width:auto;justify-self:start;height:30px;color:var(--link);font-size:14px}
+  .sw-row>button::after{content:' Remove group'}
+  #switch .sw-source label{display:grid;gap:4px;width:100%}
+  .sw-source{margin-top:14px}
+  #switch .sw-source select{width:100%}
+  #sw-origin{width:auto;margin:0}
+  #switch .sw-head p{font-size:14px}
+  #sw-net{font-size:clamp(23px,6.6vw,32px)}
+  .sw-total,.sw-ledger{padding:18px}
+  #switch .sw-check{gap:4px;font-size:12px}
+  #sw-mapping,#sw-rows{overflow-wrap:anywhere}
+}
+@media(max-width:500px){
+  nav button span{display:none}
+  nav button{text-transform:capitalize}
+  .sw-fields{grid-template-columns:1fr}
+  #switch details{padding:10px 12px}
+  #switch .sw-prices h2{font-size:19px}
+  .sw-line.sw-section{gap:10px}
+  .sw-row{gap:8px}
+  .sw-row label{align-self:stretch;align-content:end}
+  #switch label{font-size:12px}
+  .sw-ledger>div,.sw-ledger b{font-size:14px}
+}
+@media print{
+  body:has(#switch:not([hidden])) #printout{display:none!important}
+  body:has(#switch:not([hidden])) #switchPrint{display:block!important;font-size:10pt;line-height:1.35}
+  #switchPrint h3{margin:12pt 0 5pt;break-after:avoid;font-size:13pt;color:var(--link)}
+  #switchPrint p,#switchPrint code{margin:5pt 0;break-inside:avoid}
+}
 </style>
 </head>
-<body>
+<body data-start="compare">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
   <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v12M6 10l6-6 6 6"/></symbol>
@@ -469,11 +591,12 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 <a class="skip" href="#main">Skip to content</a>
 <header>
  <div class="wrap bar">
-  <button class="brand" data-action="demo" aria-label="ARCI Compare, return to public example"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0b57d0"/><path d="M7 25 17 8l10 17M13 22h8" fill="none" stroke="white" stroke-width="3.2"/></svg>ARCI<span>Compare</span></button>
+  <button class="brand" data-action="demo" aria-label="ARCI Compare, return to public example"><svg aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0b57d0"/><path d="M7 25 17 8l10 17M13 22h8" fill="none" stroke="white" stroke-width="3.2"/></svg>ARCI<span id="brandName">Compare</span></button>
   <nav aria-label="Analysis">
    <button data-view="overview">Comparison</button>
-   <button data-view="replay">Decision replay</button>
-   <button data-view="plan">Plan a run</button>
+   <button data-view="replay"><span>Decision </span>replay</button>
+   <button data-view="switch">Switch</button>
+   <button data-view="plan">Plan<span> a run</span></button>
   </nav>
   <div class="tools">
    <button class="btn compact" data-action="share"><svg class="ico"><use href="#share"/></svg><span id="shareLabel">Share</span></button>
@@ -505,7 +628,7 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
    <button class="btn" data-action="import"><svg class="ico"><use href="#upload"/></svg>Compare my own results</button>
   </div>
    <p class="caveat">Observed differences are descriptive. They don’t establish a regression or a cause.</p>
-   <button class="txt reviewLink" data-action="review">See a written release review →</button>
+   <button class="txt reviewLink" id="priceDemo" data-view="switch">Estimate the cost of this switch →</button>
   <section id="details" tabindex="-1">
    <div class="sectionHead"><h2>Task breakdown</h2><input type="search" id="find" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" maxlength="256"></div>
    <div id="filters" aria-label="Show tasks"></div>
@@ -531,6 +654,96 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
   <details><summary>Record details</summary><div id="recordInfo"></div></details>
   <div class="actions"><button class="btn primary" data-view="plan">Plan the next run →</button><button class="btn" data-action="import">Open another file</button></div>
  </section>
+ <section id="switch" aria-label="ARCI Switch" hidden><div class="sw-head">
+  <div><h1>Will switching models <span>save money?</span></h1>
+  <p>ARCI Switch counts the price of mistakes alongside the cost of each request.</p></div>
+  <button class="btn primary" data-action="import"><svg class="ico"><use href="#upload"/></svg>Use my saved runs</button>
+</div>
+<div class="sw-line sw-source">
+  <label>Source <select id="sw-source">
+    <option value="support">Example · Support inbox</option>
+    <option value="invoices">Example · Invoice processing</option>
+    <option value="coding">Example · Code assistance</option>
+    <option value="blank">Enter my own rates</option>
+    <option value="runs">Current comparison</option>
+  </select></label>
+  <button class="txt" id="sw-reset">Reset inputs</button>
+  <span id="sw-origin"></span>
+</div>
+<div id="sw-error" role="status" hidden></div>
+<div id="sw-result">
+  <div class="sw-total">
+    <div role="status"><h2 id="sw-title"></h2><strong id="sw-net"></strong></div>
+    <p id="sw-advice"></p>
+    <p id="sw-driver"></p>
+    <button class="btn compact" id="sw-export">Preview decision brief →</button>
+  </div>
+  <div class="sw-ledger">
+    <div><span>Model savings</span><b id="sw-gross"></b></div>
+    <div><span>Change in failure costs</span><b id="sw-impact"></b></div>
+    <div><span>Net savings</span><b id="sw-balance"></b></div>
+    <p id="sw-weight"></p>
+  </div>
+</div>
+<div id="sw-editor">
+  <div class="sw-prices">
+    <h2>Price per request</h2>
+    <label>Currency<select id="sw-unit"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+    <label>Current<input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+    <label>Replacement<input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+  </div>
+  <p>Use one currency for all costs. Changing currency only changes the label. Count retries and tools once.</p>
+  <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
+    <p>Enter monthly volume, extra cost per failure and both success rates. Mark “Must succeed” if even one candidate failure rules out a switch.</p>
+  <div id="sw-rows"></div>
+  <details id="sw-assign" hidden>
+    <summary>Assign tasks to groups</summary>
+    <p>Each task belongs to one group and counts equally within it. Start by adding a group above. Assign all tasks before planning. Moving tasks clears the test settings.</p>
+    <input type="search" placeholder="Find a task" aria-label="Find a task to assign" maxlength="256" id="sw-search" autocomplete="off">
+    <div id="sw-mapping"></div>
+    <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
+  </details>
+</div>
+<div id="sw-analysis">
+  <div class="sw-section"><h2>What could change the answer?</h2>
+    <p id="sw-pivot"></p>
+    <p id="sw-range"></p>
+    <p>Vary each failure cost independently by ±50%, holding success rates fixed. This stress test has no statistical coverage. A fixed evaluation suite may miss real traffic, rare failures and one-time migration costs.</p>
+  </div>
+  <details id="sw-planning">
+    <summary>Budget a fresh test for one group</summary>
+    <p>Pick one group before collecting fresh evidence. Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee. Any must-succeed check remains separate.</p>
+    <div class="sw-fields">
+      <label>Group<select id="sw-group"></select></label>
+      <label>Tasks in test<input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label>Same-version disagreement (%)<input id="sw-differ" inputmode="decimal" placeholder="Measure separately" maxlength="10" autocomplete="off"></label>
+    </div>
+    <p id="sw-threshold"></p>
+    <button class="txt" id="sw-suggest">Use break-even limits</button>
+    <div class="sw-fields">
+      <label>BLOCK above (points)<input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>PASS below (points)<input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Loss to simulate (points)<input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Target (%)<input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label>Round caps<input id="sw-caps" maxlength="64" autocomplete="off"></label>
+      <label>Budget (optional)<input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+      <label>Cost per task run (optional)<input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+    </div>
+    <p>Use the same currency and a conservative cost on either side. The optional interval rule can decide either way between BLOCK and PASS. ARCI’s default rule has a single 10-point margin. For zero simulated loss, check PASS against your target manually.</p>
+    <div id="sw-plan" role="status"></div>
+    <div id="sw-ci" hidden>
+      <h3>Prepare a CI step</h3>
+      <p>Only select a cap after checking feasibility, power and budget. Unaffordable caps are disabled. Leave it blank to omit this step from the brief.</p>
+      <label>Verified round cap<select id="sw-cap"></select></label>
+      <div id="sw-step"></div>
+    </div>
+  </details>
+</div>
+<div class="sw-foot">
+  <div><h3>Want a second opinion in writing?</h3><p>One release review, testing budget and CI policy within 48 hours. ₹18,500 / US$200. No calls required.</p></div>
+  <button class="btn" data-action="review">Sample &amp; private enquiry →</button>
+</div>
+</section>
  <section id="plan" hidden><h2>Plan a fresh comparison</h2>
 <p class="pl-intro">ARCI’s default rule tests against a 10-point loss. This planner uses the optional interval rule.
   Its starting limits are BLOCK above 2 points and PASS below 5. In between, either verdict is possible.</p>
@@ -679,15 +892,37 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 <dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
- <h2 id="reviewTitle">Would I ship this switch?</h2>
- <p>Sample written review · Fictional release using the public ForgeCode results</p>
- <h3>Hold if Windows installation is required.</h3>
- <p>The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. A gain on a chess task cannot compensate for an installer that users need.</p>
- <p>Reproduce the installation in a clean environment and check the installed runtime. Decide in advance whether a failed installation blocks release. For the average, choose a fresh paired test that fits the budget.</p>
- <button id="sample" class="btn">Download the worked assessment · Markdown</button>
- <h3>Written review · ₹18,500 / US$200</h3>
- <p>One agent, one suite and one release decision. The proposed 48-hour review covers hidden failures, test costs and a CI policy. No call or credentials required.</p>
- <p>Preview offer. Orders are closed. Never post private results in public issues.</p>
+ <h2 id="reviewTitle">Written review · ₹18,500 / US$200</h2>
+ <p>One agent, one suite, one decision. Get a written assessment of costly failures, testing budget and release policy. Up to four hours of analysis and one written clarification. Delivery within 48 hours of agreeing scope, receiving suitable redacted inputs and confirming payment. Model fees excluded. No calls, certification or guaranteed outcome.</p>
+ <details id="reviewExample">
+  <summary>Read a sample recommendation</summary>
+  <p>Fictional release using the public ForgeCode results</p>
+  <h3>Hold despite ₹6,000 in projected monthly savings.</h3>
+  <p>Windows installation is mandatory. The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. Reproduce the installation in a clean environment and check the installed runtime before considering a switch.</p>
+  <button id="sample" class="btn">Download the worked assessment · Markdown</button>
+ </details>
+ <details id="enquiry" open>
+  <summary>Prepare a private enquiry</summary>
+  <p>Free to enquire. This form only drafts a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
+  <label>What is changing?<select id="requestKind"><option>Model switch</option><option>Prompt change</option><option>Agent release</option></select></label>
+  <label>Available evidence<select id="requestData"><option>Two saved runs</option><option>Existing CI report</option><option>Planning a new test</option></select></label>
+  <label>Quote currency<select id="requestMoney"><option>INR</option><option>USD</option></select></label>
+  <h3>1. Copy your enquiry</h3>
+  <div id="draft"></div>
+  <h3>2. Send it privately</h3>
+  <p>Use the work email or LinkedIn message link on the maintainer’s profile. Ask for written confirmation and a private invoice before paying. Never send logs, credentials or customer details in an enquiry. Keep private work out of public issues.</p>
+  <a class="btn primary" href="https://github.com/ajaysurya1221#readme" target="_blank" rel="noopener noreferrer">Find private contact options ↗</a>
+  <p>Optional CI implementation costs ₹50,000 / US$539 total, including credit for the review. Agree this separately after the review.</p>
+ </details>
+</dialog>
+<dialog id="brief" aria-labelledby="briefTitle">
+ <button class="x" aria-label="Close" data-action="close">×</button>
+ <h2 id="briefTitle">Switch decision brief</h2>
+ <p>Review before sharing. Prices, volumes, rates and test settings are included. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
+ <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
+ <div id="briefPreview"></div>
+ <button class="txt" data-action="review">Request a written review · ₹18,500 / US$200 →</button>
+ <p>The enquiry leaves out your decision brief and all of its inputs.</p>
 </dialog>
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
@@ -719,8 +954,9 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  <p role="status" id="exportStatus"></p>
 </dialog>
 <div id="printout"></div>
+<div id="switchPrint"></div>
 <script>'use strict';
-const Demo = {"comparison":{"kind":"comparison","taskCount":89,"roundCount":5,"rounds":[1,2,3,4,5],"tasks":[{"id":"adaptive-rejection-sampler","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"bn-fit-modify","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"break-filter-js-from-html","old":["pass","pass","pass","pass","pass"],"new":["pass","fail","fail","fail","pass"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":5,"newPass":2,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-cython-ext","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-pmars","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-pov-ray","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"caffe-cifar-10","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"cancel-async-tasks","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"chess-best-move","old":["fail","fail","fail","fail","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":5,"ties":0,"errors":0,"oldPass":0,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"circuit-fibsqrt","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"cobol-modernization","old":["pass","pass","fail","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"code-from-image","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"compile-compcert","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"configure-git-webserver","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"constraints-scheduling","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"count-dataset-tokens","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"crack-7z-hash","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"custom-memory-heap-crash","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"db-wal-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"distribution-search","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"dna-assembly","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"dna-insert","old":["pass","fail","fail","fail","pass"],"new":["fail","fail","fail","fail","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":2,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"extract-elf","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"extract-moves-from-video","old":["fail","fail","fail","fail","fail"],"new":["pass","fail","pass","pass","fail"],"losses":0,"wins":3,"ties":2,"errors":0,"oldPass":0,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"feal-differential-cryptanalysis","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"feal-linear-cryptanalysis","old":["pass","fail","pass","pass","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":2,"ties":3,"errors":0,"oldPass":3,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"filter-js-from-html","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"financial-document-processor","old":["fail","pass","pass","fail","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":2,"ties":3,"errors":0,"oldPass":3,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-code-vulnerability","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-git","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-ocaml-gc","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"gcode-to-text","old":["pass","pass","pass","pass","pass"],"new":["pass","fail","pass","fail","pass"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"git-leak-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"git-multibranch","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"gpt2-codegolf","old":["fail","fail","pass","pass","pass"],"new":["fail","pass","fail","pass","pass"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":3,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"headless-terminal","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"hf-model-inference","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"install-windows-3.11","old":["fail","pass","pass","pass","fail"],"new":["fail","fail","fail","fail","fail"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":3,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"kv-store-grpc","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"large-scale-text-editing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","fail","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"largest-eigenval","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"llm-inference-batching-scheduler","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","fail","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"log-summary-date-ranges","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mailman","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":0,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"make-doom-for-mips","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"make-mips-interpreter","old":["fail","fail","fail","pass","fail"],"new":["fail","fail","fail","fail","pass"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":1,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mcmc-sampling-stan","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"merge-diff-arc-agi-task","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"model-extraction-relu-logits","old":["fail","fail","fail","fail","fail"],"new":["fail","pass","fail","fail","fail"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":0,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"modernize-scientific-stack","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mteb-leaderboard","old":["pass","pass","fail","pass","pass"],"new":["pass","pass","pass","pass","fail"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":4,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mteb-retrieve","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"multi-source-data-merger","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"nginx-request-logging","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"openssl-selfsigned-cert","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"overfull-hbox","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"password-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"path-tracing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"path-tracing-reverse","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"polyglot-c-py","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"polyglot-rust-c","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"portfolio-optimization","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"protein-assembly","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"prove-plus-comm","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pypi-server","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pytorch-model-cli","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pytorch-model-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"qemu-alpine-ssh","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","fail","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"qemu-startup","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","fail","pass"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"query-optimize","old":["pass","pass","pass","pass","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"raman-fitting","old":["fail","pass","fail","fail","pass"],"new":["fail","fail","fail","fail","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":2,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"regex-chess","old":["pass","pass","pass","pass","pass"],"new":["fail","fail","fail","pass","pass"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":5,"newPass":2,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"regex-log","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"reshard-c4-data","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"rstan-to-pystan","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sam-cell-seg","old":["fail","fail","fail","fail","fail"],"new":["fail","pass","fail","pass","pass"],"losses":0,"wins":3,"ties":2,"errors":0,"oldPass":0,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sanitize-git-repo","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"schemelike-metacircular-eval","old":["fail","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sparql-university","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sqlite-db-truncate","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sqlite-with-gcov","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"torch-pipeline-parallelism","old":["fail","pass","fail","fail","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":4,"ties":1,"errors":0,"oldPass":1,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"torch-tensor-parallelism","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"train-fasttext","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"tune-mjcf","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"video-processing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"vulnerable-secret","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"winning-avg-corewars","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"write-compressor","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0}],"pairs":445,"losses":27,"wins":27,"ties":391,"errors":0,"oldPass":364,"newPass":364,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0,"oldRate":0.8179775280898877,"newRate":0.8179775280898877,"loss":0},"decision":{"record_sha256":"c97d5daa0354a974af70010900f9d797737ebd8181393664fed91af1e1be6869","schema_version":"arci-outcomes/1","rule_sha256":"59b311f63eebcbeb5829e4a7dd8ac602b5bdc7c089e69bb113280aef88dcb720","rule":{"schema_version":"arci-outcomes/1","suite_id":"imported-outcomes","tasks":["adaptive-rejection-sampler","bn-fit-modify","break-filter-js-from-html","build-cython-ext","build-pmars","build-pov-ray","caffe-cifar-10","cancel-async-tasks","chess-best-move","circuit-fibsqrt","cobol-modernization","code-from-image","compile-compcert","configure-git-webserver","constraints-scheduling","count-dataset-tokens","crack-7z-hash","custom-memory-heap-crash","db-wal-recovery","distribution-search","dna-assembly","dna-insert","extract-elf","extract-moves-from-video","feal-differential-cryptanalysis","feal-linear-cryptanalysis","filter-js-from-html","financial-document-processor","fix-code-vulnerability","fix-git","fix-ocaml-gc","gcode-to-text","git-leak-recovery","git-multibranch","gpt2-codegolf","headless-terminal","hf-model-inference","install-windows-3.11","kv-store-grpc","large-scale-text-editing","largest-eigenval","llm-inference-batching-scheduler","log-summary-date-ranges","mailman","make-doom-for-mips","make-mips-interpreter","mcmc-sampling-stan","merge-diff-arc-agi-task","model-extraction-relu-logits","modernize-scientific-stack","mteb-leaderboard","mteb-retrieve","multi-source-data-merger","nginx-request-logging","openssl-selfsigned-cert","overfull-hbox","password-recovery","path-tracing","path-tracing-reverse","polyglot-c-py","polyglot-rust-c","portfolio-optimization","protein-assembly","prove-plus-comm","pypi-server","pytorch-model-cli","pytorch-model-recovery","qemu-alpine-ssh","qemu-startup","query-optimize","raman-fitting","regex-chess","regex-log","reshard-c4-data","rstan-to-pystan","sam-cell-seg","sanitize-git-repo","schemelike-metacircular-eval","sparql-university","sqlite-db-truncate","sqlite-with-gcov","torch-pipeline-parallelism","torch-tensor-parallelism","train-fasttext","tune-mjcf","video-processing","vulnerable-secret","winning-avg-corewars","write-compressor"],"alpha":"1/20","margin":"1/10","stakes":["1/4","1/2"],"max_rounds":5,"max_errored_pairs":5,"score":null,"pass_at_least":null,"fixed_before_runs":false},"normalisation":1,"inputs":[{"path":"forge-opus-4.6.jsonl","sha256":"8c972c89df5dbaa9e66c0161c41cdcbb0ac5328894dd750dcce2e3d97dccca4c","arm":"baseline","format":"jsonl","rounds":[1,2,3,4,5]},{"path":"forge-gpt-5.4.jsonl","sha256":"9da8a1abae256652d0a0bb7f4b56589fec1bd8eec9e69155925fda2318274e37","arm":"candidate","format":"jsonl","rounds":[1,2,3,4,5]}],"rounds_registered":5,"rounds_supplied":5,"last_round_evaluated":2,"round_digests":[{"round":1,"outcomes_sha256":"31dd311f546918ec34aa8a4e76d1656be77cf8814f157c8ad567694ab82461fe"},{"round":2,"outcomes_sha256":"b2f8d744e094a74170da4d86e9e11154255531e9fab3e31fe7362f5e6b584d9b"},{"round":3,"outcomes_sha256":"03204470dddabe6ac490869dfccd8decec4d19c5e08440d722b28184a1df03f7"},{"round":4,"outcomes_sha256":"331c74e3ac256e444d3cd8caffa59e841fbd3f672ffc593b99743ddaacd5993b"},{"round":5,"outcomes_sha256":"d3b066a9b112ebe5cf66fb8dcc07375c7e5d6e2899dea12b1472274e304e90de"}],"history":[{"round":1,"pairs":89,"counts":{"minus":6,"zero":78,"plus":5,"errored":0},"pass_wealth":"8.61422e+00","block_wealth":"6.35657e-02","pass_crossed":false,"block_crossed":false,"verdict":"INCONCLUSIVE","reasons":["no test crossed"]},{"round":2,"pairs":178,"counts":{"minus":11,"zero":157,"plus":10,"errored":0},"pass_wealth":"1.62201e+02","block_wealth":"5.91786e-03","pass_crossed":true,"block_crossed":false,"verdict":"PASS","reasons":["PASS threshold crossed"]}],"tasks":[{"task_id":"adaptive-rejection-sampler","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"bn-fit-modify","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"break-filter-js-from-html","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"build-cython-ext","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"build-pmars","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"build-pov-ray","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"caffe-cifar-10","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"cancel-async-tasks","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"chess-best-move","pairs":2,"baseline_successes":0,"candidate_successes":2,"counts":{"minus":0,"zero":0,"plus":2,"errored":0}},{"task_id":"circuit-fibsqrt","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"cobol-modernization","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"code-from-image","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"compile-compcert","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"configure-git-webserver","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"constraints-scheduling","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"count-dataset-tokens","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"crack-7z-hash","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"custom-memory-heap-crash","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"db-wal-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"distribution-search","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"dna-assembly","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"dna-insert","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"extract-elf","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"extract-moves-from-video","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"feal-differential-cryptanalysis","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"feal-linear-cryptanalysis","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"filter-js-from-html","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"financial-document-processor","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"fix-code-vulnerability","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"fix-git","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"fix-ocaml-gc","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"gcode-to-text","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"git-leak-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"git-multibranch","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"gpt2-codegolf","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"headless-terminal","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"hf-model-inference","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"install-windows-3.11","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"kv-store-grpc","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"large-scale-text-editing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"largest-eigenval","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"llm-inference-batching-scheduler","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"log-summary-date-ranges","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mailman","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"make-doom-for-mips","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"make-mips-interpreter","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mcmc-sampling-stan","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"merge-diff-arc-agi-task","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"model-extraction-relu-logits","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"modernize-scientific-stack","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mteb-leaderboard","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mteb-retrieve","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"multi-source-data-merger","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"nginx-request-logging","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"openssl-selfsigned-cert","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"overfull-hbox","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"password-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"path-tracing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"path-tracing-reverse","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"polyglot-c-py","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"polyglot-rust-c","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"portfolio-optimization","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"protein-assembly","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"prove-plus-comm","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pypi-server","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pytorch-model-cli","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pytorch-model-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"qemu-alpine-ssh","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"qemu-startup","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"query-optimize","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"raman-fitting","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"regex-chess","pairs":2,"baseline_successes":2,"candidate_successes":0,"counts":{"minus":2,"zero":0,"plus":0,"errored":0}},{"task_id":"regex-log","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"reshard-c4-data","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"rstan-to-pystan","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"sam-cell-seg","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"sanitize-git-repo","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"schemelike-metacircular-eval","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"sparql-university","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"sqlite-db-truncate","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"sqlite-with-gcov","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"torch-pipeline-parallelism","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"torch-tensor-parallelism","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"train-fasttext","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"tune-mjcf","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"video-processing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"vulnerable-secret","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"winning-avg-corewars","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"write-compressor","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}}],"stopped_at_round":2,"verdict":"PASS","exit_code":0,"reasons":["PASS threshold crossed"],"statements":["Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.","Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.","The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.","ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 5. It did not verify execution or any of those conditions."],"notices":["5 of 5 registered rounds supplied","3 rounds after the stopping round were excluded from inference"],"previous_sha256":null},"review":"# Release review · ForgeCode model comparison\n\n**Worked example · 13 December 2026 · Public benchmark data, fictional release brief**\n\n**Recommendation — hold the proposed switch pending a targeted check.** The two submissions have equal totals, but the candidate failed all five attempts at `install-windows-3.11`. The reference passed three. If that workflow matters to the release, investigate the failures before relying on the average. This is a human release recommendation. The statistical cause of the difference is unknown.\n\n## Question and constraints\n\nAssume the team maintains an environment setup assistant. It wants to switch from Opus 4.6 to GPT-5.4, cannot tolerate a ten-point fall in average pass rate, and needs a working Windows installation path. The decision is due after one batch. There is no benefit to stopping mid-batch. The team allows five attempts per task per version and ₹1,000 / US$10.79 for fresh runs. These are illustrative business inputs chosen after seeing the data.\n\n## What arrived\n\nI used the public [ForgeCode results and conversion notes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md) and [saved rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/rule.yaml). The reference job is dated 11 March 2026 and the candidate 7 March 2026. “Candidate” denotes the proposed choice, even though its job ran first.\n\n| Check | Finding | Effect on the decision |\n|---|---|---|\n| Coverage | Both sides contain the same 89 IDs, each once in each of five rounds. No duplicates, omissions or error labels. | The task counts can be compared directly. |\n| Grading | Harbor retained rewards from 53 reference and 45 candidate trials with agent timeouts. | Check whether a useful partial result after timeout would pass the product's actual deadline. |\n| Matching | [Harbor conversion](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md#task-ids-and-rounds) orders each task's trials by start time, then name and ID. | Round numbers alone cannot establish common seeds or matched conditions. |\n| Protocol | The submissions have different dates. Model identities come from their metadata. Caches, tool versions, shared load, retries and grader stability cannot be verified from these files. | No causal attribution to the model. |\n| Rule | The supplied rule declares `fixed_before_runs: false`. | Descriptive only. No error guarantee applies to this comparison. |\n\n## Evidence from the full files\n\nEach side passed **364/445 (81.8%)**. The observed difference is zero percentage points. GPT-5.4 passed less often on 13 tasks, more often on 11 and equally often on 65. [Explore all 24 changed tasks](https://ajaysurya1221.github.io/agent-reliability-ci/compare/).\n\n| Selected task | Opus successes / 5 | GPT successes / 5 | Follow-up |\n|---|---:|---:|---|\n| `install-windows-3.11` | 3 | 0 | Reproduce in the intended environment and inspect the installation and verification steps. |\n| `qemu-startup` | 5 | 3 | Check whether a shared setup problem affected both workflows. |\n| `torch-pipeline-parallelism` | 1 | 5 | Preserve the apparent benefit as a follow-up case. |\n| `chess-best-move` | 0 | 5 | This gain cannot substitute for a required installation. |\n\nFor the recorded pairing, 337 pairs passed on both sides, 54 failed on both, 27 were losses and 27 were wins. Reordering attempts within each task gives between 48 and 56 disagreements overall. The task totals stay the same.\n\n**Separate CLI result — descriptive PASS after round 2.** The supplied rule checks the equal-weight average against a ten-point loss. It stopped at 178 pairs (11 losses, 10 wins, 157 ties). The last three rounds contribute to the table above only. There is no task-level clearance or proof of equivalence.\n\n## Plan before spending money\n\n1. **Resolve the blocking requirement.** Write down the product's success condition for installation and its deadline. Run the candidate in a disposable, representative environment and verify the installed runtime independently. Treat a failed mandatory check as a release hold. A single success does not establish a reliability rate.\n2. **Choose what the mean should cover.** Replace unrelated leaderboard tasks with representative work if the product claim is about environment setup. The arithmetic below assumes the original 89 tasks only. Recalculate for a different suite.\n3. **Plan one fixed comparison.** For the stated deadline I'd use a fixed-size paired analysis. Before collecting data, freeze the task list, versions, order, pairing, loss limit, scorer, retry policy, invalidation rules and single final analysis. Pilot the expected decision rate using separate data. Use fresh state on both sides, disable response reuse and check for shared incidents. Repeated measurements under one incident do not supply independent evidence.\n4. **Budget the full batch.** At an assumed ₹1 / US$0.0108 per task attempt, 89 × 5 × 2 = 890 attempts cost ₹890 / US$9.60. An ARCI `check-change` run with the same cap would add a discovery launch of 89 attempts, taking the maximum to ₹979 / US$10.56. This omits setup, grading and investigation costs. Obtain actual rates and timings before approving a run.\n\n### Can that budget settle a tie?\n\nHere's a conservative planning check for **future, independent pairs**. Define each loss as reference success minus candidate success, bounded between −1 and 1. At a single predeclared look, [Hoeffding's inequality](https://doi.org/10.1080/01621459.1963.10500830) gives a one-sided allowance of `sqrt(2 × ln(40) / n)` for a 2.5% directional error budget. Add the allowance to the observed mean loss for the upper limit and subtract it for the lower limit. This is a fixed-size calculation separate from ARCI's betting rule. It assumes independent observations across pairs, a common protocol and complete equal-weight rounds.\n\nAt 445 pairs the allowance is **12.88 points**. Even a fresh exact tie would leave the upper limit above ten points. At 89 tasks, the first full round count where a tie clears ten points with this calculation is nine (801 pairs, 9.60 points). That requires 1,602 attempts, ₹1,602 / US$17.28 at the assumed rate. This is one conservative method's requirement. A more efficient preplanned paired test may need less. A tie calculation alone does not establish power.\n\n**Decision on spend.** Within the stated budget, prioritize the mandatory workflow check. Do not promise statistical clearance from the five-round batch. Before expanding the suite run, compare a paired fixed-size method at the same margin against [ARCI's sequential plan](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md) if early stopping becomes valuable.\n\n### Written CI policy for a fresh campaign\n\n| Event | Action |\n|---|---|\n| Missing attempt, grader outage or inconsistent setup | Mark invalid and hold. Investigate, keep all evidence and record any new campaign separately. |\n| Required installation fails | Hold independently of the suite average. |\n| Final upper loss limit strictly below ten points | Clear the mean-loss criterion only. Ship only if mandatory checks and the other release requirements pass. |\n| Final lower loss limit strictly above ten points | Block and inspect the failing cases. |\n| Anything else, including equality at the limit | Mark inconclusive and require review. Never rerun unchanged candidates until one turns green. |\n\n## Reproduce the historical calculation\n\nFrom a checkout with ARCI 3.10.0 installed, use a fresh output filename.\n\n```sh\ncd examples/terminal_bench\narci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json verdict.json\n```\n\n[ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) can show the two normalized JSONL files or inspect the saved `arci-outcomes/1` decision. Keep the original files, the rule and each run's report. A digest detects a change to the recorded inputs. It cannot establish how the submissions were run.\n\n*Historical counts use the [derived leaderboard files](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md#provenance-and-licence). Planning figures use the stated hypothetical inputs and [launch accounting](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#budget-before-running). Dollar conversions use the [FBIL rate](https://data.indiadispatch.com/capital-markets/daily-benchmarks/fbil-usd-inr-reference-rate) of ₹92.7024 per US dollar on 11 December 2026. No customer engagement, fresh trials or model charges are represented.*\n"};
+const Demo = {"comparison":{"kind":"comparison","taskCount":89,"roundCount":5,"rounds":[1,2,3,4,5],"tasks":[{"id":"adaptive-rejection-sampler","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"bn-fit-modify","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"break-filter-js-from-html","old":["pass","pass","pass","pass","pass"],"new":["pass","fail","fail","fail","pass"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":5,"newPass":2,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-cython-ext","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-pmars","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"build-pov-ray","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"caffe-cifar-10","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"cancel-async-tasks","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"chess-best-move","old":["fail","fail","fail","fail","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":5,"ties":0,"errors":0,"oldPass":0,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"circuit-fibsqrt","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"cobol-modernization","old":["pass","pass","fail","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"code-from-image","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"compile-compcert","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"configure-git-webserver","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"constraints-scheduling","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"count-dataset-tokens","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"crack-7z-hash","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"custom-memory-heap-crash","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"db-wal-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"distribution-search","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"dna-assembly","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"dna-insert","old":["pass","fail","fail","fail","pass"],"new":["fail","fail","fail","fail","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":2,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"extract-elf","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"extract-moves-from-video","old":["fail","fail","fail","fail","fail"],"new":["pass","fail","pass","pass","fail"],"losses":0,"wins":3,"ties":2,"errors":0,"oldPass":0,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"feal-differential-cryptanalysis","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"feal-linear-cryptanalysis","old":["pass","fail","pass","pass","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":2,"ties":3,"errors":0,"oldPass":3,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"filter-js-from-html","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"financial-document-processor","old":["fail","pass","pass","fail","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":2,"ties":3,"errors":0,"oldPass":3,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-code-vulnerability","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-git","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"fix-ocaml-gc","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"gcode-to-text","old":["pass","pass","pass","pass","pass"],"new":["pass","fail","pass","fail","pass"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"git-leak-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"git-multibranch","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"gpt2-codegolf","old":["fail","fail","pass","pass","pass"],"new":["fail","pass","fail","pass","pass"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":3,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"headless-terminal","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"hf-model-inference","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"install-windows-3.11","old":["fail","pass","pass","pass","fail"],"new":["fail","fail","fail","fail","fail"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":3,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"kv-store-grpc","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"large-scale-text-editing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","fail","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"largest-eigenval","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"llm-inference-batching-scheduler","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","fail","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"log-summary-date-ranges","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mailman","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":0,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"make-doom-for-mips","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"make-mips-interpreter","old":["fail","fail","fail","pass","fail"],"new":["fail","fail","fail","fail","pass"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":1,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mcmc-sampling-stan","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"merge-diff-arc-agi-task","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"model-extraction-relu-logits","old":["fail","fail","fail","fail","fail"],"new":["fail","pass","fail","fail","fail"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":0,"newPass":1,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"modernize-scientific-stack","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mteb-leaderboard","old":["pass","pass","fail","pass","pass"],"new":["pass","pass","pass","pass","fail"],"losses":1,"wins":1,"ties":3,"errors":0,"oldPass":4,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"mteb-retrieve","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"multi-source-data-merger","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"nginx-request-logging","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"openssl-selfsigned-cert","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"overfull-hbox","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"password-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"path-tracing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"path-tracing-reverse","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"polyglot-c-py","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"polyglot-rust-c","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"portfolio-optimization","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"protein-assembly","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"prove-plus-comm","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pypi-server","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pytorch-model-cli","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"pytorch-model-recovery","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"qemu-alpine-ssh","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","fail","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"qemu-startup","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","fail","pass"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":5,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"query-optimize","old":["pass","pass","pass","pass","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"raman-fitting","old":["fail","pass","fail","fail","pass"],"new":["fail","fail","fail","fail","fail"],"losses":2,"wins":0,"ties":3,"errors":0,"oldPass":2,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"regex-chess","old":["pass","pass","pass","pass","pass"],"new":["fail","fail","fail","pass","pass"],"losses":3,"wins":0,"ties":2,"errors":0,"oldPass":5,"newPass":2,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"regex-log","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"reshard-c4-data","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"rstan-to-pystan","old":["pass","pass","pass","pass","pass"],"new":["fail","pass","pass","pass","pass"],"losses":1,"wins":0,"ties":4,"errors":0,"oldPass":5,"newPass":4,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sam-cell-seg","old":["fail","fail","fail","fail","fail"],"new":["fail","pass","fail","pass","pass"],"losses":0,"wins":3,"ties":2,"errors":0,"oldPass":0,"newPass":3,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sanitize-git-repo","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"schemelike-metacircular-eval","old":["fail","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":1,"ties":4,"errors":0,"oldPass":4,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sparql-university","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sqlite-db-truncate","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"sqlite-with-gcov","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"torch-pipeline-parallelism","old":["fail","pass","fail","fail","fail"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":4,"ties":1,"errors":0,"oldPass":1,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"torch-tensor-parallelism","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"train-fasttext","old":["fail","fail","fail","fail","fail"],"new":["fail","fail","fail","fail","fail"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":0,"newPass":0,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"tune-mjcf","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"video-processing","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"vulnerable-secret","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"winning-avg-corewars","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0},{"id":"write-compressor","old":["pass","pass","pass","pass","pass"],"new":["pass","pass","pass","pass","pass"],"losses":0,"wins":0,"ties":5,"errors":0,"oldPass":5,"newPass":5,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0}],"pairs":445,"losses":27,"wins":27,"ties":391,"errors":0,"oldPass":364,"newPass":364,"oldMissing":0,"newMissing":0,"oldErrors":0,"newErrors":0,"oldRate":0.8179775280898877,"newRate":0.8179775280898877,"loss":0},"decision":{"record_sha256":"c97d5daa0354a974af70010900f9d797737ebd8181393664fed91af1e1be6869","schema_version":"arci-outcomes/1","rule_sha256":"59b311f63eebcbeb5829e4a7dd8ac602b5bdc7c089e69bb113280aef88dcb720","rule":{"schema_version":"arci-outcomes/1","suite_id":"imported-outcomes","tasks":["adaptive-rejection-sampler","bn-fit-modify","break-filter-js-from-html","build-cython-ext","build-pmars","build-pov-ray","caffe-cifar-10","cancel-async-tasks","chess-best-move","circuit-fibsqrt","cobol-modernization","code-from-image","compile-compcert","configure-git-webserver","constraints-scheduling","count-dataset-tokens","crack-7z-hash","custom-memory-heap-crash","db-wal-recovery","distribution-search","dna-assembly","dna-insert","extract-elf","extract-moves-from-video","feal-differential-cryptanalysis","feal-linear-cryptanalysis","filter-js-from-html","financial-document-processor","fix-code-vulnerability","fix-git","fix-ocaml-gc","gcode-to-text","git-leak-recovery","git-multibranch","gpt2-codegolf","headless-terminal","hf-model-inference","install-windows-3.11","kv-store-grpc","large-scale-text-editing","largest-eigenval","llm-inference-batching-scheduler","log-summary-date-ranges","mailman","make-doom-for-mips","make-mips-interpreter","mcmc-sampling-stan","merge-diff-arc-agi-task","model-extraction-relu-logits","modernize-scientific-stack","mteb-leaderboard","mteb-retrieve","multi-source-data-merger","nginx-request-logging","openssl-selfsigned-cert","overfull-hbox","password-recovery","path-tracing","path-tracing-reverse","polyglot-c-py","polyglot-rust-c","portfolio-optimization","protein-assembly","prove-plus-comm","pypi-server","pytorch-model-cli","pytorch-model-recovery","qemu-alpine-ssh","qemu-startup","query-optimize","raman-fitting","regex-chess","regex-log","reshard-c4-data","rstan-to-pystan","sam-cell-seg","sanitize-git-repo","schemelike-metacircular-eval","sparql-university","sqlite-db-truncate","sqlite-with-gcov","torch-pipeline-parallelism","torch-tensor-parallelism","train-fasttext","tune-mjcf","video-processing","vulnerable-secret","winning-avg-corewars","write-compressor"],"alpha":"1/20","margin":"1/10","stakes":["1/4","1/2"],"max_rounds":5,"max_errored_pairs":5,"score":null,"pass_at_least":null,"fixed_before_runs":false},"normalisation":1,"inputs":[{"path":"forge-opus-4.6.jsonl","sha256":"8c972c89df5dbaa9e66c0161c41cdcbb0ac5328894dd750dcce2e3d97dccca4c","arm":"baseline","format":"jsonl","rounds":[1,2,3,4,5]},{"path":"forge-gpt-5.4.jsonl","sha256":"9da8a1abae256652d0a0bb7f4b56589fec1bd8eec9e69155925fda2318274e37","arm":"candidate","format":"jsonl","rounds":[1,2,3,4,5]}],"rounds_registered":5,"rounds_supplied":5,"last_round_evaluated":2,"round_digests":[{"round":1,"outcomes_sha256":"31dd311f546918ec34aa8a4e76d1656be77cf8814f157c8ad567694ab82461fe"},{"round":2,"outcomes_sha256":"b2f8d744e094a74170da4d86e9e11154255531e9fab3e31fe7362f5e6b584d9b"},{"round":3,"outcomes_sha256":"03204470dddabe6ac490869dfccd8decec4d19c5e08440d722b28184a1df03f7"},{"round":4,"outcomes_sha256":"331c74e3ac256e444d3cd8caffa59e841fbd3f672ffc593b99743ddaacd5993b"},{"round":5,"outcomes_sha256":"d3b066a9b112ebe5cf66fb8dcc07375c7e5d6e2899dea12b1472274e304e90de"}],"history":[{"round":1,"pairs":89,"counts":{"minus":6,"zero":78,"plus":5,"errored":0},"pass_wealth":"8.61422e+00","block_wealth":"6.35657e-02","pass_crossed":false,"block_crossed":false,"verdict":"INCONCLUSIVE","reasons":["no test crossed"]},{"round":2,"pairs":178,"counts":{"minus":11,"zero":157,"plus":10,"errored":0},"pass_wealth":"1.62201e+02","block_wealth":"5.91786e-03","pass_crossed":true,"block_crossed":false,"verdict":"PASS","reasons":["PASS threshold crossed"]}],"tasks":[{"task_id":"adaptive-rejection-sampler","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"bn-fit-modify","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"break-filter-js-from-html","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"build-cython-ext","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"build-pmars","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"build-pov-ray","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"caffe-cifar-10","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"cancel-async-tasks","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"chess-best-move","pairs":2,"baseline_successes":0,"candidate_successes":2,"counts":{"minus":0,"zero":0,"plus":2,"errored":0}},{"task_id":"circuit-fibsqrt","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"cobol-modernization","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"code-from-image","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"compile-compcert","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"configure-git-webserver","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"constraints-scheduling","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"count-dataset-tokens","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"crack-7z-hash","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"custom-memory-heap-crash","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"db-wal-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"distribution-search","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"dna-assembly","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"dna-insert","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"extract-elf","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"extract-moves-from-video","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"feal-differential-cryptanalysis","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"feal-linear-cryptanalysis","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"filter-js-from-html","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"financial-document-processor","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"fix-code-vulnerability","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"fix-git","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"fix-ocaml-gc","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"gcode-to-text","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"git-leak-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"git-multibranch","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"gpt2-codegolf","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"headless-terminal","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"hf-model-inference","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"install-windows-3.11","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"kv-store-grpc","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"large-scale-text-editing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"largest-eigenval","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"llm-inference-batching-scheduler","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"log-summary-date-ranges","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mailman","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"make-doom-for-mips","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"make-mips-interpreter","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mcmc-sampling-stan","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"merge-diff-arc-agi-task","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"model-extraction-relu-logits","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"modernize-scientific-stack","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mteb-leaderboard","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"mteb-retrieve","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"multi-source-data-merger","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"nginx-request-logging","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"openssl-selfsigned-cert","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"overfull-hbox","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"password-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"path-tracing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"path-tracing-reverse","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"polyglot-c-py","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"polyglot-rust-c","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"portfolio-optimization","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"protein-assembly","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"prove-plus-comm","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pypi-server","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pytorch-model-cli","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"pytorch-model-recovery","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"qemu-alpine-ssh","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"qemu-startup","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"query-optimize","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"raman-fitting","pairs":2,"baseline_successes":1,"candidate_successes":0,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"regex-chess","pairs":2,"baseline_successes":2,"candidate_successes":0,"counts":{"minus":2,"zero":0,"plus":0,"errored":0}},{"task_id":"regex-log","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"reshard-c4-data","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"rstan-to-pystan","pairs":2,"baseline_successes":2,"candidate_successes":1,"counts":{"minus":1,"zero":1,"plus":0,"errored":0}},{"task_id":"sam-cell-seg","pairs":2,"baseline_successes":0,"candidate_successes":1,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"sanitize-git-repo","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"schemelike-metacircular-eval","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"sparql-university","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"sqlite-db-truncate","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"sqlite-with-gcov","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"torch-pipeline-parallelism","pairs":2,"baseline_successes":1,"candidate_successes":2,"counts":{"minus":0,"zero":1,"plus":1,"errored":0}},{"task_id":"torch-tensor-parallelism","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"train-fasttext","pairs":2,"baseline_successes":0,"candidate_successes":0,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"tune-mjcf","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"video-processing","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"vulnerable-secret","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"winning-avg-corewars","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}},{"task_id":"write-compressor","pairs":2,"baseline_successes":2,"candidate_successes":2,"counts":{"minus":0,"zero":2,"plus":0,"errored":0}}],"stopped_at_round":2,"verdict":"PASS","exit_code":0,"reasons":["PASS threshold crossed"],"statements":["Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.","Imported outcomes: ARCI did not run these trials. No fault injection, fault accounting, tool outcomes or replay.","The error bound depends on six conditions ARCI cannot check: (a) the rule and its task list were fixed before either evaluated arm ran, which the author declares in the rule file; (b) outcomes are independent across tasks and rounds, with no response cache shared across pairs or rounds; (c) each task behaves the same in every round; (d) pairing and logical round order were fixed before outcomes were observed, and no registered round was omitted or replaced; (e) infrastructure failures are labelled error, not fail; (f) the protocol was fixed before execution and both arms were graded by the same criterion.","ARCI checked the rule, the file structure of every input, the task ids against the rule, and that both arms cover rounds 1 to 5. It did not verify execution or any of those conditions."],"notices":["5 of 5 registered rounds supplied","3 rounds after the stopping round were excluded from inference"],"previous_sha256":null},"review":"# Release review · ForgeCode model comparison\n\n**Worked example · 13 December 2026 · Public benchmark data, fictional release brief**\n\n**Hold the switch and test Windows installation first.** The proposed switch saves an estimated ₹6,000 a month under the assumptions below. Windows installation is mandatory, and the candidate failed all five attempts at `install-windows-3.11`. The reference passed three. The cause of those failures is unknown.\n\n## Question and constraints\n\nAssume the team maintains an environment setup assistant. It wants to switch from Opus 4.6 to GPT-5.4, cannot tolerate a ten-point fall in average pass rate, and needs a working Windows installation path. The decision is due after one batch. There is no benefit to stopping mid-batch. The team allows five attempts per task per version and ₹1,000 / US$10.79 for fresh runs. These are illustrative business inputs chosen after seeing the data.\n\n## What arrived\n\nI used the public [ForgeCode results and conversion notes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md) and [saved rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/rule.yaml). The reference job is dated 11 March 2026 and the candidate 7 March 2026. “Candidate” denotes the proposed choice, even though its job ran first.\n\n| Check | Finding | Effect on the decision |\n|---|---|---|\n| Coverage | Both sides contain the same 89 IDs, each once in each of five rounds. No duplicates, omissions or error labels. | The task counts can be compared directly. |\n| Grading | Harbor retained rewards from 53 reference and 45 candidate trials with agent timeouts. | Check whether a useful partial result after timeout would pass the product's actual deadline. |\n| Matching | [Harbor conversion](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md#task-ids-and-rounds) orders each task's trials by start time, then name and ID. | Round numbers alone cannot establish common seeds or matched conditions. |\n| Protocol | The submissions have different dates. Model identities come from their metadata. Caches, tool versions, shared load, retries and grader stability cannot be verified from these files. | No causal attribution to the model. |\n| Rule | The supplied rule declares `fixed_before_runs: false`. | Descriptive only. No error guarantee applies to this comparison. |\n\n## Evidence from the full files\n\nEach side passed **364/445 (81.8%)**. The observed difference is zero percentage points. GPT-5.4 passed less often on 13 tasks, more often on 11 and equally often on 65. [Explore all 24 changed tasks](https://ajaysurya1221.github.io/agent-reliability-ci/compare/).\n\n| Selected task | Opus successes / 5 | GPT successes / 5 | Follow-up |\n|---|---:|---:|---|\n| `install-windows-3.11` | 3 | 0 | Reproduce in the intended environment and inspect the installation and verification steps. |\n| `qemu-startup` | 5 | 3 | Check whether a shared setup problem affected both workflows. |\n| `torch-pipeline-parallelism` | 1 | 5 | Preserve the apparent benefit as a follow-up case. |\n| `chess-best-move` | 0 | 5 | This gain cannot substitute for a required installation. |\n\nFor the recorded pairing, 337 pairs passed on both sides, 54 failed on both, 27 were losses and 27 were wins. Reordering attempts within each task gives between 48 and 56 disagreements overall. The task totals stay the same.\n\n**Separate CLI result — descriptive PASS after round 2.** The supplied rule checks the equal-weight average against a ten-point loss. It stopped at 178 pairs (11 losses, 10 wins, 157 ties). The last three rounds contribute to the table above only. There is no task-level clearance or proof of equivalence.\n\n## Would the switch pay for itself?\n\nAssume 45,000 requests a month at ₹2 each today and ₹1 after the switch, including retries and tools. Give Windows installation 1,000 requests and each of the other 88 tasks 500. For this illustration, apply the observed success fractions to that traffic and charge extra for staff time spent fixing failures. The traffic mix, prices and recovery costs are fictional.\n\n| Workload | Successes, current → candidate | Recovery per failure | Monthly change in failures | Net monthly savings |\n|---|---|---:|---:|---:|\n| Other 88 tasks | 361/440 → 364/440 | ₹10 | 300 fewer | ₹47,000 |\n| Windows installation, mandatory | 3/5 → 0/5 | ₹70 | 600 more | −₹41,000 |\n\nThe lower request price saves ₹45,000. Extra Windows recovery costs ₹42,000, and fewer failures elsewhere save ₹3,000. **Monthly cost falls from ₹197,000 to ₹191,000** before migration costs.\n\n**The switch breaks even at ₹80 per Windows failure** if other inputs stay fixed. Each ₹10 increase in that cost consumes ₹6,000 a month. Varying both recovery costs independently by ±50% gives outcomes from **₹16,500 more spent to ₹28,500 saved** per month. This stress test holds success rates fixed. Five attempts cannot establish a production failure rate.\n\nTo reproduce this locally, open **Switch**, choose **Terminal-Bench comparison** and select **Reset inputs**. Under **Assign tasks to groups**, check that only `install-windows-3.11` belongs to the mandatory group. Even the best cost scenario leaves the mandatory failure unresolved.\n\n## Plan before spending money\n\n1. **Resolve the blocking requirement.** Write down the product's success condition for installation and its deadline. Run the candidate in a disposable, representative environment and verify the installed runtime independently. Treat a failed mandatory check as a release hold. A single success does not establish a reliability rate.\n2. **Choose what the mean should cover.** Replace unrelated leaderboard tasks with representative work if the product claim is about environment setup. The arithmetic below assumes the original 89 tasks only. Recalculate for a different suite.\n3. **Plan one fixed comparison.** For the stated deadline I'd use a fixed-size paired analysis. Before collecting data, freeze the task list, versions, order, pairing, loss limit, scorer, retry policy, invalidation rules and single final analysis. Pilot the expected decision rate using separate data. Use fresh state on both sides, disable response reuse and check for shared incidents. Repeated measurements under one incident do not supply independent evidence.\n4. **Budget the full batch.** At an assumed ₹1 / US$0.0108 per task attempt, 89 × 5 × 2 = 890 attempts cost ₹890 / US$9.60. An ARCI `check-change` run with the same cap would add a discovery launch of 89 attempts, taking the maximum to ₹979 / US$10.56. This omits setup, grading and investigation costs. Obtain actual rates and timings before approving a run.\n\n### Can that budget settle a tie?\n\nHere's a conservative planning check for **future, independent pairs**. Define each loss as reference success minus candidate success, bounded between −1 and 1. At a single predeclared look, [Hoeffding's inequality](https://doi.org/10.1080/01621459.1963.10500830) gives a one-sided allowance of `sqrt(2 × ln(40) / n)` for a 2.5% directional error budget. Add the allowance to the observed mean loss for the upper limit and subtract it for the lower limit. This is a fixed-size calculation separate from ARCI's betting rule. It assumes independent observations across pairs, a common protocol and complete equal-weight rounds.\n\nAt 445 pairs the allowance is **12.88 points**. Even a fresh exact tie would leave the upper limit above ten points. At 89 tasks, the first full round count where a tie clears ten points with this calculation is nine (801 pairs, 9.60 points). That requires 1,602 attempts, ₹1,602 / US$17.28 at the assumed rate. This is one conservative method's requirement. A more efficient preplanned paired test may need less. A tie calculation alone does not establish power.\n\n**Decision on spend.** Within the stated budget, prioritize the mandatory workflow check. Do not promise statistical clearance from the five-round batch. Before expanding the suite run, compare a paired fixed-size method at the same margin against [ARCI's sequential plan](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md) if early stopping becomes valuable.\n\n### Written CI policy for a fresh campaign\n\n| Event | Action |\n|---|---|\n| Missing attempt, grader outage or inconsistent setup | Mark invalid and hold. Investigate, keep all evidence and record any new campaign separately. |\n| Required installation fails | Hold independently of the suite average. |\n| Final upper loss limit strictly below ten points | Clear the mean-loss criterion only. Ship only if mandatory checks and the other release requirements pass. |\n| Final lower loss limit strictly above ten points | Block and inspect the failing cases. |\n| Anything else, including equality at the limit | Mark inconclusive and require review. Never rerun unchanged candidates until one turns green. |\n\n## Reproduce the historical calculation\n\nFrom a checkout with ARCI 3.10.0 installed, use a fresh output filename.\n\n```sh\ncd examples/terminal_bench\narci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json verdict.json\n```\n\n[ARCI Compare](https://ajaysurya1221.github.io/agent-reliability-ci/compare/) can show the two normalized JSONL files or inspect the saved `arci-outcomes/1` decision. Keep the original files, the rule and each run's report. A digest detects a change to the recorded inputs. It cannot establish how the submissions were run.\n\n*Historical counts use the [derived leaderboard files](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md#provenance-and-licence). Planning figures use the stated hypothetical inputs and [launch accounting](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#budget-before-running). Dollar conversions use the [FBIL rate](https://data.indiadispatch.com/capital-markets/daily-benchmarks/fbil-usd-inr-reference-rate) of ₹92.7024 per US dollar on 11 December 2026. No customer engagement, fresh trials or model charges are represented.*\n"};
 // Read-only browser adapter. ARCI itself is the only source of verdicts.
 const ArciData = (() => {
   "use strict";
@@ -1162,7 +1398,7 @@ const ArciPlan = (() => {
     const price = fixed(input.price, 6);
     const available = fixed(input.budget, 6);
     if (!price || available === null) {
-      return { error: 'Enter an evaluation budget and a cost above ₹0 per task run to compare caps.' };
+      return { error: 'Enter a nonnegative evaluation budget and a positive cost per task run. Use the same currency and up to six decimal places.' };
     }
     const runsAt = cap => plan.tasks * (2 * cap + 1);
     const costAt = cap => BigInt(runsAt(cap)) * BigInt(price);
@@ -1184,6 +1420,13 @@ const ArciPlan = (() => {
   let copyTimeout;
   const fields = ['tasks', 'differ', 'loss', 'target', 'caps', 'block', 'pass',
     'old', 'next', 'failure', 'volume', 'budget', 'price'];
+
+  function interpretation(result) {
+    if (!result.loss) return 'Check unchanged PASS against ' + result.target / 10000 + '%. The CLI’s detection target applies only to BLOCK.';
+    if (result.loss <= result.block) return 'At or below the BLOCK limit, a BLOCK would be a wrong call under this rule.';
+    if (result.loss < result.pass) return 'This drop is between the limits. Either PASS or BLOCK is allowed.';
+    return 'At or above the PASS limit, a PASS would be a wrong call under this rule.';
+  }
 
   function renderPlan(input) {
     const result = handoff(input, privateMode);
@@ -1211,13 +1454,7 @@ const ArciPlan = (() => {
     if (privateMode) note.push('Private comparison. Run the command locally.');
     else if (!result.url) note.push('Outside the calculator grid. Use this exact CLI scenario.');
     else note.push('The calculator opens with these four inputs.');
-    if (!result.loss) {
-      note.push('Check unchanged PASS against ' + result.target / 10000 + '%. The CLI’s detection target applies only to BLOCK.');
-    } else if (result.loss <= result.block) {
-      note.push('At or below the BLOCK limit, a BLOCK would be a wrong call under this rule.');
-    } else if (result.loss < result.pass) {
-      note.push('This drop is between the limits. Either PASS or BLOCK is allowed.');
-    }
+    note.push(interpretation(result));
     get('status').textContent = note.join(' ');
   }
 
@@ -1307,7 +1544,7 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks };
+  return { init, setTasks, handoff, budget, economics, interpretation, fraction };
 })();
 
 // Project the active view onto an allowlist of aggregate values. File contents,
@@ -1349,11 +1586,11 @@ const ArciShare = (() => {
       notes
     };
   }
-  function download(blob, suffix) {
+  function download(blob, suffix, base = "arci-compare") {
     if (!blob) throw new Error("Export unavailable");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "arci-compare." + suffix;
+    link.download = base + "." + suffix;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
@@ -1363,12 +1600,15 @@ const ArciShare = (() => {
     const code = document.createElement("code");
     code.textContent = text;
     const button = document.createElement("button");
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
     button.setAttribute("aria-label", "Copy " + text.split("\n")[0]);
     button.textContent = "⧉";
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text);
         button.textContent = "✓";
+        status.textContent = "Copied.";
         setTimeout(() => { button.textContent = "⧉"; }, 1800);
       } catch {
         const range = document.createRange();
@@ -1376,10 +1616,10 @@ const ArciShare = (() => {
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        button.title = "Text selected. Use your device’s copy command.";
+        status.textContent = "Not copied. Copy the selected text manually and check it before sending.";
       }
     };
-    box.append(code, button);
+    box.append(code, button, status);
     return box;
   }
   function card(s, local) {
@@ -1447,7 +1687,688 @@ const ArciShare = (() => {
       } catch { fail(); }
     };
   }
-  return {command, prepare};
+  return {command, download, prepare};
+})();
+
+const SwitchMath = (() => {
+  'use strict';
+
+  // Keep decimal inputs exact through subtraction and aggregation. In particular,
+  // a break-even scenario must not acquire a sign from floating-point rounding.
+  const pricePlaces = 8;
+  const ratePlaces = 20;
+  const priceUnit = 10n ** BigInt(pricePlaces);
+  const full = 100n * 10n ** BigInt(ratePlaces); // 100 percentage points
+  const maxPrice = 1_000_000n * priceUnit;
+
+  function fixed(input, places, max) {
+    let text;
+    if (typeof input === 'string') {
+      text = input.trim();
+    } else if (Number.isFinite(input) && input >= 0) {
+      text = String(input);
+      // JS prints small numeric values (e.g. 0.00000001) in scientific notation.
+      if (text.includes('e-')) {
+        text = input.toFixed(places);
+        if (Number(text) !== input) return null;
+      }
+    } else {
+      return null;
+    }
+    if (text.length > 64 || !/^(?:[0-9]+|[0-9]*\.[0-9]+)$/.test(text)) return null;
+    const [whole, fraction = ''] = text.split('.');
+    if (fraction.length > places) return null;
+    const value = BigInt(whole + fraction.padEnd(places, '0'));
+    return value <= max ? value : null;
+  }
+
+  // Round only at the presentation boundary. Keep at least 18 significant
+  // digits before converting, even when the numerator is just one.
+  function ratio(value, unit) {
+    const places = unit.toString().length + 18;
+    return Number((value * 10n ** BigInt(places) / unit) + 'e-' + places);
+  }
+
+  function compute(input) {
+    const current = fixed(input?.current, pricePlaces, maxPrice);
+    const candidate = fixed(input?.candidate, pricePlaces, maxPrice);
+    if (current === null || candidate === null) {
+      return { error: 'Enter both request prices from 0 to 1,000,000 with up to eight decimal places.' };
+    }
+    const groups = input.groups;
+    if (!Array.isArray(groups) || groups.length < 1 || groups.length > 20) {
+      return { error: 'Use between 1 and 20 groups.' };
+    }
+
+    // One common denominator for all success fractions. Retain original
+    // counts for imported results (1/3 and 2/3 must sum to exactly one).
+    const inputs = [];
+    let unit = full;
+    for (const [index, group] of groups.entries()) {
+      const label = 'Group ' + (index + 1);
+      const requests = fixed(group?.volume, 0, 1_000_000_000n);
+      const penalty = fixed(group?.failure, pricePlaces, maxPrice);
+      if (!requests) {
+        return { error: label + ' needs a whole monthly volume from 1 to 1,000,000,000.' };
+      }
+      if (!penalty) {
+        return { error: label + ' needs a cost per failure above 0 and up to 1,000,000 with up to eight decimal places.' };
+      }
+      if (typeof group.critical !== 'boolean') {
+        return { error: label + ' needs a true or false critical flag.' };
+      }
+      const counted = ['oldPass', 'newPass', 'trials'].some(key => Object.hasOwn(group, key));
+      if (counted && (Object.hasOwn(group, 'oldRate') || Object.hasOwn(group, 'newRate'))) {
+        return { error: label + ' needs either trial counts or success rates. Use only one format.' };
+      }
+      const trials = counted ? fixed(group.trials, 0, 100_000n) : full;
+      if (!trials) return { error: label + ' needs a whole trial count from 1 to 100,000.' };
+      const before = counted ? fixed(group.oldPass, 0, trials) : fixed(group.oldRate, ratePlaces, full);
+      const after = counted ? fixed(group.newPass, 0, trials) : fixed(group.newRate, ratePlaces, full);
+      if (before === null || after === null) {
+        return { error: label + (counted
+          ? ' needs two whole success counts from zero to the trial count.'
+          : ' needs two success rates from 0% to 100% with up to 20 decimal places.') };
+      }
+      if (counted) unit *= trials;
+      inputs.push({ requests, penalty, before, after, trials, critical: group.critical });
+    }
+
+    const saving = current - candidate;
+    const rows = [];
+    const amount = value => ratio(value, unit * priceUnit);
+    let volume = 0n, oldSuccesses = 0n, newSuccesses = 0n;
+    let oldTotal = 0n, newTotal = 0n, exposure = 0n;
+    let critical = false;
+    for (const group of inputs) {
+      const { requests, penalty, trials } = group;
+      const before = group.before * (unit / trials);
+      const after = group.after * (unit / trials);
+      const extra = requests * (before - after);
+      const impact = penalty * extra;
+      rows.push({
+        volume: Number(requests), failure: ratio(penalty, priceUnit),
+        oldRate: ratio(100n * before, unit), newRate: ratio(100n * after, unit), critical: group.critical,
+        extra: ratio(extra, unit), impact: amount(impact),
+        net: amount(requests * unit * saving - impact),
+        breakEven: ratio(saving * 100n, penalty),
+      });
+      volume += requests;
+      oldSuccesses += requests * before;
+      newSuccesses += requests * after;
+      oldTotal += requests * (unit * current + (unit - before) * penalty);
+      newTotal += requests * (unit * candidate + (unit - after) * penalty);
+      if (group.critical && after < unit) critical = true;
+      // Each penalty varies independently. A worse case raises the cost of new
+      // failures while lowering the value of failures avoided in other groups.
+      exposure += impact < 0n ? -impact : impact;
+    }
+
+    const gross = volume * unit * saving;
+    const net = oldTotal - newTotal;
+    return {
+      volume: Number(volume), oldRate: ratio(oldSuccesses * 100n, unit * volume),
+      newRate: ratio(newSuccesses * 100n, unit * volume),
+      current: ratio(current, priceUnit), candidate: ratio(candidate, priceUnit),
+      oldTotal: amount(oldTotal), newTotal: amount(newTotal),
+      gross: amount(gross), impact: amount(gross - net), net: amount(net),
+      lowNet: amount(2n * net - exposure) / 2, highNet: amount(2n * net + exposure) / 2,
+      critical, rows,
+    };
+  }
+
+  return { compute };
+})();
+
+const SwitchPlans = (() => {
+  'use strict';
+
+  // Economic starting points only. The interval rule accepts half-point
+  // increments, 0 <= BLOCK < PASS < 100. Never round a tolerance up.
+  function suggest(breakEven) {
+    if (!Number.isFinite(breakEven) || breakEven <= 0 || breakEven >= 100) {
+      return { error: 'Choose a quality limit manually. Break-even must be above 0 and below 100 points.' };
+    }
+    if (breakEven < .5) {
+      return { error: 'The smallest interval PASS limit is 0.5 points, above this break-even loss.' };
+    }
+    const pass = Math.floor(2 * breakEven) / 2;
+    // Start BLOCK halfway to PASS, rounded down to the same grid.
+    return { block: String(Math.floor(pass) / 2), pass: String(pass) };
+  }
+
+  function plan(input) {
+    const fields = { budget: '', price: '', ...input };
+    const keys = ['tasks', 'differ', 'loss', 'block', 'pass', 'target', 'caps', 'budget', 'price'];
+    if (keys.some(key => typeof fields[key] !== 'string')) {
+      return { error: 'Fill in the comparison settings for this group.' };
+    }
+    // Use the CLI even for grid matches. The browser only checks inputs and
+    // budget. The interval planner checks feasibility and estimates power.
+    const scenario = ArciPlan.handoff(fields, true);
+    if (scenario.error) return scenario;
+    const spend = ArciPlan.budget(fields);
+    if (spend?.error) return spend;
+    if (spend) return { ...scenario, ...spend };
+
+    // Discovery plus both arms for each round, even without a price estimate.
+    const largest = Math.max(...fields.caps.split(',').map(Number));
+    const runs = Number(fields.tasks) * (2 * largest + 1);
+    return { ...scenario, runs, largest, cost: null, affordable: null };
+  }
+
+  function guidance(result) {
+    return ArciPlan.interpretation(result) + (result.loss ?
+      ' The CLI searches for losses that reach your BLOCK target. Inspect its row for your chosen loss separately.' : '');
+  }
+
+  const instructions = 'GitHub Actions template for a trusted Linux job after checkout and setup. Replace both commands with your own for the exact selected group, retaining {out}. Confirm the cap with the CLI first. Fresh runs can incur model charges.';
+  function policy(result, caps, selection) {
+    if (result.error || !selection || !caps.includes(selection) ||
+        !Number.isSafeInteger(selection) || selection < 1 || selection > (result.affordable ?? result.largest)) return '';
+    // v3.10.0. Only validated numerics are interpolated. Never include uploaded
+    // task IDs, group labels, credentials or commands supplied by users.
+    return [
+      '- name: Check the selected group',
+      '  uses: ajaysurya1221/agent-reliability-ci@0deae733bc848606a06abeb7fc09bc550abdad49',
+      '  with:',
+      '    mode: check-change',
+      '    rule: interval',
+      "    baseline: 'REPLACE_BASELINE_COMMAND {out}'",
+      "    candidate: 'REPLACE_CANDIDATE_COMMAND {out}'",
+      '    format: junit',
+      "    max-rounds: '" + selection + "'",
+      "    block-above: '" + ArciPlan.fraction(result.block) + "'",
+      "    pass-below: '" + ArciPlan.fraction(result.pass) + "'",
+      "    allow-inconclusive: 'false'",
+      "    redact-task-ids: 'true'",
+      "    upload-evidence: 'false'",
+    ].join('\n');
+  }
+  return { plan, suggest, guidance, policy, instructions };
+})();
+
+const SwitchBrief = (() => {
+  'use strict';
+
+  // Rates in these examples are assumptions, independent of the benchmark.
+  const row = (name, volume = '', failure = '', oldRate = '', newRate = '', critical = false) =>
+    ({ name, volume, failure, oldRate, newRate, critical });
+
+  function scenario(source) {
+    switch (source) {
+      case 'support':
+        return { unit: 'INR', current: '2', candidate: '1', rows: [
+          row('FAQ', 80000, 10, 95, 95.5),
+          row('Billing', 20000, 500, 95, 93),
+        ] };
+      case 'invoices':
+        return { unit: 'USD', current: '0.08', candidate: '0.03', rows: [
+          row('Extraction', 48000, 2, 98, 98),
+          row('Payment routing', 2000, 100, 100, 99.9, true),
+        ] };
+      case 'coding':
+        return { unit: 'USD', current: '0.12', candidate: '0.05', rows: [
+          row('Completions', 150000, .4, 92, 91),
+          row('Refactors', 5000, 8, 91, 90.5),
+        ] };
+      case 'terminal':
+        return { unit: 'INR', current: '2', candidate: '1', rows: [
+          row('Other tasks', 44000, 10),
+          row('Windows install', 1000, 70, '', '', true),
+        ] };
+      default:
+        return { unit: 'INR', current: '', candidate: '', rows: [row('Group 1')] };
+    }
+  }
+
+  function groups(comparison, assignment, count) {
+    if (!Number.isInteger(count) || count < 1 || count > 20 || !Array.isArray(assignment)) return null;
+    const totals = Array.from({ length: count }, () => ({ oldPass: 0, newPass: 0, trials: 0 }));
+    if (!comparison || comparison.errors || assignment.length !== comparison.tasks.length) return null;
+    for (const [index, task] of comparison.tasks.entries()) {
+      if (!Number.isInteger(assignment[index]) || assignment[index] < 0 || assignment[index] >= count) return null;
+      const total = totals[assignment[index]];
+      if (!total) return null;
+      total.oldPass += task.oldPass;
+      total.newPass += task.newPass;
+      total.trials += comparison.roundCount;
+    }
+    return totals;
+  }
+
+  function decision(s) {
+    if (s.critical) return ['Hold the switch', 'A must-succeed group has candidate failures. Resolve those first, even if the total looks profitable.'];
+    if (s.net <= 0) return ['Hold the switch', s.net === 0 ? 'The two options break even before migration costs.' :
+      s.gross > 0 ? 'Extra failure costs outweigh the lower request price.' : 'The replacement costs at least as much per request and increases total costs.'];
+    if (s.lowNet <= 0) return ['Test the assumptions', 'The projected gain disappears under plausible changes to failure costs. Verify those costs first.'];
+    return ['Test the switch', s.gross > 0 ? 'Projected savings survive the cost stress test. Check quality on fresh trials before release.' :
+      'Only quality gains pay for this switch. Confirm them on fresh trials before release.'];
+  }
+
+  const number = (x, digits = 4) => x !== 0 && Math.abs(x) < 10 ** -digits
+    ? x.toExponential(2) : x.toLocaleString('en-US', { maximumFractionDigits: digits });
+  function money(unit, amount, precise = false) {
+    const symbol = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }[unit];
+    const magnitude = Math.abs(amount);
+    const digits = precise ? 8 : 2;
+    const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits : number(magnitude, digits);
+    return (amount < 0 ? '−' : '') + symbol + value;
+  }
+
+  function threshold(r) {
+    if (r.breakEven <= 0) return 'No positive loss is affordable at this request price.';
+    if (r.breakEven >= 100) return 'Price savings cover even a 100-point loss in this cost model.';
+    return 'Break-even loss ' + number(r.breakEven) + ' percentage points.';
+  }
+
+  // Solve net = 0 for the recovery cost in the largest source of new
+  // failure spend, holding all other costs and success rates fixed.
+  function tippingPoint(s, unit) {
+    const index = s.rows.reduce((i, r, j) => r.impact > s.rows[i].impact ? j : i, 0);
+    const r = s.rows[index];
+    if (r.extra <= 0) return null;
+    const price = r.failure + s.net / r.extra;
+    const condition = price > 0
+      ? 'reaches the break-even point for the whole switch at about ' + money(unit, price) + ' per failure, keeping other inputs fixed.'
+      : 'cannot make the switch profitable even if those failures cost nothing.';
+    return { index, detail: condition + (s.critical ? ' The mandatory check still applies.' : '') };
+  }
+
+  function testCost(plan, unit) {
+    if (plan.error) return plan.error;
+    const prefix = `Up to ${number(plan.runs)} task runs at ${plan.largest} rounds including discovery.`;
+    if (plan.cost === null) return prefix + ' Add a price and budget to check affordability.';
+    const fit = plan.affordable ? `Largest affordable listed cap: ${plan.affordable} rounds.` : 'No listed cap fits this budget.';
+    return `${prefix} Estimated cost ${money(unit, plan.cost)}. ${fit}`;
+  }
+
+  // Only normalized quantities enter the export. In particular, do not spread
+  // a user row or copy the DOM, which can contain confidential names.
+  function report(s, unit, origin, planning) {
+    const cash = value => money(unit, value);
+    const [title, reason] = decision(s);
+    const sections = [
+      ['ARCI Switch · ' + title, reason, origin,
+        `${cash(s.net)} monthly net savings on ${number(s.volume)} requests (${unit}).`,
+        `Current monthly cost ${cash(s.oldTotal)} → replacement ${cash(s.newTotal)}, including failures. Request prices ${money(unit, s.current, true)} → ${money(unit, s.candidate, true)}.`,
+        `Model savings ${cash(s.gross)} minus change in failure costs ${cash(s.impact)}. Volume-weighted success ${number(s.oldRate)}% → ${number(s.newRate)}%.`],
+      ['Monthly impact by group', ...s.rows.map((r, i) =>
+        `Group ${i+1} · ${number(r.volume)} requests · ${money(unit, r.failure, true)} per failure · success ${number(r.oldRate)}% → ${number(r.newRate)}%. ` +
+        `Change in failures ${number(r.extra)}, net savings ${cash(r.net)}. ${threshold(r)}` +
+        (r.critical ? ' Must succeed.' : ''))],
+      ['Sensitivity and limits',
+        `Savings range from ${cash(s.lowNet)} to ${cash(s.highNet)} when each failure cost varies independently by ±50%. Rates stay fixed. This range is a scenario, not a confidence interval.`,
+        'Estimates assume the supplied traffic mix and representative success rates. They exclude migration costs and sampling uncertainty. Group labels follow input order. Values are rounded for display.'],
+    ];
+    const pivot = tippingPoint(s, unit);
+    if (pivot) sections[2].splice(1, 0, 'Group ' + (pivot.index + 1) + ' ' + pivot.detail);
+    if (planning) {
+      const { index, plan, price, budget } = planning;
+      const lines = ['Fresh test · Group ' + (index + 1)];
+      if (plan.error) lines.push('No complete plan. ' + plan.error);
+      else {
+        if (plan.cost !== null) lines.push(`Budget ${cash(budget)}, ${money(unit, price, true)} per task run.`);
+        lines.push(testCost(plan, unit), plan.command, SwitchPlans.guidance(plan),
+          'Use a separately measured same-version disagreement rate. The funding estimate cannot establish power. The interval rule is opt-in.');
+        if (planning.step) lines.push(SwitchPlans.instructions, planning.step);
+      }
+      sections.push(lines);
+    } else sections.push(['Fresh test', 'No test budget selected. Measure same-version disagreement before planning.']);
+    sections.push(['Release policy',
+      'Freeze the task list, grader, group, interval limits and one feasible cap before fresh paired trials. Run mandatory checks separately. Clear caches and state between attempts.',
+      'PASS (0) allows review only if mandatory checks succeed and the cost assumptions still hold. BLOCK (1) keeps the baseline. INCONCLUSIVE (2) holds for review. ERROR (3) requires diagnosis. Never retry until a pass.',
+      'This is a business scenario. It gives no statistical release verdict or joint guarantee across groups.']);
+    return sections;
+  }
+  const markdown = sections => sections.map(([heading, ...lines], i) =>
+    (i ? '## ' : '# ') + heading + '\n\n' + lines.map(line =>
+      line.startsWith('arci plan ') || line.startsWith('- name:') ? line.replace(/^/gm, '    ') : line).join('\n\n')).join('\n\n') + '\n';
+
+  return { row, scenario, groups, decision, number, money, threshold, tippingPoint, testCost, report, markdown };
+})();
+
+const ArciSwitch = (() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const el = key => id('sw-' + key);
+  const text = (key, value) => { el(key).textContent = value; };
+  const node = (tag, content, cls) => {
+    const item = document.createElement(tag);
+    if (content !== undefined) item.textContent = content;
+    if (cls) item.className = cls;
+    return item;
+  };
+  const { number, money, threshold } = SwitchBrief;
+  const pageSize = 12;
+  let comparison, local, rows, assignment, totals, page, summary, planning;
+  const fromRuns = () => el('source').value === 'runs';
+  const groupName = i => rows[i].name.trim() || 'Group ' + (i + 1);
+  const keys = ['tasks','differ','loss','target','caps','block','pass','budget','price'];
+  const setOptions = (menu, current) => {
+    menu.replaceChildren(...rows.map((_, i) => new Option((i + 1) + ' · ' + groupName(i), String(i))));
+    menu.value = String(current);
+  };
+
+  function showAssignments() {
+    const query = el('search').value.toLowerCase();
+    const indices = [];
+    comparison.tasks.forEach(({id}, i) => {
+      if (id.toLowerCase().includes(query)) indices.push(i);
+    });
+    const start = page * pageSize;
+    el('mapping').replaceChildren(...indices.slice(start, start + pageSize).map(i => {
+      const { id, oldPass, newPass } = comparison.tasks[i];
+      const label = node('label');
+      const menu = node('select');
+      setOptions(menu, assignment[i]);
+      menu.onchange = () => {
+        assignment[i] = Number(menu.value);
+        recount();
+        resetPlan();
+        update();
+      };
+      label.append(node('bdi', id), node('span', oldPass + ' → ' + newPass + ' successes'), menu);
+      return label;
+    }));
+    text('page', indices.length ? `${start+1}–${Math.min(start+pageSize, indices.length)} of ${indices.length}` : 'No matches');
+    el('prev').disabled = !page;
+    el('next').disabled = start + pageSize >= indices.length;
+  }
+
+  function recount() {
+    if (!fromRuns()) return;
+    totals = SwitchBrief.groups(comparison, assignment, rows.length);
+    if (!totals) return;
+    totals.forEach(({ trials, oldPass, newPass }, i) => {
+      const row = el('rows').children[i];
+      for (const [key, passes] of [['oldRate', oldPass], ['newRate', newPass]]) {
+        row.querySelector('[data-field=' + key + ']').value = trials ? number(100 * passes / trials) : '—';
+      }
+      row.querySelector('small').textContent = `${trials / comparison.roundCount} tasks · ${trials} pairs`;
+      const remove = row.querySelector('button');
+      remove.disabled = trials > 0;
+      remove.title = trials ? 'Move these tasks before removing the group.' : '';
+    });
+  }
+
+  function editor(row, index) {
+    const box = node('div', undefined, 'sw-row');
+    function field(key, title) {
+      const label = node('label', title);
+      const input = node('input');
+      input.dataset.field = key;
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', 'Group ' + (index + 1) + ' · ' + title);
+      if (key === 'critical') {
+        input.type = 'checkbox';
+        input.checked = row.critical;
+        label.className = 'sw-check';
+        label.prepend(input);
+      } else {
+        input.maxLength = key === 'name' ? 48 : 26;
+        if (key !== 'name') input.inputMode = key === 'volume' ? 'numeric' : 'decimal';
+        input.readOnly = fromRuns() && key.endsWith('Rate');
+        input.value = row[key];
+        label.append(input);
+      }
+      input.oninput = () => {
+        if (input.readOnly) return;
+        row[key] = key === 'critical' ? input.checked : input.value;
+        if (key === 'name') {
+          setOptions(el('group'), el('group').selectedIndex);
+          if (fromRuns()) showAssignments();
+        }
+        update();
+      };
+      box.append(label);
+    }
+    field('name', 'Group ' + (index + 1));
+    field('volume', 'Requests / month');
+    field('failure', 'Cost per failure');
+    field('oldRate', 'Current pass %');
+    field('newRate', 'New pass %');
+    field('critical', 'Must succeed');
+    const remove = node('button', '×');
+    remove.setAttribute('aria-label', 'Remove group ' + (index + 1));
+    remove.hidden = rows.length === 1;
+    remove.onclick = () => {
+      if (fromRuns() && assignment.includes(index)) return;
+      assignment = assignment.map(i => i > index ? i - 1 : i);
+      rows.splice(index, 1);
+      rebuild();
+      el('add').focus();
+    };
+    const detail = node('div', undefined, 'sw-effect');
+    detail.append(node('small'), node('strong'), node('span'));
+    box.append(remove, detail);
+    return box;
+  }
+
+  function rebuild() {
+    el('rows').replaceChildren(...rows.map(editor));
+    setOptions(el('group'), 0);
+    el('add').disabled = rows.length >= (fromRuns() ? Math.min(comparison.taskCount, 20) : 20);
+    if (fromRuns() && !comparison.errors) {
+      recount();
+      showAssignments();
+    } else el('mapping').replaceChildren();
+    resetPlan();
+    update();
+  }
+
+  function resetPlan() {
+    const index = el('group').selectedIndex;
+    const initial = { target: '80', caps: '3,5,10,20,30', loss: '0',
+      tasks: totals ? String(totals[index].trials / comparison.roundCount) : '' };
+    for (const key of keys) el(key).value = initial[key] ?? '';
+    el('tasks').readOnly = !!totals;
+  }
+
+  function showPolicy() {
+    text('step', '');
+    if (!planning || planning.plan.error) return;
+    const {plan, caps} = planning;
+    planning.step = SwitchPlans.policy(plan, caps, Number(el('cap').value));
+    if (planning.step) el('step').append(node('p', SwitchPlans.instructions), ArciShare.command(planning.step));
+  }
+
+  function planTest() {
+    text('plan', '');
+    text('threshold', '');
+    el('ci').hidden = true;
+    el('cap').replaceChildren(new Option('Choose after planning', ''));
+    text('step', '');
+    el('suggest').onclick = null;
+    planning = null;
+    if (!summary || summary.error) return;
+    const index = el('group').selectedIndex;
+    const row = summary.rows[index];
+    const suggestion = SwitchPlans.suggest(row.breakEven);
+    const fields = Object.fromEntries(keys.map(key => [key, el(key).value]));
+    const advice = suggestion.error || `Suggested BLOCK ${suggestion.block} and PASS ${suggestion.pass} points. PASS rounds down to the half-point grid. BLOCK starts at half that limit, rounded down. Choose stricter limits if needed.`;
+    text('threshold', threshold(row) + ' ' + advice);
+    el('suggest').hidden = !!suggestion.error;
+    el('suggest').onclick = () => {
+      if (suggestion.error) return;
+      el('block').value = suggestion.block;
+      el('pass').value = suggestion.pass;
+      planTest();
+    };
+    const plan = SwitchPlans.plan(fields);
+    if (!plan.error && Number(fields.pass) > row.breakEven) {
+      plan.error = 'PASS would allow more loss than this group can afford. Tighten the margin or choose a different quality test.';
+    }
+    const caps = fields.caps.split(',').map(Number);
+    if (!plan.error || fields.differ.trim() || fields.budget.trim() || fields.price.trim()) {
+      planning = { index, plan, caps, price: Number(fields.price), budget: Number(fields.budget) };
+    }
+    el('plan').append(node('p', SwitchBrief.testCost(plan, el('unit').value)));
+    if (!plan.error) {
+      el('plan').append(node('p', SwitchPlans.guidance(plan)),
+        node('p', 'Run this local simulation to check feasibility and power. A cap that fits your budget can still be refused. This command makes no model calls.'),
+        ArciShare.command(plan.command));
+      el('ci').hidden = false;
+      for (const cap of caps) {
+        const option = new Option(String(cap), String(cap));
+        option.disabled = cap > (plan.affordable ?? plan.largest);
+        el('cap').append(option);
+      }
+    }
+    el('plan').classList.toggle('sw-warn', !!plan.error || plan.affordable === 0);
+  }
+
+  function update() {
+    const incomplete = fromRuns() && comparison.errors;
+    let error = '';
+    if (incomplete) error = `${incomplete} of ${comparison.pairs} pairs are incomplete. Resolve missing or errored observations before projecting costs.`;
+    else if (fromRuns() && !totals) error = 'The assignment is incomplete. Reset inputs before continuing.';
+    else if (totals?.some(t => !t.trials)) error = 'Assign at least one task to every group or remove empty groups.';
+    summary = error ? { error } : SwitchMath.compute({
+      current: el('current').value, candidate: el('candidate').value,
+      groups: totals ? rows.map(({volume, failure, critical}, i) => ({ volume, failure, critical, ...totals[i] })) : rows,
+    });
+    const invalid = !!summary.error;
+    text('error', summary.error || '');
+    el('error').hidden = !invalid;
+    el('editor').hidden = !!incomplete;
+    el('result').hidden = el('analysis').hidden = invalid;
+    el('assign').hidden = !fromRuns() || !!incomplete;
+    id('switchPrint').replaceChildren();
+    id('briefPreview').replaceChildren();
+    for (const detail of el('rows').querySelectorAll('.sw-effect')) {
+      detail.querySelector('strong').textContent = '';
+      detail.querySelector('span').textContent = '';
+    }
+    if (!id('switch').hidden) enableBrief();
+    planTest();
+    if (invalid) {
+      for (const key of ['net','title','advice','driver','pivot','weight','range','gross','impact','balance']) text(key, '');
+      return;
+    }
+    const s = summary;
+    const cash = n => money(el('unit').value, n);
+    const [title, advice] = SwitchBrief.decision(s);
+    text('title', title);
+    text('advice', advice);
+    const pivot = SwitchBrief.tippingPoint(s, el('unit').value);
+    text('driver', pivot ?
+      groupName(pivot.index) + ' adds ' + cash(s.rows[pivot.index].impact) + ' in failure costs per month.' : '');
+    text('pivot', pivot ? groupName(pivot.index) + ' ' + pivot.detail : '');
+    text('net', cash(Math.abs(s.net)) + (s.net < 0 ? ' more / month' : ' saved / month'));
+    el('result').classList.toggle('sw-hold', s.critical || s.net <= 0);
+    text('gross', cash(s.gross));
+    text('impact', cash(s.impact));
+    text('balance', cash(s.net));
+    text('weight', `Weighted success ${number(s.oldRate)}% → ${number(s.newRate)}% across ${number(s.volume)} monthly requests. Scenario only.`);
+    text('range', `Monthly savings could range from ${cash(s.lowNet)} to ${cash(s.highNet)}. Total monthly cost at your inputs goes from ${cash(s.oldTotal)} to ${cash(s.newTotal)}.`);
+    s.rows.forEach((r, i) => {
+      const detail = el('rows').children[i].querySelector('.sw-effect');
+      detail.querySelector('strong').textContent = cash(r.net) + ' net';
+      detail.querySelector('strong').classList.toggle('sw-warn', r.net < 0);
+      detail.querySelector('span').textContent = number(Math.abs(r.extra)) +
+        (r.extra < 0 ? ' fewer' : ' extra') + ' failures per month. ' + threshold(r);
+    });
+  }
+
+  function load() {
+    const source = el('source').value;
+    const terminal = fromRuns() && !local;
+    const scenario = SwitchBrief.scenario(terminal ? 'terminal' : source);
+    rows = scenario.rows;
+    for (const key of ['unit','current','candidate']) el(key).value = scenario[key];
+    page = 0;
+    el('search').value = '';
+    el('planning').open = el('assign').open = false;
+    totals = null;
+    assignment = fromRuns() ? comparison.tasks.map(task =>
+      terminal && task.id === 'install-windows-3.11' ? 1 : 0) : [];
+    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Terminal-Bench · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds · all supplied trials` :
+      source === 'blank' ? 'Manual scenario · local only' : 'Illustrative assumptions · editable');
+    rebuild();
+  }
+
+  function reset(data, privateMode) {
+    comparison = data;
+    local = privateMode;
+    el('source').querySelector('[value=runs]').textContent = local ? 'My saved runs' : 'Terminal-Bench comparison';
+    el('source').value = local && data ? 'runs' : 'support';
+    id('enquiry').open = true;
+    id('reviewExample').open = false;
+    for (const field of id('enquiry').querySelectorAll('select')) field.selectedIndex = 0;
+    draft();
+    load();
+  }
+
+  function enableBrief() {
+    id('shareLabel').textContent = 'Brief';
+    id('shareLabel').closest('button').disabled = !!summary.error;
+  }
+
+  function briefContent() {
+    if (summary.error) return null;
+    return SwitchBrief.report(summary, el('unit').value, el('origin').textContent, planning);
+  }
+
+  function present(target, sections) {
+    target.replaceChildren();
+    for (const [heading, ...lines] of sections) {
+      target.append(node('h3', heading), ...lines.map(line =>
+        node(line.startsWith('arci plan ') || line.startsWith('- name:') ? 'code' : 'p', line)));
+    }
+  }
+
+  function preview() {
+    const sections = briefContent();
+    if (!sections) return;
+    present(id('briefPreview'), sections);
+    id('brief').showModal();
+  }
+
+  function openTerminal() {
+    if (local) return;
+    el('source').value = 'runs';
+    load();
+  }
+
+  function draft() {
+    const request = [
+      'ARCI Switch — written review request', '',
+      'I would like a written review for one agent and one suite.',
+      'Change · ' + id('requestKind').value, 'Evidence · ' + id('requestData').value,
+      'Quote currency · ' + id('requestMoney').value,
+      'Please confirm availability, what to redact and how to pay privately. No call needed.',
+    ].join('\n');
+    const box = ArciShare.command(request);
+    box.querySelector('button').setAttribute('aria-label', 'Copy private enquiry');
+    id('draft').replaceChildren(box);
+  }
+
+  el('source').onchange = el('reset').onclick = load;
+  el('add').onclick = () => {
+    rows.push(SwitchBrief.row('Group ' + (rows.length + 1)));
+    if (fromRuns()) el('assign').open = true;
+    rebuild();
+    el('rows').lastElementChild.querySelector('input').focus();
+  };
+  el('search').oninput = () => { page = 0; showAssignments(); };
+  el('prev').onclick = () => { page--; showAssignments(); };
+  el('next').onclick = () => { page++; showAssignments(); };
+  el('group').onchange = () => { resetPlan(); planTest(); };
+  for (const key of keys) el(key).oninput = planTest;
+  el('cap').onchange = showPolicy;
+  el('unit').onchange = el('current').oninput = el('candidate').oninput = update;
+  el('export').onclick = preview;
+  id('enquiry').onchange = draft;
+  id('saveBrief').onclick = () => {
+    const report = SwitchBrief.markdown(briefContent());
+    ArciShare.download(new Blob([report], { type: 'text/markdown;charset=utf-8' }), 'md', 'arci-switch');
+  };
+  id('printBrief').onclick = () => { id('brief').close(); window.print(); };
+  window.addEventListener('beforeprint', () => {
+    if (!id('switch').hidden) present(id('switchPrint'), briefContent() || [['Incomplete scenario', 'Check inputs before exporting.']]);
+  });
+  return { reset, enableBrief, preview, openTerminal };
 })();
 
 // All user-supplied strings go through text nodes. No URL state or persistence.
@@ -1694,7 +2615,11 @@ const ArciShare = (() => {
   }
 
   function view(key, focus = true) {
-    for (const section of ["overview", "replay", "plan"]) $(section).hidden = section !== key;
+    for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
+    set("shareLabel", local ? "Export" : "Share");
+    set("brandName", key === "switch" ? "Switch" : "Compare");
+    $("shareLabel").closest("button").disabled = false;
+    if (key === "switch") ArciSwitch.enableBrief();
     for (const tab of document.querySelectorAll("nav button")) {
       if (tab.dataset.view === key) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
@@ -1713,15 +2638,18 @@ const ArciShare = (() => {
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
     set("shareLabel", local ? "Export" : "Share");
     for (const button of document.querySelectorAll("[data-view]")) {
-      button.hidden = (button.dataset.view === "overview" && !c) || (button.dataset.view === "replay" && !r);
+      button.hidden = (["overview", "switch"].includes(button.dataset.view) && !c) ||
+        (button.dataset.view === "replay" && !r);
     }
     $("find").value = "";
     for (const id of ["taskName", "trialDetail", "map", "mapHint", "rows", "legend", "recordInfo", "readout", "printout"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
     ArciPlan.setTasks((c || r).taskCount, local);
+    const stayInSwitch = local && c && !$("switch").hidden;
+    ArciSwitch.reset(c, local);
     ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
-    view(c ? "overview" : "replay", focus);
+    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus);
   }
 
   let single = false, ticket = 0;
@@ -1792,12 +2720,20 @@ const ArciShare = (() => {
     $("commands").append(make("h3", name), ArciShare.command(cmd));
   }
   const demo = () => activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false);
-  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => view(b.dataset.view);
+  for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
+    if (b.id === "priceDemo") ArciSwitch.openTerminal();
+    view(b.dataset.view);
+  };
   for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => {
     switch (b.dataset.action) {
       case "demo": demo(); break;
-      case "share": $("exporter").showModal(); break;
-      case "review": $("review").showModal(); break;
+      case "share": $("switch").hidden ? $("exporter").showModal() : ArciSwitch.preview(); break;
+      case "review":
+        if ($("brief").open) $("brief").close();
+        $("enquiry").open = true;
+        $("review").showModal();
+        $("review").scrollTop = 0;
+        break;
       case "import": mode(false); $("importer").showModal(); break;
       case "close": b.closest("dialog").close(); break;
     }
@@ -1806,9 +2742,25 @@ const ArciShare = (() => {
     clearFiles();
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     if (local) demo();
+    else ArciSwitch.reset(Demo.comparison, false);
   });
   ArciPlan.init();
   activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, false);
+  function shortcut() {
+    if (location.hash === "#switch" && comparison) view("switch");
+    if (location.hash === "#switch-example" && !local) {
+      ArciSwitch.openTerminal();
+      view("switch");
+    }
+    if (location.hash === "#review") {
+      $("enquiry").open = true;
+      $("review").showModal();
+      $("requestKind").focus();
+    }
+  }
+  if (!location.hash && document.body.dataset.start === "switch") view("switch", false);
+  shortcut();
+  window.addEventListener("hashchange", shortcut);
 })();
 </script>
 </body>
