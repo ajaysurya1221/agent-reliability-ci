@@ -28,6 +28,11 @@ async function siteJourney(page) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       document.querySelector("#landing").getBoundingClientRect().height > 0 &&
       document.querySelector("#landing").innerText.includes("98,000")), "Landing page at " + width + "px");
+    assert(await page.evaluate(() => {
+      const digits = document.createRange();
+      digits.selectNodeContents(document.querySelector("#shift"));
+      return digits.getClientRects().length === 1;
+    }), "Keep the slider value on one line at " + width + "px");
   }
   assert.equal(await page.evaluate(() => document.querySelector("#mix").value), "200");
   const pdf = await page.send("Page.printToPDF", {printBackground:true});
