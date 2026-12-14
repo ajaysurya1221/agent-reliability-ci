@@ -56,6 +56,13 @@ try {
     return new URL(document.querySelector("#plan-calculator").href).search;
   });
   assert.equal(params, "?tasks=200&differ=5&loss=10&target=90");
+  // The Space runs in an iframe. GitHub refuses to render inside that frame.
+  assert.deepEqual(await page.evaluate(() => [...document.links]
+    .filter(a => /^https?:$/.test(a.protocol) &&
+      (a.target !== "_blank" || !a.relList.contains("noopener") || !a.relList.contains("noreferrer")))
+    .map(a => a.href)), [], "External links must leave the embedded comparison open");
+  assert.equal(await page.evaluate(() => document.querySelector('a[href="#main"]').target), "");
+  console.log("PASS external links open separately and in-page navigation stays local");
   await page.goto(file("pages/index.html").href + params);
   assert.deepEqual(await page.evaluate(() => [
     document.querySelector("#bootFail").hidden,document.querySelector("#tasks").value,
