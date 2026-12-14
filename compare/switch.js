@@ -433,5 +433,16 @@ const ArciSwitch = (() => {
   window.addEventListener('beforeprint', () => {
     if (!id('switch').hidden) present(id('switchPrint'), briefContent() || [['Incomplete scenario', 'Check inputs before exporting.']]);
   });
-  return { reset, enableBrief, preview, openTerminal, start };
+  // A required workflow is meaningful before prices have been entered. Never
+  // transfer requirements from a manual scenario to the active comparison.
+  function requiredTasks(active) {
+    const ids = new Set();
+    if (active && active === comparison && fromRuns()) {
+      comparison.tasks.forEach((task, i) => {
+        if (rows[assignment[i]]?.critical) ids.add(task.id);
+      });
+    }
+    return ids;
+  }
+  return { reset, enableBrief, preview, openTerminal, start, requiredTasks };
 })();

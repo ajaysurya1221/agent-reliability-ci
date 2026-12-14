@@ -17,6 +17,153 @@ const index = file("space/index.html");
 assert.equal(digest(index), digest(file("pages/compare/index.html")));
 assert.ok(readFileSync(index, "utf8") === build(), "Stage the current public page before testing");
 
+async function investigationJourney(page) {
+  await page.goto(file("site/index.html").href);
+  await page.emulate({reducedMotion:"reduce"});
+  const read = id => page.evaluate(id => document.getElementById(id).textContent, id);
+  const click = selector => page.evaluate(s => document.querySelector(s).click(), selector);
+  const edit = values => page.evaluate(values => {
+    for (const [id,value] of Object.entries(values)) {
+      const e = document.getElementById(id);
+      e.value = value;
+      e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", {bubbles:true}));
+    }
+  }, values);
+  await page.click("#explore");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
+  assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll("#invRows bdi"), b => b.textContent)),
+    ["install-windows-3.11", "dna-insert", "raman-fitting"]);
+  assert.match(await read("invNote"), /10 of 24/);
+  assert.match(await read("invRows"), /Required workflow/);
+  await page.evaluate(() => document.querySelector("#invRows button").focus());
+  await page.key("Enter");
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#trialDetail tbody tr").length), 5);
+  await page.key("Escape");
+  await click("#invList");
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length),18);
+  await click("#invList");
+  await click("#contrast > summary");
+  assert.match(await read("contrast"), /8\/12/);
+  for (const width of [320,390,768,1280]) {
+    await page.setViewport({width, height:844, mobile:width < 600});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await click("#invPlan");
+    await edit({"rk-cost":"3","rk-overhead":"2","rk-budget":"3000"});
+    assert.match(await read("rk-money"), /2,959.*2,959.*\n.*same amount/);
+    await edit({"rk-overhead":"3"});
+    assert.match(await read("rk-money"), /2,970.*within budget.*3,228.*over budget.*\n.*258 more/);
+    await edit({"rk-baseline":"90","rk-candidate":"80","rk-agreement":"88"});
+    assert.match(await read("rk-command"), /--tasks 3 .*--agreement 22\/25.*--max-rounds 134/);
+    await click("#rk-preview");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      document.activeElement.id === "rk-report"), "Recheck layout and preview focus at " + width);
+    assert.match(await read("rk-report"), /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task executions: 807/);
+    await click("#rk-preview");
+    await click("#rk-back");
+  }
+  assert.equal(await read("rk-all-runs"), "979");
+  assert.match(await read("rk-delta"), /17.6% fewer.*258 more/);
+  await click("#invPlan");
+  await edit({"rk-rule":"interval"});
+  assert.equal(await read("rk-command"), "");
+  await edit({"rk-differ":"10"});
+  assert.match(await read("rk-command"), /--rule interval --tasks 3 .*--differ 1\/10 /);
+  await click("#rk-preview");
+  await click("#rk-back");
+  await click("#invList");
+  await click("#invRows input");
+  await click("#invRows tr:nth-child(4) input");
+  assert.equal(await read("invCount"), "3 tasks selected");
+  assert(await page.evaluate(() => !document.querySelector("#rk-differ").value &&
+    document.querySelector("#rk-cost").value === "3" && document.querySelector("#rk-export").hidden));
+  assert.equal(await read("rk-command"), "");
+  assert.equal(await read("rk-report"), "");
+
+  await click("#overview [data-action=import]");
+  await click("#onboarding > summary");
+  for (const [format,pattern] of [["prompts",/--prompt 1/], ["providers",/--provider new/],
+    ["separate",/promptfoo old.json/], ["inspect",/--score match/], ["harbor",/harbor jobs/], ["junit",/arci verdict-rule/]]) {
+    await edit({"on-source":format});
+    assert.match(await read("commands"), pattern);
+  }
+  const open = bad => page.evaluate(async bad => {
+    const row = (i, outcome) => JSON.stringify({task_id:"private-canary-" + String(i).padStart(2,"0"), outcome});
+    for (const key of ["oldFile","newFile"]) {
+      const data = Array.from({length:31}, (_,i) => row(i,key === "oldFile" && i ? "pass" : "fail")).join("\n");
+      const dt = new DataTransfer();
+      dt.items.add(new File([bad ? "malformed" : data],"confidential-canary.jsonl"));
+      const field = document.getElementById(key);
+      field.files = dt.files;
+      field.dispatchEvent(new Event("change"));
+    }
+    await document.querySelector("#openFile").onclick();
+  }, bad);
+  await open(false);
+  assert.match(await read("invCount"), /^0 tasks/);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length),5);
+  await click("#invList");
+  await click("#invNext");
+  await click("#invSelect");
+  assert.equal(await read("invCount"), "6 tasks selected");
+  await click("#invPrev");
+  await click("#invRows input");
+  await click("#filters [data-filter=same]");
+  assert.equal(await read("invCount"), "7 tasks selected");
+  await click("#priceDemo");
+  await click("#sw-add");
+  await page.evaluate(() => {
+    const group = document.querySelector("#sw-mapping select");
+    group.value = "1";
+    group.dispatchEvent(new Event("change", {bubbles:true}));
+    document.querySelectorAll("#sw-rows [data-field=critical]")[1].click();
+  });
+  await click("#home");
+  assert.match(await read("invRows"), /^private-canary-00.*Required workflow/);
+  await click("#priceDemo");
+  await edit({"sw-source":"blank"});
+  await click("#home");
+  assert.doesNotMatch(await read("invRows"), /Required workflow/);
+  assert.equal(await read("invCount"), "7 tasks selected");
+  await click("#overview [data-action=import]");
+  await open(true);
+  assert(await read("importError"));
+  await page.key("Escape");
+  await click("#invPlan");
+  await edit({"rk-cost":"12.765432","rk-candidate":"80","rk-baseline":"90"});
+  await click("#rk-preview");
+  const result = await page.evaluate(async () => {
+    let filename, report;
+    const old = HTMLAnchorElement.prototype.click;
+    const create = URL.createObjectURL;
+    try {
+      URL.createObjectURL = blob => { report = blob.text(); return create.call(URL, blob); };
+      HTMLAnchorElement.prototype.click = function () { filename = this.download; };
+      document.querySelector("#rk-download").click();
+      return [filename, await report, document.querySelector("#rk-report").textContent,
+        document.querySelector("#rk-command").textContent, history.state, location.href,
+        document.title, ...Array.from(document.links, a => a.href)];
+    } finally {
+      HTMLAnchorElement.prototype.click = old;
+      URL.createObjectURL = create;
+    }
+  });
+  assert.equal(result[0], "arci-investigation.md");
+  assert.equal(result[1],result[2]);
+  assert.match(result[1], /Selected tasks: 7/);
+  assert.match(result[3], /--tasks 7 /);
+  assert.equal(result[4], null);
+  assert.doesNotMatch(JSON.stringify(result), /canary|12\.765432/);
+  await click("#rk-back");
+  await click("#invClear");
+  assert.equal(await read("rk-report"), "");
+  await click("#invSelect");
+  await page.goto("about:blank");
+  await page.goto(file("site/index.html").href);
+  assert.equal(await read("invCount"), "3 tasks selected");
+  assert.doesNotMatch(await read("invRows"), /canary/);
+  console.log("PASS investigation, keyboard, mobile, costs, re-selection, workflow veto, private export and new session");
+}
+
 async function siteJourney(page) {
   const site = file("site/index.html");
   assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the ARCI site");
@@ -479,6 +626,8 @@ try {
     document.querySelector("nav [data-view=plan]").click();
     const tasks = el("plan-tasks").value;
     el("plan-example").click();
+    if (el("plan-command").textContent || el("rk-command").textContent || !el("rk-work").hidden ||
+      !el("invActions").hidden || !el("rk-empty").textContent.includes("Resolve")) throw Error("Incomplete recheck");
     return {
       duplicate, incomplete, tasks, link: el("plan-calculator").getAttribute("href"),
       injected: !!document.querySelector("img:not(.brand img)"), summary: el("printout").innerText,
@@ -496,6 +645,7 @@ try {
   const pdf = await page.send("Page.printToPDF");
   assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
   await switchImports(page);
+  await investigationJourney(page);
   await siteJourney(page);
   await sessionJourney(page);
   assert.deepEqual(requests,[]);

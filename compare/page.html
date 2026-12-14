@@ -68,6 +68,33 @@
    <button class="txt" id="replayLink" data-view="replay">Replay the decision</button>
    <button class="txt" id="priceDemo" data-view="switch">Estimate switch costs →</button>
   </div>
+  <section id="investigation" aria-labelledby="invTitle" tabindex="-1">
+   <div class="sectionHead">
+    <h2 id="invTitle">What should you check next?</h2>
+    <button class="txt" id="invList" aria-expanded="false" aria-controls="invRows"></button>
+   </div>
+   <p id="invLead"></p>
+   <div id="invTable">
+    <table aria-label="Tasks to investigate in priority order">
+     <thead><tr><th scope="col">Task</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why check it?</th><th scope="col">Recheck</th></tr></thead>
+     <tbody id="invRows"></tbody>
+    </table>
+    <div class="invTools" id="invPaging" hidden>
+     <button class="btn compact" id="invPrev">Previous suggestions</button>
+     <span id="invPage" role="status"></span>
+     <button class="btn compact" id="invNext">Next suggestions</button>
+    </div>
+   </div>
+   <p id="invNote"></p>
+   <div class="invTools" id="invActions">
+    <button id="invPlan" class="btn primary">Plan a recheck →</button>
+    <span id="invCount" role="status"></span>
+    <button class="txt" id="invSelect">Select shown</button>
+    <button class="txt" id="invClear">Clear selection</button>
+   </div>
+   <p class="caveat" id="invHint">Select a task name to inspect its attempts. You can also add tasks from the breakdown.</p>
+  </section>
+  {{CONTRAST}}
   <section id="details" tabindex="-1">
    <div class="sectionHead"><h2>Task breakdown</h2><input type="search" id="find" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" maxlength="256"></div>
    <div id="filters" aria-label="Show tasks"></div>
@@ -78,7 +105,7 @@
     <p>Each tile represents one task. Select a row to inspect each trial. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
     <p id="alignment">These are separate public submissions. The trial indices provide a reproducible alignment, with no guarantee of shared random seeds. Reordering trials can change pair counts while preserving task scores.</p>
    </div>
-   <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button></div>
+   <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button><button class="btn" id="invReview">Plan a recheck →</button></div>
   </section>
  </section>
  <section id="replay" hidden>
@@ -154,10 +181,7 @@
   <div id="files"><label>Baseline<input id="oldFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label><label>Candidate<input id="newFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label></div>
   <p>One outcome per line. Use pass, fail or error. Match tasks and rounds starting at 1. Use the same grader and trial order for both runs. Missing or errored pairs prevent a complete comparison.</p>
   <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
-  <details><summary>Convert Promptfoo, Inspect AI or Harbor</summary>
-   <p>Run these locally with agent-reliability-ci 3.10.0. Choose your Inspect score in place of <code>match</code>. Check converter notices before comparing.</p>
-   <div id="commands"></div>
-  </details>
+  {{ONBOARDING}}
  </div>
  <div id="single" hidden>
   <label>ARCI verdict record<input type="file" accept=".json" id="recordFile"><span>Drop or select JSON</span></label>

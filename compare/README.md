@@ -39,9 +39,13 @@ One possible joint table for the demo lists successes on both models, only the c
 
 ## Plan a fresh test
 
-In [Plan](https://arci-switch.pages.dev/plan/), choose **All tasks** for the suite or **One workflow** for a group from Switch. Measure disagreement between independent runs of the **same version** on that task set. A difference between models cannot supply that rate. Use the task count for testing and the monthly request volume for production costs.
+In [Plan](https://arci-switch.pages.dev/plan/), choose **All tasks** for the suite, **One workflow** for a group from Switch or **Selected tasks** for an investigation from Compare.
 
-- **Set limits before testing.** The CLI default uses a single ten-point margin. The browser plans for the [optional interval rule](../docs/recipes/check-change.md) in half-point steps. A break-even loss under 0.5 points cannot be protected by its PASS limit. The cost estimate itself carries no statistical guarantee.
+**Try Plan a recheck.** The demo selects three tasks that lost every candidate pass. Private comparisons start with nothing selected. Resolve missing grades and errors first. A one-success difference could disappear after correcting one grade on that task. This sensitivity does not tell you whether a grade is wrong.
+
+Under the standard ten-point rule, the maximum falls from 979 to 807 task executions but rises from 11 to 269 command launches. Enter 3 per execution and 2 per launch for equal costs. Increase overhead to 3 and the selection costs more. Actual runs can stop early. Preview the aggregate Markdown before saving. Filter both commands to exactly your chosen tasks, fix the rule and collect **new** results. Both rules test average loss on the chosen set. A subset cannot clear the suite or guarantee a required workflow.
+
+- **Set limits before testing.** Selected tasks support both the standard rule and the [optional interval rule](../docs/recipes/check-change.md). The other scopes use the interval planner. Its limits use half-point steps. Measure disagreement on independent repeats of the **same version** for the planned tasks. A difference between models cannot supply that rate. A break-even loss under 0.5 points cannot be protected by its PASS limit. Costs alone carry no statistical guarantee.
 - **Check power and budget.** For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Use a conservative cost per attempt. Run the generated `arci plan change` command with ARCI 3.10.0 to check feasibility and power without calling a model. The [advanced calculator](https://arci-switch.pages.dev/plan/calculator/) covers public presets. The 89-task example, custom scenarios, private runs and workflow plans use the exact local command.
 - **Prepare a CI step.** After checking a cap for one workflow, select it to generate an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands for that group. Check the task list and run mandatory tests separately. Live evaluations may cost money.
 - **Review the decision.** In Switch, read the brief before downloading Markdown or printing to PDF. It includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
@@ -56,6 +60,21 @@ Supply one UTF-8 object per line, for example `{"task_id":"case-7","round":1,"ou
 - For native formats, use the [Promptfoo](../docs/recipes/promptfoo.md), [Inspect AI](../docs/recipes/inspect.md) or [Harbor](../docs/recipes/harbor.md) converter. Copy both commands from the import dialog. Confirm grading, ordering, timeouts and errors before comparing.
 - The decision inspector displays `arci-outcomes/1` records from `arci verdict --json` with evaluated rounds. It checks shape and reconciles counts. It neither verifies signatures nor establishes whether the rule was fixed in advance. Use the [CLI and trusted inputs](../docs/recipes/verdict.md) to verify evidence. Other decision schemas and zero-round setup errors need the CLI.
 - Local files never go into an upload, storage API, query string or fragment. **Export** creates aggregate-only PNG, Markdown and print output locally. Check totals before distributing. Disable browser print headers if the local path is sensitive. For private work use the standalone file in a trusted browser. A hosting site or browser extension is outside the page’s control.
+
+### Try a comparison with no model call
+
+Open **Two prompts. Different results.** in Compare. Download both normalized files and open them under **Compare my runs**. The [scripted provider](../tests/unit/integrations/real/promptfoo/provider.js.txt) reads a test variable and ignores both prompts. It has a [30% chance of replying incorrectly](../tests/unit/integrations/real/promptfoo/two-prompts.yaml.txt). The captured run scored 8/12 on both sides. Two of four task scores changed, with two paired losses, two gains and eight ties. Repeating the simulation can give different outcomes.
+
+To reproduce the exact files, download the captured Promptfoo 0.126.0 export as `prompts.json`. In an empty output directory with ARCI 3.10.0 installed, run
+
+```sh
+arci convert --from promptfoo prompts.json --prompt 0 --out old.jsonl
+arci convert --from promptfoo prompts.json --prompt 1 --out new.jsonl
+```
+
+Compare the bytes with [old](fixture/promptfoo-old.jsonl) and [new](fixture/promptfoo-new.jsonl) using LF line endings. **Compare my runs** includes commands for two prompts, two providers or separate exports. On 14 December 2026 we checked all three layouts using fresh [Promptfoo 0.128.0](https://github.com/promptfoo/promptfoo/releases/tag/0.128.0) scripted exports with three repeats and cache disabled. ARCI 3.10.0's reader returned 12 rows per side in each layout and preserved the deliberate errors in the separate exports. This check covers only those fixtures. ARCI still reports versions outside its original test list.
+
+For pytest JUnit XML, choose **pytest** in the import guide. Run the two commands locally, then open **Decision JSON**. A saved verdict shows only the evaluated rounds. Use two normalized runs for task investigation and cost planning. See [saved verdicts](../docs/recipes/verdict.md#pytest-junit-xml) for repeated runs.
 
 ### Reproduce the evidence
 

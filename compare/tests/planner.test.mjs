@@ -5,7 +5,7 @@ import {runInNewContext} from "node:vm";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const source = read("../planner.js");
-const html = read("../planner.html");
+const html = read("../planner.html") + read("../recheck.html");
 const {handoff, economics, budget} = runInNewContext(
   source + "\nArciPlan",
   {URLSearchParams}
@@ -118,6 +118,9 @@ test("moving between scopes preserves a private whole-suite plan until a new dat
   assert.ok(el.all.hidden && !el.workflow.hidden);
   assert.equal(el["workflow-button"]["aria-pressed"], "true");
   assert.equal(el["all-button"]["aria-pressed"], "false");
+  el["selected-button"].click();
+  assert.ok(el.all.hidden && el.workflow.hidden && !el.selected.hidden);
+  assert.equal(el["selected-button"]["aria-pressed"], "true");
   el["all-button"].click();
   assert.ok(!el.all.hidden && el.workflow.hidden);
   assert.equal(el.command.textContent, command);

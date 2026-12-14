@@ -54,7 +54,11 @@ The demo shows all five rounds. Select **Compare my runs** to open two JSONL fil
 
 Your files stay in the browser. It shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
 
-Select **Switch** to estimate costs from the same runs. In **Plan**, choose the whole suite or one workflow, then enter disagreement measured on repeated runs of the same version. In a separate [fictional support example](https://arci-switch.pages.dev/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
+**What should you check next?** In the demo, three tasks that passed at least once now have zero passes. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
+
+In **Plan**, compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
+
+Select **Switch** to estimate costs from the same runs. In a separate [fictional support example](https://arci-switch.pages.dev/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
 
 <details>
 <summary>Get a recorded decision from two files with the CLI</summary>
@@ -163,6 +167,8 @@ arci check-change \
 ARCI prints a `VERDICT:` line, the number of tasks it covers, the pass counts and the tasks where the new version did worse. More in the [check-change recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example).
 
 ### Check every pull request
+
+[Try a complete GitHub Actions workflow with an offline fixture](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/action-quickstart.md) before connecting your own agent. It needs no model key.
 
 ```yaml
 # One step in your job, after checkout and installing your test dependencies

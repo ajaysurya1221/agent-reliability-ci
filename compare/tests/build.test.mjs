@@ -20,7 +20,7 @@ test("prebuilt offline page matches its sources, script and content policy", () 
   assert.equal(ids.length, new Set(ids).size);
   const forbidden = /\b(?:eval|fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/;
   for (const file of ["app.js","data.js","planner.js","share.js","switch.js","switch-brief.js",
-    "switch-math.js","switch-plans.js"]) assert.doesNotMatch(read(file), forbidden);
+    "switch-math.js","switch-plans.js","investigation.js","recheck.js","onboarding.js"]) assert.doesNotMatch(read(file), forbidden);
   assert.ok(!/([A-Z]:\\Users\\|\.env\b|localhost|127\.0\.0\.1)/i.test(html));
 });
 

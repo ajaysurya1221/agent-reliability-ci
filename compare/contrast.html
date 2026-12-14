@@ -1,0 +1,25 @@
+<details id="contrast">
+ <summary>Two prompts. Different results. The provider never read either prompt.</summary>
+ <div class="on-example-body">
+  <div>
+   <h3>What randomness alone can do</h3>
+   <p>In this separate Promptfoo 0.126.0 example, a script ignored both prompts. Each attempt had a 30% chance of an incorrect reply. No model was called.</p>
+   <p>Both prompts scored <strong>8/12</strong>, yet two of four task scores changed. These differences came from chance. Running the script again may give different numbers.</p>
+   <p>Try this captured run. Download both JSONL files, then open them in <strong>Compare my runs</strong>. Or convert the original export locally.</p>
+  </div>
+  <div>
+   <table>
+    <caption>Passes in three attempts per task</caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Prompt A</th><th scope="col">Prompt B</th></tr></thead>
+    <tbody id="on-scores"></tbody>
+   </table>
+   <p>12 pairs · 2 losses · 2 gains · 8 ties</p>
+  </div>
+ </div>
+ <div id="on-download">
+  <button type="button" class="btn compact" data-on-file="old">Baseline · old.jsonl ↓</button>
+  <button type="button" class="btn compact" data-on-file="next">Candidate · new.jsonl ↓</button>
+  <button type="button" class="txt" data-on-file="source">Original · prompts.json ↓</button>
+  <button type="button" class="txt" data-action="import">Open the JSONL pair →</button>
+ </div>
+</details>

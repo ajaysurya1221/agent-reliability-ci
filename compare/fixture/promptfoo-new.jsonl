@@ -1,0 +1,12 @@
+{"outcome":"pass","reader":"promptfoo/1","round":1,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-alpha #f286c9ed26116300"}
+{"outcome":"fail","reader":"promptfoo/1","round":2,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-alpha #f286c9ed26116300"}
+{"outcome":"pass","reader":"promptfoo/1","round":3,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-alpha #f286c9ed26116300"}
+{"outcome":"fail","reader":"promptfoo/1","round":1,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-beta #c0e4aa9df6de9017"}
+{"outcome":"pass","reader":"promptfoo/1","round":2,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-beta #c0e4aa9df6de9017"}
+{"outcome":"pass","reader":"promptfoo/1","round":3,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-beta #c0e4aa9df6de9017"}
+{"outcome":"pass","reader":"promptfoo/1","round":1,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"test #50ba034d621115c2"}
+{"outcome":"fail","reader":"promptfoo/1","round":2,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"test #50ba034d621115c2"}
+{"outcome":"pass","reader":"promptfoo/1","round":3,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"test #50ba034d621115c2"}
+{"outcome":"pass","reader":"promptfoo/1","round":1,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-delta #2819538d96a243e2"}
+{"outcome":"pass","reader":"promptfoo/1","round":2,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-delta #2819538d96a243e2"}
+{"outcome":"fail","reader":"promptfoo/1","round":3,"source_sha256":"5c1a9c0fe7fca73c819b9d02e5693224be25529c1f65a3f8f84573d6e5194057","task_id":"word-delta #2819538d96a243e2"}

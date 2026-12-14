@@ -131,6 +131,7 @@ const ArciPlan = (() => {
 
   const get = id => document.getElementById('plan-' + id);
   let privateMode = false;
+  let incomplete = false;
   let copyTimeout;
   const fields = ['tasks', 'differ', 'loss', 'target', 'caps', 'block', 'pass',
     'old', 'next', 'failure', 'volume', 'budget', 'price'];
@@ -143,7 +144,8 @@ const ArciPlan = (() => {
   }
 
   function renderPlan(input) {
-    const result = handoff(input, privateMode);
+    const result = incomplete ? {error: 'Resolve missing and errored observations in Compare before planning a campaign.'}
+      : handoff(input, privateMode);
     const tasks = integer(input.tasks);
     const offGrid = !privateMode && tasks && tasks <= 100000 && !grid.tasks.includes(tasks);
     get('offgrid').hidden = !offGrid;
@@ -163,7 +165,7 @@ const ArciPlan = (() => {
     get('command').textContent = result.command || '';
     if (result.error) {
       const custom = !grid.tasks.includes(integer(input.tasks));
-      get('status').textContent = !input.differ.trim() && !settings(input).error
+      get('status').textContent = !incomplete && !input.differ.trim() && !settings(input).error
         ? (custom || privateMode ? 'Enter same-version disagreement to get the exact local command for ' +
           integer(input.tasks) + ' tasks.' : 'Enter same-version disagreement to generate your plan.')
         : result.error;
@@ -220,15 +222,17 @@ const ArciPlan = (() => {
 
   // A view change never recomputes either plan or overwrites a verified CI cap.
   function scope(selected) {
-    for (const name of ['all', 'workflow']) {
+    for (const name of ['all', 'workflow', 'selected']) {
       const active = name === selected;
       get(name).hidden = !active;
       get(name + '-button').setAttribute('aria-pressed', String(active));
     }
   }
 
-  function setTasks(n, isPrivate) {
+  function setTasks(n, isPrivate, hasErrors = false) {
     privateMode = Boolean(isPrivate);
+    incomplete = hasErrors;
+    get('example').disabled = incomplete;
     scope('all');
     for (const key of fields) get(key).value = get(key).defaultValue;
     get('tasks').value = Number.isSafeInteger(n) && n > 0 ? String(n) : '';
@@ -256,7 +260,7 @@ const ArciPlan = (() => {
   }
 
   function init() {
-    for (const name of ['all', 'workflow']) {
+    for (const name of ['all', 'workflow', 'selected']) {
       get(name + '-button').addEventListener('click', () => scope(name));
     }
     for (const key of fields) get(key).addEventListener('input', render);
@@ -276,5 +280,5 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction };
+  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer };
 })();

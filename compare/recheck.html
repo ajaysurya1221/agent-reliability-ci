@@ -1,0 +1,100 @@
+<section id="plan-selected" aria-labelledby="plan-selected-button" hidden>
+  <div class="pl-card">
+    <div class="rk-heading">
+      <h2 id="rk-title">Recheck selected tasks</h2>
+      <button type="button" class="txt" id="rk-back">Edit selection in Compare →</button>
+    </div>
+    <p id="rk-empty" class="pl-note" role="status">Select tasks in Compare to estimate a fresh run.</p>
+    <div id="rk-work" hidden>
+      <p class="pl-note">Both rules test the average loss on this selection only. Check required workflows
+        separately. Fix the list and rule before collecting fresh outcomes. Keep the original results out of this test.</p>
+      <details id="rk-selection">
+        <summary>View selected task IDs</summary>
+        <ul id="rk-list" tabindex="0" aria-label="Selected tasks"></ul>
+      </details>
+      <div class="rk-table">
+        <table aria-label="Maximum workload under the standard 10-point rule">
+          <thead><tr><th scope="col">At the default cap</th><th scope="col">Full suite</th><th scope="col">Selected tasks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tasks</th><td id="rk-all-tasks"></td><td id="rk-sub-tasks"></td></tr>
+            <tr><th scope="row">Round cap</th><td id="rk-all-cap"></td><td id="rk-sub-cap"></td></tr>
+            <tr><th scope="row">Command launches</th><td id="rk-all-launches"></td><td id="rk-sub-launches"></td></tr>
+            <tr><th scope="row">Task executions</th><td id="rk-all-runs"></td><td id="rk-sub-runs"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pl-result" id="rk-delta"></p>
+      <p class="pl-note">The standard 10-point rule with no clustering budgets at least 400 pairs, rounded
+        up to whole rounds. Each launch runs every task in scope. Allow one baseline discovery launch,
+        then two launches per round. These are maximum counts. Early stopping can reduce them.</p>
+
+      <h3>What would those runs cost?</h3>
+      <div id="rk-pricing" class="pl-fields">
+        <label>Currency<select id="rk-unit" autocomplete="off">
+          <option value="INR">INR · ₹</option><option value="USD">USD · $</option></select></label>
+        <label>Cost per task execution<input id="rk-cost" inputmode="decimal" maxlength="25" autocomplete="off" placeholder="Include grading"></label>
+        <label>Overhead per launch<input id="rk-overhead" inputmode="decimal" maxlength="25" autocomplete="off" value="0"></label>
+        <label>Budget (optional)<input id="rk-budget" inputmode="decimal" maxlength="25" autocomplete="off" placeholder="Enter a limit"></label>
+      </div>
+      <p id="rk-money" role="status" aria-atomic="true"></p>
+      <p class="pl-note">Use one price per task for both versions, including discovery, plus a fixed cost
+        for each command launch. Enter zero for a free run. Changing currency relabels your amounts.</p>
+    </div>
+  </div>
+
+  <div id="rk-detail" hidden>
+    <div class="pl-card">
+      <h3>Check feasibility and power</h3>
+      <p class="pl-note">A test can fit your budget and still leave you unsure. Use the ARCI 3.10.0
+        planner locally to check each cap without calling a model. These settings leave the default
+        comparison above unchanged.</p>
+      <div class="pl-fields pl-two">
+        <label>Planning rule<select id="rk-rule" autocomplete="off">
+          <option value="standard">Standard · one margin</option>
+          <option value="interval">Interval · two limits</option>
+        </select></label>
+        <label>Round caps (up to eight)<input id="rk-caps" maxlength="64" autocomplete="off" placeholder="e.g. 10,20,30"></label>
+      </div>
+      <div id="rk-standard">
+        <div class="pl-fields">
+          <label>Baseline pass rate (%)<input id="rk-baseline" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="Assumed"></label>
+          <label>Candidate pass rate (%)<input id="rk-candidate" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="Assumed"></label>
+          <label>Agreement (%)<input id="rk-agreement" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          <label>Loss margin (points)<input id="rk-margin" maxlength="10" inputmode="decimal" autocomplete="off" value="10"></label>
+        </div>
+        <p class="pl-note">Agreement is the share of pairs where both versions pass or both fail.
+          Leave it blank to assume independent outcomes within a pair.</p>
+      </div>
+      <div id="rk-interval" hidden>
+        <div class="pl-fields">
+          <label>Same-version disagreement (%)<input id="rk-differ" maxlength="10" inputmode="decimal" autocomplete="off" aria-describedby="rk-noise" placeholder="Measure separately"></label>
+          <label>Loss to test (points)<input id="rk-loss" maxlength="10" inputmode="decimal" autocomplete="off" value="3"></label>
+          <label>Target probability (%)<input id="rk-target" maxlength="10" inputmode="decimal" autocomplete="off" value="80"></label>
+          <label>BLOCK above (points)<input id="rk-block" maxlength="10" inputmode="decimal" autocomplete="off" value="2"></label>
+          <label>PASS below (points)<input id="rk-pass" maxlength="10" inputmode="decimal" autocomplete="off" value="5"></label>
+        </div>
+        <p id="rk-noise" class="pl-note">Run the same version twice on the selected tasks and divide
+          disagreements by pairs with two valid grades. Differences between versions cannot supply this rate.
+          Use half-point steps for the limits. The CLI checks each cap separately. A larger cap can still fail.</p>
+      </div>
+      <p id="rk-message" class="pl-note" role="status"></p>
+      <div id="rk-command"></div>
+      <p class="pl-note">Projections assume stable conditions, equal rates across tasks, independent pairs
+        and rounds, and no errors. Check the planner output for refusals or work limits.</p>
+      <p class="pl-note"><strong>Before running</strong>, filter both trusted commands to exactly the selected
+        task IDs. Fix a cap you can fund, disable caches and keep grading identical. Run one fresh campaign
+        for the set, without extending it or retrying until a decision appears.</p>
+    </div>
+    <div class="pl-card">
+      <div class="rk-heading">
+        <h3>Investigation summary</h3>
+        <button id="rk-preview" type="button" class="btn compact" aria-controls="rk-export" aria-expanded="false">Preview Markdown</button>
+      </div>
+      <p class="pl-note">Share aggregate counts and the default workload. Task names, prices and planner inputs stay out of the file.</p>
+      <div id="rk-export" hidden>
+        <pre id="rk-report" tabindex="0"></pre>
+        <button type="button" id="rk-download" class="btn primary">Download investigation summary</button>
+      </div>
+    </div>
+  </div>
+</section>

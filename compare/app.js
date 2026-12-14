@@ -31,6 +31,8 @@
     (c.errors ? ` · ${c.errors} incomplete` : "");
   const coverage = c => `Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
   let comparison, record, local, names, counts, filter, page;
+  let selection, recommendations, shown, expanded, suggestionPage, requirements;
+  const choices = new WeakMap();
   const pageSize = 24;
   const trialSigns = {pass: "✓", fail: "×", error: "!", missing: "?"};
   function mark(outcome) {
@@ -60,8 +62,136 @@
     }
     box.append(table);
     body.append(box);
+    if (!comparison.errors) {
+      const toggle = make("label", null, "invChoice");
+      toggle.append(checkbox(t), "Include in the fresh recheck");
+      body.append(toggle);
+    }
     $("inspectTask").showModal();
   }
+
+  function checkbox(task) {
+    const input = make("input", null, "invPick");
+    input.type = "checkbox";
+    input.checked = selection.has(task.id);
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Recheck " + task.id);
+    choices.set(input, task.id);
+    input.onchange = () => {
+      selection.set(task.id, input.checked);
+      syncSelection();
+    };
+    return input;
+  }
+
+  function syncSelection() {
+    for (const input of document.querySelectorAll(".invPick")) {
+      input.checked = selection.has(choices.get(input));
+    }
+    const n = selection.size;
+    set("invCount", plural(n, "task") + " selected");
+    $("invPlan").disabled = $("invClear").disabled = !n;
+    $("invSelect").hidden = !shown.length;
+    $("invSelect").disabled = shown.every(item => selection.has(item.task.id));
+    $("invReview").hidden = !n;
+    set("invReview", "Plan a recheck for " + plural(n, "task") + " →");
+    ArciRecheck.update(comparison, selection.snapshot());
+  }
+
+  function suggestions() {
+    // Show the urgent group together on first view, then allow all priorities.
+    const urgent = recommendations.filter(item => item.priority <= 3).length;
+    const limit = expanded ? pageSize : Math.min(urgent || 5, 5);
+    const start = suggestionPage * limit;
+    shown = recommendations.slice(start, start + limit);
+    const total = recommendations.length;
+    $("invTable").hidden = !total;
+    $("invList").hidden = !expanded && total <= limit;
+    $("invList").setAttribute("aria-expanded", String(expanded));
+    set("invList", expanded ? "Show fewer" : "See all " + total + " suggestions");
+    $("invPaging").hidden = !expanded || total <= limit;
+    $("invPrev").disabled = start === 0;
+    $("invNext").disabled = start + limit >= total;
+    set("invPage", (start + 1) + "–" + (start + shown.length) + " of " + total);
+    $("invRows").replaceChildren();
+    for (const {task, reasons} of shown) {
+      const row = $("invRows").insertRow();
+      const th = make("th");
+      th.scope = "row";
+      const inspect = btn(null, "txt", () => openTask(task));
+      inspect.append(make("bdi", task.id));
+      inspect.setAttribute("aria-label", "Inspect attempts for " + task.id);
+      th.append(inspect);
+      row.append(th);
+      for (const [label, n] of [["Before", task.oldPass], ["After", task.newPass]]) {
+        const cell = row.insertCell();
+        cell.append(make("span", label + " ", "mobileLabel"), task.errors ? "—" : n + "/" + comparison.roundCount);
+      }
+      const why = row.insertCell();
+      why.className = "invWhy";
+      why.append(make("strong", reasons[0]));
+      if (reasons.length > 1) why.append(" · " + reasons.slice(1).join(" · "));
+      const pick = row.insertCell();
+      if (!comparison.errors) {
+        const label = make("label", null, "invChoice");
+        label.append(checkbox(task));
+        pick.append(label);
+      } else pick.textContent = "—";
+    }
+  }
+
+  function investigate(required) {
+    const c = comparison;
+    const {zero, sensitive} = ArciInvestigation.counts(c);
+    requirements = required;
+    recommendations = ArciInvestigation.rank(c, required);
+    suggestionPage = 0;
+    expanded = false;
+    suggestions();
+    const failed = recommendations.filter(item => item.priority === 2).length;
+    const text = c.errors ? "Resolve incomplete pairs before planning a recheck. Inspect the missing or errored attempts first." :
+      zero ? plural(zero, "previously successful task") + (zero === 1 ? " now has" : " now have") + " zero passes." :
+      failed ? plural(failed, "required task") + " had a candidate failure." :
+      !c.oldPass && !c.newPass ? "Neither version passed any task. Check the grader and the failed attempts before rerunning." :
+      counts.worse ? plural(counts.worse, "task") + " scored lower. Start with the largest drops." :
+      sensitive ? "Check the grading behind small differences." :
+      "No observed declines or required failures. Check any task in the breakdown.";
+    set("invLead", text + (failed ? " Required tasks come from the current Switch worksheet." : ""));
+    set("invNote", (sensitive ? sensitive + " of " + counts.changed +
+      " changed task scores could become ties after a single grade correction on each affected task. " : "") +
+      "These observations do not establish regressions.");
+    $("invActions").hidden = $("invHint").hidden = !!c.errors;
+  }
+
+  function focusInvestigation() {
+    $("investigation").focus({preventScroll:true});
+    $("investigation").scrollIntoView();
+  }
+  $("invSelect").onclick = () => {
+    for (const item of shown) selection.set(item.task.id, true);
+    syncSelection();
+  };
+  $("invClear").onclick = () => { selection.clear(); syncSelection(); };
+  $("invList").onclick = () => {
+    expanded = !expanded;
+    suggestionPage = 0;
+    suggestions();
+    syncSelection();
+  };
+  for (const [id, delta] of [["invPrev", -1], ["invNext", 1]]) {
+    $(id).onclick = () => {
+      suggestionPage += delta;
+      suggestions();
+      syncSelection();
+      focusInvestigation();
+    };
+  }
+  $("invReview").onclick = () => $("invPlan").click();
+  $("invPlan").onclick = () => {
+    if (!selection.size || comparison.errors) return;
+    ArciPlan.scope("selected");
+    go("plan");
+  };
 
   function resultCell(t, side, name) {
     const cell = make("span");
@@ -159,7 +289,12 @@
       " · " + plural(c.roundCount, "round") + " each");
     set("mapDirection", names[1] + " compared with " + names[0]);
     $("explore").firstChild.textContent = counts.changed ? "Explore " + plural(counts.changed, "changed task") : "Explore all tasks";
-    $("explore").onclick = () => choose(counts.changed ? "changed" : "all", true);
+    $("explore").onclick = () => {
+      const suggest = recommendations.length > 0;
+      $("find").value = "";
+      choose(counts.changed ? "changed" : "all", !suggest);
+      if (suggest) focusInvestigation();
+    };
     choose(counts.changed ? "changed" : "all");
   }
   $("map").onkeydown = event => {
@@ -256,6 +391,13 @@
     if (!comparison && (key === "overview" || key === "switch")) key = "replay";
     const story = site && stories.includes(key);
     const active = story ? "switch" : key === "replay" ? "overview" : key;
+    if (key === "overview" && comparison) {
+      const required = ArciSwitch.requiredTasks(comparison);
+      if (required.size !== requirements.size || [...required].some(id => !requirements.has(id))) {
+        investigate(required);
+        syncSelection();
+      }
+    }
     if (site) $("landing").hidden = !story;
     for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
     set("shareLabel", local ? "Export" : "Share");
@@ -289,6 +431,20 @@
     comparison = c;
     record = r;
     local = privateMode;
+    selection = ArciInvestigation.selection(c, !local);
+    requirements = new Set();
+    recommendations = shown = [];
+    $("invRows").replaceChildren();
+    if (!c) {
+      counts = null;
+      for (const id of ["invLead", "invNote", "invCount", "invReview", "invList", "invPage",
+        "headline", "coverage", "baseScore", "nextScore", "pairs", "filters", "pageCount", "mapCaption"]) {
+        $(id).replaceChildren();
+      }
+      $("explore").firstChild.textContent = "Explore tasks";
+    }
+    $("contrast").hidden = local;
+    $("contrast").open = false;
     names = local ? ["Baseline", "Candidate"] : ["Claude Opus 4.6", "GPT-5.4"];
     $("local").hidden = !local;
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
@@ -310,9 +466,15 @@
       "readout", "printout", "recordNote", "recordTitle", "explanation", "round"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
-    ArciPlan.setTasks((c || r).taskCount, local);
+    ArciPlan.setTasks((c || r).taskCount, local, !!c?.errors);
     const stayInSwitch = local && c && !$("switch").hidden;
     ArciSwitch.reset(c, local);
+    ArciRecheck.update(null, new Set());
+    $("plan-selected-button").disabled = !c;
+    if (c) {
+      investigate(ArciSwitch.requiredTasks(c));
+      syncSelection();
+    }
     ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
     view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);
   }
@@ -378,12 +540,7 @@
       if (ticket === pending) $("openFile").disabled = false;
     }
   };
-  for (const [name, template] of [
-    ["Promptfoo", "promptfoo RUN.json"], ["Inspect AI", "inspect RUN.json --score match"], ["Harbor", "harbor jobs/RUN"]
-  ]) {
-    const cmd = ["old", "new"].map(side => "arci convert --from " + template.replace("RUN", side) + " --out " + side + ".jsonl").join("\n");
-    $("commands").append(make("h3", name), ArciShare.command(cmd));
-  }
+  ArciOnboarding.init();
   function demo(focus = true) {
     clearFiles();
     if (site) SwitchSite.reset();
@@ -421,6 +578,10 @@
     demo(false);
   });
   ArciPlan.init();
+  ArciRecheck.init({back() {
+    go("overview");
+    focusInvestigation();
+  }});
   if (site) {
     SwitchSite.init({
       enter(input) {

@@ -6,6 +6,7 @@ import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runInNewContext, Script} from "node:vm";
 import {siteRoot} from "./hosting.mjs";
+import {promptfooFixture} from "./onboarding.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const hash = (s, encoding = "hex") => createHash("sha256").update(s).digest(encoding);
@@ -71,20 +72,23 @@ export function build(start = "compare") {
   const url = canonical + (route ? route + "/" : "");
   const meta = route === "switch"
     ? ["ARCI Switch · Will switching models save money?", "Estimate the cost of failures, check a proposed model change and see which assumption could reverse your decision."]
-    : ["ARCI Plan · How many agent evaluations do I need?", "Plan a fresh comparison for your whole suite or one workflow. Check the budget and generate an exact ARCI command."];
+    : ["ARCI Plan · How many agent evaluations do I need?", "Plan a fresh comparison for your suite, one workflow or selected tasks. Check the budget and generate a local planning command."];
   const mark = "data:image/svg+xml;base64," + Buffer.from(read("../docs/assets/mark.svg")).toString("base64");
   // Make the public sample's repository links usable from a downloaded report.
   const review = read("../docs/compare/sample.md").replace(/\]\(([^:)]+\.md(?:#[^)]+)?|[^:)]+\.yaml)\)/g, (_, path) =>
     "](" + new URL(path, repo + "/blob/main/docs/compare/").href + ")");
-  const demo = JSON.stringify({...fixture(), review}).replaceAll("<", "\\u003c");
+  const demo = JSON.stringify({...fixture(), review, promptfoo: promptfooFixture()}).replaceAll("<", "\\u003c");
   const modules = ["data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
-    "switch-brief.js", "switch.js", ...(site ? ["site.js"] : []), "app.js"];
+    "switch-brief.js", "switch.js", "investigation.js", "recheck.js", "onboarding.js",
+    ...(site ? ["site.js"] : []), "app.js"];
   const script = ["'use strict';", "const Demo = " + demo + ";", ...modules.map(read)].join("\n");
   assert(!/<\/script/i.test(script));
   new Script(script);
   const values = {
     SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css",
-      ...(site ? ["site.css"] : [])].map(read).join("\n"),
+      ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css"].map(read).join("\n"),
+    ONBOARDING: read("onboarding.html"),
+    CONTRAST: read("contrast.html"),
     SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?
       '<div class="scenarios"><button class="txt" data-story="experiment">Explore the ₹98,000 example</button>' +
       '<button class="txt" data-story="quick">Quick estimate</button><button class="txt" data-story="memo">Sample report</button></div>' : ""),
@@ -98,7 +102,7 @@ export function build(start = "compare") {
     META: (route ? read("site-meta.html") : read("compare-meta.html"))
       .replaceAll("{{URL}}", url).replaceAll("{{IMAGE}}", canonical + "social-card.png")
       .replaceAll("{{TITLE}}", meta[0]).replaceAll("{{DESCRIPTION}}", meta[1]),
-    PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()),
+    PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()) + read("recheck.html"),
     URL: canonical, REPO: repo, HASH: hash(script, "base64"), START: start
   };
   const page = read("page.html").replace(/\{\{([A-Z]+)\}\}/g, (_, token) => {

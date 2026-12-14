@@ -9,7 +9,7 @@
 #plan .pl-intro { margin: 10px 0 24px; color: var(--soft); max-width: 78ch; }
 .pl-scopes {
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 100%;
   padding: 4px;
   background: var(--bg);
@@ -143,5 +143,5 @@
 @media (max-width: 480px) {
   #plan .pl-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pl-scopes { display: grid; }
-  .pl-scopes button { padding-inline: 6px; }
+  .pl-scopes button { padding-inline: 5px; font-size: 13px; }
 }
