@@ -16,7 +16,7 @@ The verdict covers the average across your tasks. A single task can fail every t
 2. **[Compare saved results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#compare-saved-results)**. Open two JSONL files in your browser or use `arci verdict`. No new model calls.
 3. **[Protect your next release](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#use-it-on-your-own-agent)**. Choose the loss you can tolerate before running fresh tests with `arci check-change` or the [GitHub Action](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#check-every-pull-request).
 
-**Would a cheaper model save money?** [Open ARCI Switch](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) or [run it offline](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare#arci-switch). In the support example both models succeed 95% of the time, but more billing failures cost an extra ₹96,000 per month after model savings. Replace the assumptions with your own figures or saved runs. The decision brief stays on your device.
+**Would a cheaper model save money?** [Try ARCI Switch](https://arci-switch.pages.dev/) or [run the worksheet offline](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare#arci-switch). In a fictional support inbox, two systems resolve 95.4% of requests at the same AI spend. Billing mistakes put their total monthly costs ₹98,000 apart. Try your own numbers, see which grade or price could reverse the estimate and export a decision brief locally.
 
 <div align="center">
 

@@ -9,7 +9,7 @@
 #sw-origin{margin:0 0 0 auto}
 #switch label,#enquiry label{display:grid;gap:5px;font-size:13px;color:var(--soft);font-weight:570;min-width:0}
 #switch input:not([type=checkbox]),#switch select,#enquiry select{
-  font-size:15px;color:var(--ink);width:100%;border:1px solid #c6d1de;border-radius:8px;
+  font-size:16px;color:var(--ink);width:100%;border:1px solid #c6d1de;border-radius:8px;
   padding:8px 10px;min-height:40px;background:white;font-weight:490;line-height:1.3
 }
 #switch input:read-only:not([type=checkbox]){background:var(--bg);border-color:var(--border)}
@@ -28,7 +28,7 @@
 #switch #sw-advice{color:var(--soft)}
 #switch #sw-driver{font-weight:570;color:var(--ink);margin-top:4px}
 #sw-driver:empty{display:none}
-#switch #sw-pivot{font-weight:590;color:var(--ink)}
+#switch #sw-pivot,#switch #sw-sensitivity p:first-child{font-weight:590;color:var(--ink)}
 #sw-export{margin-top:18px}
 .sw-ledger{display:flex;flex-direction:column;justify-content:center;gap:12px}
 .sw-ledger>div{font-size:15px;gap:4px 12px;color:var(--soft)}
@@ -39,6 +39,8 @@
 .sw-section{margin-top:29px}
 #sw-rows{margin-top:14px;border-top:1px solid var(--line)}
 .sw-row{display:grid;align-items:end;grid-template-columns:1.3fr 1.1fr 1fr .8fr .8fr auto 28px;gap:10px 14px;border-bottom:1px solid var(--border);padding:16px 0}
+.sw-row.sw-counts{grid-template-columns:1.2fr 1.15fr 1fr .8fr .8fr .8fr auto 28px}
+.sw-row.sw-runs{grid-template-columns:1fr 1.1fr 1fr 1.3fr 1.3fr auto 28px}
 #switch .sw-check{display:flex;align-items:center;gap:6px;min-height:40px}
 .sw-check input{width:17px;height:17px;accent-color:var(--link);margin:0}
 .sw-row>button{font-size:22px;color:var(--quiet);height:40px}
@@ -51,6 +53,14 @@
 #switch details{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 20px}
 #switch summary{font-size:17px;letter-spacing:-.025em}
 #switch details[open] summary{margin-bottom:12px}
+#switch .sw-overrides{min-width:0;grid-column:1/-1;padding:0;background:transparent;border:0;margin:0}
+#switch .sw-overrides summary{font-size:14px;letter-spacing:0;padding:3px 0}
+#switch .sw-overrides .sw-line{justify-content:flex-start}
+.sw-overrides label{max-width:100%}
+#switch .sw-warning{margin-top:14px}
+.sw-audit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.sw-audit section,.sw-stress{background:white;border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.sw-stress{margin-top:14px}
 #sw-search{margin:16px 0 6px;max-width:380px}
 #sw-mapping label{display:grid;grid-template-columns:1fr 150px minmax(120px,30%);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
 #sw-mapping span{color:var(--quiet)}
@@ -74,8 +84,8 @@
 #briefPreview{border-top:1px solid var(--border)}
 #briefPreview h3{margin-top:16px}
 #switchPrint{display:none}
-@media(max-width:940px){
-  .sw-row{grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding-right:36px}
+@media(max-width:1060px){
+  .sw-row,.sw-row.sw-counts,.sw-row.sw-runs{grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding-right:36px}
   .sw-row>button{position:absolute;right:0;top:36px;width:32px}
   .sw-total,.sw-ledger{padding:22px}
   #sw-origin{width:100%;margin-left:0}
@@ -84,11 +94,12 @@
 @media(max-width:720px){
   #switch{margin-top:22px}
   .sw-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #sw-result{grid-template-columns:1fr}
+  #sw-result,.sw-audit{grid-template-columns:1fr}
   .sw-ledger{gap:8px}
   .sw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   #sw-mapping label{grid-template-columns:1fr}
-  .sw-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-right:0}
+  .sw-row,.sw-row.sw-counts,.sw-row.sw-runs{grid-template-columns:repeat(2,minmax(0,1fr));padding-right:0}
+  #switch .sw-runs input:read-only{font-size:14px;padding-inline:5px}
   .sw-row>button{position:static;text-align:left;width:auto;justify-self:start;height:30px;color:var(--link);font-size:14px}
   .sw-row>button::after{content:' Remove group'}
   #switch .sw-source label{display:grid;gap:4px;width:100%}
@@ -106,6 +117,7 @@
   nav button{text-transform:capitalize}
   .sw-fields{grid-template-columns:1fr}
   #switch details{padding:10px 12px}
+  .sw-audit section,.sw-stress{padding:14px}
   #switch .sw-prices h2{font-size:19px}
   .sw-line.sw-section{gap:10px}
   .sw-row{gap:8px}
@@ -115,7 +127,9 @@
 }
 @media print{
   body:has(#switch:not([hidden])) #printout{display:none!important}
-  body:has(#switch:not([hidden])) #switchPrint{display:block!important;font-size:10pt;line-height:1.35}
+  body:has(#switch:not([hidden])) #switchPrint{display:block!important;font-size:10pt;line-height:1.32}
   #switchPrint h3{margin:12pt 0 5pt;break-after:avoid;font-size:13pt;color:var(--link)}
-  #switchPrint p,#switchPrint code{margin:5pt 0;break-inside:avoid}
+  #switchPrint h3:first-child{border-top:3pt solid currentColor;padding-top:12pt;font-size:16pt}
+  #switchPrint h3:nth-of-type(4){break-before:page}
+  #switchPrint p,#switchPrint code{margin:4pt 0;break-inside:avoid;overflow-wrap:anywhere}
 }

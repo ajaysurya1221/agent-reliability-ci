@@ -2,7 +2,9 @@
 
 **Worked example · 13 December 2026 · Public benchmark data, fictional release brief**
 
-**Hold the switch and test Windows installation first.** The proposed switch saves an estimated ₹6,000 a month under the assumptions below. Windows installation is mandatory, and the candidate failed all five attempts at `install-windows-3.11`. The reference passed three. The cause of those failures is unknown.
+**Hold the switch and test Windows installation first.** The proposed switch saves an estimated ₹6,000 a month under the assumptions below. Windows installation is mandatory, and the candidate failed all five attempts at `install-windows-3.11`. The reference passed only three, so neither clears the requirement. Use a verified fallback or pause this workflow. The cause of those failures is unknown.
+
+[Read the one-page version](https://arci-switch.pages.dev/#memo) · [Check the original installation task](https://hub.harborframework.com/orgs/terminal-bench/tasks/install-windows-3.11/1)
 
 ## Question and constraints
 
@@ -46,13 +48,15 @@ Assume 45,000 requests a month at ₹2 each today and ₹1 after the switch, inc
 
 The lower request price saves ₹45,000. Extra Windows recovery costs ₹42,000, and fewer failures elsewhere save ₹3,000. **Monthly cost falls from ₹197,000 to ₹191,000** before migration costs.
 
+**One grade can change the economics.** If independent review counted one more baseline Windows success, its hypothetical rate would change from 3/5 to 4/5. The baseline cost would fall by 1,000 × ₹70 ÷ 5 = ₹14,000. The switch would cost ₹8,000 more per month. The mandatory hold remains either way. This sensitivity exercise leaves the original grades unchanged.
+
 **The switch breaks even at ₹80 per Windows failure** if other inputs stay fixed. Each ₹10 increase in that cost consumes ₹6,000 a month. Varying both recovery costs independently by ±50% gives outcomes from **₹16,500 more spent to ₹28,500 saved** per month. This stress test holds success rates fixed. Five attempts cannot establish a production failure rate.
 
 To reproduce this locally, open **Switch**, choose **Terminal-Bench comparison** and select **Reset inputs**. Under **Assign tasks to groups**, check that only `install-windows-3.11` belongs to the mandatory group. Even the best cost scenario leaves the mandatory failure unresolved.
 
 ## Plan before spending money
 
-1. **Resolve the blocking requirement.** Write down the product's success condition for installation and its deadline. Run the candidate in a disposable, representative environment and verify the installed runtime independently. Treat a failed mandatory check as a release hold. A single success does not establish a reliability rate.
+1. **Resolve the blocking requirement.** Write down the product's success condition for installation and its deadline. Repeat in a clean environment. Check the Windows 3.11 desktop in QEMU, connect via VNC and verify the response to scripted keyboard input. Treat a failed mandatory check as a release hold. A single success does not establish a reliability rate.
 2. **Choose what the mean should cover.** Replace unrelated leaderboard tasks with representative work if the product claim is about environment setup. The arithmetic below assumes the original 89 tasks only. Recalculate for a different suite.
 3. **Plan one fixed comparison.** For the stated deadline I'd use a fixed-size paired analysis. Before collecting data, freeze the task list, versions, order, pairing, loss limit, scorer, retry policy, invalidation rules and single final analysis. Pilot the expected decision rate using separate data. Use fresh state on both sides, disable response reuse and check for shared incidents. Repeated measurements under one incident do not supply independent evidence.
 4. **Budget the full batch.** At an assumed ₹1 / US$0.0108 per task attempt, 89 × 5 × 2 = 890 attempts cost ₹890 / US$9.60. An ARCI `check-change` run with the same cap would add a discovery launch of 89 attempts, taking the maximum to ₹979 / US$10.56. This omits setup, grading and investigation costs. Obtain actual rates and timings before approving a run.

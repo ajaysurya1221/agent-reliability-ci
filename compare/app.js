@@ -14,7 +14,8 @@
     el.onclick = click;
     return el;
   };
-  const percent = fraction => +(fraction * 100).toFixed(2) + "%";
+  // At most 100,000 pairs, so one success always changes the display.
+  const percent = fraction => +(fraction * 100).toFixed(3) + "%";
   const plural = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
   const frac = raw => {
     const [n, d] = raw.split("/");
@@ -373,6 +374,18 @@
   });
   ArciPlan.init();
   activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, false);
+  if (document.body.dataset.start === "site") {
+    SwitchSite.init({
+      clear() { clearFiles(); demo(); },
+      enter(input) {
+        view("switch");
+        if (input === "terminal") ArciSwitch.openTerminal();
+        else if (input === "import") { mode(false); $("importer").showModal(); }
+        else ArciSwitch.start(input);
+      },
+    });
+    return;
+  }
   function shortcut() {
     if (location.hash === "#switch" && comparison) view("switch");
     if (location.hash === "#switch-example" && !local) {

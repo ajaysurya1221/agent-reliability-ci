@@ -3,19 +3,19 @@ const SwitchPlans = (() => {
 
   // Economic starting points only. The interval rule accepts half-point
   // increments, 0 <= BLOCK < PASS < 100. Never round a tolerance up.
-  function suggest(breakEven) {
+  function suggest(breakEven, gridLimit = Math.floor(2 * breakEven) / 2) {
     if (!Number.isFinite(breakEven) || breakEven <= 0 || breakEven >= 100) {
       return { error: 'Choose a quality limit manually. Break-even must be above 0 and below 100 points.' };
     }
-    if (breakEven < .5) {
-      return { error: 'The smallest interval PASS limit is 0.5 points, above this break-even loss.' };
+    if (gridLimit < .5) {
+      return { error: 'The smallest interval PASS limit is 0.5 points, above this break-even loss. Keep your tighter limit. Check the single-margin planner or design a fixed-size test before collecting results.' };
     }
-    const pass = Math.floor(2 * breakEven) / 2;
+    const pass = gridLimit;
     // Start BLOCK halfway to PASS, rounded down to the same grid.
     return { block: String(Math.floor(pass) / 2), pass: String(pass) };
   }
 
-  function plan(input) {
+  function plan(input, gridLimit) {
     const fields = { budget: '', price: '', ...input };
     const keys = ['tasks', 'differ', 'loss', 'block', 'pass', 'target', 'caps', 'budget', 'price'];
     if (keys.some(key => typeof fields[key] !== 'string')) {
@@ -25,6 +25,11 @@ const SwitchPlans = (() => {
     // budget. The interval planner checks feasibility and estimates power.
     const scenario = ArciPlan.handoff(fields, true);
     if (scenario.error) return scenario;
+    // Compare the integer CLI units against an exact half-point floor. Even
+    // a tiny setup cost can push a 0.5-point ceiling just below the grid.
+    if (gridLimit !== undefined && !(scenario.pass <= gridLimit * 10000)) {
+      return { error: 'PASS would allow more loss than this group can afford. Tighten the margin or choose a different quality test.' };
+    }
     const spend = ArciPlan.budget(fields);
     if (spend?.error) return spend;
     if (spend) return { ...scenario, ...spend };

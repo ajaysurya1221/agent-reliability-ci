@@ -135,3 +135,86 @@ test("failed or incomplete planning never exports an actionable command or echoe
     assert.doesNotMatch(report({...settings, ...edits}), /arci plan change/);
   }
 });
+
+test("a displayed endpoint requires an exact endpoint in both worksheet and report", () => {
+  function readRate(value) {
+    const groups = [brief.row("redacted", 1e9, 500, "100", value, true)];
+    const s = math.compute({current:2, candidate:1, groups});
+    const text = brief.markdown(brief.report(s,"INR","Manual rates"));
+    assert.equal(brief.decision(s)[0],"Hold the switch");
+    assert.equal(s.critical,true);
+    assert.equal(s.newPerfect,false);
+    assert.doesNotMatch(text, /100% → 100%|redacted|no observed replacement failures/i);
+    return {text,s};
+  }
+  const {text,s} = readRate("99.99999");
+  assert.match(text, /100% → 99\.99999%/);
+  assert.equal(s.rows[0].extra,100);
+  assert.match(readRate("99.99999999999999999999").text,/>99\.99999999%/);
+  assert.match(readRate("0.00000000000000000001").text,/<0\.00000001%/);
+  assert.match(text,/Rates alone/);
+});
+
+test("zero successes hold even if model prices are lower and no group is required", () => {
+  const failed = brief.row("failed",100,2,0,0);
+  const good = brief.row("good",100,2,90,95);
+  for (const groups of [[failed], [failed,good], [{...failed,oldRate:10}]]) {
+    const s = math.compute({current:2,candidate:1,groups});
+    assert.ok(s.net > 0);
+    assert.equal(s.critical,false);
+    assert.equal(brief.decision(s)[0],"Hold the switch");
+    assert.equal(s.zeroGroups[0],0);
+    assert.match(brief.quality(s.rows[0]),/No replacement successes/);
+    if (s.oldRate === 0) assert.match(brief.decision(s)[1],/Neither system/);
+  }
+});
+
+test("memo opens with decision, plausible reversal, check, deadline and fallback before details", () => {
+  const groups = [
+    {volume:44000,failure:10,trials:440,oldPass:361,newPass:364,critical:false},
+    {volume:1000,failure:70,trials:5,oldPass:3,newPass:0,critical:true,name:"canary"},
+  ];
+  const s = math.compute({current:2,candidate:1,groups});
+  const sections = brief.report(s,"INR","Private runs",null,"2026-12-31");
+  const page = brief.markdown(sections.slice(0,3));
+  assert.match(page,/^# ARCI Switch · Hold the switch/);
+  assert.match(page,/3\/5.*4\/5.*reverses/);
+  assert.match(page,/₹14,000.*−₹8,000.*mandatory hold remains/);
+  assert.match(page,/₹80 per failure/);
+  assert.match(page,/deadline 2026-12-31/);
+  assert.match(page,/Check Group 2 first/);
+  assert.match(page,/validated alternative/);
+  assert.match(page,/current system misses a requirement/);
+  assert.match(page,/No statistical verdict/);
+  assert.doesNotMatch(page,/canary/);
+  for (const invalid of ["canary", "2027-02-29", "2027-01-12\n![image](http://canary)"]) {
+    const report = brief.markdown(brief.report(s,"INR","Private runs",null,invalid));
+    assert.match(report,/deadline unset/);
+    assert.doesNotMatch(report,/canary/);
+  }
+});
+
+test("summary distinguishes economic ties, quality changes and the limits of regrading", () => {
+  const group = {volume:10,failure:4,trials:4,oldPass:4,newPass:4,critical:true};
+  const result = (oldPass=4, newPass=4, current=2) =>
+    math.compute({current, candidate:1, groups:[{...group,oldPass,newPass}]});
+  assert.match(brief.quality(result().rows[0]),/No observed replacement failures in 4 trials/);
+  const lines = s => brief.sensitivity(s,"EUR").join(" ");
+  assert.match(lines(result()),/reaches break-even.*mandatory hold appears/);
+  assert.match(lines(result(0,3,0)),/current successes.*unchanged.*mandatory hold remains/);
+  assert.match(lines(result(4,3,1)),/current successes.*break-even/);
+  assert.match(lines(result(4,4,1)),/breaks the tie/);
+  assert.match(lines(result(4,0,10)),/No single observed grade/);
+  const s = math.compute({current:1,candidate:1.1,groups:[brief.row("hidden",100,2,60,70)]});
+  assert.match(brief.tippingPoint(s,"GBP").detail,/£1 per failure.*below/);
+});
+
+test("brief includes fees and never rounds a tighter-than-grid threshold onto the grid", () => {
+  const groups = [brief.row("x",1e9,200,95,95)];
+  const s = math.compute({current:2,candidate:1,overhead:"0.00000001",setup:"0.00000001",months:10,groups});
+  const memo = brief.markdown(brief.report(s,"INR","Manual rates"));
+  assert.match(memo,/below 0\.5 percentage points/);
+  assert.match(memo,/monthly overhead.*monthly setup.*10 months/);
+  assert.match(memo,/Manual percentages alone/);
+  assert.doesNotMatch(memo,/No setup/);
+});

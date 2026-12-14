@@ -59,6 +59,20 @@ test("suggested limits fit the interval grid and never round break-even upward",
   }
 });
 
+test("a rounded display cannot authorize a PASS limit above the exact affordability ceiling", () => {
+  // The exact break-even lies just below the nominal 2-point grid mark.
+  assert.deepEqual({...suggest(2, 1.5)}, {block:"0.5", pass:"1.5"});
+  assert.match(suggest(.5, 0).error, /single-margin planner/);
+  const refused = plan(example, 1.5);
+  assert.match(refused.error, /more loss/);
+  assert.equal(refused.command, undefined);
+  assert.equal(policy(refused, [5,10,11], 11), "");
+  assert.ok(plan({...example, pass:"1.5"}, 1.5).command);
+  for (const floor of [0, -1, NaN]) {
+    assert.ok(plan({...example, block:"0", pass:"0.5"}, floor).error);
+  }
+});
+
 test("even an exact calculator match stays local and ignores private identifiers", () => {
   const result = plan({...example, block: "2", pass: "5", caps: "3,5,10,20,30", category: "private queue"});
   assert.equal(result.url, null);

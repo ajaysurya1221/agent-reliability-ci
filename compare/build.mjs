@@ -61,20 +61,32 @@ function exampleRows() {
   }).join("\n");
 }
 
+const fees = {PILOT: "₹4,500 / US$49", FULL: "₹18,500 / US$200", SETUP: "₹50,000 / US$539"};
+const enquiry = "https://docs.google.com/forms/d/e/1FAIpQLScvMa1pUpetPHQLHjpcLDeRJHcqGMyqvU_cTZfsxWBq-FqlZA/viewform";
+const offers = html => html.replace(/\{\{(PILOT|FULL|SETUP)\}\}/g, (_, name) => fees[name]);
+
 export function build(start = "compare") {
-  assert(["compare", "switch"].includes(start));
+  assert(["compare", "switch", "site"].includes(start));
+  const site = start === "site";
   // Make the public sample's repository links usable from a downloaded report.
   const review = read("../docs/compare/sample.md").replace(/\]\(([^:)]+\.md(?:#[^)]+)?|[^:)]+\.yaml)\)/g, (_, path) =>
     "](" + new URL(path, repo + "/blob/main/docs/compare/").href + ")");
   const demo = JSON.stringify({...fixture(), review}).replaceAll("<", "\\u003c");
   const modules = ["data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
-    "switch-brief.js", "switch.js", "app.js"];
+    "switch-brief.js", "switch.js", ...(site ? ["site.js"] : []), "app.js"];
   const script = ["'use strict';", "const Demo = " + demo + ";", ...modules.map(read)].join("\n");
   assert(!/<\/script/i.test(script));
   new Script(script);
   const values = {
-    SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css"].map(read).join("\n"),
-    SWITCH: read("switch.html"),
+    SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css",
+      ...(site ? ["site.css"] : [])].map(read).join("\n"),
+    ...fees, SWITCH: offers(read("switch.html")),
+    LANDING: site ? offers(read("site.html")).replace("{{CONTACT}}", enquiry) : "",
+    INTAKE: site ? '<p>Share only a reply address and selections with the maintainer through Google Forms. Your results stay here.</p>' +
+      '<a class="btn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + enquiry + '">Enquire privately ↗</a>' :
+      '<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">See the one-page example and private enquiry options ↗</a></p>',
+    HOME: site ? '<button id="home" class="txt">← Clear inputs and return to Switch home</button>' : "",
+    META: site ? read("site-meta.html") : read("compare-meta.html").replaceAll("{{URL}}", canonical),
     PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()),
     URL: canonical, REPO: repo, HASH: hash(script, "base64"), START: start
   };

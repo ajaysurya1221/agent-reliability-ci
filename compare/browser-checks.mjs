@@ -17,6 +17,105 @@ const index = file("space/index.html");
 assert.equal(digest(index), digest(file("pages/compare/index.html")));
 assert.ok(readFileSync(index, "utf8") === build(), "Stage the current public page before testing");
 
+async function siteJourney(page) {
+  const site = file("site/index.html");
+  assert.ok(readFileSync(site, "utf8") === build("site"), "Restage the customer site");
+  await page.emulate({reducedMotion:"reduce"});
+  await page.goto(site.href);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  for (const width of [320,390,768,1440]) {
+    await page.setViewport({width, height:844, mobile:width < 600});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      document.querySelector("#landing").getBoundingClientRect().height > 0 &&
+      document.querySelector("#landing").innerText.includes("98,000")), "Landing page at " + width + "px");
+  }
+  assert.equal(await page.evaluate(() => document.querySelector("#mix").value), "200");
+  const pdf = await page.send("Page.printToPDF", {printBackground:true});
+  assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
+  const enquire = await page.evaluate(() => {
+    const a = document.querySelector("#enquire");
+    return [a.href,a.referrerPolicy,a.rel,a.href === document.querySelector("#review a.btn.primary").href];
+  });
+  assert.match(enquire[0], /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/);
+  assert.deepEqual(enquire.slice(1),["no-referrer","noopener noreferrer",true]);
+  await page.evaluate(() => document.querySelector("#mix").focus());
+  await page.key("ArrowLeft");
+  assert.equal(await page.evaluate(() => document.querySelector("#mix").value), "199");
+  const sweep = await page.evaluate(() => {
+    const mix = document.querySelector("#mix");
+    const amount = id => Number(document.getElementById(id).textContent.replaceAll("−","-").replace(/[^0-9.-]/g,""));
+    return Array.from({length:201}, (_,t) => {
+      mix.value = t;
+      mix.dispatchEvent(new Event("input", {bubbles:true}));
+      return [amount("delta"),amount("saving")];
+    });
+  });
+  for (const [t,values] of sweep.entries()) {
+    assert.deepEqual(values,[490*t,84000-490*t], "Displayed monthly costs at " + t);
+  }
+  const values = {volume:"543217", current:"2.25", candidate:"1.25", failure:"50", unit:"USD"};
+  const result = await page.evaluate(values => {
+    for (const [key,value] of Object.entries(values)) {
+      const input = document.getElementById("q-" + key);
+      input.value = value;
+      input.dispatchEvent(new Event(input.tagName === "SELECT" ? "change" : "input", {bubbles:true}));
+    }
+    return document.querySelector("#q-result").textContent;
+  },values);
+  assert.match(result, /10,?865/);
+  await page.click("#worksheet");
+  assert.deepEqual(await page.evaluate(() => {
+    const val = id => document.querySelector(id).value;
+    return [document.querySelector("#switch").getBoundingClientRect().height > 0,
+      document.querySelector("#landing").getBoundingClientRect().height,
+      val("#sw-rows [data-field=volume]"), val("#sw-current"), val("#sw-candidate"),
+      val("#sw-rows [data-field=failure]"), val("#sw-unit"), document.querySelector("#sw-result").hidden];
+  }), [true,0,...Object.values(values),true]);
+  const cleanLinks = () => page.evaluate(() => ![location.href,...Array.from(document.links, a => a.href)]
+    .some(url => url.includes("543217")));
+  assert(await cleanLinks(), "Private volume in link");
+  await page.click("#home");
+  assert(await page.evaluate(() => document.querySelector("#landing").getBoundingClientRect().height > 0 &&
+    ![...document.querySelectorAll("input")].some(input => input.value === "543217")));
+  assert(await cleanLinks());
+  await page.emulate({reducedMotion:"no-preference"});
+  console.log("PASS landing page, keyboard, 201 displayed prices, private handoff and reset");
+}
+
+async function worksheetChecks(page) {
+  const edit = (fields) => page.evaluate(fields => {
+    for (const [selector,value] of Object.entries(fields)) {
+      const field = document.querySelector(selector);
+      if (field.type === "checkbox") field.checked = value;
+      else field.value = value;
+      field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input", {bubbles:true}));
+    }
+  }, fields);
+  const result = async id => page.evaluate(id => document.getElementById("sw-" + id).innerText, id);
+  await edit({"#sw-source":"blank","#sw-current":"2","#sw-candidate":"1",
+    "#sw-rows [data-field=volume]":"1000000000","#sw-rows [data-field=failure]":"500",
+    "#sw-rows [data-field=oldRate]":"100","#sw-rows [data-field=newRate]":"99.99999",
+    "#sw-rows [data-field=critical]":true});
+  assert.match(await result("title"), /Hold/i);
+  assert.doesNotMatch(await result("weight"), /100%\s*→\s*100%/);
+  assert.match(await result("rows"), /100 extra/);
+  await edit({"#sw-rows [data-field=critical]":false, "#sw-rows [data-field=oldRate]":"0",
+    "#sw-rows [data-field=newRate]":"0"});
+  assert.match(await result("title"), /Hold/i);
+  assert.match(await result("advice"), /neither system|zero|no success|every|0%/i);
+  await edit({"#sw-source":"counts","#sw-current":"2","#sw-candidate":"1",
+    "#sw-rows [data-field=current]":"1.50","#sw-rows [data-field=candidate]":"1.25",
+    "#sw-rows [data-field=volume]":"1000","#sw-rows [data-field=failure]":"50",
+    "#sw-rows [data-field=trials]":"5","#sw-rows [data-field=oldPass]":"4",
+    "#sw-rows [data-field=newPass]":"4","#sw-overhead":"50","#sw-months":"5","#sw-setup":"250"});
+  assert.match(await result("balance"), /150\b/);
+  assert.match(await result("sensitivity"), /10,?000/);
+  await edit({"#sw-rows [data-field=newPass]":"6"});
+  assert(await page.evaluate(() => document.querySelector("#sw-result").hidden &&
+    !document.querySelector("#sw-error").hidden && !document.querySelector("#briefPreview").textContent));
+  console.log("PASS exact displayed rates, zero-success hold, overrides, migration costs and count validation");
+}
+
 async function switchExamples(page) {
   const standalone = file("offline/ARCI-Switch.html");
   assert.ok(readFileSync(standalone, "utf8") === build("switch"));
@@ -93,11 +192,13 @@ async function switchExamples(page) {
   assert.match(await title(), /Hold/i);
   assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹80 per failure/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-sensitivity").innerText), /14,000/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-range").innerText), /16,500.+28,500.+197,000.+191,000/);
   await page.evaluate(() => document.querySelector("#sw-assign").open = true);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#sw-mapping select").length),12);
   await page.click("#sw-next");
   assert.match(await page.evaluate(() => document.querySelector("#sw-page").innerText), /13.+24 of 89/);
+  await worksheetChecks(page);
 
   await page.goto("about:blank");
   await page.goto(index.href + "#review");
@@ -187,6 +288,10 @@ async function switchImports(page) {
   assert(await page.evaluate(() => document.querySelector("#review").open &&
     !/canary|88,?000/.test(document.querySelector("#review").textContent)));
   await page.key("Escape");
+  await page.send("Page.printToPDF");
+  const printed = await page.evaluate(() => document.querySelector("#switchPrint").textContent);
+  assert.match(printed, /88,?000/);
+  assert.doesNotMatch(printed, /canary/i);
   await page.click("#local [data-action=demo]");
   assert(await page.evaluate(() => document.querySelector("#local").hidden &&
     !/canary|88,?000/.test(["switch","briefPreview","switchPrint"].map(id =>
@@ -289,6 +394,7 @@ try {
   const pdf = await page.send("Page.printToPDF");
   assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
   await switchImports(page);
+  await siteJourney(page);
   assert.deepEqual(requests,[]);
   assert.deepEqual(page.consoleErrors(),[]);
   console.log("PASS private imports, redacted print page, no private URL state, no outbound requests");

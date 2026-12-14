@@ -5,17 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ARCI Compare &amp; Switch · What does a cheaper model really cost?</title>
-<meta name="description" content="Explore 89 Terminal-Bench tasks. Two ForgeCode runs scored 81.8% but 24 task scores changed. Compare your own evals privately in your browser.">
-<link rel="canonical" href="{{URL}}">
-<meta property="og:title" content="Both models scored 81.8%. Would you ship the swap?">
-<meta property="og:description" content="Explore all 24 changed task scores in two Terminal-Bench runs, or compare your own results locally.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{{URL}}">
-<meta property="og:image" content="{{URL}}social-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+{{META}}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b57d0'/%3E%3Cpath d='M6 24 16 7 26 24M12 21h8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <style>{{STYLE}}</style>
 </head>
@@ -28,6 +18,7 @@
   <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 </svg>
+{{LANDING}}
 <a class="skip" href="#main">Skip to content</a>
 <header>
  <div class="wrap bar">
@@ -45,6 +36,7 @@
  </div>
 </header>
 <main class="wrap" id="main" tabindex="-1">
+{{HOME}}
  <div id="local" hidden><b>Private session</b><span>Files stay in this tab.</span><button class="txt" data-action="import">Open files</button><button class="txt" data-action="demo">Clear &amp; return to demo</button></div>
  <noscript>Enable JavaScript for local comparison. The two ForgeCode submissions each solved 364 of 445 trials. GPT-5.4 scored lower on 13 tasks, higher on 11 and the same on 65.</noscript>
  <section id="overview" aria-label="Task comparison">
@@ -110,18 +102,22 @@
 <dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
- <h2 id="reviewTitle">Written review · ₹18,500 / US$200</h2>
- <p>One agent, one suite, one decision. Get a written assessment of costly failures, testing budget and release policy. Up to four hours of analysis and one written clarification. Delivery within 48 hours of agreeing scope, receiving suitable redacted inputs and confirming payment. Model fees excluded. No calls, certification or guaranteed outcome.</p>
+ <h2 id="reviewTitle">Written model review · {{PILOT}}</h2>
+ <p>One switch, up to two workflow groups and existing graded results. Get a one-page recommendation, the assumption most likely to change it and one check you can repeat. Up to 90 minutes of analysis and one written clarification.</p>
+ <p>The comprehensive review ({{FULL}} total) adds grading, test budget and release policy analysis for one agent and suite, up to four hours. The first fee counts toward the same decision.</p>
+ <p>Delivery within 48 hours of the agreed start, after scope, payment and suitable redacted inputs are confirmed. Model fees are excluded. No calls, certification or guaranteed outcome.</p>
  <details id="reviewExample">
   <summary>Read a sample recommendation</summary>
   <p>Fictional release using the public ForgeCode results</p>
   <h3>Hold despite ₹6,000 in projected monthly savings.</h3>
-  <p>Windows installation is mandatory. The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed three. Reproduce the installation in a clean environment and check the installed runtime before considering a switch.</p>
+  <p>Windows installation is mandatory. The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed only three. Verify the Windows 3.11 desktop, VNC and scripted keyboard input in a clean QEMU instance. Neither option clears the requirement.</p>
   <button id="sample" class="btn">Download the worked assessment · Markdown</button>
  </details>
+{{INTAKE}}
  <details id="enquiry" open>
   <summary>Prepare a private enquiry</summary>
   <p>Free to enquire. This form only drafts a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
+  <label>Review<select id="requestTier"><option>Model migration · {{PILOT}}</option><option>Comprehensive · {{FULL}}</option><option>Help me choose</option></select></label>
   <label>What is changing?<select id="requestKind"><option>Model switch</option><option>Prompt change</option><option>Agent release</option></select></label>
   <label>Available evidence<select id="requestData"><option>Two saved runs</option><option>Existing CI report</option><option>Planning a new test</option></select></label>
   <label>Quote currency<select id="requestMoney"><option>INR</option><option>USD</option></select></label>
@@ -130,16 +126,16 @@
   <h3>2. Send it privately</h3>
   <p>Use the work email or LinkedIn message link on the maintainer’s profile. Ask for written confirmation and a private invoice before paying. Never send logs, credentials or customer details in an enquiry. Keep private work out of public issues.</p>
   <a class="btn primary" href="https://github.com/ajaysurya1221#readme" target="_blank" rel="noopener noreferrer">Find private contact options ↗</a>
-  <p>Optional CI implementation costs ₹50,000 / US$539 total, including credit for the review. Agree this separately after the review.</p>
+  <p>Optional CI implementation costs {{SETUP}} total, including credit for prior review fees. Agree this separately after the review.</p>
  </details>
 </dialog>
 <dialog id="brief" aria-labelledby="briefTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
  <h2 id="briefTitle">Switch decision brief</h2>
- <p>Review before sharing. Prices, volumes, rates and test settings are included. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
- <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
+ <p>Check before sharing. Prices, dates, counts, volumes, rates and test settings may be confidential. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
  <div id="briefPreview"></div>
- <button class="txt" data-action="review">Request a written review · ₹18,500 / US$200 →</button>
+ <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
+ <button class="txt" data-action="review">Request a written review · {{PILOT}} →</button>
  <p>The enquiry leaves out your decision brief and all of its inputs.</p>
 </dialog>
 <dialog id="importer" aria-labelledby="openTitle">

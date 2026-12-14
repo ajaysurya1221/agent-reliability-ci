@@ -1,7 +1,7 @@
 <div class="sw-head">
   <div><h1>Will switching models <span>save money?</span></h1>
-  <p>ARCI Switch counts the price of mistakes alongside the cost of each request.</p></div>
-  <button class="btn primary" data-action="import"><svg class="ico"><use href="#upload"/></svg>Use my saved runs</button>
+  <p>Compare the full cost of two systems. Your inputs stay in this browser.</p></div>
+  <button class="btn" data-action="import"><svg class="ico"><use href="#upload"/></svg>Use my saved runs</button>
 </div>
 <div class="sw-line sw-source">
   <label>Source <select id="sw-source">
@@ -9,6 +9,7 @@
     <option value="invoices">Example · Invoice processing</option>
     <option value="coding">Example · Code assistance</option>
     <option value="blank">Enter my own rates</option>
+    <option value="counts">Enter success counts</option>
     <option value="runs">Current comparison</option>
   </select></label>
   <button class="txt" id="sw-reset">Reset inputs</button>
@@ -23,8 +24,10 @@
     <button class="btn compact" id="sw-export">Preview decision brief →</button>
   </div>
   <div class="sw-ledger">
-    <div><span>Model savings</span><b id="sw-gross"></b></div>
+    <div><span>Request savings</span><b id="sw-gross"></b></div>
     <div><span>Change in failure costs</span><b id="sw-impact"></b></div>
+    <div><span>Monthly overhead</span><b id="sw-fixed"></b></div>
+    <div><span>Setup per month</span><b id="sw-transition"></b></div>
     <div><span>Net savings</span><b id="sw-balance"></b></div>
     <p id="sw-weight"></p>
   </div>
@@ -36,9 +39,20 @@
     <label>Current<input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
     <label>Replacement<input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
   </div>
-  <p>Use one currency for all costs. Changing currency only changes the label. Count retries and tools once.</p>
+  <p>Use the average per attempted workflow, including retries, tools and fallback. Changing currency only changes the label.</p>
+  <details id="sw-costs">
+    <summary>Migration costs and decision date</summary>
+    <div class="sw-fields">
+      <label>Added monthly overhead<input id="sw-overhead" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+      <label>One-time setup<input id="sw-setup" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+      <label>Spread setup over (months)<input id="sw-months" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label>Decision date (optional)<input id="sw-deadline" type="date" max="9999-12-31" autocomplete="off"></label>
+    </div>
+    <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your local brief.</p>
+  </details>
   <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
-    <p>Enter monthly volume, extra cost per failure and both success rates. Mark “Must succeed” if even one candidate failure rules out a switch.</p>
+  <p id="sw-help"></p>
+  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if even one replacement failure rules out a switch. Use separate prices when workflows cost different amounts.</p>
   <div id="sw-rows"></div>
   <details id="sw-assign" hidden>
     <summary>Assign tasks to groups</summary>
@@ -47,12 +61,22 @@
     <div id="sw-mapping"></div>
     <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
   </details>
+  <p class="sw-warning">Comparing routers? Overall accuracy and model averages alone are insufficient. Use results for each complete system and queue. Test any new routing rule on fresh requests using only information available before the call.</p>
 </div>
 <div id="sw-analysis">
-  <div class="sw-section"><h2>What could change the answer?</h2>
+  <div class="sw-section sw-line"><h2>What could change this decision?</h2>
+    <button class="txt" id="sw-see">See monthly result ↑</button>
+  </div>
+  <div class="sw-audit">
+    <section><h3>One grade</h3><div id="sw-sensitivity"></div></section>
+    <section><h3>One failure cost</h3>
     <p id="sw-pivot"></p>
+    </section>
+  </div>
+  <div class="sw-stress">
+    <h3>Stress test</h3>
     <p id="sw-range"></p>
-    <p>Vary each failure cost independently by ±50%, holding success rates fixed. This stress test has no statistical coverage. A fixed evaluation suite may miss real traffic, rare failures and one-time migration costs.</p>
+    <p>Each failure cost varies independently by ±50% with success rates fixed. This scenario excludes sampling uncertainty. A fixed test suite may miss real traffic and rare failures.</p>
   </div>
   <details id="sw-planning">
     <summary>Budget a fresh test for one group</summary>
@@ -84,6 +108,6 @@
   </details>
 </div>
 <div class="sw-foot">
-  <div><h3>Want a second opinion in writing?</h3><p>One release review, testing budget and CI policy within 48 hours. ₹18,500 / US$200. No calls required.</p></div>
-  <button class="btn" data-action="review">Sample &amp; private enquiry →</button>
+  <div><h3>Want a second opinion in writing?</h3><p>One model change, up to two groups. {{PILOT}}. No call required.</p></div>
+  <button class="btn" data-action="review">Sample &amp; enquiry →</button>
 </div>

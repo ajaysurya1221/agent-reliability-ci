@@ -6,6 +6,14 @@ Open [index.html](index.html) from your local checkout in a current browser. It 
 
 ## ARCI Switch
 
+[Try the interactive example](https://arci-switch.pages.dev/) · [Read the one-page memo](https://arci-switch.pages.dev/#memo)
+
+The dedicated Switch site uses the same local worksheet as Compare. Its **₹98,000** example compares two ways to route support requests. Each spends ₹120,000 on AI and resolves 95,400 of 100,000. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's ₹740,000 total the two options save ₹84,000 and lose ₹14,000. These fictional alternatives differ from the full replacement example below.
+
+One possible joint table for the demo lists successes on both models, only the current model, only the replacement and neither, in that order. The FAQ counts are 75,600 / 400 / 800 / 3,200. The billing counts are 18,400 / 600 / 200 / 800. Route FAQs to the cheaper model and billing to the current model. In each queue send 200 the other way. At slider position t, the 200 are drawn from 200 − t both-success and t current-only cases in each queue. This constructs a possible outcome table for illustration. A real router must act before grading. Test the actual policy on fresh cases.
+
+The quick calculation assumes one recovery price. Its first loss occurs strictly beyond break-even. The worksheet accepts counts or rates, group price overrides, extra monthly overhead and one-time costs spread across a chosen horizon. Shared costs are allocated equally per request. For counts, it checks feasible one-grade changes in each arm and ranks by monthly impact toward reversal. It also finds the nearest positive break-even failure price by relative change, holding other inputs fixed. A mandatory failure or a group with no candidate successes holds the switch independently of money.
+
 [Try Switch](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Explore the Terminal-Bench example](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch-example) · [Prepare a private enquiry](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#review)
 
 Open the local [index.html](index.html) and choose **Switch**. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. No setup, model calls or data upload. The app supports the fixed shortcuts `#switch`, `#switch-example` and `#review`. Inputs stay out of the URL.
@@ -19,7 +27,7 @@ Open the local [index.html](index.html) and choose **Switch**. The standalone re
 
 Switch supports 1–20 nonempty groups with up to a billion monthly requests each and prices up to a million currency units with eight decimal places. Budget fields accept six decimals. Changing currency relabels the amounts. No exchange rates are fetched.
 
-The optional [written review](../docs/compare/review.md) uses a free enquiry form. It prepares a text draft locally. Copy and send it privately yourself. Pricing and delivery are agreed in writing. No submission, checkout or payment is built into the app.
+The optional [written review](../docs/compare/review.md) has a [private enquiry route](https://arci-switch.pages.dev/#written). Google Forms receives only what you submit there. The offline worksheet can prepare a draft without any results. Payment and scope are agreed privately.
 
 ## Try the comparison
 
@@ -75,6 +83,6 @@ node compare/stage.mjs /absolute/path/to/an-empty-folder
 node compare/browser-checks.mjs /absolute/path/to/an-empty-folder
 ```
 
-Choose a new or empty directory outside this repository. The output contains a static Space, a Pages tree and a standalone Switch file with LICENSE and NOTICE. The staging script requires local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It runs the original offline verifier and leaves branch state untouched. Check for upstream changes before adopting the staged tree. Preserve the calculator’s own `dev/` checks. Its installation instructions and links point to 3.10.0.
+Choose a new or empty directory outside this repository. The output contains a static Space, a GitHub Pages tree, an offline Switch file and a dedicated `site/` bundle. Upload only the contents of `site/` to Cloudflare Pages. Keep `SHA256SUMS` with the release. The staging script requires local Git objects for the calculator at `e6128e19`, the numerical baseline `61c7edc5` and releases v3.8.0 and v3.10.0. It runs the original offline verifier and leaves branch state untouched. Check for upstream changes before adopting the staged tree. Preserve the calculator’s own `dev/` checks. Its installation instructions and links point to 3.10.0.
 
 Browser checks reuse the staged calculator’s headless driver with Chrome or Edge. They load both pages from disk with HTTP and HTTPS requests blocked. Before publication run the repository’s [POSIX checks](../.github/workflows/ci.yml). Verify the real hosting URLs, preview metadata, downloads and clipboard behavior in the hosting frame. No command above publishes anything.

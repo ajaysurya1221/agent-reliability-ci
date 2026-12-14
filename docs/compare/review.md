@@ -2,14 +2,18 @@
 
 Would a cheaper model still save money if more requests failed? Get a written recommendation to switch, hold or run a specific test before deciding.
 
-**₹18,500 / US$200** covers one agent, one suite and one proposed switch. You get up to four hours of analysis, a Markdown report within **48 hours** of the agreed start and one written clarification. No calls or repository access required.
+**Model migration · ₹4,500 / US$49.** Bring existing graded results for one change and up to two workflow groups. Get a one-page recommendation, the strongest contrary evidence, a price or grade to verify and one check your team can repeat. With aggregate counts this may be an arithmetic check and a description of the missing evidence. Up to 90 minutes of analysis.
+
+**Comprehensive review · ₹18,500 / US$200 total.** One agent, one suite and one proposed switch. Up to four hours of analysis including grading, budget and release policy. The initial review is credited toward the same decision.
+
+Both include one written clarification and delivery within **48 hours** of the agreed start, after payment and receipt of suitable redacted inputs. One active review at a time, subject to availability. No calls or repository access required. Model usage and implementation are separate.
 
 [Try ARCI Switch for free](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#switch) · [Read a sample release review](sample.md) · [Prepare a private enquiry](https://ajaysurya1221.github.io/agent-reliability-ci/compare/#review)
 
 ## Request a review privately
 
-1. Open **Switch → Sample & private enquiry**. The free form prepares a plain-text request locally without reading your results or sending anything. Copy it or use the template below.
-2. Open the [maintainer’s professional contact information](https://github.com/ajaysurya1221#readme). Paste the request into an email to the listed work address or a private LinkedIn message. Check it and send it yourself. Leave out attachments and project details.
+1. [Open the written review page](https://arci-switch.pages.dev/#written) and select **Enquire privately**. Enter a reply address, review type, decision, evidence category, quote currency, decision window and time zone. Google Forms stores responses for the maintainer. No results are attached. Confirm the exact deadline by email.
+2. If you prefer to send your own message, use the local draft or the template below with the [maintainer’s professional contact information](https://github.com/ajaysurya1221#readme). Leave out attachments and project details.
 3. I’ll confirm availability and the inputs needed. We’ll agree in writing on the scope, fee, data handling, start time and delivery deadline. If the question is outside scope, I’ll say so before invoicing.
 4. Once we both accept, I’ll send a private invoice. Work starts after payment and confirmation that the agreed, redacted inputs are complete. Sending a request costs nothing and places no order.
 
@@ -21,7 +25,7 @@ My decision is due [date and time zone]. I prefer [INR or USD].
 Please confirm availability, what to redact and how to order in writing.
 ```
 
-## What the report covers
+## What the comprehensive report covers
 
 - **Quality.** Which tasks got worse or better, whether grading and coverage match, and how errors, retries or shared infrastructure affect the comparison.
 - **Cost.** How much quality loss would erase the savings at your prices and failure cost, and how sensitive the answer is to those assumptions.
