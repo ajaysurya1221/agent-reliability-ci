@@ -96,6 +96,14 @@ def test_unset_inputs_add_no_argument_and_keep_no_output(tmp_path: Path, unset: 
     ("given", "expected"),
     [
         ({"RULE": "interval"}, ["--rule", "interval"]),
+        (
+            {"RULE": "bellman", "MAX_ROUNDS": "20", "MARGIN": ".02"},
+            ["--margin", ".02", "--max-rounds", "20", "--rule", "bellman"],
+        ),
+        (
+            {"RULE": "sparse", "MAX_ROUNDS": "20", "MARGIN": ".03"},
+            ["--margin", ".03", "--max-rounds", "20", "--rule", "sparse"],
+        ),
         ({"BLOCK_ABOVE": "1/100"}, ["--block-above", "1/100"]),
         ({"PASS_BELOW": "0.03"}, ["--pass-below", "0.03"]),
         ({"BLOCK_ABOVE": "-1/200"}, ["--block-above=-1/200"]),
@@ -168,7 +176,30 @@ def test_kept_output_replaces_an_earlier_file_and_follows_no_link(tmp_path: Path
         ({"RULE": "interval", "MAX_ROUNDS": "8"}, 0, ""),
         ({"RULE": "interval"}, 3, "max-rounds is required with rule: interval"),
         ({"RULE": "interval", "MAX_ROUNDS": ""}, 3, "max-rounds is required with rule: interval"),
-        ({"RULE": "v2", "MAX_ROUNDS": "8"}, 3, "rule must be interval or unset"),
+        (
+            {"RULE": "v2", "MAX_ROUNDS": "8"},
+            3,
+            "rule must be interval, tuned, bellman, sparse or unset",
+        ),
+        ({"RULE": "tuned", "MARGIN": ".03"}, 3, "max-rounds is required with rule: tuned"),
+        ({"RULE": "tuned", "MAX_ROUNDS": "10"}, 3, "margin is required with rule: tuned"),
+        ({"RULE": "tuned", "MARGIN": ".03", "MAX_ROUNDS": "10"}, 0, ""),
+        ({"RULE": "bellman", "MARGIN": ".03"}, 3, "max-rounds is required with rule: bellman"),
+        ({"RULE": "bellman", "MAX_ROUNDS": "20"}, 3, "margin is required with rule: bellman"),
+        (
+            {"RULE": "bellman", "MARGIN": ".03", "MAX_ROUNDS": "10"},
+            3,
+            "max-rounds must be 20 with rule: bellman",
+        ),
+        ({"RULE": "bellman", "MARGIN": ".03", "MAX_ROUNDS": "20"}, 0, ""),
+        ({"RULE": "sparse", "MARGIN": ".03"}, 3, "max-rounds is required with rule: sparse"),
+        ({"RULE": "sparse", "MAX_ROUNDS": "20"}, 3, "margin is required with rule: sparse"),
+        (
+            {"RULE": "sparse", "MARGIN": ".02", "MAX_ROUNDS": "10"},
+            3,
+            "max-rounds must be 20 with rule: sparse",
+        ),
+        ({"RULE": "sparse", "MARGIN": ".03", "MAX_ROUNDS": "20"}, 0, ""),
     ],
 )
 def test_interval_requires_max_rounds_before_anything_runs(
@@ -381,6 +412,15 @@ def test_real_interval_campaign_publishes_the_verified_report(
     assert "Refused before" not in summary
     gate = {"CAMPAIGN_CODE": code, "REPORT": str(report), "ALLOW_INCONCLUSIVE": "false"}
     assert run_step("change_gate", tmp_path, env | gate) == int(code)
+
+
+def test_real_tuned_campaign_publishes_verified_report(tmp_path: Path) -> None:
+    env = real(tmp_path, "new", RULE="tuned", MARGIN="1/10", MAX_ROUNDS="8")
+    code, summary = campaign(tmp_path, env)
+    assert code == "1"
+    assert summary.startswith("## VERDICT: BLOCK (exit 1)")
+    assert "Tuned rule with margin 1/10" in summary
+    assert summary == Path(outputs(tmp_path / "outputs")["report"]).read_text()
 
 
 def test_no_message_unless_the_campaign_itself_exited_3(tmp_path: Path) -> None:

@@ -108,6 +108,8 @@ def main() -> int:
                 continue
             if n < int(mode.removeprefix("errors")):
                 outcome = "error"
+        if mode == "late-errors" and arm == "candidate" and r == 2 and n < 6:
+            outcome = "error"
         task = f"task-{n}"
         if mode == "flag-name" and n == 0:
             task = "--markdown PATH or --json PATH"
