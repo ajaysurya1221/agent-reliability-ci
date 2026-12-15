@@ -5,6 +5,55 @@ Give it two commands that run the same tasks and grade them the same way. Choose
 loss in pass probability you can tolerate. ARCI tests whether the mean loss on the
 registered tasks falls above or below that margin. Each task gets equal weight.
 
+For small margins, this checkout also offers a [tuned single-margin rule](../STATISTICS_TUNED.md).
+It commits to a stake for the planned horizon and retains partial information
+when one arm fails. Compare the projected launch budget before opting in.
+
+For 100 or 200 independent task pairs and a 2- or 3-point margin,
+[Bellman](../STATISTICS_BELLMAN.md) adjusts both stakes between complete
+rounds. Use `--rule bellman --margin .02 --max-rounds 20` for two points.
+Allow up to 41 launches. If a single incident can affect many tasks, use
+the tuned rule with `--cluster round` and check its assumptions.
+
+When independent task pairs rarely disagree on unchanged versions, try
+[`--rule sparse`](../STATISTICS_SPARSE.md) with those same task counts,
+margins and round cap. Select the rule from prior experience before
+collecting the evaluation. Never choose a gate by comparing its verdict
+with a second gate on the same campaign.
+
+## Persistent task effects
+
+If earlier evaluations show that particular tasks repeatedly favor the same
+version, try the experimental [Centered rule](../STATISTICS_CENTERED.md).
+Add `--rule centered --margin .02 --max-rounds 20` to `arci check-change`
+or set `rule: centered`, `margin: ".02"` and `max-rounds: "20"` in the Action.
+The supported margins are .02 and .03 for 100 or 200 tasks. Keep task IDs
+stable across arms and rounds. The rule uses earlier paired outcomes to
+choose how to evaluate each task in the next round. Task pairs must be
+independent across tasks. Avoid this rule when a shared incident can affect
+several tasks at once.
+
+Use the [planner](plan-change.md#planning-for-persistent-task-effects)
+to check expected launch cost before registration. The hard limit includes
+one discovery launch and up to 40 evaluated launches. A futility stop yields
+INCONCLUSIVE. Treat a withheld PASS as unresolved.
+
+## Centered-v2 rollout
+
+First [project the launch budget](plan-change.md#centered-v2-sensitivity).
+When the planner reports `rule.preview_enabled: false`, live centered-v2
+campaigns are disabled in this build. Both the CLI and the GitHub Action
+refuse before discovery with exit code 3. Offline verdict and report replay
+remain available. A replayed PASS retains its sealed decision and emits a
+warning with process exit code 2. Keep CI unresolved in this case.
+
+A preview-enabled build accepts `--rule centered-v2 --margin .02 --max-rounds 20`
+or the Action inputs `rule: centered-v2`, `margin: ".02"` and `max-rounds: "20"`.
+Use 100 or 200 independent task pairs, stable IDs and a margin of .02 or .03.
+The [policy](../STATISTICS_CENTERED_V2.md) chooses stakes and centers from
+previous rounds. Allow up to 41 launches including discovery. Choose a single
+policy before collecting evidence and keep its registration for replay.
+
 ## A pytest example
 
 Suppose your tests read a prompt from the file named by `AGENT_PROMPT`. That file is the one

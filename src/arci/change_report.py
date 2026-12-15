@@ -15,7 +15,15 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import cast
 
-from arci.change import ASSUMPTIONS, CANCELLATION_LINE, FOREIGN_READERS, silence_broken_pipe
+from arci.change import (
+    ASSUMPTIONS,
+    CANCELLATION_LINE,
+    FOREIGN_READERS,
+    RegisteredDecision,
+    RegisteredRule,
+    preview_exit_code,
+    silence_broken_pipe,
+)
 from arci.change_interval import (
     GRID,
     NO_LOWER,
@@ -39,13 +47,22 @@ from arci.change_rule import (
     markdown_label,
     scope_line,
 )
+from arci.change_tuned import (
+    CENTERED_V2_WARNING,
+    CENTERED_WARNING,
+    SPARSE_WARNING,
+    TunedDecision,
+    TunedRule,
+)
+from arci.change_tuned import assumptions as tuned_assumptions
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
-from arci.outcome_schema import OutcomeDecision, OutcomeRule, OutcomeTaskCounts
+from arci.outcome_schema import OutcomeDecision, OutcomeTaskCounts
 from arci.outcomes import (
     decide_change,
     decide_interval,
     decide_outcomes,
+    decide_tuned,
     load_registered_rule,
     read_outcome_rows,
     rule_of,
@@ -177,14 +194,25 @@ def _replay(
     *,
     redact_task_ids: bool,
 ) -> tuple[
-    OutcomeRule | ChangeRule | IntervalRule,
-    OutcomeDecision | ChangeDecision | IntervalDecision | None,
+    RegisteredRule,
+    RegisteredDecision | None,
     Path | None,
     list[Round],
 ]:
     rule_path = root / "rule.yaml"
     rule = load_registered_rule(rule_path, read=read)
-    if isinstance(rule, IntervalRule):
+    if isinstance(rule, TunedRule):
+        rule.check_plan()
+        digest = rule.digest()
+        terms = (
+            plan.get("rule") == rule.name
+            and plan.get("margin") == rule.margin
+            and plan.get("cluster") == rule.cluster
+            and plan.get("stake") == rule.stake
+            and plan.get("max_error_rate") == rule.max_error_rate
+            and not {"block_above", "pass_below", "stake_64ths"}.intersection(plan)
+        )
+    elif isinstance(rule, IntervalRule):
         # Record 0030: the plan has no margin key and names the rule, both margins and the
         # stake. Each is checked against the rule. Its history comes from the last decision.
         digest = rule.digest()
@@ -219,7 +247,7 @@ def _replay(
     if not isinstance(fmt, str) or fmt not in ("junit", "jsonl", "csv"):
         raise ValueError("unknown snapshot format")
     ext = "xml" if fmt == "junit" else fmt
-    if isinstance(rule, ChangeRule | IntervalRule):
+    if isinstance(rule, ChangeRule | IntervalRule | TunedRule):
         discovery = root / "discovery" / f"baseline.snapshot.{ext}"
         parsed = read_outcome_rows(
             read(discovery).decode("utf-8-sig"),
@@ -234,7 +262,7 @@ def _replay(
     if rounds > rule.max_rounds:
         raise ValueError("too many rounds")
     predecessor: Path | None = None
-    last: OutcomeDecision | ChangeDecision | IntervalDecision | None = None
+    last: RegisteredDecision | None = None
     history: list[Round] = []
     labels = _labels(rule, redact_task_ids)
     original_root: Path | None = None
@@ -242,11 +270,15 @@ def _replay(
     candidate: list[Path] = []
     for number in range(1, rounds + 1):
         directory = root / f"round-{number:03d}"
-        if last is not None and last.verdict != Verdict.INCONCLUSIVE:
+        if last is not None and (
+            last.verdict != Verdict.INCONCLUSIVE or (isinstance(last, TunedDecision) and last.held)
+        ):
             raise ValueError("round after crossing")
         path = directory / "decision.json"
         model = (
-            IntervalDecision
+            TunedDecision
+            if isinstance(rule, TunedRule)
+            else IntervalDecision
             if isinstance(rule, IntervalRule)
             else ChangeDecision
             if isinstance(rule, ChangeRule)
@@ -258,7 +290,11 @@ def _replay(
         baseline.append(directory / f"baseline.snapshot.{ext}")
         candidate.append(directory / f"candidate.snapshot.{ext}")
         replay = (
-            decide_interval(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            decide_tuned(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            if isinstance(rule, TunedRule)
+            else decide_interval(
+                rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
+            )
             if isinstance(rule, IntervalRule)
             else decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, ChangeRule)
@@ -470,7 +506,16 @@ class Round:
     critical_block: dict[str, ReportComponent]
 
 
-def _labels(rule: OutcomeRule | ChangeRule | IntervalRule, redact: bool) -> dict[str, str]:
+@dataclass(frozen=True)
+class TunedRound(Round):
+    stake: str
+    errored_pairs: int
+    errored_arms: int
+    held: bool
+    flags: tuple[str, ...]
+
+
+def _labels(rule: RegisteredRule, redact: bool) -> dict[str, str]:
     return {task: f"task-{i:03d}" if redact else task for i, task in enumerate(rule.tasks, 1)}
 
 
@@ -478,7 +523,33 @@ def _wealth(value: str) -> str:
     return format(Decimal(value), ".4g")
 
 
-def _round(decision: OutcomeDecision | ChangeDecision, labels: dict[str, str]) -> Round:
+def _round(
+    decision: OutcomeDecision | ChangeDecision | TunedDecision, labels: dict[str, str]
+) -> Round:
+    if isinstance(decision, TunedDecision):
+        t = decision.history[-1]
+        return TunedRound(
+            t.round,
+            len(decision.tasks) * t.round,
+            t.losses,
+            t.gains,
+            _wealth(t.pass_wealth),
+            _wealth(t.block_wealth),
+            ", ".join(
+                name
+                for name, crossed in (("PASS", t.pass_crossed), ("BLOCK", t.block_crossed))
+                if crossed
+            )
+            or "none",
+            t.verdict.value,
+            {},
+            {},
+            t.stake,
+            t.errored_pairs,
+            t.errored_arms,
+            t.held,
+            t.flags,
+        )
     if isinstance(decision, OutcomeDecision):
         h = decision.history[-1]
         return Round(
@@ -548,6 +619,13 @@ class Report:
     coverage: str
     provenance: dict[str, str]
     replay: str
+
+
+@dataclass(frozen=True)
+class TunedReport(Report):
+    rule: str
+    stake: str
+    max_error_rate: str
 
 
 @dataclass(frozen=True)
@@ -776,7 +854,7 @@ def verified_report(
     rule, decision, original, history = _replay(
         root, plan, completed, read, redact_task_ids=redact_task_ids
     )
-    if isinstance(rule, ChangeRule | IntervalRule) and (
+    if isinstance(rule, ChangeRule | IntervalRule | TunedRule) and (
         not manifest or not provenance or "budget" not in plan
     ):
         raise ValueError("incomplete version-2 campaign")
@@ -784,8 +862,9 @@ def verified_report(
     spend = _spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
+    early_stop = decision.stop_reason if isinstance(decision, TunedDecision) else None
     if failure:
-        if verdict != Verdict.INCONCLUSIVE or failure.round > rule.max_rounds:
+        if early_stop or verdict != Verdict.INCONCLUSIVE or failure.round > rule.max_rounds:
             raise ValueError("failed launch after campaign stop")
         verdict, code = Verdict.ERROR, 3
     line = f"VERDICT: {verdict} (exit {code})"
@@ -797,7 +876,9 @@ def verified_report(
     if manifest:
         if manifest.verdict_line != line:
             raise ValueError("manifest verdict differs from replay")
-        if verdict == Verdict.INCONCLUSIVE and rounds < rule.max_rounds:
+        if early_stop:
+            stop = early_stop
+        elif verdict == Verdict.INCONCLUSIVE and rounds < rule.max_rounds:
             if not spend or not spend.reasons:
                 raise ValueError("unconfirmed early stop")
             stop = "budget"
@@ -820,7 +901,11 @@ def verified_report(
         raise ValueError("unconfirmed early stop")
     tasks = decision.tasks if decision else ()
     if isinstance(rule, IntervalRule):
-        if not manifest or spend is None or isinstance(decision, OutcomeDecision | ChangeDecision):
+        if (
+            not manifest
+            or spend is None
+            or (decision is not None and not isinstance(decision, IntervalDecision))
+        ):
             raise ValueError("incomplete interval campaign")
         looks = decision.history if decision else ()
         if not looks:
@@ -882,6 +967,70 @@ def verified_report(
             "in round order. Exclude discovery.",
         )
         return interval_report, _task_counts(tasks, labels)
+    if isinstance(rule, TunedRule):
+        if (
+            not manifest
+            or spend is None
+            or (decision is not None and not isinstance(decision, TunedDecision))
+        ):
+            raise ValueError("incomplete tuned campaign")
+        last = decision.history[-1] if decision else None
+        explanation = (
+            " ".join(last.reasons(rule))
+            if last
+            else "Stopped by budget before any evaluated round."
+        )
+        stop_text = stop
+        if stop == "budget":
+            base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
+            stop_text = f"{base} ({', '.join(spend.reasons)})"
+        labels = _labels(rule, redact_task_ids)
+        tuned_report = TunedReport(
+            schema={
+                "tuned": "arci-change-report/3",
+                "bellman": "arci-change-report/4",
+                "sparse": "arci-change-report/5",
+                "centered": "arci-change-report/6",
+                "centered-v2": "arci-change-report/7",
+            }[rule.name],
+            rule=rule.name,
+            stake=rule.stake,
+            max_error_rate=rule.max_error_rate,
+            margin=rule.margin,
+            verdict=verdict.value,
+            exit_code=code,
+            explanation=failure.explain() if failure else explanation,
+            baseline_passes=sum(t.baseline_successes for t in tasks),
+            candidate_passes=sum(t.candidate_successes for t in tasks),
+            pairs=len(rule.tasks) * rounds,
+            rounds=rounds,
+            cap=rule.max_rounds,
+            stop_reason=stop_text,
+            budget=spend,
+            cost_fields=manifest.cost_fields,
+            threshold="40",
+            block_threshold="40",
+            cluster=rule.cluster,
+            floor=None,
+            critical_margin=None,
+            critical_losses={},
+            flags=list(last.flags) if last else [],
+            history=history,
+            losses={labels[t.task_id]: t.counts.minus for t in tasks if t.counts.minus >= 2},
+            assumptions=(
+                CENTERED_V2_WARNING + "\n"
+                if rule.centered_v2
+                else CENTERED_WARNING + "\n"
+                if rule.centered
+                else ""
+            )
+            + (SPARSE_WARNING + "\n" if rule.sparse else "")
+            + tuned_assumptions(rule.cluster),
+            coverage=coverage,
+            provenance=provenance,
+            replay="Run `arci change-report .` to verify the campaign and its stopping round.",
+        )
+        return tuned_report, _task_counts(tasks, labels)
     explanation = {
         Verdict.ERROR: (
             f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
@@ -1042,6 +1191,17 @@ def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> st
     ]
     if isinstance(r, IntervalReport):
         lines.extend(_interval_terms(r))
+    elif isinstance(r, TunedReport):
+        terms = (
+            f"{r.rule.capitalize()} rule with margin {r.margin}, cluster {r.cluster}, "
+            f"policy `{r.stake}` "
+            if r.rule in ("bellman", "sparse", "centered", "centered-v2")
+            else f"Tuned rule with margin {r.margin}, cluster {r.cluster}, stake {r.stake} "
+        )
+        lines.append(
+            terms + f"and threshold 40 in each direction. Error tolerance {r.max_error_rate} "
+            "of attempted arms at each complete round."
+        )
     elif r.cluster is not None:
         lines.append(
             f"Cluster: {r.cluster}. Main margin {r.margin}. PASS threshold {r.threshold}. "
@@ -1069,6 +1229,19 @@ def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> st
     lines += ["", "### Evidence by round", ""]
     if isinstance(r, IntervalReport):
         lines.extend(_interval_evidence(r))
+    elif isinstance(r, TunedReport):
+        lines += [
+            "| Round | Pairs | Losses | Gains | Errored arms | Stake | "
+            "PASS wealth | BLOCK wealth | Verdict |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        ]
+        for row in r.history:
+            if not isinstance(row, TunedRound):
+                raise ValueError("unexpected tuned history")
+            lines.append(
+                f"| {row.round} | {row.pairs} | {row.losses} | {row.gains} | {row.errored_arms} "
+                f"| {row.stake} | {row.pass_wealth} | {row.block_wealth} | {row.verdict} |"
+            )
     elif r.cluster is not None:
         lines += ["| Round | Pairs | Losses | Gains | Verdict |", "|---:|---:|---:|---:|---|"]
         for h in r.history:
@@ -1182,6 +1355,8 @@ def change_report(
         if not paths:
             sys.stdout.write(markdown(report, tasks))
             sys.stdout.flush()
+        if isinstance(report, TunedReport) and report.rule == "centered-v2":
+            return preview_exit_code(report.exit_code)
         return report.exit_code
     except BrokenPipeError:
         silence_broken_pipe()

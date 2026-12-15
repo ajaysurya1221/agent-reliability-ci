@@ -21,9 +21,9 @@ inputs:
   margin:
     description: "Allowed mean loss."
   max-rounds:
-    description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds."
+    description: "Maximum evaluated rounds. Required for interval, tuned, bellman, sparse, centered and centered-v2 rules."
   rule:
-    description: "Set to interval for the interval rule (arci-change/3). It is opt-in. Leave unset for the default rule."
+    description: "Choose an opt-in rule or leave unset for the default. Use interval for two margins or tuned for one. Bellman, sparse, centered and centered-v2 require 100 or 200 independent tasks, a .02 or .03 margin and 20 rounds. Sparse targets low disagreement. Centered models persistent effects. Centered-v2 requires a build with its research preview enabled."
   block-above:
     description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
   pass-below:
@@ -103,6 +103,7 @@ runs:
         OUT_DIR: ${{ inputs.out-dir }}
         RULE: ${{ inputs.rule }}
         MAX_ROUNDS: ${{ inputs.max-rounds }}
+        MARGIN: ${{ inputs.margin }}
       run: |
         refuse() {
           echo "$1" >&2
@@ -112,8 +113,12 @@ runs:
           exit 3
         }
         if [[ "$MODE" == check-change && -n "${RULE:-}" ]]; then
-          [[ "$RULE" == interval ]] || refuse 'rule must be interval or unset'
-          [[ -n "${MAX_ROUNDS:-}" ]] || refuse 'max-rounds is required with rule: interval (the planned number of rounds)'
+          [[ "$RULE" == interval || "$RULE" == tuned || "$RULE" == bellman || "$RULE" == sparse || "$RULE" == centered || "$RULE" == centered-v2 ]] || refuse 'rule must be interval, tuned, bellman, sparse or unset for standard use. Research rules include centered and centered-v2.'
+          [[ -n "${MAX_ROUNDS:-}" ]] || refuse "max-rounds is required with rule: $RULE (the planned number of rounds)"
+          [[ "$RULE" == interval || -n "${MARGIN:-}" ]] || refuse "margin is required with rule: $RULE"
+          if [[ "$RULE" == bellman || "$RULE" == sparse || "$RULE" == centered || "$RULE" == centered-v2 ]]; then
+            [[ "$MAX_ROUNDS" == 20 ]] || refuse "max-rounds must be 20 with rule: $RULE"
+          fi
         fi
         case "$MODE" in
           run) test -n "$MANIFEST" || { echo 'manifest is required in run mode' >&2; exit 3; } ;;
@@ -247,7 +252,7 @@ runs:
         while IFS= read -r task; do
           [[ -z "$task" ]] || args+=(--critical="$task")
         done <<< "$CRITICAL"
-        # With an interval-rule input, keep the output so that a refusal can be shown in the summary.
+        # With an opt-in rule input, keep the output so that a refusal can be shown in the summary.
         log=/dev/null
         if [[ -n "${RULE:-}${BLOCK_ABOVE:-}${PASS_BELOW:-}" && -n "${RUNNER_TEMP:-}" ]]; then
           log="$RUNNER_TEMP/arci-check-change.log"
@@ -281,7 +286,7 @@ runs:
           echo "report=$report" >> "$GITHUB_OUTPUT"
         else
           echo '## VERDICT: ERROR (exit 3)' >> "$GITHUB_STEP_SUMMARY"
-          # An interval-rule campaign refused before any evaluated launch has no report to
+          # A campaign refused before any evaluated launch has no report to
           # verify. Show the refusal from the kept check-change output. Only a message that
           # starts with an option name is shown: those hold option names and numbers, never
           # task IDs or command output.
