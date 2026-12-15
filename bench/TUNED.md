@@ -169,7 +169,7 @@ for n in (100, 200):
         m = F(points, 100)
         rule = build_rule("calibration", tuple(map(str, range(n))), 10, margin=str(m))
         rule.check_plan()
-        result = estimate(rule, pair_law(F(1, 5), m), F(0), 100_000, 10_000 + 10*n + points)
+        result = estimate(rule, pair_law(F(1, 5), m), F(0), 100_000, 10_000 + 10 * n + points)
         print(n, m, result.counts)
 ```
 

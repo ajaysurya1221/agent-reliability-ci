@@ -1,0 +1,3363 @@
+{
+  "all_cost_bounds_clear": true,
+  "all_intermittent_lead_K10": true,
+  "cells": 1084,
+  "costs": {
+    "K10": {
+      "lower_misses": 0,
+      "max_launches": 20,
+      "max_mean": 20.0,
+      "max_mean_cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+      "max_upper": 20,
+      "max_upper_cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+      "mean_misses": 0,
+      "upper_misses": 0
+    },
+    "Tango": {
+      "lower_misses": 656,
+      "max_launches": 40,
+      "max_mean": 40.0,
+      "max_mean_cell": "primary/an-tool/100/3/swap_near_below/taskwise",
+      "max_upper": 40,
+      "max_upper_cell": "primary/an-tool/100/3/swap_near_below/taskwise",
+      "mean_misses": 660,
+      "upper_misses": 661
+    },
+    "Tango10": {
+      "lower_misses": 0,
+      "max_launches": 20,
+      "max_mean": 20.0,
+      "max_mean_cell": "primary/an-tool/100/2/swap_near_below/taskwise",
+      "max_upper": 20,
+      "max_upper_cell": "primary/an-tool/100/2/swap_near_below/taskwise",
+      "mean_misses": 0,
+      "upper_misses": 0
+    },
+    "next_best": {
+      "lower_misses": 0,
+      "max_launches": 41,
+      "max_mean": 19.24742,
+      "max_mean_cell": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+      "max_upper": 19.432977266044432,
+      "max_upper_cell": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+      "mean_misses": 0,
+      "upper_misses": 0
+    },
+    "night_best": {
+      "lower_misses": 0,
+      "max_launches": 41,
+      "max_mean": 19.73444,
+      "max_mean_cell": "transfer/an-tool-from201/200/2/swap_half_m/taskwise",
+      "max_upper": 19.97687737009428,
+      "max_upper_cell": "transfer/an-tool-from201/200/2/swap_half_m/taskwise",
+      "mean_misses": 0,
+      "upper_misses": 0
+    },
+    "v7": {
+      "lower_misses": 517,
+      "max_launches": 41,
+      "max_mean": 32.03088,
+      "max_mean_cell": "transfer/oa-tool-from201/200/3/swap_half_m/whole_round",
+      "max_upper": 32.30576288252094,
+      "max_upper_cell": "transfer/oa-tool-from201/200/3/swap_half_m/whole_round",
+      "mean_misses": 524,
+      "upper_misses": 536
+    },
+    "v7_20": {
+      "lower_misses": 527,
+      "max_launches": 41,
+      "max_mean": 33.152,
+      "max_mean_cell": "transfer/oa-tool-from201/200/3/swap_half_m/whole_round",
+      "max_upper": 33.447053390923166,
+      "max_upper_cell": "transfer/oa-tool-from201/200/3/swap_half_m/whole_round",
+      "mean_misses": 535,
+      "upper_misses": 542
+    }
+  },
+  "descriptive_stress": {
+    "all": {
+      "accuracy": {
+        "K10": 0.20591699074074074,
+        "Tango": 0.1736747685185185,
+        "Tango10": 0.10317875,
+        "next_best": 0.16667425925925927,
+        "night_best": 0.1708836574074074,
+        "v7": 0.19208324074074073,
+        "v7_20": 0.2175109722222222
+      },
+      "cells": 432,
+      "draws": 21600000,
+      "mean_launches": 15.38129712962963,
+      "negative_gaps": 347
+    },
+    "by_shape": {
+      "half_m": {
+        "accuracy": {
+          "K10": 0.5488494444444444,
+          "Tango": 0.6085072222222222,
+          "Tango10": 0.39094555555555555,
+          "next_best": 0.4284925,
+          "night_best": 0.4445030555555556,
+          "v7": 0.5171094444444444,
+          "v7_20": 0.5665338888888889
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 17.177593333333334,
+        "negative_gaps": 72
+      },
+      "near_above": {
+        "accuracy": {
+          "K10": 0.1345713888888889,
+          "Tango": 0.17481888888888888,
+          "Tango10": 0.11037027777777778,
+          "next_best": 0.09753194444444445,
+          "night_best": 0.10973416666666666,
+          "v7": 0.1232075,
+          "v7_20": 0.13602944444444445
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 16.865587777777776,
+        "negative_gaps": 66
+      },
+      "near_below": {
+        "accuracy": {
+          "K10": 0.18707722222222223,
+          "Tango": 0.1707511111111111,
+          "Tango10": 0.09538722222222222,
+          "next_best": 0.091505,
+          "night_best": 0.09536861111111111,
+          "v7": 0.11227138888888889,
+          "v7_20": 0.1324686111111111
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 15.251031666666666,
+        "negative_gaps": 72
+      },
+      "swap_half_m": {
+        "accuracy": {
+          "K10": 0.2759011111111111,
+          "Tango": 0.07983777777777777,
+          "Tango10": 0.018266388888888888,
+          "next_best": 0.30402833333333334,
+          "night_best": 0.2964538888888889,
+          "v7": 0.32800666666666667,
+          "v7_20": 0.38493166666666667
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 16.504650555555557,
+        "negative_gaps": 32
+      },
+      "swap_near_above": {
+        "accuracy": {
+          "K10": 0.04188416666666667,
+          "Tango": 0.0047955555555555555,
+          "Tango10": 0.002477777777777778,
+          "next_best": 0.034945833333333336,
+          "night_best": 0.0416075,
+          "v7": 0.03988166666666667,
+          "v7_20": 0.0443525
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 13.2531,
+        "negative_gaps": 59
+      },
+      "swap_near_below": {
+        "accuracy": {
+          "K10": 0.047218611111111114,
+          "Tango": 0.0033380555555555555,
+          "Tango10": 0.0016252777777777778,
+          "next_best": 0.043541944444444446,
+          "night_best": 0.03763472222222222,
+          "v7": 0.032022777777777775,
+          "v7_20": 0.04074972222222222
+        },
+        "cells": 72,
+        "draws": 3600000,
+        "mean_launches": 13.235819444444445,
+        "negative_gaps": 46
+      }
+    }
+  },
+  "development": "e3bbfabd3d9be2cbaa26ec01e43e747818d2ae557b34b75bd8433278af4b3c45",
+  "draws": 79600000,
+  "eligible_for_ci": false,
+  "groups": {
+    "challenge": {
+      "cells": 48,
+      "draws": 4800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8923060416666667,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1716497,
+          "accuracy": 0.8805652083333333,
+          "cost_misses": 26,
+          "maximum": 40,
+          "mean": 18.933470416666665,
+          "p95": 36
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.6863810416666667,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 15.48387625,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 909141,
+          "accuracy": 0.9227029166666667,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.122224166666667,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 851041,
+          "accuracy": 0.9122591666666666,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.951717916666666,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1386309,
+          "accuracy": 0.8827120833333333,
+          "cost_misses": 14,
+          "maximum": 41,
+          "mean": 16.988731666666666,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 1386309,
+          "accuracy": 0.8906720833333334,
+          "cost_misses": 14,
+          "maximum": 41,
+          "mean": 17.076692083333334,
+          "p95": 35
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.030396875,
+          "lower": 0.029783800880623563,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.042137708333333336,
+          "lower": 0.04147570670792678,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.236321875,
+          "lower": 0.23510883527851875,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.01044375,
+          "lower": 0.00998973205511161,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.03999083333333334,
+          "lower": 0.039408323555794704,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.032030833333333335,
+          "lower": 0.03148340941425471,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/endpoint/mixed1": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.913545,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 197192,
+          "accuracy": 0.913985,
+          "cost_misses": 3,
+          "maximum": 40,
+          "mean": 16.5398075,
+          "p95": 32
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.78052875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 14.01887,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 123897,
+          "accuracy": 0.94812875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.182905,
+          "p95": 27
+        },
+        "night_best": {
+          "above20": 110783,
+          "accuracy": 0.940895,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.8644975,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 133072,
+          "accuracy": 0.93675125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.5024275,
+          "p95": 27
+        },
+        "v7_20": {
+          "above20": 133072,
+          "accuracy": 0.93947,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.517105,
+          "p95": 27
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.03458375,
+          "lower": 0.033178737185054485,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.03414375,
+          "lower": 0.03278795744684809,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.1676,
+          "lower": 0.1650792636815828,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00723375,
+          "lower": 0.006458588154950503,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.0113775,
+          "lower": 0.010399147714624633,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.00865875,
+          "lower": 0.007721899912631801,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/endpoint/mixed2": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.9008825,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 277243,
+          "accuracy": 0.87837,
+          "cost_misses": 4,
+          "maximum": 40,
+          "mean": 18.5311975,
+          "p95": 36
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.69021375,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 15.3075375,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 131997,
+          "accuracy": 0.94413125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.3883,
+          "p95": 27
+        },
+        "night_best": {
+          "above20": 117395,
+          "accuracy": 0.93535,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.131615,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 158101,
+          "accuracy": 0.94646625,
+          "cost_misses": 1,
+          "maximum": 41,
+          "mean": 15.29185,
+          "p95": 31
+        },
+        "v7_20": {
+          "above20": 158101,
+          "accuracy": 0.94980625,
+          "cost_misses": 1,
+          "maximum": 41,
+          "mean": 15.3101575,
+          "p95": 31
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.04324875,
+          "lower": 0.04175175556320361,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.06576125,
+          "lower": 0.064068878669602,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.2539175,
+          "lower": 0.2508467712790302,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00878125,
+          "lower": 0.007971261244124554,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.002335,
+          "lower": -0.003197417524457417,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.005675,
+          "lower": -0.0064754117597385676,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "challenge/endpoint/swap50": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.88621125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 197343,
+          "accuracy": 0.91221125,
+          "cost_misses": 3,
+          "maximum": 40,
+          "mean": 16.5305125,
+          "p95": 32
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.774295,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 13.9946175,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 180484,
+          "accuracy": 0.91060875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.9558525,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 190527,
+          "accuracy": 0.85925375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.96611,
+          "p95": 31
+        },
+        "v7": {
+          "above20": 256623,
+          "accuracy": 0.87152625,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.3083025,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 256623,
+          "accuracy": 0.88234875,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.4097275,
+          "p95": 35
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.0243975,
+          "lower": 0.022851187289018474,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.0016025,
+          "lower": -0.0029969384443581885,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.13631375,
+          "lower": 0.13395642737601077,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.051355,
+          "lower": 0.04978640072269167,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.0390825,
+          "lower": 0.03764361026710971,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.02826,
+          "lower": 0.026918932109868444,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/endpoint/swap75": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.87776,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 293263,
+          "accuracy": 0.87588625,
+          "cost_misses": 4,
+          "maximum": 40,
+          "mean": 19.3406175,
+          "p95": 36
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.6781125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 15.7288025,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 170379,
+          "accuracy": 0.90575375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.8103625,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 168302,
+          "accuracy": 0.895655,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.7708475,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 332564,
+          "accuracy": 0.8064625,
+          "cost_misses": 4,
+          "maximum": 41,
+          "mean": 19.3735175,
+          "p95": 37
+        },
+        "v7_20": {
+          "above20": 332564,
+          "accuracy": 0.8198525,
+          "cost_misses": 4,
+          "maximum": 41,
+          "mean": 19.5482825,
+          "p95": 39
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.02799375,
+          "lower": 0.02638744976375205,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.0298675,
+          "lower": 0.028206229319231346,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.22764125,
+          "lower": 0.22468822783680714,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.01009875,
+          "lower": 0.0088228642031395,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.09929125,
+          "lower": 0.09727969494058114,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.08590125,
+          "lower": 0.08400471935933282,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/endpoint/swap90": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8858175,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 361240,
+          "accuracy": 0.85507625,
+          "cost_misses": 6,
+          "maximum": 40,
+          "mean": 21.033225,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.61037125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 16.7524825,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 152690,
+          "accuracy": 0.9094975,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.2879575,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 135818,
+          "accuracy": 0.9172225,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.09205,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 278814,
+          "accuracy": 0.843585,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 18.30052,
+          "p95": 35
+        },
+        "v7_20": {
+          "above20": 278814,
+          "accuracy": 0.85337375,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 18.433985,
+          "p95": 37
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.02368,
+          "lower": 0.022113226403670538,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.05442125,
+          "lower": 0.05259395430070463,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.29912625,
+          "lower": 0.2957818667650936,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.007725,
+          "lower": -0.008894012856688383,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": 0.0659125,
+          "lower": 0.06415252523052055,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.05612375,
+          "lower": 0.05445493851723759,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/endpoint/swap95": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.88962,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 390216,
+          "accuracy": 0.8478625,
+          "cost_misses": 6,
+          "maximum": 40,
+          "mean": 21.6254625,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.584765,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 17.1009475,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 149694,
+          "accuracy": 0.9180975,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.1079675,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 128216,
+          "accuracy": 0.92517875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.8851875,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 227135,
+          "accuracy": 0.89148125,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.1557725,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 227135,
+          "accuracy": 0.89918125,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.240895,
+          "p95": 35
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.0284775,
+          "lower": 0.02692622961208763,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.070235,
+          "lower": 0.06834918109010796,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.3333325,
+          "lower": 0.3298163040420313,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.00708125,
+          "lower": -0.008171503803148381,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": 0.02661625,
+          "lower": 0.0252736735106605,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.01891625,
+          "lower": 0.017657205519968865,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "challenge/intermittent": {
+      "cells": 32,
+      "draws": 3200000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8848521875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1242062,
+          "accuracy": 0.8727590625,
+          "cost_misses": 19,
+          "maximum": 40,
+          "mean": 19.632454375,
+          "p95": 36
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.6618859375,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 15.8942125,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 653247,
+          "accuracy": 0.910989375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.540535,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 622863,
+          "accuracy": 0.8993275,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.42854875,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1095136,
+          "accuracy": 0.85326375,
+          "cost_misses": 13,
+          "maximum": 41,
+          "mean": 18.034528125,
+          "p95": 35
+        },
+        "v7_20": {
+          "above20": 1095136,
+          "accuracy": 0.8636890625,
+          "cost_misses": 13,
+          "maximum": 41,
+          "mean": 18.1582225,
+          "p95": 37
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.0261371875,
+          "lower": 0.025365039277750537,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.0382303125,
+          "lower": 0.03738988501767411,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.2491034375,
+          "lower": 0.2475732457811957,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.011661875,
+          "lower": 0.011031151651634555,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.057725625,
+          "lower": 0.056907037752642144,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.0473003125,
+          "lower": 0.04653079169359718,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "primary": {
+      "cells": 32,
+      "draws": 3200000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.906319375,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 775643,
+          "accuracy": 0.9179684375,
+          "cost_misses": 9,
+          "maximum": 40,
+          "mean": 15.36730375,
+          "p95": 32
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.7846740625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 12.9536475,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 502320,
+          "accuracy": 0.9331365625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.0687375,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 501904,
+          "accuracy": 0.927938125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.089873125,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 573229,
+          "accuracy": 0.93592375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.2555725,
+          "p95": 29
+        },
+        "v7_20": {
+          "above20": 573229,
+          "accuracy": 0.9397765625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.278209375,
+          "p95": 29
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.0268171875,
+          "lower": 0.026099518860976775,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.015168125,
+          "lower": 0.014452562824107574,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.1484625,
+          "lower": 0.14724516629030943,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.0051984375,
+          "lower": 0.004711186179846247,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.0027871875,
+          "lower": -0.00327232790586055,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.00664,
+          "lower": -0.007109151966821844,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "primary/endpoint/conc_det_2m": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.9251225,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 140686,
+          "accuracy": 0.9374175,
+          "cost_misses": 3,
+          "maximum": 40,
+          "mean": 14.20953,
+          "p95": 28
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.840885,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 12.249565,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 114488,
+          "accuracy": 0.9517125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.8588075,
+          "p95": 27
+        },
+        "night_best": {
+          "above20": 103386,
+          "accuracy": 0.94644125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.4737725,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 121999,
+          "accuracy": 0.9416375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.096305,
+          "p95": 27
+        },
+        "v7_20": {
+          "above20": 121999,
+          "accuracy": 0.943995,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.1086825,
+          "p95": 27
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.02659,
+          "lower": 0.025263976127310506,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.014295,
+          "lower": 0.013156389330153031,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.1108275,
+          "lower": 0.1087309813470353,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00527125,
+          "lower": 0.004508956627504293,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.010075,
+          "lower": 0.009096041422719315,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.0077175,
+          "lower": 0.006773052366853678,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "primary/endpoint/identical": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.9489475,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 67628,
+          "accuracy": 0.96644,
+          "cost_misses": 0,
+          "maximum": 40,
+          "mean": 10.95759,
+          "p95": 24
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.91963875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 9.94318,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 79615,
+          "accuracy": 0.9572775,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 12.2820775,
+          "p95": 25
+        },
+        "night_best": {
+          "above20": 86032,
+          "accuracy": 0.9544875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 12.6752075,
+          "p95": 25
+        },
+        "v7": {
+          "above20": 94225,
+          "accuracy": 0.961565,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 11.7016225,
+          "p95": 27
+        },
+        "v7_20": {
+          "above20": 94225,
+          "accuracy": 0.96310875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 11.7078875,
+          "p95": 27
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.00833,
+          "lower": 0.007226139032138723,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.0091625,
+          "lower": -0.010126706352192724,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.03763875,
+          "lower": 0.036259609130923284,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00279,
+          "lower": 0.0019495483268383994,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.0042875,
+          "lower": -0.005040755908218056,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.00583125,
+          "lower": -0.0065751721235817115,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "primary/endpoint/swap_zero": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8946275,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 423184,
+          "accuracy": 0.84473875,
+          "cost_misses": 6,
+          "maximum": 40,
+          "mean": 22.213485,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.55442875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 17.4667925,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 126439,
+          "accuracy": 0.9372975,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.50512,
+          "p95": 27
+        },
+        "night_best": {
+          "above20": 120460,
+          "accuracy": 0.93175375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.65888,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 165337,
+          "accuracy": 0.932955,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.7318775,
+          "p95": 31
+        },
+        "v7_20": {
+          "above20": 165337,
+          "accuracy": 0.93712375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.7524775,
+          "p95": 31
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.04267,
+          "lower": 0.0410983337648607,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.09255875,
+          "lower": 0.09056690722555719,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.38286875,
+          "lower": 0.37911401601926187,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00554375,
+          "lower": 0.004543782774790169,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": 0.0043425,
+          "lower": 0.0034244373502939525,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.00017375,
+          "lower": -0.0006956103423436419,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "primary/endpoint/uniform_2m": {
+      "cells": 8,
+      "draws": 800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.85658,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 144145,
+          "accuracy": 0.9232775,
+          "cost_misses": 0,
+          "maximum": 40,
+          "mean": 14.08861,
+          "p95": 28
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.82374375,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 12.1550525,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 181778,
+          "accuracy": 0.88625875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.628945,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 192026,
+          "accuracy": 0.87907,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.5516325,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 191668,
+          "accuracy": 0.9075375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.492485,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 191668,
+          "accuracy": 0.91487875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.54379,
+          "p95": 33
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.02967875,
+          "lower": 0.027923824692250226,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.03701875,
+          "lower": -0.03852919311871103,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.062515,
+          "lower": 0.06060865092816984,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00718875,
+          "lower": 0.005856240633707407,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.02127875,
+          "lower": -0.022567871308067575,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.02862,
+          "lower": -0.02987844783803468,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "primary/no_swap": {
+      "cells": 24,
+      "draws": 2400000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.9102166666666667,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 352459,
+          "accuracy": 0.9423783333333333,
+          "cost_misses": 3,
+          "maximum": 40,
+          "mean": 13.085243333333333,
+          "p95": 28
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.8614225,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 11.449265833333333,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 375881,
+          "accuracy": 0.9317495833333334,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.923276666666666,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 381444,
+          "accuracy": 0.92666625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.900204166666667,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 407892,
+          "accuracy": 0.9369133333333334,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.763470833333333,
+          "p95": 29
+        },
+        "v7_20": {
+          "above20": 407892,
+          "accuracy": 0.9406608333333333,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.786786666666666,
+          "p95": 29
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.021532916666666665,
+          "lower": 0.02072483462331222,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.01062875,
+          "lower": -0.011322646445494694,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.07032708333333333,
+          "lower": 0.06928678905849134,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.005083333333333333,
+          "lower": 0.004516072595721012,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.00516375,
+          "lower": -0.005742965175165366,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.00891125,
+          "lower": -0.009475125628140627,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "stress/primary/mixture50": {
+      "cells": 48,
+      "draws": 2400000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.22960875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1864615,
+          "accuracy": 0.19383666666666666,
+          "cost_misses": 37,
+          "maximum": 40,
+          "mean": 31.83921,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.11936541666666667,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.239561666666667,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 567976,
+          "accuracy": 0.18929,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.507646666666666,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 588742,
+          "accuracy": 0.19507416666666666,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.095531666666666,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1038717,
+          "accuracy": 0.21775666666666665,
+          "cost_misses": 36,
+          "maximum": 41,
+          "mean": 21.591153333333335,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 1038717,
+          "accuracy": 0.24176791666666667,
+          "cost_misses": 37,
+          "maximum": 41,
+          "mean": 22.049799166666666,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.04031875,
+          "lower": -0.04142591185110196,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.004546666666666667,
+          "lower": -0.005810513626955646,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.06992458333333333,
+          "lower": 0.0687582495254553,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.005784166666666667,
+          "lower": -0.00664331415834608,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.028466666666666668,
+          "lower": -0.029489723271244446,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.052477916666666666,
+          "lower": -0.053520885348389544,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "stress/primary/taskwise": {
+      "cells": 48,
+      "draws": 2400000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.229865,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1864946,
+          "accuracy": 0.19430375,
+          "cost_misses": 37,
+          "maximum": 40,
+          "mean": 31.8512075,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.1194775,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.245286666666665,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 570100,
+          "accuracy": 0.18974791666666666,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.527278333333333,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 591267,
+          "accuracy": 0.19527416666666667,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.1260325,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1039756,
+          "accuracy": 0.21788708333333334,
+          "cost_misses": 37,
+          "maximum": 41,
+          "mean": 21.61513,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 1039756,
+          "accuracy": 0.24170416666666666,
+          "cost_misses": 37,
+          "maximum": 41,
+          "mean": 22.067890833333333,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.04011708333333333,
+          "lower": -0.04122523914680856,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.004555833333333334,
+          "lower": -0.0058191235355331905,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.07027041666666667,
+          "lower": 0.06910052432685766,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.00552625,
+          "lower": -0.0063855117074532,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.028139166666666666,
+          "lower": -0.029161820125232076,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.05195625,
+          "lower": -0.052997341525116315,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "stress/primary/whole_round": {
+      "cells": 48,
+      "draws": 2400000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.22836958333333332,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1864579,
+          "accuracy": 0.19398375,
+          "cost_misses": 37,
+          "maximum": 40,
+          "mean": 31.8201575,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.1196625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.231354166666666,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 567296,
+          "accuracy": 0.18900875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.49796,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 587080,
+          "accuracy": 0.19502416666666667,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.068976666666668,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1039448,
+          "accuracy": 0.2178775,
+          "cost_misses": 36,
+          "maximum": 41,
+          "mean": 21.58205,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 1039448,
+          "accuracy": 0.24208958333333333,
+          "cost_misses": 37,
+          "maximum": 41,
+          "mean": 22.04684,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.03936083333333333,
+          "lower": -0.04046484626536302,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.004975,
+          "lower": -0.006238079365251134,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.06934625,
+          "lower": 0.06818163265146118,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.006015416666666666,
+          "lower": -0.006875439423158133,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.02886875,
+          "lower": -0.02989470505127654,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.053080833333333334,
+          "lower": -0.05412670756817858,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "stress/transfer/mixture50": {
+      "cells": 96,
+      "draws": 4800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.19440854166666666,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 3659458,
+          "accuracy": 0.163574375,
+          "cost_misses": 70,
+          "maximum": 40,
+          "mean": 31.171332083333333,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.09507333333333333,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.418477916666667,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 1122623,
+          "accuracy": 0.15538,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.3210075,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 1130985,
+          "accuracy": 0.158850625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.68870875,
+          "p95": 31
+        },
+        "v7": {
+          "above20": 2089889,
+          "accuracy": 0.17928354166666666,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.382392083333333,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 2089889,
+          "accuracy": 0.20539,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.925197916666665,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.039028541666666666,
+          "lower": -0.03977227806261639,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.008194375,
+          "lower": -0.009017865665211856,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.06030666666666667,
+          "lower": 0.0595467413744475,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.003470625,
+          "lower": -0.004035389119162757,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.023903541666666667,
+          "lower": -0.024573551005515334,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.05001,
+          "lower": -0.05071644561301832,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "stress/transfer/taskwise": {
+      "cells": 96,
+      "draws": 4800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.19396895833333333,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 3664043,
+          "accuracy": 0.162626875,
+          "cost_misses": 70,
+          "maximum": 40,
+          "mean": 31.198905416666666,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.094228125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.4293025,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 1123299,
+          "accuracy": 0.154823125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.3169475,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 1133546,
+          "accuracy": 0.15821791666666668,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.6932425,
+          "p95": 31
+        },
+        "v7": {
+          "above20": 2097959,
+          "accuracy": 0.17853270833333335,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.433372916666666,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 2097959,
+          "accuracy": 0.20472479166666666,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.976686666666666,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.03914583333333333,
+          "lower": -0.039888120593968505,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.00780375,
+          "lower": -0.008625240512446859,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.060595,
+          "lower": 0.05983605677543336,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.0033947916666666666,
+          "lower": -0.00395764105893629,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.023709583333333333,
+          "lower": -0.024379207322717887,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.049901666666666664,
+          "lower": -0.050607678393135014,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "stress/transfer/whole_round": {
+      "cells": 96,
+      "draws": 4800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.19432729166666668,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 3656539,
+          "accuracy": 0.164273125,
+          "cost_misses": 70,
+          "maximum": 40,
+          "mean": 31.1473725,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.09575020833333334,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 19.408566666666665,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 1118468,
+          "accuracy": 0.15580770833333332,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.311439583333334,
+          "p95": 31
+        },
+        "night_best": {
+          "above20": 1124717,
+          "accuracy": 0.15922166666666668,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.670844583333333,
+          "p95": 31
+        },
+        "v7": {
+          "above20": 2082272,
+          "accuracy": 0.17979770833333333,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.328897916666666,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 2082272,
+          "accuracy": 0.20590375,
+          "cost_misses": 72,
+          "maximum": 41,
+          "mean": 21.870963333333332,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": -0.038519583333333336,
+          "lower": -0.03926437501204183,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango": {
+          "delta": -0.008465416666666666,
+          "lower": -0.009290686658778347,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.0600575,
+          "lower": 0.05929529638671385,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.0034139583333333335,
+          "lower": -0.0039816897573920285,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.02399,
+          "lower": -0.024661351170023563,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.05009604166666667,
+          "lower": -0.050803830810321256,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "synthetic": {
+      "cells": 320,
+      "draws": 32000000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.10561553125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 15663528,
+          "accuracy": 0.6049785625,
+          "cost_misses": 152,
+          "maximum": 40,
+          "mean": 23.144699375,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.470586875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 16.1613586875,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 8206408,
+          "accuracy": 0.49971140625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.79705875,
+          "p95": 35
+        },
+        "night_best": {
+          "above20": 8922833,
+          "accuracy": 0.50950753125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.1420421875,
+          "p95": 35
+        },
+        "v7": {
+          "above20": 12369203,
+          "accuracy": 0.56182471875,
+          "cost_misses": 186,
+          "maximum": 41,
+          "mean": 19.5816875625,
+          "p95": 39
+        },
+        "v7_20": {
+          "above20": 12369203,
+          "accuracy": 0.57994184375,
+          "cost_misses": 189,
+          "maximum": 41,
+          "mean": 19.8055941875,
+          "p95": 41
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.394095875,
+          "lower": 0.3934964374966562,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.10526715625,
+          "lower": -0.10561229794330194,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.02912453125,
+          "lower": 0.028805962469067425,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.009796125,
+          "lower": -0.010069380052123642,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.0621133125,
+          "lower": -0.062410026177016055,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.0802304375,
+          "lower": -0.08053599442347924,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "transfer": {
+      "cells": 64,
+      "draws": 6400000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8862278125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 1870941,
+          "accuracy": 0.89016171875,
+          "cost_misses": 18,
+          "maximum": 40,
+          "mean": 16.8424078125,
+          "p95": 32
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.726810625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 14.245545,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 1270697,
+          "accuracy": 0.91202953125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.0573325,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 1303007,
+          "accuracy": 0.9077621875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.169996875,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1590048,
+          "accuracy": 0.9215709375,
+          "cost_misses": 10,
+          "maximum": 41,
+          "mean": 15.9535725,
+          "p95": 31
+        },
+        "v7_20": {
+          "above20": 1590048,
+          "accuracy": 0.9258290625,
+          "cost_misses": 10,
+          "maximum": 41,
+          "mean": 15.9777190625,
+          "p95": 31
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.02580171875,
+          "lower": 0.025232283521953325,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.0218678125,
+          "lower": 0.021274980499058595,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.18521890625,
+          "lower": 0.18425532848784087,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.00426734375,
+          "lower": 0.0038555247474718218,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.00954140625,
+          "lower": -0.009947015203537897,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.01379953125,
+          "lower": -0.014196540580872224,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "transfer/endpoint/conc_det_2m": {
+      "cells": 16,
+      "draws": 1600000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.915195625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 378807,
+          "accuracy": 0.916698125,
+          "cost_misses": 4,
+          "maximum": 40,
+          "mean": 16.04940625,
+          "p95": 28
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.783696875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 13.986565,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 303284,
+          "accuracy": 0.934656875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.89101875,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 285335,
+          "accuracy": 0.935401875,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.748815,
+          "p95": 27
+        },
+        "v7": {
+          "above20": 368745,
+          "accuracy": 0.92309125,
+          "cost_misses": 2,
+          "maximum": 41,
+          "mean": 15.72783875,
+          "p95": 29
+        },
+        "v7_20": {
+          "above20": 368745,
+          "accuracy": 0.925071875,
+          "cost_misses": 2,
+          "maximum": 41,
+          "mean": 15.73770875,
+          "p95": 29
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.01946125,
+          "lower": 0.018432689844476352,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.01795875,
+          "lower": 0.016972542306393258,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.15096,
+          "lower": 0.14921993196963618,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.000745,
+          "lower": -0.0013925367039253934,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": 0.011565625,
+          "lower": 0.010729907302270416,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7_20": {
+          "delta": 0.009585,
+          "lower": 0.008766709739973766,
+          "noninferior": true,
+          "superior": true
+        }
+      }
+    },
+    "transfer/endpoint/identical": {
+      "cells": 16,
+      "draws": 1600000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.949294375,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 150570,
+          "accuracy": 0.9617625,
+          "cost_misses": 0,
+          "maximum": 40,
+          "mean": 12.24952625,
+          "p95": 24
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.908173125,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 11.34728875,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 210896,
+          "accuracy": 0.957309375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.528165,
+          "p95": 27
+        },
+        "night_best": {
+          "above20": 221145,
+          "accuracy": 0.949215,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 13.81749,
+          "p95": 25
+        },
+        "v7": {
+          "above20": 260223,
+          "accuracy": 0.963178125,
+          "cost_misses": 1,
+          "maximum": 41,
+          "mean": 13.64999375,
+          "p95": 27
+        },
+        "v7_20": {
+          "above20": 260223,
+          "accuracy": 0.964535625,
+          "cost_misses": 1,
+          "maximum": 41,
+          "mean": 13.65533125,
+          "p95": 27
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.008015,
+          "lower": 0.007197181629129942,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.004453125,
+          "lower": -0.005180737890166252,
+          "noninferior": true,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.04913625,
+          "lower": 0.04805440937112726,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.008094375,
+          "lower": 0.007439058850830816,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.00586875,
+          "lower": -0.006425070657085752,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.00722625,
+          "lower": -0.007774753154239221,
+          "noninferior": true,
+          "superior": false
+        }
+      }
+    },
+    "transfer/endpoint/swap_zero": {
+      "cells": 16,
+      "draws": 1600000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.866470625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 967997,
+          "accuracy": 0.785878125,
+          "cost_misses": 13,
+          "maximum": 40,
+          "mean": 23.39013625,
+          "p95": 40
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.451145625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 18.04465125,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 307665,
+          "accuracy": 0.910798125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.13783125,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 339833,
+          "accuracy": 0.911110625,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.8106725,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 446108,
+          "accuracy": 0.918063125,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.032605,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 446108,
+          "accuracy": 0.921848125,
+          "cost_misses": 3,
+          "maximum": 41,
+          "mean": 17.050595,
+          "p95": 33
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.0443275,
+          "lower": 0.04303711701664278,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": 0.12492,
+          "lower": 0.12326991162540578,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango10": {
+          "delta": 0.4596525,
+          "lower": 0.45674450836438796,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": -0.0003125,
+          "lower": -0.0012164352923336981,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7": {
+          "delta": -0.007265,
+          "lower": -0.008034792105575436,
+          "noninferior": true,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.01105,
+          "lower": -0.011790684420425714,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "transfer/endpoint/uniform_2m": {
+      "cells": 16,
+      "draws": 1600000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.813950625,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 373567,
+          "accuracy": 0.896308125,
+          "cost_misses": 1,
+          "maximum": 40,
+          "mean": 15.6805625,
+          "p95": 32
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.764226875,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 13.603675,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 448852,
+          "accuracy": 0.84535375,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.672315,
+          "p95": 33
+        },
+        "night_best": {
+          "above20": 456694,
+          "accuracy": 0.83532125,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 16.30301,
+          "p95": 31
+        },
+        "v7": {
+          "above20": 514972,
+          "accuracy": 0.88195125,
+          "cost_misses": 4,
+          "maximum": 41,
+          "mean": 17.4038525,
+          "p95": 33
+        },
+        "v7_20": {
+          "above20": 514972,
+          "accuracy": 0.891860625,
+          "cost_misses": 4,
+          "maximum": 41,
+          "mean": 17.46724125,
+          "p95": 35
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.031403125,
+          "lower": 0.030024819952639514,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.050954375,
+          "lower": -0.05217978044221172,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.081126875,
+          "lower": 0.07960420920521158,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.0100325,
+          "lower": 0.008962997554233059,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.0365975,
+          "lower": -0.03765939799566388,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.046506875,
+          "lower": -0.04755483158160495,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    },
+    "transfer/no_swap": {
+      "cells": 48,
+      "draws": 4800000,
+      "methods": {
+        "K10": {
+          "above20": 0,
+          "accuracy": 0.8928135416666667,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 20.0,
+          "p95": 20
+        },
+        "Tango": {
+          "above20": 902944,
+          "accuracy": 0.9249229166666667,
+          "cost_misses": 5,
+          "maximum": 40,
+          "mean": 14.659831666666667,
+          "p95": 28
+        },
+        "Tango10": {
+          "above20": 0,
+          "accuracy": 0.8186989583333333,
+          "cost_misses": 0,
+          "maximum": 20,
+          "mean": 12.97917625,
+          "p95": 20
+        },
+        "next_best": {
+          "above20": 963032,
+          "accuracy": 0.91244,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 15.030499583333333,
+          "p95": 29
+        },
+        "night_best": {
+          "above20": 963174,
+          "accuracy": 0.9066460416666666,
+          "cost_misses": 0,
+          "maximum": 41,
+          "mean": 14.956438333333333,
+          "p95": 29
+        },
+        "v7": {
+          "above20": 1143940,
+          "accuracy": 0.9227402083333334,
+          "cost_misses": 7,
+          "maximum": 41,
+          "mean": 15.593895,
+          "p95": 31
+        },
+        "v7_20": {
+          "above20": 1143940,
+          "accuracy": 0.9271560416666667,
+          "cost_misses": 7,
+          "maximum": 41,
+          "mean": 15.62009375,
+          "p95": 31
+        }
+      },
+      "paired": {
+        "K10": {
+          "delta": 0.019626458333333333,
+          "lower": 0.01899736172986118,
+          "noninferior": true,
+          "superior": true
+        },
+        "Tango": {
+          "delta": -0.012482916666666666,
+          "lower": -0.013054500944643095,
+          "noninferior": false,
+          "superior": false
+        },
+        "Tango10": {
+          "delta": 0.09374104166666666,
+          "lower": 0.09289471143942209,
+          "noninferior": true,
+          "superior": true
+        },
+        "night_best": {
+          "delta": 0.005793958333333333,
+          "lower": 0.005330610325199655,
+          "noninferior": true,
+          "superior": true
+        },
+        "v7": {
+          "delta": -0.010300208333333333,
+          "lower": -0.010780348687691864,
+          "noninferior": false,
+          "superior": false
+        },
+        "v7_20": {
+          "delta": -0.014716041666666667,
+          "lower": -0.01518840298494224,
+          "noninferior": false,
+          "superior": false
+        }
+      }
+    }
+  },
+  "independent_cells": 556,
+  "independent_error_misses": [],
+  "panel_noninferiority": {
+    "K10": {
+      "by_stage": {
+        "challenge": 2,
+        "transfer": 4
+      },
+      "failures": [
+        {
+          "cell": "challenge/oa-tool/100/2/swap50/whole_round_bootstrap",
+          "gap": -0.00569,
+          "lower": -0.013718354334621277
+        },
+        {
+          "cell": "challenge/an-tool/100/2/swap95/whole_round_bootstrap",
+          "gap": -0.00753,
+          "lower": -0.012513578062026073
+        },
+        {
+          "cell": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00331,
+          "lower": -0.011451662437730742
+        },
+        {
+          "cell": "transfer/clinc/100/2/conc_det_2m/whole_round_bootstrap",
+          "gap": -0.0233,
+          "lower": -0.031216478610214225
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+          "gap": -0.01102,
+          "lower": -0.018133572506061135
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01002,
+          "lower": -0.017988523413494523
+        }
+      ],
+      "misses": 6,
+      "negative_gaps": 19,
+      "observed_deficits_over_one_point": 3,
+      "supported_leads": 84,
+      "worst_cell": "transfer/clinc/100/2/conc_det_2m/whole_round_bootstrap",
+      "worst_delta": -0.0233,
+      "worst_lower": -0.031216478610214225
+    },
+    "v7": {
+      "by_stage": {
+        "challenge": 2,
+        "primary": 8,
+        "transfer": 23
+      },
+      "failures": [
+        {
+          "cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02433,
+          "lower": -0.028942307293580785
+        },
+        {
+          "cell": "primary/oa-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.04233,
+          "lower": -0.04800988172722839
+        },
+        {
+          "cell": "challenge/oa-tool/100/2/mixed2/whole_round_bootstrap",
+          "gap": -0.06071,
+          "lower": -0.06640616768835772
+        },
+        {
+          "cell": "primary/an-tool/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.01906,
+          "lower": -0.022055829890967944
+        },
+        {
+          "cell": "primary/an-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.02856,
+          "lower": -0.032665262844972454
+        },
+        {
+          "cell": "challenge/an-tool/100/2/swap95/whole_round_bootstrap",
+          "gap": -0.02204,
+          "lower": -0.026500553079112563
+        },
+        {
+          "cell": "transfer/clinc/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02142,
+          "lower": -0.02602949113034648
+        },
+        {
+          "cell": "transfer/clinc/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.02222,
+          "lower": -0.027781145122008296
+        },
+        {
+          "cell": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.08697,
+          "lower": -0.09333256931100835
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02323,
+          "lower": -0.027823670040907005
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05055,
+          "lower": -0.056217664756720465
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/identical/whole_round_bootstrap",
+          "gap": -0.03789,
+          "lower": -0.04223686343146418
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.04583,
+          "lower": -0.051639353881900524
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.09328,
+          "lower": -0.09955447316818936
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.06303,
+          "lower": -0.0679216943963389
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.04065,
+          "lower": -0.04549562990899241
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.04615,
+          "lower": -0.050881441158512175
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.09765,
+          "lower": -0.1038266661551794
+        },
+        {
+          "cell": "primary/oa-tool/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01545,
+          "lower": -0.021555344948576645
+        },
+        {
+          "cell": "transfer/clinc/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01971,
+          "lower": -0.024955645926207786
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00474,
+          "lower": -0.010515195579973251
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00973,
+          "lower": -0.014487490920054967
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01033,
+          "lower": -0.013429515312145528
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01088,
+          "lower": -0.014350598559155485
+        },
+        {
+          "cell": "primary/oa-tool/200/2/identical/whole_round_bootstrap",
+          "gap": -0.00722,
+          "lower": -0.010337558053274605
+        },
+        {
+          "cell": "primary/oa-tool/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.06459,
+          "lower": -0.06983301434767183
+        },
+        {
+          "cell": "transfer/clinc/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05392,
+          "lower": -0.05868022060006055
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/identical/whole_round_bootstrap",
+          "gap": -0.00933,
+          "lower": -0.012259428618230001
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.00932,
+          "lower": -0.012279294948482462
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07537,
+          "lower": -0.08077283791568148
+        },
+        {
+          "cell": "transfer/an-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01606,
+          "lower": -0.019079643519055875
+        },
+        {
+          "cell": "primary/oa-tool/200/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00828,
+          "lower": -0.010767750261320604
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00806,
+          "lower": -0.010481637915517927
+        }
+      ],
+      "misses": 33,
+      "negative_gaps": 57,
+      "observed_deficits_over_one_point": 26,
+      "supported_leads": 46,
+      "worst_cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+      "worst_delta": -0.09765,
+      "worst_lower": -0.1038266661551794
+    },
+    "v7_20": {
+      "by_stage": {
+        "challenge": 2,
+        "primary": 11,
+        "transfer": 26
+      },
+      "failures": [
+        {
+          "cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02433,
+          "lower": -0.028942307293580785
+        },
+        {
+          "cell": "primary/oa-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.04233,
+          "lower": -0.04800988172722839
+        },
+        {
+          "cell": "challenge/oa-tool/100/2/mixed2/whole_round_bootstrap",
+          "gap": -0.06071,
+          "lower": -0.06640616768835772
+        },
+        {
+          "cell": "primary/an-tool/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.01906,
+          "lower": -0.022055829890967944
+        },
+        {
+          "cell": "primary/an-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.02856,
+          "lower": -0.032665262844972454
+        },
+        {
+          "cell": "challenge/an-tool/100/2/swap95/whole_round_bootstrap",
+          "gap": -0.02204,
+          "lower": -0.026500553079112563
+        },
+        {
+          "cell": "transfer/clinc/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02142,
+          "lower": -0.02602949113034648
+        },
+        {
+          "cell": "transfer/clinc/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.02222,
+          "lower": -0.027781145122008296
+        },
+        {
+          "cell": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.08697,
+          "lower": -0.09333256931100835
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+          "gap": -0.02323,
+          "lower": -0.027823670040907005
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05055,
+          "lower": -0.056217664756720465
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/identical/whole_round_bootstrap",
+          "gap": -0.03789,
+          "lower": -0.04223686343146418
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.04583,
+          "lower": -0.051639353881900524
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.09328,
+          "lower": -0.09955447316818936
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.06303,
+          "lower": -0.0679216943963389
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.04065,
+          "lower": -0.04549562990899241
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.04615,
+          "lower": -0.050881441158512175
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.09765,
+          "lower": -0.1038266661551794
+        },
+        {
+          "cell": "primary/oa-tool/100/3/identical/whole_round_bootstrap",
+          "gap": -0.01436,
+          "lower": -0.017353162113708694
+        },
+        {
+          "cell": "primary/oa-tool/100/3/swap_zero/whole_round_bootstrap",
+          "gap": -0.01302,
+          "lower": -0.015830398262259644
+        },
+        {
+          "cell": "primary/oa-tool/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07118,
+          "lower": -0.07666520959392581
+        },
+        {
+          "cell": "primary/an-tool/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00831,
+          "lower": -0.01069544598669063
+        },
+        {
+          "cell": "transfer/clinc/100/3/swap_zero/whole_round_bootstrap",
+          "gap": -0.00844,
+          "lower": -0.011123672174556879
+        },
+        {
+          "cell": "transfer/clinc/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.06039,
+          "lower": -0.06536049691769297
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/3/identical/whole_round_bootstrap",
+          "gap": -0.0109,
+          "lower": -0.01362152085806254
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/3/swap_zero/whole_round_bootstrap",
+          "gap": -0.00858,
+          "lower": -0.011149769279102769
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05918,
+          "lower": -0.06430919916875207
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.04821,
+          "lower": -0.052686197388816615
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01944,
+          "lower": -0.02259354373347896
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.02637,
+          "lower": -0.029881199490877038
+        },
+        {
+          "cell": "primary/oa-tool/200/2/identical/whole_round_bootstrap",
+          "gap": -0.00722,
+          "lower": -0.010337558053274605
+        },
+        {
+          "cell": "primary/oa-tool/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.06459,
+          "lower": -0.06983301434767183
+        },
+        {
+          "cell": "transfer/clinc/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05392,
+          "lower": -0.05868022060006055
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/identical/whole_round_bootstrap",
+          "gap": -0.00933,
+          "lower": -0.012259428618230001
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/swap_zero/whole_round_bootstrap",
+          "gap": -0.00932,
+          "lower": -0.012279294948482462
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07537,
+          "lower": -0.08077283791568148
+        },
+        {
+          "cell": "transfer/an-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.01606,
+          "lower": -0.019079643519055875
+        },
+        {
+          "cell": "primary/oa-tool/200/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00845,
+          "lower": -0.010943081629757745
+        },
+        {
+          "cell": "transfer/oa-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+          "gap": -0.00832,
+          "lower": -0.010746231136319085
+        }
+      ],
+      "misses": 39,
+      "negative_gaps": 65,
+      "observed_deficits_over_one_point": 31,
+      "supported_leads": 37,
+      "worst_cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+      "worst_delta": -0.09765,
+      "worst_lower": -0.1038266661551794
+    }
+  },
+  "registration": "e75aa6290dec9765a55c0b926199091c629d435cd39921f558aff2a123e5598e",
+  "report": "c5b924b36a6d68a22a153cac2ddca5b87487c70f02f37fb1efd724c6656be7c6",
+  "scalar_checks": {
+    "K10": 39800,
+    "K10_full": 4,
+    "Tango": 39800,
+    "Tango10": 39800,
+    "next_best": 39929,
+    "next_best_replay": 39800,
+    "night_best": 39963,
+    "night_best_replay": 39800,
+    "v7": 39923,
+    "v7_20": 39923
+  },
+  "scope": "Historical panel sensitivity and Monte Carlo uncertainty only.",
+  "seed": "e1358037aa454046125f3931f3758b4ae8116a5eb53cc31bfe8679de50d52ce1",
+  "selection": "aebb842ac00cb8799146d43c4011689862b38fb930b2f0a395eeb8f505175562",
+  "support_for_four_endpoints": {
+    "K10": {
+      "primary": true,
+      "transfer": true
+    },
+    "Tango": {
+      "primary": false,
+      "transfer": false
+    },
+    "night_best": {
+      "primary": true,
+      "transfer": false
+    }
+  }
+}

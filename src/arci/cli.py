@@ -1135,13 +1135,6 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     judge.add_argument("runs", nargs=argparse.REMAINDER, metavar="LABELS")
 
-    # The experimental runner owns its parser and receipt verification.
-    commands.add_parser(
-        "paired-change",
-        help="run or verify an experimental randomized paired campaign",
-        allow_abbrev=False,
-    )
-
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
@@ -1156,15 +1149,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     # be refused together with --rule interval (record 0030).
     change.add_argument("--margin", help="allowed mean loss as a rational")
     change.add_argument(
-        "--rule",
-        choices=("interval", "tuned", "bellman", "sparse", "centered", "centered-v2"),
-        help=(
-            "Interval uses two margins. All other rules use --margin. All require "
-            "--max-rounds. Bellman, sparse, centered and centered-v2 require 100 or 200 "
-            "independent tasks, --margin .02 or .03 and --max-rounds 20. Sparse targets "
-            "low disagreement. Centered is experimental and models persistent task effects. "
-            "Centered-v2 requires a build with the research preview enabled."
-        ),
+        "--rule", choices=("interval",), help="opt-in: decide by an interval for the loss"
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1598,22 +1583,14 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     )
     from arci.change_interval import render_replay as render_interval_replay
     from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
-    from arci.change_tuned import InvalidTunedRule, TunedDecision, TunedRule
-    from arci.change_tuned import render_replay as render_tuned_replay
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
     from arci.outcomes import (
-        InvalidBellmanRule,
-        InvalidCenteredRule,
-        InvalidCenteredV2Rule,
-        InvalidSparseRule,
         decide_change,
         decide_interval,
         decide_outcomes,
-        decide_tuned,
         empty_decision,
         invalid_interval_decision,
-        invalid_tuned_decision,
         load_registered_rule,
     )
 
@@ -1648,14 +1625,6 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     else:
         try:
             registered = load_registered_rule(rule)
-        except InvalidTunedRule as exc:
-            decision = invalid_tuned_decision(
-                exc.reason,
-                bellman=isinstance(exc, InvalidBellmanRule),
-                sparse=isinstance(exc, InvalidSparseRule),
-                centered=isinstance(exc, InvalidCenteredRule),
-                centered_v2=isinstance(exc, InvalidCenteredV2Rule),
-            )
         except InvalidIntervalRule as exc:
             decision = invalid_interval_decision(exc.reason)
         except InvalidChangeRule as exc:
@@ -1670,9 +1639,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 cast(list[str], values["candidate"]),
             )
             fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
-            if isinstance(registered, TunedRule):
-                decision = decide_tuned(registered, baseline, candidate, fmt=fmt, previous=previous)
-            elif isinstance(registered, IntervalRule):
+            if isinstance(registered, IntervalRule):
                 decision = decide_interval(
                     registered, baseline, candidate, fmt=fmt, previous=previous
                 )
@@ -1691,8 +1658,6 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             try:
                 if key == "json":
                     content = decision.model_dump_json(indent=2) + "\n"
-                elif isinstance(decision, TunedDecision):
-                    content = render_tuned_replay(decision, markdown=True) + "\n"
                 elif isinstance(decision, IntervalDecision):
                     content = render_interval_replay(decision, markdown=True) + "\n"
                 elif isinstance(decision, ChangeDecision):
@@ -1704,8 +1669,6 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
         _outcome_error(decision.reasons[0], values)
-    elif isinstance(decision, TunedDecision):
-        _print(render_tuned_replay(decision))
     elif isinstance(decision, IntervalDecision):
         _print(render_interval_replay(decision))
     else:
@@ -1714,10 +1677,6 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             if isinstance(decision, ChangeDecision)
             else render_terminal(decision)
         )
-    if isinstance(decision, TunedDecision) and decision.rule and decision.rule.centered_v2:
-        from arci.change import preview_exit_code
-
-        return preview_exit_code(decision.exit_code)
     return decision.exit_code
 
 
@@ -1857,10 +1816,6 @@ def main(argv: list[str] | None = None) -> int:
             from arci.judge import main as judge_main
 
             return judge_main(arguments[1:])
-        if arguments and arguments[0] == "paired-change":
-            from arci.paired_change import main as paired_main
-
-            return paired_main(arguments[1:])
         if arguments and arguments[0] in ("verdict", "verdict-rule", "check-attacks"):
             return _outcomes_main(arguments)
         if arguments[:2] == ["plan", "change"] and not Path("change").is_file():

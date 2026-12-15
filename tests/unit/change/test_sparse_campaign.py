@@ -8,18 +8,18 @@ from pathlib import Path
 import pytest
 import yaml
 
-from arci.change_report import TunedReport, TunedRound, build_report, markdown
+from arci._change_history import InvalidSparseRule, decide_tuned, load_registered_rule
+from arci.change_report import TunedRound, markdown
 from arci.change_tuned import (
     SPARSE_DECISION_SCHEMA,
     SPARSE_SCHEMA,
     TunedDecision,
-    TunedRule,
     build_rule,
 )
-from arci.cli import main
-from arci.outcomes import InvalidSparseRule, decide_tuned, load_registered_rule
 from arci.schema import Verdict
-from tests.unit.change.test_interval_campaign import arguments, calls, replay
+from bench.research import Replay, build_report, main
+from tests.unit.change.research_fixture import campaign, original, replay
+from tests.unit.change.test_interval_campaign import arguments, calls
 from tests.unit.change.test_interval_replay import LOSS, TIE, write
 from tests.unit.change.test_interval_report import reseal
 
@@ -51,7 +51,7 @@ def test_refuse_before_discovery(
     if os.name != "posix":
         monkeypatch.setattr("arci.change._Cancellation.listen_v2", nullcontext)
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", "--rule", "sparse", *opts, n=100)) == 3
+    assert campaign(arguments(root, "pass", "--rule", "sparse", *opts, n=100)) == 3
     assert "--rule sparse" in capsys.readouterr().out
     assert not calls(root) and not root.exists()
 
@@ -88,8 +88,8 @@ def test_verdict_and_invalid_policy_keep_sparse_schema(tmp_path: Path) -> None:
     old, new = write(tmp_path, [dict.fromkeys(rule.tasks, LOSS)])
     args = ["verdict", str(path), "--baseline", str(old[0]), "--candidate", str(new[0]), "--json"]
     output = tmp_path / "block.json"
-    assert main([*args, str(output)]) == 1
-    decision = TunedDecision.model_validate_json(output.read_bytes())
+    assert main([*args, str(output)]) == 2
+    decision = Replay.checked(output.read_bytes()).historical_decision
     assert decision.validate_seal() and decision.schema_version == SPARSE_DECISION_SCHEMA
     assert decision.rule == rule and decision.verdict is Verdict.BLOCK
     other = build_rule("suite", rule.tasks, 20, margin=".03", bellman=True)
@@ -98,7 +98,7 @@ def test_verdict_and_invalid_policy_keep_sparse_schema(tmp_path: Path) -> None:
         load_registered_rule(path)
     output = tmp_path / "invalid.json"
     assert main([*args, str(output)]) == 3
-    decision = TunedDecision.model_validate_json(output.read_bytes())
+    decision = Replay.checked(output.read_bytes()).historical_decision
     assert decision.validate_seal() and decision.schema_version == SPARSE_DECISION_SCHEMA
     assert decision.verdict is Verdict.ERROR and not decision.inputs
     assert SPARSE_SCHEMA in decision.reasons[0]
@@ -130,7 +130,7 @@ def test_replay_refuses_a_resealed_predecessor_from_another_policy(tmp_path: Pat
 @POSIX
 def test_unsupported_count_only_spends_discovery(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, n=50)) == 3
+    assert campaign(arguments(root, "pass", *OPTIONS, n=50)) == 3
     assert calls(root) == [[0, "baseline"]]
     assert not (root / "rule.yaml").exists()
 
@@ -138,19 +138,19 @@ def test_unsupported_count_only_spends_discovery(tmp_path: Path) -> None:
 @POSIX
 def test_campaign_replays_and_rejects_relabeling(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "fail", *OPTIONS, n=100)) == 1
+    assert campaign(arguments(root, "fail", *OPTIONS, n=100)) == 1
     assert len(calls(root)) == 3
     rule = load_registered_rule(root / "rule.yaml")
-    assert isinstance(rule, TunedRule) and rule.sparse
+    assert rule.sparse
     plan_path = root / "plan.json"
     plan = json.loads(plan_path.read_bytes())
     assert plan["rule"] == "sparse" and plan["stake"] == rule.stake
     assert plan["rule_sha256"] == rule.digest() and len(plan["arm_order"]) == 20
     path = root / "round-001" / "decision.json"
     dest = tmp_path / "decision.json"
-    assert replay(root, dest, 1) == 1 and dest.read_bytes() == path.read_bytes()
+    assert replay(root, dest, 1) == 2 and original(dest) == path.read_bytes()
     report = build_report(root)
-    assert isinstance(report, TunedReport) and report.schema == "arci-change-report/5"
+    assert report.schema == "arci-change-report/5"
     assert report.rule == "sparse" and report.stop_reason == "crossing"
     assert "Shared incidents" in report.assumptions
     assert report.stake == rule.stake and report.stake in markdown(report)

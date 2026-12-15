@@ -638,7 +638,7 @@ def test_v1_and_v2_rule_files_still_load_to_the_same_objects(tmp_path: Path) -> 
         load_registered_rule(rule_file(tmp_path / "bad2.yaml", v2 | {"cluster": "task"}))
     assert not isinstance(v2_error.value, InvalidIntervalRule)
     assert v2_error.value.reason.endswith("invalid cluster or critical tasks")
-    for bad in (v1 | {"margin": "2"}, v1 | {"schema_version": "arci-change/99"}, ["a list"]):
+    for bad in (v1 | {"margin": "2"}, v1 | {"schema_version": "arci-change/4"}, ["a list"]):
         with pytest.raises(OutcomeError) as v1_error:
             load_registered_rule(rule_file(tmp_path / "bad1.yaml", bad))  # pyright: ignore[reportArgumentType]
         assert type(v1_error.value) is OutcomeError

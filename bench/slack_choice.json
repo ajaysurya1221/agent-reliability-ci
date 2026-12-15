@@ -1,0 +1,51 @@
+{
+  "choice": {
+    "eligible_for_ci": false,
+    "guard_deficit": 0.0,
+    "historical": 0.035528472222222225,
+    "maps": 256,
+    "peak": 19.4145,
+    "registration": "836bb45c47520039bde4b24596e0da72e0059cdbea5e960211769a0abed5d471",
+    "report": "d2d5503e77417778c3dad02502b0f9e681afbc93c72c6cad1527493e576dd740",
+    "seed": "47481fe6832ec3b313fc167267b1690102eca71f3889cf047a026483435194de",
+    "selected": {
+      "100:2": "slack_stop",
+      "100:3": "slack_stop",
+      "200:2": "slack_stop",
+      "200:3": "slack_stop"
+    },
+    "stress": 0.034550636574074076,
+    "utility": 0.04520917824074074,
+    "weakest_endpoint": 0.007206249999999997,
+    "worst_cell": -0.005499999999999949
+  },
+  "eligible_for_ci": false,
+  "policies": {
+    "combined_policy": {
+      "100:2": "20b7d69faef50a6baf6f82b3ee293afe51b06458861831def7617d1439cf07b2",
+      "100:3": "24b7a90625c8d8b85fce4a9d728b5455e2aa4d0a90e3a21faee3e1bef58bc5a0",
+      "200:2": "2cc3de046d5b6adac24c2dca9b67ba7e66d8585c51d6618c1f8680665ff21b71",
+      "200:3": "d47b25955c7d04eceb64661637adf53efa74180a789bf395d295f458da910e1b"
+    },
+    "slack_predict": {
+      "100:2": "2f7f2dbd92021d3a4298ddef5143674b7f5c1824ea3dcb25e5267f36769a56c7",
+      "100:3": "90371b24d3d9044d271bddfbf60328cc4604ce5ef9d804a5d4e0a71d0766e186",
+      "200:2": "f1394c7bbe3b30f09999120093560e3f4ec1988b516107c8e99f053eeb4fcbcc",
+      "200:3": "d8084f7d51b403b6d269b8e54195efed0b8844fefe30d411eb7d0ebaa071af4c"
+    },
+    "slack_stake": {
+      "100:2": "3f04db951d44751e87f9c9556feb27d28e385012e4097a913bfc6b82c2b10b02",
+      "100:3": "7f9101b74d6920fb2e524899e42b2a3544ad0856e47301c64d082db2453a8e24",
+      "200:2": "8548599bf0eb1e2816100f4521bab1016b4f3cb70fa9235251c8167212cb9aa9",
+      "200:3": "81681ff6ad64ae3f8266f7db9084998c69066a4b5c48b097b75c751415a5ed9d"
+    },
+    "slack_stop": {
+      "100:2": "f716b2721b891f4acbc310a25b8a25cd0051429f7f07ac0ad6c9b8d29a901f5e",
+      "100:3": "3ff6d48563e8dab1356824ff9c6b2f7d9c1545903856303ccaeb27be33cd50ea",
+      "200:2": "6f28edc21e053b0469882be0cd4870b42ab93383058395223780d23e05f3c05e",
+      "200:3": "22504a1c9f0b2ab4f97f612600a245f69453b528296513cce2539607806b9a47"
+    }
+  },
+  "registration": "8bccfd8cacf7ac50d320933836f292736f8629be2b4cb2c0098e741ab6e609d9",
+  "source_digest": "e05b0b163814cd0a1fbf7700af5befd934f30ebe3e36471640e54a32060846aa"
+}

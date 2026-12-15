@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 import yaml
 
+from arci._change_history import decide_tuned, invalid_tuned_decision, load_registered_rule
 from arci.change_tuned import (
     BASELINE_FLAG,
     InvalidTunedRule,
@@ -15,7 +16,6 @@ from arci.change_tuned import (
     build_rule,
     render_replay,
 )
-from arci.outcomes import decide_tuned, invalid_tuned_decision, load_registered_rule
 from arci.schema import Verdict
 from tests.unit.change.test_interval_replay import FAIL_TIE, GAIN, LOSS, TIE, Cell, Round, write
 

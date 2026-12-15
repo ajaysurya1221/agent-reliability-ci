@@ -1,0 +1,211 @@
+# Todo for the small-suite comparison
+
+## Near-margin research
+
+**Goal** — Close the 3.20 point deficit on the same 432 alternatives.
+Require a positive simultaneous lower gap against K10. Preserve the
+anytime-valid directional thresholds and the 20-launch mean ceiling in
+each workload. Keep the 41-launch cap and the small-suite guard.
+
+- [x] Isolate the limits of changing retirement alone on the spent draws.
+- [x] Develop separate forecasting, continuation and stake strategies.
+- [x] Verify all 20,000 archived small-suite stops and 2,048 registered traces.
+- [x] Register a paired near-margin endpoint and all previous guard settings.
+- [x] Select before fresh scoring, then rerun K10 head-to-head.
+- [x] Check exact scalar arithmetic, launch counts and statistical bounds.
+- [x] Record the full [results and reproduction steps](SLACK_RESULTS.md).
+
+**Primary goal met on 16 December.** On 432 alternatives the new policy
+won 24.09% to 20.61% with a +3.44 point simultaneous lower gap. All
+1,084 upper mean cost bounds were at most 19.403. The 41-launch cap
+and all 648 applicable directional checks passed. The historical guard
+missed on one of 144 settings. Keep public behavior unchanged.
+
+### Follow-up research
+
+- [ ] Improve PASS power on diffuse losses without balanced swaps.
+  First isolate the 0.75 times margin deficit of 5.02 points. Preserve
+  the original 432-setting mix as the primary comparison.
+- [ ] Test a revised 100-task, two-point continuation rule for unchanged
+  panels. Require every historical lower gap above −1 point, including
+  the unchanged OA tool transfer slice starting at task 201.
+- [ ] Freeze any new policy on separate development draws before another
+  paired evaluation. Retain all historical endpoints, boundary checks,
+  launch accounting, exact error thresholds and small-suite regressions.
+- [ ] Obtain new independently registered panels, native evidence and
+  the [remaining operational checks](CENTERED_QUALIFICATION.md) before
+  considering any live pilot or release.
+
+## Overnight search through 16 December, 10 AM IST
+
+**Goal** — Improve the unchanged transfer and intermittent results while
+beating K10 across the four primary workloads. Keep the exact directional
+bounds, the simultaneous 20-launch mean target on each workload, the
+41-launch maximum and the 20/50-task regression guard.
+
+- [x] Identify the weak settings using only spent development data.
+- [x] Implement predictable stopping, forecast shrinkage and alternative stakes.
+- [x] Reproduce the 720-profile stake screen and bound 80 independent endpoints.
+- [x] Freeze all three methods and register the development and cost studies.
+- [x] Compare candidates on 4,912,000 common development draws.
+- [x] Lock the candidate and evaluator before a fresh paired random seed.
+- [x] Stop on the K10 discrepancy and reproduce both rounding boundaries and constant arms.
+- [x] Match 4,096 installed-package decisions and repeat the development comparison.
+- [x] Strengthen the pilot replay, stage suspension and external confirmation checks.
+- [x] Freeze and check both stable-baseline forecasting alternatives.
+- [x] Score the first locked policy on 79,600,000 fresh draws and verify all counts.
+- [x] Choose the follow-up with the prespecified objective and a separate development seed.
+- [x] Rehearse the successor confirmation runner on all 484 synthetic cells.
+- [x] Score the follow-up on 79,600,000 fresh draws with one simultaneous family.
+- [x] Recover the pooled lead on unchanged transfer and all four intermittent endpoints.
+- [x] Report the 6 K10 guard misses, the Centered guards and the near-margin losses.
+- [x] Check the independent taskwise information limit on 72 historical thinning laws.
+- [x] Verify exact arithmetic, 20/50-task and registered decisions and the spending hold.
+- [x] Record the [decision and reproducible offline evidence](NIGHT_RESULTS.md).
+- [x] Provide source-pinned offline replay for the selected policy.
+- [x] Test the [100-task, two-point forecast](EDGE_RESULTS.md) on all 299 relevant workloads.
+- [x] Verify 6,861 exact updates and recheck the registered selection and 24,950,000 draws.
+- [x] Register [one dispatcher for four designs](COMBINED_PROTOCOL.md) with fresh seeds.
+- [x] Pin the replay command separately for the combined policy.
+- [x] Score the [fixed dispatcher](COMBINED_RESULTS.md) against K10 on 35,792,000 new paired campaigns.
+- [x] Recalculate all 55 scorecard groups and replay 824,000 campaigns serially.
+- [x] Replay 864,000 unswapped alternatives with the option to retire removed.
+- [x] Rehearse independent confirmation of the dispatcher with 484 artificial settings.
+- [x] Check the [final artifacts](COMBINED_RESULTS.md#local-verification) and record remaining limitations.
+
+**Decision** — The fixed dispatcher met the historical K10 criteria.
+Use it for further research. Hold live spending and public release.
+The independent confirmation, platform and rollout work below remains open.
+
+## Centered v2.1 engineering after PR 89 review
+
+**Goal** — Beat K10 on unchanged, balanced, diffuse and concentrated
+workloads on new panels with conditional anytime guarantees, a maximum
+of 41 launches and a simultaneous upper mean cost at most 20 per workload.
+Treat raw Tango as a separate leadership test. Keep the 20/50-task guard.
+
+- [x] Separate all five experimental rules and paired execution from the public CLI and Action.
+- [x] Address F1–F36 in the [engineering review](CENTERED_REVIEW.md), with remaining evidence marked open.
+- [x] Rebuild historical tables from scratch and verify their original lock and module.
+- [x] Implement signed-majority prediction, net persistent change and noise-sensitive futility.
+- [x] Replay the full 504-cell development study, two cost follow-ups and digest-order incidents.
+- [x] Check exact factors and partial labels, and implement whole-round inference.
+- [x] Rehearse the 32,804-call pilot with controls and no paid calls.
+- [x] Implement registration, confirmation and shadow/canary monitoring.
+- [x] Recover pooled unchanged transfer power and the four intermittent comparisons on development panels.
+- [ ] Close the no-swap near-margin deficit and test diffuse losses against both Centered references.
+- [ ] Test predictable PASS stakes for losses just below the margin on new development draws.
+- [ ] Obtain clean Linux 3.11 and 3.14 CI and native receipts for this revision.
+- [ ] Commission external custody of three disjoint panels, register the final hash and verify timing.
+- [ ] Require every [qualification gate](CENTERED_QUALIFICATION.md) and independent review.
+- [ ] Verify real funding, independent quotas, controller, broker and isolation before any pilot.
+- [ ] Collect the live A/A study and independently adjudicated shadow evidence.
+- [ ] Consider opt-in release and controlled expansion only after all prerequisites.
+
+## Historical v2 screen, superseded by the PR 89 review
+
+Goal — improve on v7 and beat agentstats and the original sequential Tango
+on four endpoints while preserving exact anytime validity. Keep the mean
+at or below 20 in every one of 96 settings and the maximum at 41. Aim
+for 96% correct decisions and 13 mean launches. Both are stretch targets.
+
+The [old screen](V8_SCORECARD.md) measured development performance.
+Its preview conclusion was withdrawn. No paid calls were made.
+
+- [x] Preserve v7 locks and identify the two 100-task stopping problems.
+- [x] Fit projected, delayed and unshifted candidates. Optimize time remaining,
+  continuation prices and retirement. Evaluate shrinkage and next-round
+  mixtures as separate [post-lock diagnostics](v8_ablation_results.json).
+- [x] Audit exact rational factors, conservative completion and replay.
+- [x] Version v8 planning, rule, evidence, reporting and gated Action support.
+- [x] Upgrade paired evidence, timing, aborted waves and the equal-concurrency pilot.
+- [x] Freeze policy and benchmarks. Confirm 32 primary, 64 transfer and eight
+  boundary settings on 100,000 fresh draws each. Audit both comparators.
+- [x] Report costs, truth curves, mixtures, shared incidents and wave clustering.
+- [x] Replay actual changes, high-disagreement and stored-baseline comparisons.
+- [x] Run compatibility, frozen-file, unit, acceptance, format and type checks.
+  Keep the [Windows exceptions](V8_VALIDATION.md#historical-verification-at-8d418c91) visible.
+- [x] Record the evidence and release decision in [project memory](TUNED_LTM.md).
+
+### Remaining gates and next experiments
+
+- [ ] Pass the [native integration suite](v8_native.py) on a compatible
+  POSIX host. Review all platform-dependent failures before rollout.
+- [ ] Verify broker and evaluator isolation, charge ceilings, capacity,
+  timing, collector and public-ID inventory before any paid study.
+- [ ] If eligible, run connectivity and A/A within $2 and $18. Use only verified
+  existing balances for subsequent changes. Stop before any top-up.
+- [ ] Test a new continuation decision for 100 tasks and a two-point
+  margin. Improve unchanged and diffuse power while monitoring the other
+  shapes and transfer panels. Register a new study before scoring again.
+
+## Centered gate and randomized execution · 2026-12-15
+
+**Research goal met on the primary comparison.** Beat agentstats on identical and benign-swap PASS and
+uniform and concentrated regression BLOCK. Require a positive simultaneous
+95% lower bound for each pooled gain, a mean of at most 20 launches in
+each of 32 settings and a maximum of 41. Preserve the exact anytime bounds
+for each registered campaign. Require at least 15 points gained over Sparse
+on swaps and at most 1.5 points lost on either original pooled endpoint.
+
+- [x] Inspect both research archives and the verifier's results. Seven of
+  the 32 centered means exceed 20. Keep the original default.
+- [x] Reproduce the historical comparisons, V4 ladder and task-level oracle.
+- [x] Implement [exact predictable centering](../docs/STATISTICS_CENTERED.md), partial labels and capped stakes.
+- [x] Connect planner, CLI, Action, verdict, replay and reports. Check old seals.
+- [x] Evaluate the first four policies and the additional persistent-task
+  candidate. [Lock the choice](centered_lock.json) before fresh confirmation.
+- [x] [Compare against fixed and sequential alternatives](CENTERED.md). Check fresh
+  independent boundary laws separately from resampled workloads.
+- [x] Recover [seven historical changes](real_changes_results.json) and measure persistent task differences.
+- [x] Implement and audit the [randomized runner](../docs/PAIRED_CHANGE.md), receipts and collapse veto offline.
+- [x] Test an independent [fixed-stake mixture](average_loss.py) for running average loss.
+- [x] Verify offline first. Gate [paid pilots](PAIRED_PILOT.md) on budget and prerequisites.
+  Stop to ask before any additional funds are needed.
+- [x] Check frozen files, types, lint, format and portable tests.
+- [x] Record results, remaining limitations and the [release decision](TUNED_LTM.md).
+
+### Open release checks
+
+- [ ] Run the native POSIX launch, timeout, cancellation, cleanup and Action
+  tests on a supported host. Windows cannot validate process groups or Unix file modes.
+- [ ] Verify the live evaluator and reservation broker, task inventory,
+  current balances and per-call ceilings. Run connectivity before A/A only
+  after these checks. No credits have been spent on this study.
+- [ ] Investigate transfer cost overruns and the two Tango wins using new
+  development panels. Preserve the completed lock. Confirm future changes
+  on fresh streams before revisiting defaults.
+
+**Release decision.** Keep Centered experimental and opt-in. The four pooled
+primary gains were positive, with mean launches of 14.25 and a worst primary
+mean of 19.74. Seven of 48 additional Gate 2 settings exceeded 20. The real
+tool changes yielded eight ties. Keep paired execution outside green CI.
+
+## Low-disagreement workloads · 2026-12-15
+
+- [x] Set the new goal and identify the eight archived designs and their prior costs.
+- [x] Develop a [predictable rule](../docs/STATISTICS_SPARSE.md) and compare it against Bellman and agentstats on development draws.
+- [x] [Register the policy](SPARSE_PROTOCOL.md) before independent resampling. Keep the mean at or below 20 launches in every power setting, including discovery, and cap each campaign at 41.
+- [x] Check both directions, equality at the margin, incidents, and synthetic guardrails. Report ties, misses and limitations.
+- [x] Verify the [CLINC150 collection](sparse_clinc_results.json), preserve the [interrupted Banking77 ledger summary](sparse_live_results.json) and provide offline replay.
+- [x] Test the opt-in CLI, planner, replay, reports and Action. Update project memory with results.
+
+**Registered goal met.** See [the comparison](SPARSE.md). The result does
+not extend to arbitrary workloads. A separate task panel missed the
+mean ceiling in one setting, and shared incidents invalidate the paired
+guarantee. Keep Sparse opt-in. Future work should explicitly budget for
+panel variation and evaluate shared disruptions under a round-level null.
+
+## Original synthetic study
+
+- [x] Set an active goal and record the original comparison before tuning.
+- [x] Preserve the 20-launch mean on each power endpoint, 41 hard maximum, and 2.5% anytime bound per direction.
+- [x] Derive and test a [stronger rule](../docs/STATISTICS_BELLMAN.md). Verify its assumptions for heterogeneous tasks and arbitrary dependence between arms of a pair.
+- [x] Compare candidates on development data. Keep the same tasks, truth settings and fixed-look agentstats comparator.
+- [x] [Freeze the selected policies](bellman_lock.json) and check [fresh paired draws, boundary calibration and costs](bellman_results.json).
+- [x] Check small-suite behavior, implement reproducible replay, test edge cases and [document the result](BELLMAN.md).
+- [x] Update [long-term memory](TUNED_LTM.md) with results and remaining work.
+
+The primary goal was met on 2026-12-15. Keep Bellman opt-in. The archived
+workloads exceeded the mean budget and shared incidents violated the
+independence assumption. See the [limits](BELLMAN.md#limits-and-guardrails).

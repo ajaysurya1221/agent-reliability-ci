@@ -19,10 +19,11 @@ from typing import Any
 
 from arci.paired_change_launch import require_posix
 from bench.tuned.archive import digest, dump, write
-from bench.v8_release import ROOT, SEAL, decision
+from bench.v8_release import ROOT
 
 TESTS = (
     "tests/unit/action/test_interval_inputs.py",
+    "tests/unit/action/test_centered_inputs.py",
     "tests/unit/action/test_v8_inputs.py",
     "tests/unit/change/test_v8_integration.py",
     "tests/unit/paired_change/test_dispatch_v2.py",
@@ -30,10 +31,12 @@ TESTS = (
 )
 REQUIRED = {
     "test_real_interval_campaign_publishes_the_verified_report",
-    "test_real_tuned_campaign_publishes_verified_report",
+    "test_unreleased_rules_do_not_reach_install",
     "test_disabled_preview_stays_red_when_inconclusive_is_allowed",
     "test_v8_campaign_replay_and_report",
     "test_two_native_rounds",
+    "test_prewarmed_default_dispatch",
+    "test_real_paired_launch",
     "test_native_dispatch_aborts",
     "test_interrupted_release_wave",
     "test_interrupt_during_slot_preparation",
@@ -57,7 +60,17 @@ def cases(xml: bytes) -> list[str]:
 
 def manifest() -> str:
     base = ROOT.parent
-    files = [*TESTS, "action.yml", "bench/v8_native.py", "bench/v8_release.py"]
+    files = [
+        *TESTS,
+        "action.yml",
+        "bench/v8_native.py",
+        "bench/research.py",
+        "bench/research_paired.py",
+        "tests/unit/change/research_fixture.py",
+        "tests/unit/change/test_interval_campaign.py",
+        "tests/unit/change/test_interval_replay.py",
+        "tests/unit/action/test_change_mode.py",
+    ]
     files.extend(p.relative_to(base).as_posix() for p in (base / "src/arci").rglob("*.py"))
     files.extend(
         p.relative_to(base).as_posix()
@@ -68,9 +81,6 @@ def manifest() -> str:
 
 def run() -> dict[str, Any]:
     require_posix()
-    status = decision()
-    if not status["preview_scorecard"]:
-        raise ValueError("statistical preview criteria failed")
     before = manifest()
     env = os.environ.copy()
     env.pop("PYTEST_ADDOPTS", None)
@@ -96,19 +106,21 @@ def run() -> dict[str, Any]:
                 *TESTS,
             ],
             check=True,
+            timeout=840,
             env=env,
             cwd=ROOT.parent,
         )
         passed = cases(out.read_bytes())
-    if manifest() != before or decision() != status:
-        raise ValueError("sources or evidence changed during native test")
+    if manifest() != before:
+        raise ValueError("sources changed during native test")
     return dict(
-        version="v8-native/1",
+        version="centered-native/2",
         scope="Local offline integration only",
         platform=sys.platform,
         python=sys.version.split()[0],
         time_utc=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        lock=SEAL,
+        eligible_for_ci=False,
+        interpreter_sha256=digest(Path(sys.executable)),
         source_sha256=before,
         files=list(TESTS),
         passed=len(passed),
@@ -124,7 +136,7 @@ if __name__ == "__main__":
         cli.error("use a fresh output file")
     try:
         receipt = run()
-    except (ValueError, OSError, subprocess.CalledProcessError, ET.ParseError) as exc:
+    except (ValueError, OSError, subprocess.SubprocessError, ET.ParseError) as exc:
         cli.error(str(exc))
     write(args.out, receipt)
     print("Native integration receipt", digest(args.out))

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added offline research tools for replaying experimental comparisons, auditing
+  Centered v2 and evaluating a successor. The public rules, default behavior and
+  package version stay at 3.10.0. See the [research review](bench/CENTERED_REVIEW.md)
+  for transfer results, dependence assumptions and unresolved release gates.
+
 ## v3.10.0 (2026-12-13)
 
 - Every check-change verdict that evaluated at least one round now lists the tasks that got

@@ -11,11 +11,11 @@ from typing import Any
 import pytest
 
 from arci.change_tuned import TunedState, build_rule
-from arci.cli import main
 from arci.plan_change_interval import Rounds, pair_law, stream_seed
 from arci.plan_change_tuned import ErrorRounds, estimate
 from arci.schema import Verdict
 from arci.stats import wilson
+from bench.research import main
 
 Capture = pytest.CaptureFixture[str]
 BASE = ["--tasks", "50", "--margin", ".1", "--max-rounds", "8", "--differ", ".2"]

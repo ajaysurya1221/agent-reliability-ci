@@ -1,6 +1,10 @@
 # Cost-aware decisions for small paired suites
 
-The opt-in `bellman` rule uses early stopping to spend more rounds where an
+**Research only.** These historical rules are available through the offline
+[research tools](../bench/CENTERED_REVIEW.md). The public CLI and Action
+accept the released default and interval rules.
+
+The experimental `bellman` rule uses early stopping to spend more rounds where an
 additional round has a better chance of settling the decision. It can also
 end early with INCONCLUSIVE. Its power depends on the task distribution.
 The [head-to-head study](../bench/BELLMAN.md) gives estimates for four
@@ -26,19 +30,12 @@ will change the power estimates. Always count INCONCLUSIVE as unresolved.
 Do not restart until the answer changes.
 
 ```sh
-arci plan change --rule bellman --tasks 100 --margin .02 --max-rounds 20 \
+python -m bench.research plan change --rule bellman --tasks 100 --margin .02 --max-rounds 20 \
   --differ .22 --loss .04 --simulations 2000 --seed 25
 
-arci check-change --rule bellman --margin .02 --max-rounds 20 --format csv \
-  --baseline 'python evaluate.py old {out}' --candidate 'python evaluate.py new {out}' \
-  --out-dir campaign
-
-arci change-report campaign --redact-task-ids
+python -m bench.research change-report campaign --redact-task-ids
 ```
 
-Replace the example commands with your own harness. The Action accepts
-`mode: check-change`, `rule: bellman`, `margin: '0.02'` and
-`max-rounds: '20'`. Pin a checkout that contains this implementation.
 Floor, critical-task, interval, example and round-cluster options cannot
 be combined with this rule. The planner uses the [tuned scenario
 model](STATISTICS_TUNED.md#running-the-gate), including its assumptions
@@ -134,7 +131,7 @@ The `arci-change/5` rule stores `bellman/1` and a digest committing to the
 two tables and design. Decision schema `arci-change-decision/5` records
 the two actual stakes per completed round. `arci-change-report/4`
 distinguishes a futility stop, monitor hold, budget stop and cap. Use
-`arci verdict` on both arms' ordered snapshots, skipping discovery. Supply
+`python -m bench.research verdict` on both arms' ordered snapshots, skipping discovery. Supply
 the prior sealed decision with `--previous` to reproduce a chain link.
 All supplied inputs are structurally validated, even after an early stop.
 Older campaigns retain their original readers and semantics. Omit the

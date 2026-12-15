@@ -1,5 +1,9 @@
 # Predictable task centering
 
+**Research only.** These historical rules are available through the offline
+[research tools](../bench/CENTERED_REVIEW.md). The public CLI and Action
+accept the released default and interval rules.
+
 `--rule centered` is an experimental option for a registered set of 100
 or 200 tasks, a margin of 2 or 3 percentage points, 20 planned rounds and
 `--cluster none`. It leaves the default and versions through Sparse intact.

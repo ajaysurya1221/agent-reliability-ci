@@ -1,6 +1,10 @@
 # A single loss margin with complete-round decisions
 
-**Opt-in in this checkout.** The default gate, the floor and critical-task
+**Research only.** These historical rules are available through the offline
+[research tools](../bench/CENTERED_REVIEW.md). The public CLI and Action
+accept the released default and interval rules.
+
+The default gate, the floor and critical-task
 gate, and the interval gate keep their original rules. The new rule is
 `arci-change/4`. A [development comparison](../bench/TUNED.md) found no
 basis for switching the default or claiming a competitive win.
@@ -18,23 +22,11 @@ For example, a two-point margin means an absolute change of 0.02 in the
 average task pass probability. All registered tasks have equal weight.
 
 ```sh
-arci plan change --rule tuned --tasks 100 --margin .02 --max-rounds 9,10,20 \
+python -m bench.research plan change --rule tuned --tasks 100 --margin .02 --max-rounds 9,10,20 \
   --differ .20 --loss .04 --error-rate .005 --simulations 1000 --seed 25
 
-arci check-change --rule tuned --margin .02 --max-rounds 10 --format csv \
-  --baseline 'python evaluate.py old {out}' --candidate 'python evaluate.py new {out}' \
-  --out-dir campaign
-
-arci change-report campaign --redact-task-ids
+python -m bench.research change-report campaign --redact-task-ids
 ```
-
-Replace the example commands with your harness. Each writes one row per task
-to its output file, with columns `task_id,outcome,round`. Discovery registers
-the task IDs. It costs one launch and contributes no observations. Each
-evaluated round costs two launches. Ten rounds therefore allow up to 21
-launches. Set a hard limit with `--max-launches`. An unaffordable next round
-leaves the campaign inconclusive. A planner estimate of mean cost cannot
-enforce a hard limit.
 
 The planner includes an unchanged scenario. Repeat `--loss` for other truths
 and use `--target-verdict BLOCK` to plan regression detection. For disagreement
@@ -47,16 +39,11 @@ lower endpoint of the per-estimate 95% Wilson interval to meet the target
 (default 80%). This is a planning aid. Choosing among estimates can introduce
 selection bias. The planner marks caps that cannot pass on all ties.
 
-Use `--cluster round` on both commands for shared disturbances across tasks.
+Use `--cluster round` in the planner for shared disturbances across tasks.
 At margins of 10 and 2 points the all-ties minimum is 39 and 203 rounds
 respectively. Suite size alone cannot compensate for a lack of fresh rounds.
 The pair budget is at most 100,000. Incompatible options include interval
 margins, floor and critical-task options, `--example` and `--same`.
-
-The Action uses `mode: check-change`, `rule: tuned`, `margin: '0.02'` and
-`max-rounds: '10'` with the usual commands, format and output directory.
-The runner must install the version that includes this rule. Pin a reviewed
-checkout before use. Existing published releases may lack the switch.
 
 ## What a decision means
 
@@ -154,11 +141,11 @@ The rule file commits to the ordered inventory, margin, unit, stake, K,
 5% tolerance and grading fields. The campaign records the digest, arm
 order and budget. Each sealed `arci-change-decision/4` records the complete
 prefix, cumulative counts, warnings, wealth displays, exact crossing flags
-and predecessor link. Use `arci verdict` with the rule and the baseline and
+and predecessor link. Use `python -m bench.research verdict` with the rule and the baseline and
 candidate snapshots in order, excluding discovery. Include `--previous`
 with the immediately preceding decision to reproduce the campaign seal.
 
-`arci change-report` checks the manifest, registration and decision chain
+`python -m bench.research change-report` checks the manifest, registration and decision chain
 and recomputes the gate from local scored snapshots before emitting
 `arci-change-report/3` or Markdown. Digests detect changes but do not
 authenticate the producer. Never reuse a v4 prefix under a different rule.

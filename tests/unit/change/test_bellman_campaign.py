@@ -9,12 +9,13 @@ from pathlib import Path
 
 import pytest
 
+from arci._change_history import load_registered_rule
 from arci.change_manifest import verify_manifest
-from arci.change_report import TunedReport, TunedRound, build_report, markdown
-from arci.change_tuned import BELLMAN_DECISION_SCHEMA, TunedDecision, TunedRule
-from arci.cli import main
-from arci.outcomes import load_registered_rule
-from tests.unit.change.test_interval_campaign import arguments, calls, replay
+from arci.change_report import TunedRound, markdown
+from arci.change_tuned import BELLMAN_DECISION_SCHEMA, TunedDecision
+from bench.research import build_report
+from tests.unit.change.research_fixture import campaign, original, replay
+from tests.unit.change.test_interval_campaign import arguments, calls
 from tests.unit.change.test_interval_report import reseal
 
 POSIX = pytest.mark.skipif(os.name != "posix", reason="campaign launch observer needs POSIX")
@@ -48,7 +49,7 @@ def test_incompatible_options_precede_discovery(
         # The POSIX signal handler wraps argument checks even when nothing launches.
         monkeypatch.setattr("arci.change._Cancellation.listen_v2", nullcontext)
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", "--rule", "bellman", *opts, n=100)) == 3
+    assert campaign(arguments(root, "pass", "--rule", "bellman", *opts, n=100)) == 3
     assert "--rule bellman" in capsys.readouterr().out
     assert not calls(root) and not root.exists()
 
@@ -56,7 +57,7 @@ def test_incompatible_options_precede_discovery(
 @POSIX
 def test_wrong_task_count_discovery_only(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, n=50)) == 3
+    assert campaign(arguments(root, "pass", *OPTIONS, n=50)) == 3
     assert calls(root) == [[0, "baseline"]]
     assert not (root / "rule.yaml").exists()
 
@@ -64,10 +65,10 @@ def test_wrong_task_count_discovery_only(tmp_path: Path) -> None:
 @POSIX
 def test_registration_replay_and_policy_tampering(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "fail", *OPTIONS, n=100)) == 1
+    assert campaign(arguments(root, "fail", *OPTIONS, n=100)) == 1
     assert len(calls(root)) == 3
     rule = load_registered_rule(root / "rule.yaml")
-    assert isinstance(rule, TunedRule) and rule.bellman
+    assert rule.bellman
     plan_path = root / "plan.json"
     plan = json.loads(plan_path.read_bytes())
     assert plan["rule"] == "bellman" and plan["stake"] == rule.stake
@@ -77,9 +78,9 @@ def test_registration_replay_and_policy_tampering(tmp_path: Path) -> None:
     decision = TunedDecision.model_validate_json(path.read_bytes())
     assert decision.validate_seal() and decision.schema_version == BELLMAN_DECISION_SCHEMA
     dest = tmp_path / "decision.json"
-    assert replay(root, dest, 1) == 1 and dest.read_bytes() == path.read_bytes()
+    assert replay(root, dest, 1) == 2 and original(dest) == path.read_bytes()
     report = build_report(root)
-    assert isinstance(report, TunedReport) and report.schema == "arci-change-report/4"
+    assert report.schema == "arci-change-report/4"
     assert report.rule == "bellman" and report.stop_reason == "crossing"
     assert report.stake == rule.stake and report.stake in markdown(report)
     assert isinstance(report.history[0], TunedRound)
@@ -123,10 +124,10 @@ def test_inconclusive_futility_is_a_verified_terminal_stop(tmp_path: Path) -> No
         "csv",
         *OPTIONS,
     ]
-    assert main(args) == 2
+    assert campaign(args) == 2
     assert verify_manifest(root).stop_reason == "futility"
     report = build_report(root.rename(tmp_path / "download"))
-    assert isinstance(report, TunedReport) and report.verdict == "INCONCLUSIVE"
+    assert report.verdict == "INCONCLUSIVE"
     assert report.stop_reason == "futility" and "futility" in report.explanation
     assert report.rounds < 20
     assert report.budget and report.budget.launches == 1 + 2 * report.rounds
@@ -137,7 +138,7 @@ def test_inconclusive_futility_is_a_verified_terminal_stop(tmp_path: Path) -> No
 @POSIX
 def test_budget_stop_remains_distinct(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, "--max-launches", "3", n=200)) == 2
+    assert campaign(arguments(root, "pass", *OPTIONS, "--max-launches", "3", n=200)) == 2
     report = build_report(root)
-    assert isinstance(report, TunedReport) and report.rule == "bellman"
+    assert report.rule == "bellman"
     assert report.rounds == 1 and report.stop_reason.startswith("stopped by budget (")

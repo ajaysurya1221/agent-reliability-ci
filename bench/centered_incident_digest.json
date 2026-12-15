@@ -1,0 +1,3106 @@
+{
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "designs": {
+    "an-tool-n100-m2": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 493,
+              "PASS": 6,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 226,
+              "INC": 50,
+              "PASS": 224,
+              "launches": 5348
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 41,
+              "INC": 458,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 256,
+              "INC": 104,
+              "PASS": 140,
+              "launches": 5634
+            }
+          }
+        },
+        "digest": "b9d6eb9c40275a3600dbde2ecfc49b0f3ff9181a13d2be94ca3b96d308eb3d27"
+      },
+      "centered": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 491,
+              "PASS": 8,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 87,
+              "INC": 155,
+              "PASS": 258,
+              "launches": 4736
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 38,
+              "INC": 462,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 168,
+              "INC": 200,
+              "PASS": 132,
+              "launches": 4750
+            }
+          }
+        },
+        "digest": "1a3e2b84b174c4b64bd16993f07927b99213244ba8dd856b7ac7536c7e366aa6"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 493,
+              "PASS": 5,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 90,
+              "INC": 130,
+              "PASS": 280,
+              "launches": 5114
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 41,
+              "INC": 457,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 159,
+              "INC": 134,
+              "PASS": 207,
+              "launches": 4674
+            }
+          }
+        },
+        "digest": "4a59eba7ea3add5012a8ebab537e668b62e07bd35aaef32656ed83a224a33886"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 494,
+              "PASS": 5,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 151,
+              "INC": 11,
+              "PASS": 338,
+              "launches": 5536
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 44,
+              "INC": 455,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 219,
+              "INC": 20,
+              "PASS": 261,
+              "launches": 5540
+            }
+          }
+        },
+        "digest": "cc98633fe3305522a54868c0209a1d7302c67b8bcbb2611af0eaac6a7b574c3c"
+      },
+      "interval": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 493,
+              "PASS": 6,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 145,
+              "INC": 38,
+              "PASS": 317,
+              "launches": 7594
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 38,
+              "INC": 461,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 242,
+              "INC": 43,
+              "PASS": 215,
+              "launches": 8992
+            }
+          }
+        },
+        "digest": "a9d4dd80e0ded2e11143b2ca20205f9a6b66644ef0dcf0d430f3e19aa5e7e28a"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 8,
+              "INC": 490,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 129,
+              "INC": 120,
+              "PASS": 251,
+              "launches": 4736
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 64,
+              "INC": 436,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 228,
+              "INC": 88,
+              "PASS": 184,
+              "launches": 4724
+            }
+          }
+        },
+        "digest": "57259ddf2d4c7909b282dc1b88bd73af39190c979ed3391ec45b9bd436274f29"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 488,
+              "PASS": 10,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 170,
+              "INC": 57,
+              "PASS": 273,
+              "launches": 7978
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 41,
+              "INC": 456,
+              "PASS": 3,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 243,
+              "INC": 81,
+              "PASS": 176,
+              "launches": 8946
+            }
+          }
+        },
+        "digest": "061f341123d7c9c8c471b8fdacc06c3444b3ba9876d05d66a27cbe3842e181c0"
+      }
+    },
+    "an-tool-n100-m3": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 495,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 185,
+              "INC": 84,
+              "PASS": 231,
+              "launches": 5448
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 85,
+              "INC": 415,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 271,
+              "INC": 90,
+              "PASS": 139,
+              "launches": 5464
+            }
+          }
+        },
+        "digest": "330c7b06f184a9483168a4eed3dfaea441e1a1f2e6734be5276c36213c8ea062"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 498,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 162,
+              "INC": 107,
+              "PASS": 231,
+              "launches": 4618
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 72,
+              "INC": 428,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 312,
+              "INC": 27,
+              "PASS": 161,
+              "launches": 4296
+            }
+          }
+        },
+        "digest": "d498a7c3f909afdc85dfd895be2c7bd039d19a5928b7005e3597b2620702ec26"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 497,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 287,
+              "INC": 95,
+              "PASS": 118,
+              "launches": 5402
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 93,
+              "INC": 407,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 388,
+              "INC": 40,
+              "PASS": 72,
+              "launches": 4314
+            }
+          }
+        },
+        "digest": "e89e7bca9d4fa10b5b9d4cfb2acd26f69d3d44dcd00ea3a9f448577a88ce275e"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 6,
+              "INC": 493,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 274,
+              "INC": 12,
+              "PASS": 214,
+              "launches": 5670
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 97,
+              "INC": 403,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 360,
+              "INC": 10,
+              "PASS": 130,
+              "launches": 4582
+            }
+          }
+        },
+        "digest": "7975453cb147cd5ac82220d30899b9afe37d8c7e161c449872ff62b4a8b06e7f"
+      },
+      "interval": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 5,
+              "INC": 494,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 320,
+              "INC": 21,
+              "PASS": 159,
+              "launches": 7608
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 96,
+              "INC": 404,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 436,
+              "INC": 10,
+              "PASS": 54,
+              "launches": 7354
+            }
+          }
+        },
+        "digest": "cf282353d0e1b4d42163c7b000044d4df1583eacf6e4dfd638bd8dede3c61724"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 496,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 209,
+              "INC": 100,
+              "PASS": 191,
+              "launches": 4608
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 101,
+              "INC": 399,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 353,
+              "INC": 11,
+              "PASS": 136,
+              "launches": 4166
+            }
+          }
+        },
+        "digest": "f1aee6616b62af02dbed1d1bf4bc5e4e201441c6fcdca660633683deb72c0c4c"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 494,
+              "PASS": 5,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 105,
+              "INC": 50,
+              "PASS": 345,
+              "launches": 8154
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 59,
+              "INC": 440,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 209,
+              "INC": 106,
+              "PASS": 185,
+              "launches": 9822
+            }
+          }
+        },
+        "digest": "ce0f2e3fae9dd55329edeb07cc3cdbe9ed316a9ec325301efd0d4f3be40160f7"
+      }
+    },
+    "an-tool-n200-m2": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 496,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 177,
+              "INC": 72,
+              "PASS": 251,
+              "launches": 5508
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 72,
+              "INC": 428,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 244,
+              "INC": 86,
+              "PASS": 170,
+              "launches": 5458
+            }
+          }
+        },
+        "digest": "2614ca93be3e8d79f4c9422ac3cf916f22d218faaa981095c3ae07c88f833257"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 487,
+              "PASS": 11,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 144,
+              "INC": 96,
+              "PASS": 260,
+              "launches": 4608
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 63,
+              "INC": 437,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 303,
+              "INC": 1,
+              "PASS": 196,
+              "launches": 4052
+            }
+          }
+        },
+        "digest": "8971134e2a3aff3257dfd8f305acabf623343ff0146776d312e0565e8fb9c09c"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 496,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 273,
+              "INC": 23,
+              "PASS": 204,
+              "launches": 5642
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 77,
+              "INC": 423,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 344,
+              "INC": 12,
+              "PASS": 144,
+              "launches": 4298
+            }
+          }
+        },
+        "digest": "5295d23fa9e1175831500d5ca6d0649545356d45224a8f681732cdb96634eca8"
+      },
+      "default": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 494,
+              "PASS": 3,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 215,
+              "INC": 5,
+              "PASS": 280,
+              "launches": 5588
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 73,
+              "INC": 427,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 318,
+              "INC": 0,
+              "PASS": 182,
+              "launches": 3784
+            }
+          }
+        },
+        "digest": "9cce339b4c18828d6691891365007d2f9ee8a4bafe04f007a4039fdd0f42ea09"
+      },
+      "interval": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 13,
+              "INC": 486,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 208,
+              "INC": 5,
+              "PASS": 287,
+              "launches": 5606
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 100,
+              "INC": 400,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 260,
+              "INC": 0,
+              "PASS": 240,
+              "launches": 5110
+            }
+          }
+        },
+        "digest": "f9d10e1ab882902213ad2537986bf47525b8a9021fec5dc3c174c1dd83bf82f6"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 7,
+              "INC": 492,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 208,
+              "INC": 96,
+              "PASS": 196,
+              "launches": 4608
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 81,
+              "INC": 419,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 347,
+              "INC": 1,
+              "PASS": 152,
+              "launches": 4004
+            }
+          }
+        },
+        "digest": "683574c80be4d5b3b4016ae70dd7a275b3221b5c9d6c15b3a5f8bff2199d1f9b"
+      },
+      "tuned": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 496,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 206,
+              "INC": 7,
+              "PASS": 287,
+              "launches": 5622
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 71,
+              "INC": 429,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 250,
+              "INC": 13,
+              "PASS": 237,
+              "launches": 5922
+            }
+          }
+        },
+        "digest": "1308eee6c7222e2ab3f886ab2c81a7dbe7b679922e20972ddeae2f46e21c68dd"
+      }
+    },
+    "an-tool-n200-m3": {
+      "bellman": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 9,
+              "INC": 489,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 321,
+              "INC": 42,
+              "PASS": 137,
+              "launches": 5568
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 141,
+              "INC": 359,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 405,
+              "INC": 0,
+              "PASS": 95,
+              "launches": 4334
+            }
+          }
+        },
+        "digest": "f6d41fc54abb6338fc28c39f33ea5888388b4e82c1ecc664136406833505fc9c"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 481,
+              "PASS": 18,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 100,
+              "INC": 113,
+              "PASS": 287,
+              "launches": 4390
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 69,
+              "INC": 427,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 300,
+              "INC": 7,
+              "PASS": 193,
+              "launches": 3412
+            }
+          }
+        },
+        "digest": "90c1b218a91b984550c4f8760a9255d64423c7a4cc06643cea0fea13f293c780"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 6,
+              "INC": 492,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 283,
+              "INC": 106,
+              "PASS": 111,
+              "launches": 5082
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 114,
+              "INC": 386,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 412,
+              "INC": 8,
+              "PASS": 80,
+              "launches": 3520
+            }
+          }
+        },
+        "digest": "8b06980ab632d4e7b2b1d53e845771850534e17351efb4a00bd6270e82e60667"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 10,
+              "INC": 488,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 418,
+              "INC": 7,
+              "PASS": 75,
+              "launches": 5606
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 139,
+              "INC": 361,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 497,
+              "INC": 0,
+              "PASS": 3,
+              "launches": 3104
+            }
+          }
+        },
+        "digest": "0f1853f92b5b63e72b8ff12d26791bae3a3b4daad2e886f1ea26c95007eb0c15"
+      },
+      "interval": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 491,
+              "PASS": 8,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 233,
+              "INC": 7,
+              "PASS": 260,
+              "launches": 5626
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 80,
+              "INC": 420,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 346,
+              "INC": 4,
+              "PASS": 150,
+              "launches": 5088
+            }
+          }
+        },
+        "digest": "601238d78ae497fe51b38a33c7a8828c6b594cc564deef8412f9c90cdb026c1c"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 497,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 235,
+              "INC": 113,
+              "PASS": 152,
+              "launches": 4394
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 95,
+              "INC": 405,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 376,
+              "INC": 4,
+              "PASS": 120,
+              "launches": 3342
+            }
+          }
+        },
+        "digest": "a72c661b0eee4a00b64e2a72b065f6e82afcb78a1e5238531707b1276e2123f1"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 490,
+              "PASS": 9,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 234,
+              "INC": 10,
+              "PASS": 256,
+              "launches": 5658
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 75,
+              "INC": 424,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 329,
+              "INC": 13,
+              "PASS": 158,
+              "launches": 5556
+            }
+          }
+        },
+        "digest": "d42806a8a3a3b66fe265aa1093dce19a2b2a8463e652ccbf6c95679b913cf822"
+      }
+    },
+    "oa-tool-n100-m2": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 495,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 201,
+              "INC": 108,
+              "PASS": 191,
+              "launches": 4998
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 34,
+              "INC": 466,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 253,
+              "INC": 109,
+              "PASS": 138,
+              "launches": 5402
+            }
+          }
+        },
+        "digest": "b9d6eb9c40275a3600dbde2ecfc49b0f3ff9181a13d2be94ca3b96d308eb3d27"
+      },
+      "centered": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 489,
+              "PASS": 10,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 99,
+              "INC": 215,
+              "PASS": 186,
+              "launches": 4168
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 28,
+              "INC": 469,
+              "PASS": 3,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 156,
+              "INC": 225,
+              "PASS": 119,
+              "launches": 4406
+            }
+          }
+        },
+        "digest": "1a3e2b84b174c4b64bd16993f07927b99213244ba8dd856b7ac7536c7e366aa6"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 493,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 13,
+              "INC": 187,
+              "PASS": 300,
+              "launches": 4110
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 34,
+              "INC": 466,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 97,
+              "INC": 160,
+              "PASS": 243,
+              "launches": 4462
+            }
+          }
+        },
+        "digest": "4a59eba7ea3add5012a8ebab537e668b62e07bd35aaef32656ed83a224a33886"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 494,
+              "PASS": 5,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 128,
+              "INC": 41,
+              "PASS": 331,
+              "launches": 6330
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 30,
+              "INC": 469,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 190,
+              "INC": 70,
+              "PASS": 240,
+              "launches": 7248
+            }
+          }
+        },
+        "digest": "cc98633fe3305522a54868c0209a1d7302c67b8bcbb2611af0eaac6a7b574c3c"
+      },
+      "interval": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 489,
+              "PASS": 10,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 144,
+              "INC": 70,
+              "PASS": 286,
+              "launches": 9148
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 26,
+              "INC": 470,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 245,
+              "INC": 68,
+              "PASS": 187,
+              "launches": 10014
+            }
+          }
+        },
+        "digest": "a9d4dd80e0ded2e11143b2ca20205f9a6b66644ef0dcf0d430f3e19aa5e7e28a"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 5,
+              "INC": 492,
+              "PASS": 3,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 50,
+              "INC": 207,
+              "PASS": 243,
+              "launches": 4140
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 45,
+              "INC": 455,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 144,
+              "INC": 164,
+              "PASS": 192,
+              "launches": 4346
+            }
+          }
+        },
+        "digest": "57259ddf2d4c7909b282dc1b88bd73af39190c979ed3391ec45b9bd436274f29"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 492,
+              "PASS": 6,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 143,
+              "INC": 94,
+              "PASS": 263,
+              "launches": 9640
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 31,
+              "INC": 468,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 241,
+              "INC": 97,
+              "PASS": 162,
+              "launches": 9904
+            }
+          }
+        },
+        "digest": "061f341123d7c9c8c471b8fdacc06c3444b3ba9876d05d66a27cbe3842e181c0"
+      }
+    },
+    "oa-tool-n100-m3": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 496,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 142,
+              "INC": 147,
+              "PASS": 211,
+              "launches": 4764
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 66,
+              "INC": 434,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 257,
+              "INC": 95,
+              "PASS": 148,
+              "launches": 5124
+            }
+          }
+        },
+        "digest": "330c7b06f184a9483168a4eed3dfaea441e1a1f2e6734be5276c36213c8ea062"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 494,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 195,
+              "INC": 94,
+              "PASS": 211,
+              "launches": 4572
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 62,
+              "INC": 438,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 287,
+              "INC": 72,
+              "PASS": 141,
+              "launches": 4738
+            }
+          }
+        },
+        "digest": "d498a7c3f909afdc85dfd895be2c7bd039d19a5928b7005e3597b2620702ec26"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 6,
+              "INC": 492,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 240,
+              "INC": 115,
+              "PASS": 145,
+              "launches": 5054
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 87,
+              "INC": 413,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 356,
+              "INC": 84,
+              "PASS": 60,
+              "launches": 4820
+            }
+          }
+        },
+        "digest": "e89e7bca9d4fa10b5b9d4cfb2acd26f69d3d44dcd00ea3a9f448577a88ce275e"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 11,
+              "INC": 488,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 250,
+              "INC": 34,
+              "PASS": 216,
+              "launches": 6052
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 98,
+              "INC": 402,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 342,
+              "INC": 34,
+              "PASS": 124,
+              "launches": 6004
+            }
+          }
+        },
+        "digest": "7975453cb147cd5ac82220d30899b9afe37d8c7e161c449872ff62b4a8b06e7f"
+      },
+      "interval": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 8,
+              "INC": 491,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 308,
+              "INC": 63,
+              "PASS": 129,
+              "launches": 9482
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 97,
+              "INC": 403,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 437,
+              "INC": 13,
+              "PASS": 50,
+              "launches": 7746
+            }
+          }
+        },
+        "digest": "cf282353d0e1b4d42163c7b000044d4df1583eacf6e4dfd638bd8dede3c61724"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 8,
+              "INC": 488,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 233,
+              "INC": 92,
+              "PASS": 175,
+              "launches": 4552
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 105,
+              "INC": 395,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 324,
+              "INC": 36,
+              "PASS": 140,
+              "launches": 4454
+            }
+          }
+        },
+        "digest": "f1aee6616b62af02dbed1d1bf4bc5e4e201441c6fcdca660633683deb72c0c4c"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 2,
+              "INC": 491,
+              "PASS": 7,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 80,
+              "INC": 75,
+              "PASS": 345,
+              "launches": 9958
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 50,
+              "INC": 449,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 198,
+              "INC": 124,
+              "PASS": 178,
+              "launches": 10458
+            }
+          }
+        },
+        "digest": "ce0f2e3fae9dd55329edeb07cc3cdbe9ed316a9ec325301efd0d4f3be40160f7"
+      }
+    },
+    "oa-tool-n200-m2": {
+      "bellman": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 497,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 157,
+              "INC": 117,
+              "PASS": 226,
+              "launches": 5124
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 47,
+              "INC": 453,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 242,
+              "INC": 82,
+              "PASS": 176,
+              "launches": 5304
+            }
+          }
+        },
+        "digest": "2614ca93be3e8d79f4c9422ac3cf916f22d218faaa981095c3ae07c88f833257"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 0,
+              "INC": 491,
+              "PASS": 9,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 163,
+              "INC": 85,
+              "PASS": 252,
+              "launches": 4796
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 39,
+              "INC": 460,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 255,
+              "INC": 23,
+              "PASS": 222,
+              "launches": 4962
+            }
+          }
+        },
+        "digest": "8971134e2a3aff3257dfd8f305acabf623343ff0146776d312e0565e8fb9c09c"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 4,
+              "INC": 494,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 224,
+              "INC": 63,
+              "PASS": 213,
+              "launches": 5352
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 63,
+              "INC": 437,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 332,
+              "INC": 11,
+              "PASS": 157,
+              "launches": 5144
+            }
+          }
+        },
+        "digest": "5295d23fa9e1175831500d5ca6d0649545356d45224a8f681732cdb96634eca8"
+      },
+      "default": {
+        "candidate_second": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 0,
+              "INC": 497,
+              "PASS": 3,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 221,
+              "INC": 13,
+              "PASS": 266,
+              "launches": 5530
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 50,
+              "INC": 450,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 282,
+              "INC": 14,
+              "PASS": 204,
+              "launches": 4942
+            }
+          }
+        },
+        "digest": "9cce339b4c18828d6691891365007d2f9ee8a4bafe04f007a4039fdd0f42ea09"
+      },
+      "interval": {
+        "candidate_second": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 9,
+              "INC": 489,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 213,
+              "INC": 8,
+              "PASS": 279,
+              "launches": 5566
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 82,
+              "INC": 418,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 267,
+              "INC": 7,
+              "PASS": 226,
+              "launches": 5486
+            }
+          }
+        },
+        "digest": "f9d10e1ab882902213ad2537986bf47525b8a9021fec5dc3c174c1dd83bf82f6"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 5,
+              "INC": 493,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 220,
+              "INC": 79,
+              "PASS": 201,
+              "launches": 4754
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 59,
+              "INC": 441,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 301,
+              "INC": 12,
+              "PASS": 187,
+              "launches": 4780
+            }
+          }
+        },
+        "digest": "683574c80be4d5b3b4016ae70dd7a275b3221b5c9d6c15b3a5f8bff2199d1f9b"
+      },
+      "tuned": {
+        "candidate_second": [
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 0,
+              "INC": 498,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 201,
+              "INC": 13,
+              "PASS": 286,
+              "launches": 5792
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 53,
+              "INC": 447,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 249,
+              "INC": 19,
+              "PASS": 232,
+              "launches": 6296
+            }
+          }
+        },
+        "digest": "1308eee6c7222e2ab3f886ab2c81a7dbe7b679922e20972ddeae2f46e21c68dd"
+      }
+    },
+    "oa-tool-n200-m3": {
+      "bellman": {
+        "candidate_second": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 9,
+              "INC": 487,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 313,
+              "INC": 59,
+              "PASS": 128,
+              "launches": 5516
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 144,
+              "INC": 356,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 410,
+              "INC": 8,
+              "PASS": 82,
+              "launches": 4530
+            }
+          }
+        },
+        "digest": "f6d41fc54abb6338fc28c39f33ea5888388b4e82c1ecc664136406833505fc9c"
+      },
+      "centered": {
+        "candidate_second": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 478,
+              "PASS": 21,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 108,
+              "INC": 112,
+              "PASS": 280,
+              "launches": 4776
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 63,
+              "INC": 435,
+              "PASS": 2,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 266,
+              "INC": 37,
+              "PASS": 197,
+              "launches": 4448
+            }
+          }
+        },
+        "digest": "90c1b218a91b984550c4f8760a9255d64423c7a4cc06643cea0fea13f293c780"
+      },
+      "centered_v2": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 3,
+              "INC": 493,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 297,
+              "INC": 71,
+              "PASS": 132,
+              "launches": 6080
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 107,
+              "INC": 393,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 436,
+              "INC": 22,
+              "PASS": 42,
+              "launches": 5160
+            }
+          }
+        },
+        "digest": "8b06980ab632d4e7b2b1d53e845771850534e17351efb4a00bd6270e82e60667"
+      },
+      "default": {
+        "candidate_second": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 10,
+              "INC": 486,
+              "PASS": 4,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 403,
+              "INC": 22,
+              "PASS": 75,
+              "launches": 5710
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 136,
+              "INC": 364,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 494,
+              "INC": 1,
+              "PASS": 5,
+              "launches": 3836
+            }
+          }
+        },
+        "digest": "0f1853f92b5b63e72b8ff12d26791bae3a3b4daad2e886f1ea26c95007eb0c15"
+      },
+      "interval": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 488,
+              "PASS": 11,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 230,
+              "INC": 16,
+              "PASS": 254,
+              "launches": 5808
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 78,
+              "INC": 421,
+              "PASS": 1,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 356,
+              "INC": 8,
+              "PASS": 136,
+              "launches": 5764
+            }
+          }
+        },
+        "digest": "601238d78ae497fe51b38a33c7a8828c6b594cc564deef8412f9c90cdb026c1c"
+      },
+      "sparse": {
+        "candidate_second": [
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 493,
+              "PASS": 6,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 228,
+              "INC": 114,
+              "PASS": 158,
+              "launches": 4702
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 94,
+              "INC": 406,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 366,
+              "INC": 14,
+              "PASS": 120,
+              "launches": 4126
+            }
+          }
+        },
+        "digest": "a72c661b0eee4a00b64e2a72b065f6e82afcb78a1e5238531707b1276e2123f1"
+      },
+      "tuned": {
+        "candidate_second": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "cells": {
+          "1m": {
+            "K10": {
+              "BLOCK": 1,
+              "INC": 490,
+              "PASS": 9,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 222,
+              "INC": 18,
+              "PASS": 260,
+              "launches": 5992
+            }
+          },
+          "2m": {
+            "K10": {
+              "BLOCK": 76,
+              "INC": 424,
+              "PASS": 0,
+              "launches": 10000
+            },
+            "arci": {
+              "BLOCK": 337,
+              "INC": 21,
+              "PASS": 142,
+              "launches": 6434
+            }
+          }
+        },
+        "digest": "d42806a8a3a3b66fe265aa1093dce19a2b2a8463e652ccbf6c95679b913cf822"
+      }
+    }
+  },
+  "history": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+  "interval": "BLOCK above m minus 0.005, PASS below m",
+  "reps": 500,
+  "scope": "Stress counts by pre-incident loss. The second arm loses 40% of passes on 20% of rounds. Schedule-specific conditional means vary. No null claim.",
+  "version": "centered-digest-incident/1"
+}

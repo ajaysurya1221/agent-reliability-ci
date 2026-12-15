@@ -6,29 +6,31 @@ ARCI package version at `3.10.0`.
 
 ## Keep Centered v2 in research
 
-The [registered scorecard](V8_SCORECARD.md) clears the statistical bar
-for an opt-in preview. **The executable preview stays disabled** because
-the native integration gate is still open. No default changes. Continue
-using the previously registered rules for existing campaigns. Planning,
-offline verification and reports can exercise v8. A research PASS returns
-a non-green process status. The paired runner is a separate experiment.
+**The original preview conclusion is withdrawn.** The [historical scorecard](V8_SCORECARD.md)
+measures development fit. The [review and new tests](CENTERED_REVIEW.md) govern
+release readiness. All five experimental rules are confined to research.
+No verification receipt can switch on the public CLI or Action.
 
-Across 3.2 million primary simulations, v8 gave **94.18% correct decisions
-at 13.82 mean launches**, ahead of v7 at 93.60% and agentstats K10 at 90.63%.
-The simultaneous lower bound on improvement over v7 was +0.387 percentage
-points. All four K10 lower bounds were positive. The largest of 96 mean
-cost upper bounds was 19.760, and the largest single cost was 41. On the
-64 transfer settings, v8 gained 2.60 points over K10 and lost 0.91 points
-against v7. The means in the [stress study](v8_stress.json) reached 27.68
-near the margin. The 20-launch target applies to the specified workloads.
+On two familiar panels and four training shapes, the original 3.2 million
+primary simulations produced **94.18% correct at 13.82 launches**, compared
+with 93.60% for v7 and 90.63% for agentstats K10. In the 16 unchanged
+transfer cells, v8 reached **93.69%**, v7 **96.31%** and K10 **94.96%**.
+All 96 power settings were used for cost selection. Four transfer sources
+share the primary observation rounds. Conditional simulation intervals
+cannot measure performance on new panels.
 
-**Leadership remains open.** Raw Tango led by 0.666 points on unchanged
-versions and 0.948 on diffuse regressions. Its nine primary cost overruns
-were on other shapes. Its independent boundary BLOCK rate reached 2.722%.
-The [proof](../docs/STATISTICS_CENTERED_V2.md) gives v8 the same 2.5% per
-direction anytime bound as v7 under the registered assumptions. The
-highest observed boundary rates for v8 were 1.717% PASS and 1.565% BLOCK.
-Simulation checks implementation and power. The proof establishes validity.
+Raw Tango led by 0.666 points on unchanged versions and 0.948 on diffuse
+regressions. Mean v8 cost reached 27.68 at 1.25 times the margin. With
+a random whole-arm shock at twice the clean margin, v8 passed 22.76%
+and K10 passed 0.10%. See the [incident breakdown](CENTERED_REVIEW.md)
+for unresolved rates and the separate digest-scheduled experiment.
+
+The [proof](../docs/STATISTICS_CENTERED_V2.md) requires conditional independence
+across latent task pairs given the complete past including missingness,
+and a conditional mean on the null side at each reached round. At 100 tasks
+the false-claim bound is 1/40 per direction. At 200 it is 1/72 for PASS
+and 1/50 for BLOCK. Whole-round resampling and correlated incidents may
+violate these assumptions.
 
 ### Where more work is justified
 
@@ -49,10 +51,8 @@ needs fresh evaluation streams and genuinely new panels for a field claim.
   uses integer products and conservative missing-arm bounds. Four
   [embedded tables](../src/arci/_v8_tables.py) eliminate all runtime
   training and scientific Python dependencies.
-- The [planner](../docs/recipes/plan-change.md), CLI, Action, replay and
-  reports identify the new policy separately. No older schema is reassigned.
-  V8 accepts 100 or 200 tasks, margins of two or three points and 20
-  scheduled rounds. Its four stop limits are 19, 20, 20 and 19.
+- The [repository tools](research.py) support historical planning, replay
+  and reports. The experimental CLI and Action switches have been withdrawn.
 - [Paired evidence v2](../docs/PAIRED_CHANGE.md) records dispatch timing,
   validation, interrupted waves and outstanding requests. Existing paired
   evidence retains its earlier contract. [The balanced pilot](PAIRED_PILOT.md)
@@ -109,11 +109,10 @@ particular, the v7 forecast row retains the v8 controller.
 | Shrink past sums by dividing by t + 2 | 93.21% | 14.17 |
 | Equal mixture of locked and unshifted round products | 92.53% | 14.86 |
 
-Centering helped most on balanced changes. Removing it reduced the
-correct PASS rate from 94.34% to 61.62%. The small difference between
-the locked method and v7-style forecasts merits another prospective
-comparison. Shrinkage and mixture variants were evaluated separately
-after the lock and had no role in selecting it.
+The ablation found gains on the two deterministic shapes. On balanced
+changes, removing centering reduced correct PASS from 94.34% to 61.62%.
+It did not establish a general forecasting advantage over v7. The v7
+controller also has a shorter horizon in one design.
 
 ## External validity and incident tests
 
@@ -152,11 +151,10 @@ reservations totaled $19.9744. **Actual API spend was $0.** The [mock
 A/A](paired_pilot_v2_results.json) used fixture coins and a perfect grader.
 It does not validate any provider, quota, deployment or service condition.
 
-The [native test command](v8_native.py) requires a POSIX process supervisor
-and runs the existing Action suite, both v8 interfaces and paired launch,
-interrupt and cleanup tests. It refuses skipped or incomplete evidence.
-On a compatible checkout with its existing environment, run
-`.venv/bin/python -m bench.v8_native --out runs/v8-native.json`.
+The [native test command](v8_native.py) verifies refusal of experimental
+rules, historical replay, prewarmed dispatch, interruption and cleanup on
+POSIX. It refuses incomplete or skipped results. Run
+`.venv/bin/python -m bench.v8_native --out runs/centered-native.json`.
 Review the resulting receipt alongside the independent evaluator, broker,
 fixed-horizon collector, clock, capacity, public-ID and price audits.
 A passing test alone never opens live collection. Connectivity remains
@@ -200,7 +198,11 @@ See the [scorecard commands](V8_SCORECARD.md#reproduce-locally) to
 regenerate all 104 cells from the sealed policies. The aggregate audit
 does not need the development banks or temporary per-path files.
 
-## Verification
+## Historical verification at 8d418c91
+
+The commands below describe the original selections and their omissions.
+Full CI failed formatting and the selections missed two failing help tests.
+For current checks, use the [review instructions](CENTERED_REVIEW.md).
 
 The accelerated comparison matched 10,400 native v8 paths and 5,210
 native v7 paths. Both Tango implementations matched 5,200 scalar

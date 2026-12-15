@@ -1,5 +1,101 @@
 # Offline plan for a paired A/A pilot
 
+## V3 control study for the next pilot
+
+Run `python -m bench.paired_pilot --v3` for blockers and costs. The
+[rehearsal](paired_pilot_v3_results.json) used a synthetic clock, public
+fixtures and **zero provider calls**. Reproduce it with
+`python -m bench.paired_pilot_v3 --out new-result.json`. To retain
+the authenticated fixture messages add `--ledger new-ledger.sqlite`.
+Both paths must be fresh. The rehearsal never reads credentials.
+
+| Phase | Design | Calls | Barriers |
+| --- | --- | ---: | ---: |
+| Connectivity | Four separate IDs | 4 | 4 |
+| Clean probe | Both designs at concurrency eight | 800 | 100 |
+| 32 comparison rounds | Blocked and paired at concurrency eight | 25,600 | 3,200 |
+| Eight controls | Solo at concurrency one, co-run at eight | 6,400 | 3,600 |
+| Total | | 32,804 | 6,904 |
+
+Every fifth study round repeats the same 200 tasks on two arms in both
+solo and co-run conditions. A task keeps its arm-to-slot coin over those
+two conditions. Each solo request receives its own barrier. A co-run
+wave contains four concurrent pairs. Balance the design order in blocks
+of two within each stratum. The other rounds use the blocked and paired
+layout described below. V3 has separate task IDs and a separate digest.
+At the phase ceilings its schedule SHA-256 is
+`799391400ea8c47381e1754dadc118288eb9f3cafb7a7e7436214316152247d6`.
+The ceiling total of $19.9744 includes $2 for connectivity and $17.9744
+for the 32,800 A/A requests. Reprice before every live commitment.
+
+The v3 collector authenticates a chain of wave messages with HMAC-SHA256.
+The first link covers the protocol and schedule hashes, clock, preparation
+time and distinct commitments to the private assignment and fault seeds.
+Each barrier target is fixed when the complete wave is reserved. A message
+binds the previous tag, physical ticket order, request digests, timings,
+attempt counts, final charges and binary raw grades. A missing grade,
+failed connectivity probe, invalid tag or incomplete barrier stops collection.
+Keep any ambiguous wave fully reserved. The checker reconciles the entire
+signed stream against settled tickets and a separately retained final tag.
+The public fixture key has no evidentiary value. A real collector needs
+isolated key custody, independent timestamping, an external verifier and
+an audited broker. A local database alone cannot rule out forgery by a key
+holder or rollback by its owner.
+
+Submit the original JSON bytes to `Collector.accept_json`. A duplicate
+key anywhere in a receipt or review document makes the evidence invalid.
+Replay checks each authenticated message against its reserved ticket order,
+costs, target formula, washout, release, dispatch and completion times.
+It also rechecks request uniqueness across waves, single attempts, complete
+settlements, successful connectivity and the separately retained final tag.
+A correct signature alone cannot validate a late or retried request.
+
+### Measurements and gates
+
+Review the 800 clean calls before conducting a live shock or control round.
+The offline `clean_probe` reports passes per arm and layout, signed baseline
+minus candidate differences, discordant tasks, and matched blocked-only
+and paired-only passes for each arm. Investigate any miss, even if the net
+difference is zero. A miss by itself does not establish interference.
+Require an independent review of the raw grades, timing, throttling,
+resource isolation and capacity even when all grades pass.
+
+Replay the same unmodified grades under precommitted masks. Independently
+thin 40% of exposed slot passes, then compare with a shared wave bit
+targeting every exposed slot in that wave. Separate replays target only
+the candidate or only the baseline. In the perfect-grade fixture, shared
+slot shocks produced 40.75 and 3.125 points of mean absolute imbalance
+in blocked and paired layouts. Candidate-only and baseline-only shocks
+shifted paired loss by +37.5 and −37.5 points respectively. These are
+synthetic perturbations. Actual resource contention requires live controls.
+
+For each arm, mark a matched co-run wave adverse if any task passes solo
+and fails co-run. Its indicator bounds that wave's adverse net loss.
+Compute a one-sided Bernoulli KL-Chernoff upper bound with 2.5% per arm,
+giving simultaneous 95% coverage under independent matched wave blocks.
+The 400 blocks permit dependence among the four tasks within a block.
+With zero adverse blocks the upper limit is 0.918 percentage points.
+One adverse block already fails the strict below-one-point gate. Dependence
+across blocks, including residual whole-round shocks, invalidates this
+calculation. Without a credible independence review the study remains
+inconclusive. A clean A/A pilot cannot certify task independence, absence
+of candidate interference in A/B campaigns or competitive power.
+The offline analysis reports `operational_status` as `suspend` when either
+conditional control limit fails and `hold` otherwise. All results remain
+ineligible for live use, including results with no adverse control waves.
+
+Before any provider call run
+`python -m bench.paired_pilot --v3 --evidence review.json`. The
+`ControlEvidence` schema extends the v2 review at the end of this document.
+It requires independent offline qualification, timestamp and receipt
+authentication review digests, two separate secret seed commitments,
+and review of matched-wave independence. Verify the quoted price, balance,
+credentials, isolation, clock and every external signature against source
+records. A successful preview only enables external review. The release
+and live spending gates remain separate.
+
+## Historical v1 and v2 designs
+
 `python -m bench.paired_pilot --v2` previews barriers, exposure positions, private
 coin indices and individual call reservations. It never draws live coins,
 reads credentials, launches a grader, contacts a provider or spends money.
@@ -53,7 +149,7 @@ No current public-ID review or signed protocol is attached. A passing unit
 test, a historical price, a prior balance or a spending authorization cannot
 resolve these operational gaps. Do not send even connectivity calls yet.
 
-## Calls and funding
+## V2 calls and common funding constraints
 
 | Phase | Calls | Allowed amount |
 | --- | ---: | ---: |
@@ -154,7 +250,7 @@ or cache effects. Retain raw and injected grades separately with private
 billing and audit records. The checkout has no live collector, verified
 price feed or provider credentials in this offline path.
 
-## What the schedule tests
+## What the v2 schedule tests
 
 The 204 public synthetic tool-selection items are defined by
 `public_item(rank, balanced=True)` in [paired_pilot.py](paired_pilot.py). Ranks 0–3 are
@@ -195,7 +291,7 @@ with whole rounds as units. Include order effects, missingness, call costs,
 timing skew and all aborted waves. Do not infer natural incident frequency,
 no interference or future reliability from this pilot.
 
-## Offline review interface
+## V2 offline review interface
 
 `python -m bench.paired_pilot --v2 --evidence review.json` accepts a strict local
 JSON object whose fields are defined by `BalancedEvidence`. Use actual independent

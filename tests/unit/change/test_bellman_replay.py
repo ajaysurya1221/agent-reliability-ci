@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from arci._change_history import InvalidBellmanRule, decide_tuned, load_registered_rule
 from arci.change_tuned import (
     BELLMAN_DECISION_SCHEMA,
     BELLMAN_SCHEMA,
@@ -14,9 +15,8 @@ from arci.change_tuned import (
     TunedRule,
     build_rule,
 )
-from arci.cli import main
-from arci.outcomes import InvalidBellmanRule, decide_tuned, load_registered_rule
 from arci.schema import Verdict
+from bench.research import Replay, main
 from tests.unit.change.test_interval_replay import GAIN, LOSS, TIE, Round, write
 
 
@@ -62,7 +62,7 @@ def test_cli_malformed_rule_keeps_v5_error_schema(tmp_path: Path) -> None:
         )
         == 3
     )
-    decision = TunedDecision.model_validate_json(output.read_bytes())
+    decision = Replay.checked(output.read_bytes()).historical_decision
     assert decision.validate_seal() and decision.schema_version == BELLMAN_DECISION_SCHEMA
     assert decision.verdict is Verdict.ERROR and not decision.inputs
     assert BELLMAN_SCHEMA in decision.reasons[0]

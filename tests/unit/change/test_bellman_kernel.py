@@ -9,8 +9,8 @@ import pytest
 
 from arci import bellman as dp
 from arci.change_tuned import TunedRule, TunedState, build_rule
-from arci.cli import main
 from arci.schema import Verdict
+from bench.research import main
 
 
 def make(n: int = 100, m: int = 2) -> TunedRule:

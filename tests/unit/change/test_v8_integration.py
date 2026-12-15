@@ -10,20 +10,20 @@ import pytest
 import yaml
 
 from arci import centered_v2
-from arci.change_report import TunedReport, build_report, markdown
+from arci._change_history import InvalidCenteredV2Rule, decide_tuned, load_registered_rule
+from arci.change_report import markdown
 from arci.change_tuned import (
     CENTERED_V2_DECISION_SCHEMA,
     CENTERED_V2_SCHEMA,
     CENTERED_V2_WARNING,
-    TunedDecision,
-    TunedRule,
     TunedState,
     build_rule,
 )
-from arci.cli import main
-from arci.outcomes import InvalidCenteredV2Rule, decide_tuned, load_registered_rule
+from arci.cli import main as public_main
 from arci.schema import Verdict
-from tests.unit.change.test_interval_campaign import arguments, calls, replay
+from bench.research import Campaign, Replay, build_report, main
+from tests.unit.change.research_fixture import campaign, original, replay
+from tests.unit.change.test_interval_campaign import arguments, calls
 from tests.unit.change.test_interval_replay import GAIN, LOSS, TIE, Round, write
 
 TASKS = tuple(f"t{i:03d}" for i in range(100))
@@ -101,7 +101,7 @@ def test_invalid_policy_still_returns_a_sealed_v8_error(tmp_path: Path) -> None:
         )
         == 3
     )
-    result = TunedDecision.model_validate_json(dest.read_bytes())
+    result = Replay.checked(dest.read_bytes()).historical_decision
     assert result.validate_seal() and result.schema_version == "arci-change-decision/8"
     assert result.verdict is Verdict.ERROR and not result.inputs
 
@@ -119,12 +119,12 @@ def test_research_gate_preserves_verified_pass_without_green_exit(
     research = tmp_path / "research.json"
     monkeypatch.setattr(centered_v2, "PREVIEW", False)
     assert main([*args, str(research)]) == 2
-    assert "research only" in capsys.readouterr().err
-    result = TunedDecision.model_validate_json(research.read_bytes())
+    assert "Research only" in capsys.readouterr().out
+    result = Replay.checked(research.read_bytes()).historical_decision
     assert result.validate_seal() and result.schema_version == CENTERED_V2_DECISION_SCHEMA
     assert result.rule == rule and result.verdict is Verdict.PASS and result.exit_code == 0
     monkeypatch.setattr(centered_v2, "PREVIEW", True)
-    assert main([*args, str(preview)]) == 0
+    assert main([*args, str(preview)]) == 2
     assert preview.read_bytes() == research.read_bytes()
 
 
@@ -133,8 +133,8 @@ def test_research_gate_rejects_real_campaign_before_discovery(
 ) -> None:
     monkeypatch.setattr(centered_v2, "PREVIEW", False)
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, n=100)) == 3
-    assert "--rule centered-v2 is research only" in capsys.readouterr().out
+    assert public_main(arguments(root, "pass", *OPTIONS, n=100)) == 3
+    assert "centered-v2" in capsys.readouterr().err
     assert not calls(root) and not root.exists()
 
 
@@ -148,7 +148,7 @@ def test_preview_checks_design_before_discovery(
     if os.name != "posix":
         monkeypatch.setattr("arci.change._Cancellation.listen_v2", nullcontext)
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, *extra, n=100)) == 3
+    assert campaign(arguments(root, "pass", *OPTIONS, *extra, n=100)) == 3
     assert "--rule centered-v2" in capsys.readouterr().out
     assert not calls(root) and not root.exists()
 
@@ -250,17 +250,16 @@ def test_v8_scope_and_v7_compatibility(capsys: Capture) -> None:
 
 
 @pytest.mark.skipif(os.name != "posix", reason="the campaign observer requires POSIX")
-def test_v8_campaign_replay_and_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(centered_v2, "PREVIEW", True)
+def test_v8_campaign_replay_and_report(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS, n=100)) == 0
+    assert campaign(arguments(root, "pass", *OPTIONS, n=100)) == 0
     rule = load_registered_rule(root / "rule.yaml")
-    assert isinstance(rule, TunedRule) and rule.centered_v2
+    assert rule.centered_v2
     plan = json.loads((root / "plan.json").read_bytes())
     assert plan["rule"] == "centered-v2" and plan["stake"] == rule.stake
     assert plan["rule_sha256"] == rule.digest()
     report = build_report(root)
-    assert isinstance(report, TunedReport) and report.schema == "arci-change-report/7"
+    assert report.schema == "arci-change-report/7"
     assert report.rule == "centered-v2" and report.stop_reason == "crossing"
     assert CENTERED_V2_WARNING in report.assumptions and rule.stake in markdown(report)
     assert len(calls(root)) == 1 + 2 * report.rounds
@@ -270,7 +269,21 @@ def test_v8_campaign_replay_and_report(tmp_path: Path, monkeypatch: pytest.Monke
         if report.rounds > 1
         else []
     )
-    assert replay(root, dest, report.rounds, *previous) == 0
-    assert dest.read_bytes() == (root / f"round-{report.rounds:03d}" / "decision.json").read_bytes()
-    monkeypatch.setattr(centered_v2, "PREVIEW", False)
-    assert main(["change-report", str(root)]) == 2
+    assert replay(root, dest, report.rounds, *previous) == 2
+    assert original(dest) == (root / f"round-{report.rounds:03d}" / "decision.json").read_bytes()
+    path = tmp_path / "report.json"
+    assert main(["change-report", str(root), "--json", str(path)]) == 2
+    wrapped = Campaign.checked(path.read_bytes(), root)
+    assert wrapped.process_exit == 2 and not wrapped.eligible_for_ci
+    assert wrapped.statistical_verdict is Verdict.PASS
+    forged = Campaign.create(
+        **(wrapped.model_dump(exclude={"record_sha256"}) | {"process_exit": 0})
+    )
+    with pytest.raises(ValueError, match="differs"):
+        Campaign.checked(forged.model_dump_json().encode(), root)
+    assert public_main(["change-report", str(root)]) == 3
+    other = tmp_path / "other"
+    assert campaign(arguments(other, "fail", *OPTIONS, n=100)) == 1
+    with pytest.raises(ValueError, match="differs"):
+        Campaign.checked(path.read_bytes(), other)
+    assert main(["change-report", str(other)]) == 2

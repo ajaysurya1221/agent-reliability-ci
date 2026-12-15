@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import secrets
+from collections import Counter
+from collections.abc import Sequence
 from fractions import Fraction
 from typing import Literal
 
@@ -12,7 +14,7 @@ from arci.change_tuned import TunedLook, TunedRule, TunedState, build_rule
 from arci.hashing import hash_record
 from arci.schema import Model, Sealed, Sha256, Verdict
 
-NANO = 1_000_000
+NANO = 1_000_000  # Nanoseconds per millisecond in the historical clock format.
 HORIZON = 20
 Arm = Literal["baseline", "candidate"]
 Status = Literal["pass", "fail", "error", "timeout"]
@@ -151,6 +153,48 @@ class Decision(Sealed):
     launch_equivalents: StrictInt
     task_runs: StrictInt
     exit_code: StrictInt
+
+
+class OperationalStatus(Sealed):
+    """Separate operational veto. Never change or replace a statistical grade."""
+
+    schema_version: Literal["arci-paired-health/1"] = "arci-paired-health/1"
+    decision_sha256: Sha256
+    baseline_timeouts: StrictInt
+    candidate_timeouts: StrictInt
+    baseline_errors: StrictInt
+    candidate_errors: StrictInt
+    clear: bool
+
+
+def operational_status(decision: Decision, rounds: Sequence[Round]) -> OperationalStatus:
+    """Summarize attempts after verification of the complete journal and decision."""
+    if (
+        not decision.validate_seal()
+        or len(rounds) != len(decision.history)
+        or rounds[-1].record_sha256 != decision.final_round_sha256
+        or sum(len(row.attempts) for row in rounds) != decision.task_runs
+    ):
+        raise ValueError("inconsistent operational history")
+    missing: Counter[tuple[Arm, Status]] = Counter()
+    for row, look in zip(rounds, decision.history, strict=True):
+        if not row.validate_seal() or row.number != look.round:
+            raise ValueError("invalid operational round")
+        missing.update(
+            (item.arm, item.status) for item in row.attempts if item.status in ("timeout", "error")
+        )
+        if missing.total() != look.errored_arms:
+            raise ValueError("incorrect operational counts")
+    return OperationalStatus.create(
+        decision_sha256=decision.record_sha256,
+        baseline_timeouts=missing["baseline", "timeout"],
+        candidate_timeouts=missing["candidate", "timeout"],
+        baseline_errors=missing["baseline", "error"],
+        candidate_errors=missing["candidate", "error"],
+        clear=not missing
+        and not decision.collapse_rounds
+        and decision.conditional_result != Verdict.ERROR,
+    )
 
 
 def _validate(design: Design, tape: Assignments, record: Round, previous_end_ns: int) -> None:

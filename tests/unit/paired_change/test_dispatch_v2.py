@@ -15,15 +15,23 @@ from typing import Literal
 
 import pytest
 
-from arci import paired_change as paired
 from arci import paired_change_journal as audit
 from arci import paired_change_launch as launcher
 from arci.change import LaunchCancellation, confirm_group_stopped
 from arci.change_tuned import TunedState
 from arci.paired_change_journal import Abort, Dispatch, Journal, Receipt
-from arci.paired_change_launch import Commands, parse_dispatch
-from arci.paired_change_records import NANO, Assignments, Design, Registration, Round, Status
+from arci.paired_change_launch import WORKER_BOOTSTRAP, Commands, parse_dispatch
+from arci.paired_change_records import (
+    NANO,
+    Assignments,
+    Design,
+    Registration,
+    Round,
+    Status,
+    operational_status,
+)
 from arci.schema import Verdict
+from bench import research_paired as paired
 from tests.unit.paired_change.test_experiment import COMMANDS, TASKS, generate, store
 
 V2 = Literal["centered", "centered-v2"]
@@ -113,6 +121,13 @@ def simulation(
     assert len(result.history) == 2 and result.task_runs == 400
     assert result.history[-1].errored_arms == 10
     assert paired.verify(root) == result
+    rows = [Round.model_validate_json((root / f"round-{i:02d}.json").read_bytes()) for i in (1, 2)]
+    health = operational_status(result, rows)
+    assert health.validate_seal() and not health.clear
+    assert (health.baseline_timeouts, health.candidate_timeouts) == (2, 0)
+    assert (health.baseline_errors, health.candidate_errors) == (4, 4)
+    with pytest.raises(ValueError):
+        operational_status(result, rows[1:])
     reg = Registration.model_validate_json((root / "registration.json").read_bytes())
     assert reg.schema_version == "arci-paired-registration/2" and reg.design.rule == rule
     state = TunedState(reg.design.policy())
@@ -238,6 +253,89 @@ def native_options(path: Path, mode: str) -> argparse.Namespace:
     opts.timeout_ms = 1200
     opts.max_skew_ms = 1500
     return opts
+
+
+def test_prewarm_requires_common_evaluator(tmp_path: Path) -> None:
+    one = ("@prewarm", str(tmp_path / "one.py"), "{task}")
+    for other in (("grade", "{task}"), ("@prewarm", str(tmp_path / "two.py"), "{task}")):
+        with pytest.raises(ValueError, match="common"):
+            Commands(TASKS, one, other)
+    relative = ("@prewarm", "relative.py", "{task}")
+    with pytest.raises(ValueError, match="common"):
+        Commands(TASKS, relative, relative)
+
+
+@pytest.mark.parametrize("gate", [b"G", b"N", b""])
+def test_prewarm_assignment_stays_private_until_release(tmp_path: Path, gate: bytes) -> None:
+    script = tmp_path / "probe.py"
+    script.write_text(
+        "import os, sys, time\n"
+        "assert 'ARCI_CHANGE_ARM' not in os.environ and len(sys.argv) == 1\n"
+        "def main():\n"
+        "    assert sys.argv[1:] == ['task-001'] and os.environ['ARCI_CHANGE_ARM'] == 'candidate'\n"
+        "    sys.stdout.reconfigure(newline='\\n')\n"
+        "    print(time.monotonic_ns(), time.monotonic_ns(), 'pass', sep='\\n')\n"
+    )
+    harness = "import os, sys\nsys.argv.insert(1, str(os.dup(0)))\n"
+    data = json.dumps(["candidate", ["@prewarm", str(script), "task-001"]]).encode()
+    result = subprocess.run(
+        [sys.executable, "-I", "-S", "-c", harness + WORKER_BOOTSTRAP, str(script)],
+        input=gate + (data if gate == b"G" else b""),
+        capture_output=True,
+        check=False,
+        timeout=15,
+        env={k: v for k, v in os.environ.items() if k != "ARCI_CHANGE_ARM"},
+    )
+    assert result.stdout.startswith(b"R")
+    if gate == b"G":
+        start, _, status = result.stdout[1:].partition(b"\n")
+        entered, dispatch, grade = parse_dispatch(status)
+        assert (
+            result.returncode == 0
+            and int(start) <= entered <= dispatch
+            and grade.strip() == b"pass"
+        )
+    else:
+        assert result.returncode == 74 and result.stdout == b"R"
+
+
+@NATIVE
+def test_prewarmed_default_dispatch(tmp_path: Path) -> None:
+    opts = options(tmp_path)
+    fixture = Path(__file__).with_name("grade_v2_fixture.py").resolve()
+    cmd = shlex.join(["@prewarm", str(fixture), "pass", "{task}"])
+    assert (
+        paired.main(
+            [
+                "run",
+                "--tasks",
+                opts.tasks,
+                "--out-dir",
+                opts.out_dir,
+                "--baseline",
+                cmd,
+                "--candidate",
+                cmd,
+                "--margin",
+                ".02",
+                "--rule",
+                "centered-v2",
+                "--baseline-reference",
+                ".8",
+                "--max-launches",
+                "3",
+            ]
+        )
+        == 2
+    )
+    root = Path(opts.out_dir)
+    d = Registration.model_validate_json((root / "registration.json").read_bytes()).design
+    assert (d.pairs_per_wave, d.window_ms, d.timeout_ms, d.max_skew_ms) == (8, 4000, 2000, 100)
+    assert len(list(root.glob("*-receipt.json"))) == 13
+    result = paired.verify(root)
+    row = Round.model_validate_json((root / "round-01.json").read_bytes())
+    assert result.task_runs == 200 and result.history[-1].ties == 100
+    assert operational_status(result, [row]).clear
 
 
 @NATIVE
