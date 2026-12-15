@@ -1,0 +1,618 @@
+{
+  "accounting": "USD at standard token rates, ignoring cache discounts, including pilot. Each request with unknown charges reserves $0.41904. ARCI launch counts include an unscored discovery. Gate costs are replay projections.",
+  "charged_usd": 2.1987768,
+  "collector_sha256": "b5f184c1a157398deede7deea64039394dc6dffb809e958c1c4ac1ddb89b42ab",
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "complete_rounds": 20,
+  "excluded_study_attempts": 0,
+  "missing_convention": "Rates use observed arms, loss and disagreement use complete pairs. Bounds assign worst and best feasible labels to missing arms. Gates retain missing data.",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "pilot": {
+    "complete": true,
+    "cumulative_nanodollars": 1096800,
+    "duplicates": 0,
+    "errors": [],
+    "input_tokens": 2726,
+    "invalid_predictions": 0,
+    "output_tokens": 4,
+    "requests": 4,
+    "rows_sha256": "5dfd2d9d6d6c7978d72ea7a15f502e79cafa254568e2316140ba3c5467d5d813",
+    "schedule_sha256": "0ce36e2e673f29e8813d1e20af23eda7f8ac2d478f85b73fef7c17deea9442ab",
+    "stage_usd": 0.0010968,
+    "stopped": "",
+    "summary_sha256": "9660da20b39d6ff832bd40c93ae5689b21a23ef07e7988c2d103ae1f566efdd4",
+    "target": 4
+  },
+  "policy_locks_sha256": {
+    "bellman": "b9eae4238396534a5557a7bcb2e64b108107250fdc25b78baf79f27daf0dc5c0",
+    "sparse": "41405e7abd58dbb287324902591a47a3d2b44d2e3d1968a33a2ef1c9e8c4cbbf"
+  },
+  "protocol_sha256": "5a9d2cc91685c44a6a5729bf413320cc7a18a6afadec1f726841e68fb6072c2f",
+  "replay_sha256": "f2be9da82593bf18e400a40b01ef1e61fd5bf41d1f29cd9494266caba9e817af",
+  "scenarios": {
+    "n100-m2-boundary": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "INCONCLUSIVE"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 29,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+        "rounds": 14,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.753,
+      "condition": "boundary",
+      "disagreement": 0.0695,
+      "flips_per_round": 2,
+      "full_loss_bounds": [
+        0.0195,
+        0.0195
+      ],
+      "margin_points": 2,
+      "observed_loss": 0.0195,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 21,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "rounds": 10,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "tasks": 100
+    },
+    "n100-m2-loss_2m": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "INCONCLUSIVE"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 13,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+        "rounds": 6,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.733,
+      "condition": "loss_2m",
+      "disagreement": 0.0885,
+      "flips_per_round": 4,
+      "full_loss_bounds": [
+        0.0395,
+        0.0395
+      ],
+      "margin_points": 2,
+      "observed_loss": 0.0395,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 9,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "rounds": 4,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "tasks": 100
+    },
+    "n100-m2-unchanged": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "PASS"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 33,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+        "rounds": 16,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.773,
+      "condition": "unchanged",
+      "disagreement": 0.0515,
+      "flips_per_round": 0,
+      "full_loss_bounds": [
+        -0.0005,
+        -0.0005
+      ],
+      "margin_points": 2,
+      "observed_loss": -0.0005,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 7,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "rounds": 3,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "tasks": 100
+    },
+    "n100-m3-boundary": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "INCONCLUSIVE"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 29,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+        "rounds": 14,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.743,
+      "condition": "boundary",
+      "disagreement": 0.0795,
+      "flips_per_round": 3,
+      "full_loss_bounds": [
+        0.0295,
+        0.0295
+      ],
+      "margin_points": 3,
+      "observed_loss": 0.0295,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 23,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "rounds": 11,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "tasks": 100
+    },
+    "n100-m3-loss_2m": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "BLOCK"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 31,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+        "rounds": 15,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.713,
+      "condition": "loss_2m",
+      "disagreement": 0.1085,
+      "flips_per_round": 6,
+      "full_loss_bounds": [
+        0.0595,
+        0.0595
+      ],
+      "margin_points": 3,
+      "observed_loss": 0.0595,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 29,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "rounds": 14,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "tasks": 100
+    },
+    "n100-m3-unchanged": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "PASS"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7725,
+      "bellman": {
+        "launches": 13,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+        "rounds": 6,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.773,
+      "condition": "unchanged",
+      "disagreement": 0.0515,
+      "flips_per_round": 0,
+      "full_loss_bounds": [
+        -0.0005,
+        -0.0005
+      ],
+      "margin_points": 3,
+      "observed_loss": -0.0005,
+      "observed_pairs": 2000,
+      "sparse": {
+        "launches": 7,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "rounds": 3,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "tasks": 100
+    },
+    "n200-m2-boundary": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "INCONCLUSIVE"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 25,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+        "rounds": 12,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.76225,
+      "condition": "boundary",
+      "disagreement": 0.06125,
+      "flips_per_round": 4,
+      "full_loss_bounds": [
+        0.02225,
+        0.02225
+      ],
+      "margin_points": 2,
+      "observed_loss": 0.02225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 17,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "rounds": 8,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "tasks": 200
+    },
+    "n200-m2-loss_2m": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "BLOCK"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 27,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+        "rounds": 13,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.74225,
+      "condition": "loss_2m",
+      "disagreement": 0.07975,
+      "flips_per_round": 8,
+      "full_loss_bounds": [
+        0.04225,
+        0.04225
+      ],
+      "margin_points": 2,
+      "observed_loss": 0.04225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 23,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "rounds": 11,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "tasks": 200
+    },
+    "n200-m2-unchanged": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "PASS"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 13,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+        "rounds": 6,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.78225,
+      "condition": "unchanged",
+      "disagreement": 0.04125,
+      "flips_per_round": 0,
+      "full_loss_bounds": [
+        0.00225,
+        0.00225
+      ],
+      "margin_points": 2,
+      "observed_loss": 0.00225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 9,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "rounds": 4,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "tasks": 200
+    },
+    "n200-m3-boundary": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "INCONCLUSIVE"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 29,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90",
+        "rounds": 14,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.75225,
+      "condition": "boundary",
+      "disagreement": 0.07075,
+      "flips_per_round": 6,
+      "full_loss_bounds": [
+        0.03225,
+        0.03225
+      ],
+      "margin_points": 3,
+      "observed_loss": 0.03225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 17,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "rounds": 8,
+        "stop": "futility",
+        "verdict": "INCONCLUSIVE"
+      },
+      "tasks": 200
+    },
+    "n200-m3-loss_2m": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "BLOCK"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 17,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90",
+        "rounds": 8,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.72225,
+      "condition": "loss_2m",
+      "disagreement": 0.09975,
+      "flips_per_round": 12,
+      "full_loss_bounds": [
+        0.06225,
+        0.06225
+      ],
+      "margin_points": 3,
+      "observed_loss": 0.06225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 17,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "rounds": 8,
+        "stop": "crossing",
+        "verdict": "BLOCK"
+      },
+      "tasks": 200
+    },
+    "n200-m3-unchanged": {
+      "agentstats": {
+        "launches": 20,
+        "missing_arms": 0,
+        "rounds": 10,
+        "verdict": "PASS"
+      },
+      "baseline_missing": 0,
+      "baseline_rate": 0.7845,
+      "bellman": {
+        "launches": 9,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "bellman/1:c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90",
+        "rounds": 4,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "candidate_missing": 0,
+      "candidate_rate": 0.78225,
+      "condition": "unchanged",
+      "disagreement": 0.04125,
+      "flips_per_round": 0,
+      "full_loss_bounds": [
+        0.00225,
+        0.00225
+      ],
+      "margin_points": 3,
+      "observed_loss": 0.00225,
+      "observed_pairs": 4000,
+      "sparse": {
+        "launches": 5,
+        "missing_arms": 0,
+        "missing_pairs": 0,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "rounds": 2,
+        "stop": "crossing",
+        "verdict": "PASS"
+      },
+      "tasks": 200
+    }
+  },
+  "scope": "Nested task subsets from one CLINC150 collection. Planted losses are relative to the observed candidate. These replays do not estimate population power.",
+  "status": "complete",
+  "study": {
+    "complete": true,
+    "cumulative_nanodollars": 2198776800,
+    "duplicates": 0,
+    "errors": [],
+    "input_tokens": 5462200,
+    "invalid_predictions": 0,
+    "output_tokens": 8000,
+    "requests": 8000,
+    "rows_sha256": "67a46684d75e4c3d2e1ba768b1bb4adcec733df32835e240c6ef762a5a1bbb73",
+    "schedule_sha256": "aa8714e7f813d4f509bebd3989de01c622faf9c1889eb63497e373897ae93d7c",
+    "stage_usd": 2.19768,
+    "stopped": "",
+    "summary_sha256": "9276cd180d789496f098521aea05002912a3fdf19ee0ac52c008a3b450318a55",
+    "target": 8000
+  },
+  "summary": {
+    "boundary": {
+      "agentstats": {
+        "max_launches": 20,
+        "mean_launches": 20,
+        "verdicts": {
+          "INCONCLUSIVE": 4
+        }
+      },
+      "bellman": {
+        "max_launches": 29,
+        "mean_launches": 28,
+        "verdicts": {
+          "INCONCLUSIVE": 4
+        }
+      },
+      "sparse": {
+        "max_launches": 23,
+        "mean_launches": 19.5,
+        "verdicts": {
+          "INCONCLUSIVE": 4
+        }
+      }
+    },
+    "loss_2m": {
+      "agentstats": {
+        "max_launches": 20,
+        "mean_launches": 20,
+        "verdicts": {
+          "BLOCK": 3,
+          "INCONCLUSIVE": 1
+        }
+      },
+      "bellman": {
+        "max_launches": 31,
+        "mean_launches": 22,
+        "verdicts": {
+          "BLOCK": 3,
+          "INCONCLUSIVE": 1
+        }
+      },
+      "sparse": {
+        "max_launches": 29,
+        "mean_launches": 19.5,
+        "verdicts": {
+          "BLOCK": 3,
+          "INCONCLUSIVE": 1
+        }
+      }
+    },
+    "unchanged": {
+      "agentstats": {
+        "max_launches": 20,
+        "mean_launches": 20,
+        "verdicts": {
+          "PASS": 4
+        }
+      },
+      "bellman": {
+        "max_launches": 33,
+        "mean_launches": 17,
+        "verdicts": {
+          "PASS": 4
+        }
+      },
+      "sparse": {
+        "max_launches": 9,
+        "mean_launches": 7,
+        "verdicts": {
+          "PASS": 4
+        }
+      }
+    }
+  }
+}

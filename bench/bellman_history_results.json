@@ -1,0 +1,408 @@
+{
+  "designs": [
+    {
+      "cell": "oa-tool",
+      "disagreement": 0.065,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 16,
+          "INCONCLUSIVE": 439,
+          "PASS": 45
+        },
+        "bellman": {
+          "BLOCK": 276,
+          "ERROR": 0,
+          "INCONCLUSIVE": 203,
+          "PASS": 21
+        },
+        "mean_launches": 12.46
+      },
+      "incident_expected_loss": 0.063025,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 239,
+          "INCONCLUSIVE": 261,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 332,
+          "ERROR": 0,
+          "INCONCLUSIVE": 168,
+          "PASS": 0
+        },
+        "mean_launches": 32.72
+      },
+      "points": 2,
+      "policy": "bellman/1:465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+      "tasks": 100,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 178,
+          "PASS": 322
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 98,
+          "PASS": 402
+        },
+        "mean_launches": 34.492
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "disagreement": 0.065,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 11,
+          "INCONCLUSIVE": 428,
+          "PASS": 61
+        },
+        "bellman": {
+          "BLOCK": 222,
+          "ERROR": 0,
+          "INCONCLUSIVE": 195,
+          "PASS": 83
+        },
+        "mean_launches": 12.212
+      },
+      "incident_expected_loss": 0.063025,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 400,
+          "INCONCLUSIVE": 100,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 455,
+          "ERROR": 0,
+          "INCONCLUSIVE": 45,
+          "PASS": 0
+        },
+        "mean_launches": 25.004
+      },
+      "points": 3,
+      "policy": "bellman/1:959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+      "tasks": 100,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 14,
+          "PASS": 486
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 2,
+          "PASS": 498
+        },
+        "mean_launches": 23.124
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "disagreement": 0.0509375,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 19,
+          "INCONCLUSIVE": 435,
+          "PASS": 46
+        },
+        "bellman": {
+          "BLOCK": 256,
+          "ERROR": 0,
+          "INCONCLUSIVE": 196,
+          "PASS": 48
+        },
+        "mean_launches": 10.276
+      },
+      "incident_expected_loss": 0.0619875,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 415,
+          "INCONCLUSIVE": 85,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 481,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19,
+          "PASS": 0
+        },
+        "mean_launches": 25.204
+      },
+      "points": 2,
+      "policy": "bellman/1:c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+      "tasks": 200,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 35,
+          "PASS": 465
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 3,
+          "PASS": 497
+        },
+        "mean_launches": 24.064
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "disagreement": 0.0509375,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 17,
+          "INCONCLUSIVE": 434,
+          "PASS": 49
+        },
+        "bellman": {
+          "BLOCK": 244,
+          "ERROR": 0,
+          "INCONCLUSIVE": 111,
+          "PASS": 145
+        },
+        "mean_launches": 11.6
+      },
+      "incident_expected_loss": 0.0619875,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 488,
+          "INCONCLUSIVE": 12,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 500,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 0
+        },
+        "mean_launches": 15.324
+      },
+      "points": 3,
+      "policy": "bellman/1:c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90",
+      "tasks": 200,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1,
+          "PASS": 499
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "mean_launches": 13.676
+      }
+    },
+    {
+      "cell": "an-tool",
+      "disagreement": 0.0078125,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 14,
+          "INCONCLUSIVE": 438,
+          "PASS": 48
+        },
+        "bellman": {
+          "BLOCK": 303,
+          "ERROR": 0,
+          "INCONCLUSIVE": 176,
+          "PASS": 21
+        },
+        "mean_launches": 11.476
+      },
+      "incident_expected_loss": 0.0677875,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 425,
+          "INCONCLUSIVE": 75,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 441,
+          "ERROR": 0,
+          "INCONCLUSIVE": 59,
+          "PASS": 0
+        },
+        "mean_launches": 35.172
+      },
+      "points": 2,
+      "policy": "bellman/1:465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+      "tasks": 100,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "mean_launches": 35.116
+      }
+    },
+    {
+      "cell": "an-tool",
+      "disagreement": 0.0078125,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 14,
+          "INCONCLUSIVE": 438,
+          "PASS": 48
+        },
+        "bellman": {
+          "BLOCK": 252,
+          "ERROR": 0,
+          "INCONCLUSIVE": 175,
+          "PASS": 73
+        },
+        "mean_launches": 10.876
+      },
+      "incident_expected_loss": 0.0677875,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 481,
+          "INCONCLUSIVE": 19,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 499,
+          "ERROR": 0,
+          "INCONCLUSIVE": 1,
+          "PASS": 0
+        },
+        "mean_launches": 23.956
+      },
+      "points": 3,
+      "policy": "bellman/1:959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+      "tasks": 100,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "mean_launches": 20.28
+      }
+    },
+    {
+      "cell": "an-tool",
+      "disagreement": 0.00921875,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 7,
+          "INCONCLUSIVE": 442,
+          "PASS": 51
+        },
+        "bellman": {
+          "BLOCK": 241,
+          "ERROR": 0,
+          "INCONCLUSIVE": 204,
+          "PASS": 55
+        },
+        "mean_launches": 10.996
+      },
+      "incident_expected_loss": 0.06663125,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 493,
+          "INCONCLUSIVE": 7,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 499,
+          "ERROR": 0,
+          "INCONCLUSIVE": 1,
+          "PASS": 0
+        },
+        "mean_launches": 25.108
+      },
+      "points": 2,
+      "policy": "bellman/1:c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+      "tasks": 200,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "mean_launches": 22.116
+      }
+    },
+    {
+      "cell": "an-tool",
+      "disagreement": 0.00921875,
+      "incident": {
+        "agentstats": {
+          "BLOCK": 7,
+          "INCONCLUSIVE": 442,
+          "PASS": 51
+        },
+        "bellman": {
+          "BLOCK": 225,
+          "ERROR": 0,
+          "INCONCLUSIVE": 101,
+          "PASS": 174
+        },
+        "mean_launches": 11.64
+      },
+      "incident_expected_loss": 0.06663125,
+      "loss_2m": {
+        "agentstats": {
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "PASS": 0
+        },
+        "bellman": {
+          "BLOCK": 500,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 0
+        },
+        "mean_launches": 14.348
+      },
+      "points": 3,
+      "policy": "bellman/1:c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90",
+      "tasks": 200,
+      "unchanged": {
+        "agentstats": {
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "bellman": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 0,
+          "PASS": 500
+        },
+        "mean_launches": 12.196
+      }
+    }
+  ],
+  "historical_commit": "9b4f9a02660aadc02500aa3897efb6c45c7c1663",
+  "input_inventory_sha256": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+  "replicates_per_scenario": 500,
+  "scope": "Exploratory resampling of 32 whole historical rounds per cell. Shared shocks can violate pair independence. Costs can exceed the synthetic comparison budget."
+}

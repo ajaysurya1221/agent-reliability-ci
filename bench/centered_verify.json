@@ -1,0 +1,308 @@
+{
+  "cells": [
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "shape": "uniform_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "shape": "conc_det_2m"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "shape": "identical"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "shape": "swap_zero"
+    },
+    {
+      "audits": {
+        "K10": 2,
+        "centered": 375,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "shape": "uniform_2m"
+    }
+  ],
+  "fields": [
+    "PASS",
+    "BLOCK",
+    "INC",
+    "launches",
+    "above20",
+    "reps"
+  ],
+  "inventory": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+  "matched": [
+    "sparse_registered",
+    "sparse_centred_phi1/2",
+    "agentstats_K10"
+  ],
+  "reps_per_cell": 5000,
+  "verifier_sha256": "30b995f39370fe57d0130b3ef00a383f974fd228dab802cf2966571f80e628b5"
+}

@@ -1,0 +1,2558 @@
+{
+  "batch": 2000,
+  "cells": [
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "7c99f1906f59eaf55f28b91d233db2a9bef722866f42026604f984e7a2d90b7e",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 6222,
+          "PASS": 13778,
+          "above20": 0,
+          "correct": 13778,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1052,
+          "only_selected": 1928,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 9628,
+          "PASS": 10372,
+          "above20": 0,
+          "correct": 10372,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 336,
+          "only_selected": 4618,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 5123,
+          "PASS": 14877,
+          "above20": 7350,
+          "correct": 14877,
+          "maximum": 24,
+          "mean_launches": 18.8848,
+          "only_other": 1299,
+          "only_selected": 1076,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 5346,
+          "PASS": 14654,
+          "above20": 8492,
+          "correct": 14654,
+          "maximum": 41,
+          "mean_launches": 19.7395,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 5331,
+          "PASS": 14669,
+          "above20": 8264,
+          "correct": 14669,
+          "maximum": 41,
+          "mean_launches": 19.5043,
+          "only_other": 207,
+          "only_selected": 192,
+          "p95": 37
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "829e16f1a809401c18d2e6b1c5a3a86ccff9c225de6de6981b4ef1634c5d04a0",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 10745,
+          "PASS": 9255,
+          "above20": 0,
+          "correct": 9255,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1712,
+          "only_selected": 3030,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 14152,
+          "PASS": 5848,
+          "above20": 0,
+          "correct": 5848,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 614,
+          "only_selected": 5339,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 13217,
+          "PASS": 6783,
+          "above20": 15536,
+          "correct": 6783,
+          "maximum": 24,
+          "mean_launches": 22.3027,
+          "only_other": 960,
+          "only_selected": 4750,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 9427,
+          "PASS": 10573,
+          "above20": 8814,
+          "correct": 10573,
+          "maximum": 41,
+          "mean_launches": 19.3265,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 41
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 18511,
+          "PASS": 1489,
+          "above20": 3339,
+          "correct": 1489,
+          "maximum": 41,
+          "mean_launches": 12.817,
+          "only_other": 1,
+          "only_selected": 9085,
+          "p95": 29
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "633543de876ef7c51ad3da861ddfe62bddd7b4a605450d8df34cda3b1e6723fa",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 9642,
+          "INC": 10357,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 9642,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1192,
+          "only_selected": 2370,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 6917,
+          "INC": 13082,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 6917,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 462,
+          "only_selected": 4365,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 11398,
+          "INC": 8602,
+          "PASS": 0,
+          "above20": 9140,
+          "correct": 11398,
+          "maximum": 24,
+          "mean_launches": 19.5033,
+          "only_other": 1798,
+          "only_selected": 1220,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 10820,
+          "INC": 9179,
+          "PASS": 1,
+          "above20": 8580,
+          "correct": 10820,
+          "maximum": 41,
+          "mean_launches": 19.5002,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 10980,
+          "INC": 9019,
+          "PASS": 1,
+          "above20": 8557,
+          "correct": 10980,
+          "maximum": 41,
+          "mean_launches": 19.4104,
+          "only_other": 263,
+          "only_selected": 103,
+          "p95": 37
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "37901ac6fe7ebb5dbcfcc20950893e34d8a52f1d12c6746cf9e69dc04f525e7f",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 11425,
+          "INC": 8575,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 11425,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 2434,
+          "only_selected": 2593,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 7891,
+          "INC": 12109,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 7891,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 986,
+          "only_selected": 4679,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 11213,
+          "INC": 8787,
+          "PASS": 0,
+          "above20": 11304,
+          "correct": 11213,
+          "maximum": 24,
+          "mean_launches": 20.6413,
+          "only_other": 2379,
+          "only_selected": 2750,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 11584,
+          "INC": 8416,
+          "PASS": 0,
+          "above20": 8480,
+          "correct": 11584,
+          "maximum": 41,
+          "mean_launches": 18.4618,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 10857,
+          "INC": 9143,
+          "PASS": 0,
+          "above20": 10695,
+          "correct": 10857,
+          "maximum": 41,
+          "mean_launches": 21.7352,
+          "only_other": 1383,
+          "only_selected": 2110,
+          "p95": 39
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "075bdb099c6b7cd7cf96129edabdf5ee1e1280895574db870dc7e6dc92b4842a",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 12.9198,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 44,
+          "correct": 20000,
+          "maximum": 25,
+          "mean_launches": 11.0099,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 44,
+          "correct": 20000,
+          "maximum": 25,
+          "mean_launches": 11.0099,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 21
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "3823eda9e3ac3d86fe5dfbdba5a434da384a636198d4e162b850bd7978f72607",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 312,
+          "PASS": 19688,
+          "above20": 0,
+          "correct": 19688,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 15,
+          "only_selected": 306,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 3329,
+          "PASS": 16671,
+          "above20": 0,
+          "correct": 16671,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 1,
+          "only_selected": 3309,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 4398,
+          "PASS": 15602,
+          "above20": 14862,
+          "correct": 15602,
+          "maximum": 24,
+          "mean_launches": 22.327,
+          "only_other": 1,
+          "only_selected": 4378,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 21,
+          "PASS": 19979,
+          "above20": 5439,
+          "correct": 19979,
+          "maximum": 37,
+          "mean_launches": 18.3987,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 11903,
+          "PASS": 8097,
+          "above20": 17895,
+          "correct": 8097,
+          "maximum": 41,
+          "mean_launches": 31.6911,
+          "only_other": 0,
+          "only_selected": 11882,
+          "p95": 41
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "446943104966bd770277e4fcfbe71a405b60cbc68514c87ea63d59c815889c6d",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 16759,
+          "INC": 3241,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 16759,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 73,
+          "only_selected": 2392,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 13438,
+          "INC": 6561,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 13438,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 17,
+          "only_selected": 5657,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18523,
+          "INC": 1477,
+          "PASS": 0,
+          "above20": 2290,
+          "correct": 18523,
+          "maximum": 24,
+          "mean_launches": 15.3311,
+          "only_other": 71,
+          "only_selected": 626,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 19078,
+          "INC": 922,
+          "PASS": 0,
+          "above20": 7805,
+          "correct": 19078,
+          "maximum": 41,
+          "mean_launches": 19.0708,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 19082,
+          "INC": 918,
+          "PASS": 0,
+          "above20": 7689,
+          "correct": 19082,
+          "maximum": 41,
+          "mean_launches": 18.9586,
+          "only_other": 7,
+          "only_selected": 3,
+          "p95": 33
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "335a2b5d18ac58c9e086cd987d73a8f62cb566a82815de040e201ad0150c86d6",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19989,
+          "INC": 11,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19989,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 63,
+          "only_selected": 6,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 19651,
+          "INC": 349,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19651,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 39,
+          "only_selected": 320,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19977,
+          "INC": 23,
+          "PASS": 0,
+          "above20": 497,
+          "correct": 19977,
+          "maximum": 24,
+          "mean_launches": 15.3764,
+          "only_other": 62,
+          "only_selected": 17,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 19932,
+          "INC": 68,
+          "PASS": 0,
+          "above20": 3158,
+          "correct": 19932,
+          "maximum": 35,
+          "mean_launches": 17.134,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 19999,
+          "INC": 1,
+          "PASS": 0,
+          "above20": 8165,
+          "correct": 19999,
+          "maximum": 41,
+          "mean_launches": 19.5045,
+          "only_other": 67,
+          "only_selected": 0,
+          "p95": 27
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "71ca7363da627d07bc4043160b8773bb1411f2027df029d30f9239b909183f55",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 670,
+          "PASS": 19330,
+          "above20": 0,
+          "correct": 19330,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 134,
+          "only_selected": 414,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 2451,
+          "PASS": 17549,
+          "above20": 0,
+          "correct": 17549,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 55,
+          "only_selected": 2116,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 58,
+          "PASS": 19942,
+          "above20": 2796,
+          "correct": 19942,
+          "maximum": 40,
+          "mean_launches": 14.2842,
+          "only_other": 333,
+          "only_selected": 1,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 390,
+          "PASS": 19610,
+          "above20": 4907,
+          "correct": 19610,
+          "maximum": 33,
+          "mean_launches": 16.1071,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 151,
+          "PASS": 19849,
+          "above20": 4809,
+          "correct": 19849,
+          "maximum": 41,
+          "mean_launches": 16.0576,
+          "only_other": 239,
+          "only_selected": 0,
+          "p95": 29
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "cbc9fbf01b1e6154d0202ee68198c117b86d8834feb2bc03080e0d8ae9961fea",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 3201,
+          "PASS": 16799,
+          "above20": 0,
+          "correct": 16799,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 101,
+          "only_selected": 2424,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 7487,
+          "PASS": 12513,
+          "above20": 0,
+          "correct": 12513,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 40,
+          "only_selected": 6649,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 3636,
+          "PASS": 16364,
+          "above20": 15606,
+          "correct": 16364,
+          "maximum": 40,
+          "mean_launches": 29.7474,
+          "only_other": 45,
+          "only_selected": 2803,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 878,
+          "PASS": 19122,
+          "above20": 8433,
+          "correct": 19122,
+          "maximum": 33,
+          "mean_launches": 19.3692,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 9643,
+          "PASS": 10357,
+          "above20": 17582,
+          "correct": 10357,
+          "maximum": 41,
+          "mean_launches": 28.3871,
+          "only_other": 0,
+          "only_selected": 8765,
+          "p95": 41
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "4398dd805c2cc4c690268b3ea6723cd1370275507a73494ead56cd26e045a8c7",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 15745,
+          "INC": 4255,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 15745,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 520,
+          "only_selected": 1687,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 12311,
+          "INC": 7689,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 12311,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 247,
+          "only_selected": 4848,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18830,
+          "INC": 1169,
+          "PASS": 1,
+          "above20": 7315,
+          "correct": 18830,
+          "maximum": 40,
+          "mean_launches": 19.5508,
+          "only_other": 1953,
+          "only_selected": 35,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 16912,
+          "INC": 3088,
+          "PASS": 0,
+          "above20": 8348,
+          "correct": 16912,
+          "maximum": 33,
+          "mean_launches": 19.3051,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 18123,
+          "INC": 1877,
+          "PASS": 0,
+          "above20": 8201,
+          "correct": 18123,
+          "maximum": 41,
+          "mean_launches": 19.5507,
+          "only_other": 1212,
+          "only_selected": 1,
+          "p95": 37
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "637cc9ea5ee50c76365313c4e509885f80c5f878cf6cee8b71f0fdcba101355e",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 18280,
+          "INC": 1720,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 18280,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 75,
+          "only_selected": 1199,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 15219,
+          "INC": 4781,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 15219,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 36,
+          "only_selected": 4221,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19411,
+          "INC": 589,
+          "PASS": 0,
+          "above20": 7830,
+          "correct": 19411,
+          "maximum": 40,
+          "mean_launches": 20.3502,
+          "only_other": 272,
+          "only_selected": 265,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 19404,
+          "INC": 596,
+          "PASS": 0,
+          "above20": 6194,
+          "correct": 19404,
+          "maximum": 33,
+          "mean_launches": 17.7183,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 31
+        },
+        "sparse": {
+          "BLOCK": 18929,
+          "INC": 1071,
+          "PASS": 0,
+          "above20": 9995,
+          "correct": 18929,
+          "maximum": 41,
+          "mean_launches": 21.4008,
+          "only_other": 27,
+          "only_selected": 502,
+          "p95": 37
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "22c9ed26322763aca482e7412bb0656e7d234ce2a71d60291e3a80e383cc6fb3",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 16,
+          "mean_launches": 7.179,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 17,
+          "mean_launches": 8.395,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 17,
+          "mean_launches": 8.395,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "2516423460a7b14df86efb451e49a81eb15c8e8472e334e0525408b0ce521462",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 28,
+          "PASS": 19972,
+          "above20": 0,
+          "correct": 19972,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 28,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 11484,
+          "correct": 20000,
+          "maximum": 40,
+          "mean_launches": 22.8156,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 3,
+          "correct": 20000,
+          "maximum": 21,
+          "mean_launches": 13.075,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 10,
+          "PASS": 19990,
+          "above20": 17004,
+          "correct": 19990,
+          "maximum": 41,
+          "mean_launches": 24.4579,
+          "only_other": 0,
+          "only_selected": 10,
+          "p95": 31
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "3785aeb80a6773fd328a9a8f20f968340fcbdde438979c0a327f002cb1ed1673",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19302,
+          "INC": 698,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19302,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 62,
+          "only_selected": 542,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 17490,
+          "INC": 2510,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 17490,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 11,
+          "only_selected": 2303,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19993,
+          "INC": 7,
+          "PASS": 0,
+          "above20": 885,
+          "correct": 19993,
+          "maximum": 40,
+          "mean_launches": 10.4584,
+          "only_other": 211,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 19782,
+          "INC": 218,
+          "PASS": 0,
+          "above20": 2132,
+          "correct": 19782,
+          "maximum": 33,
+          "mean_launches": 13.216,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 19832,
+          "INC": 168,
+          "PASS": 0,
+          "above20": 2117,
+          "correct": 19832,
+          "maximum": 41,
+          "mean_launches": 13.0588,
+          "only_other": 50,
+          "only_selected": 0,
+          "p95": 23
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "d2da42c239bc6bb8d6204515002e04ab93cf73651d166d8202b646af5205b326",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 19999,
+          "INC": 1,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19999,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 1,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 3,
+          "correct": 20000,
+          "maximum": 24,
+          "mean_launches": 9.9504,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 15,
+          "correct": 20000,
+          "maximum": 21,
+          "mean_launches": 12.0259,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 208,
+          "correct": 20000,
+          "maximum": 27,
+          "mean_launches": 12.4031,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 17
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "ea7a4bebe96de67ebd06a04de87e1d5619c608eeb0e10cad9da6acddc853c236",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1162,
+          "PASS": 18838,
+          "above20": 0,
+          "correct": 18838,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 48,
+          "only_selected": 883,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 3213,
+          "PASS": 16787,
+          "above20": 0,
+          "correct": 16787,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 13,
+          "only_selected": 2899,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 95,
+          "PASS": 19905,
+          "above20": 3361,
+          "correct": 19905,
+          "maximum": 40,
+          "mean_launches": 14.744,
+          "only_other": 261,
+          "only_selected": 29,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 327,
+          "PASS": 19673,
+          "above20": 5241,
+          "correct": 19673,
+          "maximum": 41,
+          "mean_launches": 16.6102,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 327,
+          "PASS": 19673,
+          "above20": 5119,
+          "correct": 19673,
+          "maximum": 41,
+          "mean_launches": 16.4947,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "469818dfc73e151a7ce0bc271d0b5f111dbad26771851ad84aabbecf31721bbf",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 2575,
+          "PASS": 17425,
+          "above20": 0,
+          "correct": 17425,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 25,
+          "only_selected": 2168,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 6190,
+          "PASS": 13810,
+          "above20": 0,
+          "correct": 13810,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 5,
+          "only_selected": 5763,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 3446,
+          "PASS": 16554,
+          "above20": 14613,
+          "correct": 16554,
+          "maximum": 40,
+          "mean_launches": 28.5718,
+          "only_other": 53,
+          "only_selected": 3067,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 432,
+          "PASS": 19568,
+          "above20": 8121,
+          "correct": 19568,
+          "maximum": 41,
+          "mean_launches": 19.3894,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 6680,
+          "PASS": 13320,
+          "above20": 15730,
+          "correct": 13320,
+          "maximum": 41,
+          "mean_launches": 27.8579,
+          "only_other": 0,
+          "only_selected": 6248,
+          "p95": 41
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "af0e9fdf7dfecd2c0732c3961091be9de8bdecaa555b27a825da282b1f400376",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 16253,
+          "INC": 3747,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 16253,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 128,
+          "only_selected": 2543,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 13049,
+          "INC": 6951,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 13049,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 41,
+          "only_selected": 5660,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18882,
+          "INC": 1115,
+          "PASS": 3,
+          "above20": 7502,
+          "correct": 18882,
+          "maximum": 40,
+          "mean_launches": 19.6552,
+          "only_other": 563,
+          "only_selected": 349,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 18668,
+          "INC": 1332,
+          "PASS": 0,
+          "above20": 7894,
+          "correct": 18668,
+          "maximum": 41,
+          "mean_launches": 19.234,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 35
+        },
+        "sparse": {
+          "BLOCK": 18661,
+          "INC": 1339,
+          "PASS": 0,
+          "above20": 7788,
+          "correct": 18661,
+          "maximum": 41,
+          "mean_launches": 19.121,
+          "only_other": 13,
+          "only_selected": 20,
+          "p95": 35
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "c1f5bc2c5061c731df196091e5a3e46422cb0ef52732244e5c003eea733a7f46",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 18298,
+          "INC": 1702,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 18298,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 25,
+          "only_selected": 1411,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 15395,
+          "INC": 4605,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 15395,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 4,
+          "only_selected": 4293,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19300,
+          "INC": 700,
+          "PASS": 0,
+          "above20": 7881,
+          "correct": 19300,
+          "maximum": 40,
+          "mean_launches": 20.1868,
+          "only_other": 154,
+          "only_selected": 538,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 19684,
+          "INC": 316,
+          "PASS": 0,
+          "above20": 6094,
+          "correct": 19684,
+          "maximum": 41,
+          "mean_launches": 17.6252,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 19382,
+          "INC": 618,
+          "PASS": 0,
+          "above20": 9002,
+          "correct": 19382,
+          "maximum": 41,
+          "mean_launches": 20.2974,
+          "only_other": 0,
+          "only_selected": 302,
+          "p95": 35
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "9a893bb9e75bb4d092f034a8b989ef62cddf2f7c50017c54828ebc21c2241fb4",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 16,
+          "mean_launches": 7.4928,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 17,
+          "mean_launches": 8.1298,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 17,
+          "mean_launches": 8.1298,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "52d5b1196b599af8104295810737cdc5bf6b92cbc44f1ad6cc098b1710e2fe75",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 9,
+          "PASS": 19991,
+          "above20": 0,
+          "correct": 19991,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 9,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 8613,
+          "correct": 20000,
+          "maximum": 36,
+          "mean_launches": 21.5908,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 2,
+          "correct": 20000,
+          "maximum": 21,
+          "mean_launches": 12.3543,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 13984,
+          "correct": 20000,
+          "maximum": 41,
+          "mean_launches": 22.4017,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "92ae6f7444d9fb04aa82f435bd2796c4fff0094c3985bc682a90e1cb5f2d565f",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19708,
+          "INC": 292,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19708,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 15,
+          "only_selected": 230,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 18483,
+          "INC": 1517,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 18483,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 1,
+          "only_selected": 1441,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19998,
+          "INC": 2,
+          "PASS": 0,
+          "above20": 802,
+          "correct": 19998,
+          "maximum": 40,
+          "mean_launches": 10.6564,
+          "only_other": 76,
+          "only_selected": 1,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 19923,
+          "INC": 77,
+          "PASS": 0,
+          "above20": 1427,
+          "correct": 19923,
+          "maximum": 41,
+          "mean_launches": 12.1849,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 21
+        },
+        "sparse": {
+          "BLOCK": 19923,
+          "INC": 77,
+          "PASS": 0,
+          "above20": 1397,
+          "correct": 19923,
+          "maximum": 41,
+          "mean_launches": 11.9846,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 21
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "b08af95b5057d8d010f0653ec1aa986991a0d1df06fc81ea5e93b8b7ff2b7fa8",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 8,
+          "correct": 20000,
+          "maximum": 28,
+          "mean_launches": 9.9646,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 5,
+          "correct": 20000,
+          "maximum": 23,
+          "mean_launches": 10.7265,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        },
+        "sparse": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 110,
+          "correct": 20000,
+          "maximum": 27,
+          "mean_launches": 11.415,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 17
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "affc36ce0fa9908545a74814d08cadcbdf2807d640ef4f2c796d650b42876981",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 9,
+          "PASS": 19991,
+          "above20": 0,
+          "correct": 19991,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 2,
+          "only_selected": 6,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 223,
+          "PASS": 19777,
+          "above20": 0,
+          "correct": 19777,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 218,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 41,
+          "correct": 20000,
+          "maximum": 28,
+          "mean_launches": 7.7946,
+          "only_other": 5,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 5,
+          "PASS": 19995,
+          "above20": 224,
+          "correct": 19995,
+          "maximum": 33,
+          "mean_launches": 8.2593,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 5,
+          "PASS": 19995,
+          "above20": 233,
+          "correct": 19995,
+          "maximum": 35,
+          "mean_launches": 8.1801,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "281b729ec1afeb3ead25830f3bece95f4a7dee9fcd1c0feb72c6d265d39decd7",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 56,
+          "PASS": 19944,
+          "above20": 0,
+          "correct": 19944,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1,
+          "only_selected": 48,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 729,
+          "PASS": 19271,
+          "above20": 0,
+          "correct": 19271,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 720,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 16,
+          "PASS": 19984,
+          "above20": 3991,
+          "correct": 19984,
+          "maximum": 40,
+          "mean_launches": 17.1312,
+          "only_other": 5,
+          "only_selected": 12,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 9,
+          "PASS": 19991,
+          "above20": 2220,
+          "correct": 19991,
+          "maximum": 39,
+          "mean_launches": 14.0484,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 14534,
+          "PASS": 5466,
+          "above20": 18302,
+          "correct": 5466,
+          "maximum": 41,
+          "mean_launches": 36.5483,
+          "only_other": 0,
+          "only_selected": 14525,
+          "p95": 41
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "8ed8dc07cc0087577e7735e90319ae4bd38237b0e0423dbc9d92fdab95c430b5",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19511,
+          "INC": 489,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19511,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 27,
+          "only_selected": 383,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 17964,
+          "INC": 2036,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 17964,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3,
+          "only_selected": 1906,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 19992,
+          "INC": 8,
+          "PASS": 0,
+          "above20": 1057,
+          "correct": 19992,
+          "maximum": 40,
+          "mean_launches": 11.0148,
+          "only_other": 126,
+          "only_selected": 1,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 19867,
+          "INC": 133,
+          "PASS": 0,
+          "above20": 2174,
+          "correct": 19867,
+          "maximum": 39,
+          "mean_launches": 12.8512,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 19872,
+          "INC": 128,
+          "PASS": 0,
+          "above20": 2117,
+          "correct": 19872,
+          "maximum": 41,
+          "mean_launches": 12.7433,
+          "only_other": 5,
+          "only_selected": 0,
+          "p95": 23
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "89917006f8b34ab6784a79822301f1f8b0e1178b154b8e9deb6c2180d772298d",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19976,
+          "INC": 24,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19976,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 4,
+          "only_selected": 21,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 19663,
+          "INC": 337,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19663,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 330,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 543,
+          "correct": 20000,
+          "maximum": 40,
+          "mean_launches": 11.0658,
+          "only_other": 7,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 19993,
+          "INC": 7,
+          "PASS": 0,
+          "above20": 428,
+          "correct": 19993,
+          "maximum": 35,
+          "mean_launches": 11.2043,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 17
+        },
+        "sparse": {
+          "BLOCK": 19993,
+          "INC": 7,
+          "PASS": 0,
+          "above20": 1445,
+          "correct": 19993,
+          "maximum": 41,
+          "mean_launches": 12.7499,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 21
+        }
+      },
+      "shape": "conc_det_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "0791d6edfd74afeb1d236eabb4f562f57b422138b205ba2b8c61f74eb23e337e",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 8,
+          "mean_launches": 4.3998,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 9,
+          "mean_launches": 5.4117,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 7
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 9,
+          "mean_launches": 5.4117,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 7
+        }
+      },
+      "shape": "identical"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "45fdaba99c6d1b55028acfe0906d3877ebd6edc5976129b64eaede4a586c9ece",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 13.375,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 20000,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 15,
+          "mean_launches": 9.8384,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 283,
+          "PASS": 19717,
+          "above20": 16108,
+          "correct": 19717,
+          "maximum": 41,
+          "mean_launches": 23.6946,
+          "only_other": 0,
+          "only_selected": 283,
+          "p95": 31
+        }
+      },
+      "shape": "swap_zero"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "5a3906f78d88a389d81a77f5299faca2cd9a6ecafbc0d7f026818d82b9125e84",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 19993,
+          "INC": 7,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19993,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 5,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 19783,
+          "INC": 217,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 19783,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 215,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 10,
+          "correct": 20000,
+          "maximum": 32,
+          "mean_launches": 6.7884,
+          "only_other": 2,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 19998,
+          "INC": 2,
+          "PASS": 0,
+          "above20": 64,
+          "correct": 19998,
+          "maximum": 39,
+          "mean_launches": 8.6071,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        },
+        "sparse": {
+          "BLOCK": 19998,
+          "INC": 2,
+          "PASS": 0,
+          "above20": 68,
+          "correct": 19998,
+          "maximum": 39,
+          "mean_launches": 8.4037,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        }
+      },
+      "shape": "uniform_2m"
+    },
+    {
+      "checks": {
+        "K10": 20,
+        "K7": 20,
+        "selected": 20,
+        "sparse": 20
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "d4820a3d030cbc09378ba30b15f1cf2dca2f7df062cc21e308790a7683bee3f6",
+      "reps": 20000,
+      "results": {
+        "K10": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 12,
+          "mean_launches": 6.187,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 13,
+          "mean_launches": 7.8222,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 9
+        },
+        "sparse": {
+          "BLOCK": 20000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 20000,
+          "maximum": 17,
+          "mean_launches": 8.0681,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        }
+      },
+      "shape": "conc_det_2m"
+    }
+  ],
+  "lock_sha256": "891ac7035646ac769a522e727a377d98be3cae49bff6cb31234d27c3f49fb0c0",
+  "packages": {
+    "agentstats": "0.14.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "primary": {
+    "accepted": true,
+    "max_cell_mean": 19.7395,
+    "maximum": 41,
+    "shapes": {
+      "conc_det_2m": {
+        "methods": {
+          "K10": {
+            "gain": 0.01643125,
+            "mean_launches": 20.0,
+            "only_other": 2601,
+            "only_selected": 5230,
+            "rate": 0.9248
+          },
+          "K7": {
+            "gain": 0.07986875,
+            "mean_launches": 14.0,
+            "only_other": 1065,
+            "only_selected": 13844,
+            "rate": 0.8613625
+          },
+          "Tango": {
+            "gain": 0.00435,
+            "mean_launches": 14.215312500000001,
+            "only_other": 2874,
+            "only_selected": 3570,
+            "rate": 0.93688125
+          },
+          "selected": {
+            "gain": 0.0,
+            "mean_launches": 14.089775,
+            "only_other": 0,
+            "only_selected": 0,
+            "rate": 0.94123125
+          },
+          "sparse": {
+            "gain": 0.00898125,
+            "mean_launches": 15.94675,
+            "only_other": 1477,
+            "only_selected": 2914,
+            "rate": 0.93225
+          }
+        },
+        "reps": 160000,
+        "vs_K10_lower": 0.009030214063496009
+      },
+      "identical": {
+        "methods": {
+          "K10": {
+            "gain": 0.01246875,
+            "mean_launches": 20.0,
+            "only_other": 1236,
+            "only_selected": 3231,
+            "rate": 0.94960625
+          },
+          "K7": {
+            "gain": 0.05904375,
+            "mean_launches": 14.0,
+            "only_other": 404,
+            "only_selected": 9851,
+            "rate": 0.90303125
+          },
+          "Tango": {
+            "gain": -0.00495,
+            "mean_launches": 10.962375,
+            "only_other": 1898,
+            "only_selected": 1106,
+            "rate": 0.967025
+          },
+          "selected": {
+            "gain": 0.0,
+            "mean_launches": 11.7078125,
+            "only_other": 0,
+            "only_selected": 0,
+            "rate": 0.962075
+          },
+          "sparse": {
+            "gain": -0.0015875,
+            "mean_launches": 11.6478875,
+            "only_other": 446,
+            "only_selected": 192,
+            "rate": 0.9636625
+          }
+        },
+        "reps": 160000,
+        "vs_K10_lower": 0.005067714063496009
+      },
+      "swap_zero": {
+        "methods": {
+          "K10": {
+            "gain": 0.0382625,
+            "mean_launches": 20.0,
+            "only_other": 1854,
+            "only_selected": 7976,
+            "rate": 0.89444375
+          },
+          "K7": {
+            "gain": 0.13223125,
+            "mean_launches": 14.0,
+            "only_other": 660,
+            "only_selected": 21817,
+            "rate": 0.800475
+          },
+          "Tango": {
+            "gain": 0.0871625,
+            "mean_launches": 22.2326875,
+            "only_other": 1064,
+            "only_selected": 15010,
+            "rate": 0.84554375
+          },
+          "selected": {
+            "gain": 0.0,
+            "mean_launches": 15.7249875,
+            "only_other": 0,
+            "only_selected": 0,
+            "rate": 0.93270625
+          },
+          "sparse": {
+            "gain": 0.31748125,
+            "mean_launches": 25.98195,
+            "only_other": 1,
+            "only_selected": 50798,
+            "rate": 0.615225
+          }
+        },
+        "reps": 160000,
+        "vs_K10_lower": 0.030861464063496005
+      },
+      "uniform_2m": {
+        "methods": {
+          "K10": {
+            "gain": 0.05084375,
+            "mean_launches": 20.0,
+            "only_other": 2017,
+            "only_selected": 10152,
+            "rate": 0.85570625
+          },
+          "K7": {
+            "gain": 0.16008125,
+            "mean_launches": 14.0,
+            "only_other": 782,
+            "only_selected": 26395,
+            "rate": 0.74646875
+          },
+          "Tango": {
+            "gain": -0.01605,
+            "mean_launches": 14.1198,
+            "only_other": 4800,
+            "only_selected": 2232,
+            "rate": 0.9226
+          },
+          "selected": {
+            "gain": 0.0,
+            "mean_launches": 15.4961625,
+            "only_other": 0,
+            "only_selected": 0,
+            "rate": 0.90655
+          },
+          "sparse": {
+            "gain": -0.00889375,
+            "mean_launches": 15.4038875,
+            "only_other": 1550,
+            "only_selected": 127,
+            "rate": 0.91544375
+          }
+        },
+        "reps": 160000,
+        "vs_K10_lower": 0.04344271406349601
+      }
+    },
+    "tests": {
+      "budget": true,
+      "four_positive": true,
+      "sparse_other": true,
+      "sparse_swap": true
+    }
+  },
+  "stage": "confirm",
+  "version": "arci-centered-v1"
+}
