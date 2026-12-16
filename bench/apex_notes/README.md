@@ -53,3 +53,23 @@ PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
   registration before its round exists, and every pack when it is written.
 - From here on every `bench/apex_*.py`, the lock and `APEX_PROTOCOL.md` are pinned. Do not
   edit or reformat them.
+
+## Checkpoint, 16 December 2026, 22:35 UTC
+
+- Development pack `164ee62a4ec4` (21,680,000 campaigns) and second-stage pack
+  `dc7fe68d66b9` (19 settings, 12,920,000 campaigns) are committed.
+- Selection (`bench/apex_choice.json`): `plus(3,5)`, `plus(6,-12)`, `plus(2,-3)`,
+  `plus(8,-6)`. It passes every criterion: peak 19.582, +4.32 on the 432, worst guard bound
+  −0.438, weakest endpoint +0.95, −2.08 without swaps. The previous policy's map fails
+  criterion 3 by 0.58 points and ranks last of 7,200.
+- Registered and pushed at 22:31:35 UTC (latest round 6734309): scored `37176f1fe73d` on
+  round 6734337, precision `e933838c134d` on 6734338 (3 settings), out-of-family
+  `d5281a02d388` on 6734339.
+- Running: scored. Then, in order:
+  `bench/apex_notes/run_phase.sh eval deep 6734338 DIR`,
+  `bench/apex_notes/run_phase.sh oof - 6734339 DIR`,
+  `python -B -m bench.apex_oof report`, `python -B -m bench.apex_summary --spot-check`,
+  `python -B -m bench.apex_summary --verify`,
+  `python3 bench/apex_notes/render_results.py bench/apex_results.json bench/apex_choice.json`.
+- After a restart, rerun the same command: finished settings are restored from the
+  checkpoint directory if it survived, and the seed is the same either way.

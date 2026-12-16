@@ -37,8 +37,10 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
   campaigns. Five defects found by the checkers and fixed before registration.
 - [x] Amend the protocol with the lock and every reading the code registers.
 - [x] Register the development run against a future drand round and push it first.
-- [ ] Register, select on the selection stream, then score once on a fresh stream, with
-  the precision run for near-guard historical settings.
+- [x] Select on the selection stream. Result: `plus(3,5)`, `plus(6,-12)`, `plus(2,-3)` and
+  `plus(8,-6)` pass every criterion (+4.32 on the 432, −2.08 without swaps, peak 19.58).
+- [x] Register the scored run, the precision run (3 settings) and the out-of-family suite.
+- [ ] Score once on the fresh stream, then the precision run.
 - [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.
 
 ## Near-margin research
