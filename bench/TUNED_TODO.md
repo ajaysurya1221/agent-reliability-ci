@@ -19,8 +19,8 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [x] Prototype joint control of stake and stopping before building exact state, locks
   and audits. Result: rejected as specified. It gains 0.85 points without swaps and
   loses 1.1 points on historical settings.
-- [ ] Write the [review](APEX_REVIEW.md) and the [limits report](APEX_LIMITS.md) from
-  the checked results.
+- [x] Write the [review](APEX_REVIEW.md) and the [limits report](APEX_LIMITS.md) from
+  the checked results, each fact-checked against the stored receipts.
 - [ ] Prototype two reshaped candidates on tuning streams, each checked by a second
   agent: a size-free forecaster with a launch budget that holds outside the benchmark
   family, and a stopping refit of `slack_stop` with a historical-guard term.

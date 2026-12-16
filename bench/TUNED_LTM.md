@@ -2,8 +2,9 @@
 
 ## Apex program, started 16 December 2026
 
-**Status at the last checkpoint — review and limits checked; two reshaped candidates
-being prototyped.** If you are resuming after a lost container, start from
+**Status at the last checkpoint — [review](APEX_REVIEW.md) and
+[limits report](APEX_LIMITS.md) written and fact-checked; two reshaped candidates being
+prototyped.** If you are resuming after a lost container, start from
 [the working notes](apex_notes/README.md): they hold every agent report, the scratch
 code and the commands to rebuild both environments. All twelve reports of the first
 round are in `apex_notes/reports/`; where a `verify-` report corrects a `work-` report,
@@ -56,8 +57,9 @@ last digits, by at most 6e-14, so the stored report digests cannot be reproduced
 on another platform. The five spot-check settings, 540,000 campaigns, re-simulated to
 identical counts at about 11,000 campaigns per second on one core. Frozen hashes 99 of
 99, Ruff and strict basedpyright clean, focused research tests 301 passed and 1 failed
-on the environment gate. No GitHub CI has run on the handoff commit. The workflow only
-triggers for pull requests into `main`.
+on the environment gate. No GitHub CI has run on the handoff commit. The workflow
+triggers for pull requests into `main`, pushes to `main` or `sprint/**` and manual
+dispatch; the handoff branch matches none of these.
 
 Never hash floating-point statistics into a digest again. Digest integer counts and
 recompute the statistics.
