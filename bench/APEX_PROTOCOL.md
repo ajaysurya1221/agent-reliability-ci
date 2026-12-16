@@ -244,3 +244,108 @@ None of these enters the main scorecard, the selection or any goal.
 Each registration names a round of the drand default chain at least 20 rounds later than
 the latest round when the registration is written. The seed is the SHA-256 of the
 registration digest followed by that round's randomness in hexadecimal.
+
+## Amendment 2, 16 December 2026: the lock and the readings the code registers
+
+This section is added after the candidates and the harness were built and checked, and
+before any draw on `apex/1/development`. Nothing above is edited. Every number in this
+section comes from tuning or review streams and is not evidence.
+
+### The lock
+
+- The candidates are [`apex_stop_lock.json`](apex_stop_lock.json), SHA-256
+  `7a568ab6f401cf7cecdc6b902d5cfc5935d9eed0a5350dae36817a94535482d6`. It holds 37
+  candidates: 8 at 100 tasks and 2 points, 10 at 100 tasks and 3 points, 10 at 200 tasks
+  and 2 points, 9 at 200 tasks and 3 points. The previous policy is first in every list.
+- The shifts were chosen by the rule in [`apex_shortlist.py`](apex_shortlist.py) on
+  `apex-tuning/3`. Its record is [`apex_shortlist.json`](apex_shortlist.json).
+- "Every finite cut" means a cut other than −1 and 320. Those two values are left alone.
+  A shifted cut is clipped to the range −1 to 320.
+- A shift with a negative late value can lose a campaign the previous policy wins. Only
+  shifts with both values at or above zero are monotone.
+- `plus(3,5)` at 100 tasks and 2 points read a peak of 19.627 on its first 20,000 fresh
+  tuning draws and entered at 19.551 on 100,000. The checker's own 40,000 draws gave
+  19.581. Its true peak is within about 0.05 of the entry limit.
+- The integers of the `plus` family equal the archived prototype's. Nothing was refitted.
+- The exact audit is [`apex_oracle.py`](apex_oracle.py) with its receipt
+  [`apex_oracle.json`](apex_oracle.json): 6,216 exact campaigns over all 37 candidates,
+  0 mismatches.
+
+### Readings of the selection rule
+
+1. **Second-stage stream.** The second stage of criterion 3 draws on its own domain
+   `apex/1/development2`, with its own registration, drand round and seed. It is
+   registered after the first-stage pack exists and before the choice, and opened once.
+2. **Settings drawn again.** After the first stage a historical setting of a candidate is
+   *clear* when its first-stage lower bound is above −0.45 points, *failed* when its
+   first-stage estimate is below −1.05 points, and *open* otherwise. "Within 0.60 points
+   of that limit" is a condition on the first-stage estimate. A condition on the bound
+   would exclude every setting whose bound at 20,000 draws is wider than 0.60 points,
+   which includes the setting the stage exists for.
+3. **Candidates drawn again.** Only candidates in contention trigger second-stage draws:
+   those whose first-stage peak mean cost is at most 19.75. If some design has no such
+   candidate, every candidate is in contention. An open setting gets 680,000 more
+   campaigns, 700,000 in total, once, for all candidates in contention of its design on
+   the same draws. A candidate out of contention keeps its first-stage bound.
+4. **Bound.** The bound is the previous study's bound for one historical guard, the better
+   of Hoeffding and empirical Bernstein at 0.015/1186. A clear setting is not looked at
+   again. An open setting is judged by the same bound on its pooled draws. The level is
+   not split between the two looks, so criterion 3 is a selection rule and carries no
+   confidence statement. Inference is on the scored draws only.
+5. **Other criteria.** Criteria 1, 2, 4 and 5 use first-stage draws only.
+6. **Ties.** Exact ties go to the first map in the lock's order, so the previous policy
+   wins a tie.
+7. **Failing maps.** A map that fails a criterion is ranked by the size of its first
+   violation, then by the later criteria, then by the gap without swaps.
+
+### Readings of the supplements
+
+- **Precision run.** A setting enters when the selected map's estimate on all selection
+  draws of that setting, first stage and second stage pooled, is below −0.15 points.
+- **Error-matched K10.** The critical value is set on first-stage selection draws, over
+  every exact-margin setting whose layout is independent or taskwise. No floor at 1.96 is
+  applied. The value carries the noise of 20,000 draws per setting, so its realized false
+  PASS rate on scored draws can be slightly above its bound. The summary reports it.
+- **Committed coin.** Scored as expected credit; no coin is drawn. The PASS credit is zero
+  when a monitor flag vetoes PASS at the stop. The hold for both sides firing is computed
+  from the credited shares, so in a vetoed campaign with large wealth on both sides the
+  BLOCK credit is not reduced. No such campaign occurred in 80,000 checked.
+- **Missing supplements.** The summary refuses an evidence pack when the precision pack is
+  needed and absent or the out-of-family pack is absent. A summary written with
+  `--allow-missing` lists what is missing and is not complete.
+
+### Readings of the out-of-family suite
+
+The points the suite's specification left open are fixed in the header of
+[`apex_oof.py`](apex_oof.py). One of them changes a result materially.
+
+- **Missing outcomes.** Each method handles a missing outcome in its own documented way.
+  The ARCI policies complete it in the way least favourable to each bet, as the contract
+  requires. K10 receives it as an attempt with an infrastructure error, its own category,
+  with its 5% health requirement. On tuning draws with 2% of outcomes missing, both ARCI
+  policies decided almost nothing and K10 kept deciding. The family is reported as drawn.
+
+### Environment
+
+This container has zlib 1.4; the recorded environment of the previous study has 1.3.2.
+The run gate allows only that key to differ and records it. zlib affects compressed bytes
+only; every digest is over canonical JSON. All phases, checks and the summary run on this
+container, because float digests differ between machines in the last digit.
+
+### Expectations, restated with the locked candidates
+
+- Without swaps against K10, the best locked candidate per design read −1.5, −1.1, −4.1
+  and −2.4 on tuning draws. The expectation of −1.9 to −2.4 overall stands.
+- Criterion 3 may fail by a small amount at 100 tasks and 3 points. The worst historical
+  setting of every candidate there read −0.32 to −0.43 on tuning draws, and the bound at
+  700,000 draws is about 0.1 to 0.15 below the estimate. A failure of that size does not
+  threaten the −1 guard on the scored draws. It is reported if it happens.
+- The 1/40 sensitivity at 200 tasks is expected to exceed a mean of 20 launches at its
+  most expensive setting (20.3 to 21.5 on tuning draws).
+
+### This file is pinned from here on
+
+Every registration pins this file by hash. From the development registration on it cannot
+change. Results go in `APEX_RESULTS.md`. Any later change to the protocol would be a dated
+entry in a separate file `APEX_ADDENDA.md`, written before the draw it concerns and
+repeated in the results.
