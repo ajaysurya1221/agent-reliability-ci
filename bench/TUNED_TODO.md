@@ -21,15 +21,20 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
   loses 1.1 points on historical settings.
 - [x] Write the [review](APEX_REVIEW.md) and the [limits report](APEX_LIMITS.md) from
   the checked results, each fact-checked against the stored receipts.
-- [ ] Prototype two reshaped candidates on tuning streams, each checked by a second
-  agent: a size-free forecaster with a launch budget that holds outside the benchmark
-  family, and a stopping refit of `slack_stop` with a historical-guard term.
-- [ ] Ask the owner whether the 20-launch mean must also hold outside the benchmark
-  family, once the cost of that in benchmark points is measured.
-- [ ] Build the finalists, the ablations and the two labelled secondaries.
-- [ ] Register, select on the selection stream, then score once on a fresh stream.
-  Size the historical settings so the study can resolve a true gap of −0.82 from the
-  −1 guard; 300,000 draws cannot.
+- [x] Prototype two reshaped candidates on tuning streams, each checked by a second
+  agent. Result: the size-free redesign is rejected (−6.4 points on the 432, about 95
+  historical settings more than one point below K10, budget still broken on laws outside
+  its tuning family). The stopping refit is kept (+0.62 on the 432, +0.69 without swaps,
+  guard setting about −0.2, peak 19.49 launches).
+- [x] Amend the protocol with the finalists, counts, legs and supplements before any
+  selection draw.
+- [x] Settle whether the 20-launch mean applies outside the benchmark. A mean bound under
+  every law equals a hard stop at launch 20, so it stays a benchmark requirement and
+  outside cost is reported as a sensitivity. Confirm with the owner in the final report.
+- [ ] Build exact locked finalists (previous policy, cut shifts, the refit) and the
+  registered harness; check both independently.
+- [ ] Register, select on the selection stream, then score once on a fresh stream, with
+  the precision run for near-guard historical settings.
 - [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.
 
 ## Near-margin research

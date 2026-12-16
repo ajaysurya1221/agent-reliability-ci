@@ -26,3 +26,17 @@ git fetch origin study/gate-2                # panels load from its Git objects
 
 Run numerical code with `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
+
+## Checkpoint, 16 December 2026, 19:00 UTC
+
+- Second prototype round done: `reports/work-robust2.md`, `verify-robust2.md`,
+  `work-family2.md`, `verify-family2.md`; code in `scratch-src-2.tar.gz`.
+- Protocol amended (Amendment 1) with finalists: `slack_stop`, `shift(e, l)`, `plus(e, l)`.
+- Running: build workflow `wf_34554672-774` (script saved as
+  `workflow-finalists-build.js.txt`). It writes `bench/apex_stop*.py`, the lock, the
+  oracle, the shortlist, `bench/apex_eval*.py`, `apex_select.py`, `apex_summary.py`,
+  `apex_supplements.py`, `apex_oof.py` and tests under `tests/unit/apex_stop/` and
+  `tests/unit/apex_eval/`.
+- Next: check the build, commit, register the development run (drand round at least 20
+  ahead), run selection, register and run the scored run, the precision run, the
+  out-of-family suite, then write `bench/APEX_RESULTS.md`.

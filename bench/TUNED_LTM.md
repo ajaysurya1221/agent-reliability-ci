@@ -2,13 +2,12 @@
 
 ## Apex program, started 16 December 2026
 
-**Status at the last checkpoint — [review](APEX_REVIEW.md) and
-[limits report](APEX_LIMITS.md) written and fact-checked; two reshaped candidates being
-prototyped.** If you are resuming after a lost container, start from
+**Status at the last checkpoint — two reshaped prototypes measured and checked; the
+protocol is amended with the finalists; exact policies and the registered harness are
+being built.** If you are resuming after a lost container, start from
 [the working notes](apex_notes/README.md): they hold every agent report, the scratch
-code and the commands to rebuild both environments. All twelve reports of the first
-round are in `apex_notes/reports/`; where a `verify-` report corrects a `work-` report,
-the `verify-` version is the one to use.
+code and the commands to rebuild both environments. Where a `verify-` report corrects a
+`work-` report, the `verify-` version is the one to use.
 
 What the checked results say:
 
@@ -36,6 +35,21 @@ What the checked results say:
   round-sum variance and a lighter variance prior add nothing or lose. Its stopping gain
   of 0.85 points without swaps came with 25 of 144 historical settings losing more than
   3 points against `slack_stop`.
+
+- **A size-free redesign loses badly and still breaks the budget.** `apex_b` (mixture
+  forecaster over change rates, one stake formula, projection retirement, 24 constants)
+  scored −6.4 points against `slack_stop` on the 432 and left about 95 historical
+  settings more than one point below K10. Its budget held on its own tuning family and
+  failed on an independent one (20.5 launches on plain diffuse loss at 1.5 to 1.8 times
+  the margin, up to 30.8 on alternating rounds). Inside `slack_stop` its forecaster alone
+  repairs the guard setting but costs 3.5 points on swap settings.
+- **Stopping alone is worth about +0.7 without swaps.** `slack_plus` (1,140 more fitted
+  integers per design) gains +0.69, of which about +0.4 is spending unspent peak
+  launches; raising every cut by one integer gets +0.5 with no fitting. Three independent
+  attempts landed between +0.7 and +0.9. At the retirement boundary a launch is worth
+  about 1.1 points. Compare candidates at matched peak cost.
+- **A launch-mean bound for every law is a hard cap.** A law can sit on one path, so a
+  deterministic rule with mean at most 20 everywhere stops every campaign by launch 20.
 
 Lessons for the next study: compare candidates only at measured cost on all 1,084
 settings; give any refit an explicit historical-guard term; store integer counts and

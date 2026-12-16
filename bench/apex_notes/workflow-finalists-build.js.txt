@@ -1,0 +1,170 @@
+export const meta = {
+  name: 'apex-finalists-build',
+  description: 'Build exact finalist policies and the preregistered evaluation harness for the Apex study, verify both adversarially, then fix defects',
+  phases: [
+    { title: 'Build', detail: 'policy engineer and harness engineer in parallel against a fixed interface' },
+    { title: 'Verify', detail: 'independent adversarial checks of the policies and of the harness' },
+    { title: 'Fix', detail: 'one engineer resolves confirmed defects and reruns checks' },
+  ],
+}
+
+const COMMON = `
+You work in the repository /home/user/agent-reliability-ci (branch claude/sleepy-pascal-eef9zg). You are a coding agent under AGENTS.md: edit only the files you own (listed below), create new files only there, never edit or move anything in FROZEN.sha256, never edit any existing bench module, lock, pack or registration (old registrations hash them), run no git command that changes state, use no network, add no dependency. Project tools: .venv/bin/python, .venv/bin/pytest, .venv/bin/ruff, .venv/bin/basedpyright (do not call uv). Numerical research code runs with:
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src:.
+  .venv/validator/bin/python -B ...      (numpy 2.5.5, scipy, agentstats 0.14.0; also has pytest)
+The machine has 4 cores and another engineer is working at the same time: use at most 2 processes. Long jobs go in the background with logs and checkpoints under your scratch directory; a foreground command is limited to 10 minutes.
+
+Read first: bench/APEX_PROTOCOL.md (all of it, especially "Amendment 1"), bench/apex_notes/README.md, bench/apex_notes/reports/work-family2.md and verify-family2.md (the kept prototype slack_plus and its independent check). The prototype's code is in /tmp/claude-0/s/647859284058/scratchpad/apex/proto-family/ (sp_paths.py with PlusState and the fast path, pol_final_<n>_<m>.npz with the fitted integers) and the checker's in /tmp/claude-0/s/647859284058/scratchpad/apex/verify-family/ (vf_exact.py exact replay, vf_uni2.py cut shifts). The same sources are archived in bench/apex_notes/scratch-src-2.tar.gz.
+
+Hard research rules: never draw from the stream domains apex/1/development, apex/1/scored, apex/1/deep, apex-oof/1 or any earlier study's seeds, and never read bench/slack_scored.json.gz or bench/slack_development.json.gz to tune anything. Tuning and smoke draws use only the domain apex-tuning/3 (seed = SHA-256 of "apex-tuning/3/<stream>/<setting key>"). Nothing measured on tuning draws is evidence; say so in your report. Report unfavourable results plainly.
+
+Finish with .venv/bin/ruff format, .venv/bin/ruff check and .venv/bin/basedpyright clean on your files (strict; follow the typing style of bench/slack_stop*.py and bench/slack_eval*.py, which import numpy lazily through importlib and type arrays as Any), and tests under your tests directory passing with .venv/validator/bin/python -m pytest (tests that need numpy must skip cleanly under .venv/bin/pytest, as the existing tests in tests/unit do). Confirm at the end: sha256sum -c FROZEN.sha256 has no mismatch and git status shows only your new files.
+
+Fixed interface between the two engineers (module bench/apex_stop.py, owned by the policy engineer):
+  candidates(n: int, points: int) -> tuple[str, ...]        # names from the lock for that design; the first is always "slack_stop"
+  policy(n: int, points: int, name: str) -> Policy            # has .digest (64 hex chars) covering every integer that defines the candidate
+  state(n: int, points: int, name: str) -> State              # exact scalar state with the interface of bench.slack_stop_state.State (step_pairs, round, held, verdict)
+  score(d: Design, old: Any, new: Any, name: str, checks: int = 1, unit_capital: bool = False) -> tuple[Result, int]
+        # same contract as bench.slack_stop.score. unit_capital=True runs the same candidate with both initial capitals equal to one (only meaningful at 200 tasks; the labelled 1/40 sensitivity).
+  score_many(d, old, new, names: tuple[str, ...], checks: int = 1) -> dict[str, tuple[Result, int]]
+        # several candidates on the same arms, sharing the uncensored trace because all candidates share stakes, forecaster and shifts
+  credit(d, old, new, name: str) -> tuple[Any, Any]
+        # per campaign, float64 arrays min(1, PASS wealth / 40) and min(1, BLOCK wealth / 40) at that candidate's stop (for the committed-coin supplement)
+  INPUTS: tuple[str, ...]                                     # repository-relative files that define the candidates (modules and the lock), for pinning in registrations
+  LOCK_SHA256: str
+For "slack_stop" every function must agree exactly with bench.slack_stop on verdict and launches.
+
+Final message: files changed, the test command and its last lines, what you could not do, risks, and the key numbers. No long logs.`
+
+const P_PROMPT = `You are the POLICY ENGINEER for the Apex study of ARCI. Build the exact, locked implementation of the registered candidates.
+${COMMON}
+
+You own: bench/apex_stop.py, bench/apex_stop_state.py, bench/apex_stop_paths.py, bench/apex_stop_lock.py, bench/apex_stop_lock.json, bench/apex_oracle.py, bench/apex_oracle.json, bench/apex_shortlist.py, bench/apex_shortlist.json, tests/unit/apex_stop/. Scratch: /tmp/claude-0/s/647859284058/scratchpad/apex/build-policy/.
+
+What to build
+1. Candidate families, exactly as defined in Amendment 1 of bench/APEX_PROTOCOL.md:
+   - "slack_stop": the previous policy unchanged.
+   - shift(e, l): bench.slack_stop.policy(n, m) with every finite cut raised by integer e at looks 2, 3, 4, 5 and by integer l at looks 7, 9, 12, 16 (raising a cut retires less). -12 <= e, l <= 16.
+   - plus(e, l): the slack_plus prototype exactly as archived (11 corrected effect blocks, ten futility looks at completed rounds 6, 8, 10, 11, 13, 14, 15, 17, 18, 19 with thresholds F[t][class], class = 2*[obs.mode > 0] + [d_BLOCK < d_PASS], retire iff min(d_PASS, d_BLOCK) > F), with the same two shifts applied to its cuts. Do not refit anything.
+2. bench/apex_stop_state.py: Policy (integers only, with a digest over every defining integer, the name and the design) and an exact scalar State that subclasses or wraps bench.slack_stop_state.State and adds the futility looks. It must make every decision for round t+1 from completed rounds only.
+3. bench/apex_stop_paths.py: a vectorized path with scalar replay of every numerically ambiguous comparison (the pattern of bench/slack_stop_paths.py: an edge mask, exact replay of flagged and sampled campaigns, an ArithmeticError on any unflagged mismatch). Provide the shared uncensored trace so score_many evaluates many candidates on one pass, the unit_capital variant, and credit(). You may import from bench.slack_stop_paths and bench.slack_stop_state but must not edit them; copy code when you need a variant.
+4. bench/apex_stop_lock.json built by bench/apex_stop_lock.py from the archived npz files: version, eligible_for_ci false, per design the plus tables (integers) and the candidate list, and digests. bench/apex_stop.py refuses a lock whose SHA-256 differs from LOCK_SHA256. A test must prove that the lock's plus integers equal the archived prototype's (read the npz from the tarball in the test only if cheap; otherwise store an independent digest of the npz content in the lock builder and test that).
+5. Shortlist (bench/apex_shortlist.py writes bench/apex_shortlist.json, the record of how the candidate list was chosen). On domain apex-tuning/3 only: for each design and each base in {slack, plus}, scan the shifts (e, l) on all of that design's settings among the 1,084 (use the grid and weights the benchmark uses: bench/slack_eval.py, bench/night_eval_cells.py, bench/night_stress.py; the 432 alternatives, 144 historical, the rest synthetic and boundary). Keep a candidate only if its largest mean cost over the design's settings is at most 19.6 launches on at least 20,000 tuning draws per setting (screen on fewer draws first, then confirm the survivors at 20,000 or more on the expensive settings and on all settings where feasible). Choose at most 11 non-trivial candidates per design by a deterministic documented rule that spans peak-cost levels (about 19.3, 19.4, 19.5, 19.6) and, at each level, takes the candidate with the largest gain on the no-swap alternatives among those with no historical setting more than 0.2 points below slack_stop beyond two standard errors. Include plain plus(0,0) and at least one pure shift of slack. Write for every locked candidate: peak cost with standard error, gains against slack_stop and K10 on no-swap, swap, all alternatives, historical minimum against slack_stop and against K10, the guard setting (transfer/oa-tool-from201 100 tasks 2 points identical whole_round_bootstrap). The verifier measured that the fitted 100:3 plus policy does no better than a shift of 5 or 6; record what you find.
+6. bench/apex_oracle.py writing bench/apex_oracle.json, in the pattern of bench/slack_oracle.py: an independent exact-rational recomputation (your own Fractions for wealth, shifts, the 1/64 factor floor, distances, retirement and futility decisions, capitals 1,1 at 100 tasks and 5/9, 4/5 at 200) on sampled campaigns of every locked candidate over all four designs and all three layouts, on domain apex-tuning/3/oracle; 0 mismatches required. Add a predictability check: replacing every round after a campaign's stop by random outcomes, and replacing the coming round before the bet is fixed, changes no stake, shift or stop decision already taken.
+7. Tests in tests/unit/apex_stop/: slack_stop equality with bench.slack_stop on random arms in all designs; score_many equals score candidate by candidate; scalar state equals fast path; monotonicity of a non-negative shift (never retires a campaign earlier than slack_stop does, never loses a decision slack_stop makes); lock tamper is refused; digest stability; unit_capital changes nothing at 100 tasks; credit is 1 exactly when the verdict is PASS or BLOCK on that side.
+
+Report the shortlist table per design, the oracle counts, throughput (campaigns per second per core for score and for score_many with the full candidate list), and anything that differs from the prototype's or checker's numbers.`
+
+const H_PROMPT = `You are the HARNESS ENGINEER for the Apex study of ARCI. Build the preregistered evaluation harness: registration, selection, scoring, supplements and summary.
+${COMMON}
+
+You own: bench/apex_eval.py, bench/apex_eval_paths.py, bench/apex_select.py, bench/apex_summary.py, bench/apex_supplements.py, bench/apex_oof.py, tests/unit/apex_eval/. Scratch: /tmp/claude-0/s/647859284058/scratchpad/apex/build-harness/.
+The policy engineer is writing bench/apex_stop.py at the same time. Until it exists, develop against a small stand-in in your scratch directory that implements the fixed interface for "slack_stop" only (delegating to bench.slack_stop); switch to the real module as soon as it appears (check for the file every so often) and run your smoke tests against it before you finish. Do not write the stand-in into the repository.
+
+Start from the previous study's harness and keep its definitions byte-for-byte in meaning: bench/slack_eval.py, bench/slack_eval_paths.py, bench/slack_select.py, bench/slack_summary.py, bench/SLACK_PROTOCOL.md. The 1,084 settings, their weights, the draw functions, the K10 leg, the simultaneous inference, the error allocation and the pass rules must be the same code paths (import them; do not re-implement them) so that nothing about the benchmark changes. Read how bench/slack_eval.py pins its source closure, registers, checkpoints, resumes and checks, and follow that pattern.
+
+What to build
+1. bench/apex_eval_paths.py: VERSION "apex/1". cell(spec, mode, seed, ...) generates each batch once (same draw calls as bench.slack_eval_paths.cell) and scores on identical arms: K10; the previous policy ("slack_stop", through bench.apex_stop); and either all locked candidates of the design (development: one pass through bench.apex_stop.score_many) or the selected candidate (scored). Keep the scalar audit of the last campaign of each batch for every leg, the draw hash, totals, launch histograms and the joint tables (every candidate against K10 and against slack_stop). In scored mode also accumulate, in the same pass: (a) the committed-coin expected credit of the selected candidate (sum of min(1, wealth/40) per side from bench.apex_stop.credit, with correctness defined as for verdicts); (b) error-matched K10 verdict counts for critical values supplied in the registration (find how the K10 statistic is computed in bench/night_k10.py and bench/next_eval_paths.py; the review's bench/apex_review_design.py already computed calibrated K10 lines and shows how to get the statistic); (c) at 200 tasks, the selected candidate with unit_capital=True (its own totals, launch histogram and joint table against K10).
+2. bench/apex_eval.py: modes smoke, tuning, development, development2, scored, deep.
+   - register <mode> --round R writes a registration JSON (bench/apex_<mode>_registration.json) holding: the pinned source closure with SHA-256 of every input (the apex modules, bench.apex_stop.INPUTS, bench/APEX_PROTOCOL.md, plus the previous closure), the candidate digests, counts per setting, the plan allocation, the drand round number R, and for scored: the choice (bench/apex_choice.json digest), the calibrated K10 critical values and the list of deep settings. The registration has a digest.
+   - seed = SHA-256 of (registration digest followed by the round's randomness as lowercase hex), as Amendment 1 states. run <mode> --randomness HEX refuses to run when the registration file's digest does not verify or any pinned input changed.
+   - development: 20,000 campaigns per setting, stream domain apex/1/development. development2: the second stage of selection criterion 3 exactly as the protocol states (every historical setting whose first-stage lower bound for candidate minus K10 is within 0.60 points of the -0.45 limit gets added draws, up to 700,000 in total, for the candidates still in contention; fix a concrete deterministic schedule and write it into the registration; stream domain apex/1/development2). scored: 300,000 per historical setting, 60,000 per other setting, domain apex/1/scored. deep: 3,000,000 campaigns for each historical setting whose selection estimate against K10 is below -0.15, domain apex/1/deep, legs selected, slack_stop, K10. tuning and smoke: domain apex-tuning/3, any counts.
+   - Execution: process pool (default 4 workers, configurable), per-setting checkpoint files so a killed run resumes without redrawing finished settings, a final pack bench/apex_<mode>.json.gz with a digest, and a --check that recomputes the pack digest and consistency. Large historical settings must not exceed memory: batch as the previous harness does.
+3. bench/apex_select.py: the registered rule of bench/APEX_PROTOCOL.md "Selection rule" applied to the development pack(s): per-design candidates, one dispatch map over the four designs, lexicographic criteria 1 to 5 exactly as written (criterion 3 uses the same simultaneous lower-bound method the previous study used for historical guards, on development draws, with the second stage), a map failing a criterion ranked by the size of its first violation, slack_stop always available. Because criteria 1 and 3 are per setting and 2, 4, 5 pool across designs, search all maps (at most 12^4) or prove a decomposition. Output bench/apex_choice.json with the full ranking table of the top maps, every criterion value for the chosen map and for the all-slack_stop map, and the calibrated K10 critical values (per design, the smallest critical value that keeps K10's false PASS rate at or below the contract bound, 1/40 at 100 tasks and 1/72 at 200 tasks, in every exact-margin setting with independent task draws on the development draws; at 200 tasks also the value for 2.5%). Also output the deep-setting list.
+4. bench/apex_summary.py: rebuilds every reported number from the scored pack and writes bench/apex_results.json: the primary and historical pass flags exactly as bench/slack_summary.py defines them (selected map against K10), the 432 / 216 no-swap / 216 swap gaps with simultaneous bounds, per design, per loss level (0.5, 0.75, 1.25 times the margin), per layout, 100 against 200 tasks, the 12 historical endpoints, all 144 historical settings against the -1 guard, peak mean cost and the cost check, the 648 directional limits, the same tables for slack_stop on the same draws and selected minus slack_stop, the swap-share curve (gap as a function of the share of swap workloads, with the break-even share), and the supplements (coin, error-matched K10 lines on the 72 taskwise no-swap alternatives and on all 216, the 1/40 sensitivity with its own cost and boundary errors, the deep run). A --spot-check re-simulates a registered sample of settings serially and compares counts exactly; exit code non-zero on any failed check, and a distinct non-zero code when the primary or historical requirement fails.
+5. bench/apex_oof.py: the frozen out-of-family suite apex-oof/1 exactly as specified in bench/APEX_PROTOCOL.md (populations D, B, A, C; seven families; 20,000 campaigns per cell; legs selected map, slack_stop, K10; correct rate, mean launches, boundary error per family; equal cell weight inside a family). It must take its seed from a registration like the other modes and refuse to run without one. Test it only on a differently named smoke domain (apex-tuning/3/oof-smoke) with tiny counts; do not draw apex-oof/1.
+6. Tests in tests/unit/apex_eval/: the settings plan equals the previous study's plan (same 1,084 keys, counts for scored, weights); with the previous study's scored seed format DISABLED (do not use old seeds) show on a fresh apex-tuning/3 seed that K10 and slack_stop counts from your cell equal those from bench.slack_eval_paths.cell given the same stream bytes (construct the comparison so both use the same generator state, for example by calling both with the same VERSION/mode/seed through a test hook), selection rule unit tests on synthetic packs (each criterion binding in turn, tie-breaking, failing maps ranked by first violation), registration tamper and pinned-input change refused, checkpoint resume gives an identical pack, seed derivation vector, summary numbers on a tiny smoke pack.
+
+Before you finish, run an end-to-end smoke on apex-tuning/3: register, run a development-shaped pass on about 40 settings covering all designs and layouts with small counts, select, run a scored-shaped pass, summarize, spot-check. Report throughput (campaigns per second on 4 workers) for a development pass with the full candidate list and for a scored pass with all supplements, and from that the predicted wall time of the real development run (21.7 million campaigns) and scored run (99.6 million).`
+
+const VERDICT = {
+  type: 'object',
+  properties: {
+    overall: { type: 'string' },
+    findings: { type: 'array', items: { type: 'object', properties: { claim: { type: 'string' }, verdict: { type: 'string', enum: ['confirmed', 'corrected', 'refuted', 'unverified'] }, detail: { type: 'string' } }, required: ['claim', 'verdict', 'detail'] } },
+    defects: { type: 'array', items: { type: 'string' } },
+    missed: { type: 'array', items: { type: 'string' } },
+    recommendation: { type: 'string' },
+  },
+  required: ['overall', 'findings', 'defects', 'missed', 'recommendation'],
+}
+
+const VERIFY_COMMON = `
+You are an independent verifier in /home/user/agent-reliability-ci. Your job is to REFUTE, not to agree. You did not write the code. Do not edit any file in the repository; write only under your scratch directory. No state-changing git, no network. Numerical code: export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src:. and .venv/validator/bin/python -B. Use at most 2 processes (another verifier is running). Never draw from apex/1/development, apex/1/scored, apex/1/deep, apex-oof/1 or earlier studies' seeds; use the domain apex-review/3/<your name> for fresh draws. Read bench/APEX_PROTOCOL.md (including Amendment 1) first. For each claim give a verdict with what you ran and the numbers. List defects concretely enough to fix (file, function, what is wrong, how you know). A defect is something that would make a registered result wrong, irreproducible, or in breach of the protocol; style points are not defects.`
+
+phase('Build')
+const built = await parallel([
+  () => agent(P_PROMPT, { label: 'build:policy', phase: 'Build', agentType: 'general-purpose' }),
+  () => agent(H_PROMPT, { label: 'build:harness', phase: 'Build', agentType: 'general-purpose' }),
+])
+const pReport = built[0] || 'The policy engineer returned no report; inspect bench/apex_stop*.py directly.'
+const hReport = built[1] || 'The harness engineer returned no report; inspect bench/apex_eval*.py directly.'
+
+phase('Verify')
+const checks = await parallel([
+  () => agent(`${VERIFY_COMMON}
+Scratch: /tmp/claude-0/s/647859284058/scratchpad/apex/verify-policy/.
+
+Target: the locked candidate policies (bench/apex_stop.py, apex_stop_state.py, apex_stop_paths.py, apex_stop_lock.py/.json, apex_oracle.py/.json, apex_shortlist.py/.json, tests/unit/apex_stop/). The engineer's report follows.
+
+Check at least:
+1. Validity. Write your own exact replay from the protocol text and the lock's integers (not from the engineer's State): Fractions for wealth, shifts, factor floor 1/64, capitals 1,1 and 5/9, 4/5; every stake, shift and stop for a round fixed before that round is read; retirement freezes both wealths. Compare verdict and launches with score() on every locked candidate in all four designs and all three layouts; include the unit_capital variant and credit(). Mutate your replay to show the check has power.
+2. "slack_stop" through bench.apex_stop equals bench.slack_stop exactly; score_many equals score.
+3. The lock's plus integers equal the archived prototype (/tmp/claude-0/s/647859284058/scratchpad/apex/proto-family/pol_final_*.npz or bench/apex_notes/scratch-src-2.tar.gz); nothing was refitted; lock tamper is refused; digests cover every defining integer.
+4. Every locked candidate's peak mean cost: redraw on your own seeds the most expensive settings at 20,000 or more campaigns; is any candidate's true peak plausibly above 19.75? Are the shortlist's reported gains reproduced on your seeds for a sample of candidates? Was any forbidden stream or pack touched (grep the code and the shortlist record)?
+5. Boundary error rates of the most aggressive locked candidate per design on exact-margin settings with independent task draws: inside 1/40 and 1/72, 1/50?
+6. Tests: do they run, and would they catch a wrong futility table, a wrong shift sign, a look off by one?
+7. ruff format --check, ruff check, basedpyright on the files; sha256sum -c FROZEN.sha256.
+
+ENGINEER REPORT:
+${pReport}`, { label: 'verify:policy', phase: 'Verify', schema: VERDICT, agentType: 'general-purpose' }),
+  () => agent(`${VERIFY_COMMON}
+Scratch: /tmp/claude-0/s/647859284058/scratchpad/apex/verify-harness/.
+
+Target: the evaluation harness (bench/apex_eval.py, apex_eval_paths.py, apex_select.py, apex_summary.py, apex_supplements.py, apex_oof.py, tests/unit/apex_eval/). The harness engineer's report follows, then the policy engineer's for context.
+
+Check at least:
+1. No benchmark definition changed. The plan (1,084 settings, counts, weights, layouts), the draw calls, the K10 leg, the inference and the pass rules are the previous study's. Strongest test available without old seeds: on a fresh apex-review/3 seed, drive bench.slack_eval_paths.cell and the new cell with the identical stream and show identical draw hashes and identical K10 and slack_stop counts on settings of every study, layout and design. Then compare bench/apex_summary.py's inference with bench/slack_summary.py by feeding both the same synthetic pack where that is possible, or by reading the code line by line where it is not.
+2. The selection rule is the protocol's text, criterion by criterion (including the second stage and the ranking of failing maps). Construct packs where each criterion binds and where every map fails. Is there any path by which scored or deep draws could influence the choice, or by which a rerun could pick a different map?
+3. Registration and seeds: the digest pins every input (try changing a pinned file in a copy, the lock, the protocol); run refuses a wrong randomness or an unregistered mode; the seed derivation matches Amendment 1; development and scored use different domains; checkpoint and resume cannot duplicate or drop campaigns (kill a smoke run midway and resume; compare the pack digest with an uninterrupted run).
+4. Supplements: the coin credit is expected credit and never samples a coin; the error-matched K10 critical values are computed on development draws only and are applied to scored draws; the K10 statistic used equals what agentstats' gate computes (compare the default critical value's verdicts with the K10 leg exactly); the 1/40 line uses unit capitals only at 200 tasks; the deep list is fixed from selection estimates.
+5. The out-of-family suite matches the protocol's specification cell by cell (count the cells per family, check dropped cells, populations, the missing-arm and shared-round mechanics) and cannot run without a registration; confirm nobody drew apex-oof/1.
+6. Summary: every number is rebuilt from the pack; the spot check is exact; exit codes distinguish failed checks from failed requirements; unfavourable results cannot be dropped (every miss is listed).
+7. End-to-end smoke on apex-review/3 or apex-tuning/3 seeds with small counts; throughput and predicted wall time; memory at 300,000 campaigns for one historical setting.
+8. ruff format --check, ruff check, basedpyright on the files; the tests; sha256sum -c FROZEN.sha256.
+
+HARNESS ENGINEER REPORT:
+${hReport}
+
+POLICY ENGINEER REPORT (context):
+${pReport}`, { label: 'verify:harness', phase: 'Verify', schema: VERDICT, agentType: 'general-purpose' }),
+])
+
+const vp = checks[0]
+const vh = checks[1]
+const defects = [
+  ...((vp && vp.defects) || []).map(d => 'POLICY: ' + d),
+  ...((vh && vh.defects) || []).map(d => 'HARNESS: ' + d),
+]
+let fix = 'No defects were reported; no fix stage was run.'
+if (defects.length) {
+  phase('Fix')
+  fix = await agent(`You are the FIXING ENGINEER for the Apex study of ARCI.
+${COMMON}
+
+You own every file the two engineers owned: bench/apex_stop.py, bench/apex_stop_state.py, bench/apex_stop_paths.py, bench/apex_stop_lock.py, bench/apex_stop_lock.json, bench/apex_oracle.py, bench/apex_oracle.json, bench/apex_shortlist.py, bench/apex_shortlist.json, bench/apex_eval.py, bench/apex_eval_paths.py, bench/apex_select.py, bench/apex_summary.py, bench/apex_supplements.py, bench/apex_oof.py, tests/unit/apex_stop/, tests/unit/apex_eval/. Scratch: /tmp/claude-0/s/647859284058/scratchpad/apex/build-fix/. You may now use up to 4 processes.
+
+Two independent verifiers examined the code. Their defect lists follow. For each defect: reproduce it, decide whether it is real, fix it if it is (add a test that fails before the fix), or explain with evidence why it is not. Do not change the candidate list's meaning, any fitted integer, the protocol or any benchmark definition. If a fix changes bench/apex_stop_lock.json or any digest, say so explicitly. If a defect cannot be fixed without changing the protocol, do not work around it: report it.
+
+Afterwards rerun: all tests in tests/unit/apex_stop and tests/unit/apex_eval with .venv/validator/bin/python -m pytest, the oracle (0 mismatches), the end-to-end smoke of the harness on apex-tuning/3, ruff format --check, ruff check, basedpyright on all owned files, sha256sum -c FROZEN.sha256. Then write the exact commands, in order, that the orchestrator must run for: development registration, the development run, selection (with the second stage), scored registration, the scored run, the deep run, the out-of-family run, and the summary with spot check, each with its expected wall time on 4 workers.
+
+DEFECTS:
+${defects.map((d, i) => (i + 1) + '. ' + d).join('\n')}
+
+VERIFIER OVERALL (policy):
+${vp ? vp.overall : 'no result'}
+
+VERIFIER OVERALL (harness):
+${vh ? vh.overall : 'no result'}`, { label: 'fix', phase: 'Fix', agentType: 'general-purpose' })
+}
+return { policy: pReport, harness: hReport, verifyPolicy: vp, verifyHarness: vh, fix }
