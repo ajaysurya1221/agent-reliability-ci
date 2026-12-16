@@ -1,5 +1,28 @@
 # ARCI small-suite project memory
 
+## Apex program, started 16 December 2026
+
+**Status — setup and protocol complete. No new research result yet.** A new lead took
+over at `72b36803`. Read [the protocol](APEX_PROTOCOL.md) and [the todo](TUNED_TODO.md).
+The owner decided three things. A committed-coin verdict and a 1/40 bound at 200 tasks
+are labelled secondaries only. Selection keeps the pooled lead positive and all 144
+historical guards, then maximizes the no-swap gap.
+
+Reproduction on Linux. Use Python 3.12.16 with NumPy 2.5.5, SciPy 1.18.1 and agentstats
+0.14.0 in `.venv/validator`, `PYTHONPATH=src:.` and the three thread variables set to 1.
+The registered environment gate fails only on the zlib build string (1.4 here, 1.3.2
+registered). With that one string relaxed, both Slack packs and the stored summary agree
+with a reanalysis. All integer counts match. 1,349 floating-point fields differ in their
+last digits, by at most 6e-14, so the stored report digests cannot be reproduced exactly
+on another platform. The five spot-check settings, 540,000 campaigns, re-simulated to
+identical counts at about 11,000 campaigns per second on one core. Frozen hashes 99 of
+99, Ruff and strict basedpyright clean, focused research tests 301 passed and 1 failed
+on the environment gate. No GitHub CI has run on the handoff commit. The workflow only
+triggers for pull requests into `main`.
+
+Never hash floating-point statistics into a digest again. Digest integer counts and
+recompute the statistics.
+
 ## Near-margin study, 16 December 2026
 
 **Primary comparison won. Historical guard incomplete.** The previous

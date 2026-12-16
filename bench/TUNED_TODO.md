@@ -1,5 +1,27 @@
 # Todo for the small-suite comparison
 
+## Apex program, from 16 December 2026
+
+**Goal** — Review the near-margin result independently, establish what any valid
+policy can reach, and build a jointly controlled policy that closes the no-swap gap
+at 100 tasks, halves it at 200 tasks and clears all 144 historical guards. Keep the
+exact directional bounds, the 20-launch mean in every setting, the 41-launch cap and
+the small-suite guard. Targets, streams, the selection rule and the out-of-family
+suite are fixed in [the protocol](APEX_PROTOCOL.md).
+
+- [x] Use a full clone with the Gate 2 objects and a Linux validator environment.
+- [x] Reproduce the previous packs, the summary and 540,000 spot-check campaigns on Linux.
+- [x] Freeze goals, streams, the selection rule and the out-of-family suite before any new draw.
+- [ ] Review the mathematics, numbers, design and engineering independently, with each
+  finding checked by a second reviewer.
+- [ ] Bound what any valid test and what this betting kernel can reach on the 72
+  independent no-swap alternatives.
+- [ ] Prototype joint control of stake and stopping on about 24 settings before building
+  exact state, locks and audits.
+- [ ] Build the finalists, the ablations and the two labelled secondaries.
+- [ ] Register, select on the selection stream, then score once on a fresh stream.
+- [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.
+
 ## Near-margin research
 
 **Goal** — Close the 3.20 point deficit on the same 432 alternatives.
