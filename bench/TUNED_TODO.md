@@ -12,14 +12,24 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [x] Use a full clone with the Gate 2 objects and a Linux validator environment.
 - [x] Reproduce the previous packs, the summary and 540,000 spot-check campaigns on Linux.
 - [x] Freeze goals, streams, the selection rule and the out-of-family suite before any new draw.
-- [ ] Review the mathematics, numbers, design and engineering independently, with each
+- [x] Review the mathematics, numbers, design and engineering independently, with each
   finding checked by a second reviewer.
-- [ ] Bound what any valid test and what this betting kernel can reach on the 72
+- [x] Bound what any valid test and what this betting kernel can reach on the 72
   independent no-swap alternatives.
-- [ ] Prototype joint control of stake and stopping on about 24 settings before building
-  exact state, locks and audits.
+- [x] Prototype joint control of stake and stopping before building exact state, locks
+  and audits. Result: rejected as specified. It gains 0.85 points without swaps and
+  loses 1.1 points on historical settings.
+- [ ] Write the [review](APEX_REVIEW.md) and the [limits report](APEX_LIMITS.md) from
+  the checked results.
+- [ ] Prototype two reshaped candidates on tuning streams, each checked by a second
+  agent: a size-free forecaster with a launch budget that holds outside the benchmark
+  family, and a stopping refit of `slack_stop` with a historical-guard term.
+- [ ] Ask the owner whether the 20-launch mean must also hold outside the benchmark
+  family, once the cost of that in benchmark points is measured.
 - [ ] Build the finalists, the ablations and the two labelled secondaries.
 - [ ] Register, select on the selection stream, then score once on a fresh stream.
+  Size the historical settings so the study can resolve a true gap of −0.82 from the
+  −1 guard; 300,000 draws cannot.
 - [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.
 
 ## Near-margin research

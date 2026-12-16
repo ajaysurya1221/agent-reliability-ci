@@ -2,26 +2,44 @@
 
 ## Apex program, started 16 December 2026
 
-**Status at the last checkpoint — review and limits computed, candidate stage not
-started.** If you are resuming after a lost container, start from
+**Status at the last checkpoint — review and limits checked; two reshaped candidates
+being prototyped.** If you are resuming after a lost container, start from
 [the working notes](apex_notes/README.md): they hold every agent report, the scratch
-code and the commands to rebuild both environments.
+code and the commands to rebuild both environments. All twelve reports of the first
+round are in `apex_notes/reports/`; where a `verify-` report corrects a `work-` report,
+the `verify-` version is the one to use.
 
-- **Any valid test, independently confirmed.** On the 72 no-swap independent-draw
-  workloads the ceiling averages 37.6% correct, against 29.2% for K10 and 26.0% for
-  `slack_stop`. No workload is provably unwinnable. See [the ceilings](apex_limits.json).
-- **This kernel knowing the law, independently confirmed.** It averages 32.2%. At 200
-  tasks and 0.75 times the margin K10 beats it in all 10 workloads by about 2 points. See
-  [the kernel oracle](apex_kernel.json).
-- **Float prototype of the joint controller, check pending.** Held to the launch budget
-  on all 1,084 settings it gains 0.85 points without swaps and 0.49 pooled, and loses
-  1.18 points on historical workloads. Table stakes and the mixture kernel add nothing.
-  The gain comes from stopping only. Do not build it as specified.
-- **Review computations for mathematics, numbers and design, checks pending.** The
-  modules are `bench/apex_review_*.py`.
+What the checked results say:
 
-Still to do: read the four pending checks, write the review and limits reports, redesign
-the candidate, then the preregistered selection and scored run.
+- **The previous mathematics holds.** Exact recomputation, predictability and boundary
+  error rates all pass. The largest well-estimated share of an error bound is about 0.68.
+- **The historical miss is a resolution failure.** The true gap in that setting is
+  −0.82 ± 0.012 from 9.3 million fresh campaigns, inside the −1 guard. A 300,000-draw
+  study certifies it under 1% of the time. Size historical settings accordingly.
+- **K10 runs above its nominal error.** Its worst false PASS at the exact margin is
+  2.85% to 3.15% on independent draws, above 2.5% on about 17 of 24 such settings.
+  Holding it to 2.5% moves the no-swap gap at 100 tasks to between −1.2 and +0.8.
+- **The 200-task deficit is the 1/72 bound.** At a matched error level the ideal
+  adaptive policy ties a 10-round z-test. Anytime validity is not the cost.
+- **Any valid test** averages at most 37.6% correct on the 72 independent no-swap
+  alternatives, against 29.2% for K10 and 26.0% for `slack_stop`. The attaining rule is
+  not a wealth-threshold rule and breaks the budget in sibling settings.
+- **This kernel knowing the law** averages 32.2%. At 200 tasks and 0.75 times the
+  margin K10 beats its upper bound in 10 of 10 settings.
+- **`slack_stop` breaks the launch budget outside the benchmark family.** A plain
+  concentrated loss with no swap costs 23.2 mean launches, half-size swaps 25.3 and
+  flips 30.0. Its worst deficit against K10 there is −31.7 points. The cause is a
+  forecaster keyed to the benchmark's swap size and a retirement table fitted to the
+  benchmark's laws.
+- **Do not build the first joint controller.** Table stakes, the mixture kernel,
+  round-sum variance and a lighter variance prior add nothing or lose. Its stopping gain
+  of 0.85 points without swaps came with 25 of 144 historical settings losing more than
+  3 points against `slack_stop`.
+
+Lessons for the next study: compare candidates only at measured cost on all 1,084
+settings; give any refit an explicit historical-guard term; store integer counts and
+recompute statistics; replay stored rows from the registered seed before calling a
+discrepancy a defect.
 
 **Earlier status — setup and protocol complete.** A new lead took
 over at `72b36803`. Read [the protocol](APEX_PROTOCOL.md) and [the todo](TUNED_TODO.md).
