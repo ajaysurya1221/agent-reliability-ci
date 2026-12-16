@@ -1,0 +1,11 @@
+{
+  "cells": 407,
+  "checked": 1628,
+  "domain": "edge-stop/1/exact-check-01",
+  "eligible_for_ci": false,
+  "extra_corner_paths": 256,
+  "labels_sha256": "50ff84eb5931641036594b4764d132cec8efba6564395453508673d22a96b879",
+  "outcomes_sha256": "9164cbd912b16b428bb98ca1a9e3c97d669830d1cb8bdcbc68bd2a1c7bf4987c",
+  "policy": "0787bd4031df70829482868710893465abd8e763a54880db9fde697001a4c195",
+  "reps": 4
+}

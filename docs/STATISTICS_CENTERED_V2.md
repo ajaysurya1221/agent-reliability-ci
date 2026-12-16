@@ -17,10 +17,20 @@ two arms of one pair is allowed. For the proof it suffices that the conditional
 mean of the task average stays on the relevant null side at every reached
 round. A time average that crosses the margin during a campaign does not suffice.
 
-PASS tests average loss ≥ m. BLOCK tests average loss ≤ m. The boundary is
-in both nulls. Each direction has a **2.5% upper bound** on ever making its
-false claim during one registered campaign, including repeated inspection at
-complete rounds. At equality the union bound for either crossing is 5%.
+PASS tests average loss ≥ m. BLOCK tests average loss ≤ m. Both nulls
+hold at equality. The past includes all earlier outcomes, missingness,
+assignment randomness, ordering and all other information available at
+the pre-round decision. In particular, it excludes current labels.
+
+| Tasks | False PASS | False BLOCK | Either at equality, union bound |
+|---:|---:|---:|---:|
+| 100 | 1/40 | 1/40 | 1/20 |
+| 200 | 1/72 | 1/50 | 61/1800 |
+
+The bounds apply to one preregistered campaign with arbitrary inspection
+at completed rounds. A simultaneous crossing triggers a defensive hold.
+A sole BLOCK crossing takes precedence over the missing-arm ERROR check.
+Operational failures remain visible independently of the statistical result.
 This guarantee does not cover screening across several rules, restarting a
 stopped run, changing tasks during the run, or correlated outages. The
 [paired runner](PAIRED_CHANGE.md) has additional assumptions. Grouping

@@ -4,21 +4,19 @@ The tables use the sealed study labels **v8** for Centered v2 and **v7**
 for the original Centered rule. These refer to change-evidence schema
 versions. ARCI packages use a separate release sequence.
 
-Across 3.2 million paired primary simulations, **v8 returned the correct
-decision 94.18% of the time at 13.82 mean launches**. The fixed agentstats
-gate with ten fresh runs per arm (K10) scored 90.63% at 20 launches.
-The improvement was 3.55 percentage points at 30.9% lower mean launch
-cost. Against v7, accuracy rose by 0.579 points with a simultaneous lower
-bound of +0.387 points. Mean cost fell from 14.25 to 13.82 launches.
-Both stretch targets, 96% correct and 13 mean launches, remain open.
+**Historical development scorecard.** All 96 power settings contributed
+to cost tuning. The 3.2 million primary simulations used two fitting panels
+and four trained shapes. Conditional on that setup, v8 returned 94.18%
+correct at 13.82 mean launches, compared with 90.63% at 20 for K10.
 
-**The preview scorecard passed.** This covers all four comparisons
-against K10 and all 96 budget checks. The [release decision](v8_release_results.json)
-keeps v8 research-only. **The overall leadership test failed.**
-Raw Tango was more accurate than v8 on unchanged versions and
-diffuse regressions. All nine primary settings where Tango's mean exceeded
-20 involved balanced changes or concentrated losses. Its two endpoint
-wins therefore cannot be attributed to those cost overruns.
+**The previous preview criterion is retired.** On unchanged transfer
+workloads, v8 scored 93.69%, K10 94.96% and v7 96.31%. Under random
+whole-arm incidents at twice the clean margin, v8 passed 22.76% versus
+0.10% for K10. See [the review](CENTERED_REVIEW.md) before interpreting
+these figures. Shared incidents can violate the conditional task
+independence and per-round null required by the [proof](../docs/STATISTICS_CENTERED_V2.md).
+Raw Tango led on unchanged and diffuse loss. No production approval follows
+from these simulations.
 
 ## Which workloads improved
 
@@ -115,7 +113,7 @@ Although confirmation streams use new seeds, these panels cannot establish
 generalization to new clients. Dependence inside a resampled round also
 means these simulations cannot prove the anytime error bound.
 
-## Prespecified tests
+## Historical tests
 
 The [comparator registration](v8_protocol.json) pins input hashes, code,
 versions, rules and 104 fresh PCG64 seeds. Its canonical SHA-256 is
@@ -139,10 +137,10 @@ ARCI charges discovery plus two launches per complete round, from 3 to
 the mean, approximately 0.2441 launches. Together these two families
 control simulation uncertainty at 95% conditional on the specified panels.
 
-The preview scorecard requires positive lower bounds against K10 on all four
+The historical preview scorecard required positive lower bounds against K10 on all four
 endpoints and against v7 overall, with at most one point lost on any endpoint
 against v7 by point estimate. All 96 mean cost upper bounds must be at most
-20 and no run may exceed 41. Leadership adds four positive lower bounds
+20 and no run may exceed 41. The historical leadership test added four positive lower bounds
 against unchanged raw Tango. Operational readiness and mathematical validity
 remain separate requirements.
 

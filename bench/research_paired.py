@@ -24,9 +24,11 @@ from arci.paired_change_records import (
     Decision,
     Design,
     Evidence,
+    OperationalStatus,
     PairedRule,
     Registration,
     Round,
+    operational_status,
 )
 from arci.schema import Sealed
 
@@ -78,6 +80,12 @@ def _round_name(number: int) -> str:
 
 
 def verify(directory: Path, expected_registration: str | None = None) -> Decision:
+    return verify_with_health(directory, expected_registration)[0]
+
+
+def verify_with_health(
+    directory: Path, expected_registration: str | None = None
+) -> tuple[Decision, OperationalStatus]:
     """Validate the whole inventory, regenerate the policy, replay to the first stop."""
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("expected campaign directory")
@@ -97,8 +105,10 @@ def verify(directory: Path, expected_registration: str | None = None) -> Decisio
         raise ValueError("unexpected, missing or extra evidence")
     evidence = Evidence(registration, saved.reveal)
     last_end = 0
+    rounds: list[Round] = []
     for name in names:
         record = _load(directory / name, Round)
+        rounds.append(record)
         link = None
         if design.journaled:
             link, last_end = replay(
@@ -113,7 +123,7 @@ def verify(directory: Path, expected_registration: str | None = None) -> Decisio
     actual = evidence.decision()
     if actual != saved:
         raise ValueError("decision differs from replay")
-    return actual
+    return actual, operational_status(actual, rounds)
 
 
 def _inventory(path: Path) -> tuple[str, ...]:
@@ -175,6 +185,10 @@ def register(
 
 
 def run(args: argparse.Namespace) -> Decision:
+    return _run_checked(args)[0]
+
+
+def _run_checked(args: argparse.Namespace) -> tuple[Decision, OperationalStatus]:
     require_posix()
     directory = Path(args.out_dir)
     commands = Commands(
@@ -227,7 +241,7 @@ def run(args: argparse.Namespace) -> Decision:
         if evidence.stop_reason:
             break
     _publish(directory / "decision.json", evidence.decision())
-    return verify(directory, registration.record_sha256)
+    return verify_with_health(directory, registration.record_sha256)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -237,7 +251,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _parser() -> _Parser:
-    parser = _Parser(prog="arci paired-change", description=SCOPE)
+    parser = _Parser(prog="python -m bench.research_paired", description=SCOPE)
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("verify", allow_abbrev=False, help="replay sealed evidence offline")
     check.add_argument("directory", type=Path)
@@ -276,12 +290,18 @@ def main(argv: list[str]) -> int:
                 "ERROR. Launch requires POSIX. Offline verification is portable.", file=sys.stderr
             )
             return 3
-        result = (
-            run(args)
+        result, health = (
+            _run_checked(args)
             if args.command == "run"
-            else verify(args.directory, args.expected_registration)
+            else verify_with_health(args.directory, args.expected_registration)
         )
         print(SCOPE)
+        print("Replay verifies internal consistency only. Execution requires external attestation.")
+        print(
+            f"Operational clearance {health.clear}. Baseline timeouts {health.baseline_timeouts}, "
+            f"errors {health.baseline_errors}. Candidate timeouts {health.candidate_timeouts}, "
+            f"errors {health.candidate_errors}."
+        )
         print(
             f"Conditional result {result.conditional_result.value} ({result.stop_reason}), "
             f"{result.launch_equivalents} launch equivalents, {result.task_runs} task runs. "
@@ -302,3 +322,7 @@ def main(argv: list[str]) -> int:
             "ERROR. Invalid paired experiment, arguments or evidence. See --help.", file=sys.stderr
         )
         return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

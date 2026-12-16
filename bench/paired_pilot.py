@@ -11,14 +11,16 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
-from typing import Annotated, NamedTuple
+from typing import Annotated, NamedTuple, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from arci.importers import loads_json
 from arci.paired_change_launch import require_posix
 
 VERSION = "paired-pilot-v1"
 BALANCED = "paired-pilot-v2"
+CONTROLS = "paired-pilot-v3"
 TASKS = 200
 ROUNDS = 40
 CONNECT = 4
@@ -27,6 +29,16 @@ LIMIT = {"connect": 2_000_000, "aa": 18_000_000}
 CALLS = {"connect": CONNECT, "aa": TASKS * 2 * 2 * (ROUNDS + 1)}
 MAXIMUM = {k: cap // CALLS[k] for k, cap in LIMIT.items()}
 Hex = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+T = TypeVar("T", bound=BaseModel)
+
+
+def read_strict(schema: type[T], data: bytes | str) -> T:
+    """Reject ambiguous JSON, including duplicate keys in nested records."""
+    try:
+        loads_json(data.decode("utf-8") if isinstance(data, bytes) else data)
+        return schema.model_validate_json(data)
+    except (RecursionError, TypeError) as exc:
+        raise ValueError("invalid pilot JSON") from exc
 
 
 class Evidence(BaseModel):
@@ -64,11 +76,24 @@ class BalancedEvidence(Evidence):
     single_attempt_verified: bool
 
 
-def public_item(rank: int, *, balanced: bool = False) -> tuple[str, str, str]:
+class ControlEvidence(BalancedEvidence):
+    """The v3 control study requires independent approvals in addition to v2."""
+
+    offline_qualification_sha256: Hex
+    protocol_timestamp_sha256: Hex
+    assignment_commitment: Hex
+    mask_commitment: Hex
+    receipt_authentication_review_sha256: Hex
+    independent_control_waves_verified: bool
+
+
+def public_item(
+    rank: int, *, balanced: bool = False, controls: bool = False
+) -> tuple[str, str, str]:
     """Public synthetic tool-routing task, including a locally held answer key."""
     if not 0 <= rank < CONNECT + TASKS:
         raise ValueError("rank out of range")
-    key = f"{BALANCED if balanced else VERSION}-{rank:03d}"
+    key = f"{CONTROLS if controls else BALANCED if balanced else VERSION}-{rank:03d}"
     raw = sha256(key.encode("ascii")).digest()
     question, answer = (
         ("sum", "add"),
@@ -106,7 +131,21 @@ def first_design(number: int, *, balanced: bool = False) -> str:
     return ("blocked", "paired")[bit ^ within]
 
 
-def schedule(connect: int, aa: int, *, balanced: bool = False) -> Iterator[Reservation]:
+def control_designs(number: int) -> tuple[str, str]:
+    """Balance order within the two separate strata, one control round in five."""
+    if number == 0:
+        return "blocked", "paired"
+    controls = number % 5 == 0
+    index = number // 5 if controls else number - number // 5
+    block, position = divmod(index - 1, 2)
+    bit = sha256(f"{CONTROLS}/order/{controls}/{block}".encode("ascii")).digest()[0] & 1
+    designs = ("solo", "corun") if controls else ("blocked", "paired")
+    return designs if bit == position else (designs[1], designs[0])
+
+
+def schedule(
+    connect: int, aa: int, *, balanced: bool = False, controls: bool = False
+) -> Iterator[Reservation]:
     """Order, barriers and coin positions only. Never expose or generate live coins."""
     if (
         type(connect) is not int
@@ -117,16 +156,28 @@ def schedule(connect: int, aa: int, *, balanced: bool = False) -> Iterator[Reser
         raise ValueError("call ceilings cannot fund the complete schedule")
     for i in range(CONNECT):
         yield Reservation(
-            "connect", "single", 0, public_item(i, balanced=balanced)[0], i, 0, None, False, connect
+            "connect",
+            "single",
+            0,
+            public_item(i, balanced=balanced, controls=controls)[0],
+            i,
+            0,
+            None,
+            False,
+            connect,
         )
-    ids = [public_item(i + CONNECT, balanced=balanced)[0] for i in range(TASKS)]
+    ids = [public_item(i + CONNECT, balanced=balanced, controls=controls)[0] for i in range(TASKS)]
     for number in range(ROUNDS + 1):
-        phase = "shock" if number else "clean"
+        phase = "clean" if number == 0 else "control" if controls and number % 5 == 0 else "shock"
         coin_offset = number * (TASKS + 1)
         designs = (
-            ("blocked", "paired")
-            if first_design(number, balanced=balanced) == "blocked"
-            else ("paired", "blocked")
+            control_designs(number)
+            if controls
+            else (
+                ("blocked", "paired")
+                if first_design(number, balanced=balanced) == "blocked"
+                else ("paired", "blocked")
+            )
         )
         for design in designs:
             # A coin selects one ordering for both whole arm blocks. In paired
@@ -139,21 +190,37 @@ def schedule(connect: int, aa: int, *, balanced: bool = False) -> Iterator[Reser
                 else:
                     task, slot = divmod(index, 2)
                     coin = coin_offset + 1 + task
-                    wave = index // WAVE if balanced else task // WAVE
+                    wave = (
+                        index
+                        if design == "solo"
+                        else index // WAVE
+                        if balanced or controls
+                        else task // WAVE
+                    )
                 yield Reservation(
-                    phase, design, number, ids[task], wave, slot, coin, number > 0 and slot == 1, aa
+                    phase,
+                    design,
+                    number,
+                    ids[task],
+                    wave,
+                    slot,
+                    coin,
+                    phase == "shock" and slot == 1,
+                    aa,
                 )
 
 
 @lru_cache(maxsize=4, typed=True)
-def schedule_digest(connect: int, aa: int, balanced: bool) -> str:
+def schedule_digest(connect: int, aa: int, balanced: bool, *, controls: bool = False) -> str:
     digest = sha256()
-    for call in schedule(connect, aa, balanced=balanced):
+    for call in schedule(connect, aa, balanced=balanced, controls=controls):
         digest.update((json.dumps(call, separators=(",", ":")) + "\n").encode("ascii"))
     return digest.hexdigest()
 
 
-def blockers(evidence: Evidence | None, now: datetime, *, balanced: bool = False) -> list[str]:
+def blockers(
+    evidence: Evidence | None, now: datetime, *, balanced: bool = False, controls: bool = False
+) -> list[str]:
     reasons: list[str] = []
     try:
         require_posix()
@@ -168,15 +235,37 @@ def blockers(evidence: Evidence | None, now: datetime, *, balanced: bool = False
             "missing current funding and maximum price evidence",
             *(
                 [
-                    "missing v2 schedule, cooldown and equal concurrency review",
+                    "missing schedule, cooldown and concurrency review",
                     "missing fixed-horizon collector, single-attempt and clock audit",
                 ]
-                if balanced
+                if balanced or controls
+                else []
+            ),
+            *(
+                ["missing qualification, timestamp, commitments and authenticated controls"]
+                if controls
                 else []
             ),
         ]
-    if isinstance(evidence, BalancedEvidence) != balanced:
+    if (
+        isinstance(evidence, BalancedEvidence) != (balanced or controls)
+        or isinstance(evidence, ControlEvidence) != controls
+    ):
         reasons.append("pilot evidence is for a different schedule")
+    if isinstance(evidence, ControlEvidence):
+        approval = (
+            evidence.offline_qualification_sha256,
+            evidence.protocol_timestamp_sha256,
+            evidence.assignment_commitment,
+            evidence.mask_commitment,
+            evidence.receipt_authentication_review_sha256,
+        )
+        if (
+            "0" * 64 in approval
+            or len(set(approval)) != len(approval)
+            or not evidence.independent_control_waves_verified
+        ):
+            reasons.append("missing qualification, distinct commitments or control review")
     if isinstance(evidence, BalancedEvidence):
         if (
             evidence.clock_and_capacity_review_sha256 == "0" * 64
@@ -210,7 +299,7 @@ def blockers(evidence: Evidence | None, now: datetime, *, balanced: bool = False
         reasons.append("funding or price check stale or in future")
     previous = set(evidence.prior_id_hashes)
     proposed = {
-        sha256(public_item(i, balanced=balanced)[0].encode("ascii")).hexdigest()
+        sha256(public_item(i, balanced=balanced, controls=controls)[0].encode("ascii")).hexdigest()
         for i in range(CONNECT + TASKS)
     }
     if (
@@ -225,9 +314,9 @@ def blockers(evidence: Evidence | None, now: datetime, *, balanced: bool = False
     ):
         reasons.append("per-call ceiling exceeds phase budget")
     elif isinstance(evidence, BalancedEvidence) and evidence.schedule_sha256 != schedule_digest(
-        evidence.connect_max_microusd, evidence.aa_max_microusd, True
+        evidence.connect_max_microusd, evidence.aa_max_microusd, True, controls=controls
     ):
-        reasons.append("v2 schedule digest differs from review")
+        reasons.append("schedule digest differs from review")
     needed = CONNECT * evidence.connect_max_microusd + CALLS["aa"] * evidence.aa_max_microusd
     if needed > evidence.available_microusd:
         reasons.append("verified credit cannot cover complete schedule")
@@ -235,9 +324,9 @@ def blockers(evidence: Evidence | None, now: datetime, *, balanced: bool = False
 
 
 def preview(
-    evidence: Evidence | None, now: datetime, *, balanced: bool = False
+    evidence: Evidence | None, now: datetime, *, balanced: bool = False, controls: bool = False
 ) -> dict[str, object]:
-    reasons = blockers(evidence, now, balanced=balanced)
+    reasons = blockers(evidence, now, balanced=balanced, controls=controls)
     # Missing or over-budget prices cannot create an executable reservation.
     connect, aa = MAXIMUM["connect"], MAXIMUM["aa"]
     if evidence is not None and not reasons:
@@ -246,7 +335,7 @@ def preview(
     totals: Counter[str] = Counter()
     waves = 0
     last_wave = None
-    for call in schedule(connect, aa, balanced=balanced):
+    for call in schedule(connect, aa, balanced=balanced, controls=controls):
         wave = (call.phase, call.design, call.round, call.wave)
         if last_wave != wave:
             waves += 1
@@ -257,8 +346,14 @@ def preview(
         if totals[phase] > LIMIT[phase]:
             raise ValueError("phase ceiling exceeded")
     return {
-        "version": BALANCED if balanced else VERSION,
-        **({"waves": waves, "workers_per_study_wave": WAVE} if balanced else {}),
+        "version": CONTROLS if controls else BALANCED if balanced else VERSION,
+        **(
+            {"waves": waves, "workers_per_study_wave": WAVE, "workers_per_solo_wave": 1}
+            if controls
+            else {"waves": waves, "workers_per_study_wave": WAVE}
+            if balanced
+            else {}
+        ),
         "scope": "offline rehearsal only, no authorization, no calls or reservations",
         "ready_for_external_review": not reasons,
         "blockers": reasons,
@@ -267,7 +362,7 @@ def preview(
         "phase_limits_microusd": LIMIT,
         "projected_microusd": dict(totals),
         "calls": dict(counts),
-        "schedule_sha256": schedule_digest(connect, aa, balanced),
+        "schedule_sha256": schedule_digest(connect, aa, balanced, controls=controls),
         "spent_microusd": 0,
     }
 
@@ -275,19 +370,20 @@ def preview(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", type=Path)
-    parser.add_argument(
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument(
         "--v2", action="store_true", help="equal 8-request concurrency, four task pairs per wave"
+    )
+    versions.add_argument(
+        "--v3", action="store_true", help="32 shock rounds and 8 solo/co-run controls"
     )
     args = parser.parse_args(argv)
     try:
+        schema = ControlEvidence if args.v3 else BalancedEvidence if args.v2 else Evidence
         evidence = (
-            None
-            if args.evidence is None
-            else (BalancedEvidence if args.v2 else Evidence).model_validate_json(
-                args.evidence.read_bytes()
-            )
+            None if args.evidence is None else read_strict(schema, args.evidence.read_bytes())
         )
-        report = preview(evidence, datetime.now(UTC), balanced=args.v2)
+        report = preview(evidence, datetime.now(UTC), balanced=args.v2, controls=args.v3)
     except (OSError, ValueError, OverflowError):
         print("Invalid pilot evidence. No action taken.")
         return 3

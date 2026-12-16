@@ -13,7 +13,6 @@ from typing import Literal
 
 import pytest
 
-from arci import paired_change as paired
 from arci.change_tuned import TunedState
 from arci.hashing import canonical_json, hash_record
 from arci.paired_change_launch import WORKER_BOOTSTRAP, Commands, parse_command
@@ -29,6 +28,7 @@ from arci.paired_change_records import (
     Status,
 )
 from arci.schema import Sealed, Verdict
+from bench import research_paired as paired
 
 TASKS = tuple(f"task-{i:03}" for i in range(100))
 COMMANDS = Commands(TASKS, ("grade", "{task}", "old"), ("grade", "{task}", "new"))

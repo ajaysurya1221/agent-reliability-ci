@@ -31,6 +31,8 @@ from xml.etree import ElementTree
 import yaml
 
 from arci import centered, centered_v2
+from arci._change_history import decide_tuned as _decide_tuned
+from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change_budget import Budget, BudgetTracker
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
@@ -77,7 +79,6 @@ from arci.outcomes import (
     decide_change,
     decide_interval,
     decide_outcomes,
-    decide_tuned,
     input_format,
     load_registered_rule,
     load_rule,
@@ -945,7 +946,7 @@ def _assess_prefix(
             paths[arm].append(capture.snapshot)
             digests[str(capture.snapshot)] = capture.digest
     if isinstance(rule, TunedRule):
-        decision = decide_tuned(
+        decision = _decide_tuned(
             rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
         )
     elif isinstance(rule, IntervalRule):
@@ -1017,28 +1018,34 @@ def run_rounds(
 def run_rounds(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
-    rule: TunedRule,
-    rule_path: Path,
-    fmt: ScoredFormat,
-    save: Callable[[int, bytes], None],
-    count: Callable[[int, int, int], None],
-) -> tuple[TunedDecision, bool]: ...
-
-
-@overload
-def run_rounds(
-    order: Sequence[tuple[Arm, Arm]],
-    launch: Callable[[Arm, int], LaunchResult],
-    rule: RegisteredRule,
+    rule: OutcomeRule | ChangeRule | IntervalRule,
     rule_path: Path,
     fmt: ScoredFormat,
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None,
-) -> tuple[RegisteredDecision | None, bool]: ...
+) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]: ...
 
 
 def run_rounds(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: OutcomeRule | ChangeRule | IntervalRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+    tracker: BudgetTracker | None = None,
+) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]:
+    if isinstance(rule, TunedRule):
+        raise ValueError("unreleased change rule")
+    decision, identical = _run_registered(order, launch, rule, rule_path, fmt, save, count, tracker)
+    if isinstance(decision, TunedDecision):
+        raise ValueError("unreleased decision")
+    return decision, identical
+
+
+def _run_registered(
     order: Sequence[tuple[Arm, Arm]],
     launch: Callable[[Arm, int], LaunchResult],
     rule: RegisteredRule,
@@ -1185,7 +1192,13 @@ def _run(
         fields = rule_fields(registered)
     rule_path = campaign.root / "rule.yaml"
     campaign.register(rule_path.name, yaml.safe_dump(fields, sort_keys=False))
-    rule = load_registered_rule(rule_path) if v2 else load_rule(rule_path)
+    rule = (
+        _load_research_rule(rule_path)
+        if single_margin
+        else load_registered_rule(rule_path)
+        if v2
+        else load_rule(rule_path)
+    )
     if rule != registered:
         raise ValueError("registered rule differs from captured discovery rule")
     digest = _rule_digest(rule)
@@ -1282,16 +1295,29 @@ def _run(
         return 0
 
     campaign.tasks = frozenset(rule.tasks)
-    decision, identical = run_rounds(
-        order,
-        campaign.launch,
-        rule,
-        rule_path,
-        campaign.scored_format,
-        campaign.save_decision,
-        campaign.count_round,
-        campaign.tracker,
-    )
+    if isinstance(rule, TunedRule):
+        decision, identical = _run_registered(
+            order,
+            campaign.launch,
+            rule,
+            rule_path,
+            campaign.scored_format,
+            campaign.save_decision,
+            campaign.count_round,
+            campaign.tracker,
+        )
+    else:
+        decision, identical = run_rounds(
+            order,
+            campaign.launch,
+            rule,
+            rule_path,
+            campaign.scored_format,
+            campaign.save_decision,
+            campaign.count_round,
+            campaign.tracker,
+        )
+
     campaign.verify()
     campaign.verify_results()
     emit("arci check-change verdict")
@@ -1431,18 +1457,6 @@ def campaign_index(root: Path, fmt: str) -> list[str]:
     return ["  " + escape_terminal(str(path)) for path in ordered]
 
 
-def preview_exit_code(code: int) -> int:
-    """Preserve sealed findings but prevent a research-only PASS from turning CI green."""
-    if code == 0 and not centered_v2.PREVIEW:
-        print(
-            "Centered-v2 is research only. Replayed PASS is a statistical result. "
-            "CI remains unresolved (exit 2).",
-            file=sys.stderr,
-        )
-        return 2
-    return code
-
-
 def check_change(
     *,
     baseline: str | None,
@@ -1468,11 +1482,62 @@ def check_change(
     block_above: str | None = None,
     pass_below: str | None = None,
 ) -> int:
-    if rule == "centered-v2" and not centered_v2.PREVIEW:
+    if rule not in (None, "interval"):
         print("arci check-change verdict")
         print(ERROR_SENTENCE)
-        print("--rule centered-v2 is research only. Use arci plan change --rule centered-v2.")
+        print("--rule must be interval")
         return 3
+    return _launch_campaign(
+        baseline=baseline,
+        candidate=candidate,
+        fmt=fmt,
+        margin=margin,
+        max_rounds=max_rounds,
+        timeout_seconds=timeout_seconds,
+        out_dir=out_dir,
+        plan_only=plan_only,
+        cluster=cluster,
+        floor=floor,
+        critical=critical,
+        critical_margin=critical_margin,
+        max_launches=max_launches,
+        max_minutes=max_minutes,
+        max_cost_usd=max_cost_usd,
+        provenance=provenance,
+        example=example,
+        same=same,
+        judge_check=judge_check,
+        rule=rule,
+        block_above=block_above,
+        pass_below=pass_below,
+    )
+
+
+def _launch_campaign(
+    *,
+    baseline: str | None,
+    candidate: str | None,
+    fmt: ChangeFormat,
+    margin: str | None,
+    max_rounds: int | None,
+    timeout_seconds: float,
+    out_dir: str | None,
+    plan_only: bool,
+    cluster: Cluster | None = None,
+    floor: str | None = None,
+    critical: Sequence[str] = (),
+    critical_margin: str | None = None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    provenance: bool = False,
+    example: bool = False,
+    same: bool = False,
+    judge_check: Sequence[str] | None = None,
+    rule: str | None = None,
+    block_above: str | None = None,
+    pass_below: str | None = None,
+) -> int:
     v2 = example or campaign_format_v2(
         cluster,
         floor,

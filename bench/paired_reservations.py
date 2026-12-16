@@ -38,12 +38,12 @@ def _encode(call: Reservation) -> str:
     return json.dumps(call, separators=(",", ":"))
 
 
-@lru_cache(maxsize=2, typed=True)
-def _plan(connect: int, aa: int, balanced: bool = False) -> Plan:
+@lru_cache(maxsize=4, typed=True)
+def _plan(connect: int, aa: int, balanced: bool = False, controls: bool = False) -> Plan:
     if type(connect) is not int or type(aa) is not int:
         raise ValueError("expected integer ceilings")
     digest = sha256()
-    calls = schedule(connect, aa, balanced=balanced)
+    calls = schedule(connect, aa, balanced=balanced, controls=controls)
     waves: list[tuple[Reservation, ...]] = []
     prefix = [(0, 0)]
     for _, group in groupby(calls, key=lambda c: (c.phase, c.design, c.round, c.wave)):
@@ -103,8 +103,9 @@ def initialize(
     aa: int = MAXIMUM["aa"],
     balance: int = sum(LIMIT.values()),
     balanced: bool = False,
+    controls: bool = False,
 ) -> None:
-    plan = _plan(connect, aa, balanced)
+    plan = _plan(connect, aa, balanced, controls)
     required = connect * CALLS["connect"] + aa * CALLS["aa"]
     if type(balance) is not int or not required <= balance <= 2**63 - 1:
         raise ValueError("insufficient simulated balance")
@@ -113,7 +114,9 @@ def initialize(
     with _open(path) as db:
         db.execute("PRAGMA journal_mode=WAL")
         with _transaction(db):
-            if balanced:
+            if controls:
+                db.execute("PRAGMA user_version=3")
+            elif balanced:
                 db.execute("PRAGMA user_version=2")
             db.execute("""CREATE TABLE pilot(
                 id INTEGER PRIMARY KEY CHECK(id=1), nonce TEXT, schedule_sha256 TEXT,
@@ -135,9 +138,9 @@ def _state(db: sqlite3.Connection) -> tuple[sqlite3.Row, Plan]:
     if state is None:
         raise ValueError("missing pilot")
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 2):
+    if version not in (0, 2, 3):
         raise ValueError("unsupported pilot ledger version")
-    plan = _plan(state["connect"], state["aa"], version == 2)
+    plan = _plan(state["connect"], state["aa"], version == 2, version == 3)
     count = state["next_wave"]
     if (
         state["schedule_sha256"] != plan.digest

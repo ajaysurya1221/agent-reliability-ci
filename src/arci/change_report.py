@@ -15,13 +15,15 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import cast
 
+from arci._change_history import conditions, effective_limit
+from arci._change_history import decide_tuned as _decide_tuned
+from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change import (
     ASSUMPTIONS,
     CANCELLATION_LINE,
     FOREIGN_READERS,
     RegisteredDecision,
     RegisteredRule,
-    preview_exit_code,
     silence_broken_pipe,
 )
 from arci.change_interval import (
@@ -55,6 +57,7 @@ from arci.change_tuned import (
     TunedRule,
 )
 from arci.change_tuned import assumptions as tuned_assumptions
+from arci.hashing import hash_bytes, hash_record
 from arci.importers import loads_json
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeTaskCounts
@@ -62,7 +65,6 @@ from arci.outcomes import (
     decide_change,
     decide_interval,
     decide_outcomes,
-    decide_tuned,
     load_registered_rule,
     read_outcome_rows,
     rule_of,
@@ -193,6 +195,7 @@ def _replay(
     read: Callable[[Path], bytes],
     *,
     redact_task_ids: bool,
+    research: bool,
 ) -> tuple[
     RegisteredRule,
     RegisteredDecision | None,
@@ -200,7 +203,7 @@ def _replay(
     list[Round],
 ]:
     rule_path = root / "rule.yaml"
-    rule = load_registered_rule(rule_path, read=read)
+    rule = (_load_research_rule if research else load_registered_rule)(rule_path, read=read)
     if isinstance(rule, TunedRule):
         rule.check_plan()
         digest = rule.digest()
@@ -290,7 +293,7 @@ def _replay(
         baseline.append(directory / f"baseline.snapshot.{ext}")
         candidate.append(directory / f"candidate.snapshot.{ext}")
         replay = (
-            decide_tuned(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            _decide_tuned(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, TunedRule)
             else decide_interval(
                 rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
@@ -623,6 +626,8 @@ class Report:
 
 @dataclass(frozen=True)
 class TunedReport(Report):
+    evidence_sha256: str
+    effective_limit: int
     rule: str
     stake: str
     max_error_rate: str
@@ -750,6 +755,12 @@ def verified_report(
     The counts hold (label, losses, wins) for every registered task through the evaluated
     rounds. The Markdown prints the warning from them; the JSON report never holds them.
     """
+    return _verified_report(campaign, redact_task_ids=redact_task_ids, research=False)
+
+
+def _verified_report(
+    campaign: Path, *, redact_task_ids: bool, research: bool
+) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
@@ -852,7 +863,7 @@ def verified_report(
     paths, failure = _launch_history(manifest, plan, len(directories)) if manifest else ([], None)
     completed = len(directories) - int(failure is not None)
     rule, decision, original, history = _replay(
-        root, plan, completed, read, redact_task_ids=redact_task_ids
+        root, plan, completed, read, redact_task_ids=redact_task_ids, research=research
     )
     if isinstance(rule, ChangeRule | IntervalRule | TunedRule) and (
         not manifest or not provenance or "budget" not in plan
@@ -985,7 +996,16 @@ def verified_report(
             base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
             stop_text = f"{base} ({', '.join(spend.reasons)})"
         labels = _labels(rule, redact_task_ids)
+        limit = effective_limit(rule)
+        if stop == "futility" and rounds == limit:
+            stop_text = "policy_limit" if limit < rule.max_rounds else "cap"
+            explanation = f"Reached the effective limit of {limit} rounds."
         tuned_report = TunedReport(
+            # Include every byte used by replay even if two histories aggregate identically.
+            evidence_sha256=hash_record(
+                {name: hash_bytes(data) for name, data in manifest.evidence.items()}
+            ),
+            effective_limit=limit,
             schema={
                 "tuned": "arci-change-report/3",
                 "bellman": "arci-change-report/4",
@@ -1025,10 +1045,12 @@ def verified_report(
                 else ""
             )
             + (SPARSE_WARNING + "\n" if rule.sparse else "")
-            + tuned_assumptions(rule.cluster),
+            + tuned_assumptions(rule.cluster)
+            + "\n"
+            + conditions(rule),
             coverage=coverage,
             provenance=provenance,
-            replay="Run `arci change-report .` to verify the campaign and its stopping round.",
+            replay="Run `python -m bench.research change-report .` to verify the campaign.",
         )
         return tuned_report, _task_counts(tasks, labels)
     explanation = {
@@ -1173,8 +1195,15 @@ def _warning(r: Report | IntervalReport, tasks: Sequence[TaskCounts]) -> list[st
 
 def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> str:
     """The report as Markdown. tasks, from verified_report, adds the per-task warning."""
+    heading = f"## VERDICT: {r.verdict} (exit {r.exit_code})"
+    if isinstance(r, TunedReport):
+        code = 3 if r.verdict == "ERROR" else 2
+        heading = (
+            f"## Research only. Statistical result {r.verdict}. "
+            f"Ineligible for CI (exit {code}). Stop reason {r.stop_reason}."
+        )
     lines = [
-        f"## VERDICT: {r.verdict} (exit {r.exit_code})",
+        heading,
         "",
         *_scope(r),
         markdown_label(r.explanation)
@@ -1355,8 +1384,6 @@ def change_report(
         if not paths:
             sys.stdout.write(markdown(report, tasks))
             sys.stdout.flush()
-        if isinstance(report, TunedReport) and report.rule == "centered-v2":
-            return preview_exit_code(report.exit_code)
         return report.exit_code
     except BrokenPipeError:
         silence_broken_pipe()

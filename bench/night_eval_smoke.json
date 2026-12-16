@@ -1,0 +1,58 @@
+{
+  "batch": 2000,
+  "byte_identical": true,
+  "candidate": "bench.v21",
+  "cells": 508,
+  "draws": 9280,
+  "eligible_for_ci": false,
+  "family_sizes": {
+    "cost": 3556,
+    "error": 3864,
+    "power": 3702
+  },
+  "file_sha256": "791a5fd2a1cd12c51754bd83219f0e0d51e8111e9f3fb2a2424b2ab824a4955c",
+  "jobs": 2,
+  "methods": [
+    "v7",
+    "v7_20",
+    "K10",
+    "Tango",
+    "Tango10",
+    "v8",
+    "v21"
+  ],
+  "registration": "609967c70680a30660eb649024dfa48765f047292da2cce4ed3e54caef850093",
+  "report_sha256": "e33988e2d438f0b52c3eb7321822bf15be86ec472450fdf4e6bc929b7cb9df06",
+  "reps": 24,
+  "resume_jobs": 1,
+  "resumed_cells": 508,
+  "runtime": {
+    "agentstats": "0.14.0",
+    "agentstats_sources": "cd312d86ff0d0ebd3a2dc20848fd15c20ad8536434d199a45126a780165bc846",
+    "blas": "0.3.34.237.2",
+    "numpy": "2.5.5",
+    "pydantic": "2.14.4",
+    "python": "3.12.16",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": 1,
+      "OMP_NUM_THREADS": 1,
+      "OPENBLAS_NUM_THREADS": 1
+    },
+    "zlib": "1.3.2"
+  },
+  "scalar_checks": {
+    "K10": 508,
+    "K10_full": 2,
+    "Tango": 508,
+    "Tango10": 508,
+    "v21": 4064,
+    "v7": 1016,
+    "v7_20": 1016,
+    "v8": 508
+  },
+  "scope": "Public smoke of the offline evaluator only. Tiny development draws, no performance or release claim.",
+  "seed": "c52a73dfeeec53cee3e5991ae82d9d8b04609901720785437b3ef1f5adbc9c2b",
+  "synthetic": 16,
+  "version": "night-eval/1"
+}

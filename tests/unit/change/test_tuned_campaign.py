@@ -2,16 +2,18 @@
 
 import json
 import os
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
 
+from arci._change_history import load_registered_rule
 from arci.change_manifest import verify_manifest
-from arci.change_report import TunedReport, TunedRound, build_report, markdown, verified_report
-from arci.change_tuned import TunedDecision, TunedRule, render_tuned
-from arci.cli import main
-from arci.outcomes import load_registered_rule
-from tests.unit.change.test_interval_campaign import arguments, calls, replay
+from arci.change_report import TunedReport, TunedRound, markdown
+from arci.change_tuned import TunedDecision, render_tuned
+from bench.research import build_report, main, verified_report
+from tests.unit.change.research_fixture import campaign, original, replay
+from tests.unit.change.test_interval_campaign import arguments, calls
 
 POSIX = pytest.mark.skipif(os.name != "posix", reason="campaign launch observer needs POSIX")
 OPTIONS = ("--rule", "tuned", "--margin", ".10", "--max-rounds", "8")
@@ -29,18 +31,23 @@ OPTIONS = ("--rule", "tuned", "--margin", ".10", "--max-rounds", "8")
         (*OPTIONS, "--critical", "task-1"),
     ],
 )
-def test_invalid_tuned_options_fail_before_discovery(tmp_path: Path, opts: tuple[str, ...]) -> None:
+def test_invalid_tuned_options_fail_before_discovery(
+    tmp_path: Path, opts: tuple[str, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if os.name != "posix":
+        # Invalid combinations must fail before POSIX observation is needed.
+        monkeypatch.setattr("arci.change._Cancellation.listen_v2", nullcontext)
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *opts)) == 3
-    assert not calls(root)
+    assert campaign(arguments(root, "pass", *opts)) == 3
+    assert not calls(root) and not root.exists()
 
 
 @POSIX
 def test_tuned_campaign_replays_and_moves(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, "pass", *OPTIONS)) == 0
+    assert campaign(arguments(root, "pass", *OPTIONS)) == 0
     rule = load_registered_rule(root / "rule.yaml")
-    assert isinstance(rule, TunedRule)
+    assert rule.name == "tuned"
     plan = json.loads((root / "plan.json").read_bytes())
     assert plan["rule"] == "tuned" and plan["rule_sha256"] == rule.digest()
     assert plan["margin"] == rule.margin == "1/10"
@@ -54,13 +61,13 @@ def test_tuned_campaign_replays_and_moves(tmp_path: Path) -> None:
         assert decision.validate_seal() and decision.rule == rule
         dest = tmp_path / f"replayed-{i}.json"
         previous = ["--previous", str(paths[i - 1])] if i else []
-        assert replay(root, dest, i + 1, *previous) == decision.exit_code
-        assert dest.read_bytes() == path.read_bytes()
+        assert replay(root, dest, i + 1, *previous) == 2
+        assert original(dest) == path.read_bytes()
     last = TunedDecision.model_validate_json(paths[-1].read_bytes())
     assert render_tuned(last) in (root / "verdict.txt").read_text()
     moved = root.rename(tmp_path / "download")
     report, rows = verified_report(moved, redact_task_ids=True)
-    assert isinstance(report, TunedReport) and report.schema == "arci-change-report/3"
+    assert report.schema == "arci-change-report/3"
     assert report.verdict == "PASS" and report.stop_reason == "crossing"
     assert report.budget and report.budget.launches == 7
     assert "Tuned rule with margin 1/10" in markdown(report, rows)
@@ -83,7 +90,7 @@ def test_tuned_direction_and_partial_labels(
     tmp_path: Path, mode: str, code: int, reason: str, errors: int
 ) -> None:
     root = tmp_path / "campaign"
-    assert main(arguments(root, mode, *OPTIONS)) == code
+    assert campaign(arguments(root, mode, *OPTIONS)) == code
     report = build_report(root)
     assert isinstance(report, TunedReport)
     assert report.exit_code == code and verify_manifest(root).stop_reason == reason
@@ -100,7 +107,7 @@ def test_tuned_direction_and_partial_labels(
 def test_tuned_round_mode_stops_at_budget(tmp_path: Path) -> None:
     root = tmp_path / "campaign"
     assert (
-        main(
+        campaign(
             arguments(
                 root,
                 "pass",

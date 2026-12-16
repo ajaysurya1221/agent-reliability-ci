@@ -1,12 +1,13 @@
 # Experimental randomized paired changes
 
-`arci paired-change` runs two concurrent slots per task and randomizes which
+`python -m bench.research_paired` runs two concurrent slots per task and randomizes which
 one gets the candidate. Its question is narrow. Did the observed evidence
 contradict a margin inequality that held **in every reached environment**?
 These experiments cannot certify clean performance, an average over incidents
 or future reliability. Both `run` and `verify` return **2** on a completed
 PASS, BLOCK or INCONCLUSIVE. They return **3** on ERROR or invalid evidence.
-Only help exits successfully. Keep this command out of production decision paths.
+Only help exits successfully. This tool lives in the research checkout.
+The installed ARCI CLI and Action provide no paired execution route.
 
 ## Try the local fixture
 
@@ -17,10 +18,10 @@ Use fresh paths and capture the registration hash printed before the first wave.
 ```sh
 python -c 'import json; print(json.dumps(["task-%03d" % i for i in range(100)]))' > tasks.json
 grade="python -I -S '$PWD/tests/unit/paired_change/grade_fixture.py' {task} {arm} {slot} {worker} {round}"
-arci paired-change run --tasks tasks.json --baseline "$grade" --candidate "$grade" \
+python -m bench.research_paired run --tasks tasks.json --baseline "$grade" --candidate "$grade" \
   --margin .02 --rule sparse --baseline-reference .8 --max-launches 3 \
   --out-dir paired-demo
-arci paired-change verify paired-demo
+python -m bench.research_paired verify paired-demo
 ```
 
 The intended result is a conditional BLOCK after 200 task runs. Verification
@@ -32,11 +33,11 @@ For the v2 timing and journal experiment use a stamped evaluator. Run on
 the same supported POSIX host and preserve the registration separately.
 
 ```sh
-grade="python -I -S '$PWD/tests/unit/paired_change/grade_v2_fixture.py' pass {task}"
-arci paired-change run --tasks tasks.json --baseline "$grade" --candidate "$grade" \
+grade="@prewarm '$PWD/tests/unit/paired_change/grade_v2_fixture.py' pass {task}"
+python -m bench.research_paired run --tasks tasks.json --baseline "$grade" --candidate "$grade" \
   --margin .02 --rule centered --baseline-reference .8 --max-launches 5 \
-  --pairs-per-wave 4 --out-dir paired-stamped
-arci paired-change verify paired-stamped
+  --out-dir paired-stamped
+python -m bench.research_paired verify paired-stamped
 ```
 
 Both arms of this second fixture pass every task. A run with only two
@@ -47,6 +48,17 @@ Sparse and Bellman retain their original v1 evidence and verifier.
 
 ### Evaluator contract
 
+- The optional `@prewarm /absolute/script.py` prefix loads the same trusted
+  Python module in each fresh isolated interpreter before the barrier.
+  Its module body may import dependencies and define `main()`. It must
+  never read stdin, touch a provider, start background work or emit output
+  during import. Only after release does the supervisor read the private
+  assignment, set the arm, restore the script arguments and call `main()`.
+  Record evaluator entry inside that function. Python runs with `-I -S`.
+  Pin script contents and interpreter separately from the argument digest.
+  The ordinary command form still uses exec after release, so interpreter
+  startup counts against skew. The default 100 ms window failed on cold
+  launches in the review. Require a fresh native timing receipt before use.
 - Supply a JSON array of 100 or 200 unique IDs. Each starts with an ASCII
   letter or digit, contains only letters, digits, dot, underscore or hyphen,
   and has at most 128 characters. Rank is zero-based in sorted order.
@@ -99,7 +111,8 @@ Task ranks determine waves and lanes. Each wave starts up to
 the same barrier before its target. One pipe write releases the whole wave.
 Targets within a round are spaced `--window-ms` apart (default 4000).
 Monotonic timestamps record the pre-exec start and coordinator observation
-of termination or timeout, in nanoseconds. All starts must fall in the
+of termination or timeout, in nanoseconds. With prewarming the supervisor
+stamps handoff to the loaded evaluator. All starts must fall in the
 registered `--max-skew-ms` window (default 100). The common deadline follows
 the close of that window by `--timeout-ms` (default 2000). Reserve positive
 time for preparing the next wave. These records measure local launches.
@@ -123,7 +136,13 @@ policy, slots, workers, timing, accounting and the first permissible stop.
 An incomplete experiment has no valid decision. Protect the originals and
 pin the registration externally. Hashes alone cannot attest to an honest
 scheduler, correct grades, executable contents, source of randomness or
-completeness of the operator's campaign history.
+completeness of the operator's campaign history. A grade printed just before
+the deadline can count as a timeout if termination was observed too late.
+The verifier also derives a sealed `arci-paired-health/1` report from the
+verified rounds. Any timeout, missing grade, baseline collapse or statistical
+ERROR prevents operational clearance. Timeouts and errors are counted
+separately by arm. This veto never manufactures a statistical BLOCK or
+changes historical records. A clean report cannot qualify the study for CI.
 
 V2 seals `wave-NN-TTT-intent.json` before spawning any slot. Here `TTT`
 is the first zero-based task rank. The intent binds the previous receipt,
@@ -140,9 +159,12 @@ attempt. There is no resume or replacement path.
 ## Statistical scope
 
 Let loss be baseline pass probability minus candidate pass probability.
-For each round, condition on past rounds and the current shared environment,
-including the full wave schedule and any shared shocks. Average over tasks,
-both possible assignments within a pair and residual noise.
+For each round, condition on the entire pre-round history including
+missingness, assignments already revealed, prior randomness and the fixed
+schedule. Average equally over tasks, both possible assignments within a
+pair and residual noise. Unobserved shared shocks inside the round can
+violate conditional independence. Conditioning on a richer environment
+would also require the null to hold given that environment in each round.
 
 - PASS rejects the null that this conditional loss is at least the margin
   in every reached round. BLOCK rejects the reverse inequality holding in
@@ -155,6 +177,9 @@ both possible assignments within a pair and residual noise.
   current round's environment or inform a within-round bet. Isolate caches,
   credentials, capacity, rate limits and judges. Fixed waves cannot guarantee
   these properties. Arm-specific faults remain arm-specific after a swap.
+  A candidate that consumes shared capacity and depresses the baseline
+  biases the loss toward PASS. The pilot includes matched solo controls
+  to check for this effect under its own traffic and quota configuration.
 - Under those assumptions, each directional bet is fixed before the round.
   The conditional expectation of the product factors across tasks. The
   arithmetic–geometric mean inequality bounds that product by one under its
@@ -163,7 +188,8 @@ both possible assignments within a pair and residual noise.
   computed solely from past ordered arm pairs. V2 projects its shifts
   onto the zero-sum constraint and directional upper bound. Under these
   conditions Ville's inequality bounds each wrong directional crossing by
-  2.5% over looks.
+  2.5% over looks. For Centered v2 at 200 tasks the tighter bounds are
+  1/72 for wrong PASS and 1/50 for wrong BLOCK.
   This is a per-campaign, per-direction bound. Repeated restarts or choosing
   a policy after seeing results require separate control.
 - The existing tuned state machine handles incomplete pairs using the
@@ -273,7 +299,8 @@ experiment to keep conditional loss at the margin. Pooled unguarded Sparse
 PASS/BLOCK rates were 0.75%/1.11%, 0.98%/1.11% and 0.87%/1.14%, respectively.
 The ordinary `boundary` experiment fixes **clean** loss at the margin.
 B4 erases that loss on outage rounds. Its clean-boundary PASS rate fell
-from 4.36% to 0.22% with the veto (worst cell from 12.42% to 0.49%).
+from 4.36% to 0.22% with the veto. The respective maxima were 12.42%
+and 0.49% in different cells.
 This sensitivity check provides no clean-loss guarantee. For example,
 a candidate-only intermittent total failure planted at the margin *on
 average* (C2) still produced 81.77% unguarded PASS.
@@ -285,5 +312,5 @@ equivalents, reaching 22.85. The comparator used ten rounds per arm.
 These simulations establish neither a matched-budget sweep nor live
 operational safety. A live A/A interference and fault-injection study is
 still required before considering any default change. The
-[offline pilot plan](../bench/PAIRED_PILOT.md) describes the two schedules,
+[offline pilot plan](../bench/PAIRED_PILOT.md) describes the schedules,
 readiness checks and $20 funding ceiling.

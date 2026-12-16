@@ -25,11 +25,19 @@ from arci.change import (
 from arci.paired_change_journal import Dispatch, Journal
 from arci.paired_change_records import NANO, Arm, Assignments, Attempt, Design, Round, Status
 
-# Only the small bootstrap runs before the gate opens. A dying parent closes the
-# gate pipe without writing G, so an unreleased evaluator cannot be launched.
+# A trusted prewarm module may import its dependencies before the barrier.
+# Neither its main() nor the legacy exec path is entered until release.
 WORKER_BOOTSTRAP = """\
 import json, os, sys, time
 gate = int(sys.argv[1])
+warm = None
+if len(sys.argv) == 3:
+    import runpy
+    script = sys.argv[2]
+    sys.argv = [script]
+    warm = runpy.run_path(script)['main']
+    if not callable(warm):
+        sys.exit(74)
 os.write(1, b'R')
 if os.read(gate, 1) != b'G':
     sys.exit(74)
@@ -37,6 +45,11 @@ os.close(gate)
 arm, argv = json.loads(sys.stdin.buffer.read())
 os.environ['ARCI_CHANGE_ARM'] = arm
 os.write(1, (str(time.monotonic_ns()) + '\\n').encode('ascii'))
+if warm is not None:
+    if argv[:2] != ['@prewarm', script]:
+        sys.exit(74)
+    sys.argv = argv[1:]
+    sys.exit(warm())
 os.execvp(argv[0], argv)
 """
 
@@ -46,6 +59,17 @@ class Commands:
     tasks: tuple[str, ...]
     baseline: tuple[str, ...]
     candidate: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not self.baseline or not self.candidate:
+            raise ValueError("empty paired command")
+        if "@prewarm" in (self.baseline[0], self.candidate[0]) and (
+            len(self.baseline) < 3
+            or self.baseline[:2] != self.candidate[:2]
+            or not Path(self.baseline[1]).is_absolute()
+            or "{" in self.baseline[1]
+        ):
+            raise ValueError("prewarm needs one common absolute evaluator path")
 
     def arguments(self, task: int, arm: Arm, number: int, worker: int) -> list[str]:
         fields = {
@@ -170,8 +194,11 @@ def _prepare(
         "ARCI_CHANGE_ROUND": str(number),
     }
     args = commands.arguments(task, arm, number, worker)
+    # The shared module path is public. Only the envelope contains the arm
+    # assignment and expanded arguments, kept off the process command line.
+    module = [commands.baseline[1]] if commands.baseline[0] == "@prewarm" else []
     child = subprocess.Popen(
-        [sys.executable, "-I", "-S", "-c", WORKER_BOOTSTRAP, str(gate)],
+        [sys.executable, "-I", "-S", "-c", WORKER_BOOTSTRAP, str(gate), *module],
         cwd=directory,
         env=env,
         pass_fds=(gate,),

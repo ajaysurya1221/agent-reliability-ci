@@ -36,84 +36,9 @@ One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2
 
 In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
-## Centered-v2 change checks
-
-Use the [Centered-v2 planner](recipes/plan-change.md#centered-v2-sensitivity)
-to estimate how cost and outcomes vary with task disagreement. Register 100
-or 200 stable task IDs, a margin of `.02` or `.03` and `--max-rounds 20`.
-The [statistical assumptions](STATISTICS_CENTERED_V2.md) require independent
-task pairs and stable task laws. One incident affecting several tasks can
-invalidate the bound.
-
-The planner emits `arci.plan.change.v8`. Check `rule.preview_enabled` before
-attempting a campaign. When false, `arci check-change --rule centered-v2`
-and the Action refuse before discovery. Offline `arci verdict` and
-`arci change-report` still verify registered evidence. A research PASS
-retains its recorded result and returns process exit code 2 to keep CI
-unresolved. The other verdicts retain their usual exit codes.
-
-The opt-in policy has its own registration (`arci-change/8`), decision
-(`arci-change-decision/8`) and report (`arci-change-report/7`). Keep the
-original registration and predecessor decisions for replay. Existing
-`--rule centered` registrations and defaults remain unchanged.
-
-## Centered change checks
-
-The experimental [Centered rule](STATISTICS_CENTERED.md) tracks which tasks
-repeatedly favor one version. Register `--rule centered --margin .02 --max-rounds 20`
-before evaluation. It also accepts a margin of `.03`. Use 100 or 200 stable task
-IDs and independent task pairs. Shared outages can invalidate the result.
-The [planning recipe](recipes/plan-change.md#planning-for-persistent-task-effects)
-shows how to model recurring losses and gains. A campaign may use up to 41
-launches including discovery, even if its projected mean is below 20.
-
-The CLI and GitHub Action accept the same opt-in rule. Its registration uses
-`arci-change/7`, decisions use `arci-change-decision/7`, and reports use
-`arci-change-report/6`. Replay with `arci verdict` and the registered rule.
-The planner emits `arci.plan.change.v7`.
-
-## Separate paired experiment
-
-Use [`arci paired-change run`](PAIRED_CHANGE.md) for the experimental
-task-by-task runner on POSIX. Its claim is conditional on the observed
-environment. Verify the saved evidence with `arci paired-change verify DIR`.
-Even a conditional PASS leaves CI unresolved with exit code 2.
-
-## The sparse check-change rule
-
-For suites with rare disagreement across fresh evaluations, use
-`arci check-change --rule sparse --margin .02 --max-rounds 20`.
-Use 100 or 200 independent task pairs and a 2- or 3-point margin.
-The rule adjusts to low variability using completed rounds and can
-stop without a claim near the margin. Plan for up to 41 launches.
-See the [statistical contract](STATISTICS_SPARSE.md) and the
-[historical and live comparisons](../bench/SPARSE.md).
-The rule is opt-in. Keep shared-incident workloads on a rule that
-accounts for dependence within a round.
-
-## The Bellman check-change rule
-
-For 100 or 200 independent task pairs, use `arci check-change --rule bellman
---margin .02 --max-rounds 20` or set the margin to `.03`. The rule can
-stop early with INCONCLUSIVE when further rounds have little estimated
-value. Plan for up to 41 launches including discovery. Use the same options
-with `arci plan change` and supply `--tasks` and `--differ`. See the
-[statistical contract](STATISTICS_BELLMAN.md) and the
-[matched-budget comparison](../bench/BELLMAN.md). This option is available
-in this checkout. The default is unchanged.
-
-## The tuned check-change rule
-
-In this checkout, `arci check-change --rule tuned --margin R --max-rounds K`
-opts into a single-margin rule. Set `--cluster round` for tasks that move
-together within a round. Use the same options with `arci plan change` and
-supply `--tasks` and `--differ` to project power and cost. See the
-[assumptions and worked example](STATISTICS_TUNED.md) and
-[offline comparison](../bench/TUNED.md). The default is unchanged.
-
 ## The check-change interval rule
 
-**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -139,7 +64,7 @@ Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/b
 
 | Option | Action input | Meaning |
 |---|---|---|
-| `--rule interval` | `rule: interval` | Select the interval rule. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
+| `--rule interval` | `rule: interval` | Select the interval rule. `interval` is the only value. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
 | `--block-above R` | `block-above` | BLOCK when the lower limit of the mean loss reaches `R`. Default `1/50` (2 points). At least 0 and below `--pass-below`. |
 | `--pass-below R` | `pass-below` | PASS when the upper limit of the mean loss reaches `R`. Default `1/20` (5 points). Below 1. |
 | `--max-rounds K` | `max-rounds` | Required with this rule. The planned number of rounds, from 1 to 100000, with at most 100000 pairs (tasks times rounds). It is part of the rule: with the number of tasks it fixes the stake. |

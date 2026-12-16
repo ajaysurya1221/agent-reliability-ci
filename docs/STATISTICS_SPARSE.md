@@ -1,5 +1,9 @@
 # Sparse decisions on low-disagreement suites
 
+**Research only.** These historical rules are available through the offline
+[research tools](../bench/CENTERED_REVIEW.md). The public CLI and Action
+accept the released default and interval rules.
+
 Use `--rule sparse` when independently evaluated task pairs rarely disagree
 on an unchanged configuration. The [archived comparison](../bench/SPARSE.md)
 covers two historical tool setups with 0.78% to 6.50% disagreement. Pick
@@ -22,19 +26,13 @@ INCONCLUSIVE. Omit the rule for future campaigns to use the original
 default. The CLI rejects unsupported designs.
 
 ```sh
-arci plan change --rule sparse --tasks 100 --margin .02 --max-rounds 20 \
+python -m bench.research plan change --rule sparse --tasks 100 --margin .02 --max-rounds 20 \
   --differ .06 --loss .04 --simulations 2000 --seed 25
 
-arci check-change --rule sparse --margin .02 --max-rounds 20 --format csv \
-  --baseline 'python evaluate.py old {out}' --candidate 'python evaluate.py new {out}' \
-  --out-dir campaign
-
-arci change-report campaign --redact-task-ids
+python -m bench.research change-report campaign --redact-task-ids
 ```
 
-Substitute your harness commands. For the GitHub Action pin a revision
-containing the change and use `mode: check-change`, `rule: sparse`,
-`margin: '0.02'`, `max-rounds: '20'`. The planner's `--differ` and
+The planner's `--differ` and
 `--loss` control the projected scenario. They cannot change the registered
 tables. The planner uses the [tuned scenario model](STATISTICS_TUNED.md#running-the-gate)
 and its independent-error assumptions.
@@ -134,6 +132,6 @@ initial wealth, cost constants, bands, resolution, cap and threshold.
 `arci-change-decision/6` records both actual stakes per round.
 `arci-change-report/5` distinguishes crossing, futility, monitor, budget
 and cap. Planner JSON uses `arci.plan.change.v6`. As for Bellman, replay
-the ordered inputs from both arms using `arci verdict`, omit discovery
+the ordered inputs from both arms using `python -m bench.research verdict`, omit discovery
 and supply the previous sealed decision via `--previous` to verify the
 chain. The importer validates all supplied data even after a stop.

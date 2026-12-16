@@ -1,0 +1,412 @@
+# ARCI small-suite project memory
+
+## Near-margin study, 16 December 2026
+
+**Primary comparison won. Historical guard incomplete.** The previous
+descriptive gap of −3.20 points became +3.48 points on the same 432
+alternatives. ARCI made the correct call 24.09% of the time versus
+20.61% for agentstats K10, with a simultaneous lower gap of +3.44
+points. On the closest 288 alternatives the gap was +1.94 points.
+Read the [report](SLACK_RESULTS.md), [protocol](SLACK_PROTOCOL.md)
+and [next tasks](TUNED_TODO.md#follow-up-research).
+
+The [selector](slack_select.py) used 10.4 million development draws
+and picked [slack_stop](slack_stop.md) for all four designs. Use the
+[pinned selection](slack_choice.json) with [offline replay](slack_replay.py).
+This rule adapts predictable stakes and retirement to the completed
+prefix. Increasing the opening stake alone sometimes helped one
+intermittent setting but exhausted the budget on others. Keep all
+outcome labels, panel identities and future observations out of policy
+selection. The [scored pack](slack_scored.json.gz) has 99.6 million
+fresh paired draws under registration `8bccfd8cacf7`. Rebuild both
+phases with `python -B -m bench.slack_summary` in the pinned validator.
+All existing streams are now spent.
+
+ARCI averaged 17.32 launches on the target alternatives. Peak observed
+mean was 19.286 and peak upper bound 19.403 across 1,084 settings.
+The maximum was 41. All 648 applicable directional checks passed,
+including both directions on each independent boundary. The exact
+per-direction bounds still require conditional task independence and
+a valid null on every reached round. Shared-round layouts are diagnostic.
+The [rational audit](slack_oracle.json) covered 2,048 masked and
+complete campaigns. The separate 20/50-task guard and 2,048 registered
+Centered replays matched. No provider call or additional funds were needed.
+
+The equally weighted swap and no-swap halves contributed +9.95 and
+−2.99 points respectively. Real-world prevalence is unknown. The
+unchanged `oa-tool-from201` transfer setting at 100 tasks and two points
+missed the historical tolerance with lower gap −1.256 points. All 12
+pooled endpoints passed. Preserve this miss and retain the previous
+historical baseline. No automatic replacement, pilot or production
+rollout. Evidence on new panels is still required.
+
+## Overnight work, 15–16 December
+
+**Historical research baseline** — [combined dispatcher](combined_policy.py),
+[replication report](COMBINED_RESULTS.md), [preregistered choices](COMBINED_PROTOCOL.md)
+and [external qualification protocol](CENTERED_QUALIFICATION.md).
+The public version and defaults remain unchanged. Do not use any of these
+historical panels for confirmation.
+
+Goal and checkpoints are in [the todo list](TUNED_TODO.md). The largest
+deficits are the 100-task, two-point settings and intermittent swaps.
+Keep the simulator draws paired. Fresh seeds on known panels measure
+Monte Carlo error only. They cannot substitute for independent validation.
+Do not move the live or production gate on the strength of that study.
+
+The overnight development families use learned continuation thresholds,
+task-specific shrinkage and time-varying common stakes. The third family
+also tests smaller positive factor floors with the same directional
+thresholds. The first stress run exposed high costs on historical panels
+near the margin. Include the 576 additional cases in the comparison and
+keep them separate from the main 508. A development result of 32 mean
+launches on one controller is evidence against relying on synthetic
+margin workloads alone.
+
+The [comparison protocol](NIGHT_PROTOCOL.md) defines the cost and power
+decisions. The [information calculation](night_information.py)
+places 94% power beyond the 20-launch budget for 13 of 80 independent
+synthetic endpoints with the registered error budgets. Discovery has
+no information in that calculation. Do not extrapolate it to the
+historical panels or use it to excuse comparison losses.
+
+At 23:40 IST the first scorer stopped on a disagreement with the actual
+agentstats gate. Never resume the superseded pair `bee9f3571278` and
+`9740b4aa8dd6` or publish any subset of its scores. The package serializes
+confidence limits to six decimals before comparison. An unrounded upper
+limit just below −0.02 triggered BLOCK instead of the package's inconclusive
+verdict. [The new evaluator](night_k10.py) sends borderline cases and
+zero-variance arms to the installed reference. The development studies
+`99bd5d39892b` and `232bfc40732b` were replaced using the same draws with
+new registrations `d2a7ce970ac4` and `4dfbff488e44`. Historical receipts
+on the older accelerator keep their original provenance and limitation.
+
+The [first selection](night_selection.json) and all statistical policies
+are fixed before scoring. All 4,912,000 development draws reproduced.
+K10 counts changed in 21 main and 18 stress cells, with 25 and 24 net
+changes respectively. Other verdicts, costs and the four selected
+policies were unchanged. The replacement scoring registrations start
+with `ef86c4f39b5f` and `97009d56aac8`. The [K10 audit](night_k10_audit.json)
+matched 4,096 decisions, including 16 full bootstrap checks.
+
+The [second comparison](NEXT_PROTOCOL.md) registered its development
+draws as `cc806b3fbd62`. The predeclared objective on 4,912,000 draws
+selected next_stop at both two-point margins and next_predict at both
+three-point margins. The [receipt](next_selection.json) begins with
+`aebb842ac00c`. The second scoring registration `e75aa6290dec` covers
+both grids under one allocation. The first scored results were opened
+only after this second registration, seed generation and scoring start.
+No parameter changes are allowed on either stream.
+
+The [first study](night_summary.json) completed. Cost upper limits
+cleared every cell, with the largest 19.893. Primary correct was
+92.80% versus K10's 90.61%. Unchanged primary's lower difference was
+−0.008 points. Unchanged transfer was effectively level at 94.90%
+versus 94.93%. The 50% intermittent comparison lost 2.68 points.
+The four-endpoint and noninferiority requirements failed.
+
+The synthetic 484-cell qualification rehearsals completed for both
+v2.1 and the follow-up with the decision held. Sampled serial replays
+agreed with parallel execution. The follow-up oracle verified 8,867
+exact updates, including 5,207 partially observed rounds.
+
+The [follow-up](NIGHT_RESULTS.md) wins all four pooled primary and
+transfer comparisons against K10 and the four intermittent groupings.
+Primary 93.31% versus 90.63% at 14.07 versus 20 launches. Unchanged
+transfer 95.73% versus 94.93%. Peak simultaneous upper mean cost
+19.433 across all 1,084 cells. Its [raw tables](next_scored.json.gz)
+can be checked with `python -m bench.next_summary`. Keep this distinct
+from the first study. Never choose between scored estimates.
+
+The 432 near-margin power cells instead favor K10 by 3.92 points
+descriptively. The independent taskwise [information check](margin_information.json)
+does not rule out matching K10 on any of the 72 unswapped alternatives.
+Six of 144 panel comparisons missed the one-point K10 guard. All six
+were at 100 tasks and two points. The [diagnostic](EDGE_PROTOCOL.md)
+was motivated by those results and requires separate seeds and selection.
+Use [research replay](next_replay.py) for locked stable-baseline observations.
+No live, preview or production approval.
+
+The [100-task diagnostic](EDGE_RESULTS.md) compared the incumbent,
+adaptive stopping and a new predictable forecast. Development
+`ec357b7082fa` chose `edge_predict` by a narrow utility difference.
+The fresh scoring registration `abd29786b39c` and report `cc689aa6d20c`
+cover 24,950,000 paired draws. K10 lost on all three pooled comparisons.
+All 40 one-point K10 guards cleared, including the six earlier misses.
+There were 38 positive lower bounds, one tie and one observed deficit
+of 0.41 points on unchanged OA 201–300. The largest mean was 19.471,
+upper bound 19.720. ARCI missed 12 guards against each Centered reference.
+On 63 near-margin settings without swaps, ARCI scored 14.15% against
+K10's 17.64%. Use `python -m bench.edge_review` for verification.
+These panels were reused. Do not pool these draws with other studies.
+
+The [four-design protocol](COMBINED_PROTOCOL.md), registration
+`294dd1db12f6`, fixes the new forecast only for 100 tasks and two
+points, retaining the prior choices on the three other designs. It
+uses one new paired simulation stream, with separate allocation across
+all 1,084 settings. The scorer compares against K10 only. Use
+`python -m bench.next_replay --study combined` on both planning and
+replay. Keep original registrations with their original code.
+
+Replication `dbc1ea8a1031` on 35,792,000 fresh paired campaigns met every
+historical criterion. Primary was 93.62% versus 90.62% at 13.92 mean launches,
+transfer 92.22% versus 88.62%, unchanged transfer 95.74% versus
+94.93%. All four intermittent lower gaps were positive. Of 144 settings,
+111 favored ARCI, 98 with a positive lower gap. There were 23 ties and
+10 losses. The weakest lower gap was −0.998246 points on unchanged OA
+201–300, barely clearing the −1 point guard. Peak cost upper bound
+19.96249. Independent and taskwise checks passed 648/648. Five
+whole-round sensitivity limits exceeded the independent thresholds.
+Replay with `python -m bench.combined_summary --spot-check` in the
+isolated validator. Use the full [qualification command](combined_qualification.py)
+only with separate, independently registered panels.
+
+The 432 stress alternatives favor K10 by 3.20 points on average.
+Without balanced swaps, ARCI trails on 209 of 216 conditions. Focus
+on 200 tasks at three points, where ARCI trails by 13.40 points.
+Never borrow the historical margin clearance to claim a stress win.
+
+[Removing futility stops](continuation_probe.json) on the 72
+independent no-swap alternatives raised power from 20.89% to 30.64%
+against K10's 29.16%. It cost 35.78 launches and exceeded the budget
+in 70 settings. At 0.75 of the margin even full continuation trailed
+in 22 of 24 settings, 15.67% versus 18.83%. This is a descriptive
+ablation of previously scored draws. Test small positive PASS slack
+with new forecast and stake choices before further retirement tuning.
+
+The combined qualification mock used three generated panels, four draws
+per cell and two workers. All 484 settings ran. Eight serial samples agreed.
+It returned a hold. This rehearsal cannot supply independent evidence.
+[Local verification](COMBINED_RESULTS.md#local-verification) passed 236
+validator tests, the 20/50-task guard and all 99 frozen hashes. Windows
+cannot collect the full POSIX suite. The next decision requires independent
+panels, external registration and native CI. No additional funding was
+needed. No live calls were made.
+
+## 2026-12-15 · PR 89 engineering and Centered v2.1
+
+**Hold production and live spending.** See [review](CENTERED_REVIEW.md),
+[readiness](centered_readiness.json) and [qualification](CENTERED_QUALIFICATION.md).
+All v2 development and transfer panels and seeds are spent for future
+confirmation. Never treat the old statistical screen as release evidence.
+The cold rebuild reproduced the lock and table bytes. Keep old locks,
+readers and raw receipts. The public Action and CLI support only the
+released rules. Replays use `bench.research` or `bench.centered_round`.
+
+The refined research candidate reached 91.36% correct at 13.48 mean
+launches against K10 at 90.52% and 20 in the primary development grid.
+It reached 88.94% vs 88.68% on transfer overall, but unchanged transfer
+fell to 93.06% vs 94.91%. Extra challenges were 87.93% vs 89.22%.
+The first candidate had slightly better cost and worse primary power.
+Do not retune to a single inspection of the worst cell. One of 504
+observed means was above 20 and 119 nominal upper limits exceeded 20.
+All 11 follow-up means were below 20, with three upper limits still above.
+Re-run the 20,000-case small guard and 2,048 registration traces on changes.
+
+The v2.1 rational oracle checked 512 campaigns, 3,497 complete rounds,
+1,816 shifted directions and 39,984 round boundary laws. Shared-wave
+stress yielded 23.57–27.88% task-level PASS at the boundary. Reject this
+deployment contract for dependent workloads. Explicit round mode needs
+246 or 163 all-tie rounds. Never switch on a prefix. The new V3 synthetic
+rehearsal used 6,904 barriers and 32,804 fake tickets, with zero API spend.
+No independent live eligibility or external timestamp is implied.
+
+## 2026-12-15 · Historical V8 decision, superseded
+
+**Keep v8 research-only.** The [scorecard](V8_SCORECARD.md) passed the
+original development checks. The review withdrew the preview conclusion.
+Native integration is one of several outstanding requirements.
+
+The [protocol](v8_protocol.json) and [lock](v8_lock.json) identify
+10.4 million fresh conditional simulations and four exact policies. Lock
+SHA-256 is `1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821`.
+The [kernel](../docs/STATISTICS_CENTERED_V2.md) projects each directional
+forecast before the next labels arrive. Preserve the zero-sum constraint,
+factor floor 1/2, threshold 40 and conservative missing-arm treatment.
+The 2.5% anytime bound per direction needs conditional task independence
+and the relevant conditional null at every reached round. Shared shocks
+and candidate-only faults can break those assumptions.
+
+Primary correct rates were 94.178% v8, 93.599% v7, 90.628% K10 and
+91.805% raw Tango. V8 gained 1.084, 4.980, 5.802 and 2.332 points over
+K10. All four simultaneous lower bounds were positive. Against v7 the
+pooled gain was 0.579 points with a lower bound of 0.387. Mean launches
+were 13.822, p95 29 and maximum 41. All 96 cost upper bounds passed,
+the largest at 19.760. Near-margin stress can take more than 20 launches
+on average. The 96% and 13-launch stretch goals remain open.
+
+Raw Tango led by 0.666 points on unchanged and 0.948 points on diffuse
+loss. V8 lost 0.913 points against v7 on transfer. In the OA 100-task
+two-point panel v8 lost 4.332 and 3.410 points against v7 on unchanged
+and diffuse, respectively. This setting accounts for 86.8% of all
+primary misses. Prioritize continuation value for those paths, keeping
+the budget tests and per-source comparisons. Use new seeds and panels.
+Never retune the current lock against its confirmation draws.
+
+The two real changes showed identical decisions across eight overlapping
+replays at 17.5 mean launches for v8 versus 14.75 for v7. The separate
+high-disagreement grid favored K10. The incident study reproduced all
+1,696,000 historical K10 outcomes in aggregate. A candidate-only outage
+at the average margin still yielded 80.95% PASS. The paired v2 runner
+records incomplete waves, timing and reservations. The synthetic
+pilot reconciled 32,804 tickets and spent **$0**. Follow the
+[open gates](TUNED_TODO.md#remaining-gates-and-next-experiments) before
+live collection. Verify balances again and stop before any top-up.
+
+## V8 research goal
+
+Continue from [the immutable v7 baseline](CENTERED.md). In retrospective
+analysis 32,369 of 41,190 primary misses were in the 100-task, two-point
+OA tool setting. The OA 100-task three-point diffuse setting regained 5.845
+points by letting the existing policy reach 20 rounds. Treat these as
+development findings. Original Tango exceeded 20 mean launches in nine
+primary settings and blocked 2,698 of 100,000 at one independent boundary.
+Keep its published thresholds alongside a separately calibrated comparison.
+
+The [v8 checklist](TUNED_TODO.md) requires nine simultaneous paired comparisons
+and budget bounds in all 96 power settings. Use fresh independent streams
+and count unresolved outcomes as misses. Preserve a separate status for
+the operational paired runner. No default promotion or green experimental
+paired exit. Stop before any additional funding.
+
+## 2026-12-15 · Centered research release
+
+The [goal and acceptance checks](TUNED_TODO.md) extend the sparse
+comparison to four shapes. Source SHA-256 for ARCI-research-experiments.zip
+is `607f74e5e9626f4b57406b82e6b4ebc83dc1710d3adf97882a480f59f695a9c5`.
+Its input ARCI-Research.zip is
+`3d4d79cfef1c947f62b8e7ff998fdafff79eb19f88f94154cf22191a2857f38d`.
+All 184 original Python sources matched before this work. Treat the
+verifier's historical campaigns as development evidence. Seven of 32
+centered means overran. The original centering simulation charged agentstats
+an extra launch. Use the verifier's fixed 20. The V4 budget study only
+tested 100 tasks at a two-point margin. The registered outage veto uses
+a strict drop of more than 25 percentage points from a fixed reference.
+Use existing funds within the approved study caps. Ask before any top-up.
+
+### Outcome and release position
+
+**Primary goal met. Keep v7 opt-in.** [The locked scorecard](CENTERED.md)
+and [validation notes](CENTERED_VALIDATION.md) separate simulation from
+real changes, software checks and the unpaid pilot rehearsal. Four
+initial development candidates failed. We added a rule that predicts
+only when at least twice the margin's share of tasks differs consistently.
+The final choice was locked before confirmation. Its canonical JSON
+SHA-256 is `78195e730ced87cce7e6637a376ed98460c40fafa952dd63087c54f92a62124e`.
+Preserve this lock and its streams for regression checks. Future changes
+need new development panels and unused confirmation streams.
+
+The four registered limits are 20, 16, 20 and 19 rounds in task-count
+then margin order. [The exact product](../docs/STATISTICS_CENTERED.md)
+keeps one predictable stake per direction across tasks, zero-sum shifts,
+a half-factor floor and threshold 40. Crossings are bounded by 2.5% per
+direction under the registered assumptions. Raw counts alone cannot
+replay v7. Keep previous schema paths unchanged. Do not deploy on
+shared-shock workloads assuming centering restored independence.
+
+Across 640,000 paired draws the correct-decision rate was 93.56% versus
+90.61% for K10. Gains on unchanged, swaps, diffuse and concentrated
+loss were 1.25, 3.83, 5.08 and 1.64 points. Simultaneous lower bounds
+were 0.51, 3.09, 4.34 and 0.90 points. Swaps improved by 31.75 points
+over Sparse. The 14.25 mean, 19.7395 worst primary mean and 41 maximum
+met the scorecard. 17.93% of individual runs exceeded 20. One cell
+lost, Tango led on two endpoints and seven of 48 held-out Gate 2 means
+exceeded 20. Shared arm shocks caused 27.46% BLOCK under zero mean
+change in the separate Centered stress test.
+
+The registered kernel matched 2,048 extra simulator decisions and costs.
+The running-average mixture was slower and less decisive on these
+software-check streams. Keep it offline. The independent boundary study
+covered 800,000 campaigns. Separate reproduction matched one million
+previous draws, 20,000 small-suite decisions, all V4 results, the original
+centered oracle and the randomized incident study. Seven historical changes
+were recovered. All three methods tied across the eight nested replays on
+two real tool changes. The 96-task suites remained descriptive.
+
+The separate [paired runner](../docs/PAIRED_CHANGE.md) uses secret
+committed assignments, synchronized launch windows and a strict veto
+for a baseline drop greater than 25 points from the fixed reference.
+Its claims are conditional on the reached environments. Do not use it
+as a green CI signal. Native POSIX checks remain open. Only the
+[offline pilot](PAIRED_PILOT.md) ran. Its 32,804 synthetic reservations
+sum to $19.9744 at theoretical ceilings and spent **$0**. Current balance
+and prices are unverified. Neither an added deposit nor another API key
+would resolve the missing native tests and live isolation checks.
+
+[Verification commands](CENTERED_VALIDATION.md#windows-verification)
+returned 1,220 passed and 32 skipped in the portable selection and 175
+passed and two skipped in the isolated validator. The sets overlap.
+The older Action suite had 49 passes and 25 failures on Windows. Keep
+its POSIX run open. All 99 frozen entries matched and Ruff and strict
+basedpyright were clean on 39 Python files. No deployment or publication.
+
+## 2026-12-15 · Starting point
+
+The goal is to beat the fresh agentstats 0.14.0 curated no_regression gate while retaining the registered complete-round guarantee. See [the prior comparison](TUNED.md), [the proof](../docs/STATISTICS_TUNED.md) and [the todo list](TUNED_TODO.md).
+
+The prior 6,000-draw pilot used 100 and 200 tasks and margins of 2 and 3 points. Policy C passed unchanged versions 41.35% of the time against 49.95% for agentstats. At twice the margin it blocked 37.10% against 45.75%. No adaptive policy was promoted. Default v1 and opt-in tuned v4 remain available.
+
+Keep the 20-launch mean on each power endpoint and 41 absolute maximum including discovery. Boundary costs are separate. Use the same policy for every truth at a given task count and margin. A win needs at least two percentage points on both macro averages, both simultaneous lower bounds positive, no cell down more than three points, and separate calibration and small-suite checks. Never spend provider balances on this simulation.
+
+Working files live under bench/ and runs/. Use .venv/Scripts/python.exe for ARCI, .venv/validator/Scripts/python.exe for the isolated stats dependencies on Windows. Do not change frozen files. The Windows checkout uses CRLF, while recorded hashes use LF. The earlier assessment found 34 Windows path-format failures in test_outcomes.py on both original and modified code. Linux passed all 123 tests there.
+
+## 2026-12-15 · Before confirmation
+
+The chosen policy uses separate cost-aware Bellman recursions for PASS and BLOCK. Both use the previous complete round. A zero stake retires the direction permanently. Two retired directions stop with INCONCLUSIVE. The four policy hashes are frozen in [bellman_lock.json](bellman_lock.json), SHA-256 b9eae4238396534a5557a7bcb2e64b108107250fdc25b78baf79f27daf0dc5c0 over LF bytes.
+
+On the original 500 trials per cell, PASS averaged 56.10% and BLOCK 51.15% against 49.95% and 45.75%. We selected the method before generating confirmation. Confirm on the independent arci-bellman-1 confirm streams, 20,000 per power cell and 100,000 per boundary cell. Apply the original simultaneous one-sided paired Hoeffding lower bounds and the eight Bonferroni-adjusted Wilson calibration diagnostics. Costs apply separately to each power endpoint. Keep smaller suites on the existing default and verify against v1. No post-confirmation tuning on these streams.
+
+## 2026-12-15 · Confirmation complete
+
+**Goal met for the primary synthetic comparison.** See the [report and rerun commands](BELLMAN.md), [locked counts](bellman_results.json), [input manifest](bellman_manifest.json) and [proof](../docs/STATISTICS_BELLMAN.md). The 120,000-draw second development run preceded the 560,000-draw holdout. All eight power comparisons favored Bellman. Unchanged PASS was 57.895% vs 50.546% and regression BLOCK was 51.065% vs 45.476%. Simultaneous lower bounds on the gains were +6.388 and +4.628 points. Every power mean was between 19.081 and 19.635 launches, with a maximum of 41. The largest boundary mean was 22.699, reported separately. The largest boundary error was 1.911% per direction.
+
+The isolated validator used agentstats 0.14.0, NumPy 2.5.5 and SciPy 1.18.1. All 12,000 additional installed-gate checks agreed with the batch computation. The raw arrays are local to runs/bellman-confirm. The manifest hash on Windows is 783c10aa1c2b5ea67d8d85c0bd90f3aaea410576f7f1e1634069c6e008965055. Do not select a new rule on these streams and present a rerun as new confirmation.
+
+Use `--rule bellman --margin .02 --max-rounds 20` for 100 or 200 tasks, with .03 also supported. The policy ID is bellman/1. Rule and decision use schema v5, report v4, planner v5. Both stakes are selected before each complete round. The crossing threshold stays at 40. A retired direction stays retired. Keeping the old default preserved 20,000 archived small-suite verdicts and stop rounds. The focused Windows tests finished with 1,061 passed and 15 skipped, and the isolated validator suite had 22 passes. Native POSIX campaign tests remain a release check.
+
+**Limits and future research.** No release was published and no API spend occurred. [Archived tool resampling](bellman_history_results.json) averaged 23.13 and 24.60 launches across the two power conditions. A shared incident caused 15.50% wrong PASS, outside the pair-independence contract. Keep the default unchanged. A follow-up should test a policy for low disagreement with new holdout streams, and use a separate round-level design for shared disruptions. Any live study needs its own registration and spend controls.
+
+## 2026-12-15 · Low-disagreement goal
+
+Use both pinned historical tool panels, 100 and 200 tasks, margins of 2 and 3 points. Keep the old equal-weight averages for correct PASS under no change and correct BLOCK at twice the margin. Aim to improve both with simultaneous positive one-sided 95% lower bounds on the paired differences. Require at most 20 mean launches separately in all 16 power cells, up to 41 including discovery. Flag every losing cell and any gain limited by near-perfect comparator power. Report margin and incident results separately. New streams resample the same 32 archived rounds per panel. They provide fresh Monte Carlo draws only. Retain the 2.5% directional bound under the registered independent-task assumptions.
+
+## 2026-12-15 · Low-disagreement results
+
+Registered [sparse/1](sparse_lock.json), LF digest
+`41405e7abd58dbb287324902591a47a3d2b44d2e3d1968a33a2ef1c9e8c4cbbf`.
+See [the results and commands](SPARSE.md), [the contract](../docs/STATISTICS_SPARSE.md)
+and [registration](SPARSE_PROTOCOL.md). The policy switches tables using
+only prior completed rounds, with a terminal near-margin stop for futility.
+A 200-task campaign starts with 5/9 PASS and 4/5 BLOCK wealth. Both
+thresholds remain 40. Schema v6 uses `--rule sparse` with the same supported
+sizes, margins, horizon and independent-pair contract as Bellman.
+
+The locked primary comparison passed on [440,000 resamples](sparse_results.json).
+Sparse led in 12 of 16 power settings and tied four at 100%. Correct PASS
+96.384% vs 94.927%, correct BLOCK 91.696% vs 85.664%. Simultaneous gain
+lower bounds +0.778 and +5.352 points. Mean launches 11.66 and 15.40,
+13.53 overall. Largest mean including diagnostics 19.5727, max 41.
+All 8,000 extra gate checks matched. The original chronology tied 8/8
+PASS at 11.25 vs 20 mean launches. [Independent boundary checks](sparse_guard_results.json)
+used 160,000 campaigns. Largest raw error 1.765%. Prior Bellman
+560,000-draw results reproduced. Retain the old default.
+
+Separate task ranks 201–400 had one mean overrun at 20.208. The
+[31-launch sensitivity check](sparse_cap_results.json) reduced that
+one overrun but lost PASS power and two additional settings still missed
+the ceiling. Do not promote it as a fix. In the primary shared-incident
+stress wrong PASS was 36.07% vs agentstats 10.20%. Independence fails
+there. Never claim universal superiority or a hard per-campaign cap of 20.
+
+The [Banking77
+run](sparse_live_results.json) stopped with two timeouts and no usable
+head-to-head. The separate [CLINC150 run](sparse_clinc_results.json)
+completed all 8,000 requests. All 12 verdicts tied. The eight power
+checks averaged 13.25 vs 20 launches. Exploratory [resampling](sparse_panel_results.json)
+on that panel gave +1.64 points PASS and +7.05 BLOCK. It is a conditional
+estimate. Reproduce with `python -m bench.sparse_panel` in the validator.
+Neither study should be restarted. No collection or spending is authorized by this record.
+
+Focused tests 1,108 passed and 22 skipped on Windows. The separate validator
+had 55 passes. Native POSIX process cleanup remains a release check.
+No new dependencies, frozen changes or publication.

@@ -172,7 +172,7 @@ def _parser(
     if name in ("centered", "centered-v2"):
         purpose = " for persistent task effects (experimental)"
     parser = _Parser(
-        prog="arci plan change",
+        prog="python -m bench.research plan change" if tuned else "arci plan change",
         description=(
             f"Project the {name.capitalize()} rule{purpose} with separate predictable stakes "
             "and early futility stopping. Use 100 or 200 tasks, --margin .02 or .03, "
@@ -348,8 +348,6 @@ def _pilot(root: Path) -> OutcomeDecision:
         known = OutcomeRule.model_fields.keys() | IntervalRule.model_fields.keys()
         location = field if field in known else "<root>"
         raise ValueError(f"rule.{location}: invalid campaign rule") from None
-    if isinstance(rule, change_tuned.TunedRule):
-        raise ValueError("pilot projection is not available for the tuned rule")
     if isinstance(rule, IntervalRule):
         # Record 0030: projection for the interval rule is not part of that record.
         raise ValueError("pilot projection is not available for the interval rule")
@@ -1664,6 +1662,8 @@ def _tuned_plan(options: _Options) -> _TunedPlan:
         plan_schema,
         dict(
             schema_version=rule_schema,
+            research_only=True,
+            eligible_for_ci=False,
             alpha=ALPHA,
             margin=margin,
             cluster=cluster,
@@ -1673,7 +1673,7 @@ def _tuned_plan(options: _Options) -> _TunedPlan:
             simulations=inputs.simulations,
             **({"swaps": options.swaps} if options.rule in ("centered", "centered-v2") else {}),
             **(
-                {"sensitivity": options.sensitivity, "preview_enabled": centered_v2.PREVIEW}
+                {"sensitivity": options.sensitivity, "preview_enabled": False}
                 if options.rule == "centered-v2"
                 else {}
             ),
@@ -1719,6 +1719,7 @@ def _tuned_markdown(plan: _TunedPlan) -> str:
     )
     lines = [
         f"# {name.capitalize()} change plan",
+        "Research only. This projection cannot be used as a CI decision.",
         "",
         f"{rule['n_tasks']} tasks, margin {rule['margin']}, cluster {rule['cluster']}. "
         f"Assumed disagreement {plan.differ} and error rate per arm {plan.error_rate}.",
@@ -1749,8 +1750,7 @@ def _tuned_markdown(plan: _TunedPlan) -> str:
             )
     if name in ("bellman", "sparse", "centered", "centered-v2"):
         ceiling = (
-            "Registration allows 41 launches including discovery. "
-            "The policy can impose an earlier stop."
+            "The launch maximum below includes discovery and the policy stop."
             if name in ("centered", "centered-v2")
             else "The hard maximum including discovery is 41 launches."
         )
@@ -1799,7 +1799,8 @@ def _tuned_markdown(plan: _TunedPlan) -> str:
                 lines.extend(
                     [
                         "",
-                        f"The policy stops by round {row.policy_stop_round}. "
+                        f"The policy stops by round {row.policy_stop_round} "
+                        f"({row.max_launches} launches). "
                         f"Median launches {row.median_launches}. Probability of exceeding 20 "
                         f"launches {_decimal(row.probability_above_20)}. "
                         f"Mean task runs including discovery {_decimal(row.mean_task_runs)}.",
@@ -1841,6 +1842,10 @@ def _tuned_markdown(plan: _TunedPlan) -> str:
 
 
 def main(argv: list[str]) -> int:
+    return _project(argv, research=False)
+
+
+def _project(argv: list[str], *, research: bool) -> int:
     # argparse recognizes negative integers and decimals as values, but treats -1/2
     # and -1e-3 as flags. Bind those spellings so domain errors get the same exit 3.
     args: list[str] = []
@@ -1883,6 +1888,9 @@ def main(argv: list[str]) -> int:
             ),
             None,
         )
+        if (single_margin is not None) != research:
+            print("error: unsupported rule", file=sys.stderr)
+            return 3
         parser = _parser(
             extended=extended or interval, interval=interval, single_margin=single_margin
         )
