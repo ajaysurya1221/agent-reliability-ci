@@ -2,7 +2,28 @@
 
 ## Apex program, started 16 December 2026
 
-**Status — setup and protocol complete. No new research result yet.** A new lead took
+**Status at the last checkpoint — review and limits computed, candidate stage not
+started.** If you are resuming after a lost container, start from
+[the working notes](apex_notes/README.md): they hold every agent report, the scratch
+code and the commands to rebuild both environments.
+
+- **Any valid test, independently confirmed.** On the 72 no-swap independent-draw
+  workloads the ceiling averages 37.6% correct, against 29.2% for K10 and 26.0% for
+  `slack_stop`. No workload is provably unwinnable. See [the ceilings](apex_limits.json).
+- **This kernel knowing the law, independently confirmed.** It averages 32.2%. At 200
+  tasks and 0.75 times the margin K10 beats it in all 10 workloads by about 2 points. See
+  [the kernel oracle](apex_kernel.json).
+- **Float prototype of the joint controller, check pending.** Held to the launch budget
+  on all 1,084 settings it gains 0.85 points without swaps and 0.49 pooled, and loses
+  1.18 points on historical workloads. Table stakes and the mixture kernel add nothing.
+  The gain comes from stopping only. Do not build it as specified.
+- **Review computations for mathematics, numbers and design, checks pending.** The
+  modules are `bench/apex_review_*.py`.
+
+Still to do: read the four pending checks, write the review and limits reports, redesign
+the candidate, then the preregistered selection and scored run.
+
+**Earlier status — setup and protocol complete.** A new lead took
 over at `72b36803`. Read [the protocol](APEX_PROTOCOL.md) and [the todo](TUNED_TODO.md).
 The owner decided three things. A committed-coin verdict and a 1/40 bound at 200 tasks
 are labelled secondaries only. Selection keeps the pooled lead positive and all 144
