@@ -144,3 +144,103 @@ chronology. The pull request's push record is the external reference.
   has its own cost check and its own boundary errors, including shared rounds.
 
 Neither enters the main scorecard, the selection rule or any goal above.
+
+## Amendment 1, 16 December 2026: finalists, registered before any selection draw
+
+This section is added after the review, the limits study and three prototypes, and before
+any draw on `apex/1/development` or `apex/1/scored`. Nothing above is edited. Every number
+in this section comes from tuning or review streams and is not evidence.
+
+### What the prototypes showed
+
+| Prototype | Tuning-stream result | Decision |
+|---|---|---|
+| Joint stake and stopping controller from a surrogate | +0.86 without swaps only after re-pricing; historical settings up to 5 points below K10 | rejected |
+| Size-free forecaster with projection retirement (`apex_b`) | −6.4 on the 432 alternatives against the previous policy; about 95 of 144 historical settings more than one point below K10; mean above 20 launches on laws its tuning family lacked | rejected |
+| Refit of the previous policy's stopping (`slack_plus`) | +0.62 on the 432 and +0.69 without swaps against the previous policy; guard setting about −0.2 against K10; peak mean 19.49 launches | kept |
+| Previous policy with every retirement cut raised by one integer | about +0.5 without swaps with no fitted number; cannot lose a campaign the previous policy wins | kept |
+
+The checker of `slack_plus` found that about +0.4 of its +0.69 comes from using launches
+the previous policy left unspent at its most expensive setting. Candidates are therefore
+compared at the same peak cost.
+
+No candidate that holds the launch mean outside the 1,084 settings survived. The goal row
+"size-free variant at least level with the previous policy" has no candidate. The
+out-of-family suite is still run and reported for the selected map.
+
+### Candidates
+
+All candidates keep the previous policy's stakes, forecaster, shifts and capitals
+unchanged. They differ only in when a campaign is retired as inconclusive. Retirement
+freezes both wealths, so the directional bounds are unchanged.
+
+1. **`slack_stop`.** The [previous policy](slack_stop.py), unchanged.
+2. **`shift(e, l)`.** The previous policy with every finite cut raised by the integer e at
+   looks 2, 3, 4 and 5 and by the integer l at looks 7, 9, 12 and 16. Each of e and l is
+   between −12 and +16.
+3. **`plus(e, l)`.** The `slack_plus` prototype exactly as archived in
+   [the working notes](apex_notes/scratch-src-2.tar.gz) (`pol_final_<n>_<m>.npz`): integer
+   corrections to 11 of the 39 retirement-effect blocks and ten futility looks at rounds
+   6, 8, 10, 11, 13, 14, 15, 17, 18 and 19. The same two shifts may be applied to its cuts.
+   Its fitted integers are not refitted.
+
+The candidate list is a lock file with a digest, committed with the development
+registration. It holds at most 12 candidates per design. The shifts are chosen on the
+domain `apex-tuning/3`. A candidate enters the lock only if its largest mean cost over the
+design's settings is at most 19.6 launches on at least 20,000 tuning draws per setting.
+
+### Streams, counts and legs
+
+- **Selection.** Domain `apex/1/development`, 20,000 campaigns per setting, with the
+  second stage of criterion 3 as fixed above. The selection rule above is unchanged.
+- **Scoring.** Domain `apex/1/scored`. 300,000 campaigns for each historical setting and
+  60,000 for each other setting, the counts of the previous study. One run.
+- **Legs.** The selected map, the previous policy and K10 are scored on the same draws.
+  The simultaneous inference, the error allocation and the pass rules are those of the
+  previous protocol, applied to the selected map against K10. Comparisons with the
+  previous policy are descriptive.
+
+### Registered supplements
+
+None of these enters the main scorecard, the selection or any goal.
+
+1. **Precision run for near-guard historical settings.** Domain `apex/1/deep`. Every
+   historical setting whose selection estimate against K10 is below −0.15 points gets
+   3,000,000 campaigns. The purpose is to place the true gap against the −1 guard, which
+   300,000 campaigns resolve only to about ±0.35.
+2. **Error-matched K10.** K10 with one critical value per design, the smallest that keeps
+   its false PASS rate at or below the contract bound in every exact-margin setting with
+   independent task draws. The value is set on the selection stream and applied to the
+   scored draws. At 200 tasks a second line uses 2.5%.
+3. **Committed coin** for the selected map, as expected credit on the scored draws.
+4. **1/40 at 200 tasks** for the selected map, on the scored seeds of the 200-task settings.
+5. **Out-of-family suite `apex-oof/1`** for the selected map, the previous policy and K10.
+
+### Disclosures
+
+- Five deterministic laws used to tune the rejected `apex_b` nearly replicate
+  concentrated-loss cells of `apex-oof/1` on population B. `apex_b` is not a candidate. No
+  finalist was fitted or chosen on any out-of-family law.
+- The mean launch requirement is defined on the 1,084 settings. A deterministic rule whose
+  mean is at most 20 under every possible law must stop every campaign by launch 20,
+  because a law may put all its mass on one path. Outside the 1,084 settings mean cost is
+  therefore reported as a sensitivity. On review-stream laws the previous policy reached
+  about 30 launches and `slack_plus` was slightly worse.
+- `slack_plus` adds 1,140 fitted integers per design to the previous policy's roughly
+  6,200, fitted on the benchmark's own laws, with a fitting target specific to the guard
+  setting. It is an in-family candidate.
+
+### Expectations, stated before the draws
+
+- 432 alternatives against K10: +4.0 to +4.6.
+- 216 alternatives without swaps: −1.9 to −2.4. The −1.5 goal is expected to be missed.
+  The limits study did not prove it unreachable, so it stays as stated.
+- Guard setting: about −0.2. All 144 historical settings are expected to clear the guard.
+- Against error-matched K10 without swaps and with independent task draws: about level at
+  100 tasks.
+
+### Seeds
+
+Each registration names a round of the drand default chain at least 20 rounds later than
+the latest round when the registration is written. The seed is the SHA-256 of the
+registration digest followed by that round's randomness in hexadecimal.
