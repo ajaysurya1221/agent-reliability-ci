@@ -31,8 +31,12 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [x] Settle whether the 20-launch mean applies outside the benchmark. A mean bound under
   every law equals a hard stop at launch 20, so it stays a benchmark requirement and
   outside cost is reported as a sensitivity. Confirm with the owner in the final report.
-- [ ] Build exact locked finalists (previous policy, cut shifts, the refit) and the
-  registered harness; check both independently.
+- [x] Build exact locked finalists (previous policy, cut shifts, the refit) and the
+  registered harness; check both independently. Result: 37 candidates locked, exact
+  audit with 0 mismatches, harness draws equal to the previous study's on 754,800
+  campaigns. Five defects found by the checkers and fixed before registration.
+- [x] Amend the protocol with the lock and every reading the code registers.
+- [x] Register the development run against a future drand round and push it first.
 - [ ] Register, select on the selection stream, then score once on a fresh stream, with
   the precision run for near-guard historical settings.
 - [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.

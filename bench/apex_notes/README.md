@@ -40,3 +40,16 @@ PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
 - Next: check the build, commit, register the development run (drand round at least 20
   ahead), run selection, register and run the scored run, the precision run, the
   out-of-family suite, then write `bench/APEX_RESULTS.md`.
+
+## Checkpoint, 16 December 2026, 21:45 UTC
+
+- Build checked and committed (`8ab9f640`): lock `7a568ab6…`, harness, Amendment 2.
+- Development registered (`a70a04dddd6a`, drand round 6734240) and pushed (`b4c5e568`)
+  at 21:42:35 UTC, when the latest round was 6734211.
+- To resume any phase after a restart: `bench/apex_notes/run_phase.sh eval MODE ROUND DIR`.
+  The seed follows from the registration and the round, so a rerun gives the same pack.
+- Order: development, development2 (if the registration lists settings), `bench.apex_select`,
+  scored, deep, `bench.apex_oof`, `bench.apex_summary --spot-check`. Commit and push every
+  registration before its round exists, and every pack when it is written.
+- From here on every `bench/apex_*.py`, the lock and `APEX_PROTOCOL.md` are pinned. Do not
+  edit or reformat them.
