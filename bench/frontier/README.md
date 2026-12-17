@@ -35,6 +35,21 @@ These are selection observations without a confirmatory interval. K10's raw
 lead at 0.75× remained 1.963 points. Winning the dedicated average did not
 establish leadership on the embedded or 0.75× workloads.
 
+The hybrid arm spent 18,706,282 launches across all nine panels (18.6597
+per campaign). A second run using four workers in place of six reproduced
+all nine tape digests and the entire result byte for byte. Its SHA-256 is
+`9212f64f46021866b0a49827fc9660996e92d70e2a062283945a5ae59509f2dc`.
+An independent sum of the archived position counts agreed with the decision.
+Replaying identical code establishes reproducibility. The next proposal
+still needs independent implementation review.
+
+Two separate analyses inform [future research](design/README.md). A fixed
+lottery among the recorded ARCI policies has at most 0.116 points of joint
+slack on the two development targets. A [new analytical wager](design/RESERVE.md)
+can preserve evidence on a miss. Its estimated nine-round benefit is 0.21 to
+0.59 points on known single-direction working models. Neither result can
+rescue this proposal.
+
 The [prospective selection protocol](SELECTION.md) froze one candidate and a
 retain-incumbent option. The [registration](evidence/selection_lock.json)
 was [pushed](evidence/selection_activity.json) at 18:15:33 UTC on December 17,
@@ -108,7 +123,8 @@ for the eligible ablations. We never use the screen to tune these choices.
 The [rival replay](evidence/rivals.json) regenerated the three primary tapes,
 reproducing the raw K10 counts. The independent [predictable betting policy](competitor.py)
 achieved 28.47%, 28.82% and 29.50% respectively. The fixed-look comparator
-calibrated to the directional limits reached 37.86%, 37.94% and 38.47%.
+with law-specific PASS-only calibration reached 37.86%, 37.94% and 38.47%.
+Calibrating both directions on those laws gave 38.92%, 38.99% and 39.60%.
 Calibration on known laws does not certify anytime validity on every law.
 Raw K10 produced false PASS of 3.316% on D and 2.784% on B at the same tilted
 exact-margin witnesses, versus the 1/72 ARCI limit in these 200-task cells.

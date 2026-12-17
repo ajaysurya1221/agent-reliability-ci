@@ -1,5 +1,32 @@
 # ARCI small-suite project memory
 
+## Low-disagreement frontier, 18 December 2026
+
+**Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
+on `codex/low-frontier` is stacked on #95 at 844f5251. [Registration](frontier/SELECTION.md)
+commit 5f195b66 appeared 147 seconds before drand 6736682. Both historical
+signatures and the new BLS signature verified. The fresh 1,002,496-campaign
+screen and full replay with a different worker count were byte-identical.
+An independent position recount found one miss. Hybrid had 2,170 correct
+BLOCKs on 14,400 B/200/2 at 1.25× versus ledger Apex 2,348, a shortfall of
+178 against 144 allowed. No rescue, confirmation, live study, merge or
+default change. No provider credits used.
+
+Dedicated hybrid reached 43.404% versus PR #95 42.730% and raw K10 42.351%.
+At 0.75× it reached 27.891% versus 26.488% and 29.854%. Embedded hybrid
+trailed K10 by 2.783 points. Dedicated mean launches were 19.359 with
+observed peak excess 60. The [complete decision](frontier/README.md)
+separates development from selection, including the ten high development
+sample means and the follow-up on eleven positions. The published screen
+is excluded from training, model selection and qualification.
+
+The [next research direction](frontier/design/RESERVE.md) is a certified
+way to keep capital after a miss. Gains in one-direction working models
+do not establish campaign performance. See [the editable checklist](frontier/TODO.md).
+The [offline pilot replay](frontier/pilot/README.md) now binds history and
+routes from genesis. A trusted runner, independently reviewed production
+replay, actual billing and prospective reference campaigns are still required.
+
 ## Low disagreement, 17 December 2026
 
 **Scored. Simulation passed. Research only.** [PR 95](https://github.com/ajaysurya1221/agent-reliability-ci/pull/95)

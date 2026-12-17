@@ -13,7 +13,14 @@ or ship this candidate. All later gates below are for a future eligible rule.
 - [x] Compare current-prefix adaptation, scaled history, hybrid routing and retirement using new development draws.
 - [x] Verify exact scalar decisions, prefix invariance, accounting, error handling and independent replay.
 - [x] Publish the [locked selection](SELECTION.md) on [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96) before the public seed.
-- [ ] Verify the beacon, run the screen, repeat the full calculation and publish the decision.
+- [x] Verify the beacon, run the screen, repeat the full calculation and publish the decision.
+
+## Next research proposal
+
+- [x] Bound what a fixed lottery over existing policies can do using [development counts only](design/README.md).
+- [x] Check whether carrying evidence through a miss is feasible with exact prices. See the [analytic tests and limitations](design/RESERVE.md).
+- [ ] Analyze joint PASS and BLOCK continuation on independent development laws, including vetoes, nonstationarity and retirement. Compare against within-campaign routing on sustained regime changes.
+- [ ] Decide whether a materially different method merits a new proposal. Keep this screen out of the tuning and qualification data.
 
 ## Independent qualification
 
