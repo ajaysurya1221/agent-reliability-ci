@@ -5,8 +5,8 @@
 audit the registered Apex head-to-head. Decide what is safe to promote.
 Keep the production command on its released statistical rules.
 
-**Status on 17 December 2026** — Implementation in draft review. Offline
-scoring and full CI are running. The prospective shadow gate is open.
+**Status on 17 December 2026** — Full CI passed on both production branches.
+Offline scoring is running. Review and the prospective shadow gate are open.
 
 Edit these checkboxes as evidence arrives. Keep the [project memory](TUNED_LTM.md)
 and [small-suite backlog](TUNED_TODO.md) in sync. Record missed thresholds
@@ -29,8 +29,9 @@ as measured outcomes. A completed experiment can have a failed gate.
 - [x] Stress the real SQLite store locally with 1,000 synthetic admissions,
   14,266 debits and an exhaustive audit of 500,500 windows. Worst excess was
   exactly 60. This checks accounting only. It cannot qualify as real traffic.
-- [ ] Confirm full CI for the final core and integration commits, with
-  unmodified frozen hashes. Check the diff against the latest main.
+- [x] Confirm all 21 jobs passed on each of the [core](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971747725)
+  and [integration](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971749765)
+  commits. Verify 99 unchanged frozen hashes and clean diffs against main `874b355f`.
 - [ ] Obtain a separate review of storage, cancellation and deployment trust.
   Merge the core first when approved. Retarget only the CLI changes to main,
   then recheck the final combined revision.

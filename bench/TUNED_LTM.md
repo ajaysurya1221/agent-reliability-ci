@@ -38,6 +38,11 @@ even a full bank cannot fund all three long runs. See [the proof](APEX_COST_RD.m
   6734936 processed 1,000 synthetic SQLite admissions, including errors and
   cancellations. All 500,500 windows were checked independently. Total
   debits 14,266, worst excess 60, closing credit 36. This tests storage only.
+- Full CI passed all 21 jobs on each branch. Core run `49971747725` passed
+  8,215 tests on Python 3.11 and 8,223 on 3.14. Combined CLI run `49971749765`
+  passed 8,264 and 8,272 respectively. Both had 37 and 29 skips. CodeQL
+  and workflow audit passed on the core. The 120 focused POSIX checks passed
+  in `49971757247`. Verify again on the actual main-target revision.
 - Watch filesystem trust. A hash chain cannot detect rollback of the entire
   database. The scheduler must record its own stream ID and last settled head,
   supply immutable unique IDs and stop on mismatch. Keep the owner file,
