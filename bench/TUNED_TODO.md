@@ -1,5 +1,12 @@
 # Todo for the small-suite comparison
 
+## Low disagreement, 17 December 2026
+
+Follow the [active checklist](LOW_TODO.md) and [registered design](LOW_PROTOCOL.md).
+The target is a measured improvement over ledger Apex and at least parity with
+raw fixed-look K10 subject to all 1,084 cost screens and exact validity.
+The previous production review and shadow requirements remain independent.
+
 ## Launch ledger, 17 December 2026
 
 **Decision** — The [registered study](LEDGER_RESULTS.md) missed low-disagreement

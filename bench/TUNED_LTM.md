@@ -1,5 +1,20 @@
 # ARCI small-suite project memory
 
+## Low disagreement, 17 December 2026
+
+The [protocol](LOW_PROTOCOL.md) builds on 60019a8c, the ledger study. Keep
+the operational budget and directional capitals unchanged. The registration
+separates development, K10 calibration, selection and confirmation. A common
+price applied to every stream overspent on some mixed benchmark cells.
+The new scalar controller chooses its branch from 16 previous observed
+prefixes before taking any bets. Budget and history persist across switches.
+Never use this branch in CI. Treat every unconfirmed lead as exploratory.
+
+Read [development](LOW_DEVELOPMENT.md), [K10](LOW_K10.md), [certificates](LOW_LIMITS.md)
+and the [editable checklist](LOW_TODO.md) before extending this work.
+The 53.0064% oracle envelope does not justify a forecast. No paid calls or
+fresh real agents are inputs to these experiments.
+
 ## Launch ledger, 17 December 2026
 
 **Scored. Keep Apex in research.** [Results](LEDGER_RESULTS.md) on 112,960,000

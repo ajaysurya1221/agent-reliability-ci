@@ -1,0 +1,121 @@
+name: Low-disagreement research validator
+
+on:
+  push:
+    branches: [codex/low-disagreement]
+  pull_request:
+    branches: [codex/launch-ledger-study]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: low-research-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validator:
+    if: github.event_name != 'pull_request' || github.head_ref == 'codex/low-disagreement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      PYTHONPATH: "src:."
+      GIT_NO_LAZY_FETCH: "1"
+      GIT_NO_REPLACE_OBJECTS: "1"
+    steps:
+      - name: Check out all history including study/gate-2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the frozen files and pinned Gate 2 data
+        run: |
+          gate=9b4f9a02660aadc02500aa3897efb6c45c7c1663
+          git cat-file -e "$gate^{commit}"
+          git cat-file -e "$gate:plan/exec/v2/study/gate-2/HASHES.sha256"
+          sha256sum --quiet -c FROZEN.sha256
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - name: Install the isolated numerical validator and locked lint tools
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: \
+            numpy==2.5.5 scipy==1.18.1 agentstats==0.14.0 pydantic==2.14.4 \
+            pyyaml==6.0.5 pytest==9.2.0 ruff==0.16.8 basedpyright==1.40.1 \
+            nodejs-wheel-binaries==24.19.0 types-pyyaml==6.0.12.20260906
+      - name: Check formatting, lint and strict types
+        run: |
+          ruff format --check bench/low_*.py tests/unit/low
+          ruff check bench/low_*.py tests/unit/low
+          basedpyright bench/low_*.py tests/unit/low
+      - name: Verify the registered validator, panel digest and finite bounds
+        run: |
+          python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'
+          python -m bench.low_limits --check bench/low_limits.json
+      - name: Run the research tests with the installed comparator
+        run: |
+          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low | tee "$RUNNER_TEMP/low-tests.log"
+          if grep -q '^SKIPPED ' "$RUNNER_TEMP/low-tests.log"; then
+            echo "::error::The research validator skipped tests"
+            exit 1
+          fi
+      - name: Verify each published registration and beacon against current inputs
+        run: |
+          python - <<'PY'
+          from bench import ledger_study as ledger
+          from bench import low_study as study
+
+          # A registration may precede its public beacon. Never accept a
+          # later artifact when a prerequisite is missing or redirected.
+          chain = [
+              study.HERE / name for name in (
+                  "low_selection_registration.json", "low_selection_beacon.json",
+                  "low_selection.json.gz", "low_registration.json",
+                  "low_beacon.json", "low_results.json.gz",
+              )
+          ]
+          present = [path.is_file() for path in chain]
+          if any(p.is_symlink() or p.exists() and not p.is_file() for p in chain):
+              raise ValueError("invalid study artifact")
+          if present != sorted(present, reverse=True):
+              raise ValueError("missing prerequisite for a published study artifact")
+          # Confirmation registration itself checks the full selection summary,
+          # recomputes its winner and binds the two stages to distinct rounds.
+          if present[2] and not present[3]:
+              first = study._read(chain[0])["protocol"]["round"]
+              # Only exercise the ordering guard. No new round is registered.
+              study._selection(first + 1)
+          for stage, i in (("selection", 0), ("confirmation", 3)):
+              if present[i + 1]:
+                  study.identity(stage)
+              elif present[i]:
+                  saved = study._read(chain[i])
+                  rebuilt = study.register(saved["protocol"]["round"], stage)
+                  if ledger.encode(saved) != ledger.encode(rebuilt):
+                      raise ValueError(f"changed {stage} registration")
+          print("Verified published artifacts through", chain[sum(present)-1].name if any(present) else "development")
+          PY
+      - name: Audit the recorded confirmation when published
+        run: |
+          if [[ -f bench/low_results.json.gz ]]; then
+            python -m bench.low_audit bench/low_results.json.gz
+          else
+            echo "Confirmation results pending. No qualification claim."
+          fi
+      # The push also fires for updates to an open PR. Replay the 5,304
+      # separate trial campaigns once on the PR or by manual request.
+      - name: Replay only the independent smoke trial
+        if: github.event_name != 'push'
+        run: |
+          python -m bench.low_study run --stage trial --root "$RUNNER_TEMP/low" --workers 2
+          python -m bench.low_study summarize --stage trial --root "$RUNNER_TEMP/low"
+          python -m bench.low_study verify --stage trial --root "$RUNNER_TEMP/low"
