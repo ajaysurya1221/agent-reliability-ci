@@ -11,7 +11,7 @@ Simulation alone cannot authorize CI.
 - [x] Build predictable stake and retirement rules and a separate terminal bet.
 - [x] Compare development-only ablations, including frozen Apex.
 - [x] Test scalar, vector, missing, ledger, deadline and anti-leakage behavior.
-- [ ] Lock finalists, score once on independent selection and freeze one policy.
+- [x] Lock finalists, score once on independent selection and freeze one policy.
 - [ ] Publish the confirmation registration before obtaining new randomness.
 - [ ] Run all 133,440,000 paired campaigns and independently audit the results.
 - [ ] Publish successes, misses and subgroup costs. Update the research memory.
