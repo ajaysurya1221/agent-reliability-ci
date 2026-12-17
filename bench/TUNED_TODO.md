@@ -1,5 +1,12 @@
 # Todo for the small-suite comparison
 
+## Certified low-disagreement controller
+
+Track [current engineering and evidence](frontier/TODO.md). PR #95's
+0.357-point advantage was specific to the dedicated mixed cohort. In the
+broader stream those settings trailed by 4.104 points. Keep all earlier
+studies immutable and publish development outcomes separately.
+
 ## Low disagreement, 17 December 2026
 
 [Confirmation](LOW_RESULTS.md) passed the [registered design](LOW_PROTOCOL.md).

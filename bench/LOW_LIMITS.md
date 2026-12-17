@@ -174,6 +174,23 @@ A predictable fallback to the ordinary valid bet is safe. The result assumes
 conditional task independence and makes no claim for shared shocks or
 arbitrary cross-task dependence.
 
+## Scope of the one-round bound
+
+The fixed-mean extremal reduction is a special case of
+[Hoeffding's theorem](https://doi.org/10.1214/aoms/1177728178). For the
+binomial lower-tail comparison use integer cutoffs at most the mean minus
+one. The four implemented designs have integral means. For nonintegral
+means merely being below the mean is insufficient. With probabilities
+1 and 1/2 the probability of at most one success is 1/2, exceeding 7/16
+for two identical probabilities of 3/4.
+
+The bound cannot be pooled across adaptively generated rounds. With two
+tasks of mean total loss one, use independent fair loss coins initially.
+After zero losses use one deterministic loss next, otherwise repeat the
+fair experiment. At most one loss over both rounds has probability 3/8,
+exceeding the pooled binomial probability 5/16. See the separate
+[gain-sensitive certificate](frontier/PAYOFF.md).
+
 ## Reproduction
 
 Use the existing isolated validator environment with one numerical thread.

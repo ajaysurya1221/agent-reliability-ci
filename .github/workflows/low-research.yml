@@ -1,10 +1,8 @@
 name: Low-disagreement research validator
 
 on:
-  push:
-    branches: [codex/low-disagreement]
   pull_request:
-    branches: [codex/launch-ledger-study]
+    branches: [codex/launch-ledger-study, codex/low-disagreement]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,7 @@ concurrency:
 
 jobs:
   validator:
-    if: github.event_name != 'pull_request' || github.head_ref == 'codex/low-disagreement'
+    if: github.event_name != 'pull_request' || github.head_ref == 'codex/low-disagreement' || github.head_ref == 'codex/low-frontier'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -49,21 +47,25 @@ jobs:
       - name: Install the isolated numerical validator and locked lint tools
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: \
-            numpy==2.5.5 scipy==1.18.1 agentstats==0.14.0 pydantic==2.14.4 \
-            pyyaml==6.0.5 pytest==9.2.0 ruff==0.16.8 basedpyright==1.40.1 \
-            nodejs-wheel-binaries==24.19.0 types-pyyaml==6.0.12.20260906
+            --require-hashes -r bench/frontier/validator-requirements.txt
       - name: Check formatting, lint and strict types
         run: |
-          ruff format --check bench/low_*.py tests/unit/low
-          ruff check bench/low_*.py tests/unit/low
-          basedpyright bench/low_*.py tests/unit/low
+          files=(bench/low_*.py tests/unit/low bench/frontier tests/unit/frontier)
+          ruff format --check "${files[@]}"
+          ruff check "${files[@]}"
+          basedpyright "${files[@]}"
       - name: Verify the registered validator, panel digest and finite bounds
         run: |
           python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'
           python -m bench.low_limits --check bench/low_limits.json
+          python -m bench.frontier.payoff
+          python -m bench.frontier.tables
+          python -m bench.frontier.bounds --check bench/frontier/bounds.json
+          python -m bench.frontier.bounds_k10 --check bench/frontier/bounds_k10.json
+          python -m bench.frontier.report bench/frontier/evidence/f_*.json
       - name: Run the research tests with the installed comparator
         run: |
-          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low | tee "$RUNNER_TEMP/low-tests.log"
+          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier | tee "$RUNNER_TEMP/low-tests.log"
           if grep -q '^SKIPPED ' "$RUNNER_TEMP/low-tests.log"; then
             echo "::error::The research validator skipped tests"
             exit 1
@@ -111,10 +113,7 @@ jobs:
           else
             echo "Confirmation results pending. No qualification claim."
           fi
-      # The push also fires for updates to an open PR. Replay the 5,304
-      # separate trial campaigns once on the PR or by manual request.
       - name: Replay only the independent smoke trial
-        if: github.event_name != 'push'
         run: |
           python -m bench.low_study run --stage trial --root "$RUNNER_TEMP/low" --workers 2
           python -m bench.low_study summarize --stage trial --root "$RUNNER_TEMP/low"
