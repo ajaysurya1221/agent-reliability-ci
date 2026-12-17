@@ -39,6 +39,7 @@ def test_packages_and_source_hashes() -> None:
     assert pin() == REGISTRATION
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_published_receipts() -> None:
     locked = identity(ROOT / "v8_lock.json")
     data: dict[str, list[dict[str, Any]]] = {}

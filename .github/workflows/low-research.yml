@@ -81,6 +81,18 @@ jobs:
             echo "::error::The research validator skipped tests"
             exit 1
           fi
+      - name: Verify historical scorecards and late signals on the registered Python
+        run: |
+          python -m pytest -q -o addopts= -p no:cacheprovider \
+            tests/unit/planning/test_plan_change.py::test_fx3_late_signal \
+            tests/unit/slack_eval/test_slack_study.py::test_complete_grid_and_multiplicity_without_numerical_extras \
+            tests/unit/centered_bench/test_centered_study.py::test_receipts_account_for_every_draw \
+            tests/unit/centered_review/test_readiness.py::test_research_cannot_promote_itself \
+            tests/unit/next_choice/test_evidence.py::test_reconcile_both_studies_and_tie_breaks \
+            tests/unit/night_shrink/test_archive.py::test_comparison_is_paired_and_disjoint_from_reference \
+            tests/unit/v21/test_comparison.py::test_development_inventory_and_costs \
+            tests/unit/v8_bench/test_scorecard.py::test_published_receipts \
+            tests/unit/v8_validation/test_validation.py::test_reproduce_release
       - name: Verify each published registration and beacon against current inputs
         run: |
           python - <<'PY'

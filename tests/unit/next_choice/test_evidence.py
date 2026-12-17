@@ -28,6 +28,7 @@ def test_choice_uses_only_design(n: int, m: int) -> None:
         next_best.chosen(n, True)
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_reconcile_both_studies_and_tie_breaks() -> None:
     manifest = read(next_best.SELECTION)
     dev = unpack(HERE / "next_development.json.gz")

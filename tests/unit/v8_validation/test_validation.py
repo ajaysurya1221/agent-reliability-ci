@@ -52,6 +52,7 @@ def test_exact_replay_receipt() -> None:
         assert sum(row["launch_sum"] for row in rows) / count == report["pooled"][v]["mean"]
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_reproduce_release() -> None:
     receipt = decision()
     assert receipt == read(ROOT / "v8_release_results.json")
