@@ -32,6 +32,12 @@ even a full bank cannot fund all three long runs. See [the proof](APEX_COST_RD.m
   whole-round test, a 20-round statistical horizon was too short for even
   ties to reach PASS. A reachable 200-round plan now tests the actual outer
   deadlines of 9 and 10 rounds. The focused POSIX suite passed 120 tests.
+- Production tips `b8166396` and `6fa30bae` passed the targeted Ubuntu
+  integration suite as a stack. Windows passed 115 tests with 16 platform
+  skips, strict typing and Ruff clean. A one-off local diagnostic with seed
+  6734936 processed 1,000 synthetic SQLite admissions, including errors and
+  cancellations. All 500,500 windows were checked independently. Total
+  debits 14,266, worst excess 60, closing credit 36. This tests storage only.
 - Watch filesystem trust. A hash chain cannot detect rollback of the entire
   database. The scheduler must record its own stream ID and last settled head,
   supply immutable unique IDs and stop on mismatch. Keep the owner file,
@@ -51,6 +57,12 @@ and derived master seed are below, in that order.
 ```
 
 The 624-campaign smoke check and independent replay passed on both systems.
+The tape SHA-256 on both was
+`9c80155981cf5d92bf3281b5ccef08118566079a1b5ea5e48042d5d45823a36f`.
+The independent bounds auditor in `ee95d46f` accepts a plain or gzipped
+summary via `python -B -m bench.ledger_bounds PATH`. It reconstructs the
+simultaneous limits from the reported counts and moments, separate from
+the full raw verification and the independent sample replay.
 The pooled historical follow-up trigger returns indices 166, 382 and 406.
 The full run started with five workers. If interrupted, first ensure the
 original writer has exited, then use the same isolated validator, thread

@@ -25,7 +25,10 @@ as measured outcomes. A completed experiment can have a failed gate.
   fail-closed recovery and a private shadow reader in
   [PR 94](https://github.com/ajaysurya1221/agent-reliability-ci/pull/94).
 - [x] Run live subprocess fixtures and signal/fault tests on Ubuntu.
-  [120 tests passed](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971101234).
+  [120 tests passed](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971757247).
+- [x] Stress the real SQLite store locally with 1,000 synthetic admissions,
+  14,266 debits and an exhaustive audit of 500,500 windows. Worst excess was
+  exactly 60. This checks accounting only. It cannot qualify as real traffic.
 - [ ] Confirm full CI for the final core and integration commits, with
   unmodified frozen hashes. Check the diff against the latest main.
 - [ ] Obtain a separate review of storage, cancellation and deployment trust.
@@ -37,7 +40,7 @@ as measured outcomes. A completed experiment can have a failed gate.
 - [x] Freeze the [protocol](LEDGER_PROTOCOL.md), four Apex choices, original
   panels and 139 inputs. Publish registration before drand round 6734936.
 - [x] Cross-check the public seed and independent replay of 624 smoke
-  campaigns on Windows and [Ubuntu](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49970752699).
+  campaigns on Windows and [Ubuntu](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971778646).
 - [ ] Complete all 5,648 sealed shards and 112,960,000 paired campaigns.
 - [ ] Summarize and redraw the required shards. Verify the complete digest,
   campaign windows, sample replays, error directions and simultaneous bounds.
