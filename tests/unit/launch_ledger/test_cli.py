@@ -297,6 +297,35 @@ def test_dispatch_is_predebit_and_failed_discovery_never_earns(
 
 
 @RUNNER
+def test_lost_debit_acknowledgement_prevents_dispatch_and_forfeits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from tests.unit.change.test_cli import run
+
+    path = tmp_path / "ledger"
+    root = tmp_path / "result"
+    launch_store.init(path)
+    attempt = launch_store.Ticket.attempt
+
+    def lose_ack(ticket: launch_store.Ticket) -> None:
+        attempt(ticket)
+        raise OSError("lost acknowledgement")
+
+    def unexpected_launch(*args: object) -> None:
+        pytest.fail("dispatch proceeded after an ambiguous debit")
+
+    monkeypatch.setattr(launch_store.Ticket, "attempt", lose_ack)
+    monkeypatch.setattr("arci.change._execute", unexpected_launch)
+    assert run(root, "pass", "pass", "--ledger", str(path), "--campaign-id", "ambiguous") == 3
+    assert "ledger attempt count" in capsys.readouterr().out
+    assert not any(root.iterdir())
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT attempts,charged,verdict FROM receipts").fetchall() == [
+            (1, 19, "FORFEITED")
+        ]
+
+
+@RUNNER
 def test_real_pass_not_exposed_if_commit_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
