@@ -1,5 +1,70 @@
 # ARCI small-suite project memory
 
+## Launch ledger, 17 December 2026
+
+**Resume from the [editable checklist](LEDGER_TODO.md).** The engineering
+goal is an opt-in ledger for released check-change with its anytime rules
+unchanged. One persistent trusted POSIX runner serializes each stream. Start
+at zero, hold 60 credits, allow at most 41 launches. Count discovery and each
+attempt before dispatch. Every prefix costs at most 20K and any K consecutive
+admissions cost at most 20K + 60. An individual campaign or selected subgroup
+can exceed a mean of 20. No savings from errors, discovery alone or uncertain
+spend. A pending reservation blocks the next admission until explicit recovery.
+
+The corrected ceiling is `1 + 2 * min(20, (19 + balance) // 2)`. In particular,
+one credit allows 21. A finite bank can still force cuts on a stream with mean
+below 20. The repeated sequence 41, 41, 41, 7, 7, 7, 7, 7 averages 19.75 and
+even a full bank cannot fund all three long runs. See [the proof](APEX_COST_RD.md).
+
+### Branches and decisions
+
+- Production PR 93, `codex/launch-ledger`, starts at main and contains the
+  transition, SQLite store and tests. PR 94, `codex/launch-ledger-cli`, stacks
+  the command, fault tests, operational guide and shadow verifier on PR 93.
+  Only these production changes are candidates for main. Keep drafts pending
+  review, complete CI and the applicable deployment evidence.
+- Research PR 91, `claude/sleepy-pascal-eef9zg`, corrects the report. PR 92,
+  `codex/launch-ledger-study`, contains the locked experiment. Never merge
+  these branches into production. No released rule, package version, Action
+  default or frozen source was changed. No paid model calls in this study.
+- Linux testing uses hosted Ubuntu CI. Windows runs the isolated numerical
+  validator. Collection now isolates duplicate test basenames. In the
+  whole-round test, a 20-round statistical horizon was too short for even
+  ties to reach PASS. A reachable 200-round plan now tests the actual outer
+  deadlines of 9 and 10 rounds. The focused POSIX suite passed 120 tests.
+- Watch filesystem trust. A hash chain cannot detect rollback of the entire
+  database. The scheduler must record its own stream ID and last settled head,
+  supply immutable unique IDs and stop on mismatch. Keep the owner file,
+  database and journals private. Ambiguous debits cannot release a verdict.
+
+### Registered run and recovery
+
+Use the full clone including `study/gate-2`. See [the protocol](LEDGER_PROTOCOL.md).
+Commit `aae62d21` reached GitHub at 03:42:03 UTC before default-chain drand
+round 6734936 at 03:45 UTC. Two endpoints returned the same round, signature
+and randomness. The offline verifier checks its SHA-256 binding. Registration
+and derived master seed are below, in that order.
+
+```text
+8a66d10afd6ace28b2d56267d747e6c37c3d488362889278f99aa88ff1fcbcab
+27b24016ce892bcc3c91d62e81158d85ec4cda5375732c929dcfc0bfdb07eb94
+```
+
+The 624-campaign smoke check and independent replay passed on both systems.
+The pooled historical follow-up trigger returns indices 166, 382 and 406.
+The full run started with five workers. If interrupted, first ensure the
+original writer has exited, then use the same isolated validator, thread
+settings and root. Resume with `python -B -m bench.ledger_study run --workers 5`.
+Never overwrite or reseed a shard. Run `summarize` and `verify` even on exit
+4, which denotes a statistical miss. Exit 3 is invalid evidence. Run
+`python -B -m bench.ledger_crosscheck` after the summary. Use independent
+streams for pooled limits and keep the low vs K10 contrast descriptive.
+
+Real-traffic retention is still unknown. No independently pinned scheduler
+stream was present in the supplied data. A new simulation or a generated
+panel cannot establish production retention. No API recharge is needed for
+the offline protocol. Ask the owner before any additional funds are required.
+
 ## Apex program, started 16 December 2026
 
 **Status, 17 December 2026 — scored. The selected map passed both requirements; it
