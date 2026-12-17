@@ -73,3 +73,15 @@ PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
   `python3 bench/apex_notes/render_results.py bench/apex_results.json bench/apex_choice.json`.
 - After a restart, rerun the same command: finished settings are restored from the
   checkpoint directory if it survived, and the seed is the same either way.
+
+## Checkpoint, 17 December 2026, 00:10 UTC
+
+- Scored pack `2f5bf179f116` (99,600,000 campaigns, round 6734337) is committed (`8ee6f58e`).
+- Early read with `bench.apex_summary --dir SCRATCH --allow-missing` (not the final summary):
+  both requirements pass. Selected map against K10: +4.31 on the 432 (lower +4.27), −2.10
+  without swaps, +10.71 with swaps; 144 of 144 historical settings clear the guard; peak
+  mean 19.56 launches, largest upper bound 19.76; 648 directional checks, 0 misses. The
+  previous policy on the same draws: +3.48, −2.99, +9.94, one historical miss.
+- Running: precision run (round 6734338), then out-of-family (round 6734339) and its report.
+- Then: `bench.apex_summary --spot-check`, `--verify`, the renderer, `bench/APEX_RESULTS.md`,
+  a fact-check of that file against the packs, TODO and LTM, PR description.
