@@ -1,5 +1,130 @@
 # ARCI small-suite project memory
 
+## Apex program, started 16 December 2026
+
+**Status, 17 December 2026 — scored. The selected map passed both requirements; it
+stays in research.** On 99.6 million fresh campaigns `plus(3,5)`, `plus(6,-12)`,
+`plus(2,-3)` and `plus(8,-6)` scored 24.92% against 20.62% for K10 on the 432
+alternatives: +4.31, lower bound +4.27 (`slack_stop` on the same draws: +3.48). All 144
+historical settings cleared the guard; `slack_stop` missed the same one again. Largest
+cost bound 19.76. Without swaps K10 still leads by 2.10 (was 2.99), and the three no-swap
+goals were missed. Read [the results](APEX_RESULTS.md) first.
+
+If you are resuming after a lost container, start from
+[the working notes](apex_notes/README.md): they hold every agent report, the scratch
+code and the commands to rebuild both environments. Where a `verify-` report corrects a
+`work-` report, the `verify-` version is the one to use.
+
+What the scored run adds:
+
+- **Part of the no-swap deficit is K10 running above ARCI's error bounds.** Plain K10's
+  worst false PASS at the exact margin is 2.75% to 3.25% on independent draws. The
+  registered supplement (one raised critical value per design, applied to both
+  directions) gives the selected map +3.40 without swaps, but it also pushes K10's false
+  BLOCK far below the contract. With each direction held to its own bound the lead is
+  +2.11 (+1.11 at 100 tasks, +3.52 at 200); that recomputation was not registered. With
+  K10 at 2.5% at 200 tasks the selected map trails there by 1.45. None of these
+  comparators is a valid procedure. Quote them together or not at all.
+- **The 200-task bounds cost about 5 points there at equal budget.** With 1/40 the
+  selected map reads +2.72 without swaps at 200 tasks, but it uses 1.2 more launches and
+  its mean cost reaches 21.3. A 1/40 policy needs its own retirement fit, and whether it
+  would then lead was not measured.
+- **The committed coin is worth 0.86 points** as expected credit.
+- **Missing outcomes are the largest practical gap.** With 2% of outcomes missing the
+  adverse completion leaves both policies deciding 0.09% of campaigns; K10 stays correct
+  on 44.6%.
+- **Noisy populations at 200 tasks break retirement.** On the out-of-family population
+  with the most disagreement the selected map retires after about 11 launches and trails
+  K10 by 28.8 points on average, by 58.6 in the worst cell. `slack_stop` is worse there.
+- **K10 still wins most no-swap settings:** 161 of 216, by up to 11.6 points.
+- **The launch mean does not hold outside the benchmark** for any candidate: 29 of 236
+  out-of-family cells above 20 for the selected map (up to 31.0), 22 for `slack_stop`.
+- **A selection gate on a development lower bound works.** The old miss was visible in
+  development; the buffered criterion ranked `slack_stop`'s map last of 7,200.
+- **Registration against a public beacon is cheap.** Each registration named a drand
+  round at least 20 ahead and was pushed first; the whole chain ran in about three hours.
+- **The harness again hashed floats into digests.** `check` and `--verify` are exact only
+  on the machine that wrote the packs. The next harness must digest integer counts only.
+- **Fact-check the scorecard against the packs before delivery, and again after
+  revising.** Three checkers found no wrong table cell but about 40 problems of wording
+  and omission, among them an overstated comparator and setting-direction pairs counted as
+  settings. The second round found one wrong figure that the revision had copied from the
+  first round's report. Recompute anything a checker hands you before quoting it.
+- **200-task suites are weaker out of family in general**, not only on noisy
+  populations: intermittent swaps read +4.4 at 100 tasks and −9.2 at 200.
+- **Every registered file is pinned, the protocol included.** Later protocol entries go
+  in a separate file. Do not reformat anything under `bench/apex_*` or the old packs fail
+  their checks.
+
+What the checked results say:
+
+- **The previous mathematics holds.** Exact recomputation, predictability and boundary
+  error rates all pass. The largest well-estimated share of an error bound is about 0.68.
+- **The historical miss is a resolution failure.** The true gap in that setting is
+  −0.82 ± 0.012 from 9.3 million fresh campaigns, inside the −1 guard. A 300,000-draw
+  study certifies it under 1% of the time. Size historical settings accordingly.
+- **K10 runs above its nominal error.** Its worst false PASS at the exact margin is
+  2.85% to 3.15% on independent draws, above 2.5% on about 17 of 24 such settings.
+  Holding it to 2.5% moves the no-swap gap at 100 tasks to between −1.2 and +0.8.
+- **The 200-task deficit is the 1/72 bound.** At a matched error level the ideal
+  adaptive policy ties a 10-round z-test. Anytime validity is not the cost.
+- **Any valid test** averages at most 37.6% correct on the 72 independent no-swap
+  alternatives, against 29.2% for K10 and 26.0% for `slack_stop`. The attaining rule is
+  not a wealth-threshold rule and breaks the budget in sibling settings.
+- **This kernel knowing the law** averages 32.2%. At 200 tasks and 0.75 times the
+  margin K10 beats its upper bound in 10 of 10 settings.
+- **`slack_stop` breaks the launch budget outside the benchmark family.** A plain
+  concentrated loss with no swap costs 23.2 mean launches, half-size swaps 25.3 and
+  flips 30.0. Its worst deficit against K10 there is −31.7 points. The cause is a
+  forecaster keyed to the benchmark's swap size and a retirement table fitted to the
+  benchmark's laws.
+- **Do not build the first joint controller.** Table stakes, the mixture kernel,
+  round-sum variance and a lighter variance prior add nothing or lose. Its stopping gain
+  of 0.85 points without swaps came with 25 of 144 historical settings losing more than
+  3 points against `slack_stop`.
+
+- **A size-free redesign loses badly and still breaks the budget.** `apex_b` (mixture
+  forecaster over change rates, one stake formula, projection retirement, 24 constants)
+  scored −6.4 points against `slack_stop` on the 432 and left about 95 historical
+  settings more than one point below K10. Its budget held on its own tuning family and
+  failed on an independent one (20.5 launches on plain diffuse loss at 1.5 to 1.8 times
+  the margin, up to 30.8 on alternating rounds). Inside `slack_stop` its forecaster alone
+  repairs the guard setting but costs 3.5 points on swap settings.
+- **Stopping alone is worth about +0.7 without swaps.** `slack_plus` (1,140 more fitted
+  integers per design) gains +0.69, of which about +0.4 is spending unspent peak
+  launches; raising every cut by one integer gets +0.5 with no fitting. Three independent
+  attempts landed between +0.7 and +0.9. At the retirement boundary a launch is worth
+  about 1.1 points. Compare candidates at matched peak cost.
+- **A launch-mean bound for every law is a hard cap.** A law can sit on one path, so a
+  deterministic rule with mean at most 20 everywhere stops every campaign by launch 20.
+
+Lessons for the next study: compare candidates only at measured cost on all 1,084
+settings; give any refit an explicit historical-guard term; store integer counts and
+recompute statistics; replay stored rows from the registered seed before calling a
+discrepancy a defect.
+
+**Earlier status — setup and protocol complete.** A new lead took
+over at `72b36803`. Read [the protocol](APEX_PROTOCOL.md) and [the todo](TUNED_TODO.md).
+The owner decided three things. A committed-coin verdict and a 1/40 bound at 200 tasks
+are labelled secondaries only. Selection keeps the pooled lead positive and all 144
+historical guards, then maximizes the no-swap gap.
+
+Reproduction on Linux. Use Python 3.12.16 with NumPy 2.5.5, SciPy 1.18.1 and agentstats
+0.14.0 in `.venv/validator`, `PYTHONPATH=src:.` and the three thread variables set to 1.
+The registered environment gate fails only on the zlib build string (1.4 here, 1.3.2
+registered). With that one string relaxed, both Slack packs and the stored summary agree
+with a reanalysis. All integer counts match. 1,349 floating-point fields differ in their
+last digits, by at most 6e-14, so the stored report digests cannot be reproduced exactly
+on another platform. The five spot-check settings, 540,000 campaigns, re-simulated to
+identical counts at about 11,000 campaigns per second on one core. Frozen hashes 99 of
+99, Ruff and strict basedpyright clean, focused research tests 301 passed and 1 failed
+on the environment gate. No GitHub CI has run on the handoff commit. The workflow
+triggers for pull requests into `main`, pushes to `main` or `sprint/**` and manual
+dispatch; the handoff branch matches none of these.
+
+Never hash floating-point statistics into a digest again. Digest integer counts and
+recompute the statistics.
+
 ## Near-margin study, 16 December 2026
 
 **Primary comparison won. Historical guard incomplete.** The previous

@@ -1,5 +1,69 @@
 # Todo for the small-suite comparison
 
+## Apex program, from 16 December 2026
+
+**Goal** — Review the near-margin result independently, establish what any valid
+policy can reach, and build a jointly controlled policy that closes the no-swap gap
+at 100 tasks, halves it at 200 tasks and clears all 144 historical guards. Keep the
+exact directional bounds, the 20-launch mean in every setting, the 41-launch cap and
+the small-suite guard. Targets, streams, the selection rule and the out-of-family
+suite are fixed in [the protocol](APEX_PROTOCOL.md).
+
+- [x] Use a full clone with the Gate 2 objects and a Linux validator environment.
+- [x] Reproduce the previous packs, the summary and 540,000 spot-check campaigns on Linux.
+- [x] Freeze goals, streams, the selection rule and the out-of-family suite before any new draw.
+- [x] Review the mathematics, numbers, design and engineering independently, with each
+  finding checked by a second reviewer.
+- [x] Bound what any valid test and what this betting kernel can reach on the 72
+  independent no-swap alternatives.
+- [x] Prototype joint control of stake and stopping before building exact state, locks
+  and audits. Result: rejected as specified. It gains 0.85 points without swaps and
+  loses 1.1 points on historical settings.
+- [x] Write the [review](APEX_REVIEW.md) and the [limits report](APEX_LIMITS.md) from
+  the checked results, each fact-checked against the stored receipts.
+- [x] Prototype two reshaped candidates on tuning streams, each checked by a second
+  agent. Result: the size-free redesign is rejected (−6.4 points on the 432, about 95
+  historical settings more than one point below K10, budget still broken on laws outside
+  its tuning family). The stopping refit is kept (+0.62 on the 432, +0.69 without swaps,
+  guard setting about −0.2, peak 19.49 launches).
+- [x] Amend the protocol with the finalists, counts, legs and supplements before any
+  selection draw.
+- [x] Settle whether the 20-launch mean applies outside the benchmark. A mean bound under
+  every law equals a hard stop at launch 20, so it stays a benchmark requirement and
+  outside cost is reported as a sensitivity. Confirm with the owner in the final report.
+- [x] Build exact locked finalists (previous policy, cut shifts, the refit) and the
+  registered harness; check both independently. Result: 37 candidates locked, exact
+  audit with 0 mismatches, harness draws equal to the previous study's on 754,800
+  campaigns. Five defects found by the checkers and fixed before registration.
+- [x] Amend the protocol with the lock and every reading the code registers.
+- [x] Register the development run against a future drand round and push it first.
+- [x] Select on the selection stream. Result: `plus(3,5)`, `plus(6,-12)`, `plus(2,-3)` and
+  `plus(8,-6)` pass every criterion (+4.32 on the 432, −2.08 without swaps, peak 19.58).
+- [x] Register the scored run, the precision run (3 settings) and the out-of-family suite.
+- [x] Score once on the fresh stream, then the precision run. Result: +4.31 on the 432
+  (lower +4.27), −2.10 without swaps, 144 of 144 historical guards, largest cost bound
+  19.76, 648 directional checks with 0 misses. Both requirements pass.
+- [x] Score the out-of-family suite. Result: ahead of the previous policy by +0.82 with
+  families weighted equally; decides almost nothing with 2% of outcomes missing; mean
+  above 20 launches in 29 of 236 cells.
+- [x] Write the [scorecard and recommendation](APEX_RESULTS.md) and fact-check it against
+  the packs, twice. The first check found no wrong table cell and about 40 problems of
+  wording and omission; the scorecard was revised and checked again.
+
+**Open after Apex, for the owner to decide or fund**
+
+- [ ] Confirm that the 20-launch mean is a requirement on the 1,084 benchmark settings.
+- [ ] Decide whether 200-task suites may use 1/40 per direction (about +6 points there).
+- [ ] Decide whether a committed-coin verdict is acceptable (+0.86 points).
+- [ ] Design a valid treatment of missing outcomes that does not stop decisions.
+- [ ] Stop retirement giving up early on noisy populations at 200 tasks.
+- [ ] Give the policy a hard budget rule or a stated scope outside the benchmark family.
+- [ ] Make verification portable: digest integer counts only.
+- [ ] Decide what goes to `main`. This branch sits on the Centered v2 public-code changes
+  of the handoff branch, which the earlier review recommended holding.
+- [ ] Have a third party rerun selection and scoring and draw its own out-of-family laws.
+- [ ] Authorize and fund a live shadow pilot. Nothing so far used a live call.
+
 ## Near-margin research
 
 **Goal** — Close the 3.20 point deficit on the same 432 alternatives.
