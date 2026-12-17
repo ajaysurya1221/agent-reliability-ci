@@ -1,0 +1,38 @@
+name: Launch ledger
+
+on:
+  pull_request:
+    branches: [main, codex/launch-ledger]
+    paths:
+      - ".github/workflows/ledger.yml"
+      - "src/arci/launch_*.py"
+      - "src/arci/change*.py"
+      - "src/arci/cli.py"
+      - "src/arci/ledger_cli.py"
+      - "tests/unit/launch_ledger/**"
+      - "bench/ledger_shadow.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  posix:
+    name: POSIX launch accounting and replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install runtime and test dependencies
+        run: python -m pip install --only-binary=:all: pydantic==2.14.4 pyyaml==6.0.5 pytest==9.2.0
+      - name: Run real processes, failure injection and replay
+        env:
+          PYTHONPATH: "src:."
+        run: |
+          sha256sum --quiet -c FROZEN.sha256
+          python -B -m pytest -q -o addopts= -p no:cacheprovider --tb=short tests/unit/launch_ledger tests/unit/change/test_ci_budget.py
