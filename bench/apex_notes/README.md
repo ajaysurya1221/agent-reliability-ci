@@ -85,3 +85,16 @@ PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
 - Running: precision run (round 6734338), then out-of-family (round 6734339) and its report.
 - Then: `bench.apex_summary --spot-check`, `--verify`, the renderer, `bench/APEX_RESULTS.md`,
   a fact-check of that file against the packs, TODO and LTM, PR description.
+
+## Checkpoint, 17 December 2026, 01:30 UTC
+
+- Every registered run is finished, checked and committed. `bench/apex_results.json` is the
+  final summary; `run-spot-check.log` holds the spot check (14 settings, 1,320,000 matched).
+- `bench/APEX_RESULTS.md` was fact-checked by three checkers
+  (`reports/verify-results.md`), revised (`877f558f`) and is under a second check
+  (`reports/verify-results-2.md` when it lands).
+- `matched_per_direction.py` is the one unregistered recomputation the scorecard quotes.
+- Left to do after the second check: apply its corrections, update the PR description,
+  final lint, type, frozen-hash and test run, push, deliver.
+- Nothing here is released. `main` is untouched, and merging this branch there would also
+  carry the handoff branch's Centered v2 changes under `src/`.

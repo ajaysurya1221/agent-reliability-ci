@@ -47,7 +47,8 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
   families weighted equally; decides almost nothing with 2% of outcomes missing; mean
   above 20 launches in 29 of 236 cells.
 - [x] Write the [scorecard and recommendation](APEX_RESULTS.md) and fact-check it against
-  the packs.
+  the packs, twice. The first check found no wrong table cell and about 40 problems of
+  wording and omission; the scorecard was revised and checked again.
 
 **Open after Apex, for the owner to decide or fund**
 
@@ -55,7 +56,11 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [ ] Decide whether 200-task suites may use 1/40 per direction (about +6 points there).
 - [ ] Decide whether a committed-coin verdict is acceptable (+0.86 points).
 - [ ] Design a valid treatment of missing outcomes that does not stop decisions.
+- [ ] Stop retirement giving up early on noisy populations at 200 tasks.
 - [ ] Give the policy a hard budget rule or a stated scope outside the benchmark family.
+- [ ] Make verification portable: digest integer counts only.
+- [ ] Decide what goes to `main`. This branch sits on the Centered v2 public-code changes
+  of the handoff branch, which the earlier review recommended holding.
 - [ ] Have a third party rerun selection and scoring and draw its own out-of-family laws.
 - [ ] Authorize and fund a live shadow pilot. Nothing so far used a live call.
 

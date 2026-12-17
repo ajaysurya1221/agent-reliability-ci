@@ -17,22 +17,37 @@ code and the commands to rebuild both environments. Where a `verify-` report cor
 
 What the scored run adds:
 
-- **Held to ARCI's error bound, K10 trails without swaps.** Plain K10's worst false PASS
-  at the exact margin is 2.75% to 3.25%. With its critical value raised to meet the
-  contract's bound (2.5% at 100 tasks, 1/72 at 200), the selected map leads without swaps
-  by +1.88 at 100 tasks and +5.54 at 200. With K10 at 2.5% at 200 tasks it trails by 1.45.
-- **The 200-task bounds cost about 6 points there.** With 1/40 the selected map leads
-  without swaps at 200 tasks by +2.72, but its retirement was fitted for the registered
-  capitals and the mean cost reaches 21.3. A 1/40 policy needs its own refit.
+- **Part of the no-swap deficit is K10 running above ARCI's error bounds.** Plain K10's
+  worst false PASS at the exact margin is 2.75% to 3.25% on independent draws. The
+  registered supplement (one raised critical value per design, applied to both
+  directions) gives the selected map +3.40 without swaps, but it also pushes K10's false
+  BLOCK far below the contract. With each direction held to its own bound the lead is
+  +2.11 (+1.11 at 100 tasks, +3.52 at 200); that recomputation was not registered. With
+  K10 at 2.5% at 200 tasks the selected map trails there by 1.45. None of these
+  comparators is a valid procedure. Quote them together or not at all.
+- **The 200-task bounds cost about 5 points there at equal budget.** With 1/40 the
+  selected map reads +2.72 without swaps at 200 tasks, but it uses 1.2 more launches and
+  its mean cost reaches 21.3. A 1/40 policy needs its own retirement fit, and whether it
+  would then lead was not measured.
 - **The committed coin is worth 0.86 points** as expected credit.
 - **Missing outcomes are the largest practical gap.** With 2% of outcomes missing the
-  adverse completion leaves both policies deciding 0.09% of campaigns; K10 decides 44.6%.
+  adverse completion leaves both policies deciding 0.09% of campaigns; K10 stays correct
+  on 44.6%.
+- **Noisy populations at 200 tasks break retirement.** On the out-of-family population
+  with the most disagreement the selected map retires after about 11 launches and trails
+  K10 by 28.8 points on average, by 58.6 in the worst cell. `slack_stop` is worse there.
+- **K10 still wins most no-swap settings:** 161 of 216, by up to 11.6 points.
 - **The launch mean does not hold outside the benchmark** for any candidate: 29 of 236
   out-of-family cells above 20 for the selected map (up to 31.0), 22 for `slack_stop`.
 - **A selection gate on a development lower bound works.** The old miss was visible in
   development; the buffered criterion ranked `slack_stop`'s map last of 7,200.
 - **Registration against a public beacon is cheap.** Each registration named a drand
   round at least 20 ahead and was pushed first; the whole chain ran in about three hours.
+- **The harness again hashed floats into digests.** `check` and `--verify` are exact only
+  on the machine that wrote the packs. The next harness must digest integer counts only.
+- **Fact-check the scorecard against the packs before delivery.** Three checkers found no
+  wrong table cell but about 40 problems of wording and omission, among them an
+  overstated comparator and setting-direction pairs counted as settings.
 - **Every registered file is pinned, the protocol included.** Later protocol entries go
   in a separate file. Do not reformat anything under `bench/apex_*` or the old packs fail
   their checks.
