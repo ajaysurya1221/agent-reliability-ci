@@ -64,9 +64,18 @@ def _verify(
             raise ValueError("ledger admission or launch count differs from campaign evidence")
         verdict = report.verdict
         expected = f"VERDICT: {verdict} (exit {code})"
-    if manifest.verdict_line != expected:
+    # A cancellation or I/O failure can interrupt rendering *after* a decision
+    # was written. Never publish a transcript with a superseded verdict.
+    transcript = manifest.evidence["verdict.txt"].decode()
+    lines = transcript.splitlines()
+    verdicts = [line for line in lines if line.startswith("VERDICT:")]
+    if (
+        manifest.verdict_line != expected
+        or verdicts != ([] if code > 3 else [expected])
+        or lines.count(CANCELLATION_LINE) != int(code > 3)
+    ):
         raise ValueError("campaign verdict differs from the ledger settlement")
-    return verdict, manifest.evidence["verdict.txt"].decode()
+    return verdict, transcript
 
 
 def run_with_ledger(
@@ -82,10 +91,15 @@ def run_with_ledger(
     inspection. The requested destination never contains an uncommitted verdict.
     """
     with launch_store.reservation(ledger, campaign_id, budget.max_launches) as ticket:
-        destination = campaign_directory(out_dir)
-        reserved = destination.lstat()
-        stage = Path(tempfile.mkdtemp(dir=destination.parent, prefix=".arci-pending-"))
-        original = stage.lstat()
+        try:
+            destination = campaign_directory(out_dir)
+            reserved = destination.lstat()
+            stage = Path(tempfile.mkdtemp(dir=destination.parent, prefix=".arci-pending-"))
+            original = stage.lstat()
+        except (OSError, ValueError):
+            # No dispatch was possible. Keep any previously earned credit.
+            ticket.settle("ERROR")
+            raise
         tracker = BudgetTracker(
             replace(budget, max_launches=ticket.limit), before_launch=ticket.attempt
         )

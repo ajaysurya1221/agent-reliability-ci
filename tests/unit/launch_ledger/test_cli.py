@@ -87,6 +87,30 @@ def test_durable_attempt_precedes_launch_even_on_denial() -> None:
     assert tracker.summary()["launches"] == 1
 
 
+def test_output_setup_failure_charges_zero_attempts(tmp_path: Path) -> None:
+    path = tmp_path / "ledger"
+    launch_store.init(path)
+    with launch_store.reservation(path, "prior") as prior:
+        for _ in range(3):
+            prior.attempt()
+        prior.settle("BLOCK", "a" * 64)
+
+    def unexpected(stage: Path, tracker: BudgetTracker, destination: Path) -> tuple[int, None]:
+        pytest.fail("worker launched with an invalid destination")
+
+    obstruction = tmp_path / "file"
+    obstruction.touch()
+    with pytest.raises(OSError):
+        ledger_cli.run_with_ledger(
+            path, "second", Budget(), str(obstruction / "result"), unexpected
+        )
+    assert launch_store.verify(path)["balance"] == 17
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute(
+            "SELECT attempts,charged,verdict FROM receipts WHERE sequence=2"
+        ).fetchone() == (0, 0, "ERROR")
+
+
 @pytest.mark.parametrize("code", [3, 130])
 def test_incomplete_finalization_charges_known_attempts(
     tmp_path: Path, code: int, capsys: pytest.CaptureFixture[str]
@@ -119,7 +143,7 @@ def test_incomplete_finalization_charges_known_attempts(
 
 
 @pytest.mark.parametrize(
-    "fault", ["missing", "digest", "attempts", "limit", "code", "path", "settle"]
+    "fault", ["missing", "digest", "attempts", "limit", "code", "path", "transcript", "settle"]
 )
 def test_bad_evidence_or_uncommitted_settlement_never_publishes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, fault: str
@@ -145,7 +169,8 @@ def test_bad_evidence_or_uncommitted_settlement_never_publishes(
         assert expected_sha256 == digest and stage != root
         if fault == "digest":
             raise ValueError("digest mismatch")
-        return ManifestCheck(line, "", {}, {}, {"verdict.txt": line.encode()})
+        text = line + "\nVERDICT: ERROR (exit 3)" if fault == "transcript" else line
+        return ManifestCheck(line, "", {}, {}, {"verdict.txt": text.encode()})
 
     def replay(stage: Path) -> tuple[SimpleNamespace, tuple[()]]:
         assert stage != root
@@ -297,8 +322,12 @@ def test_dispatch_is_predebit_and_failed_discovery_never_earns(
 
 
 @RUNNER
-def test_lost_debit_acknowledgement_prevents_dispatch_and_forfeits(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("cancel", [False, True])
+def test_interruption_during_debit_prevents_dispatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    cancel: bool,
 ) -> None:
     from tests.unit.change.test_cli import run
 
@@ -307,22 +336,58 @@ def test_lost_debit_acknowledgement_prevents_dispatch_and_forfeits(
     launch_store.init(path)
     attempt = launch_store.Ticket.attempt
 
-    def lose_ack(ticket: launch_store.Ticket) -> None:
+    def interrupt(ticket: launch_store.Ticket) -> None:
         attempt(ticket)
-        raise OSError("lost acknowledgement")
+        if not cancel:
+            raise OSError("lost acknowledgement")
+        handler = signal.getsignal(signal.SIGTERM)
+        assert callable(handler)
+        handler(signal.SIGTERM, None)
 
     def unexpected_launch(*args: object) -> None:
-        pytest.fail("dispatch proceeded after an ambiguous debit")
+        pytest.fail("dispatch proceeded after interruption")
 
-    monkeypatch.setattr(launch_store.Ticket, "attempt", lose_ack)
+    monkeypatch.setattr(launch_store.Ticket, "attempt", interrupt)
     monkeypatch.setattr("arci.change._execute", unexpected_launch)
-    assert run(root, "pass", "pass", "--ledger", str(path), "--campaign-id", "ambiguous") == 3
-    assert "ledger attempt count" in capsys.readouterr().out
-    assert not any(root.iterdir())
+    code = run(root, "pass", "pass", "--ledger", str(path), "--campaign-id", "interrupted")
+    assert code == (143 if cancel else 3)
+    if not cancel:
+        assert "ledger attempt count" in capsys.readouterr().out
+        assert not any(root.iterdir())
+    expected = (1, 1, "CANCELLED") if cancel else (1, 19, "FORFEITED")
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("SELECT attempts,charged,verdict FROM receipts").fetchall() == [
-            (1, 19, "FORFEITED")
-        ]
+        assert db.execute("SELECT attempts,charged,verdict FROM receipts").fetchall() == [expected]
+
+
+@RUNNER
+@pytest.mark.parametrize("cancel", [False, True])
+def test_interruption_after_rendered_pass_quarantines_transcript(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    cancel: bool,
+) -> None:
+    from tests.unit.change.test_cli import run
+
+    path = tmp_path / "ledger"
+    root = tmp_path / "result"
+    launch_store.init(path)
+
+    def interrupt(*args: object) -> None:
+        if not cancel:
+            raise OSError("injected failure after rendering")
+        handler = signal.getsignal(signal.SIGTERM)
+        assert callable(handler)
+        handler(signal.SIGTERM, None)
+
+    monkeypatch.setattr("arci.change.task_warning", interrupt)
+    code = run(root, "pass", "pass", "--ledger", str(path), "--campaign-id", "render")
+    assert code == (143 if cancel else 3)
+    assert "PASS" not in "".join(capsys.readouterr())
+    assert not any(root.iterdir())
+    (staged,) = tmp_path.glob(".arci-pending-*/verdict.txt")
+    assert "VERDICT: PASS (exit 0)" in staged.read_text(encoding="utf-8")
+    assert launch_store.verify(path)["balance"] == 0
 
 
 @RUNNER

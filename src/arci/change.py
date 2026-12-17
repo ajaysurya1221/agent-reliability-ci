@@ -560,6 +560,10 @@ class _Campaign:
                 try:
                     if self.tracker:
                         self.tracker.begin_launch()
+                        # A signal during a durable debit is deferred like one
+                        # during spawn. Retain the debit but do not start a child.
+                        if self.cancellation.signum:
+                            raise _Cancelled
                         self.failure_status = ("could not start", status)
                     code, timed_out, cleanup_error = _execute(
                         argv, arm, number, fd, self.timeout, self.cancellation, self.fmt
