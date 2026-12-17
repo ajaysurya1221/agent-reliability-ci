@@ -272,8 +272,9 @@ The checked reference list, with the items that could not be opened marked, is i
 
 ## 10. Decisions for the owner
 
-1. Is a bound on every window of consecutive campaigns (20K + C launches) an acceptable
-   form of universal cost control, and what bank size C is acceptable?
+1. **Decided, 17 December 2026:** the owner accepts a bound on every window of consecutive
+   campaigns (20K + C launches) as the form of universal cost control. The bank size C is
+   still to be chosen; it should be fixed before the registered study.
 2. If the bound must hold per campaign: is "independent tasks and identical rounds" an
    acceptable class, knowing it excludes drift between rounds?
 3. Is a committed coin acceptable in the cost rule, separately from the verdict?
