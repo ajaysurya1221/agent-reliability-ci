@@ -3,17 +3,17 @@
 **Research only.** This report follows the [Apex results](APEX_RESULTS.md). It changes no
 public command, version or default, and it drew from no registered stream.
 
-**Verdict.** A mean of at most 20 launches under every law, for each campaign on its own,
-cannot be had together with ARCI's lead. That is proved, and the price is measured at
-about 15 points of correct decisions near the margin. But the goal can be met in a
-different and arguably stronger form with almost no loss:
+**Correction, 17 December 2026.** A deterministic per-campaign bound under every law
+forces a hard stop. The observed power loss of about 15 points concerns the tested
+rules. No universal loss of the competitive lead has been proved. For consecutive
+campaigns the following results apply.
 
 - **A launch ledger across campaigns** gives a proved bound under every law and every
   adversary: any K consecutive campaigns use at most 20K + C launches. It needs no coin
   and leaves validity untouched. On exploratory streams it kept 25.4 of 25.9 points near
   the margin with C = 60. This is the recommended route.
 - **Per campaign, under every law,** the only escape from a hard stop at 19 launches is a
-  committed coin, and its best possible form still loses to K10.
+  committed coin. The Gaussian comparison below concerns a particular wealth family.
 - **Per campaign, under independent tasks and identical rounds,** a deterministic rule can
   provably go past the hard stop. Whether one exists with competitive power is open. It is
   the one place a real breakthrough is still possible.
@@ -178,8 +178,25 @@ A_after, and the sum telescopes.
 
 - It needs no coin, so verdicts stay deterministic.
 - The cap for campaign k is fixed before the campaign starts, so validity is untouched.
-- **S10″ [P].** When the stream's untruncated mean is below 20, the cap binds only finitely
-  often. The ledger then costs nothing in the long run.
+- **S10″ applies only to an uncapped bank on an IID stream** as stated in the
+  [referee's theorem](apex_notes/cost/referee.md#L97). It gives no such conclusion for
+  a finite bank. With C = 60, repeat natural costs 41, 41, 41, 7, 7, 7, 7, 7. The
+  mean demand is 19.75. Even starting full, the opening balances are 60, 39 and 18.
+  The third long campaign stops at 37 and five short campaigns refill the bank.
+  A verdict needing all 41 launches is lost every cycle. Independent draws with
+  probability 3/8 of 41 and 5/8 of 7 also produce infinitely many disjoint triples
+  of 41 almost surely.
+
+**Admission correction.** The exploratory rule below leaves one usable launch idle
+at some odd balances. The selected rule freezes the number of pairs at
+`min(20, (19 + A) // 2)` before discovery. This permits 21 launches at A = 1
+and 41 at A = 21, while still spending at most 20 + A. Start empty. Settle actual
+attempts including discovery. Failed or unevaluated campaigns earn no credit.
+Charge the whole reservation if expenditure is uncertain. Writing D for the
+conservative charge, actual ≤ D ≤ 20 + A_before − A_after. Summation proves
+the same bound even with interrupted pairs. The opening balance is part of the
+history. Statistical validity remains conditional on each rule's assumptions,
+with no claim of simultaneous error control across different campaigns.
 
 Exploratory check [E]: 200,000 campaigns resampled from the selected policy's launch and
 verdict counts on laws outside the benchmark
@@ -195,12 +212,11 @@ verdict counts on laws outside the benchmark
 | Concentrated-loss laws only | 60 | 18.71 | 73.8% | 75.5% | 2.8% |
 | Worst single law, alone | 60 | **20.00** | 12.8% | 37.4% | 85.3% |
 
-With a bank of 60 launches, three campaigns' worth, the ledger keeps the policy's power on
-any mix whose mean is below 20 and enforces the budget exactly on the worst law, where
-the unprotected policy averaged 31.2. On that law alone its correct rate falls to 12.8%
-against 30.9% for K10. A team whose every campaign is of that kind would lose to K10.
-That is the true price of the guarantee, and it is paid only where the budget was being
-broken.
+These rows use the original admission rule and recycle 5,000 samples per law.
+The 24 near-margin laws use populations A and B. The low-disagreement study uses
+D and B. The worst law had mean demand 31.2. On that law alone the correct rate
+fell to 12.8% against 30.9% for K10. Both the mix and ordering matter even when
+mean demand is below 20. The corrected rule needs separate confirmation.
 
 What the ledger is not: it does not bound the mean of one campaign. A single campaign can
 still use 41 launches when the bank allows. If the owner's requirement is strictly per
@@ -268,13 +284,13 @@ The checked reference list, with the items that could not be opened marked, is i
    route is worth building.
 3. **Give capped variants horizon-aware stakes** before judging them. Today's figures
    understate what a capped policy could do.
-4. **Do not adopt a per-campaign bound over every law.** It is proved to cost the lead.
+4. **Keep the consecutive-window definition.** The tested per-campaign caps lost power.
 
 ## 10. Decisions for the owner
 
 1. **Decided, 17 December 2026:** the owner accepts a bound on every window of consecutive
-   campaigns (20K + C launches) as the form of universal cost control. The bank size C is
-   still to be chosen; it should be fixed before the registered study.
+   campaigns (20K + C launches) as the form of universal cost control. C is fixed at 60,
+   starting empty, on one serialized trusted runner per stream.
 2. If the bound must hold per campaign: is "independent tasks and identical rounds" an
    acceptable class, knowing it excludes drift between rounds?
 3. Is a committed coin acceptable in the cost rule, separately from the verdict?

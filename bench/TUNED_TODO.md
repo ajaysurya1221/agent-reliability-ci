@@ -60,7 +60,8 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [x] Choose the form of universal cost control. Decided 17 December: a launch ledger
   across campaigns, at most 20K + C launches in any K consecutive campaigns
   ([report](APEX_COST_RD.md)).
-- [ ] Choose the bank size C, then register and run a ledger study on the benchmark and
+- [x] Fix the bank size at 60 launches, starting empty. Correct the finite-bank claim.
+- [ ] Register and run a ledger study on the benchmark and
   the out-of-family suite.
 - [ ] Make verification portable: digest integer counts only.
 - [ ] Decide what goes to `main`. This branch sits on the Centered v2 public-code changes
