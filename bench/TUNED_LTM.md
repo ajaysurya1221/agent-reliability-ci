@@ -2,6 +2,29 @@
 
 ## Low disagreement, 17 December 2026
 
+**Scored. Simulation passed. Research only.** [PR 95](https://github.com/ajaysurya1221/agent-reliability-ci/pull/95)
+contains the [results](LOW_RESULTS.md) and full aggregate evidence. The fixed
+choice was steady on 2,384,032 independent selection campaigns. On confirmation,
+all 11 gates passed across 133,440,000 fresh campaigns. Low-disagreement correct
+decisions were 42.7075% vs raw K10 42.3503% and prior ledger Apex 37.5508%.
+The paired difference was +0.3572 points with simultaneous bounds +0.2480
+and +0.4664. The routed mean was 19.1079 launches. Maximum single debit
+was 41 and maximum window excess was 60. Ten of 24 individual low laws
+had means above 20. Highest original benchmark cost upper bound was 19.6243.
+
+All eight 0.75× laws still lost, by 3.433 points pooled. The largest deficits
+were at 200 tasks and two points. Forced deployment of the specialized branch
+cut historical correctness to 49.501%. The route ran in 93.99% of dedicated low
+campaigns, 310 stress campaigns and zero historical campaigns. Never assume
+it generalizes across workload changes. The PASS-only diagnostic accounted
+for 92.8% of the prior gap at capital-specific targets, 46.7% at a uniform
+2.5%. This is sensitivity to a threshold substitution.
+
+Study lock commits ba538013 and ef16853d preceded drand rounds 6735523
+and 6735536 respectively. The interrupted run resumed with the same seed
+and all 100,690,000 saved campaigns verified. Preserve the 159 pinned inputs.
+Do not tune on those draws. Follow the fresh evidence tasks in LOW_TODO.md.
+
 The [protocol](LOW_PROTOCOL.md) builds on 60019a8c, the ledger study. Keep
 the operational budget and directional capitals unchanged. The registration
 separates development, K10 calibration, selection and confirmation. A common

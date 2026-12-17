@@ -2,9 +2,10 @@
 
 ## Low disagreement, 17 December 2026
 
-Follow the [active checklist](LOW_TODO.md) and [registered design](LOW_PROTOCOL.md).
-The target is a measured improvement over ledger Apex and at least parity with
-raw fixed-look K10 subject to all 1,084 cost screens and exact validity.
+[Confirmation](LOW_RESULTS.md) passed the [registered design](LOW_PROTOCOL.md).
+The low-disagreement lead was 0.357 points over raw fixed-look K10 with a
+19.108 launch average. See the [active checklist](LOW_TODO.md) for remaining
+0.75× deficits, transfer risk and the need for an independent review.
 The previous production review and shadow requirements remain independent.
 
 ## Launch ledger, 17 December 2026
