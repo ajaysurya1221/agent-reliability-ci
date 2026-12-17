@@ -5,6 +5,20 @@ starts a runner, authorizes spending or changes a CI verdict. The audit requires
 candidate's sealed campaign format and production replay implementation. Today's released
 rule and the research-only simulators cannot satisfy it.
 
+Require [cross-campaign replay](pilot/README.md) as well as the campaign
+audit. The same opening credit can lead to different routes. Independently
+archive the state before discovery and reconstruct it from paid observations,
+including on restart. Abort on a missing receipt or interrupted admission.
+Keep task IDs and campaign IDs private since they can reveal the grading
+fixtures. Assign unrelated opaque identifiers to workers.
+
+The forecast covers only the 64 + 16 pilot. A commissioned reference stream
+or pricing calibration needs its own quote. Require an independent provider
+journal with the exact campaign, task, launch, request ordinal, provider,
+model, tokens, bill, times and graded snapshot digest. The aggregate checks
+below cannot detect every substitution or overlapping launch. Enforce the
+limits before dispatch and audit them before releasing the next campaign.
+
 ## Evidence order
 
 1. Complete the independently reviewed statistical qualification on fresh draws. Independently

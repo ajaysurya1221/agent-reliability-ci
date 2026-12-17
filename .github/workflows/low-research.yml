@@ -63,6 +63,17 @@ jobs:
           python -m bench.frontier.bounds --check bench/frontier/bounds.json
           python -m bench.frontier.bounds_k10 --check bench/frontier/bounds_k10.json
           python -m bench.frontier.report bench/frontier/evidence/f_*.json
+      - name: Verify screen integrity and record eligibility separately
+        run: |
+          python -m bench.frontier.beacon.publication | tee -a "$GITHUB_STEP_SUMMARY"
+          # The gate CLI deliberately distinguishes a miss from malformed data.
+          status=0
+          python -m bench.frontier.selection audit || status=$?
+          if [[ "$status" -eq 4 ]]; then
+            echo "::warning::Selection missed a registered constraint. Do not promote."
+          elif [[ "$status" -ne 0 ]]; then
+            exit "$status"
+          fi
       - name: Run the research tests with the installed comparator
         run: |
           python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier | tee "$RUNNER_TEMP/low-tests.log"
