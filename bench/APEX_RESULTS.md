@@ -13,13 +13,21 @@ against a limit of 20, the 41-launch cap held and all 648 directional checks pas
 **2.10 points** (previous policy: 2.99), and it is ahead in 161 of those 216 settings.
 The three registered targets for that gap were missed.
 
-**Part of that deficit is a difference in error rates.** With independent task draws,
-plain K10 passes a regression at the exact margin up to 3.25% of the time at 100 tasks,
-where ARCI's contract allows 2.5%, and up to 2.84% at 200 tasks, where it allows 1.39%.
-How much this explains depends on how K10 is held to the bound, and no such comparator is
-a valid procedure. On the registered supplement the selected policy leads without swaps by
-3.40 points. With each direction held to its own bound the lead is 2.11. With K10 held to
-2.5% at 200 tasks, the selected policy still trails there by 1.45 (section 5).
+**Part of that deficit is a difference in error rates; how much is not settled.** With
+independent task draws, plain K10 passes a regression at the exact margin up to 3.25% of
+the time at 100 tasks, where ARCI's contract allows 2.5%, and up to 2.84% at 200 tasks,
+where it allows 1.39%. It is above the bound in 20 of 92 such settings. No error-matched
+comparator is a valid procedure, and the answer depends on the comparator. On the
+registered supplement, which also tightens K10's BLOCK side beyond the contract, the
+selected policy leads without swaps by 3.40 points. With each direction held to its own
+bound, an unregistered recomputation, the lead is 2.11. With K10 held to 2.5% at 200
+tasks, the selected policy still trails there by 1.45. The limits study, holding each
+panel to 2.5% separately, put K10's excess error at about 0.6 of the previous policy's
+3.1-point deficit (section 5).
+
+**Outside the fitted family the picture is worse.** On the registered out-of-family
+summary K10 leads by 1.08 points. With 2% of outcomes missing ARCI decides almost
+nothing. The 20-launch mean fails in 29 of 236 cells (section 5).
 
 This study is offline simulation on synthetic laws and replayed historical panels, the
 same family the policies were fitted on. It changes no public command, version or
@@ -29,11 +37,15 @@ Rates are percent of campaigns. Gaps are percentage points, ARCI minus K10 unles
 "Lower" is the simultaneous one-sided lower bound of the [protocol](APEX_PROTOCOL.md).
 Every scored number in sections 2 to 5 is read from [the results file](apex_results.json),
 which [the summary](apex_summary.py) rebuilds from the scored, precision and
-out-of-family packs, unless it is marked as a recomputation. Section 1 reads
-[the choice](apex_choice.json), the audit receipt and the registrations. The full tables
-are in [the rendered tables](apex_notes/results-tables.md). Three independent checkers
-recomputed the tables from the packs' integer counts; their report, with the corrections
-made to this document, is in [the notes](apex_notes/reports/verify-results.md).
+out-of-family packs, or is recomputed from the packs' integer counts. The recomputed
+figures are the per-direction line, K10's error rates by layout and its count of settings
+above the bound, the inconclusive rates, the 1/40 cost counts and the per-cell
+out-of-family counts. Section 1 reads [the choice](apex_choice.json), the audit receipt
+and the registrations. The full tables are in
+[the rendered tables](apex_notes/results-tables.md). Independent checkers recomputed the
+tables and the recomputed figures from the packs, in two rounds. Their reports list each
+finding and the fix it asked for: [first round](apex_notes/reports/verify-results.md),
+[second round](apex_notes/reports/verify-results-2.md).
 
 ## 1. What was tested
 
@@ -124,7 +136,8 @@ selected map against K10. Comparisons with the previous policy are descriptive.
 Of 25,920,000 campaigns on the alternatives, the selected map decided 6,460,262 correctly
 and K10 5,344,136. The selected map was inconclusive on 75.04% (previous policy 75.87%,
 K10 79.30%). It issued a wrong direction on 0.039%, the previous policy on 0.037% and K10
-on 0.084%. K10 always uses 20 launches.
+on 0.084%. Without swaps the rates are 0.053% for the selected map and 0.145% for K10;
+with swaps they are 0.025% and 0.023%. K10 always uses 20 launches.
 
 The selected map led in 271 of the 432 settings, 256 of them with a positive lower bound.
 K10 led in 161, all without swaps. The largest deficit was 11.57 points (lower −12.51), at
@@ -239,7 +252,7 @@ Expectations registered with the candidates, against outcomes:
 | −1.9 to −2.4 without swaps | −2.10 |
 | About −0.2 at the old miss | +0.23; the expectation was too low |
 | 144 of 144 | met |
-| About level with error-matched K10 at 100 tasks on independent draws | +2.02 on the registered line, +1.25 per direction; too low |
+| About level with error-matched K10 at 100 tasks on independent draws | +2.02 on the registered line, +1.25 per direction (not registered); too low |
 | −1.5, −1.1, −4.1 and −2.4 without swaps by design | −1.49, −1.07, −4.10, −2.39 |
 | Criterion 3 may fail by a small amount at 100 tasks and 3 points | it passed |
 | 1/40 line above a mean of 20 launches, 20.3 to 21.5 | 21.29 |
@@ -253,10 +266,12 @@ None of these enters the scorecard, the selection or any goal.
 K10 has no error contract. At the exact margin with independent task draws its worst
 false PASS rate on the scored draws was 3.25% (100:2), 3.02% (100:3), 2.84% (200:2) and
 2.75% (200:3). The contract allows ARCI 2.5% at 100 tasks and 1.39% at 200 tasks. K10 was
-above that bound in 20 of 92 such settings, all of them replays of historical panels; on
-the synthetic settings it is far below. Its worst false BLOCK rate was 2.32% at 100 tasks,
-inside the 2.5% bound, and 2.30% at 200 tasks, above the 2.0% bound. The selected map's
-worst false PASS rates in these settings were 1.62% and 0.95%.
+above that bound in 20 of 92 such settings (10 of 28 at 100 tasks and 10 of 20 at 200
+tasks), all of them task-level resamples of historical panels. On the 44 synthetic
+settings its false PASS rate is at most 0.04%. Its worst false BLOCK rate was 2.32% at 100
+tasks, inside the 2.5% bound, and 2.30% at 200 tasks, above the 2.0% bound in 4 of 42
+settings. The selected map's worst rates in these settings were 1.62% and 0.95% for false
+PASS and 1.57% and 1.35% for false BLOCK.
 
 **The registered line.** One critical value per design, raised until K10's worst false
 PASS rate on the selection draws meets the contract's bound, then applied to the scored
@@ -268,7 +283,9 @@ K10 than the contract is.
 **Per direction.** A recomputation from the scored pack that holds each direction to its
 own bound: the registered value on the PASS side, 1.96 on the BLOCK side at 100 tasks and
 the registered 2.5% value on the BLOCK side at 200 tasks (worst false BLOCK 1.95%). It was
-not registered. The script is
+not registered. The BLOCK value at 200 tasks is borrowed from the second registered line,
+and its 1.95% is checked on the scored draws themselves, not set on the selection draws.
+The script is
 [in the notes](apex_notes/matched_per_direction.py), and a checker and I both ran it.
 
 | Without swaps | Plain K10 | Registered line | Per direction (not registered) | Previous policy, per direction |
@@ -290,7 +307,9 @@ Read all of this with four cautions.
   panel of this benchmark's own exact-margin settings.
 - The limits study held each panel to 2.5% separately, which needs knowledge no procedure
   has. There K10's excess error accounted for about 0.6 of 3.1 points, and the previous
-  policy stayed 2.5 points behind on the 72 independent no-swap settings.
+  policy stayed 2.5 points behind on the 72 independent no-swap settings. That measure
+  uses 2.5% at both sizes and the previous study's draws, so it is not directly comparable
+  with the lines above; it is the low end of the range.
 - The values carry selection noise. On the scored draws the realized worst false PASS
   rate at 200:2 was 1.395% against 1.389% on the contract line and 2.505% against 2.5% on
   the second line.
@@ -310,10 +329,11 @@ expected credit; no coin is drawn.
 
 The coin is worth 0.86 points, and 0.80 without swaps. At 100 tasks and 3 points it brings
 the no-swap gap to −0.01. Its exact-margin rates stay inside the bounds in every layout
-that carries the guarantee, using up to 86% of the allowance against 65% for the
-deterministic verdict. In layouts with shared rounds 7 settings exceed a bound in at
-least one direction (12 setting-direction pairs), by up to 20%. The deterministic verdict
-does so in 3 settings.
+that carries the guarantee, using up to 86% of the allowance against 68% for the
+deterministic verdict. In layouts with shared rounds 7 of 96 exact-margin settings exceed
+a bound in at least one direction (12 setting-direction pairs), by up to 20%. The
+deterministic verdict does so in 3 settings (5 pairs). Two of the coin's 7 are at 100
+tasks and one has only half the rounds shared, where the deterministic verdict has none.
 
 ### 1/40 per direction at 200 tasks
 
@@ -328,13 +348,17 @@ with nothing else changed.
 | With swaps | +17.26 | +10.95 |
 | Mean launches on the alternatives | 19.51 | 18.30 |
 | Largest mean cost, 486 settings | **21.29** | 19.48 |
+| Largest mean cost bound | 21.52 | 19.76 over all 1,084 |
 | Settings with observed mean above 20 | 68 | 0 |
 | Settings with cost bound above 20 | 94 | 0 |
 
 The 1/40 line scores about 6 points more at 200 tasks. It is not at equal cost: it uses
-1.2 more launches on average and breaks the launch requirement in 94 of 486 settings, as
-the protocol expected. The retirement rule was fitted for the registered capitals. The
-limits study puts the effect of the stricter bounds at about 5 points at equal budget.
+1.2 more launches on average and breaks the launch requirement in 94 of 486 settings.
+Amendment 2 expected a break at its most expensive setting (20.3 to 21.5; outcome 21.29).
+The retirement rule was fitted for the registered capitals. The limits study puts the
+effect of the stricter bounds at about 5 points on the 30 no-swap settings with
+independent task draws at 200 tasks, by three measures that hold the budget fixed (5.1 to
+5.35). On those 30 settings the 1/40 line gains 6.0 points with 1.0 more launches.
 Whether a 1/40 policy that keeps the launch requirement would lead K10 without swaps was
 not measured. Its error rates stay inside 1/40 where the guarantee applies (worst 0.71 of
 the bound) and exceed it in three settings with whole rounds replayed (five
@@ -360,7 +384,8 @@ thousand as inconclusive.
 The specification of `apex-oof/1` was frozen before any candidate was built or
 prototyped: 236 cells of synthetic populations in seven families, 20,000 campaigns each.
 The points it left open, including how each method receives a missing outcome, were fixed
-in Amendment 2 before any draw on its stream. No finalist was fitted or chosen on it. One
+in Amendment 2 before any draw on its stream, after a trial on tuning seeds had shown what
+that reading does to ARCI. No finalist was fitted or chosen on it. One
 rejected prototype was tuned on five laws that nearly replicate some of its
 concentrated-loss cells, as Amendment 1 discloses.
 
@@ -380,9 +405,9 @@ concentrated-loss cells, as Amendment 1 discloses.
 Mean launches with families weighted equally were 16.09 for the selected map and 15.62 for
 the previous policy. Over the 212 alternative cells the selected map was ahead of K10 in
 105, behind in 100 and level in 7. It was behind the previous policy in 15, by up to 3.9
-points.
+points. Per-family launches and error rates are in the rendered tables.
 
-Five results here are unfavourable.
+Six results here are unfavourable.
 
 1. **On the registered summary K10 leads by 1.08 points.**
 2. **Missing outcomes stop ARCI from deciding.** The contract completes a missing outcome
@@ -393,12 +418,18 @@ Five results here are unfavourable.
    run-to-run disagreement, at 200 tasks, the selected map retires after about 11 launches
    and trails K10 by 28.8 points on average over 14 loss-curve cells, and by 58.6 in the
    worst. The previous policy is worse still there. The other seven population-by-size
-   groups of the loss curve are within 2 points of K10. Because of this group the loss
-   curve reads +0.34 at 100 tasks and −8.08 at 200 tasks.
-4. **The 20-launch mean does not hold outside the benchmark.** The selected map's mean
+   groups of the loss curve are within 2 points of K10 on average, with single cells from
+   −14.7 to +13.9.
+4. **200-task suites are weaker in general.** The loss curve reads +0.34 at 100 tasks and
+   −8.08 at 200 tasks, and −1.16 at 200 tasks without the noisy population. Intermittent
+   swaps read +4.38 at 100 tasks and −9.17 at 200, which gives the family's −2.40. Leaving
+   missing outcomes aside, the selected map is behind K10 in 48 of 100 alternative cells at
+   200 tasks and in 36 of 96 at 100 tasks.
+5. **The 20-launch mean does not hold outside the benchmark.** The selected map's mean
    exceeds 20 launches in 29 of 236 cells, up to 31.0. The previous policy exceeds it in 22,
    up to 30.8. The retirement tables are fitted to the benchmark's laws.
-5. **K10 also leads on intermittent swaps**, by 2.40 points.
+6. **On a plain loss curve K10 leads by 3.87 points on average**, as it does without swaps
+   in the benchmark.
 
 Error rates held where the suite measures them. Its 24 exact-margin cells are in two
 families, the loss curve and unbalanced swaps. There the selected map's worst false PASS
@@ -413,16 +444,21 @@ all inside the bounds. K10's were 3.80% and 2.33% at 100 tasks.
 - Out of family, K10 leads on the registered summary by 1.08 points.
 - With 2% of outcomes missing, ARCI decides almost nothing.
 - On a noisy population at 200 tasks ARCI retires early and trails K10 by 28.8 points.
+  Out of family, 200-task suites are weaker in general.
 - No candidate holds the launch mean outside the benchmark family, and the selected map is
   slightly worse there than the previous policy (29 against 22 cells above 20 launches).
-- The selected map is fitted in-family: 1,140 more integers per design plus hand edits,
-  fitted on the same laws it is scored on, with a fitting target aimed at the old
+- The selected map is fitted in-family: 1,140 more integers per design, one table edit per
+  design after fitting (overridden by hand at 100 tasks and 3 points), about 20
+  hyperparameters set by judgment and two shift integers per design. All were fitted or
+  chosen on the same laws it is scored on, with a fitting target aimed at the old
   historical miss. Selection passed criterion 3 by 0.012 points.
 - More than half of its gain over the previous policy is what an unfitted rule gets by
   spending launches the previous policy left unused. On tuning draws about +0.4 of the
-  unshifted refit's +0.69 without swaps came from that. On the selection draws, unfitted
-  shifts at about the same peak cost reached +0.61 of the selected map's +0.90. Neither
-  figure is from the scored run. On the scored draws it uses 18.00 launches against 17.33
+  unshifted refit's +0.69 without swaps came from that. On the selection draws, the
+  unfitted shift nearest in peak cost (within 0.06 launches) reached +0.58 of the selected
+  map's +0.90, and the best unfitted shift per design +0.61. By design the share runs from
+  about a third (100 tasks, 2 points) to all of it (100 tasks, 3 points). Neither figure is
+  from the scored run. On the scored draws it uses 18.00 launches against 17.33
   on the alternatives, and peaks at 19.56 against 19.32.
 - It uses more of the error allowance than the previous policy in every layout and
   direction, and issues slightly more wrong directions (0.039% against 0.037%).
@@ -430,12 +466,15 @@ all inside the bounds. K10's were 3.80% and 2.33% at 100 tasks.
 - With whole rounds replayed at 200 tasks, where the guarantee does not apply, its
   exact-margin rates exceed the nominal bound in three of 20 settings (five
   setting-direction pairs), by up to 13%. The previous policy does so in two settings, by
-  up to 8%. The largest excess is about 4.6 standard errors, so it is real and not noise.
+  up to 8%. The largest excess is about 4.6 standard errors, so it is real and not noise; the
+  other four pairs are within 2 standard errors of their bounds.
   K10's worst rates in that layout at 200 tasks are 3.18% false PASS and 2.60% false BLOCK.
 - Two prototypes that aimed at more than retirement were rejected.
 - The harness again includes floating-point statistics in the digests that `check` and
-  `--verify` compare. Verification is therefore exact only on the machine that produced
-  the packs, the weakness the review found in the previous study.
+  `--verify` compare. Verification is therefore assured only in the registered
+  environment. On another platform the checks may refuse, which was not tested, and the
+  runtime gate refuses other package versions outright. The review found the same weakness
+  in the previous study.
 
 ## 7. What limits the gap without swaps
 
@@ -448,15 +487,20 @@ selected map reaches 26.95% on those settings, the previous policy 26.05% and K1
 On tuning streams a joint stake and stopping controller gained +0.86 without swaps and was
 rejected because it lost 1.1 points on historical settings. The refit gained +0.69, and
 raising every cut with no fitting about +0.5. The selected map, the refit plus shifts,
-gained +0.89 on the scored draws. Retirement alone does not look able to give much more.
+gained +0.89 on the scored draws. My judgment, not a measured limit: retirement changes
+of this kind look close to their yield inside the 20-launch mean. The limits study leaves
+open how much of the law-known headroom a policy that must learn the law can keep.
 
-What accounts for the rest:
+Four contributions to the gap have been measured or sized. They are measured in different
+ways, overlap and do not add up; the first two largely coincide at 200 tasks.
 
-- **K10 runs above the contract's error bounds.** Held to them it trails without swaps by
-  2.11 points per direction, or 3.40 on the registered line. Held to 2.5% at 200 tasks it
-  leads there by 1.45. None of these comparators is a valid procedure (section 5).
-- **The 200-task bounds.** 1/72 and 1/50 cost about 5 points at 200 tasks at equal budget.
-  This is the owner's contract.
+- **K10 runs above the contract's error bounds.** By the limits study's per-panel measure
+  this accounts for about 0.6 of 3.1 points. With one value fitted to the worst panel, K10
+  trails without swaps by 2.11 points per direction (not registered) or 3.40 on the
+  registered line. Held to 2.5% at 200 tasks it leads there by 1.45. None of these
+  comparators is a valid procedure (section 5).
+- **The 200-task bounds.** 1/72 and 1/50 cost about 5 points on the 200-task settings with
+  independent task draws, at a fixed budget. This is the owner's contract.
 - **A fixed threshold.** The committed coin recovers 0.80 points without swaps, as
   expected credit.
 - **The discovery launch.** ARCI affords 9.5 paired rounds on average where K10 uses 10,
@@ -476,15 +520,17 @@ reach on average. It excludes parity for this kernel only at 200 tasks and a los
    fresh run. On the 432 alternatives it is ahead of the previous policy in every design
    and at every loss, at 0.67 more launches on average. It is behind in 21 of 144
    historical settings by up to 0.14 points and exceeds 20 launches in more out-of-family
-   cells. It was not compared directly with `combined_policy`, the earlier baseline for
-   the historical criteria.
+   cells. Because it passes the historical requirement itself, it also replaces
+   `combined_policy` as the baseline for the historical criteria, with the caveat that the
+   two were never scored on the same draws.
 3. **Report the comparison honestly in any public text:** the pooled lead with its swap
    share, the deficit without swaps, and the error-matched lines with their cautions. Do
    not quote +4.31 alone.
 4. **Before any qualification for production, close four gaps.** In order of practical
    weight:
    - missing outcomes, where the adverse completion makes a 2% loss of outcomes fatal;
-   - noisy populations at 200 tasks, where retirement gives up early;
+   - 200-task suites outside the benchmark, where retirement gives up early: 28.8 points
+     behind on the high-disagreement population and 9.2 behind on intermittent swaps;
    - the launch mean outside the benchmark, which needs either a hard budget rule or a
      stated scope;
    - the in-family fit: retirement tables tied to the benchmark's own swap sizes and
@@ -501,11 +547,12 @@ reach on average. It excludes parity for this kernel only at 200 tasks and a los
    would remove ARCI's sequential advantage. Please confirm this reading or state the scope
    you want.
 2. **The 200-task bounds.** You decided on 16 December that they stay. For information:
-   they cost about 5 points at 200 tasks at equal budget. A 1/40 policy would need its own
+   they cost about 5 points at 200 tasks at a fixed budget. A 1/40 policy would need its own
    retirement fit, and whether it would then lead K10 without swaps is not measured.
 3. **The committed coin.** You decided on 16 December that it is a secondary only. For
    information: it is worth 0.86 points as expected credit and keeps the bounds with
-   independent task draws. It makes the verdict depend on a committed random number.
+   independent task draws. With shared rounds seven settings exceed a bound, by up to 20%.
+   It makes the verdict depend on a committed random number.
 4. **Missing outcomes.** Any change to the adverse completion is a change to the contract's
    semantics.
 5. **Independent qualification and live validation.** A third-party rerun and a shadow

@@ -45,9 +45,13 @@ What the scored run adds:
   round at least 20 ahead and was pushed first; the whole chain ran in about three hours.
 - **The harness again hashed floats into digests.** `check` and `--verify` are exact only
   on the machine that wrote the packs. The next harness must digest integer counts only.
-- **Fact-check the scorecard against the packs before delivery.** Three checkers found no
-  wrong table cell but about 40 problems of wording and omission, among them an
-  overstated comparator and setting-direction pairs counted as settings.
+- **Fact-check the scorecard against the packs before delivery, and again after
+  revising.** Three checkers found no wrong table cell but about 40 problems of wording
+  and omission, among them an overstated comparator and setting-direction pairs counted as
+  settings. The second round found one wrong figure that the revision had copied from the
+  first round's report. Recompute anything a checker hands you before quoting it.
+- **200-task suites are weaker out of family in general**, not only on noisy
+  populations: intermittent swaps read +4.4 at 100 tasks and −9.2 at 200.
 - **Every registered file is pinned, the protocol included.** Later protocol entries go
   in a separate file. Do not reformat anything under `bench/apex_*` or the old packs fail
   their checks.

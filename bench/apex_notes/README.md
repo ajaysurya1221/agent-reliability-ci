@@ -98,3 +98,11 @@ PYTHONPATH=src:.` and `.venv/validator/bin/python -B`.
   final lint, type, frozen-hash and test run, push, deliver.
 - Nothing here is released. `main` is untouched, and merging this branch there would also
   carry the handoff branch's Centered v2 changes under `src/`.
+
+## Checkpoint, 17 December 2026, 02:00 UTC — final
+
+- `bench/APEX_RESULTS.md` is final. Two rounds of independent checks
+  (`reports/verify-results.md`, `reports/verify-results-2.md`) found no wrong table cell;
+  every correction they asked for is applied.
+- Scripts of both rounds are in `scratch-src-4.tar.gz` and `scratch-src-5.tar.gz`.
+- Open items are the owner decisions listed in section 9 of the results and in the TODO.
