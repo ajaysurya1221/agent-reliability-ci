@@ -36,6 +36,13 @@ One maintainer ran each plugin comparison once on 30 Nov 2026 with Claude Code 2
 
 In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK at round 1, and an identical copy gave PASS at round 6. Qwen 3.5 4B passed 2 of 8 warm-up tasks and was not admitted, so the registered two-model showcase did not happen. [Study Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/3a63511d95a298be13745b72e740257b1135ee90/plan/exec/v2/study/RESULT-note-0.md)
 
+## Optional launch ledger
+
+On a single trusted persistent POSIX runner, `arci check-change --ledger PATH --campaign-id ID`
+enrolls a campaign in a shared budget. Initialize once with `arci ledger init --ledger PATH`.
+The budget starts empty, allows at most 41 launches per campaign and at most 20K + 60 in
+any K consecutive admissions. See [operation, verification and recovery](recipes/launch-ledger.md).
+
 ## The check-change interval rule
 
 **Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)

@@ -267,8 +267,10 @@ def test_consecutive_whole_pair_caps(tmp_path: Path, capsys: pytest.CaptureFixtu
                 ident,
                 "--cluster",
                 "round",
+                # Register a reachable all-ties horizon for whole rounds.
+                # Only the outer ledger limits these campaigns to 9 and 10.
                 "--max-rounds",
-                "20",
+                "200",
             )
             == 2
         )
