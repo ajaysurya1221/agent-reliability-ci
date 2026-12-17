@@ -118,8 +118,16 @@ def _load(index: Path, expected: str) -> Iterator[_Outcome]:
             or (rounds and history[-1] != (verdict if n == 1 + 2 * rounds else "INCONCLUSIVE"))
         ):
             raise ValueError("inconsistent launch or verdict trace")
+        tasks = report.pairs // rounds if rounds else 0
+        if not rounds and "plan.json" in manifest.evidence:
+            # A failure on either arm of the first pair has no decision history,
+            # but the verifier already matched the plan to the registered rule.
+            registered = loads_json(manifest.evidence["plan.json"].decode())["tasks"]
+            if not isinstance(registered, list) or not registered:
+                raise ValueError("missing registered task list")
+            tasks = len(registered)
         yield _Outcome(
-            report.pairs // rounds if rounds else 0,
+            tasks,
             report.cluster or "unknown",
             verdict,
             n,

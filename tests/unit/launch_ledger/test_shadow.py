@@ -57,7 +57,10 @@ def _roster(
             raise ValueError(f"Private information {directory!s}")
         stamp = f"2026-01-01T00:00:{int(raw):02}+00:00"
         source = json.dumps({"started_at": stamp}).encode()
-        return ManifestCheck("", "", {}, {}, {"provenance.json": source})
+        evidence = {"provenance.json": source}
+        if reports[int(raw) - 1].cluster is not None:
+            evidence["plan.json"] = json.dumps({"tasks": list(map(str, range(100)))}).encode()
+        return ManifestCheck("", "", {}, {}, evidence)
 
     def report(directory: Path, *, redact_task_ids: bool) -> tuple[SimpleNamespace, tuple[()]]:
         assert redact_task_ids
@@ -98,7 +101,8 @@ def test_count_errors_and_replay_only_admitted_prefix(
     assert total["retention"] == 2 / 3 and total["truncated"] == 2
     assert total["reference_launches"] == 130 and total["ledger_launches"] == 107
     by = result["by"]
-    assert by["size"]["100"]["campaigns"] == 6
+    assert by["size"]["100"]["campaigns"] == 7
+    assert by["size"]["unknown"]["campaigns"] == 1
     assert by["cluster"]["round"]["retained"] == 1
     assert by["reference_verdict"]["BLOCK"]["retained"] == 0
     assert by["opening_balance"]["0"]["campaigns"] == 4
