@@ -220,6 +220,64 @@ def test_missing_files_or_another_stream_never_reset_the_ledger(path: Path) -> N
     assert not path.exists()
 
 
+@pytest.mark.parametrize(
+    "suffix",
+    [".owner", "-journal", "-wal", "-shm", ".OWNER", "-JoUrNaL", "-WAL", "-ShM", "-wal. "],
+)
+def test_reserved_ledger_names_are_rejected_before_creation(tmp_path: Path, suffix: str) -> None:
+    with pytest.raises(ValueError, match="reserved"):
+        store.init(tmp_path / ("stream.db" + suffix))
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("suffix", ["-journal", "-wal", "-shm"])
+@pytest.mark.parametrize("companion", ["", ".owner"])
+def test_init_never_opens_or_consumes_an_existing_sidecar(
+    tmp_path: Path, companion: str, suffix: str
+) -> None:
+    db = tmp_path / "ledger"
+    sidecar = tmp_path / (db.name + companion + suffix)
+    sidecar.write_bytes(b"unrelated user data")
+    with pytest.raises(ValueError, match="sidecar"):
+        store.init(db)
+    assert list(tmp_path.iterdir()) == [sidecar]
+    assert sidecar.read_bytes() == b"unrelated user data"
+
+
+def test_init_rejects_dangling_sidecar_symlink(tmp_path: Path) -> None:
+    sidecar = tmp_path / "ledger.owner-journal"
+    target = tmp_path / "absent"
+    try:
+        sidecar.symlink_to(target)
+    except OSError:
+        pytest.skip("filesystem does not support symlinks")
+    with pytest.raises(ValueError, match="sidecar"):
+        store.init(tmp_path / "ledger")
+    assert list(tmp_path.iterdir()) == [sidecar]
+    assert sidecar.is_symlink() and not target.exists()
+
+
+def test_existing_stream_can_recover_its_own_rollback_journal(path: Path) -> None:
+    _campaign(path, "before", 3, "PASS")
+    before = store.verify(path)
+    # Force pages to spill before an abrupt death in the middle of a transaction.
+    script = """
+import os, sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("PRAGMA cache_size=1")
+db.execute("BEGIN IMMEDIATE")
+db.execute("UPDATE state SET count=1000")
+db.execute("CREATE TABLE scratch (data BLOB)")
+db.execute("INSERT INTO scratch VALUES (zeroblob(131072))")
+os._exit(65)
+"""
+    proc = subprocess.run([sys.executable, "-B", "-c", script, str(path)], timeout=20)
+    assert proc.returncode == 65
+    assert path.with_name(path.name + "-journal").is_file()
+    assert store.verify(path) == before
+    assert _campaign(path, "after", 3, "BLOCK")["opening"] == 17
+
+
 def test_corrupt_database_and_hard_link(path: Path) -> None:
     path.write_bytes(b"corrupt")
     with pytest.raises(ValueError):
