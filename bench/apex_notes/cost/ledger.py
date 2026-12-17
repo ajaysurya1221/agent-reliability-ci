@@ -4,7 +4,8 @@ import json
 
 import numpy as np
 
-d = json.load(open(__file__.rsplit("/", 1)[0] + "/panel_5000.json"))
+with open(__file__.rsplit("/", 1)[0] + "/panel_5000.json") as f:
+    d = json.load(f)
 rng = np.random.default_rng(20261217)
 
 
