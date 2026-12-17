@@ -40,8 +40,24 @@ suite are fixed in [the protocol](APEX_PROTOCOL.md).
 - [x] Select on the selection stream. Result: `plus(3,5)`, `plus(6,-12)`, `plus(2,-3)` and
   `plus(8,-6)` pass every criterion (+4.32 on the 432, −2.08 without swaps, peak 19.58).
 - [x] Register the scored run, the precision run (3 settings) and the out-of-family suite.
-- [ ] Score once on the fresh stream, then the precision run.
-- [ ] Score the out-of-family suite and write the scorecard, limits and recommendation.
+- [x] Score once on the fresh stream, then the precision run. Result: +4.31 on the 432
+  (lower +4.27), −2.10 without swaps, 144 of 144 historical guards, largest cost bound
+  19.76, 648 directional checks with 0 misses. Both requirements pass.
+- [x] Score the out-of-family suite. Result: ahead of the previous policy by +0.82 with
+  families weighted equally; decides almost nothing with 2% of outcomes missing; mean
+  above 20 launches in 29 of 236 cells.
+- [x] Write the [scorecard and recommendation](APEX_RESULTS.md) and fact-check it against
+  the packs.
+
+**Open after Apex, for the owner to decide or fund**
+
+- [ ] Confirm that the 20-launch mean is a requirement on the 1,084 benchmark settings.
+- [ ] Decide whether 200-task suites may use 1/40 per direction (about +6 points there).
+- [ ] Decide whether a committed-coin verdict is acceptable (+0.86 points).
+- [ ] Design a valid treatment of missing outcomes that does not stop decisions.
+- [ ] Give the policy a hard budget rule or a stated scope outside the benchmark family.
+- [ ] Have a third party rerun selection and scoring and draw its own out-of-family laws.
+- [ ] Authorize and fund a live shadow pilot. Nothing so far used a live call.
 
 ## Near-margin research
 

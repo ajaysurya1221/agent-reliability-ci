@@ -2,12 +2,40 @@
 
 ## Apex program, started 16 December 2026
 
-**Status at the last checkpoint — two reshaped prototypes measured and checked; the
-protocol is amended with the finalists; exact policies and the registered harness are
-being built.** If you are resuming after a lost container, start from
+**Status, 17 December 2026 — scored. The selected map passed both requirements; it
+stays in research.** On 99.6 million fresh campaigns `plus(3,5)`, `plus(6,-12)`,
+`plus(2,-3)` and `plus(8,-6)` scored 24.92% against 20.62% for K10 on the 432
+alternatives: +4.31, lower bound +4.27 (`slack_stop` on the same draws: +3.48). All 144
+historical settings cleared the guard; `slack_stop` missed the same one again. Largest
+cost bound 19.76. Without swaps K10 still leads by 2.10 (was 2.99), and the three no-swap
+goals were missed. Read [the results](APEX_RESULTS.md) first.
+
+If you are resuming after a lost container, start from
 [the working notes](apex_notes/README.md): they hold every agent report, the scratch
 code and the commands to rebuild both environments. Where a `verify-` report corrects a
 `work-` report, the `verify-` version is the one to use.
+
+What the scored run adds:
+
+- **Held to ARCI's error bound, K10 trails without swaps.** Plain K10's worst false PASS
+  at the exact margin is 2.75% to 3.25%. With its critical value raised to meet the
+  contract's bound (2.5% at 100 tasks, 1/72 at 200), the selected map leads without swaps
+  by +1.88 at 100 tasks and +5.54 at 200. With K10 at 2.5% at 200 tasks it trails by 1.45.
+- **The 200-task bounds cost about 6 points there.** With 1/40 the selected map leads
+  without swaps at 200 tasks by +2.72, but its retirement was fitted for the registered
+  capitals and the mean cost reaches 21.3. A 1/40 policy needs its own refit.
+- **The committed coin is worth 0.86 points** as expected credit.
+- **Missing outcomes are the largest practical gap.** With 2% of outcomes missing the
+  adverse completion leaves both policies deciding 0.09% of campaigns; K10 decides 44.6%.
+- **The launch mean does not hold outside the benchmark** for any candidate: 29 of 236
+  out-of-family cells above 20 for the selected map (up to 31.0), 22 for `slack_stop`.
+- **A selection gate on a development lower bound works.** The old miss was visible in
+  development; the buffered criterion ranked `slack_stop`'s map last of 7,200.
+- **Registration against a public beacon is cheap.** Each registration named a drand
+  round at least 20 ahead and was pushed first; the whole chain ran in about three hours.
+- **Every registered file is pinned, the protocol included.** Later protocol entries go
+  in a separate file. Do not reformat anything under `bench/apex_*` or the old packs fail
+  their checks.
 
 What the checked results say:
 
