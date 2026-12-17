@@ -28,6 +28,7 @@ from arci.launch_ledger import POLICY, advance, check_windows, limit
 _COMPLETE = ("PASS", "BLOCK", "INCONCLUSIVE")
 _FAILURE = ("ERROR", "CANCELLED")
 _RESERVED = ("PENDING", "FORFEITED", "RECOVERED")
+_SIDECARS = ("-journal", "-wal", "-shm")
 
 
 def _id(campaign_id: str) -> str:
@@ -46,6 +47,18 @@ def _digest(value: str) -> str:
 
 def _owner(path: Path) -> Path:
     return path.with_name(path.name + ".owner")
+
+
+def _ledger_path(path: Path) -> Path:
+    path = path.absolute()
+    # A ledger must never double as another database's transient journal or mutex.
+    # Windows also aliases trailing spaces and dots and accepts alternate streams.
+    name = path.name.rstrip(" .")
+    if name.casefold().endswith((".owner", *_SIDECARS)) or (
+        os.name == "nt" and (":" in name or name != path.name)
+    ):
+        raise ValueError("reserved ledger filename")
+    return path
 
 
 def _file(path: Path) -> os.stat_result:
@@ -99,7 +112,7 @@ class _Store(NamedTuple):
 def _owned(path: Path, *, write: bool) -> Generator[_Store, None, None]:
     # A reader can inspect a pending reservation. No second writer can acquire
     # ownership, even a recovery process willing to forfeit the entire budget.
-    path = path.absolute()
+    path = _ledger_path(path)
     owner = _owner(path)
     files = tuple((p, _file(p)) for p in (owner, path))
     with _open(owner) as mutex, _open(path) as db:
@@ -125,9 +138,19 @@ def _genesis(stream: str) -> str:
 
 def init(path: Path) -> dict[str, object]:
     """Initialize once. Never overwrite an existing stream or orphaned owner."""
-    path = path.absolute()
+    path = _ledger_path(path)
     if os.path.lexists(path):
         raise ValueError("ledger already exists")
+    # SQLite can consume or remove an existing sidecar merely by opening a DB.
+    # Check both namespaces before creating either file. Only init does this:
+    # opening a known ledger must allow SQLite to recover a hot rollback journal.
+    for db_path in (path, _owner(path)):
+        for suffix in _SIDECARS:
+            try:
+                db_path.with_name(db_path.name + suffix).lstat()
+            except FileNotFoundError:
+                continue
+            raise ValueError("ledger sidecar already exists")
     stream = secrets.token_hex(32)
     with _open(_owner(path), create=True) as mutex, _open(path, create=True) as db:
         with mutex:
