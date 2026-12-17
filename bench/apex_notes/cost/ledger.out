@@ -1,0 +1,16 @@
+24 near-margin laws C=0 {'mean': 14.772, 'base_mean': 17.864, 'correct': 10.07, 'base_correct': 25.97, 'truncated': 32.34}
+24 near-margin laws C=22 {'mean': 17.231, 'base_mean': 17.825, 'correct': 22.29, 'base_correct': 25.75, 'truncated': 7.59}
+24 near-margin laws C=60 {'mean': 17.785, 'base_mean': 17.858, 'correct': 25.43, 'base_correct': 25.85, 'truncated': 0.96}
+24 near-margin laws C=200 {'mean': 17.824, 'base_mean': 17.825, 'correct': 25.63, 'base_correct': 25.63, 'truncated': 0.0}
+all 65 laws C=0 {'mean': 14.835, 'base_mean': 17.78, 'correct': 34.41, 'base_correct': 54.66, 'truncated': 31.04}
+all 65 laws C=22 {'mean': 17.262, 'base_mean': 17.818, 'correct': 50.79, 'base_correct': 54.89, 'truncated': 7.17}
+all 65 laws C=60 {'mean': 17.785, 'base_mean': 17.856, 'correct': 54.26, 'base_correct': 54.81, 'truncated': 0.95}
+all 65 laws C=200 {'mean': 17.819, 'base_mean': 17.819, 'correct': 54.64, 'base_correct': 54.64, 'truncated': 0.0}
+concentrated cells C=0 {'mean': 15.347, 'base_mean': 18.892, 'correct': 50.01, 'base_correct': 75.79, 'truncated': 36.23}
+concentrated cells C=22 {'mean': 17.991, 'base_mean': 18.885, 'correct': 69.19, 'base_correct': 75.58, 'truncated': 10.9}
+concentrated cells C=60 {'mean': 18.709, 'base_mean': 18.939, 'correct': 73.84, 'base_correct': 75.45, 'truncated': 2.83}
+concentrated cells C=200 {'mean': 18.903, 'base_mean': 18.909, 'correct': 75.51, 'base_correct': 75.55, 'truncated': 0.07}
+worst single law C=0 {'mean': 18.545, 'base_mean': 31.167, 'correct': 10.01, 'base_correct': 37.5, 'truncated': 88.83}
+worst single law C=22 {'mean': 19.996, 'base_mean': 31.169, 'correct': 12.96, 'base_correct': 37.46, 'truncated': 85.08}
+worst single law C=60 {'mean': 20.0, 'base_mean': 31.216, 'correct': 12.8, 'base_correct': 37.38, 'truncated': 85.33}
+worst single law C=200 {'mean': 20.0, 'base_mean': 31.183, 'correct': 12.85, 'base_correct': 37.52, 'truncated': 85.23}
