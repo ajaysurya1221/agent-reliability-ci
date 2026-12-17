@@ -6,7 +6,8 @@ audit the registered Apex head-to-head. Decide what is safe to promote.
 Keep the production command on its released statistical rules.
 
 **Status on 17 December 2026** — Full CI passed on both production branches.
-Offline scoring is running. Review and the prospective shadow gate are open.
+The [offline study](LEDGER_RESULTS.md) missed its low-disagreement retention
+gate. Apex remains research-only. Review and the prospective shadow gate are open.
 
 Edit these checkboxes as evidence arrives. Keep the [project memory](TUNED_LTM.md)
 and [small-suite backlog](TUNED_TODO.md) in sync. Record missed thresholds
@@ -42,14 +43,25 @@ as measured outcomes. A completed experiment can have a failed gate.
   panels and 139 inputs. Publish registration before drand round 6734936.
 - [x] Cross-check the public seed and independent replay of 624 smoke
   campaigns on Windows and [Ubuntu](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49971778646).
-- [ ] Complete all 5,648 sealed shards and 112,960,000 paired campaigns.
-- [ ] Summarize and redraw the required shards. Verify the complete digest,
+- [x] Complete all 5,648 sealed shards and 112,960,000 paired campaigns.
+- [x] Summarize and redraw the required shards. Verify the complete digest,
   campaign windows, sample replays, error directions and simultaneous bounds.
-- [ ] Publish aggregate evidence and the exact decision for each gate in
+  Both registered commands returned 4 solely for low retention. The separate
+  numerical and chronological checks passed. All 32 research tests passed.
+- [x] Publish aggregate evidence and the exact decision for each gate in
   [PR 92](https://github.com/ajaysurya1221/agent-reliability-ci/pull/92).
   Report low-disagreement retention, cold starts and sustained hard workloads.
 - [ ] Arrange independent scientific review before any Apex qualification.
   Never merge the research stack as a shortcut to shipping the ledger.
+
+## Next research questions
+
+- [ ] Keep the 60-credit capacity. On separate development draws test stronger
+  predictable PASS-side evidence near 0.75× the margin against the fixed rule.
+- [ ] Isolate the effect of credit-aware early stopping, then measure its
+  interaction with the evidence rule. Check the proof and error semantics.
+- [ ] Only after development, preregister fresh confirmation with an explicit
+  low-vs-K10 superiority test. Preserve the current study and its missed gate.
 
 ## Deployment evidence
 

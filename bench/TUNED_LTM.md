@@ -2,6 +2,25 @@
 
 ## Launch ledger, 17 December 2026
 
+**Scored. Keep Apex in research.** [Results](LEDGER_RESULTS.md) on 112,960,000
+paired campaigns show 24.271% correct vs 20.600% K10 on stress, a 3.670-point
+lead with simultaneous lower bound +3.564. Swaps drive the lead. No swaps
+trail by 2.751. On dedicated D/B streams, ledger 37.564%, natural Apex
+38.570%, K10 42.341%. The retention lower bound was −1.1463 points and had
+to exceed −1. All other gates passed. A descriptive low vs K10 gap of −4.777
+points already contains a 3.772-point deficit before applying the ledger.
+Focus future development on the 0.75× margin PASS path, then on affordable
+continuation. Keep the existing seed, result and threshold fixed. A new
+confirmatory claim requires a fresh registration, alpha allocation and draws.
+
+The [portable audit](ledger_audit.json) binds the [aggregate](ledger_results.json.gz)
+to tape digest `a52601d89cc044797c9452f4156b700b22f8b150ba92c431cad706127ca98dcf`.
+An independent chronological implementation in `bench.ledger_windows` checked
+all five cohorts. Every one reached the limits of 41 for a single campaign and
+60 excess in a window. No violations across 18,930,720,000 windows. The most
+demanding outside law averaged 30.8409 among mixed appearances and 19.9964
+repeated in isolation. Do not promise a universal per-law expectation of 20.
+
 **Resume from the [editable checklist](LEDGER_TODO.md).** The engineering
 goal is an opt-in ledger for released check-change with its anytime rules
 unchanged. One persistent trusted POSIX runner serializes each stream. Start
@@ -69,9 +88,12 @@ summary via `python -B -m bench.ledger_bounds PATH`. It reconstructs the
 simultaneous limits from the reported counts and moments, separate from
 the full raw verification and the independent sample replay.
 The pooled historical follow-up trigger returns indices 166, 382 and 406.
-The full run started with five workers. If interrupted, first ensure the
-original writer has exited, then use the same isolated validator, thread
-settings and root. Resume with `python -B -m bench.ledger_study run --workers 5`.
+The full run with five workers completed. Summary and registered verification
+both returned 4 for low retention alone. All 320,000 redraws matched. The
+independent sample checker covered 19,664 campaigns and all 16 missing laws.
+All 32 local study tests passed. There is no outstanding local writer.
+To reproduce, use the same isolated validator, thread settings and root.
+Resume with `python -B -m bench.ledger_study run --workers 5`.
 Never overwrite or reseed a shard. Run `summarize` and `verify` even on exit
 4, which denotes a statistical miss. Exit 3 is invalid evidence. Run
 `python -B -m bench.ledger_crosscheck` after the summary. Use independent
