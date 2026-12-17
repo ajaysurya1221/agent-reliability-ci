@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from io import BufferedReader
 from pathlib import Path
 from types import FrameType
@@ -1324,7 +1325,19 @@ def check_change(
     rule: str | None = None,
     block_above: str | None = None,
     pass_below: str | None = None,
+    ledger: Path | None = None,
+    campaign_id: str | None = None,
 ) -> int:
+    if (ledger is None) != (campaign_id is None):
+        print("ERROR: --ledger and --campaign-id must be used together.", file=sys.stderr)
+        return 3
+    if ledger is not None:
+        if plan_only or example or same:
+            print("ERROR: the ledger requires an evaluated, non-example campaign.", file=sys.stderr)
+            return 3
+        if os.name != "posix":
+            print("ERROR: ledger campaigns require a supported POSIX runner.", file=sys.stderr)
+            return 3
     v2 = example or campaign_format_v2(
         cluster,
         floor,
@@ -1336,7 +1349,7 @@ def check_change(
         provenance,
     )
     # Record 0030: a campaign of the interval rule uses the version-2 campaign format.
-    v2 = v2 or rule == "interval"
+    v2 = v2 or rule == "interval" or ledger is not None
     cancellation = _Cancellation()
     try:
         with cancellation.listen_v2() if v2 else nullcontext():
@@ -1364,6 +1377,8 @@ def check_change(
                 rule=rule,
                 block_above=block_above,
                 pass_below=pass_below,
+                ledger=ledger,
+                campaign_id=campaign_id,
             )
     except _Cancelled:
         if not v2:
@@ -1419,6 +1434,8 @@ def _check_change(
     rule: str | None = None,
     block_above: str | None = None,
     pass_below: str | None = None,
+    ledger: Path | None = None,
+    campaign_id: str | None = None,
 ) -> int:
     try:
         interval = _interval_options(
@@ -1450,7 +1467,7 @@ def _check_change(
             raise ValueError("--same requires --example")
         if baseline is None or candidate is None:
             raise ValueError("--baseline and --candidate are required")
-        tracker = None
+        budget = None
         environment = None
         if v2:
             try:
@@ -1462,7 +1479,6 @@ def _check_change(
             except ZeroDivisionError as exc:
                 raise ValueError("budget denominator must be nonzero") from exc
             budget.validate_format(fmt)
-            tracker = BudgetTracker(budget)
             environment = build_provenance(
                 templates=(baseline, candidate),
                 fmt=fmt,
@@ -1482,24 +1498,83 @@ def _check_change(
             raise ValueError("--timeout-seconds must be positive and finite")
         if out_dir is not None and os.path.lexists(out_dir):
             Path(out_dir).absolute().mkdir(parents=True)  # raises the usual "File exists"
+        if (judge_check or ledger is not None) and interval is None:
+            _check_margin_and_cap(margin, max_rounds)
         if judge_check:
-            if interval is None:
-                _check_margin_and_cap(margin, max_rounds)
             refused = _refuse_on_judge(judge_check)
             if refused is not None:
                 return refused
-        if out_dir is None:
-            parent = Path.cwd() / "arci-changes"
-            parent.mkdir(exist_ok=True)
-            root = Path(tempfile.mkdtemp(dir=parent))
-        else:
-            root = Path(out_dir).absolute()
-            root.mkdir(parents=True)
+        execute = partial(
+            _write_campaign,
+            commands=commands,
+            fmt=fmt,
+            timeout_seconds=timeout_seconds,
+            cancellation=cancellation,
+            baseline=baseline,
+            candidate=candidate,
+            margin=margin,
+            max_rounds=max_rounds,
+            plan_only=plan_only,
+            cluster=cluster,
+            floor=floor,
+            critical=critical,
+            critical_margin=critical_margin,
+            v2=v2,
+            interval=interval,
+            environment=environment,
+            example=example,
+        )
+        if ledger is not None:
+            from arci.ledger_cli import run_with_ledger
+
+            if budget is None or campaign_id is None:
+                raise ValueError("missing ledger identity or launch budget")
+            _require_exit_observer()
+            return run_with_ledger(ledger, campaign_id, budget, out_dir, execute)
+        tracker = BudgetTracker(budget) if budget is not None else None
+        root = campaign_directory(out_dir)
     except (ValueError, OSError) as exc:
         print("arci check-change verdict")
         print(ERROR_SENTENCE)
         print(escape_terminal(str(exc)))
         return 3
+    return execute(root, tracker, None)[0]
+
+
+def campaign_directory(out_dir: str | None) -> Path:
+    if out_dir is None:
+        parent = Path.cwd() / "arci-changes"
+        parent.mkdir(exist_ok=True)
+        return Path(tempfile.mkdtemp(dir=parent))
+    root = Path(out_dir).absolute()
+    root.mkdir(parents=True)
+    return root
+
+
+def _write_campaign(
+    root: Path,
+    tracker: BudgetTracker | None,
+    destination: Path | None,
+    *,
+    commands: dict[Arm, list[str]],
+    fmt: ChangeFormat,
+    timeout_seconds: float,
+    cancellation: _Cancellation,
+    baseline: str,
+    candidate: str,
+    margin: str,
+    max_rounds: int | None,
+    plan_only: bool,
+    cluster: Cluster | None,
+    floor: str | None,
+    critical: Sequence[str],
+    critical_margin: str | None,
+    v2: bool,
+    interval: tuple[str, str] | None,
+    environment: dict[str, object] | None,
+    example: bool,
+) -> tuple[int, str | None]:
+    """A ledger campaign defers all terminal output until settlement and publication."""
     campaign = _Campaign(
         root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
     )
@@ -1508,7 +1583,8 @@ def _check_change(
 
         def emit(line: str) -> None:
             print(line, file=transcript, flush=True)
-            print(stream_text(line, sys.stdout), flush=True)
+            if destination is None:
+                print(stream_text(line, sys.stdout), flush=True)
 
         def run_campaign() -> int:
             try:
@@ -1565,11 +1641,11 @@ def _check_change(
                 emit(interval_assumptions())
             else:
                 emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
-            emit(f"Files in {escape_terminal(str(root))}:")
+            emit(f"Files in {escape_terminal(str(destination or root))}:")
 
             index = campaign_index(root, fmt)
             for position, line in enumerate(index, 1):
-                if position < len(index):
+                if position < len(index) or destination is not None:
                     emit(line)
                     continue
                 # A complete transcript means the terminal accepted the entire index.
@@ -1579,7 +1655,7 @@ def _check_change(
                     silence_broken_pipe()
                     if v2:
                         raise
-                    return 3
+                    return 3, None
                 print(line, file=transcript, flush=True)
             if v2:
                 if code > 3:
@@ -1603,7 +1679,7 @@ def _check_change(
             if not v2:
                 raise
             emit(CANCELLATION_LINE)
-            return 128 + campaign.cancellation.signum
+            return 128 + campaign.cancellation.signum, None
         except (OSError, ValueError) as exc:
             if not v2:
                 raise
@@ -1611,18 +1687,18 @@ def _check_change(
                 silence_broken_pipe()
             emit(f"ERROR: campaign finalization failed: {escape_terminal(str(exc))}")
             emit("VERDICT: ERROR (exit 3)")
-            return 3
+            return 3, None
         if digest is not None:
             # Once the footer is written, cancellation must never append to this transcript.
             print(digest, file=transcript, flush=True)
-    if digest is not None:
+    if digest is not None and destination is None:
         try:
             print(digest, flush=True)
         except BrokenPipeError:
             silence_broken_pipe()
-            return 3
+            return 3, None
     if example and code in (0, 1, 2):
         from arci.change_report import change_report
 
-        return change_report(root, None, None, redact_task_ids=False)
-    return code
+        return change_report(root, None, None, redact_task_ids=False), digest
+    return code, digest

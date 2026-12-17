@@ -845,14 +845,14 @@ def _cmd_minimize(run_dir: str, trial_id: str, out_path: str) -> int:
     return 0
 
 
-class _JudgeCheckOnce(argparse.Action):
-    """Refuse a repeated --judge-check: a later list must never replace an earlier one."""
+class _Once(argparse.Action):
+    """Do not silently replace a judge requirement or the identity of a budget stream."""
 
     def __call__(
         self,
         parser: argparse.ArgumentParser,
         namespace: argparse.Namespace,
-        values: str | Sequence[object] | None,
+        values: str | Path | Sequence[object] | None,
         option_string: str | None = None,
     ) -> None:
         if getattr(namespace, self.dest, None) is not None:
@@ -1135,6 +1135,13 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     judge.add_argument("runs", nargs=argparse.REMAINDER, metavar="LABELS")
 
+    ledger = commands.add_parser(
+        "ledger", help="manage a persistent launch ledger on one runner", allow_abbrev=False
+    )
+    ledger.add_argument("operation", choices=("init", "status", "verify", "recover"))
+    ledger.add_argument("--ledger", type=Path, action=_Once, required=True, metavar="PATH")
+    ledger.add_argument("--campaign-id", action=_Once, help="required for recover only")
+
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
     )
@@ -1166,6 +1173,14 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     change.add_argument("--provenance", action="store_true", help="capture campaign provenance")
     change.add_argument("--max-launches", type=int, help="launch cap including discovery")
+    change.add_argument(
+        "--ledger",
+        type=Path,
+        action=_Once,
+        metavar="PATH",
+        help="use an initialized local launch ledger, requires --campaign-id",
+    )
+    change.add_argument("--campaign-id", action=_Once, help="unique ID for a ledger campaign")
     change.add_argument("--max-minutes", help="elapsed minutes allowed before starting a round")
     change.add_argument("--max-cost-usd", help="observed cost budget for claude-plugin-eval")
     change.add_argument("--floor", help="minimum candidate pass rate")
@@ -1180,7 +1195,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--judge-check",
         nargs="+",
-        action=_JudgeCheckOnce,
+        action=_Once,
         metavar="LABELS",
         help="label files from at least three judge runs of the same frozen outputs; "
         "no run starts unless arci check-judge answers PASS",
@@ -1319,6 +1334,14 @@ def _dispatch(values: dict[str, object]) -> int:
             fmt=cast(str, values["format"]),
             previous=cast(str | None, values["previous"]),
         )
+    if command == "ledger":
+        from arci.ledger_cli import manage
+
+        return manage(
+            cast(str, values["operation"]),
+            cast(Path, values["ledger"]),
+            cast(str | None, values["campaign_id"]),
+        )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change
         from arci.change_rule import Cluster
@@ -1327,6 +1350,8 @@ def _dispatch(values: dict[str, object]) -> int:
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
             max_launches=cast(int | None, values["max_launches"]),
+            ledger=cast(Path | None, values["ledger"]),
+            campaign_id=cast(str | None, values["campaign_id"]),
             max_minutes=cast(str | None, values["max_minutes"]),
             max_cost_usd=cast(str | None, values["max_cost_usd"]),
             provenance=cast(bool, values["provenance"]),
