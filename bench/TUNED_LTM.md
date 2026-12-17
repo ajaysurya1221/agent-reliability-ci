@@ -13,6 +13,13 @@ Focus future development on the 0.75× margin PASS path, then on affordable
 continuation. Keep the existing seed, result and threshold fixed. A new
 confirmatory claim requires a fresh registration, alpha allocation and draws.
 
+Final evidence revision `086e2592` passed the [Ubuntu reproduction job](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49984468061).
+It confirmed all 32 research tests, the identical smoke digest, the exact
+decompressed score hash and the single `low_retention` miss. Local worktrees
+are clean. Main was untouched at `874b355f`. Next review the two production
+drafts and identify the scheduler for a private prospective shadow. Do not
+interpret a green reproducibility job as a statistical pass.
+
 The [portable audit](ledger_audit.json) binds the [aggregate](ledger_results.json.gz)
 to tape digest `a52601d89cc044797c9452f4156b700b22f8b150ba92c431cad706127ca98dcf`.
 An independent chronological implementation in `bench.ledger_windows` checked

@@ -47,7 +47,8 @@ as measured outcomes. A completed experiment can have a failed gate.
 - [x] Summarize and redraw the required shards. Verify the complete digest,
   campaign windows, sample replays, error directions and simultaneous bounds.
   Both registered commands returned 4 solely for low retention. The separate
-  numerical and chronological checks passed. All 32 research tests passed.
+  numerical and chronological checks passed. [All 32 research tests and the
+  aggregate audit passed on Ubuntu](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49984468061).
 - [x] Publish aggregate evidence and the exact decision for each gate in
   [PR 92](https://github.com/ajaysurya1221/agent-reliability-ci/pull/92).
   Report low-disagreement retention, cold starts and sustained hard workloads.
