@@ -38,10 +38,18 @@ In Study Note-0 on Gemma 4 12B, dropping the agent’s working note gave BLOCK a
 
 ## Optional launch ledger
 
-On a single trusted persistent POSIX runner, `arci check-change --ledger PATH --campaign-id ID`
-enrolls a campaign in a shared budget. Initialize once with `arci ledger init --ledger PATH`.
-The budget starts empty, allows at most 41 launches per campaign and at most 20K + 60 in
-any K consecutive admissions. See [operation, verification and recovery](recipes/launch-ledger.md).
+**Experimental and off by default.** On one trusted, persistent POSIX runner,
+initialize once with `arci ledger init --ledger PATH`. Enroll every campaign
+in order with `arci check-change --ledger PATH --campaign-id ID`. Use one
+serialized scheduler, one never-restored ledger and an independent archive of
+its head and every receipt. Halt on any discrepancy. An ephemeral CI disk or
+a restored database breaks the guarantee.
+
+The empty-start budget permits at most 41 **outer command attempts** per
+campaign, 20K on the first K admissions and 20K + 60 in any K consecutive
+admissions. Count discovery and failures. Internal retries, API calls and
+dollars fall outside this limit. Small suites may never accumulate enough
+credit to PASS with all ties. See [operation, verification and recovery](recipes/launch-ledger.md).
 
 ## The check-change interval rule
 

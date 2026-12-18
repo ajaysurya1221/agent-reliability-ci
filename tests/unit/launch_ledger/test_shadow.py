@@ -173,7 +173,14 @@ def test_bad_evidence_aborts_whole_study_without_disclosure(
 @pytest.mark.parametrize(
     ("total", "decisive", "lost", "miss"),
     [
-        (1000, 100, 5, None),
+        (1000, 100, 0, None),
+        (1000, 100, 5, "retention_confidence"),
+        (1000, 100, 1, "retention_confidence"),
+        (1000, 131, 1, "retention_confidence"),
+        (1000, 132, 1, None),
+        (1000, 169, 2, None),
+        (1000, 800, 3, "absolute_confidence"),
+        (1000, 1000, 26, "absolute_loss"),
         (999, 100, 5, "coverage"),
         (1000, 99, 0, "decisive"),
         (1000, 100, 6, "retention"),
@@ -253,3 +260,25 @@ def test_real_verifier_and_unchanged_evidence(
     (root / "rule.yaml").write_text("private tamper")
     assert ledger_shadow.main(args) == 3
     assert "private" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("counts", [(1000, 100, 101), (1, 2, 1), (0, 0, -1), (1, 1, True)])
+def test_retention_rejects_impossible_counts(counts: tuple[int, int, int]) -> None:
+    with pytest.raises(ValueError, match="shadow counts"):
+        ledger_shadow.retention_gates(*counts)
+
+
+def test_retention_fixed_thresholds_match_product() -> None:
+    from fractions import Fraction
+
+    for total, decisive in ((0, 0), (1000, 100), (1000, 900), (2000, 900)):
+        for lost in range(min(15, decisive + 1)):
+            gates = ledger_shadow.retention_gates(total, decisive, decisive - lost)
+            for key, h, r in (
+                ("retention_confidence", decisive, Fraction(1, 20)),
+                ("absolute_confidence", total, Fraction(1, 100)),
+            ):
+                product = (1 + Fraction(4, 5) * r) ** (h - lost) * (
+                    1 + Fraction(4, 5) * (r - 1)
+                ) ** lost
+                assert gates[key] == (product >= 40)

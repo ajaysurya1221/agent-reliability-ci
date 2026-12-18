@@ -10,6 +10,7 @@ on:
       - "src/arci/cli.py"
       - "src/arci/ledger_cli.py"
       - "tests/unit/launch_ledger/**"
+      - "tests/unit/ledger_release/**"
       - "bench/ledger_shadow.py"
   workflow_dispatch:
 
@@ -36,4 +37,4 @@ jobs:
           PYTHONPATH: "src:."
         run: |
           sha256sum --quiet -c FROZEN.sha256
-          python -B -m pytest -q -o addopts= -p no:cacheprovider --tb=short tests/unit/launch_ledger tests/unit/change/test_ci_budget.py
+          python -B -m pytest -q -o addopts= -p no:cacheprovider --tb=short tests/unit/launch_ledger tests/unit/ledger_release tests/unit/change/test_ci_budget.py

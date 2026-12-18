@@ -16,6 +16,8 @@ Gaps, repeats, pre-censored campaigns and unverifiable attempts invalidate the
 entire study. The digest binds order and contents, not provenance or completeness
 of the scheduler's source stream. Do not submit simulated or filtered evidence.
 
+Preregister a complete chronological stream and its final enrollment count.
+Require simultaneous confidence at the two fixed risk thresholds below.
 Only aggregate counts and rates go to stdout. Exit 0 means the shadow thresholds
 were reached, 4 means they were missed, and 3 means invalid evidence. Real runner
 fault and enforcement checks, statistical qualification, and independent review
@@ -167,6 +169,33 @@ class _Counts:
         )
 
 
+def retention_gates(campaigns: int, decisive: int, retained: int) -> dict[str, bool]:
+    """Two fixed one-sided confidence tests on a dependent chronology.
+
+    M indicates a lost reference decision. For H = reference decisive or
+    H = 1, take r = 1/20 or 1/100 respectively, and X = 4/5 (r H - M).
+    Given the prior history F, E[(1+X) exp(-E[X|F]) | F] <= 1.
+    Thus with probability >= .975 the product of (1+X) cannot reach 40
+    while the cumulative conditional expected X is nonpositive. The two
+    simultaneous tests control summed conditional risks on this stream.
+    No independence of campaigns, extrapolation or post-hoc choice of r.
+    Compare integer powers exactly. No floating point decides the gates.
+    """
+    if any(type(x) is not int for x in (campaigns, decisive, retained)) or not (
+        0 <= retained <= decisive <= campaigns
+    ):
+        raise ValueError("inconsistent shadow counts")
+    lost = decisive - retained
+    return {
+        "coverage": campaigns >= 1000,
+        "decisive": decisive >= 100,
+        "retention": decisive > 0 and 20 * lost <= decisive,
+        "absolute_loss": campaigns > 0 and 100 * lost <= campaigns,
+        "retention_confidence": 26**retained * 6**lost >= 40 * 25**decisive,
+        "absolute_confidence": 126 ** (campaigns - lost) * 26**lost >= 40 * 125**campaigns,
+    }
+
+
 def evaluate(index: Path, expected: str) -> dict[str, object]:
     """Project the same stopping rule on retained prefixes, with one empty bank at entry."""
     total = _Counts()
@@ -218,13 +247,11 @@ def evaluate(index: Path, expected: str) -> dict[str, object]:
         if total.campaigns in (1, 5, 20, 100):
             cold[str(total.campaigns)] = total.report() | {"balance": balance}
     worst = check_windows(charges)
-    gates = {
-        "coverage": total.campaigns >= 1000,
-        "decisive": total.decisive >= 100,
-        "retention": total.decisive > 0 and 100 * total.retained >= 95 * total.decisive,
-    }
+    gates = retention_gates(total.campaigns, total.decisive, total.retained)
     return dict(
-        schema="arci-ledger-shadow-result/1",
+        schema="arci-ledger-shadow-result/2",
+        joint_confidence=0.95,
+        absolute_loss=(total.decisive - total.retained) / total.campaigns,
         policy=POLICY,
         capacity=CAPACITY,
         opening=0,

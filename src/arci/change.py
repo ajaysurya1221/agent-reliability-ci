@@ -806,9 +806,8 @@ def _interval_options(
     return margins
 
 
-def _interval_plan(rule: IntervalRule) -> list[str]:
+def _interval_plan(rule: IntervalRule, floors: dict[str, int | None]) -> list[str]:
     """The plan lines of record 0030: stake, extremes and errored-pair headroom."""
-    floors = rule.floors()
 
     def when(key: str) -> str:
         value = floors[key]
@@ -862,7 +861,7 @@ def _register_interval(
             f"arci check-change plan: {n} tasks, {cap} rounds, "
             f"at most {1 + 2 * cap} launches including discovery."
         )
-        for line in _interval_plan(rule):
+        for line in _interval_plan(rule, rule.floors()):
             emit(line)
         raise
     return rule
@@ -1034,6 +1033,23 @@ def _check_margin_and_cap(margin: str, cap: int | None) -> int:
     return min_pairs
 
 
+def ledger_warning(limit: int, floors: dict[str, int | None]) -> str | None:
+    """Use only the precommitted budget and the registered rule's plan."""
+    rounds = (limit - 1) // 2
+    earliest = floors["earliest_pass_round"]
+    ties = floors["never_differs_pass_round"]
+    if earliest is None or earliest > rounds:
+        reason = "PASS is unreachable even if the candidate wins every task."
+    elif ties is None or ties > rounds:
+        reason = "PASS is unreachable with all ties, even if both versions always succeed."
+    else:
+        return None
+    return (
+        f"Warning: the ledger ceiling of {limit} launches including discovery allows "
+        f"{rounds} complete rounds. {reason} The registered rule still applies."
+    )
+
+
 def _run(
     campaign: _Campaign,
     baseline: str,
@@ -1048,6 +1064,7 @@ def _run(
     critical_margin: str | None,
     v2: bool,
     interval: tuple[str, str] | None = None,
+    ledger_limit: int | None = None,
 ) -> int:
     # The interval rule has no --margin; _interval_options has checked its options.
     min_pairs = 0 if interval else _check_margin_and_cap(margin, cap)
@@ -1123,8 +1140,10 @@ def _run(
         f"arci check-change plan: {len(rule.tasks)} tasks, {rule.max_rounds} rounds, "
         f"at most {1 + 2 * rule.max_rounds} launches including discovery."
     )
+    floors: dict[str, int | None] | None = None
     if isinstance(rule, IntervalRule):
-        for line in _interval_plan(rule):
+        floors = rule.floors()
+        for line in _interval_plan(rule, floors):
             emit(line)
     elif isinstance(rule, ChangeRule):
         floors = rule.design.floors(cap)
@@ -1153,6 +1172,13 @@ def _run(
             "These are extremes, not estimates."
         )
         for warning in warnings:
+            emit(warning)
+    if ledger_limit is not None and floors is not None:
+        warning = ledger_warning(ledger_limit, floors)
+        if warning:
+            # The transcript is private until settlement. Send just the
+            # pre-score warning to the operator before starting round one.
+            print(warning, file=sys.stderr, flush=True)
             emit(warning)
     campaign.verify()
     if plan_only:
@@ -1578,7 +1604,7 @@ def _write_campaign(
     environment: dict[str, object] | None,
     example: bool,
 ) -> tuple[int, str | None]:
-    """A ledger campaign defers all terminal output until settlement and publication."""
+    """A ledger campaign defers verdict output until settlement and publication."""
     campaign = _Campaign(
         root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
     )
@@ -1614,6 +1640,9 @@ def _write_campaign(
                             critical_margin,
                             v2,
                             interval,
+                            ledger_limit=(
+                                tracker.budget.max_launches if destination and tracker else None
+                            ),
                         )
                         if plan_only:
                             _launch_record(campaign, emit)

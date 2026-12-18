@@ -1136,11 +1136,18 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     judge.add_argument("runs", nargs=argparse.REMAINDER, metavar="LABELS")
 
     ledger = commands.add_parser(
-        "ledger", help="manage a persistent launch ledger on one runner", allow_abbrev=False
+        "ledger",
+        help="manage an experimental launch ledger on one trusted persistent runner",
+        description=(
+            "Manage an experimental launch ledger on one trusted, serialized POSIX runner. "
+            "Keep both ledger files on persistent local storage and never restore old copies. "
+            "Only outer command attempts count. Reconcile against an independent receipt archive."
+        ),
+        allow_abbrev=False,
     )
-    ledger.add_argument("operation", choices=("init", "status", "verify", "recover"))
+    ledger.add_argument("operation", choices=("init", "status", "verify", "receipt", "recover"))
     ledger.add_argument("--ledger", type=Path, action=_Once, required=True, metavar="PATH")
-    ledger.add_argument("--campaign-id", action=_Once, help="required for recover only")
+    ledger.add_argument("--campaign-id", action=_Once, help="required for receipt and recover")
 
     change = commands.add_parser(
         "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
@@ -1178,9 +1185,12 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         type=Path,
         action=_Once,
         metavar="PATH",
-        help="use an initialized local launch ledger, requires --campaign-id",
+        help=(
+            "experimental outer launch budget on one trusted persistent POSIX runner, "
+            "requires --campaign-id"
+        ),
     )
-    change.add_argument("--campaign-id", action=_Once, help="unique ID for a ledger campaign")
+    change.add_argument("--campaign-id", action=_Once, help="unique ID bound to this change")
     change.add_argument("--max-minutes", help="elapsed minutes allowed before starting a round")
     change.add_argument("--max-cost-usd", help="observed cost budget for claude-plugin-eval")
     change.add_argument("--floor", help="minimum candidate pass rate")

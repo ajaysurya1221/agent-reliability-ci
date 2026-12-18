@@ -20,13 +20,14 @@ from arci.convert import stream_text
 
 def manage(operation: str, ledger: Path, campaign_id: str | None) -> int:
     """Print the ledger's allowlisted metadata, never a path or user-supplied ID."""
-    if operation == "recover":
+    if operation in ("recover", "receipt"):
         if campaign_id is None:
-            raise ValueError("recover requires --campaign-id")
-        result = launch_store.recover(ledger, campaign_id)
+            raise ValueError(f"{operation} requires --campaign-id")
+        lookup = launch_store.receipt if operation == "receipt" else launch_store.recover
+        result = lookup(ledger, campaign_id)
     else:
         if campaign_id is not None:
-            raise ValueError("--campaign-id is only valid for recover")
+            raise ValueError("--campaign-id is only valid for receipt and recover")
         actions = {
             "init": launch_store.init,
             "status": launch_store.status,
@@ -78,6 +79,19 @@ def _verify(
     return verdict, transcript
 
 
+def _check_output(ledger: Path, out_dir: str | None) -> None:
+    """Reject output directories that could occupy a SQLite filename."""
+    reserved = launch_store.storage_paths(ledger)
+    parent = os.path.realpath(reserved[0].parent).casefold()
+    names = {p.name.casefold() for p in reserved}
+    root = Path(out_dir).absolute() if out_dir is not None else Path.cwd() / "arci-changes"
+    # mkdir(parents=True) can create an intermediate sidecar even if a later
+    # '..' steps out of it. Check each component, including parent aliases.
+    for part in (root, *root.parents):
+        if part.name.casefold() in names and os.path.realpath(part.parent).casefold() == parent:
+            raise ValueError("campaign output conflicts with a ledger or SQLite sidecar")
+
+
 def run_with_ledger(
     ledger: Path,
     campaign_id: str,
@@ -90,6 +104,7 @@ def run_with_ledger(
     On a hard crash or verification failure the private directory is retained for
     inspection. The requested destination never contains an uncommitted verdict.
     """
+    _check_output(ledger, out_dir)
     with launch_store.reservation(ledger, campaign_id, budget.max_launches) as ticket:
         try:
             destination = campaign_directory(out_dir)
