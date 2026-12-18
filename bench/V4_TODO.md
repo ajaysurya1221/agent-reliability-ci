@@ -1,0 +1,41 @@
+# ARCI 4.0 working checklist
+
+**Goal** — deliver an enforceable empty-start 20K + 60 launch ledger, test a deterministic low-disagreement successor and preserve the incumbent unless all evidence gates pass. No tuning on selection, confirmation or qualification draws. Keep 1:1 sampling, exact anytime validity, pricing, alpha, per-law means and the Apex guard.
+
+[Project memory](TUNED_LTM.md) · [Development record](v4/README.md) · [Independent protocol](v4/QUALIFICATION.md)
+
+## Shipping the ledger
+
+- [x] Harden #93 storage, receipt retrieval and crash tests at 3d918898.
+- [ ] Verify exact hosted head, then land #93 on main.
+- [x] Add warnings, receipt safety, recovery guidance and both simultaneous retention tests in #94.
+- [ ] After #93, retarget #94 to main and run full CI on the actual integration. Merge only on green.
+- [ ] Require an independent scheduler, a persistent POSIX runner, 1,000 consecutive uncapped references and at least 100 decisions. Audit retention, both confidence gates, accounting, failure drills and a separate non-gating canary.
+
+## Research record and engineering
+
+- [x] Reverify the archived #96 signature and negative controls. Preserve the rejection and make a skipped validator fail.
+- [ ] Check full CI and merge #96 only onto the #95 research stack.
+- [x] Compare retirement, stake and routing variants with scalar audits on fresh development draws.
+- [x] Compare deterministic and lottery cone policies. Implement exact RESERVE and ablate each overlay.
+- [x] Estimate raw and separately fitted K10. Independently replay the predictable betting comparator.
+- [x] Audit all 1,084 cost positions. Gate 5 cleared the development bounds after a fresh three-position follow-up.
+- [x] Fix Bellman with gate 5 as the one development rehearsal candidate. No lottery or overlays.
+- [ ] Run untouched development rehearsal and audit 712 error and 144 historical checks. Keep the transport family out of development.
+- [ ] Check assurance, numerical CI and independent implementation review. Record a go/no-go decision.
+- [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
+
+## Private operator handoff
+
+- [x] Pin 1,001 consecutive public agent revisions and 100 CC0 tasks. Keep private work and example fixtures out.
+- [ ] Verify sandboxed build inventory, future-beacon selection, journal, artifacts and separate controls in the private handoff kit.
+- [ ] Independent owner installs and signs the kit outside builder access. No public recruitment.
+- [ ] Replay all original changes unmodified, then the 50 seeded regressions and 50 improvements separately. Publish redacted outcomes under the approved protocol.
+
+## Qualification and release
+
+- [x] Draft the independent real-agent protocol, offline cost check and durable reservation journal.
+- [ ] Owner approves actual funding, taxes, access and scope within $50 inclusive before any live call. Requote if needed.
+- [ ] Independent reviewer audits external controls, natural comparisons, generated shadow and canary.
+- [ ] Present raw and fitted K10, launches, remaining losses and proposed claims for review before publication.
+- [ ] Only after all gates and approval, merge the opt-in rule, perform the authorized release freeze, publish both distributions and update site and GitHub.

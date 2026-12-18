@@ -1,5 +1,35 @@
 # ARCI small-suite project memory
 
+## ARCI 4.0 — prospective work, 18 December 2026
+
+[Checklist](V4_TODO.md). Work in a new namespace based on 36c11de7.
+Archive af4b860f contains research scripts, not raw tapes. Preserve the old lock.
+Existing CI uses example fixtures and cannot qualify. The owner chose a private
+independent scheduler for 1,000 adjacent public agent changes, plus a separate
+beacon-selected planted-control index. No user projects or public recruitment.
+The operator must be beyond the builder's write access. Live approval is closed.
+The total trial ceiling is $50 across providers. No model credentials or paid
+requests are required for development. Keep 1:1, deterministic verdicts, all
+guards, alpha allocations and cone pricing fixed. Ask before any change.
+
+### Development handoff
+
+#93 at 3d918898 and #94 at 63d51a6f carry the ledger fixes. Land in order
+after hosted checks. Keep #96 on its research base. Its rejection is final.
+Development indices 78001 and 78002 compared five controls across three gates.
+78003 is a small LP and RESERVE ablation. Gate 5 resolved 1,081 of 1,084
+position means initially. The fresh follow-up resolved the remaining three
+at the first planned look. The combined worst upper bound is 19.999891.
+The ledger enforces every window independently of this development estimate.
+
+Fix Bellman with gate 5 for one fresh development rehearsal, index 78004.
+Among variants clearing the cost and partial planning filters, it had the
+highest equally weighted primary point estimate, 41.971%. Tiny differences
+between finalists do not establish superiority. No lottery, RESERVE or LP
+in the rehearsal. Retain the generator holdout for future selection.
+See [the checklist](V4_TODO.md) and [protocol](v4/QUALIFICATION.md).
+No qualification, public claims, provider use or change of defaults.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
