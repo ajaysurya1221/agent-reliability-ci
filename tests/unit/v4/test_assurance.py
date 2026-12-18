@@ -10,7 +10,7 @@ import pytest
 from bench import ledger_study
 from bench.frontier.selection import read
 from bench.night_eval_stats import Row
-from bench.v4 import assurance, rehearsal
+from bench.v4 import archived, assurance, rehearsal
 
 DEV = Path(__file__).resolve().parents[3] / "bench/v4/dev"
 
@@ -108,3 +108,14 @@ def test_development_receipt_and_corruption() -> None:
     studies["historical"]["tape_sha256"] = studies["mixed"]["tape_sha256"]
     with pytest.raises(ValueError, match="scope"):
         rehearsal.assess(studies)
+
+
+def test_only_documented_whitespace_can_change(tmp_path: Path) -> None:
+    raw = (DEV.parent / "scalar.py").read_bytes()
+    target = tmp_path / "scalar.py"
+    target.write_bytes(raw)
+    archived.check_scalar(target, archived.RECORDED)
+    for changed in (raw + b" ", raw.replace(b"len(row) != 2", b"len(row) != 3")):
+        target.write_bytes(changed)
+        with pytest.raises(ValueError, match="changed scalar"):
+            archived.check_scalar(target, archived.RECORDED)

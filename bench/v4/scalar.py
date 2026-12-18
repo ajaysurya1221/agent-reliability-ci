@@ -48,7 +48,7 @@ def _checked(it: Iterator[Row], n: int) -> Row:
     if (
         pairs is None
         or len(pairs) != n
-        or any(len(row)!=2 for row in pairs)
+        or any(len(row) != 2 for row in pairs)
         or any(
             x is not None and (type(x) is not int or x not in (0, 1)) for row in pairs for x in row
         )

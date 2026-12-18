@@ -47,6 +47,22 @@ improvements after sealing the natural index. The kit passed 51 offline
 checks. No signed enrollment, real builds, runner or independent account
 yet. Chess retention cannot establish stochastic agent performance.
 
+### Precision check
+
+The [diagnostic rehearsal](v4/diagnostics-dev.json) covered 5,712,000
+distinct campaigns and a forced-direct boundary replay. 660/712 directional
+bounds cleared. All 52 unresolved directions were in the other roster.
+No point rate exceeded its contract. 133/144 historical guards and all 12
+endpoints cleared. Historical position 24 was −0.55 pp with a −2.77 pp
+lower bound at 10,000 streams. Use fresh development precision studies,
+never extra scored observations. Confidence failures are not evidence
+of excess error. The cost and error budgets for confirmation remain intact.
+
+[Draft #97](https://github.com/ajaysurya1221/agent-reliability-ci/pull/97)
+holds the successor. Its first validator caught one missing space on
+either side of a scalar inequality. The archive checks the exact original
+and formatted hashes. Keep both old receipts and the original lock intact.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

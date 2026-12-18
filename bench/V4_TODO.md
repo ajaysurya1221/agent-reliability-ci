@@ -22,7 +22,8 @@
 - [x] Audit all 1,084 cost positions. Gate 5 cleared the development bounds after a fresh three-position follow-up.
 - [x] Fix Bellman with gate 5 as the one development rehearsal candidate. No lottery or overlays.
 - [x] Repeat the locked 910,336-campaign development rehearsal with two worker counts. Keep transport untouched.
-- [ ] Audit 712 directional limits, 144 historical guards and 12 historical endpoints.
+- [x] Rehearse all 712 directional limits, 144 historical guards and 12 historical endpoints.
+- [ ] Investigate 52 unresolved directional limits and 11 unresolved historical guards on separate development draws.
 - [ ] Check assurance, numerical CI and independent implementation review. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 

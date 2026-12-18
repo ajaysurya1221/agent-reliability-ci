@@ -49,6 +49,23 @@ Five controls crossed three history thresholds. Index 78001 was exploratory. Ind
 - The pathwise bound comes from the admission, predebit and settlement rules. It applies to every consecutive window on a single serialized ledger. The statistical means concern the registered positions under their specified random chronologies.
 - [Cone and lottery comparisons](CONE.md) are one-direction working-law oracles. At index 78003 the small [paired ablation](dev/overlay-78003.json) gave 1,476 correct of 3,456 for the gentle gate-3 control, 1,482 with RESERVE, 1,471 with deterministic LP and 1,480 with both. Neither overlay nor randomized verdicts entered the rehearsal.
 
+## Error and historical rehearsal
+
+A [second development domain](diagnostics-dev.json) ran 5,712,000 routed campaigns, spending 94,199,492 launches. It repeated the 512,000 boundary campaigns under forced direct activation on separate empty ledgers using the same draws. Maximum prefix excess, rolling excess and individual debit on the routed panels were 0, 60 and 41 respectively.
+
+| Family | Cleared | Total |
+|---|---:|---:|
+| Stress directions | 144 | 144 |
+| Other directions | 452 | 504 |
+| Boundary directions, actual history | 32 | 32 |
+| Boundary directions, forced direct | 32 | 32 |
+| Historical paired lower bounds vs K10 above −1 point | 133 | 144 |
+| Historical endpoint lower bounds above zero | 12 | 12 |
+
+No observed directional error rate exceeded its contract. No historical point estimate lost a full percentage point. The upper or lower confidence bound still missed on 63 checks. At historical position 24 the candidate had 664 paired wins and 719 losses over 10,000 streams, a −0.55 point gap with lower bound −2.77 points. Retain those outcomes. Additional planning exercises cannot replace the original full confirmation, including natural uncapped Apex retention, diagnostic tails, or independent replay.
+
+The first hosted validator found one Ruff spacing discrepancy in scalar.py after the rehearsal. [The archive check](archived.py) binds the original scalar bytes, their formatted digest and the exact two-space difference. The rehearsal command now reads the archived lock. The original writer and driver remain at cbf0c701. Neither the lock, seed nor recorded outcome was regenerated.
+
 ## Reproduction
 
 Use the full history including Gate 2 and the [pinned validator](../frontier/validator-requirements.txt). Set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS to 1. Use new output paths. The development record cannot authorize a run against an evaluation or qualification panel.
@@ -58,6 +75,7 @@ python -B -m bench.v4.rehearsal audit
 python -B -m pytest -q -o addopts= -p no:cacheprovider tests/unit/v4
 python -B -m bench.v4.cost --check bench/v4/cost-dev.json
 python -B -m bench.v4.cost_followup --check bench/v4/cost-followup.json
+python -B -m bench.v4.diagnostics --check bench/v4/diagnostics-dev.json
 python -B -m bench.v4.independent --check bench/v4/independent-dev.json
 python -B -m bench.v4.k10 --workers 2 --check bench/v4/k10-dev.json
 out=$(mktemp -d)

@@ -11,7 +11,7 @@ from pathlib import Path
 from bench import ledger_study
 from bench.frontier import report, selection, study
 from bench.night_eval_stats import Row
-from bench.v4 import draw
+from bench.v4 import archived, draw
 from bench.v4.control import OPTIONS
 
 HERE = Path(__file__).parent
@@ -55,23 +55,33 @@ def save(path: Path, item: Row) -> None:
 
 
 def plan() -> Row:
+    """Replay only. Registration and seeds stay bound to the original driver."""
+    frozen = selection.read(HERE / "dev/rehearsal-plan.json")
+    if (
+        ledger_study.digest(frozen)
+        != "c98fe62ae83c4cd8387097630ff7156d00b7add6c9cbaba486b63cc17f25ba12"
+    ):
+        raise ValueError("changed archived rehearsal")
+    inputs = frozen["inputs"]
+    if set(inputs) != set(INPUTS):
+        raise ValueError("wrong development inputs")
+    archived.check_scalar(HERE / "scalar.py", inputs["scalar.py"])
+    # The current archive reader replaces the pre-run lock writer in cbf0c701.
+    for key, digest in inputs.items():
+        if key not in ("scalar.py", "rehearsal.py") and hash_input(HERE / key) != digest:
+            raise ValueError(f"changed simulation input {key}")
     grid = {k: study.roster(k) for k in SIZES}
-    return dict(
-        stage="development",
-        domain=DOMAIN,
-        index=INDEX,
-        variant=POLICY,
-        gate=GATE,
-        settings=OPTIONS[POLICY]._asdict(),
-        sizes=SIZES,
-        roster=ledger_study.digest(grid),
-        inputs={k: hash_input(HERE / k) for k in INPUTS},
-        frontier="36c11de78293e468507cd5adc2d2804a0cbea286",
-        campaigns=sum(len(grid[k][0]) * grid[k][1] * v for k, v in SIZES.items()),
-        excluded=["transport"],
-        qualified=False,
-        live_authorized=False,
-    )
+    if (
+        frozen["domain"] != DOMAIN
+        or frozen["index"] != INDEX
+        or frozen["gate"] != GATE
+        or frozen["variant"] != POLICY
+        or frozen["settings"] != OPTIONS[POLICY]._asdict()
+        or frozen["sizes"] != SIZES
+        or frozen["roster"] != ledger_study.digest(grid)
+    ):
+        raise ValueError("rehearsal settings drifted")
+    return frozen
 
 
 def experiment(pool: ProcessPoolExecutor, section: str, count: int, key: int) -> Row:
@@ -133,7 +143,7 @@ def assess(studies: Row) -> Row:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("action", choices=("plan", "run", "audit"))
+    ap.add_argument("action", choices=("run", "audit"))
     ap.add_argument("--root", type=Path, default=HERE / "dev")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
@@ -142,10 +152,6 @@ def main() -> None:
     lock = args.root / "rehearsal-plan.json"
     receipt = args.root / "rehearsal-result.json"
     frozen = plan()
-    if args.action == "plan":
-        save(lock, frozen)
-        print(ledger_study.digest(frozen), frozen["campaigns"])
-        return
     if ledger_study.encode(selection.read(lock)) != ledger_study.encode(frozen):
         raise ValueError("changed development lock")
     if args.action == "run":
