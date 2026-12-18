@@ -5,6 +5,9 @@ Give it two commands that run the same tasks and grade them the same way. Choose
 loss in pass probability you can tolerate. ARCI tests whether the mean loss on the
 registered tasks falls above or below that margin. Each task gets equal weight.
 
+For serialized campaigns on a trusted persistent runner, see
+[Use one launch budget across campaigns](launch-ledger.md).
+
 ## A pytest example
 
 Suppose your tests read a prompt from the file named by `AGENT_PROMPT`. That file is the one
