@@ -143,6 +143,16 @@ All 167 [ledger checks](https://github.com/ajaysurya1221/agent-reliability-ci/ac
 
 The full suites on a2369bbf reported 9,100 and 9,108 passes, with 166 additional cases on each Python. The numerical validator exercised all 291 research checks. Proceed only to the single synthetic selection under the published first-lock protocol. All 17 forecasts reached threshold, the holdout has no forecast, and confirmation and independent operational evidence remain open. Preserve any miss without substitution.
 
+### One-shot enrollment
+
+[Standalone lock 1052365c](https://github.com/ajaysurya1221/agent-reliability-ci/commit/1052365c31c88543b885eed167f82459338cb1c5) introduced the first registration. GitHub push 55318647073 occurred at 08:16:43 UTC, before round 6738372 scheduled for 08:23:00 UTC on 18 December. Both the Git object and push history matched the plan. The registration digest is def5b161efd4e3b74f14e159d44ece6a8e2a315d456a500bd78a46af959e751f. No alternative seed or replacement registration is admissible.
+
+### First screen result
+
+The [hosted time witness](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50255303277) observed the reviewed lock by 08:17:47 UTC. Both service responses, the observer's separate copies and predecessor signature matched. Raw reply SHA-256 6cc3a2fbc59c7dd431707ee190d6f8380b15dd74dc582dfb635252aef33fe9f2. The pinned BLS implementation and negative controls passed. No public recruitment, model access or private material.
+
+The first six-worker screen returned 0 with no failed checks. Compact result SHA-256 7031f9e51d77b027de592ec4a5290ab2dae1c2dcb23a2bc1d4abd324355bb087. Bellman spent 18,712,496 launches across 1,002,496 campaigns, with maximum prefix excess 0, rolling excess 60 and debit 41. Its B/200/2 BLOCK deficit against ledger Apex was 53 decisions within the 144 limit. The dedicated 0.75× gain over #95 was 1,487 decisions. Against raw K10 it lost 2,533 there. Retain the incumbent pending complete independent evidence.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

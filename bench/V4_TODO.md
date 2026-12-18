@@ -38,7 +38,10 @@
 - [x] Pass the [publication preflight](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50246285221) on the hosted numerical validator and prepare the complete selection scoreboard.
 - [x] Verify [hosted numerical CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247633873) for a2369bbf, including the new pilot replay.
 - [x] Pass [full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247660679) on a2369bbf. Technical review supports a single synthetic screen. No release approval.
-- [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
+- [x] Preregister one [synthetic selection](v4/evidence/registration.json) in a standalone push at 1052365c before round 6738372.
+- [x] Authenticate the matching captures and complete 1,002,496 campaigns for the single [selection receipt](v4/evidence/result.json). All 18 point checks passed.
+- [ ] Verify identical draws locally and on the isolated runner. Preserve all gains and losses.
+- [ ] Only after successful independent verification, require a separate signed powered confirmation and full CI.
 
 ## Private operator handoff
 
