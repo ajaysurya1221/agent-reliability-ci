@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -13,7 +14,7 @@ import pytest
 from bench import ledger_study as ledger
 from bench.frontier import selection
 from bench.frontier.beacon import publication
-from bench.v4 import planning, screen
+from bench.v4 import draw, planning, rehearsal, screen
 
 NUMBER = publication.ROUND + 1
 COMMIT = "a" * 40
@@ -28,6 +29,11 @@ def test_scope_and_unknown_holdout() -> None:
     assert a["unresolved_error_bounds"] == 52 and a["unresolved_historical_guards"] == 11
     assert not a["qualified"] and not a["live_authorized"] and a["selected"] is None
     assert a["excluded_prior_rounds"][-1] == publication.ROUND
+    assert screen.PREVIOUS_ROUND == publication.ROUND
+    assert screen.PREVIOUS_DIGEST == publication.REGISTRATION_DIGEST
+    checks = a["pooled_retention"]["observed"]
+    assert checks["low"]["retention"] and not checks["stress"]["retention"]
+    assert not checks["low"]["raw_parity_or_lead"]
     assert not any("transport" in k for k in a["consumed"])
     raw = selection.read(planning.DEV / "rehearsal-result.json")
     raw["selected"] = "bellman-5"
@@ -159,3 +165,19 @@ def test_audit_regenerates_all_draws_and_rejects_transplants(tmp_path: Path) -> 
         with pytest.raises(ValueError, match="inconsistent screen"):
             screen.run_screen(root, root, 1, True)
         assert draws.call_count == 3 * len(selection.SIZES)
+
+
+def test_reject_worker_batch_loss_broadcast_and_conversion() -> None:
+    np = pytest.importorskip("numpy")
+    for batches in (
+        [],
+        [np.zeros((0, draw.WIDTH), np.uint8)],
+        [np.zeros((1, 1), np.uint8)],
+        [np.zeros((1, draw.WIDTH), np.float64)],
+    ):
+        with (
+            ProcessPoolExecutor(1) as pool,
+            patch.object(pool, "map", return_value=iter(batches)),
+            pytest.raises(ValueError),
+        ):
+            rehearsal.experiment(pool, "historical", 1, 78004)

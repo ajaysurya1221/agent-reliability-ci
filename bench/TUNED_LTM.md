@@ -101,6 +101,16 @@ recheck the complete registered schedule, predecessor, shard identities,
 chronology and all outcomes. Only synthetic smoke draws have exercised
 this pipeline. No new selection, independent witness or live approval.
 
+### Paired retention and preflight
+
+The 1,728,000-campaign study in [retention-dev.json](v4/retention-dev.json) used a new development domain. Three of five power checks cleared. Stress retention versus natural Apex missed the lower bound at −3.008 points and low versus raw K10 remained inconclusive [−1.530, +3.479]. At 0.75×, raw K10 led by 2.213 points. Preserve the 196 unresolved stress cost bounds and the 10 of 24 low-law means over 20. The original cellwise screen covers only 1,084 legacy positions. The consecutive-window excess stayed within 60. The future pooled estimates use a fitted model.
+
+The [planning inventory](v4/planning.json) retains previous misses. All 17 forecastable checks reached the planning threshold. Transport remains untouched. A separate code review prompted explicit predecessor pins and worker count, shape and type checks. Require a unique pre-beacon publication and a complete replay. No live permission or qualification.
+
+### Research record CI
+
+[Full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50238066847) succeeded for #96 at 36c11de7. Keep the rejection on the #95 stack. Wait for the ledger CLI integration on main first. The Bellman preflight rebuilt the full 1,002,496-campaign roster in memory without a registration or scored draw.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

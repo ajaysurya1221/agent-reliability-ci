@@ -79,6 +79,7 @@ jobs:
       - name: Audit the fixed development rehearsal
         run: |
           python -m bench.v4.rehearsal audit
+          python -m bench.v4.planning --check bench/v4/planning.json
           python -m bench.v4.confirmation
           python -m bench.v4.scoreboard --out "$RUNNER_TEMP/scoreboard.md"
           cmp "$RUNNER_TEMP/scoreboard.md" bench/v4/SCOREBOARD.md

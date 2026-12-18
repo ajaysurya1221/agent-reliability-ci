@@ -16,7 +16,8 @@
 ## Research record and engineering
 
 - [x] Reverify the archived #96 signature and negative controls. Preserve the rejection and make a skipped validator fail.
-- [ ] Check full CI and merge #96 only onto the #95 research stack.
+- [x] Verify [full CI for #96](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50238066847) at 36c11de7.
+- [ ] After #94, merge #96 only onto the #95 research stack.
 - [x] Compare retirement, stake and routing variants with scalar audits on fresh development draws.
 - [x] Compare deterministic and lottery cone policies. Implement exact RESERVE and ablate each overlay.
 - [x] Estimate raw and separately fitted K10. Independently replay the predictable betting comparator.
@@ -27,8 +28,9 @@
 - [x] Forecast the 52 unresolved directional checks on 3.7 million fresh natural Apex draws.
 - [x] Recheck all 144 historical guards in a fresh fixed 60,000-stream development replicate. Report the narrow miss on 24.
 - [x] Implement fail-closed replay and coordinator for a future confirmation. Synthetic smoke only.
-- [ ] Rehearse the pooled stress and low comparisons against natural uncapped Apex.
-- [x] The hosted numerical validator passed on 17bbc3bd. All eight development tape hashes reproduced after formatting.
+- [x] Rehearse the pooled stress and low comparisons against natural uncapped Apex. Three of five power checks cleared. Preserve both misses.
+- [x] Inventory all development receipts. Pin the #96 identity and check worker shape, type and count.
+- [x] The hosted numerical validator passed on 17bbc3bd and 5e47ddc6. All eight development tape hashes reproduced after formatting.
 - [ ] Check final assurance, hosted CI and independent implementation review. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 

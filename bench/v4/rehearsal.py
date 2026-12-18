@@ -96,7 +96,13 @@ def experiment(pool: ProcessPoolExecutor, section: str, count: int, key: int) ->
     ]
     tape = np.empty((len(grid), width, draw.WIDTH), np.uint8)
     h = sha256()
-    for j, data in enumerate(pool.map(draw.generate, queue)):
+    for j, (job, data) in enumerate(zip(queue, pool.map(draw.generate, queue), strict=True)):
+        if (
+            not isinstance(data, np.ndarray)
+            or data.dtype != np.uint8
+            or data.shape != (job[2], draw.WIDTH)
+        ):
+            raise ValueError("malformed worker batch")
         i, r = divmod(j, (width + 1999) // 2000)
         tape[i, r * 2000 : r * 2000 + len(data)] = data
         h.update(data.tobytes())

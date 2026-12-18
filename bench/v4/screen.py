@@ -18,7 +18,6 @@ from pathlib import Path
 
 from bench import ledger_study as ledger
 from bench.frontier import selection, study
-from bench.frontier.beacon import publication
 from bench.night_eval_stats import Row
 from bench.v4 import control, planning, rehearsal
 
@@ -26,13 +25,15 @@ HERE = Path(__file__).parent
 DOMAIN = "arci-v4-screen/1"
 BRANCH = "refs/heads/codex/v4-research"
 ROUND0 = 1595431050
+PREVIOUS_ROUND = 6736682
+PREVIOUS_DIGEST = "13f0d885f64b814c33bacb5f88b1760cf10181e2a6dfe39edaef2f4d853b5d4f"
 GOAL = 1_002_496
 VERIFY = HERE.parent / "frontier/beacon/verify.cjs"
 VERIFY_DIGEST = "fc1fd91b3b94c2e48a49728eb76b7193960c0363f1a6638f6e9d5bce6e3627e5"
 
 
 def scheduled(number: int) -> int:
-    if type(number) is not int or not publication.ROUND < number < 2**32:
+    if type(number) is not int or not PREVIOUS_ROUND < number < 2**32:
         raise ValueError("use a new default-chain round")
     return ROUND0 + 30 * (number - 1)
 
@@ -44,8 +45,8 @@ def future(number: int, now: int) -> None:
 
 def make_lock(number: int) -> Row:
     scheduled(number)
-    old = selection.lock(publication.ROUND)
-    if old["registration"] != publication.REGISTRATION_DIGEST:
+    old = selection.lock(PREVIOUS_ROUND)
+    if old["registration"] != PREVIOUS_DIGEST:
         raise ValueError("changed predecessor")
     operating = planning.record()
     if ledger.encode(selection.read(HERE / "planning.json")) != ledger.encode(operating):

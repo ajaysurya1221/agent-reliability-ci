@@ -16,7 +16,7 @@ from bench.v4 import confirmation, coordinator, screen
 
 
 def test_distinct_later_round_and_verified_winner() -> None:
-    first = screen.publication.ROUND + 1
+    first = screen.PREVIOUS_ROUND + 1
     parent = dict(protocol=dict(round=first), registration="a" * 64)
     doc = dict(
         selected="bellman-5",
@@ -52,7 +52,7 @@ def test_reject_missed_screen_before_writing(tmp_path: Path) -> None:
         patch("bench.v4.screen.run_screen", return_value=4),
         pytest.raises(ValueError, match="failed predecessor"),
     ):
-        coordinator.lock(tmp_path, tmp_path, "a" * 64, screen.publication.ROUND + 1)
+        coordinator.lock(tmp_path, tmp_path, "a" * 64, screen.PREVIOUS_ROUND + 1)
     assert not list(tmp_path.iterdir())
 
 

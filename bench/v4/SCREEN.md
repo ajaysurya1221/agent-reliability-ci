@@ -1,6 +1,6 @@
 # Proposed one-shot Bellman selection
 
-**This document is a protocol draft.** A registration requires a new public lock, a verified pre-round publication and a distinct subsequent beacon. The trial, development evidence, cost follow-up, historical study, forecast and #96 screen can never supply selection outcomes. This screen cannot qualify, authorize a live call or change a default.
+**The first published lock binds this protocol.** A registration requires a new public lock, a verified pre-round publication and a distinct subsequent beacon. The trial, development evidence, cost follow-up, historical study, forecast and #96 screen can never supply selection outcomes. This screen cannot qualify, authorize a live call or change a default.
 
 ## Prior to registration
 
@@ -39,7 +39,7 @@ python -B -m bench.v4.planning --check bench/v4/planning.json
 python -B -m bench.v4.screen register --round "$FUTURE_ROUND"
 ```
 
-Publish the immutable registration at `bench/v4/evidence/registration.json` with the locked code on `codex/v4-research` before the selected round. Record the actual GitHub push activity ID, event type, ref, before and after commit SHAs and UTC timestamp under `activity.json`. Check that event directly against GitHub and an independent time witness. The local verifier checks the fields and Git object. A supplied JSON event cannot authenticate itself. Never substitute the local commit time. Use default drand chain `8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce`, Unix time 1595431050 + 30 × (round − 1). Late publication invalidates the attempt.
+Publish the immutable registration at `bench/v4/evidence/registration.json` with the locked code on `codex/v4-research` before the selected round. Record the actual GitHub push activity ID, event type, ref, before and after commit SHAs and UTC timestamp under `activity.json`. Check that event directly against GitHub and an independent time witness. The local verifier checks the fields and Git object. A supplied JSON event cannot authenticate itself. Never substitute the local commit time. Preserve the publication history and record interrupted attempts. Reject an alternate registration or replacement seed. After interruption only the identical lock and seed may resume. Use default drand chain `8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce`, Unix time 1595431050 + 30 × (round − 1). Late publication invalidates the attempt.
 
 After the round, independently retain the unmodified v1 JSON from api.drand.sh and api2.drand.sh as `api.drand.sh.json` and `api2.drand.sh.json` next to the lock. Verify endpoint provenance externally. Both replies must match and independently pass the pinned BLS verifier including two negative controls. Derive a 256-bit index by SHA-256 of canonical ASCII JSON of the ordered array containing the domain `arci-v4-screen/1`, registration digest and authenticated randomness. Position and order keys use the locked stream derivation. No alternative seeds or retries after a miss.
 

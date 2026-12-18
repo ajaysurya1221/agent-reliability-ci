@@ -90,6 +90,12 @@ def record() -> Row:
         != "98078474525e982b8653b1170501d6b9d68f54fd54c7ba0a272d78e6daf8c301"
     ):
         raise ValueError("changed follow-up receipt")
+    if (
+        receipts["retention-dev.json"]["sha256"]
+        != "6c58833bbc3796d047c185b3456ced8a468dc786e7355b4272220d0770b1d988"
+    ):
+        raise ValueError("changed paired retention evidence")
+    retention = selection.read(HERE / "retention-dev.json")
     historical = selection.read(HERE / "historical-dev.json")
     projected = historical["projection"]
     forecasted = selection.read(HERE / "direction-forecast.json")["summary"]
@@ -121,6 +127,10 @@ def record() -> Row:
             endpoint_misses=historical["endpoint_misses"],
             cost_misses=historical["cost_misses"],
             projection=projected,
+        ),
+        pooled_retention=dict(
+            observed={s: v["checks"] for s, v in retention["sections"].items()},
+            projection=retention["joint_pooled_forecast"],
         ),
         direction_forecast=forecasted,
         unresolved_error_bounds=misses,

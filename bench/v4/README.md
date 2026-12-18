@@ -72,6 +72,24 @@ A [development forecast](direction-forecast.json) then studied the 52 unresolved
 
 The [historical precision study](historical-dev.json) froze a separate 60,000-stream plan before drawing 8,640,000 campaigns. Bellman scored 92.881% at 15.122 launches, K10 89.279% at 20 and natural Apex 93.149% at 15.147. All 144 launch bounds and 12 endpoints cleared. **One of 144 historical guards still missed.** Position 24 lost 152 correct decisions to K10. The point difference was −0.2533 points and the lower limit was −1.0105 against the −1 floor. At identical rates the planned 300,000-stream lower bound would be −0.5714 points. The model projected 99.69% joint clearance for these historical power checks, with a 97.54% union lower estimate allowing Monte Carlo uncertainty. This projection depends on the working model and grants no credit for the miss.
 
+## Stress and low retention
+
+The [paired development study](retention-dev.json) compared 2,000 new empty-start streams of 432 positions in each cohort, 1,728,000 campaigns total. Natural Apex uses its uncapped stopping time. Prior runs Apex on its own ledger. The difference is Bellman minus comparator in percentage points of correct decisions. All comparisons use the original bounds.
+
+| Cohort | Comparator | Difference | Lower bound | Result at 2,000 streams |
+|---|---|---:|---:|---|
+| Stress | Natural Apex | −0.623 | −3.008 | Retention unresolved |
+| Stress | Raw K10 | +3.666 | +1.180 | Lead |
+| Dedicated low | Natural Apex | +4.817 | +2.344 | Retained |
+| Dedicated low | Prior | +5.797 | +3.320 | Lead |
+| Dedicated low | Raw K10 | +0.975 | −1.530 | Unresolved, upper bound +3.479 |
+
+On dedicated low, Bellman scored 43.307%, raw K10 42.333% and K10 with the inherited law-specific fit 38.951%. At 0.75× these were 27.773%, 29.986% and 22.260%. With 200 tasks and two-point margins the raw K10 deficits were 5.04 points on D and 5.82 points on B. This fit is a sensitivity check and differs from the fresh calibration above.
+
+The maximum consecutive-window excess was 60. In stress, 196 of 432 individual mean-cost upper bounds were unresolved at this sample size. In the separate dedicated cohort, 188 of 432 positions and 10 of 24 laws pooled over repetitions averaged above 20, with the largest position mean at 26.749. The [cellwise cost screen](../LOW_PROTOCOL.md) applies to the original 1,084 benchmark positions. A deployment with a different mix may shift these means.
+
+All 32,768 resamples per cohort cleared the five pooled power checks at the proposed 60,000 streams under the whole-stream bootstrap. This cannot predict unobserved stream types. It says nothing about joint clearance of the 1,084 cost checks, directional tails or historical guards. [The planning inventory](planning.json) records the spent draws and forecasts. No observations carry over to selection or confirmation.
+
 ## Reproduction
 
 See [the prospective protocol](SCREEN.md) for the separate, one-shot selection. This rehearsal never reads the transport holdout.
@@ -80,6 +98,8 @@ Use the full history including Gate 2 and the [pinned validator](../frontier/val
 
 ```sh
 python -B -m bench.v4.rehearsal audit
+python -B -m bench.v4.retention --check bench/v4/retention-dev.json
+python -B -m bench.v4.planning --check bench/v4/planning.json
 python -B -m bench.v4.direction_forecast --check bench/v4/direction-forecast.json
 python -B -m bench.v4.historical --check bench/v4/historical-dev.json
 python -B -m bench.v4.confirmation
