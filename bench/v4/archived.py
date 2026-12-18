@@ -8,12 +8,14 @@ FORMATTED = "f8bacc7fb103511de0339c56f64890cf1229d72f0acacd3ce834404c6fa54289"
 
 
 def check_scalar(path: Path, expected: str) -> None:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("changed scalar implementation")
     raw = path.read_bytes().replace(b"\r\n", b"\n")
     current = sha256(raw).hexdigest()
     if current == expected:
         return
-    # The signed-off bytes in cbf0c701 precede formatting. Never rewrite evidence.
-    if expected != RECORDED or current != FORMATTED or path.is_symlink():
+    # The recorded bytes in cbf0c701 precede formatting. Never rewrite evidence.
+    if expected != RECORDED or current != FORMATTED:
         raise ValueError("changed scalar implementation")
     earlier = raw.replace(b"len(row) != 2", b"len(row)!=2", 1)
     if sha256(earlier).hexdigest() != expected:

@@ -63,6 +63,44 @@ holds the successor. Its first validator caught one missing space on
 either side of a scalar inequality. The archive checks the exact original
 and formatted hashes. Keep both old receipts and the original lock intact.
 
+### Registration preparation
+
+[The pinned numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50241576808)
+passed at 17bbc3bd. A third replay after formatting matched the complete
+development rehearsal. [All 24 laws](v4/SCOREBOARD.md) now report launch
+cost, conditional ceilings and raw and fitted K10. The proposed
+[screen](v4/SCREEN.md) requires a future beacon, exact publication
+commit, matched captures, signature verification and the transport holdout.
+The planning estimate for the earlier guard is 95.34%. No registration yet.
+The separate historical precision study locks 60,000 streams before its
+first draw. Preserve the 10,000-stream diagnostic and its uncertainty.
+
+### Ledger integration and directional forecast
+
+[PR #93](https://github.com/ajaysurya1221/agent-reliability-ci/pull/93)
+merged at 070ce2f8 after 26 successful checks. [PR #94](https://github.com/ajaysurya1221/agent-reliability-ci/pull/94)
+targets that main revision at 92b685b1. The integration changed no file
+bytes. [Integration CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50243274788)
+and real POSIX fault checks must pass before merge.
+
+The [directional forecast](v4/direction-forecast.json) used 100,000 uncapped
+Apex draws on each of 37 laws. Under the benchmark assumptions, the
+simultaneous planning lower estimate for all 52 clearing a 60,000-stream
+test is 99.9547%. This does not count toward confirmation. The separate
+5,712,000-campaign diagnostic rerun was byte-identical after formatting.
+
+### Historical precision
+
+The 60,000-stream [historical study](v4/historical-dev.json) cleared all
+144 costs, all 12 endpoints and 143/144 historical guards. On position
+24 the observed loss to K10 was 0.2533 points, with lower bound −1.0105,
+just outside the −1 floor. The projected 300,000-stream lower bound at
+the same rates is −0.5714. Never present this forecast as a passed guard.
+The [confirmation verifier](v4/CONFIRMATION.md) and offline coordinator
+recheck the complete registered schedule, predecessor, shard identities,
+chronology and all outcomes. Only synthetic smoke draws have exercised
+this pipeline. No new selection, independent witness or live approval.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

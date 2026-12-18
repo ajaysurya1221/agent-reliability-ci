@@ -25,6 +25,8 @@ A second run with four workers instead of five reproduced every tape digest and 
 
 ## The difficult cells
 
+The [full 24-cell scoreboard](SCOREBOARD.md) gives each policy’s power and launches. Upper bounds there use the observed budget as a scenario. They do not certify the population mean spend.
+
 Bellman and the first raw K10 column share the rehearsal draws. The last two columns are an independent [K10-only study](k10-dev.json), with 20,000 draws per law per split. Compare those two with one another. All K10 columns cost 20. Fitting critical values on separate tilted boundary samples targets the relevant ARCI directional alpha. Calibration, validation and alternative draws are disjoint.
 
 | Dedicated subset | Bellman % | Launches | Paired raw K10 % | Separate raw K10 % | Separate alpha-fitted K10 % |
@@ -66,12 +68,21 @@ No observed directional error rate exceeded its contract. No historical point es
 
 The first hosted validator found one Ruff spacing discrepancy in scalar.py after the rehearsal. [The archive check](archived.py) binds the original scalar bytes, their formatted digest and the exact two-space difference. The rehearsal command now reads the archived lock. The original writer and driver remain at cbf0c701. Neither the lock, seed nor recorded outcome was regenerated.
 
+A [development forecast](direction-forecast.json) then studied the 52 unresolved directions using 3.7 million fresh uncapped natural Apex campaigns over the 37 affected laws. Under independent benchmark streams the probability lower bound for jointly clearing those 52 future tests is 99.9547% at simultaneous planning confidence 95%. This uses a conservative bound on the chance of switching routes, conditional error guarantees for both switched policies and a separate pilot. It does not replace the 712 routed tests. The [future powered confirmation protocol](CONFIRMATION.md) gives exact sample sizes, replay and failure criteria.
+
+The [historical precision study](historical-dev.json) froze a separate 60,000-stream plan before drawing 8,640,000 campaigns. Bellman scored 92.881% at 15.122 launches, K10 89.279% at 20 and natural Apex 93.149% at 15.147. All 144 launch bounds and 12 endpoints cleared. **One of 144 historical guards still missed.** Position 24 lost 152 correct decisions to K10. The point difference was −0.2533 points and the lower limit was −1.0105 against the −1 floor. At identical rates the planned 300,000-stream lower bound would be −0.5714 points. The model projected 99.69% joint clearance for these historical power checks, with a 97.54% union lower estimate allowing Monte Carlo uncertainty. This projection depends on the working model and grants no credit for the miss.
+
 ## Reproduction
+
+See [the prospective protocol](SCREEN.md) for the separate, one-shot selection. This rehearsal never reads the transport holdout.
 
 Use the full history including Gate 2 and the [pinned validator](../frontier/validator-requirements.txt). Set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS to 1. Use new output paths. The development record cannot authorize a run against an evaluation or qualification panel.
 
 ```sh
 python -B -m bench.v4.rehearsal audit
+python -B -m bench.v4.direction_forecast --check bench/v4/direction-forecast.json
+python -B -m bench.v4.historical --check bench/v4/historical-dev.json
+python -B -m bench.v4.confirmation
 python -B -m pytest -q -o addopts= -p no:cacheprovider tests/unit/v4
 python -B -m bench.v4.cost --check bench/v4/cost-dev.json
 python -B -m bench.v4.cost_followup --check bench/v4/cost-followup.json

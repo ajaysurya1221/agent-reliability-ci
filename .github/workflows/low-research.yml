@@ -77,7 +77,11 @@ jobs:
             exit 1
           fi
       - name: Audit the fixed development rehearsal
-        run: python -m bench.v4.rehearsal audit
+        run: |
+          python -m bench.v4.rehearsal audit
+          python -m bench.v4.confirmation
+          python -m bench.v4.scoreboard --out "$RUNNER_TEMP/scoreboard.md"
+          cmp "$RUNNER_TEMP/scoreboard.md" bench/v4/SCOREBOARD.md
       - name: Run the research tests with the installed comparator
         run: |
           python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier tests/unit/v4 | tee "$RUNNER_TEMP/low-tests.log"

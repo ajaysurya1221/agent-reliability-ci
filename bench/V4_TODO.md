@@ -7,9 +7,10 @@
 ## Shipping the ledger
 
 - [x] Harden #93 storage, receipt retrieval and crash tests at 3d918898.
-- [ ] Verify exact hosted head, then land #93 on main.
+- [x] All 26 active checks passed. #93 landed on main at 070ce2f8.
 - [x] Add warnings, receipt safety, recovery guidance and both simultaneous retention tests in #94.
-- [ ] After #93, retarget #94 to main and run full CI on the actual integration. Merge only on green.
+- [x] Retarget #94 to main and verify identical content at 92b685b1.
+- [ ] Require green full integration CI and POSIX checks before merging #94.
 - [ ] Require an independent scheduler, a persistent POSIX runner, 1,000 consecutive uncapped references and at least 100 decisions. Audit retention, both confidence gates, accounting, failure drills and a separate non-gating canary.
 
 ## Research record and engineering
@@ -23,8 +24,12 @@
 - [x] Fix Bellman with gate 5 as the one development rehearsal candidate. No lottery or overlays.
 - [x] Repeat the locked 910,336-campaign development rehearsal with two worker counts. Keep transport untouched.
 - [x] Rehearse all 712 directional limits, 144 historical guards and 12 historical endpoints.
-- [ ] Investigate 52 unresolved directional limits and 11 unresolved historical guards on separate development draws.
-- [ ] Check assurance, numerical CI and independent implementation review. Record a go/no-go decision.
+- [x] Forecast the 52 unresolved directional checks on 3.7 million fresh natural Apex draws.
+- [x] Recheck all 144 historical guards in a fresh fixed 60,000-stream development replicate. Report the narrow miss on 24.
+- [x] Implement fail-closed replay and coordinator for a future confirmation. Synthetic smoke only.
+- [ ] Rehearse the pooled stress and low comparisons against natural uncapped Apex.
+- [x] The hosted numerical validator passed on 17bbc3bd. All eight development tape hashes reproduced after formatting.
+- [ ] Check final assurance, hosted CI and independent implementation review. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 
 ## Private operator handoff
