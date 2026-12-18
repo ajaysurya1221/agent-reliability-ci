@@ -10,14 +10,16 @@
 - [x] All 26 active checks passed. #93 landed on main at 070ce2f8.
 - [x] Add warnings, receipt safety, recovery guidance and both simultaneous retention tests in #94.
 - [x] Retarget #94 to main and verify identical content at 92b685b1.
-- [ ] Require green full integration CI and POSIX checks before merging #94.
+- [x] Preserve the failed interval-help compatibility run on 92b685b1. Clarify the opt-in ledger scope at 82aed562 and verify both help tests.
+- [x] Pass all 167 [POSIX launch and recovery checks](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531222) at 82aed562.
+- [x] All 27 active #94 checks passed including [integration CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531243). Merged onto main at cb29dfde for opt-in shadow use.
 - [ ] Require an independent scheduler, a persistent POSIX runner, 1,000 consecutive uncapped references and at least 100 decisions. Audit retention, both confidence gates, accounting, failure drills and a separate non-gating canary.
 
 ## Research record and engineering
 
 - [x] Reverify the archived #96 signature and negative controls. Preserve the rejection and make a skipped validator fail.
 - [x] Verify [full CI for #96](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50238066847) at 36c11de7.
-- [ ] After #94, merge #96 only onto the #95 research stack.
+- [x] After #94, merge #96 onto the #95 research stack at 3ac0e88c. Keep #97 as a draft on that stack.
 - [x] Compare retirement, stake and routing variants with scalar audits on fresh development draws.
 - [x] Compare deterministic and lottery cone policies. Implement exact RESERVE and ablate each overlay.
 - [x] Estimate raw and separately fitted K10. Independently replay the predictable betting comparator.
@@ -34,7 +36,8 @@
 - [x] Reproduce all 1,728,000 retention campaigns byte for byte with another worker count. Complete a second technical review and bind first publication to one standalone push.
 - [x] Pass the [hosted numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50245497167) including the planning inventory and paired retention tests. Add a time witness and full replay on the hosted runner.
 - [x] Pass the [publication preflight](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50246285221) on the hosted numerical validator and prepare the complete selection scoreboard.
-- [ ] Check final hosted CI and independently witness the prospective evidence. Record a go/no-go decision.
+- [x] Verify [hosted numerical CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247633873) for a2369bbf, including the new pilot replay.
+- [x] Pass [full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247660679) on a2369bbf. Technical review supports a single synthetic screen. No release approval.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 
 ## Private operator handoff

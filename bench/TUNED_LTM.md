@@ -129,6 +129,20 @@ The numerical validator passed on 142a8dcc. It includes the paired retention evi
 
 The [private stream replay](v4/pilot/README.md) binds both statistical stages, the separately signed pilot checkpoint and budget, route history and original deadline. Synthetic tests distinguish the new controller from #96 on a noisy 200-task, two-point case at 11 versus 15 launches. Windows substituted a test manifest reader. Require POSIX CI on actual manifest files and the release decision verifier separately. Neither the nested pilot code nor the descriptive tables enter the frozen selection generator. No private tasks or credentials were used.
 
+### Integration correction
+
+Full CI on 17bbc3bd and the hosted validator at a2369bbf passed. The local numerical suite ran 162 tests with no skips. The [first integrated #94 run](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50243274788) found the new ledger adjective conflicted with the existing interval status test after 8,309 passes. At 82aed562 the command instead scopes the new budget to opt-in shadow use, explicitly requiring the ID and one trusted persistent POSIX runner. No existing test, accounting or statistical behavior changed. Both help checks passed and local ledger checks passed with 20 platform skips. Require [fresh full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531243) before merging.
+
+### Linux checks
+
+All 167 [ledger checks](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531222) passed on the corrected #94 head. The [numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247633873) ran 291 research tests without skips and 12 separate historical checks. Keep the preregistration unopened while integration CI completes.
+
+### Integration and pre-screen decision
+
+[Ledger #94](https://github.com/ajaysurya1221/agent-reliability-ci/pull/94) merged into main at cb29dfde after all 27 active checks passed. Python 3.11 and 3.14 reported 8,311 and 8,319 passes. Opt-in only, no enforcement rollout. [Record #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96) then merged at 3ac0e88c on codex/low-disagreement, preserving its failed screen. Draft #97 now targets that research base.
+
+The full suites on a2369bbf reported 9,100 and 9,108 passes, with 166 additional cases on each Python. The numerical validator exercised all 291 research checks. Proceed only to the single synthetic selection under the published first-lock protocol. All 17 forecasts reached threshold, the holdout has no forecast, and confirmation and independent operational evidence remain open. Preserve any miss without substitution.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
