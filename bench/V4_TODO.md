@@ -44,6 +44,7 @@
 - [x] Authenticate the matching captures and complete 1,002,496 campaigns for the single [selection receipt](v4/evidence/result.json). All 18 point checks passed.
 - [x] Reproduce [the complete decision](v4/SELECTION.md) locally and on two hosted jobs. Both returned no failures and the same digest.
 - [x] Supply the [independent review brief](v4/REVIEW.md) and test the isolated archive checker against the original 13,344-file schedule.
+- [x] [Full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258312829) and both numerical replays passed on 5cea7e25. [Post-merge main](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50255084886) also passed.
 - [ ] An independent reviewer signs and timestamps the next registration before its own beacon and verifies the immutable archive. Do not self-certify.
 - [ ] Run the 133,440,000-campaign powered confirmation, replay every checkpoint and require full CI. Keep the incumbent on any miss.
 

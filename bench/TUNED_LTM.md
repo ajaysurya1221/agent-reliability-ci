@@ -161,6 +161,10 @@ Dedicated, single and embedded gains over #95 were +0.686, +0.979 and +2.181 poi
 
 [Next action](v4/REVIEW.md) requires a truly independent reviewer and signed new lock before any new confirmation draws. The isolated archive tool checks a separately witnessed immutable snapshot. It matched 13,344 scheduled identities without generating evidence. The local suite passed 189 numerical tests with one Windows symlink skip. No approval, qualified state, live enrollment, production switch or release. No model credits used.
 
+### Verified handoff
+
+[Full CI on 5cea7e25](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258312829) passed. Python 3.11 reported 9,128 passes and 321 skips. Python 3.14 reported 9,136 passes and 313 skips. Both ran 166 additional checks. The separate [push](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258292540) and [PR](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258300636) numerical jobs each reported 319 passes without skips and 12 historical checks. Each regenerated the exact screen digest and scoreboard. [Main after ledger integration](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50255084886) passed too. Preserve the registration, results and unmodified confirmation protocol. The next checkpoint is external review and custody, with no scored confirmation draw until that is ready.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
