@@ -43,6 +43,18 @@ jobs:
           node --test compare/preview-v4/preview.test.mjs
           node compare/stage.mjs "$RUNNER_TEMP/arci-compare"
           node compare/browser-checks.mjs "$RUNNER_TEMP/arci-compare"
+      - name: Check out pinned selection data without executing research code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 8b7b58088d2a16dabb82b1b33fd2fbc443fbd6c4
+          path: .selection-reference
+          sparse-checkout: bench/v4
+          persist-credentials: false
+      - name: Recompute and test the offline evidence page in isolation
+        run: |
+          node compare/preview-v4/browser-checks.mjs --evidence-only \
+            "$RUNNER_TEMP/evidence-smoke" "$RUNNER_TEMP/arci-compare/pages/dev/cdp.mjs" \
+            "$PWD/.selection-reference"
 
   check:
     name: check / Python ${{ matrix.python-version }}

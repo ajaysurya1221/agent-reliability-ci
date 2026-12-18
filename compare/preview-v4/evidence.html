@@ -67,14 +67,14 @@
 <thead><tr><th scope="col">Group / tasks / margin / loss</th><th scope="col">Bellman</th><th scope="col">Raw K10</th><th scope="col">PR #95</th><th scope="col">Ledger Apex</th><th scope="col">v2 + ledger</th></tr></thead>
 <tbody>{{ROWS}}</tbody></table></div>
 <p class="sub" id="definition">Each rule saw the same simulated campaigns. Each percentage includes all 14,400 campaigns in that setting.</p>
-<p id="cost"><strong>{{ABOVE}} of 24 settings averaged over 20 launches for Bellman.</strong> The highest average was {{MAX}}. On a single trusted, serialized ledger starting empty, any K consecutive campaigns cost at most 20K + 60 launches. No campaign exceeds 41 launches. The stream may never be cloned, reset or rolled back.</p>
+<p id="cost"><strong>{{ABOVE}} of 24 settings averaged over 20 launches for Bellman.</strong> The highest average was {{MAX}}. On a single trusted, serialized ledger starting empty, any K consecutive campaigns cost at most 20K + 60 launches. Bellman caps each campaign at 41 launches, including discovery. Never clone, reset or roll back the stream. Confirmation must still test all 1,084 individual mean-cost bounds.</p>
 <details><summary>Reading the error rates and model ceilings</summary>
 <p>At 0.50× and 0.75×, a wrong verdict is a false BLOCK. At 1.25× it is a false PASS. These selection frequencies do not test exact-margin error guarantees. An execution error means the comparison failed to run correctly.</p>
 <p>The model ceiling assumes expected cost equals observed spend and lets the policy know the alternative. It relaxes the ledger constraint. The ratio is illustrative, applies to individual ARCI settings and has no K10 equivalent.</p></details>
 </section>
 <section aria-labelledby="calibration">
 <h2 id="calibration">What happens when K10 targets ARCI’s error limits?</h2>
-<p>This separate development study compared raw and threshold-fitted K10 at 20 launches each. Its 20,000 draws per setting and split are independent of the selection screen. The filters above apply here too.</p>
+<p>This separate development study compared raw and fitted K10 at a single look after 20 launches each. Researchers fitted the thresholds separately for each setting. Its 20,000 draws per setting and split are independent of the selection screen. The filters above apply here too.</p>
 <p><strong>Fitted K10 exceeded the target on {{MISS_PASS}} of 24 false PASS checks and {{MISS_BLOCK}} of 24 false BLOCK checks.</strong> These point estimates give no anytime guarantee. Comparing them directly with Bellman on the selection draws would mix two studies.</p>
 <div class="scroll" role="region" aria-label="Independent K10 development results" tabindex="0">
 <table id="diagnostic">

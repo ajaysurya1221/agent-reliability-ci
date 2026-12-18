@@ -23,6 +23,22 @@ inputs before comparing the derived data with the bundled JSON. Omit the researc
 argument only to inspect the already bundled snapshot. The browser test requires
 the pinned Chrome driver. Do not upload any output.
 
+## Linux CI
+
+The Compare job separately derives all displayed aggregates from the pinned
+PR #97 selection, checks them against the bundled data and tests the evidence
+page in Chrome at four widths. It blocks network requests and verifies the
+static tables with JavaScript disabled. To reproduce after staging Compare, run
+
+~~~sh
+node compare/preview-v4/browser-checks.mjs --evidence-only \
+  "$NEW_PREVIEW" "$COMPARE_STAGE/pages/dev/cdp.mjs" "$RESEARCH"
+~~~
+
+The isolated check uses a local image in place of the captured favicon. It
+covers only the evidence page. Full navigation and overlay review still
+require the separate 16-file capture. Neither output belongs in a deployment.
+
 ## Publication checklist
 
 1. Obtain the actual source tree, build command, headers, redirect rules, DNS

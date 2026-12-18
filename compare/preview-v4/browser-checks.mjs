@@ -1,19 +1,35 @@
 // Reuse the same hash-pinned, project-owned Chrome driver as compare/browser-checks.mjs.
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
-import {digest} from "./selection.mjs";
+import {digest, selection} from "./selection.mjs";
+import {evidence as reviewed, render} from "./evidence.mjs";
 import {prepare} from "../calculator.mjs";
 
-assert([4,5].includes(process.argv.length), "Usage: node browser-checks.mjs <preview> <pinned cdp.mjs> [new screenshot directory]");
-const [preview, driver, images] = process.argv.slice(2);
+const onlyEvidence = process.argv[2] === "--evidence-only";
+const args = process.argv.slice(onlyEvidence ? 3 : 2);
+assert(onlyEvidence ? args.length === 3 : [2,3].includes(args.length),
+  "Usage: node browser-checks.mjs [--evidence-only] <preview> <pinned cdp.mjs> <research checkout or optional screenshot directory>");
+const [preview, driver] = args;
+const images = onlyEvidence ? undefined : args[2];
 const file = path => pathToFileURL(resolve(preview, "site", path)).href;
 assert.equal(digest(readFileSync(driver)), "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
-if (images) prepare(images);
+const evidence = "evidence/low-disagreement/index.html";
+if (onlyEvidence) {
+  // CI has the pinned source bytes for selection, but no production snapshot.
+  const data = selection(args[2]);
+  assert.deepEqual(data, reviewed(), "Preview differs from pinned PR #97 selection");
+  const site = resolve(prepare(preview), "site");
+  const folder = resolve(site, "evidence/low-disagreement");
+  mkdirSync(folder, {recursive:true});
+  writeFileSync(resolve(site, evidence), render(data), {flag:"wx"});
+  writeFileSync(resolve(folder, "selection-v1.json"), JSON.stringify(data, null, 2) + "\n", {flag:"wx"});
+  // Local placeholder for the captured favicon. Never put this in a public stage.
+  writeFileSync(resolve(site, "favicon.png"), readFileSync(new URL("../social-card.png", import.meta.url)), {flag:"wx"});
+} else if (images) prepare(images);
 const {launchChrome} = await import(pathToFileURL(resolve(driver)).href);
 const browser = await launchChrome();
-const evidence = "evidence/low-disagreement/index.html";
 const inventory = JSON.parse(readFileSync(new URL("baseline-v1.json", import.meta.url)));
 try {
   const page = await browser.newPage();
@@ -28,7 +44,7 @@ try {
   };
   for (const width of [1280,390,320,850]) {
     await page.setViewport({width,height:844,mobile:width < 600});
-    const paths = [1280,390].includes(width) ? [...Object.keys(inventory).filter(p => p.endsWith(".html")), "404.html", evidence] : [evidence];
+    const paths = !onlyEvidence && [1280,390].includes(width) ? [...Object.keys(inventory).filter(p => p.endsWith(".html")), "404.html", evidence] : [evidence];
     for (const path of paths) {
       page.clearLogs();
       await page.goto(file(path));
@@ -102,6 +118,8 @@ try {
   await page.goto(file(evidence));
   assert.equal(await visible("#laws"),24);
   assert.equal(await visible("#diagnostic"),24);
+  assert.deepEqual(page.consoleErrors(), []);
+  assert.deepEqual(external, []);
   console.log("Static tables verified without JavaScript");
 } finally {
   await browser.close();
