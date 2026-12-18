@@ -46,6 +46,7 @@ def test_registration_and_choices() -> None:
     assert len(streams) == 4 * len(POWER)
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_receipts_account_for_every_draw() -> None:
     folder = ROOT / "bench"
     lock = (folder / "centered_lock.json").read_bytes().replace(b"\r\n", b"\n")

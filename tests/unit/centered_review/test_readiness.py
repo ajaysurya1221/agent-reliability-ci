@@ -90,6 +90,7 @@ def test_monitor_distinguishes_the_two_nulls_and_stops_on_errors() -> None:
     assert monitor(records, REGISTRATION)["action"] == "suspend"
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_research_cannot_promote_itself() -> None:
     report = audit()
     assert not report["live_authorized"] and not report["eligible_for_ci"]

@@ -8,6 +8,8 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
+import pytest
+
 from bench.night_shrink import VERSION, policy
 from bench.night_shrink_bench import DOMAIN, inputs
 from bench.v21_compare import COLUMNS, aggregate
@@ -45,6 +47,7 @@ def test_winners_are_from_stress_aware_calibration() -> None:
         assert asdict(p.config) == final[0]["config"]
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_comparison_is_paired_and_disjoint_from_reference() -> None:
     receipt = json.loads((ROOT / "night_shrink_results.json").read_bytes())
     old = json.loads((ROOT / "v21_results.json").read_bytes())

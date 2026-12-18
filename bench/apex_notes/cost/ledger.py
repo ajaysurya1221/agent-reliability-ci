@@ -1,16 +1,21 @@
 """Capped-bank ledger (S10') on streams resampled from the repo agent's panel. Exploratory."""
 
 import json
+from collections.abc import Sequence
+from importlib import import_module
+from pathlib import Path
 
-import numpy as np
+Sample = tuple[str, int, int, int | None, int]
 
-with open(__file__.rsplit("/", 1)[0] + "/panel_5000.json") as f:
+# The numerical dependency belongs to the isolated research environment.
+np = import_module("numpy")
+with Path(__file__).with_name("panel_5000.json").open(encoding="utf-8") as f:
     d = json.load(f)
 rng = np.random.default_rng(20261217)
 
 
-def pool(keys):
-    out = []
+def pool(keys: Sequence[str]) -> list[Sample]:
+    out: list[Sample] = []
     for k in keys:
         x = d[k]["apex"]
         t = d[k]["target"]
@@ -21,12 +26,12 @@ def pool(keys):
     return out
 
 
-def run(keys, C, K=200000, start=0):
+def run(keys: Sequence[str], C: int, K: int = 200000, start: int = 0) -> dict[str, float]:
     p = pool(keys)
     w = np.array([r[4] for r in p], float)
     w /= w.sum()
     idx = rng.choice(len(p), size=K, p=w)
-    A = start
+    credit = start
     cost = 0
     ok = 0
     base_ok = 0
@@ -35,7 +40,7 @@ def run(keys, C, K=200000, start=0):
     cut = 0
     for i in idx:
         _, v, L, t, _ = p[i]
-        cap = 19 + A
+        cap = 19 + credit
         cap -= (cap + 1) % 2  # launches are odd
         cap = min(cap, 41)
         n = min(L, cap)
@@ -48,7 +53,7 @@ def run(keys, C, K=200000, start=0):
             base_ok += v == t
         cost += n
         base_cost += L
-        A = min(C, A + 20 - n)
+        credit = min(C, credit + 20 - n)
     return dict(
         mean=round(cost / K, 3),
         base_mean=round(base_cost / K, 3),

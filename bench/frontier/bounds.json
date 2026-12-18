@@ -1,0 +1,113 @@
+{
+  "cells": {
+    "B/200/2/3": {
+      "actions": [
+        "tilt",
+        "split",
+        "concentrated",
+        "exchange/-1/1000",
+        "exchange/-1/5000",
+        "exchange/-1/20000",
+        "ties/-1/100",
+        "ties/-1/500",
+        "exchange/1/1000",
+        "exchange/1/5000",
+        "exchange/1/20000",
+        "ties/1/100",
+        "ties/1/500",
+        "hidden/1",
+        "hidden/2",
+        "hidden/3"
+      ],
+      "bounds": {
+        "20": {
+          "adaptive_upper": 295834,
+          "simple_upper": 296509
+        },
+        "7.8": {
+          "adaptive_upper": 226666,
+          "simple_upper": 226795
+        },
+        "9.5": {
+          "adaptive_upper": 249597,
+          "simple_upper": 249783
+        },
+        "common": {
+          "adaptive_upper": 94527,
+          "simple_upper": 94641
+        }
+      }
+    },
+    "D/200/2/3": {
+      "actions": [
+        "tilt",
+        "split",
+        "concentrated",
+        "ties/-1/1000",
+        "ties/-1/5000",
+        "ties/-1/20000",
+        "ties/1/1000",
+        "ties/1/5000",
+        "ties/1/20000",
+        "hidden/1",
+        "hidden/2",
+        "hidden/3",
+        "hidden/4"
+      ],
+      "bounds": {
+        "10.32": {
+          "adaptive_upper": 385019,
+          "simple_upper": 385993
+        },
+        "20": {
+          "adaptive_upper": 465578,
+          "simple_upper": 469850
+        },
+        "9.5": {
+          "adaptive_upper": 367946,
+          "simple_upper": 368762
+        },
+        "common": {
+          "adaptive_upper": 210606,
+          "simple_upper": 211869
+        }
+      }
+    }
+  },
+  "grid": 192,
+  "horizon": 20,
+  "parent_sha256": "c7ec7ea3e8a6638c2a3ed116c6be2d534e9f73434654fc503aa498a305c32088",
+  "pooled_upper": 530007,
+  "terms": {
+    "B/200/2/3": {
+      "20": [
+        "9.883969900",
+        "0.000000000"
+      ],
+      "7.8": [
+        "6.627524570",
+        "0.015006068"
+      ],
+      "9.5": [
+        "7.466037107",
+        "0.012124036"
+      ]
+    },
+    "D/200/2/3": {
+      "10.32": [
+        "8.998394131",
+        "0.019950586"
+      ],
+      "20": [
+        "11.550846786",
+        "0.000000000"
+      ],
+      "9.5": [
+        "8.588649407",
+        "0.022085518"
+      ]
+    }
+  },
+  "units_per_one": 1000000,
+  "version": "low-frontier/adaptive-bounds/1"
+}
