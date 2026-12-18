@@ -373,7 +373,7 @@ def _timestamp(value: str) -> Timestamp:
 
 
 @dataclass
-class _Campaign:
+class Campaign:
     root: Path
     commands: dict[Arm, list[str]]
     fmt: ChangeFormat
@@ -673,7 +673,7 @@ class _ForeignReader:
     versions: tuple[str, ...]
     suffix: str
     exit_codes: tuple[int, ...]
-    snapshot: Callable[[_Campaign, bytes, Arm, str], bytes]
+    snapshot: Callable[[Campaign, bytes, Arm, str], bytes]
     env: dict[str, str] = field(default_factory=dict)
 
 
@@ -684,7 +684,7 @@ FOREIGN_READERS = {
         promptfoo.TESTED_VERSIONS,
         "json",
         (0, 100),
-        _Campaign.promptfoo_snapshot,
+        Campaign.promptfoo_snapshot,
         {"PROMPTFOO_FAILED_TEST_EXIT_CODE": "100"},
     ),
     "claude-plugin-eval": _ForeignReader(
@@ -693,7 +693,7 @@ FOREIGN_READERS = {
         claude_plugin_eval.TESTED_VERSIONS,
         "json",
         (0,),
-        _Campaign.plugin_snapshot,
+        Campaign.plugin_snapshot,
     ),
 }
 
@@ -1051,7 +1051,7 @@ def ledger_warning(limit: int, floors: dict[str, int | None]) -> str | None:
 
 
 def _run(
-    campaign: _Campaign,
+    campaign: Campaign,
     baseline: str,
     candidate: str,
     margin: str,
@@ -1072,6 +1072,23 @@ def _run(
     if campaign.tracker:
         campaign.tracker.start()
     discovery = campaign.launch("baseline", 0)
+    if campaign.tracker and campaign.tracker.opening is not None:
+        from arci.low_campaign import run
+
+        tasks = list(_register(discovery, "jsonl", margin, 20, v2=True).tasks)
+        code = run(
+            campaign,
+            tasks,
+            discovery[0].digest,
+            baseline,
+            candidate,
+            margin,
+            emit,
+            campaign.tracker.opening,
+        )
+        _pass_counts(campaign, emit)
+        _launch_record(campaign, emit)
+        return code
     if cap is None:
         # Each round contributes one pair per task to the all-ties floor.
         n = len(discovery[1])
@@ -1294,7 +1311,7 @@ def _with_scope_line(block: str, decision: OutcomeDecision, tasks: int) -> str:
     return "\n".join(lines)
 
 
-def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:
+def _pass_counts(campaign: Campaign, emit: Callable[[str], None]) -> None:
     n = campaign.completed_pairs
     if n:
         emit(
@@ -1303,7 +1320,7 @@ def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:
         )
 
 
-def _launch_record(campaign: _Campaign, emit: Callable[[str], None]) -> None:
+def _launch_record(campaign: Campaign, emit: Callable[[str], None]) -> None:
     reader = FOREIGN_READERS.get(campaign.fmt)
     if (
         reader
@@ -1358,6 +1375,36 @@ def check_change(
     ledger: Path | None = None,
     campaign_id: str | None = None,
 ) -> int:
+    if rule == "low-disagreement":
+        if (
+            ledger is None
+            or not provenance
+            or fmt != "jsonl"
+            or cluster not in (None, "none")
+            or max_rounds not in (None, 20)
+            or margin is None
+            or critical
+            or judge_check
+            or any(
+                v is not None
+                for v in (
+                    floor,
+                    critical_margin,
+                    max_launches,
+                    max_minutes,
+                    max_cost_usd,
+                    block_above,
+                    pass_below,
+                )
+            )
+        ):
+            print(
+                "ERROR: low-disagreement requires an enrolled ledger, --provenance, "
+                "unclustered JSONL, explicit margin and 20 rounds without overrides.",
+                file=sys.stderr,
+            )
+            return 3
+        max_rounds = 20
     if (ledger is None) != (campaign_id is None):
         print("ERROR: --ledger and --campaign-id must be used together.", file=sys.stderr)
         return 3
@@ -1468,8 +1515,13 @@ def _check_change(
     campaign_id: str | None = None,
 ) -> int:
     try:
+        low = rule == "low-disagreement"
+        if low and (
+            margin is None or parse_rational(margin) not in (Fraction(1, 50), Fraction(3, 100))
+        ):
+            raise ValueError("low-disagreement supports only 2 or 3 percentage points")
         interval = _interval_options(
-            rule,
+            None if low else rule,
             margin,
             max_rounds,
             block_above,
@@ -1560,7 +1612,7 @@ def _check_change(
             if budget is None or campaign_id is None:
                 raise ValueError("missing ledger identity or launch budget")
             _require_exit_observer()
-            return run_with_ledger(ledger, campaign_id, budget, out_dir, execute)
+            return run_with_ledger(ledger, campaign_id, budget, out_dir, execute, low=low)
         tracker = BudgetTracker(budget) if budget is not None else None
         root = campaign_directory(out_dir)
     except (ValueError, OSError) as exc:
@@ -1605,7 +1657,7 @@ def _write_campaign(
     example: bool,
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
-    campaign = _Campaign(
+    campaign = Campaign(
         root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
     )
     digest: str | None = None
@@ -1670,7 +1722,9 @@ def _write_campaign(
             code = run_campaign()
             if tracker and tracker.started:
                 emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
-            if interval:
+            if tracker and tracker.opening is not None:
+                emit(ASSUMPTIONS)
+            elif interval:
                 emit(interval_assumptions())
             else:
                 emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)

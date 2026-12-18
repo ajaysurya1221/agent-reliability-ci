@@ -22,7 +22,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal, NamedTuple
 
-from arci.hashing import hash_record
+from arci import low_history
+from arci.hashing import canonical_json, hash_record
 from arci.launch_ledger import POLICY, advance, check_windows, limit
 
 _COMPLETE = ("PASS", "BLOCK", "INCONCLUSIVE")
@@ -193,6 +194,19 @@ def init(path: Path) -> dict[str, object]:
     return status(path)
 
 
+def enroll(path: Path, pins: low_history.Enrollment) -> dict[str, object]:
+    """Bind operator pins after genesis, before the first campaign. No migration."""
+    with _owned(path, "write") as store, store.db:
+        store.db.execute("BEGIN IMMEDIATE")
+        history = _audit(store)
+        if history.length or history.journal is not None:
+            raise ValueError("enrollment requires a new empty ledger")
+        pins.check(store.stream)
+        low_history.install(store.db, pins)
+        _audit(store)
+    return status(path)
+
+
 class _Receipt(NamedTuple):
     sequence: int
     campaign_sha256: str
@@ -242,6 +256,21 @@ class _History(NamedTuple):
     pending: _Receipt | None
     max_excess: int
     found: _Receipt | None
+    journal: low_history.Journal | None
+
+
+def _journal(store: _Store, state: tuple[object, ...]) -> low_history.Journal | None:
+    if len(state) != 4:
+        raise ValueError("invalid ledger metadata")
+    if state[1] == POLICY:
+        if store.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name IN ('low_log','low_pins')"
+        ).fetchone():
+            raise ValueError("shadow enrollment marker missing")
+        return None
+    if not isinstance(state[1], str) or not state[1].startswith(low_history.PREFIX):
+        raise ValueError("ledger identity or head mismatch")
+    return low_history.Journal(store.db, store.stream, state[1], state[2])
 
 
 def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) -> _History:
@@ -256,10 +285,12 @@ def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) 
             db.execute("BEGIN")
             rows = db.execute(query).fetchall()
             state = _only(db, "state")
+            journal = _journal(store, state)
     else:
         # Writer replay stays inside the caller's immediate transaction.
         rows = db.execute(query)
         state = _only(db, "state")
+        journal = _journal(store, state)
     head = _genesis(stream)
     balance = count = 0
     pending = found = None
@@ -281,6 +312,17 @@ def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) 
             or item.digest(stream) != row[-1]
         ):
             raise ValueError("invalid ledger chain or settlement")
+        if journal:
+            journal.verify(
+                count,
+                balance,
+                head,
+                item.campaign_sha256,
+                item.limit,
+                item.verdict,
+                row[-1],
+                item.attempts,
+            )
         seen.add(item.campaign_sha256)
         charges.append(item.charged)
         balance, head = item.balance, row[-1]
@@ -288,10 +330,10 @@ def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) 
             pending = item
         if item.campaign_sha256 == lookup:
             found = item
-    if state != (stream, POLICY, count, head) or type(state[2]) is not int:
+    if state != (stream, state[1], count, head) or type(state[2]) is not int:
         raise ValueError("ledger identity or head mismatch")
     store.check()
-    return _History(balance, count, head, pending, check_windows(charges), found)
+    return _History(balance, count, head, pending, check_windows(charges), found, journal)
 
 
 def status(path: Path) -> dict[str, object]:
@@ -306,6 +348,21 @@ def status(path: Path) -> dict[str, object]:
             balance=history.balance,
             pending=history.pending.campaign_sha256 if history.pending else None,
             max_excess=history.max_excess,
+            **(
+                dict(
+                    shadow_registration=history.journal.pins.registration_sha256,
+                    halted=history.journal.halted,
+                    history_sha256=hash_record(
+                        dict(
+                            quiet=history.journal.quiet,
+                            stable=history.journal.stable,
+                            head=history.head,
+                        )
+                    ),
+                )
+                if history.journal
+                else {}
+            ),
         )
 
 
@@ -332,18 +389,44 @@ def receipt(path: Path, campaign_id: str) -> dict[str, object]:
         return found.export(store.stream)
 
 
-def _persist(store: _Store, old: _Receipt, new: _Receipt) -> dict[str, object]:
+def _persist(
+    store: _Store,
+    old: _Receipt,
+    new: _Receipt,
+    vote: tuple[bool, bool] | None = None,
+    opening: low_history.Opening | None = None,
+) -> dict[str, object]:
     """Advance exactly the reserved row and head in a single immediate transaction."""
     db = store.db
     stream = store.stream
     result = new.export(stream)
-    digest = result["sha256"]
+    digest = new.digest(stream)
     with db:
         db.execute("BEGIN IMMEDIATE")
         store.check()
         current = db.execute("SELECT * FROM receipts WHERE sequence=?", (old.sequence,)).fetchone()
         prior = old.digest(stream)
-        if current != (*old, prior) or _only(db, "state") != (stream, POLICY, old.sequence, prior):
+        state = _only(db, "state")
+        marker = POLICY
+        if opening is not None:
+            pins = opening.enrollment.model_dump()
+            marker = low_history.PREFIX + hash_record(pins)
+            pending = db.execute(
+                "SELECT * FROM low_log WHERE sequence=?", (old.sequence,)
+            ).fetchone()
+            if _only(db, "low_pins") != (canonical_json(pins),) or pending != (
+                old.sequence,
+                hash_record(opening.plan()),
+                None,
+                None,
+                None,
+            ):
+                raise ValueError("changed shadow reservation")
+        if (
+            len(state) != 4
+            or current != (*old, prior)
+            or state != (stream, marker, old.sequence, prior)
+        ):
             raise ValueError("stale ledger reservation")
         db.execute(
             """UPDATE receipts SET attempts=?,verdict=?,manifest_sha256=?,charged=?,
@@ -360,6 +443,8 @@ def _persist(store: _Store, old: _Receipt, new: _Receipt) -> dict[str, object]:
         )
         db.execute("UPDATE state SET head=?", (digest,))
         if new.verdict != "PENDING":
+            if state[1] != POLICY:
+                low_history.finish(db, new.sequence, digest, vote)
             _audit(store)
     return result
 
@@ -367,7 +452,10 @@ def _persist(store: _Store, old: _Receipt, new: _Receipt) -> dict[str, object]:
 class Ticket:
     """Usable by the reserving process only, until settlement or context exit."""
 
-    def __init__(self, store: _Store, pending: _Receipt):
+    def __init__(
+        self, store: _Store, pending: _Receipt, opening: low_history.Opening | None = None
+    ):
+        self.opening = opening
         self._store = store
         self._row = pending
         self._pid = os.getpid()
@@ -380,12 +468,18 @@ class Ticket:
     def limit(self) -> int:
         return self._row.limit
 
-    def _post(self, verdict: str, manifest: str | None, attempts: int) -> dict[str, object]:
+    def _post(
+        self,
+        verdict: str,
+        manifest: str | None,
+        attempts: int,
+        vote: tuple[bool, bool] | None = None,
+    ) -> dict[str, object]:
         if self._row.verdict != "PENDING" or self._pid != os.getpid():
             raise ValueError("inactive launch reservation")
         new = self._row.finish(verdict, manifest, attempts)
         try:
-            result = _persist(self._store, self._row, new)
+            result = _persist(self._store, self._row, new, vote, self.opening)
         except sqlite3.Error as exc:
             # An in-context caller sees this error before _open can translate it.
             raise ValueError("ledger unavailable, busy or corrupt") from exc
@@ -396,11 +490,21 @@ class Ticket:
         """Commit the debit before calling the sole launch primitive."""
         self._post("PENDING", None, self.attempts + 1)
 
-    def settle(self, verdict: str, manifest_sha256: str | None = None) -> dict[str, object]:
+    def settle(
+        self,
+        verdict: str,
+        manifest_sha256: str | None = None,
+        *,
+        vote: tuple[bool, bool] | None = None,
+    ) -> dict[str, object]:
         """Complete a verified campaign or charge a known failure with no credit."""
         if verdict not in _COMPLETE + _FAILURE:
             raise ValueError("invalid ledger settlement")
-        return self._post(verdict, manifest_sha256, self.attempts)
+        if (self.opening is None and vote is not None) or (
+            self.opening and verdict in _COMPLETE and vote is None
+        ):
+            raise ValueError("missing or unexpected routing vote")
+        return self._post(verdict, manifest_sha256, self.attempts, vote)
 
     def close(self) -> None:
         """Forfeit an outstanding ticket. Never release uncertain savings."""
@@ -410,7 +514,7 @@ class Ticket:
 
 @contextmanager
 def reservation(
-    path: Path, campaign_id: str, user_limit: int | None = None
+    path: Path, campaign_id: str, user_limit: int | None = None, *, low: bool = False
 ) -> Generator[Ticket, None, None]:
     """A unique admitted campaign. Unsettled normal exits forfeit the full limit."""
     key = _id(campaign_id)
@@ -424,6 +528,14 @@ def reservation(
             if db.execute("SELECT 1 FROM receipts WHERE campaign_sha256=?", (key,)).fetchone():
                 raise ValueError("duplicate ledger campaign ID")
             balance = history.balance
+            journal = history.journal
+            if low != (journal is not None) or (low and user_limit is not None):
+                raise ValueError("rule or launch cap does not match ledger enrollment")
+            opening = (
+                journal.opening(history.length, balance, history.head, key) if journal else None
+            )
+            if opening is not None:
+                low_history.record(db, opening)
             ceiling = limit(balance, user_limit)
             item = _Receipt(
                 history.length + 1,
@@ -440,7 +552,7 @@ def reservation(
             digest = item.digest(store.stream)
             db.execute("INSERT INTO receipts VALUES (?,?,?,?,?,?,?,?,?,?,?)", (*item, digest))
             db.execute("UPDATE state SET count=?,head=?", (item.sequence, digest))
-        ticket = Ticket(store, item)
+        ticket = Ticket(store, item, opening)
         try:
             yield ticket
         finally:
@@ -453,7 +565,17 @@ def recover(path: Path, campaign_id: str) -> dict[str, object]:
     with _owned(path, "write") as store:
         with store.db:
             store.db.execute("BEGIN IMMEDIATE")
-            pending = _audit(store).pending
+            history = _audit(store)
+            pending = history.pending
             if pending is None or pending.campaign_sha256 != key:
                 raise ValueError("no matching pending ledger campaign")
-        return _persist(store, pending, pending.finish("RECOVERED", None, pending.attempts))
+            opening = (
+                history.journal.opening(
+                    pending.sequence - 1, pending.opening, pending.previous_sha256, key
+                )
+                if history.journal
+                else None
+            )
+        return _persist(
+            store, pending, pending.finish("RECOVERED", None, pending.attempts), opening=opening
+        )

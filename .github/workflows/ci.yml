@@ -40,6 +40,7 @@ jobs:
         run: |
           node compare/build.mjs --check
           node --test compare/tests/*.test.mjs
+          node --test compare/preview-v4/preview.test.mjs
           node compare/stage.mjs "$RUNNER_TEMP/arci-compare"
           node compare/browser-checks.mjs "$RUNNER_TEMP/arci-compare"
 

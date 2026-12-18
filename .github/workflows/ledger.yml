@@ -6,6 +6,9 @@ on:
     paths:
       - ".github/workflows/ledger.yml"
       - "src/arci/launch_*.py"
+      - "src/arci/low_*.py"
+      - "tools/low_rule_compare.py"
+      - "tests/unit/change/test_low_rule.py"
       - "src/arci/change*.py"
       - "src/arci/cli.py"
       - "src/arci/ledger_cli.py"
@@ -37,4 +40,18 @@ jobs:
           PYTHONPATH: "src:."
         run: |
           sha256sum --quiet -c FROZEN.sha256
-          python -B -m pytest -q -o addopts= -p no:cacheprovider --tb=short tests/unit/launch_ledger tests/unit/ledger_release tests/unit/change/test_ci_budget.py
+          python -B -m pytest -q -o addopts= -p no:cacheprovider --tb=short tests/unit/launch_ledger tests/unit/ledger_release tests/unit/change/test_ci_budget.py tests/unit/change/test_low_rule.py
+      - name: Build and install the current wheel before fetching the reference
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          python -m pip install --no-deps "$RUNNER_TEMP"/wheels/*.whl
+      - name: Check out the reviewed Bellman reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 8b7b58088d2a16dabb82b1b33fd2fbc443fbd6c4
+          path: .bellman-reference
+          persist-credentials: false
+      - name: Compare installed wheel and replay ten synthetic POSIX campaigns
+        run: |
+          python -IB tools/low_rule_compare.py "$PWD/.bellman-reference" \
+            --shadow-smoke --wheel "$RUNNER_TEMP"/wheels/*.whl

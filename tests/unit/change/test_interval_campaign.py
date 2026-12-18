@@ -628,13 +628,17 @@ def test_without_the_rule_an_absent_margin_is_one_tenth(tmp_path: Path, capsys: 
     assert yaml.safe_load((root / "rule.yaml").read_text())["margin"] == "1/10"
 
 
-def test_help_gains_only_the_three_options(capsys: Capture) -> None:
+def test_help_lists_both_opt_in_rules_and_interval_options(capsys: Capture) -> None:
     with pytest.raises(SystemExit) as stopped:
         main(["check-change", "--help"])
     assert stopped.value.code == 0
     text = capsys.readouterr().out
     assert "--margin MARGIN       allowed mean loss as a rational\n" in text
-    for option in ("--rule {interval}", "--block-above BLOCK_ABOVE", "--pass-below PASS_BELOW"):
+    for option in (
+        "--rule {interval,low-disagreement}",
+        "--block-above BLOCK_ABOVE",
+        "--pass-below PASS_BELOW",
+    ):
         assert option in text
     assert "1/10" not in text
 

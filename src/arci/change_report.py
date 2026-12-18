@@ -116,7 +116,7 @@ class LaunchFailure:
         return f"{when} {self.arm} launch failed: {detail}."
 
 
-def _launch_history(
+def launch_history(
     manifest: ManifestCheck, plan: Mapping[str, object], rounds: int
 ) -> tuple[list[str], LaunchFailure | None]:
     order = plan.get("arm_order")
@@ -344,7 +344,7 @@ def _amount(value: object) -> str:
     return str(Fraction(value))
 
 
-def _spend(
+def replay_spend(
     lines: list[str],
     plan: Mapping[str, object],
     rounds: int,
@@ -551,6 +551,15 @@ class Report:
 
 
 @dataclass(frozen=True)
+class ShadowReport(Report):
+    """The original study horizon and shorter ledger deadline are both retained."""
+
+    rule: str
+    policy_sha256: str
+    deadline: int
+
+
+@dataclass(frozen=True)
 class IntervalRound:
     """One round end of an interval campaign. Every count is cumulative.
 
@@ -735,8 +744,8 @@ def verified_report(
             "arm_order": [],
             "format": _object(read(root / "provenance.json")).get("format"),
         }
-        paths, failure = _launch_history(manifest, plan, 0)
-        spend = _spend(lines, plan, 0, paths, manifest, failure)
+        paths, failure = launch_history(manifest, plan, 0)
+        spend = replay_spend(lines, plan, 0, paths, manifest, failure)
         if not failure or not spend or spend.reasons:
             raise ValueError("incomplete discovery failure")
         report = Report(
@@ -771,8 +780,16 @@ def verified_report(
     plan = _object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
-    paths, failure = _launch_history(manifest, plan, len(directories)) if manifest else ([], None)
+    paths, failure = launch_history(manifest, plan, len(directories)) if manifest else ([], None)
     completed = len(directories) - int(failure is not None)
+    if plan.get("rule") == "low-disagreement":
+        if manifest is None or not provenance:
+            raise ValueError("low-disagreement requires sealed provenance")
+        from arci.low_campaign import report as low_report
+
+        return low_report(
+            manifest, plan, lines, paths, completed, failure, coverage, provenance, redact_task_ids
+        )
     rule, decision, original, history = _replay(
         root, plan, completed, read, redact_task_ids=redact_task_ids
     )
@@ -781,7 +798,7 @@ def verified_report(
     ):
         raise ValueError("incomplete version-2 campaign")
     rounds = decision.last_round_evaluated if decision else 0
-    spend = _spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
+    spend = replay_spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
     if failure:
@@ -1040,6 +1057,8 @@ def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> st
         f"{r.rounds} / {r.cap if r.cap is not None else 'unregistered'} | {r.stop_reason} |",
         "",
     ]
+    if isinstance(r, ShadowReport):
+        lines.append(f"Low-disagreement shadow. Ledger deadline {r.deadline} pairs.")
     if isinstance(r, IntervalReport):
         lines.extend(_interval_terms(r))
     elif r.cluster is not None:
@@ -1073,7 +1092,7 @@ def markdown(r: Report | IntervalReport, tasks: Sequence[TaskCounts] = ()) -> st
         lines += ["| Round | Pairs | Losses | Gains | Verdict |", "|---:|---:|---:|---:|---|"]
         for h in r.history:
             lines.append(f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | {h.verdict} |")
-        if r.history:
+        if any(h.components or h.critical_block for h in r.history):
             lines += [
                 "",
                 "| Round | Component | Wealth | Threshold | Ever crossed |",

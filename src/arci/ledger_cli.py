@@ -18,9 +18,21 @@ from arci.change_report import verified_report
 from arci.convert import stream_text
 
 
-def manage(operation: str, ledger: Path, campaign_id: str | None) -> int:
+def manage(
+    operation: str, ledger: Path, campaign_id: str | None, registration: Path | None = None
+) -> int:
     """Print the ledger's allowlisted metadata, never a path or user-supplied ID."""
-    if operation in ("recover", "receipt"):
+    if (operation == "enroll-low") != (registration is not None):
+        raise ValueError("--registration is required only for enroll-low")
+    if registration is not None:
+        from arci.importers import loads_json
+        from arci.low_history import Enrollment
+
+        if campaign_id is not None:
+            raise ValueError("enrollment has no campaign id")
+        pins = Enrollment.model_validate(loads_json(registration.read_text(encoding="utf-8")))
+        result = launch_store.enroll(ledger, pins)
+    elif operation in ("recover", "receipt"):
         if campaign_id is None:
             raise ValueError(f"{operation} requires --campaign-id")
         lookup = launch_store.receipt if operation == "receipt" else launch_store.recover
@@ -98,6 +110,8 @@ def run_with_ledger(
     budget: Budget,
     out_dir: str | None,
     execute: Callable[[Path, BudgetTracker, Path], tuple[int, str | None]],
+    *,
+    low: bool = False,
 ) -> int:
     """Run in an unpublished sibling and release verified evidence only after settlement.
 
@@ -105,7 +119,7 @@ def run_with_ledger(
     inspection. The requested destination never contains an uncommitted verdict.
     """
     _check_output(ledger, out_dir)
-    with launch_store.reservation(ledger, campaign_id, budget.max_launches) as ticket:
+    with launch_store.reservation(ledger, campaign_id, budget.max_launches, low=low) as ticket:
         try:
             destination = campaign_directory(out_dir)
             reserved = destination.lstat()
@@ -118,6 +132,7 @@ def run_with_ledger(
         tracker = BudgetTracker(
             replace(budget, max_launches=ticket.limit), before_launch=ticket.attempt
         )
+        tracker.opening = ticket.opening
         code, digest = execute(stage, tracker, destination)
         if tracker.launches != ticket.attempts:
             raise ValueError("ledger attempt count differs from launch tracker")
@@ -134,7 +149,21 @@ def run_with_ledger(
             verdict, transcript = _verify(stage, digest, code, ticket)
             if not os.path.samestat(reserved, destination.lstat()) or any(destination.iterdir()):
                 raise ValueError("ledger campaign destination changed during execution")
-            receipt = ticket.settle(verdict, digest)
+            vote = None
+            if ticket.opening is not None and code <= 3:
+                from arci.low_campaign import verified_vote
+
+                vote = verified_vote(
+                    verify_manifest(stage, expected_sha256=digest),
+                    ticket.opening,
+                    ticket.attempts,
+                    code,
+                )
+            receipt = (
+                ticket.settle(verdict, digest, vote=vote)
+                if ticket.opening
+                else ticket.settle(verdict, digest)
+            )
             # A same-filesystem rename on the supported POSIX runner. If publication
             # fails, the ID remains spent and the verified receipt is still durable.
             stage.replace(destination)

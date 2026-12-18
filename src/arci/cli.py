@@ -1145,8 +1145,16 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         ),
         allow_abbrev=False,
     )
-    ledger.add_argument("operation", choices=("init", "status", "verify", "receipt", "recover"))
+    ledger.add_argument(
+        "operation", choices=("init", "status", "verify", "receipt", "recover", "enroll-low")
+    )
     ledger.add_argument("--ledger", type=Path, action=_Once, required=True, metavar="PATH")
+    ledger.add_argument(
+        "--registration",
+        type=Path,
+        action=_Once,
+        help="private pins for enroll-low on a new stream",
+    )
     ledger.add_argument("--campaign-id", action=_Once, help="required for receipt and recover")
 
     change = commands.add_parser(
@@ -1163,7 +1171,10 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     # be refused together with --rule interval (record 0030).
     change.add_argument("--margin", help="allowed mean loss as a rational")
     change.add_argument(
-        "--rule", choices=("interval",), help="opt-in: decide by an interval for the loss"
+        "--rule",
+        action=_Once,
+        choices=("interval", "low-disagreement"),
+        help="opt-in: decide by interval or run the low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1351,6 +1362,7 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(str, values["operation"]),
             cast(Path, values["ledger"]),
             cast(str | None, values["campaign_id"]),
+            cast(Path | None, values["registration"]),
         )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change
