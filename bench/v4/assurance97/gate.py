@@ -176,32 +176,44 @@ def _witness(trust: custody.Trust, folder: Path, agreed: Row, lock: Row) -> None
     )
 
 
+def _verify_incident(started: Path, trust: custody.Trust, record: Row) -> None:
+    incident = trust.verify(started.with_suffix(".incident"), both=True)
+    log_digest = custody.sha256(custody.read(started.with_suffix(".log"))).hexdigest()
+    expected = dict(**record, cause="infrastructure", log_sha256=log_digest)
+    require(ledger.encode(incident) == ledger.encode(expected), "unwitnessed interruption")
+
+
 def completed(
-    folder: Path, operation: str, proof: Row, tapes: str, *, status: int | None = None
+    folder: Path,
+    trust: custody.Trust,
+    operation: str,
+    proof: Row,
+    tapes: str,
+    *,
+    status: int | None = None,
 ) -> None:
-    """Do not allow a bare coordinator invocation to bypass signed attempt tracking."""
-    starts = sorted(folder.glob(f"{operation}-*.start"))
+    """Recheck the complete signed recovery history whenever consuming a checkpoint."""
+    starts = sorted(folder.glob(f"{operation}-*.start"), key=lambda p: (len(p.name), p.name))
     done = list(folder.glob(f"{operation}-*.done"))
     require(0 < len(starts) <= 10000 and len(done) == 1, "missing or repeated completion")
     expected: Row = dict(proof=proof, tapes=archive.hex64(tapes))
     if status is not None:
         expected["status"] = status
     require(
-        done[0] == starts[-1].with_suffix(".done") and custody.record(done[0]) == expected,
+        done[0] == starts[-1].with_suffix(".done")
+        and ledger.encode(custody.record(done[0])) == ledger.encode(expected),
         "wrong checkpoint or exit",
     )
+    key = ledger.digest(proof)
     for i, started in enumerate(starts, 1):
+        record = dict(domain=DOMAIN + "/attempt", operation=operation, number=i, proof=key)
         require(
             started.name == f"{operation}-{i:04d}.start"
-            and custody.record(started)
-            == dict(
-                domain=DOMAIN + "/attempt",
-                operation=operation,
-                number=i,
-                proof=ledger.digest(proof),
-            ),
+            and ledger.encode(custody.record(started)) == ledger.encode(record),
             "missing or altered attempt",
         )
+        if i < len(starts):
+            _verify_incident(started, trust, record)
 
 
 def begin_attempt(folder: Path, trust: custody.Trust, action: str, proof: Row) -> Path:
@@ -216,19 +228,11 @@ def begin_attempt(folder: Path, trust: custody.Trust, action: str, proof: Row) -
             save(started, record)
             return base.with_suffix(".done")
         require(
-            custody.record(started) == record and not base.with_suffix(".done").exists(),
+            ledger.encode(custody.record(started)) == ledger.encode(record)
+            and not base.with_suffix(".done").exists(),
             "new proof or completed attempt",
         )
-        incident = trust.verify(base.with_suffix(".incident"), both=True)
-        require(
-            incident
-            == dict(
-                **record, cause="infrastructure", log_sha256=archive.hex64(incident["log_sha256"])
-            )
-            and custody.sha256(custody.read(base.with_suffix(".log"))).hexdigest()
-            == incident["log_sha256"],
-            "unwitnessed interruption",
-        )
+        _verify_incident(started, trust, record)
     raise ValueError("attempt counter exhausted")
 
 
@@ -298,8 +302,8 @@ def _run(args: argparse.Namespace) -> int:
             and result["proof"]["commit"] == event["after"],
             "mismatched confirmation proof",
         )
-        completed(folder, "collect", result["proof"], result["replay"]["tapes"])
-        completed(folder, "verify", result["proof"], result["replay"]["tapes"], status=0)
+        completed(folder, trust, "collect", result["proof"], result["replay"]["tapes"])
+        completed(folder, trust, "verify", result["proof"], result["replay"]["tapes"], status=0)
         expected = check_outputs(
             result["proof"],
             result["replay"],
@@ -314,7 +318,7 @@ def _run(args: argparse.Namespace) -> int:
     if args.action in ("collect", "verify"):
         require(not RESULT.exists(), "no repetition of a completed study")
         if args.action == "verify":
-            completed(folder, "collect", proof, args.tape_sha256)
+            completed(folder, trust, "collect", proof, args.tape_sha256)
         coordinator.location(args.tapes, proof["seed"], args.workers)
         done = begin_attempt(folder, trust, args.action, proof)
         if args.action == "collect":
@@ -346,9 +350,14 @@ def _run(args: argparse.Namespace) -> int:
         == ledger.encode(dict(proof=proof, replay=result)) + b"\n",
         "observer regeneration differs",
     )
-    completed(folder, "collect", proof, args.tape_sha256)
+    completed(folder, trust, "collect", proof, args.tape_sha256)
     completed(
-        folder, "verify", proof, args.tape_sha256, status=0 if result["simulation_pass"] else 4
+        folder,
+        trust,
+        "verify",
+        proof,
+        args.tape_sha256,
+        status=0 if result["simulation_pass"] else 4,
     )
     observed = exact.audit(
         snapshot=args.tapes,

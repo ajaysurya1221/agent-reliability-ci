@@ -13,6 +13,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from bench import apex_eval
 from bench import ledger_study as ledger
 from bench.night_eval_stats import Row
 from bench.v4 import confirmation, coordinator, screen
@@ -154,6 +155,14 @@ def cpu_family() -> str:
     return ledger.digest(identity)
 
 
+def validator_runtime(registered: Row) -> Row:
+    """Measure the installed validator using the ledger registration's zlib exception."""
+    measured = apex_eval.runtime()
+    del measured["zlib"]
+    require(ledger.encode(measured) == ledger.encode(registered), "validator runtime drift")
+    return measured
+
+
 def preflight() -> Row:
     require(git("rev-parse", "--is-shallow-repository").strip() == b"false", "need full history")
     gate = git("show", GATE2 + ":plan/exec/v2/study/gate-2/HASHES.sha256")
@@ -164,6 +173,7 @@ def preflight() -> Row:
         ledger.digest(parent["protocol"]) == parent["registration"] == archive.PARENT,
         "wrong parent",
     )
+    runtime = validator_runtime(parent["protocol"]["runtime"])
     for name, digest in parent["protocol"]["inputs"].items():
         require(
             sha256((screen.HERE / name).read_bytes()).hexdigest() == digest, "screen input changed"
@@ -186,7 +196,7 @@ def preflight() -> Row:
         observer=bundle(),
         gate2=GATE2,
         gate2_index=sha256(gate).hexdigest(),
-        runtime=parent["protocol"]["runtime"],
+        runtime=runtime,
         system=platform.system(),
         machine=platform.machine(),
         python=sha256(Path(sys.executable).read_bytes()).hexdigest(),

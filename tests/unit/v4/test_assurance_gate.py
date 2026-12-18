@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from bench import apex_eval
 from bench import ledger_study as ledger
 from bench.night_eval_stats import Row
 from bench.v4 import confirmation
@@ -39,6 +40,20 @@ def test_bad_bounds_and_noncanonical(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="noncanonical"):
         custody.record(f)
     assert gate.TABLES and len(custody.bundle()) == 64
+
+
+def test_preflight_requires_measured_validator(monkeypatch: pytest.MonkeyPatch) -> None:
+    registered = dict(agentstats_sources="a" * 64, pydantic="2.14.4")
+    installed = registered.copy()
+
+    def runtime() -> Row:
+        return dict(**installed, zlib="unlocked build")
+
+    monkeypatch.setattr(apex_eval, "runtime", runtime)
+    assert custody.validator_runtime(registered) == registered
+    installed["agentstats_sources"] = "b" * 64
+    with pytest.raises(ValueError, match="validator runtime"):
+        custody.validator_runtime(registered)
 
 
 @pytest.fixture
@@ -102,9 +117,18 @@ def test_same_seed_recovery_only(tmp_path: Path, users: custody.Trust) -> None:
         sign(folder, name + ".incident", who)
     next_done = gate.begin_attempt(folder, users, "collect", proof)
     assert next_done != attempt
-    gate.save(next_done, {"done": True})
+    digest = "b" * 64
+    gate.save(next_done, dict(proof=proof, tapes=digest))
     with pytest.raises(ValueError):
         gate.begin_attempt(folder, users, "collect", proof)
+    gate.completed(folder, users, "collect", proof, digest)
+    log.write_bytes(b"altered log")
+    with pytest.raises(ValueError, match="unwitnessed interruption"):
+        gate.completed(folder, users, "collect", proof, digest)
+    log.write_bytes(b"synthetic power outage")
+    (folder / (name + ".incident.owner.sig")).unlink()
+    with pytest.raises(FileNotFoundError):
+        gate.completed(folder, users, "collect", proof, digest)
 
 
 def synthetic() -> tuple[Row, Row, Row, Row]:
@@ -198,11 +222,11 @@ def test_no_coordinator_bypass(tmp_path: Path, users: custody.Trust) -> None:
     proof = dict(seed="d" * 64)
     digest = "b" * 64
     with pytest.raises(ValueError):
-        gate.completed(root, "verify", proof, digest, status=0)
+        gate.completed(root, users, "verify", proof, digest, status=0)
     done = gate.begin_attempt(root, users, "verify", proof)
     gate.save(done, dict(proof=proof, tapes=digest, status=4))
-    gate.completed(root, "verify", proof, digest, status=4)
+    gate.completed(root, users, "verify", proof, digest, status=4)
     with pytest.raises(ValueError):
-        gate.completed(root, "verify", proof, digest, status=0)
+        gate.completed(root, users, "verify", proof, digest, status=0)
     with pytest.raises(ValueError):
-        gate.completed(root, "verify", proof, "a" * 64, status=4)
+        gate.completed(root, users, "verify", proof, "a" * 64, status=4)
