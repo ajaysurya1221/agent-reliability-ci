@@ -1,5 +1,116 @@
 # ARCI small-suite project memory
 
+## Launch ledger, 17 December 2026
+
+**Scored. Keep Apex in research.** [Results](LEDGER_RESULTS.md) on 112,960,000
+paired campaigns show 24.271% correct vs 20.600% K10 on stress, a 3.670-point
+lead with simultaneous lower bound +3.564. Swaps drive the lead. No swaps
+trail by 2.751. On dedicated D/B streams, ledger 37.564%, natural Apex
+38.570%, K10 42.341%. The retention lower bound was −1.1463 points and had
+to exceed −1. All other gates passed. A descriptive low vs K10 gap of −4.777
+points already contains a 3.772-point deficit before applying the ledger.
+Focus future development on the 0.75× margin PASS path, then on affordable
+continuation. Keep the existing seed, result and threshold fixed. A new
+confirmatory claim requires a fresh registration, alpha allocation and draws.
+
+Final evidence revision `086e2592` passed the [Ubuntu reproduction job](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/49984468061).
+It confirmed all 32 research tests, the identical smoke digest, the exact
+decompressed score hash and the single `low_retention` miss. Local worktrees
+are clean. Main was untouched at `874b355f`. Next review the two production
+drafts and identify the scheduler for a private prospective shadow. Do not
+interpret a green reproducibility job as a statistical pass.
+
+The [portable audit](ledger_audit.json) binds the [aggregate](ledger_results.json.gz)
+to tape digest `a52601d89cc044797c9452f4156b700b22f8b150ba92c431cad706127ca98dcf`.
+An independent chronological implementation in `bench.ledger_windows` checked
+all five cohorts. Every one reached the limits of 41 for a single campaign and
+60 excess in a window. No violations across 18,930,720,000 windows. The most
+demanding outside law averaged 30.8409 among mixed appearances and 19.9964
+repeated in isolation. Do not promise a universal per-law expectation of 20.
+
+**Resume from the [editable checklist](LEDGER_TODO.md).** The engineering
+goal is an opt-in ledger for released check-change with its anytime rules
+unchanged. One persistent trusted POSIX runner serializes each stream. Start
+at zero, hold 60 credits, allow at most 41 launches. Count discovery and each
+attempt before dispatch. Every prefix costs at most 20K and any K consecutive
+admissions cost at most 20K + 60. An individual campaign or selected subgroup
+can exceed a mean of 20. No savings from errors, discovery alone or uncertain
+spend. A pending reservation blocks the next admission until explicit recovery.
+
+The corrected ceiling is `1 + 2 * min(20, (19 + balance) // 2)`. In particular,
+one credit allows 21. A finite bank can still force cuts on a stream with mean
+below 20. The repeated sequence 41, 41, 41, 7, 7, 7, 7, 7 averages 19.75 and
+even a full bank cannot fund all three long runs. See [the proof](APEX_COST_RD.md).
+
+### Branches and decisions
+
+- Production PR 93, `codex/launch-ledger`, starts at main and contains the
+  transition, SQLite store and tests. PR 94, `codex/launch-ledger-cli`, stacks
+  the command, fault tests, operational guide and shadow verifier on PR 93.
+  Only these production changes are candidates for main. Keep drafts pending
+  review, complete CI and the applicable deployment evidence.
+- Research PR 91, `claude/sleepy-pascal-eef9zg`, corrects the report. PR 92,
+  `codex/launch-ledger-study`, contains the locked experiment. Never merge
+  these branches into production. No released rule, package version, Action
+  default or frozen source was changed. No paid model calls in this study.
+- Linux testing uses hosted Ubuntu CI. Windows runs the isolated numerical
+  validator. Collection now isolates duplicate test basenames. In the
+  whole-round test, a 20-round statistical horizon was too short for even
+  ties to reach PASS. A reachable 200-round plan now tests the actual outer
+  deadlines of 9 and 10 rounds. The focused POSIX suite passed 120 tests.
+- Production tips `b8166396` and `6fa30bae` passed the targeted Ubuntu
+  integration suite as a stack. Windows passed 115 tests with 16 platform
+  skips, strict typing and Ruff clean. A one-off local diagnostic with seed
+  6734936 processed 1,000 synthetic SQLite admissions, including errors and
+  cancellations. All 500,500 windows were checked independently. Total
+  debits 14,266, worst excess 60, closing credit 36. This tests storage only.
+- Full CI passed all 21 jobs on each branch. Core run `49971747725` passed
+  8,215 tests on Python 3.11 and 8,223 on 3.14. Combined CLI run `49971749765`
+  passed 8,264 and 8,272 respectively. Both had 37 and 29 skips. CodeQL
+  and workflow audit passed on the core. The 120 focused POSIX checks passed
+  in `49971757247`. Verify again on the actual main-target revision.
+- Watch filesystem trust. A hash chain cannot detect rollback of the entire
+  database. The scheduler must record its own stream ID and last settled head,
+  supply immutable unique IDs and stop on mismatch. Keep the owner file,
+  database and journals private. Ambiguous debits cannot release a verdict.
+
+### Registered run and recovery
+
+Use the full clone including `study/gate-2`. See [the protocol](LEDGER_PROTOCOL.md).
+Commit `aae62d21` reached GitHub at 03:42:03 UTC before default-chain drand
+round 6734936 at 03:45 UTC. Two endpoints returned the same round, signature
+and randomness. The offline verifier checks its SHA-256 binding. Registration
+and derived master seed are below, in that order.
+
+```text
+8a66d10afd6ace28b2d56267d747e6c37c3d488362889278f99aa88ff1fcbcab
+27b24016ce892bcc3c91d62e81158d85ec4cda5375732c929dcfc0bfdb07eb94
+```
+
+The 624-campaign smoke check and independent replay passed on both systems.
+The tape SHA-256 on both was
+`9c80155981cf5d92bf3281b5ccef08118566079a1b5ea5e48042d5d45823a36f`.
+The independent bounds auditor in `ee95d46f` accepts a plain or gzipped
+summary via `python -B -m bench.ledger_bounds PATH`. It reconstructs the
+simultaneous limits from the reported counts and moments, separate from
+the full raw verification and the independent sample replay.
+The pooled historical follow-up trigger returns indices 166, 382 and 406.
+The full run with five workers completed. Summary and registered verification
+both returned 4 for low retention alone. All 320,000 redraws matched. The
+independent sample checker covered 19,664 campaigns and all 16 missing laws.
+All 32 local study tests passed. There is no outstanding local writer.
+To reproduce, use the same isolated validator, thread settings and root.
+Resume with `python -B -m bench.ledger_study run --workers 5`.
+Never overwrite or reseed a shard. Run `summarize` and `verify` even on exit
+4, which denotes a statistical miss. Exit 3 is invalid evidence. Run
+`python -B -m bench.ledger_crosscheck` after the summary. Use independent
+streams for pooled limits and keep the low vs K10 contrast descriptive.
+
+Real-traffic retention is still unknown. No independently pinned scheduler
+stream was present in the supplied data. A new simulation or a generated
+panel cannot establish production retention. No API recharge is needed for
+the offline protocol. Ask the owner before any additional funds are required.
+
 ## Apex program, started 16 December 2026
 
 **Status, 17 December 2026 — scored. The selected map passed both requirements; it

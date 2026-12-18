@@ -1,5 +1,16 @@
 # Todo for the small-suite comparison
 
+## Launch ledger, 17 December 2026
+
+**Decision** — The [registered study](LEDGER_RESULTS.md) missed low-disagreement
+retention. Keep Apex research-only. The accounting core and opt-in command
+passed full CI. The live shadow and review steps remain open.
+
+The active [editable checklist](LEDGER_TODO.md) tracks the production
+branches, registered head-to-head, independent audit and prospective
+shadow requirements. Record each decision in [project memory](TUNED_LTM.md).
+The window guarantee is independent of the Apex qualification result.
+
 ## Apex program, from 16 December 2026
 
 **Goal** — Review the near-margin result independently, establish what any valid
