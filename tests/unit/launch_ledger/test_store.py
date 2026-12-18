@@ -6,8 +6,11 @@ import json
 import sqlite3
 import subprocess
 import sys
+from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -197,7 +200,8 @@ def test_interrupted_transaction_does_not_release_credit(path: Path) -> None:
             """CREATE TRIGGER fail BEFORE UPDATE ON state
                          BEGIN SELECT RAISE(ABORT, 'simulated disk failure'); END""",
         )
-        t.settle("PASS", MANIFEST)
+        with pytest.raises(ValueError, match="ledger unavailable"):
+            t.settle("PASS", MANIFEST)
     _update(path, "DROP TRIGGER fail")
     assert store.status(path)["pending"] is not None
     row = store.recover(path, "writer")
@@ -213,9 +217,9 @@ def test_missing_files_or_another_stream_never_reset_the_ledger(path: Path) -> N
     with pytest.raises(ValueError, match="identity"):
         store.verify(path)
     path.unlink()
-    with pytest.raises(OSError):
+    with pytest.raises(ValueError, match="ledger file"):
         store.status(path)
-    with pytest.raises(OSError):
+    with pytest.raises(ValueError, match="already exists"):
         store.init(path)
     assert not path.exists()
 
@@ -325,6 +329,7 @@ def test_process_death_between_commits_requires_recovery(path: Path, attempts: i
     with pytest.raises(ValueError, match="no matching"):
         store.recover(path, "seed")
     receipt = store.recover(path, "interrupted")
+    assert store.receipt(path, "interrupted") == receipt
     assert receipt["attempts"] == attempts and receipt["charged"] == receipt["limit"] == 37
     assert receipt["balance"] == 0 and receipt["verdict"] == "RECOVERED"
     with pytest.raises(ValueError, match="no matching"):
@@ -339,11 +344,139 @@ def test_kill_after_atomic_commit_never_settles_twice(path: Path) -> None:
     proc = subprocess.run(_writer_args(path, 3, "committed"), timeout=20)
     assert proc.returncode == 65
     assert store.verify(path)["balance"] == 17
+    recovered = store.receipt(path, "interrupted")
+    assert recovered["verdict"] == "BLOCK" and recovered["manifest_sha256"] == MANIFEST
+    assert recovered["sha256"] == store.verify(path)["head_sha256"]
     with pytest.raises(ValueError, match="duplicate"), store.reservation(path, "interrupted"):
         pytest.fail("already settled")
     with pytest.raises(ValueError, match="no matching"):
         store.recover(path, "interrupted")
     assert store.verify(path)["count"] == 1
+
+
+def test_lookup_audits_entire_snapshot_without_releasing_a_reservation(path: Path) -> None:
+    first = _campaign(path, "secret", 5, "INCONCLUSIVE")
+    with store.reservation(path, "live") as ticket:
+        ticket.attempt()
+        pending = store.status(path)
+        assert store.receipt(path, "secret") == first
+        with pytest.raises(ValueError, match="pending"):
+            store.receipt(path, "live")
+        with pytest.raises(ValueError, match="unknown"):
+            store.receipt(path, "absent")
+        with pytest.raises(ValueError, match="campaign ID"):
+            store.receipt(path, "../not-an-id")
+        assert store.status(path) == pending
+    assert store.receipt(path, "live")["verdict"] == "FORFEITED"
+    assert store.receipt(path, "secret") == first
+    _update(path, "UPDATE state SET head='broken'")
+    with pytest.raises(ValueError, match="head"):
+        store.receipt(path, "secret")
+
+
+def test_storage_paths_cover_both_database_namespaces(path: Path) -> None:
+    expected = {path, path.with_name(path.name + ".owner")}
+    assert set(store.storage_paths(path)) == expected | {
+        db.with_name(db.name + suffix) for db in expected for suffix in ("-journal", "-wal", "-shm")
+    }
+
+
+@pytest.mark.parametrize("operation", ["status", "receipt"])
+def test_slow_reader_audit_does_not_hold_the_writer_lock(
+    path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    first = _campaign(path, "first", 5, "PASS")
+    auditing = Event()
+    release = Event()
+
+    def slow_hash(item: Mapping[str, object]) -> str:
+        if "sequence" in item:
+            auditing.set()
+            assert release.wait(10)
+        return hash_record(item)
+
+    with store.reservation(path, "second") as ticket, ThreadPoolExecutor(max_workers=1) as pool:
+        with monkeypatch.context() as hook:
+            hook.setattr(store, "hash_record", slow_hash)
+            future = (
+                pool.submit(store.status, path)
+                if operation == "status"
+                else pool.submit(store.receipt, path, "first")
+            )
+            try:
+                assert auditing.wait(5)
+                hook.undo()
+                ticket.attempt()
+            finally:
+                release.set()
+            observed = future.result()
+        if operation == "receipt":
+            assert observed == first
+        else:
+            assert observed["pending"] is not None
+        assert ticket.settle("ERROR")["attempts"] == 1
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["sequence", "opening", "previous_sha256", "campaign_sha256", "limit", "charged", "sha256"],
+)
+def test_independent_audit_guards_on_otherwise_resealed_history(path: Path, defect: str) -> None:
+    first = _campaign(path, "first", 3, "PASS")
+    second = _campaign(path, "second", 3, "PASS")
+    # Forge one inconsistency and reseal all dependent fields. A verifier which
+    # checks the hashes alone would accept each case except the bad hash.
+    edits = {
+        "sequence": {"sequence": 3},
+        "opening": {"opening": 18, "balance": 35},
+        "previous_sha256": {"previous_sha256": MANIFEST},
+        "campaign_sha256": {"campaign_sha256": first["campaign_sha256"]},
+        "limit": {"limit": 38},
+        "charged": {"charged": 1},
+        "sha256": {},
+    }
+    second.update(edits[defect])
+    second.pop("sha256")
+    digest = MANIFEST if defect == "sha256" else hash_record(second)
+    with closing(sqlite3.connect(path)) as db, db:
+        if defect == "campaign_sha256":
+            # Exercise the audit guard independently of the unique index.
+            db.execute("ALTER TABLE receipts RENAME TO original")
+            db.execute("CREATE TABLE receipts AS SELECT * FROM original")
+        db.execute(
+            """UPDATE receipts SET sequence=:sequence, opening=:opening, balance=:balance,
+               previous_sha256=:previous_sha256, campaign_sha256=:campaign_sha256,
+               ceiling=:ceiling, charged=:charged, sha256=:digest WHERE sequence=2""",
+            dict(second, ceiling=second["limit"], digest=digest),
+        )
+        db.execute("UPDATE state SET head=?", (digest,))
+    with pytest.raises(ValueError, match="chain"):
+        store.verify(path)
+    with pytest.raises(ValueError, match="chain"):
+        store.receipt(path, "first")
+
+
+def test_pending_row_cannot_precede_a_later_campaign(path: Path) -> None:
+    first = _campaign(path, "first", 1, "ERROR")
+    second = _campaign(path, "second", 3, "PASS")
+    first.pop("sha256")
+    first.update(verdict="PENDING", charged=19, manifest_sha256=None)
+    prior = hash_record(first)
+    second.pop("sha256")
+    second["previous_sha256"] = prior
+    head = hash_record(second)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            """UPDATE receipts SET verdict='PENDING', charged=19,
+               manifest_sha256=NULL, sha256=? WHERE sequence=1""",
+            (prior,),
+        )
+        db.execute(
+            "UPDATE receipts SET previous_sha256=?, sha256=? WHERE sequence=2", (prior, head)
+        )
+        db.execute("UPDATE state SET head=?", (head,))
+    with pytest.raises(ValueError, match="unexpected ledger row"):
+        store.status(path)
 
 
 def test_competing_process_cannot_reserve_or_recover_live_owner(path: Path) -> None:

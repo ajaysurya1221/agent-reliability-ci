@@ -20,7 +20,7 @@ import stat
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from arci.hashing import hash_record
 from arci.launch_ledger import POLICY, advance, check_windows, limit
@@ -61,20 +61,40 @@ def _ledger_path(path: Path) -> Path:
     return path
 
 
+def storage_paths(path: Path) -> tuple[Path, ...]:
+    """Return both database names and all the sidecar names reserved by SQLite."""
+    ledger = _ledger_path(path)
+    databases = (ledger, _owner(ledger))
+    return databases + tuple(
+        db.with_name(db.name + suffix) for db in databases for suffix in _SIDECARS
+    )
+
+
 def _file(path: Path) -> os.stat_result:
-    s = path.lstat()
+    try:
+        s = path.lstat()
+    except OSError as exc:
+        raise ValueError("ledger file missing or inaccessible") from exc
     if not stat.S_ISREG(s.st_mode) or s.st_nlink != 1:
         raise ValueError("ledger requires regular files without symlinks or hard links")
     return s
 
 
 @contextmanager
-def _open(path: Path, *, create: bool = False) -> Generator[sqlite3.Connection, None, None]:
+def _open(
+    path: Path, *, create: bool = False, readonly: bool = False, timeout: float = 0
+) -> Generator[sqlite3.Connection, None, None]:
     if create:
-        os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        try:
+            os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        except FileExistsError as exc:
+            raise ValueError("ledger or owner already exists") from exc
+        except OSError as exc:
+            raise ValueError("cannot create ledger file") from exc
     info = _file(path)
     try:
-        db = sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, isolation_level=None, timeout=0)
+        uri = path.as_uri() + ("?mode=ro" if readonly else "?mode=rw")
+        db = sqlite3.connect(uri, uri=True, isolation_level=None, timeout=timeout)
         try:
             if not os.path.samestat(info, _file(path)):
                 raise ValueError("ledger replaced while opening")
@@ -109,14 +129,19 @@ class _Store(NamedTuple):
 
 
 @contextmanager
-def _owned(path: Path, *, write: bool) -> Generator[_Store, None, None]:
+def _owned(
+    path: Path, mode: Literal["write", "status", "receipt"]
+) -> Generator[_Store, None, None]:
     # A reader can inspect a pending reservation. No second writer can acquire
     # ownership, even a recovery process willing to forfeit the entire budget.
     path = _ledger_path(path)
     owner = _owner(path)
     files = tuple((p, _file(p)) for p in (owner, path))
-    with _open(owner) as mutex, _open(path) as db:
-        if write:
+    # Keep ownership nonblocking. Give external readers bounded time to drain.
+    # Status allows SQLite hot journal recovery. Receipt lookup is strictly read-only.
+    readonly = mode == "receipt"
+    with _open(owner, readonly=readonly) as mutex, _open(path, readonly=readonly, timeout=30) as db:
+        if mode == "write":
             try:
                 mutex.execute("BEGIN IMMEDIATE")
             except sqlite3.OperationalError as exc:
@@ -124,9 +149,6 @@ def _owned(path: Path, *, write: bool) -> Generator[_Store, None, None]:
         row = _only(mutex, "owner")
         if len(row) != 1 or not isinstance(row[0], str):
             raise ValueError("invalid ledger owner")
-        # Ownership is nonblocking. Allow an overlapping status reader to finish
-        # before committing a launch without making the campaign fail spuriously.
-        db.execute("PRAGMA busy_timeout=5000")
         store = _Store(db, _digest(row[0]), files)
         store.check()
         yield store
@@ -144,13 +166,14 @@ def init(path: Path) -> dict[str, object]:
     # SQLite can consume or remove an existing sidecar merely by opening a DB.
     # Check both namespaces before creating either file. Only init does this:
     # opening a known ledger must allow SQLite to recover a hot rollback journal.
-    for db_path in (path, _owner(path)):
-        for suffix in _SIDECARS:
-            try:
-                db_path.with_name(db_path.name + suffix).lstat()
-            except FileNotFoundError:
-                continue
-            raise ValueError("ledger sidecar already exists")
+    for sidecar in storage_paths(path)[2:]:
+        try:
+            sidecar.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise ValueError("cannot check ledger sidecars") from exc
+        raise ValueError("ledger sidecar already exists")
     stream = secrets.token_hex(32)
     with _open(_owner(path), create=True) as mutex, _open(path, create=True) as db:
         with mutex:
@@ -185,6 +208,9 @@ class _Receipt(NamedTuple):
     def digest(self, stream: str) -> str:
         return hash_record(dict(stream=stream, policy=POLICY, **self._asdict()))
 
+    def export(self, stream: str) -> dict[str, object]:
+        return dict(stream=stream, policy=POLICY, **self._asdict(), sha256=self.digest(stream))
+
     def finish(self, verdict: str, manifest: str | None, attempts: int) -> _Receipt:
         if type(attempts) is not int or not 0 <= attempts <= self.limit:
             raise ValueError("launch reservation exceeded")
@@ -215,24 +241,38 @@ class _History(NamedTuple):
     head: str
     pending: _Receipt | None
     max_excess: int
+    found: _Receipt | None
 
 
-def _audit(store: _Store) -> _History:
+def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) -> _History:
     """Recompute the chain, all admissions, settlements and the window certificate."""
     store.check()
     db, stream, _ = store
+    query = "SELECT * FROM receipts ORDER BY sequence"
+    if snapshot:
+        # Release the shared SQLite lock before the expensive Python replay.
+        # Rows and metadata must still come from the very same read transaction.
+        with db:
+            db.execute("BEGIN")
+            rows = db.execute(query).fetchall()
+            state = _only(db, "state")
+    else:
+        # Writer replay stays inside the caller's immediate transaction.
+        rows = db.execute(query)
+        state = _only(db, "state")
     head = _genesis(stream)
     balance = count = 0
-    pending = None
+    pending = found = None
     charges: list[int] = []
     seen: set[str] = set()
-    for row in db.execute("SELECT * FROM receipts ORDER BY sequence"):
+    for row in rows:
         if len(row) != 11 or pending is not None:
             raise ValueError("unexpected ledger row")
         item = _Receipt(*row[:-1])
         count += 1
         if (
-            item.sequence != count
+            type(item.sequence) is not int
+            or item.sequence != count
             or item.opening != balance
             or item.previous_sha256 != head
             or _digest(item.campaign_sha256) in seen
@@ -246,16 +286,18 @@ def _audit(store: _Store) -> _History:
         balance, head = item.balance, row[-1]
         if item.verdict == "PENDING":
             pending = item
-    if _only(db, "state") != (stream, POLICY, count, head):
+        if item.campaign_sha256 == lookup:
+            found = item
+    if state != (stream, POLICY, count, head) or type(state[2]) is not int:
         raise ValueError("ledger identity or head mismatch")
-    return _History(balance, count, head, pending, check_windows(charges))
+    store.check()
+    return _History(balance, count, head, pending, check_windows(charges), found)
 
 
 def status(path: Path) -> dict[str, object]:
     """Available credit after charging any unresolved reservation in full."""
-    with _owned(path, write=False) as store, store.db:
-        store.db.execute("BEGIN")
-        history = _audit(store)
+    with _owned(path, "status") as store:
+        history = _audit(store, snapshot=True)
         return dict(
             policy=POLICY,
             stream=store.stream,
@@ -275,11 +317,27 @@ def verify(path: Path) -> dict[str, object]:
     return result
 
 
+def receipt(path: Path, campaign_id: str) -> dict[str, object]:
+    """Retrieve a settled debit after replaying a complete read-only snapshot.
+
+    A receipt alone does not verify campaign evidence or authorize publication.
+    """
+    key = _id(campaign_id)
+    with _owned(path, "receipt") as store:
+        found = _audit(store, snapshot=True, lookup=key).found
+        if found is None:
+            raise ValueError("unknown ledger campaign ID")
+        if found.verdict == "PENDING":
+            raise ValueError("ledger campaign is still pending")
+        return found.export(store.stream)
+
+
 def _persist(store: _Store, old: _Receipt, new: _Receipt) -> dict[str, object]:
     """Advance exactly the reserved row and head in a single immediate transaction."""
     db = store.db
     stream = store.stream
-    digest = new.digest(stream)
+    result = new.export(stream)
+    digest = result["sha256"]
     with db:
         db.execute("BEGIN IMMEDIATE")
         store.check()
@@ -303,7 +361,7 @@ def _persist(store: _Store, old: _Receipt, new: _Receipt) -> dict[str, object]:
         db.execute("UPDATE state SET head=?", (digest,))
         if new.verdict != "PENDING":
             _audit(store)
-    return dict(stream=stream, policy=POLICY, **new._asdict(), sha256=digest)
+    return result
 
 
 class Ticket:
@@ -326,7 +384,11 @@ class Ticket:
         if self._row.verdict != "PENDING" or self._pid != os.getpid():
             raise ValueError("inactive launch reservation")
         new = self._row.finish(verdict, manifest, attempts)
-        result = _persist(self._store, self._row, new)
+        try:
+            result = _persist(self._store, self._row, new)
+        except sqlite3.Error as exc:
+            # An in-context caller sees this error before _open can translate it.
+            raise ValueError("ledger unavailable, busy or corrupt") from exc
         self._row = new
         return result
 
@@ -352,18 +414,19 @@ def reservation(
 ) -> Generator[Ticket, None, None]:
     """A unique admitted campaign. Unsettled normal exits forfeit the full limit."""
     key = _id(campaign_id)
-    with _owned(path, write=True) as store:
+    with _owned(path, "write") as store:
         db = store.db
         with db:
             db.execute("BEGIN IMMEDIATE")
-            balance, count, head, pending, _ = _audit(store)
-            if pending:
+            history = _audit(store)
+            if history.pending:
                 raise ValueError("recover the pending ledger campaign before admission")
             if db.execute("SELECT 1 FROM receipts WHERE campaign_sha256=?", (key,)).fetchone():
                 raise ValueError("duplicate ledger campaign ID")
+            balance = history.balance
             ceiling = limit(balance, user_limit)
             item = _Receipt(
-                count + 1,
+                history.length + 1,
                 key,
                 balance,
                 ceiling,
@@ -372,11 +435,11 @@ def reservation(
                 None,
                 ceiling,
                 advance(balance, ceiling, earn=False),
-                head,
+                history.head,
             )
             digest = item.digest(store.stream)
             db.execute("INSERT INTO receipts VALUES (?,?,?,?,?,?,?,?,?,?,?)", (*item, digest))
-            db.execute("UPDATE state SET count=?,head=?", (count + 1, digest))
+            db.execute("UPDATE state SET count=?,head=?", (item.sequence, digest))
         ticket = Ticket(store, item)
         try:
             yield ticket
@@ -387,7 +450,7 @@ def reservation(
 def recover(path: Path, campaign_id: str) -> dict[str, object]:
     """After checking orphan cleanup, charge the entire orphaned reservation."""
     key = _id(campaign_id)
-    with _owned(path, write=True) as store:
+    with _owned(path, "write") as store:
         with store.db:
             store.db.execute("BEGIN IMMEDIATE")
             pending = _audit(store).pending
