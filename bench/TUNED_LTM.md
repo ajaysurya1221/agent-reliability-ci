@@ -1,5 +1,31 @@
 # ARCI small-suite project memory
 
+## 18 December 2026 · Review branches and CI handoff
+
+- [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) targets
+  `codex/v4-research` at 8b7b5808. [#99](https://github.com/ajaysurya1221/agent-reliability-ci/pull/99)
+  targets main at cb29dfde. Keep the research tooling off the release branch.
+  Verify each head against its GitHub checks. Neither PR authorizes a new draw.
+- The [first Linux validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50330883743)
+  reproduced the reviewed selection digest and passed 388 numerical tests
+  plus 12 historical checks at a4ea833a. Recheck the latest commit.
+- After binding the preflight to installed versions and checking all signed
+  prior incident logs again, two Windows runs produced the same object digest
+  `df9fe25c2c25ab980912ca54bfd3d9a7c4cc8d9b2b0a7b2f4753f43ecacb7670`.
+  The digest includes host details. Same-runner reproducibility does not
+  count as independent observation on two controlled Linux machines.
+- [Initial POSIX job](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062481)
+  passed 220 tests, 92,160 probes, 4,320 campaigns and ten installed-wheel
+  histories across all three routes. The [first general suite](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062496)
+  failed lint and adapter typing. The top-level tools directory collided with
+  the LangChain example. The comparison now lives in `bench/low_rule_compare.py`.
+- Runtime review caught an impossible credit claim in standalone replay and
+  a routing vote without a manifest. Keep the stream audit separate from an
+  individual report. Check every CLI error for private registration data.
+- CI can re-derive the offline evidence page from #97 without the production
+  snapshot. The complete eight-route overlay still requires the private
+  capture. Deployment and all qualification and publication gates stay closed.
+
 ## 18 December 2026 · PR 97 review and launch work
 
 Latest status supersedes older planning notes. The [checklist](V4_TODO.md)

@@ -6,6 +6,17 @@
 
 [Selection scoreboard](v4/SELECTION.md) · [Review request](v4/REVIEW.md) · [Project memory](TUNED_LTM.md) · [Development record](v4/README.md) · [Independent protocol](v4/QUALIFICATION.md)
 
+## Draft review and verification
+
+**Current goal** — verify both draft heads on Linux, preserve the two separate
+bases and provide reproducible evidence for an independent reviewer.
+
+- [x] Open [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) against the pinned #97 research branch and [#99](https://github.com/ajaysurya1221/agent-reliability-ci/pull/99) against main.
+- [x] Recheck the actual validator runtime and both signatures and log contents for each prior incident when consuming recovery records.
+- [x] Reject impossible opening credit, inconsistent genesis and votes without evidence. Redact private scheduler input on registration errors.
+- [x] Add Linux checks for selection-derived preview data, isolated offline Chrome behavior, installed-wheel parity and both replay paths.
+- [ ] Confirm every required job on the final pair of commits. Check the latest SHA and run links on each draft before relying on any green run.
+
 ## PR 97 follow-up and release gates
 
 - [x] Keep gate 5, paid discovery, 41-launch cap, 1/72 PASS at 200 and frozen comparator fits.
@@ -17,7 +28,7 @@
 - [x] Compare two local technical preflights, each with 129 non-scoring campaigns and 30,816 terminal checks. This does not count as a second observer.
 - [x] Test the [development-only LP and RESERVE mixture](v4/robust_lab/README.md). Retain the original candidate after the adverse-law diagnostic.
 - [ ] Obtain independently controlled public keys, time witness and clean reviewed code. Freeze the numerical image and compare preflight hashes.
-- [ ] Rehearse actual installed wheels on Linux, including subprocess supervision, atomic publication, recovery and the independent replay tools.
+- [x] Rehearse the installed wheel on [hosted Linux](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062481), including subprocess supervision, atomic publication, recovery and the independent replay tools. Repeat on every revision.
 - [ ] Run the signed confirmation and apply every original gate plus the exactness veto. Never replace a failed seed.
 - [ ] Recover the authoritative deployment source and previous deployment identifier. Hold the live site pending final claims review.
 - [ ] Keep the post-4.0 research domain separate. Any new candidate needs fresh selection and confirmation.
