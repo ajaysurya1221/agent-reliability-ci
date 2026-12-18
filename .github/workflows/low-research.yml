@@ -3,6 +3,8 @@ name: Low-disagreement research validator
 on:
   pull_request:
     branches: [codex/launch-ledger-study, codex/low-disagreement]
+  push:
+    branches: [codex/low-disagreement, codex/low-frontier]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,6 @@ concurrency:
 
 jobs:
   validator:
-    if: github.event_name != 'pull_request' || github.head_ref == 'codex/low-disagreement' || github.head_ref == 'codex/low-frontier'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -71,8 +72,9 @@ jobs:
           python -m bench.frontier.selection audit || status=$?
           if [[ "$status" -eq 4 ]]; then
             echo "::warning::Selection missed a registered constraint. Do not promote."
-          elif [[ "$status" -ne 0 ]]; then
-            exit "$status"
+          else
+            echo "::error::The frozen rejection must replay with status 4 (got $status)"
+            exit 1
           fi
       - name: Run the research tests with the installed comparator
         run: |

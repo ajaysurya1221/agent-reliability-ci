@@ -4,8 +4,9 @@
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
 on `codex/low-frontier` is stacked on #95 at 844f5251. [Registration](frontier/SELECTION.md)
-commit 5f195b66 appeared 147 seconds before drand 6736682. Both historical
-signatures and the new BLS signature verified. The fresh 1,002,496-campaign
+commit 5f195b66 appeared 147 seconds before drand 6736682. Both historical signatures verified.
+The new signature has a [retrospective transcript](frontier/beacon/round-6736682.json)
+including the two raw responses and negative controls. The fresh 1,002,496-campaign
 screen and full replay with a different worker count were byte-identical.
 An independent position recount found one miss. Hybrid had 2,170 correct
 BLOCKs on 14,400 B/200/2 at 1.25× versus ledger Apex 2,348, a shortfall of

@@ -11,7 +11,8 @@ pathwise guarantee. See the [editable checklist](TODO.md).
 covered 1,002,496 campaigns. On B/200/2 at 1.25×, hybrid correctly blocked
 2,170 of 14,400 changes. Ledger Apex blocked 2,348. The shortfall was 178
 decisions (1.2361 percentage points), beyond the permitted 144. All other
-point checks passed. Keep the incumbent. Do not retune on these observations,
+point checks passed. Retain released pair-mode v2 in production. PR #95 is the research reference.
+It trailed ledger Apex by 2.04 points on the guarded cell. Do not retune on these observations,
 rerun for a different decision, start confirmation, enable a CLI rule or use API
 credits on this proposal.
 
@@ -45,7 +46,7 @@ still needs independent implementation review.
 
 Two separate analyses inform [future research](design/README.md). A fixed
 lottery among the recorded ARCI policies has at most 0.116 points of joint
-slack on the two development targets. A [new analytical wager](design/RESERVE.md)
+slack on the two development targets. A [cash-plus-event mixture](design/RESERVE.md)
 can preserve evidence on a miss. Its estimated nine-round benefit is 0.21 to
 0.59 points on known single-direction working models. Neither result can
 rescue this proposal.
@@ -54,8 +55,9 @@ The [prospective selection protocol](SELECTION.md) froze one candidate and a
 retain-incumbent option. The [registration](evidence/selection_lock.json)
 was [pushed](evidence/selection_activity.json) at 18:15:33 UTC on December 17,
 2026, 147 seconds before default drand round 6736682. The [full response](evidence/selection_beacon.json)
-matched on api.drand.sh and api2.drand.sh. The independent [signature check](beacon/README.md)
-verified it, including negative controls on round and predecessor. We also
+matched on api.drand.sh and api2.drand.sh. A [retrospective BLS verification](beacon/round-6736682.json)
+archives both raw replies and the two negative controls. The original session had
+no archived verifier transcript. This check cannot authenticate publication time. We also
 verified both historical signatures and recorded the [publication chronology](activity.json)
 for PR #95. GitHub activity is an external corroboration, not a signed timestamp.
 
@@ -67,7 +69,8 @@ for PR #95. GitHub activity is an external corroboration, not a signed timestamp
   0.75×. Both are upper bounds. Either subgroup of a mixed stream may spend
   a different amount. [K10 on the same witness](bounds_k10.json) makes the
   distinction between nominal and effective error measurable.
-- [Certified wagers](PAYOFF.md) incorporate gains as well as losses. At the end of
+- [Certified wagers](PAYOFF.md) use both gains and losses in the screened
+  final-round event menu only. Soft PASS tables are unused. At the end of
   a campaign, a predictable choice among priced events can reach the decision
   threshold with exactly the evidence required. All 301 prices are recomputed
   with integer or rational arithmetic. Small suites are checked by enumeration.
@@ -96,7 +99,8 @@ for PR #95. GitHub activity is an external corroboration, not a signed timestamp
 ## Development record
 
 These scores come from 1,476,672 simulated campaigns across ten sections.
-Design choices used development draws only. See the [dedicated results](evidence/f_mixed.json),
+Index 3 is post-selection. The original receipts for indices 1 and 2 and the
+complete sweep logs were not archived. The tuning history cannot be fully audited. See the [dedicated results](evidence/f_mixed.json),
 [separate designs](evidence/f_strata.json), [contexts](evidence/f_contexts.json)
 and [legacy roster](evidence/f_guard.json). All results below are point estimates.
 
@@ -206,3 +210,13 @@ python -m bench.frontier.cost_probe --out "$out/cost_probe.json"
 See [the pilot design](SHADOW.md) for the evidence and controlled runner
 needed before any API spending. Keep API credentials, task fixtures,
 private provider logs and seeds out of this repository.
+
+
+## Other changes in this research stack
+
+The diff also includes historical scorecard test maintenance, Python compatibility
+fixtures, CI configuration, a planning regression test and an exploratory Apex
+cost-script portability fix. These changes supply no evidence for hybrid.
+The pinned validator runs on pushes to both research branches and on PRs
+targeting them, and fails on skipped research tests. The immutable screen
+must replay as a completed miss (exit 4). Exit 3 signals invalid evidence.
