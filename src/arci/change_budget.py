@@ -25,8 +25,15 @@ class Budget:
 
 
 class BudgetTracker:
-    def __init__(self, budget: Budget, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self,
+        budget: Budget,
+        clock: Callable[[], float] = time.monotonic,
+        *,
+        before_launch: Callable[[], None] | None = None,
+    ):
         self.budget = budget
+        self._before_launch = before_launch
         self._clock = clock
         self._start: Fraction | None = None
         self._launches = 0
@@ -51,10 +58,18 @@ class BudgetTracker:
         return self._start is not None
 
     @property
+    def launches(self) -> int:
+        """Count attempts without sampling the clock, including failure before discovery."""
+        return self._launches
+
+    @property
     def reasons(self) -> tuple[str, ...]:
         return self._reasons
 
     def begin_launch(self) -> None:
+        # The durable attempt precedes dispatch, even if process creation fails.
+        if self._before_launch is not None:
+            self._before_launch()
         self._launches += 1
 
     def record_launch(self, cost: Fraction | None) -> None:

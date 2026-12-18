@@ -1,0 +1,404 @@
+{
+  "schema": "arci.plan.change.v3",
+  "rule": {
+    "schema_version": "arci-change/3",
+    "alpha": "1/20",
+    "block_above": "1/50",
+    "pass_below": "1/20",
+    "block_above_j": 4,
+    "pass_below_j": 10,
+    "n_tasks": 89,
+    "caps": [
+      3,
+      5,
+      10,
+      20,
+      30
+    ],
+    "seed": 25,
+    "simulations": 20000
+  },
+  "mode": "scenario",
+  "differ": "1/10",
+  "scenarios": [
+    {
+      "label": "No change",
+      "loss": "0",
+      "law": [
+        "1/20",
+        "9/10",
+        "1/20"
+      ],
+      "rows": [
+        {
+          "cap": 3,
+          "stake_64ths": 23,
+          "PASS": "993/2500",
+          "BLOCK": "0",
+          "INCONCLUSIVE": "1507/2500",
+          "wilson_95": {
+            "PASS": [
+              0.3904388860927913,
+              0.4040005965203438
+            ],
+            "BLOCK": [
+              0.0,
+              0.00019203605610462545
+            ],
+            "INCONCLUSIVE": [
+              0.5959994034796562,
+              0.6095611139072087
+            ]
+          },
+          "mean_rounds": "28227/10000",
+          "mean_task_runs": "2957203/5000",
+          "max_task_runs": 623,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 3,
+            "errored_headroom": 2
+          }
+        },
+        {
+          "cap": 5,
+          "stake_64ths": 18,
+          "PASS": "6969/10000",
+          "BLOCK": "1/20000",
+          "INCONCLUSIVE": "6061/20000",
+          "wilson_95": {
+            "PASS": [
+              0.6904931001937346,
+              0.7032312760073715
+            ],
+            "BLOCK": [
+              8.82628227297485e-06,
+              0.0002831905702260401
+            ],
+            "INCONCLUSIVE": [
+              0.2967190304212281,
+              0.3094566125812715
+            ]
+          },
+          "mean_rounds": "82369/20000",
+          "mean_task_runs": "8220841/10000",
+          "max_task_runs": 979,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 3,
+            "errored_headroom": 8
+          }
+        },
+        {
+          "cap": 10,
+          "stake_64ths": 13,
+          "PASS": "9729/10000",
+          "BLOCK": "0",
+          "INCONCLUSIVE": "271/10000",
+          "wilson_95": {
+            "PASS": [
+              0.9705572112211454,
+              0.9750611610769908
+            ],
+            "BLOCK": [
+              0.0,
+              0.00019203605610462545
+            ],
+            "INCONCLUSIVE": [
+              0.024938838923009136,
+              0.029442788778854614
+            ]
+          },
+          "mean_rounds": "14273/2500",
+          "mean_task_runs": "1381547/1250",
+          "max_task_runs": 1869,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 4,
+            "errored_headroom": 24
+          }
+        },
+        {
+          "cap": 20,
+          "stake_64ths": 9,
+          "PASS": "9999/10000",
+          "BLOCK": "0",
+          "INCONCLUSIVE": "1/10000",
+          "wilson_95": {
+            "PASS": [
+              0.9996354263863794,
+              0.9999725759647273
+            ],
+            "BLOCK": [
+              0.0,
+              0.00019203605610462545
+            ],
+            "INCONCLUSIVE": [
+              2.7424035272726892e-05,
+              0.0003645736136206777
+            ]
+          },
+          "mean_rounds": "29371/4000",
+          "mean_task_runs": "2792019/2000",
+          "max_task_runs": 3649,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 6,
+            "errored_headroom": 59
+          }
+        },
+        {
+          "cap": 30,
+          "stake_64ths": 7,
+          "PASS": "1",
+          "BLOCK": "0",
+          "INCONCLUSIVE": "0",
+          "wilson_95": {
+            "PASS": [
+              0.9998079639438954,
+              1.0
+            ],
+            "BLOCK": [
+              0.0,
+              0.00019203605610462545
+            ],
+            "INCONCLUSIVE": [
+              0.0,
+              0.00019203605610462545
+            ]
+          },
+          "mean_rounds": "178529/20000",
+          "mean_task_runs": "16779081/10000",
+          "max_task_runs": 5429,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 8,
+            "errored_headroom": 95
+          }
+        }
+      ]
+    },
+    {
+      "label": "Mean loss 3.0 points",
+      "loss": "3/100",
+      "law": [
+        "2/25",
+        "87/100",
+        "1/20"
+      ],
+      "rows": [
+        {
+          "cap": 3,
+          "stake_64ths": 23,
+          "PASS": "773/20000",
+          "BLOCK": "211/20000",
+          "INCONCLUSIVE": "2377/2500",
+          "wilson_95": {
+            "PASS": [
+              0.03606592394872772,
+              0.04141126772024001
+            ],
+            "BLOCK": [
+              0.00922503440072636,
+              0.012062949694594456
+            ],
+            "INCONCLUSIVE": [
+              0.947714960846226,
+              0.9537118994455901
+            ]
+          },
+          "mean_rounds": "11917/4000",
+          "mean_task_runs": "1238613/2000",
+          "max_task_runs": 623,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 3,
+            "errored_headroom": 2
+          }
+        },
+        {
+          "cap": 5,
+          "stake_64ths": 18,
+          "PASS": "73/1000",
+          "BLOCK": "87/5000",
+          "INCONCLUSIVE": "1137/1250",
+          "wilson_95": {
+            "PASS": [
+              0.06947617135602002,
+              0.07668782743589331
+            ],
+            "BLOCK": [
+              0.0156783239634561,
+              0.019307029237896074
+            ],
+            "INCONCLUSIVE": [
+              0.9055468109683099,
+              0.9134958730945292
+            ]
+          },
+          "mean_rounds": "24529/5000",
+          "mean_task_runs": "2405581/2500",
+          "max_task_runs": 979,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 3,
+            "errored_headroom": 8
+          }
+        },
+        {
+          "cap": 10,
+          "stake_64ths": 13,
+          "PASS": "3543/20000",
+          "BLOCK": "43/1250",
+          "INCONCLUSIVE": "15769/20000",
+          "wilson_95": {
+            "PASS": [
+              0.17192082390899055,
+              0.1825031737724362
+            ],
+            "BLOCK": [
+              0.031962202648115556,
+              0.037016621327329066
+            ],
+            "INCONCLUSIVE": [
+              0.7827347459718209,
+              0.7940544684274123
+            ]
+          },
+          "mean_rounds": "189411/20000",
+          "mean_task_runs": "17747579/10000",
+          "max_task_runs": 1869,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 4,
+            "errored_headroom": 24
+          }
+        },
+        {
+          "cap": 20,
+          "stake_64ths": 9,
+          "PASS": "3991/10000",
+          "BLOCK": "749/10000",
+          "INCONCLUSIVE": "263/500",
+          "wilson_95": {
+            "PASS": [
+              0.3923330440801405,
+              0.40590570879598137
+            ],
+            "BLOCK": [
+              0.07133295797242345,
+              0.0786303110824767
+            ],
+            "INCONCLUSIVE": [
+              0.5190755256815667,
+              0.532914488443516
+            ]
+          },
+          "mean_rounds": "344539/20000",
+          "mean_task_runs": "31553971/10000",
+          "max_task_runs": 3649,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 6,
+            "errored_headroom": 59
+          }
+        },
+        {
+          "cap": 30,
+          "stake_64ths": 7,
+          "PASS": "11803/20000",
+          "BLOCK": "461/4000",
+          "INCONCLUSIVE": "1473/5000",
+          "wilson_95": {
+            "PASS": [
+              0.5833173645981174,
+              0.5969480113009668
+            ],
+            "BLOCK": [
+              0.11089817873465194,
+              0.11974959301052057
+            ],
+            "INCONCLUSIVE": [
+              0.28832210853534485,
+              0.3009567798765029
+            ]
+          },
+          "mean_rounds": "467629/20000",
+          "mean_task_runs": "42508981/10000",
+          "max_task_runs": 5429,
+          "floors": {
+            "earliest_block_round": 1,
+            "earliest_pass_round": 1,
+            "never_differs_pass_round": 8,
+            "errored_headroom": 95
+          }
+        }
+      ]
+    }
+  ],
+  "catch": [
+    {
+      "cap": 3,
+      "status": "found",
+      "loss": "3/25",
+      "block_at_loss": "16631/20000",
+      "block_half_a_point_below": "15813/20000",
+      "pass_without_loss": "993/2500",
+      "message": "With 89 tasks and 3 rounds this plan blocks a loss of 12.0 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in about 40% of the simulated campaigns."
+    },
+    {
+      "cap": 5,
+      "status": "found",
+      "loss": "9/100",
+      "block_at_loss": "3211/4000",
+      "block_half_a_point_below": "3677/5000",
+      "pass_without_loss": "6969/10000",
+      "message": "With 89 tasks and 5 rounds this plan blocks a loss of 9.0 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in about 70% of the simulated campaigns."
+    },
+    {
+      "cap": 10,
+      "status": "found",
+      "loss": "7/100",
+      "block_at_loss": "859/1000",
+      "block_half_a_point_below": "15417/20000",
+      "pass_without_loss": "9729/10000",
+      "message": "With 89 tasks and 10 rounds this plan blocks a loss of 7.0 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in about 97% of the simulated campaigns."
+    },
+    {
+      "cap": 20,
+      "status": "found",
+      "loss": "11/200",
+      "block_at_loss": "3521/4000",
+      "block_half_a_point_below": "943/1250",
+      "pass_without_loss": "9999/10000",
+      "message": "With 89 tasks and 20 rounds this plan blocks a loss of 5.5 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in more than 99% of the simulated campaigns."
+    },
+    {
+      "cap": 30,
+      "status": "found",
+      "loss": "1/20",
+      "block_at_loss": "9193/10000",
+      "block_half_a_point_below": "1959/2500",
+      "pass_without_loss": "1",
+      "message": "With 89 tasks and 30 rounds this plan blocks a loss of 5.0 points or more about 4 times in 5. A smaller loss is blocked less often. With no loss it ends PASS in all of the simulated campaigns."
+    }
+  ],
+  "refused_caps": [],
+  "target": {
+    "verdict": "BLOCK",
+    "probability": "4/5"
+  },
+  "searched_losses": [
+    "1/40",
+    "1/2"
+  ],
+  "assumptions": "Planning assumptions: task pairs vary independently within a round, rounds are independent of one another, every pair has the same three rates, and the mean loss is the same in every round; no errored pairs. A loss adds to the pairs that lose: with a share v of differing pairs and a mean loss L, a pair is a loss with probability v/2 + L and a gain with probability v/2. If a real loss also removes gains, BLOCK is more likely than shown here. This is a projection from the stated rates. It is not a measurement and not a guarantee."
+}

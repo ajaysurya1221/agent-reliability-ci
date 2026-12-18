@@ -5,10 +5,39 @@
   <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/wordmark-light.svg" alt="arci" width="280">
 </picture>
 
-### Know if a change made your AI agent worse, before you ship it.
+### Did changing the prompt or model make your agent worse?
 
-You changed a prompt, a model or a tool. An AI agent can give a different result on every run, so one test run cannot tell you if it got worse.<br>
 ARCI gives the old version and the new version the same tasks, several times each, and tells you in one word whether to ship.
+The verdict covers the average across your tasks. A single task can fail every time and the suite can still PASS.
+
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="Plugin run on 30 Nov 2026. The old version passed 64 of 66 trials and the new one passed 43 of 66. Each column shows the six tasks in one round. The new version did worse on two or three tasks in every round. The run stopped at round 11 with BLOCK." width="100%">
+</picture>
+
+<details>
+<summary>See why ARCI blocked this change at round 11</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
+</picture>
+
+[How it decides](#how-it-decides) · [More real runs](#checked-on-real-runs-misses-included)
+
+</details>
+
+1. **[Compare](https://arci-switch.pages.dev/)** two ForgeCode runs. Both passed 364 of 445 Terminal-Bench trials (81.8%). Yet 24 task scores changed. GPT-5.4 scored lower than Claude Opus 4.6 on 13 tasks and higher on 11.
+2. **[Switch](https://arci-switch.pages.dev/switch/)** to the cost worksheet. Would a cheaper model still save money if it failed your most expensive task?
+3. **[Plan](https://arci-switch.pages.dev/plan/)** a fresh test. Choose the loss you can tolerate before running `arci check-change` or the [GitHub Action](#check-every-pull-request).
+
+[Open your saved results](#compare-saved-results) in the same browser tab or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). No signup, file uploads or new model calls.
+
+Deciding within 30 days with grades for both versions? The first ten qualifying teams can [request a free written review](https://arci-switch.pages.dev/#written).
+
+<div align="center">
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/agent-reliability-ci/)
@@ -17,24 +46,35 @@ ARCI gives the old version and the new version the same tasks, several times eac
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="A real run on 30 Nov 2026: one instruction deleted from a Claude Code plugin. Did the agent get worse? Old version: 64 of 66 passed. New version: 43 of 66 passed. BLOCK, do not ship, at round 11 of 20. A grid shows one column per round with every task, run on the old and the new version. In each of the 11 rounds the new version did worse on two or three of the 6 tasks, and in two rounds it did better on one task. Rounds 12 to 20 were not needed." width="100%">
-</picture>
+## Compare saved results
 
-A real run. One instruction was deleted from a Claude Code plugin. After that, two of its six test tasks failed in every round. ARCI answered BLOCK after 11 of the 20 rounds it was allowed. The run cost about US$0.27.
+Open [ARCI](https://arci-switch.pages.dev/) or use the [offline instructions](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). No setup is needed.
 
-A **task** is one test case. A **round** runs every task once on the old version and once on the new one.
+The demo shows all five rounds. Select **Compare my runs** to open two JSONL files locally. Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For repeated trials, include a `round` number starting at 1. Use the same task IDs and round order on both sides.
 
-## Three possible answers
+Your files stay in the browser. It shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
 
-First you set a limit: how far the pass rate may fall. The default is 10 percentage points: 90% to 80% is a fall of 10 points. Then ARCI gives one of three answers.
+**What should you check next?** In the demo, three tasks that passed at least once now have zero passes. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
 
-| Answer | What it means |
-|---|---|
-| **PASS** | Enough evidence that the pass rate, averaged over your tasks, did not fall by your limit or more. |
-| **BLOCK** | Enough evidence that it fell by more than your limit. Do not ship. |
-| **INCONCLUSIVE** | Not enough evidence for PASS or BLOCK within your maximum number of rounds. |
+In **Plan**, compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
+
+Select **Switch** to estimate costs from the same runs. In a separate [fictional support example](https://arci-switch.pages.dev/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
+
+<details>
+<summary>Get a recorded decision from two files with the CLI</summary>
+
+With `agent-reliability-ci` installed, replace the filenames below with your own.
+
+```sh
+arci verdict-rule --tasks old.jsonl new.jsonl --out rule.yaml
+arci verdict rule.yaml --baseline old.jsonl --candidate new.jsonl --json decision.json
+```
+
+Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the [Terminal-Bench record](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/decision.json), the rule reached PASS after two rounds (178 pairs) with a ten-point margin. This descriptive PASS does not establish that the new model improved.
+
+[CSV, JUnit XML and Inspect AI examples](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
+
+</details>
 
 ## Try it in one minute
 
@@ -45,7 +85,7 @@ pip install agent-reliability-ci
 arci check-change --example
 ```
 
-You will see, among other lines:
+Look for these lines in the output.
 
 ```text
 VERDICT: BLOCK (exit 1)
@@ -56,21 +96,36 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.
 
 The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That fall is far past the limit, so the answer is BLOCK.
 
-Without installing: `uvx --from agent-reliability-ci arci check-change --example`.
+You can also run `uvx --from agent-reliability-ci arci check-change --example`.
 
-ARCI is new and built by one maintainer. No outside user has reported a run yet. What you can check today: [real runs with their misses](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/README.md#checked-on-real-runs-misses-included), [studies whose plans were published before they ran](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) and [the proof behind the error limit](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_SUITE.md). If you try it, [tell us how it went](https://github.com/ajaysurya1221/agent-reliability-ci/issues).
+ARCI is new and built by one maintainer. No outside user has reported a run yet. Check the [real runs and misses](#checked-on-real-runs-misses-included), [study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) and [proof behind the error limit](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_SUITE.md). If you try it, [tell us how it went](https://github.com/ajaysurya1221/agent-reliability-ci/issues).
 
-## Why one test run is not enough
+## Three possible answers
 
-Many teams use a simple rule: ship if at least 80% of the tests pass. In a simulated example, the old version passes 99% of the tasks and a change drops it to 82%. That is 17 points worse, yet it still clears the rule most of the time. We tried the rule 1,000 times on the new version, one test run each time. It said "ship" 906 times. In the same example ARCI compared the old and new results task by task and said BLOCK at round 4 of 12. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
+A **task** is one test case. A **round** runs every task once on the old version and once on the new one. Before running `check-change`, choose how far the average pass rate may fall. The default is 10 percentage points, such as a fall from 90% to 80%.
 
-If you already repeat your tests and compare the averages, ARCI adds three things:
+| Answer | What it means |
+|---|---|
+| **PASS** | Enough evidence that the drop is smaller than your limit. |
+| **BLOCK** | Enough evidence that the drop exceeds your limit. |
+| **INCONCLUSIVE** | The run ended without enough evidence for either decision. |
+
+If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores.
+
+<details>
+<summary>Why one test run is not enough</summary>
+
+Would you ship if at least 80% of the tests pass? In a simulation, a change drops the pass rate from 99% to 82%. That is 17 points worse, yet a single run still cleared the 80% threshold 906 times in 1,000 attempts. In the same example ARCI compared the old and new results task by task and said BLOCK at round 4 of 12. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
+
+ARCI adds three things to a comparison of averages.
 
 1. It pairs old and new on the same task in the same round, and it lists the tasks that got worse.
-2. It checks after every round and stops when the answer is clear. Checking often does not add risk: a wrong PASS and a wrong BLOCK each happen at most 1 time in 40 for the whole run, under the conditions listed below.
+2. It checks after every round and stops when the answer is clear. Under the [stated conditions](#how-it-decides), the default rule limits the risk of each kind of wrong decision to 1 in 40 across the run.
 3. You set the allowed fall before the run, and ARCI says INCONCLUSIVE when it cannot tell.
 
 Keep promptfoo, Inspect AI and similar tools for scoring your runs. [How ARCI compares with its neighbours](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
+
+</details>
 
 ## Use it on your own agent
 
@@ -97,7 +152,7 @@ arci check-change \
 ```
 
 - `--baseline` is the old version and `--candidate` the new one. `{out}` is where your tests write their results. ARCI fills it in.
-- **Cost.** One round runs your whole test set twice, once per version. With `--max-rounds 20` the most it can run is 41 times. ARCI stops at the first round that settles the answer: the run at the top of this page stopped at round 11.
+- **Cost.** One round runs your whole test set twice, once per version. With `--max-rounds 20` the most it can run is 41 times. ARCI stops at the first round that settles the answer. The [plugin example](#checked-on-real-runs-misses-included) stopped at round 11.
 
 <details>
 <summary>Planning the cost, a tighter limit, two checkouts</summary>
@@ -112,6 +167,8 @@ arci check-change \
 ARCI prints a `VERDICT:` line, the number of tasks it covers, the pass counts and the tasks where the new version did worse. More in the [check-change recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example).
 
 ### Check every pull request
+
+[Try a complete GitHub Actions workflow with an offline fixture](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/action-quickstart.md) before connecting your own agent. It needs no model key.
 
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
@@ -155,12 +212,7 @@ A wrong PASS and a wrong BLOCK each happen at most 1 time in 40, under condition
 
 Why 40? A wrong PASS and a wrong BLOCK each happen at most 1 time in 40. This holds when everything is fixed before the run, every round really reruns the agent, no round is dropped or replaced, tasks and rounds do not affect each other, each task behaves the same in every round, and both versions are graded the same way. Every report lists the full conditions, and ARCI cannot check them for you.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
-</picture>
-
-This is the plugin run from the top of the page. Its BLOCK score passed 40 in round 11. [The printed report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/plugin-eval-2026-11-30/v1-v3-report.txt)
+The [plugin run below](#checked-on-real-runs-misses-included) crossed 40 on the BLOCK score in round 11. [The printed report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/plugin-eval-2026-11-30/v1-v3-report.txt)
 
 Before round 1, ARCI writes down the limit and the task list with a fingerprint. A finished verdict can be recomputed from its saved files. Exit codes: PASS 0, BLOCK 1, INCONCLUSIVE 2, ERROR 3.
 
@@ -169,6 +221,8 @@ For sceptics: this is a sequential test for a tolerable loss. Two one-sided bett
 </details>
 
 ## Checked on real runs, misses included
+
+When the maintainer deleted one instruction from a Claude Code plugin, two of its six tasks failed in every round. ARCI answered BLOCK after 11 of the 20 rounds allowed. The run cost about US$0.27.
 
 | Change | Verdict | Old passed | New passed |
 |---|---|---:|---:|

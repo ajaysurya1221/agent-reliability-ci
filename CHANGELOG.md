@@ -22,6 +22,15 @@
   evidence that the rounds agree.
   [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
   [Design record 0032](docs/design/0032-rounds-differ.md)
+- Experimental launch accounting for `arci check-change --ledger PATH --campaign-id ID`.
+  On one trusted, persistent POSIX runner with a serialized scheduler and one
+  never-restored ledger, ARCI limits outer command attempts to 20K + 60 across
+  any K consecutive admissions, including discovery and failures. The ledger
+  begins empty. Each campaign has a ceiling of 41 launches. The CLI warns
+  before scoring when the available credit can prevent PASS, and
+  `arci ledger receipt` retrieves a settled debit after a failed publication.
+  Keep an independent receipt archive. The hosted Action and default CLI
+  behavior are unchanged. [Operating guide and rollout checks](docs/recipes/launch-ledger.md)
 
 ## v3.10.0 (2026-12-13)
 
