@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [codex/launch-ledger-study, codex/low-disagreement]
   push:
-    branches: [codex/low-disagreement, codex/low-frontier]
+    branches: [codex/low-disagreement, codex/low-frontier, codex/v4-research]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   validator:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -51,10 +51,54 @@ jobs:
             --require-hashes -r bench/frontier/validator-requirements.txt
       - name: Check formatting, lint and strict types
         run: |
-          files=(bench/low_*.py tests/unit/low bench/frontier tests/unit/frontier)
+          files=(bench/low_*.py tests/unit/low bench/frontier tests/unit/frontier bench/v4 tests/unit/v4)
           ruff format --check "${files[@]}"
           ruff check "${files[@]}"
           basedpyright "${files[@]}"
+      - name: Witness the first Bellman publication and check the evidence chain
+        run: |
+          date -u +%FT%TZ | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m bench.v4.publication | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Node for an existing Bellman result
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+      - name: Reproduce the public selection on an isolated runner
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        run: |
+          export BLS_VALIDATOR="$RUNNER_TEMP/arci-bls"
+          python - <<'PY'
+          import base64, hashlib, io, os, pathlib, tarfile, urllib.request
+          packages = [
+              ("curves", "1.9.7", "gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw=="),
+              ("hashes", "1.8.0", "jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="),
+          ]
+          dest = pathlib.Path(os.environ["BLS_VALIDATOR"]) / "node_modules/@noble"
+          dest.mkdir(parents=True)
+          for name, version, expected in packages:
+              url = f"https://registry.npmjs.org/@noble/{name}/-/{name}-{version}.tgz"
+              with urllib.request.urlopen(url, timeout=45) as reply:
+                  raw = reply.read(5000000)
+              if hashlib.sha512(raw).digest() != base64.b64decode(expected):
+                  raise ValueError("changed external verifier package")
+              with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as archive:
+                  archive.extractall(dest, filter="data")
+              (dest / "package").rename(dest / name)
+          PY
+          status=0
+          python -m bench.v4.screen audit --validator "$BLS_VALIDATOR" --workers 3 | tee -a "$RUNNER_TEMP/bellman.log" "$GITHUB_STEP_SUMMARY" || status=$?
+          if [[ "$status" -eq 4 ]]; then
+            echo "::warning::Registered Bellman proposal missed a gate. Retain the incumbent."
+          elif [[ "$status" -ne 0 ]]; then
+            exit "$status"
+          fi
+          if [[ -f bench/v4/SELECTION.md ]]; then
+            digest=$(tail -n 1 "$RUNNER_TEMP/bellman.log" | awk '{print $NF}')
+            python -m bench.v4.reports.selection --digest "$digest" --out "$RUNNER_TEMP/selection.md"
+            cmp "$RUNNER_TEMP/selection.md" bench/v4/SELECTION.md
+          fi
       - name: Verify the registered validator, panel digest and finite bounds
         run: |
           python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'
@@ -76,9 +120,16 @@ jobs:
             echo "::error::The frozen rejection must replay with status 4 (got $status)"
             exit 1
           fi
+      - name: Audit the fixed development rehearsal
+        run: |
+          python -m bench.v4.rehearsal audit
+          python -m bench.v4.planning --check bench/v4/planning.json
+          python -m bench.v4.confirmation
+          python -m bench.v4.scoreboard --out "$RUNNER_TEMP/scoreboard.md"
+          cmp "$RUNNER_TEMP/scoreboard.md" bench/v4/SCOREBOARD.md
       - name: Run the research tests with the installed comparator
         run: |
-          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier | tee "$RUNNER_TEMP/low-tests.log"
+          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier tests/unit/v4 | tee "$RUNNER_TEMP/low-tests.log"
           if grep -q '^SKIPPED ' "$RUNNER_TEMP/low-tests.log"; then
             echo "::error::The research validator skipped tests"
             exit 1

@@ -1,5 +1,170 @@
 # ARCI small-suite project memory
 
+## ARCI 4.0 — prospective work, 18 December 2026
+
+[Checklist](V4_TODO.md). Work in a new namespace based on 36c11de7.
+Archive af4b860f contains research scripts, not raw tapes. Preserve the old lock.
+Existing CI uses example fixtures and cannot qualify. The owner chose a private
+independent scheduler for 1,000 adjacent public agent changes, plus a separate
+beacon-selected planted-control index. No user projects or public recruitment.
+The operator must be beyond the builder's write access. Live approval is closed.
+The total trial ceiling is $50 across providers. No model credentials or paid
+requests are required for development. Keep 1:1, deterministic verdicts, all
+guards, alpha allocations and cone pricing fixed. Ask before any change.
+
+### Development handoff
+
+#93 at 3d918898 and #94 at 63d51a6f carry the ledger fixes. Land in order
+after hosted checks. Keep #96 on its research base. Its rejection is final.
+Development indices 78001 and 78002 compared five controls across three gates.
+78003 is a small LP and RESERVE ablation. Gate 5 resolved 1,081 of 1,084
+position means initially. The fresh follow-up resolved the remaining three
+at the first planned look. The combined worst upper bound is 19.999891.
+The ledger enforces every window independently of this development estimate.
+
+Fix Bellman with gate 5 for one fresh development rehearsal, index 78004.
+Among variants clearing the cost and partial planning filters, it had the
+highest equally weighted primary point estimate, 41.971%. Tiny differences
+between finalists do not establish superiority. No lottery, RESERVE or LP
+in the rehearsal. Retain the generator holdout for future selection.
+See [the checklist](V4_TODO.md) and [protocol](v4/QUALIFICATION.md).
+No qualification, public claims, provider use or change of defaults.
+
+### Rehearsal and operator preparation
+
+The read-only [development lock](v4/dev/rehearsal-plan.json) at cbf0c701
+preceded the 78004 rehearsal. All 17 available point checks passed on
+910,336 campaigns. Two worker counts reproduced the complete receipt,
+SHA-256 c64d67365a45b90bea300c4d61a39d45456719bbb0386c55775e0783630d53d8.
+Against raw K10 the [scoreboard](v4/README.md) has +1.07 points dedicated,
++0.29 single design, −2.21 embedded and −2.04 at 0.75×. Total launches
+16,899,672. Never use this evidence to tune a confirmation.
+
+The independent operator handoff is private and outside Git. It pins
+1,001 adjacent Stockfish revisions and 100 public CC0 chess tasks. The
+first 1,000 comparisons remain natural. Append 50 regressions and 50
+improvements after sealing the natural index. The kit passed 51 offline
+checks. No signed enrollment, real builds, runner or independent account
+yet. Chess retention cannot establish stochastic agent performance.
+
+### Precision check
+
+The [diagnostic rehearsal](v4/diagnostics-dev.json) covered 5,712,000
+distinct campaigns and a forced-direct boundary replay. 660/712 directional
+bounds cleared. All 52 unresolved directions were in the other roster.
+No point rate exceeded its contract. 133/144 historical guards and all 12
+endpoints cleared. Historical position 24 was −0.55 pp with a −2.77 pp
+lower bound at 10,000 streams. Use fresh development precision studies,
+never extra scored observations. Confidence failures are not evidence
+of excess error. The cost and error budgets for confirmation remain intact.
+
+[Draft #97](https://github.com/ajaysurya1221/agent-reliability-ci/pull/97)
+holds the successor. Its first validator caught one missing space on
+either side of a scalar inequality. The archive checks the exact original
+and formatted hashes. Keep both old receipts and the original lock intact.
+
+### Registration preparation
+
+[The pinned numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50241576808)
+passed at 17bbc3bd. A third replay after formatting matched the complete
+development rehearsal. [All 24 laws](v4/SCOREBOARD.md) now report launch
+cost, conditional ceilings and raw and fitted K10. The proposed
+[screen](v4/SCREEN.md) requires a future beacon, exact publication
+commit, matched captures, signature verification and the transport holdout.
+The planning estimate for the earlier guard is 95.34%. No registration yet.
+The separate historical precision study locks 60,000 streams before its
+first draw. Preserve the 10,000-stream diagnostic and its uncertainty.
+
+### Ledger integration and directional forecast
+
+[PR #93](https://github.com/ajaysurya1221/agent-reliability-ci/pull/93)
+merged at 070ce2f8 after 26 successful checks. [PR #94](https://github.com/ajaysurya1221/agent-reliability-ci/pull/94)
+targets that main revision at 92b685b1. The integration changed no file
+bytes. [Integration CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50243274788)
+and real POSIX fault checks must pass before merge.
+
+The [directional forecast](v4/direction-forecast.json) used 100,000 uncapped
+Apex draws on each of 37 laws. Under the benchmark assumptions, the
+simultaneous planning lower estimate for all 52 clearing a 60,000-stream
+test is 99.9547%. This does not count toward confirmation. The separate
+5,712,000-campaign diagnostic rerun was byte-identical after formatting.
+
+### Historical precision
+
+The 60,000-stream [historical study](v4/historical-dev.json) cleared all
+144 costs, all 12 endpoints and 143/144 historical guards. On position
+24 the observed loss to K10 was 0.2533 points, with lower bound −1.0105,
+just outside the −1 floor. The projected 300,000-stream lower bound at
+the same rates is −0.5714. Never present this forecast as a passed guard.
+The [confirmation verifier](v4/CONFIRMATION.md) and offline coordinator
+recheck the complete registered schedule, predecessor, shard identities,
+chronology and all outcomes. Only synthetic smoke draws have exercised
+this pipeline. No new selection, independent witness or live approval.
+
+### Paired retention and preflight
+
+The 1,728,000-campaign study in [retention-dev.json](v4/retention-dev.json) used a new development domain. Three of five power checks cleared. Stress retention versus natural Apex missed the lower bound at −3.008 points and low versus raw K10 remained inconclusive [−1.530, +3.479]. At 0.75×, raw K10 led by 2.213 points. Preserve the 196 unresolved stress cost bounds and the 10 of 24 low-law means over 20. The original cellwise screen covers only 1,084 legacy positions. The consecutive-window excess stayed within 60. The future pooled estimates use a fitted model.
+
+The [planning inventory](v4/planning.json) retains previous misses. All 17 forecastable checks reached the planning threshold. Transport remains untouched. A separate code review prompted explicit predecessor pins and worker count, shape and type checks. Require a unique pre-beacon publication and a complete replay. No live permission or qualification.
+
+### Research record CI
+
+[Full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50238066847) succeeded for #96 at 36c11de7. Keep the rejection on the #95 stack. Wait for the ledger CLI integration on main first. The Bellman preflight rebuilt the full 1,002,496-campaign roster in memory without a registration or scored draw.
+
+### Technical review and private handoff
+
+Two builder-side reviews checked the resource and implementation assumptions. All source pins, generated tables, Gate 2 identities, roster sizes, runtime packages, 11 controller checks and the archived beacon passed. Require the first lock in an isolated one-parent push with full history. Verify the event and time externally. No human attestation is implied. A second run reproduced the full paired retention receipt with four workers after six.
+
+The private kit now checks per-revision move commitments across batch restarts and control arms. It refuses to dispatch on uncertain container teardown. The 60 offline tests and ZIP checks passed. No independent account, production host, real engines, beacon assignment or natural evidence exists yet. Private runner and live model gates remain closed.
+
+### Public evidence checks
+
+The numerical validator passed on 142a8dcc. It includes the paired retention evidence and planning inventory. On a later selection publication, the new workflow checks the actual first push, observes its registration and records the runner UTC time. Once a result exists it installs the two existing external verifier packages in a temporary folder after hashing the archives and reproduces all nine panels. Both historical beacon signatures and altered-message controls passed locally using those archives. The independent operational gate stays separate.
+
+### Scoreboard readiness
+
+[Validator a101230b](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50246285221) passed with no scored enrollment. The reporting helper checks all registered integer differences against the original decision, shows all 24 dedicated laws with the separate K10 diagnostic, and charges every embedded admission. Only rehearsal rows exercised its reporting arithmetic. No selection or live results are implied.
+
+### Pilot replay
+
+The [private stream replay](v4/pilot/README.md) binds both statistical stages, the separately signed pilot checkpoint and budget, route history and original deadline. Synthetic tests distinguish the new controller from #96 on a noisy 200-task, two-point case at 11 versus 15 launches. Windows substituted a test manifest reader. Require POSIX CI on actual manifest files and the release decision verifier separately. Neither the nested pilot code nor the descriptive tables enter the frozen selection generator. No private tasks or credentials were used.
+
+### Integration correction
+
+Full CI on 17bbc3bd and the hosted validator at a2369bbf passed. The local numerical suite ran 162 tests with no skips. The [first integrated #94 run](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50243274788) found the new ledger adjective conflicted with the existing interval status test after 8,309 passes. At 82aed562 the command instead scopes the new budget to opt-in shadow use, explicitly requiring the ID and one trusted persistent POSIX runner. No existing test, accounting or statistical behavior changed. Both help checks passed and local ledger checks passed with 20 platform skips. Require [fresh full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531243) before merging.
+
+### Linux checks
+
+All 167 [ledger checks](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50248531222) passed on the corrected #94 head. The [numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247633873) ran 291 research tests without skips and 12 separate historical checks. Keep the preregistration unopened while integration CI completes.
+
+### Integration and pre-screen decision
+
+[Ledger #94](https://github.com/ajaysurya1221/agent-reliability-ci/pull/94) merged into main at cb29dfde after all 27 active checks passed. Python 3.11 and 3.14 reported 8,311 and 8,319 passes. Opt-in only, no enforcement rollout. [Record #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96) then merged at 3ac0e88c on codex/low-disagreement, preserving its failed screen. Draft #97 now targets that research base.
+
+The full suites on a2369bbf reported 9,100 and 9,108 passes, with 166 additional cases on each Python. The numerical validator exercised all 291 research checks. Proceed only to the single synthetic selection under the published first-lock protocol. All 17 forecasts reached threshold, the holdout has no forecast, and confirmation and independent operational evidence remain open. Preserve any miss without substitution.
+
+### One-shot enrollment
+
+[Standalone lock 1052365c](https://github.com/ajaysurya1221/agent-reliability-ci/commit/1052365c31c88543b885eed167f82459338cb1c5) introduced the first registration. GitHub push 55318647073 occurred at 08:16:43 UTC, before round 6738372 scheduled for 08:23:00 UTC on 18 December. Both the Git object and push history matched the plan. The registration digest is def5b161efd4e3b74f14e159d44ece6a8e2a315d456a500bd78a46af959e751f. No alternative seed or replacement registration is admissible.
+
+### First screen result
+
+The [hosted time witness](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50255303277) observed the reviewed lock by 08:17:47 UTC. Both service responses, the observer's separate copies and predecessor signature matched. Raw reply SHA-256 6cc3a2fbc59c7dd431707ee190d6f8380b15dd74dc582dfb635252aef33fe9f2. The pinned BLS implementation and negative controls passed. No public recruitment, model access or private material.
+
+The first six-worker screen returned 0 with no failed checks. Compact result SHA-256 7031f9e51d77b027de592ec4a5290ab2dae1c2dcb23a2bc1d4abd324355bb087. Bellman spent 18,712,496 launches across 1,002,496 campaigns, with maximum prefix excess 0, rolling excess 60 and debit 41. Its B/200/2 BLOCK deficit against ledger Apex was 53 decisions within the 144 limit. The dedicated 0.75× gain over #95 was 1,487 decisions. Against raw K10 it lost 2,533 there. Retain the incumbent pending complete independent evidence.
+
+### Selection replay and decision
+
+The [scoreboard](v4/SELECTION.md) reconciles all 18 requirements. Result publication 9214d3a4 was GitHub push 55319736359. Local replay with four workers and separate hosted [PR](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50256797610) and [push](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50256789558) runs with three workers all printed the identical digest and an empty failure list. The selected policy is Bellman with gate 5. The released rule stays v2. No changes to scope, alpha, sampling, prices, guards, error handling or defaults.
+
+Dedicated, single and embedded gains over #95 were +0.686, +0.979 and +2.181 points. Against raw K10 the differences were +0.993, +0.164 and −1.156. At 0.75× Bellman trailed raw K10 by 2.199 points overall and 5.403 and 5.146 points on D and B at 200 tasks and two points. Do not tune on these draws. Their selection purpose is exhausted.
+
+[Next action](v4/REVIEW.md) requires a truly independent reviewer and signed new lock before any new confirmation draws. The isolated archive tool checks a separately witnessed immutable snapshot. It matched 13,344 scheduled identities without generating evidence. The local suite passed 189 numerical tests with one Windows symlink skip. No approval, qualified state, live enrollment, production switch or release. No model credits used.
+
+### Verified handoff
+
+[Full CI on 5cea7e25](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258312829) passed. Python 3.11 reported 9,128 passes and 321 skips. Python 3.14 reported 9,136 passes and 313 skips. Both ran 166 additional checks. The separate [push](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258292540) and [PR](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50258300636) numerical jobs each reported 319 passes without skips and 12 historical checks. Each regenerated the exact screen digest and scoreboard. [Main after ledger integration](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50255084886) passed too. Preserve the registration, results and unmodified confirmation protocol. The next checkpoint is external review and custody, with no scored confirmation draw until that is ready.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
