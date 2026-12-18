@@ -1,6 +1,12 @@
 # Low-disagreement successor · development record
 
-**Decision so far — retain released pair-mode v2.** Bellman with gate 5 is a research candidate. No registration, selection, statistical qualification, live permission, CLI switch or public product claim follows from these data. [Checklist](../V4_TODO.md) · [Memory](../TUNED_LTM.md) · [Independent protocol](QUALIFICATION.md).
+**Bellman with gate 5 passed the prospective selection. Retain released pair-mode v2 until qualification.** The [one-shot scoreboard](SELECTION.md) covers all 18 point checks and all 24 dedicated laws. Read the [independent review request](REVIEW.md) before any powered confirmation. No confirmation enrollment, live permission, production rule or public product claim follows from this screen. [Checklist](../V4_TODO.md) · [Memory](../TUNED_LTM.md) · [Independent protocol](QUALIFICATION.md).
+
+## Selection result
+
+The sealed round 6738372 supplied 1,002,496 fresh campaigns with 18,712,496 launches, 18.6659 on average. No ledger prefix exceeded 20K or consecutive window exceeded 20K + 60. Bellman led #95 on all three primary panels. It led raw K10 by 0.993 points on dedicated and 0.164 on single design. It trailed by 1.156 on embedded, 2.008 on homogeneous and 4.102 on alternating. At 0.75× it gained 1.291 points over #95 and lost 2.199 to raw K10. The two 200-task, two-point raw deficits were 5.403 on D and 5.146 on B. Some subgroup means still exceed 20. These are descriptive screen differences.
+
+The rest of this page reports **earlier development work**. No development draw enters the selection comparison. The separately fitted fixed-look K10 diagnostic is shown beside raw K10 for transparency. Its validation misses preclude claiming equal error control.
 
 ## Fresh rehearsal
 

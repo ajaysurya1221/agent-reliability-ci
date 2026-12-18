@@ -2,7 +2,9 @@
 
 **Goal** — deliver an enforceable empty-start 20K + 60 launch ledger, test a deterministic low-disagreement successor and preserve the incumbent unless all evidence gates pass. No tuning on selection, confirmation or qualification draws. Keep 1:1 sampling, exact anytime validity, pricing, alpha, per-law means and the Apex guard.
 
-[Project memory](TUNED_LTM.md) · [Development record](v4/README.md) · [Independent protocol](v4/QUALIFICATION.md)
+**Current decision** — Bellman passed selection only. Advance to independent review. Keep released v2 and the opt-in ledger unchanged. No confirmation, paid preflight, live traffic or release authorization.
+
+[Selection scoreboard](v4/SELECTION.md) · [Review request](v4/REVIEW.md) · [Project memory](TUNED_LTM.md) · [Development record](v4/README.md) · [Independent protocol](v4/QUALIFICATION.md)
 
 ## Shipping the ledger
 
@@ -40,8 +42,10 @@
 - [x] Pass [full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50247660679) on a2369bbf. Technical review supports a single synthetic screen. No release approval.
 - [x] Preregister one [synthetic selection](v4/evidence/registration.json) in a standalone push at 1052365c before round 6738372.
 - [x] Authenticate the matching captures and complete 1,002,496 campaigns for the single [selection receipt](v4/evidence/result.json). All 18 point checks passed.
-- [ ] Verify identical draws locally and on the isolated runner. Preserve all gains and losses.
-- [ ] Only after successful independent verification, require a separate signed powered confirmation and full CI.
+- [x] Reproduce [the complete decision](v4/SELECTION.md) locally and on two hosted jobs. Both returned no failures and the same digest.
+- [x] Supply the [independent review brief](v4/REVIEW.md) and test the isolated archive checker against the original 13,344-file schedule.
+- [ ] An independent reviewer signs and timestamps the next registration before its own beacon and verifies the immutable archive. Do not self-certify.
+- [ ] Run the 133,440,000-campaign powered confirmation, replay every checkpoint and require full CI. Keep the incumbent on any miss.
 
 ## Private operator handoff
 
