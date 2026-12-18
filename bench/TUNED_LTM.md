@@ -30,6 +30,23 @@ in the rehearsal. Retain the generator holdout for future selection.
 See [the checklist](V4_TODO.md) and [protocol](v4/QUALIFICATION.md).
 No qualification, public claims, provider use or change of defaults.
 
+### Rehearsal and operator preparation
+
+The read-only [development lock](v4/dev/rehearsal-plan.json) at cbf0c701
+preceded the 78004 rehearsal. All 17 available point checks passed on
+910,336 campaigns. Two worker counts reproduced the complete receipt,
+SHA-256 c64d67365a45b90bea300c4d61a39d45456719bbb0386c55775e0783630d53d8.
+Against raw K10 the [scoreboard](v4/README.md) has +1.07 points dedicated,
++0.29 single design, −2.21 embedded and −2.04 at 0.75×. Total launches
+16,899,672. Never use this evidence to tune a confirmation.
+
+The independent operator handoff is private and outside Git. It pins
+1,001 adjacent Stockfish revisions and 100 public CC0 chess tasks. The
+first 1,000 comparisons remain natural. Append 50 regressions and 50
+improvements after sealing the natural index. The kit passed 51 offline
+checks. No signed enrollment, real builds, runner or independent account
+yet. Chess retention cannot establish stochastic agent performance.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

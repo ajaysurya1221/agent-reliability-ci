@@ -21,14 +21,15 @@
 - [x] Estimate raw and separately fitted K10. Independently replay the predictable betting comparator.
 - [x] Audit all 1,084 cost positions. Gate 5 cleared the development bounds after a fresh three-position follow-up.
 - [x] Fix Bellman with gate 5 as the one development rehearsal candidate. No lottery or overlays.
-- [ ] Run untouched development rehearsal and audit 712 error and 144 historical checks. Keep the transport family out of development.
+- [x] Repeat the locked 910,336-campaign development rehearsal with two worker counts. Keep transport untouched.
+- [ ] Audit 712 directional limits, 144 historical guards and 12 historical endpoints.
 - [ ] Check assurance, numerical CI and independent implementation review. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 
 ## Private operator handoff
 
 - [x] Pin 1,001 consecutive public agent revisions and 100 CC0 tasks. Keep private work and example fixtures out.
-- [ ] Verify sandboxed build inventory, future-beacon selection, journal, artifacts and separate controls in the private handoff kit.
+- [x] Deliver the offline handoff tools for build inventory, future-beacon selection, journal, retained artifacts and separate controls. Synthetic and archived tests only.
 - [ ] Independent owner installs and signs the kit outside builder access. No public recruitment.
 - [ ] Replay all original changes unmodified, then the 50 seeded regressions and 50 improvements separately. Publish redacted outcomes under the approved protocol.
 
