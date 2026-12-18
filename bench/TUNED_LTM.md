@@ -1,5 +1,62 @@
 # ARCI small-suite project memory
 
+## 18 December 2026 · PR 97 review and launch work
+
+Latest status supersedes older planning notes. The [checklist](V4_TODO.md)
+tracks release gates. The #93/#94 ledger is on main. Keep #97 pinned at
+8b7b5808 for selection and the prospective powered test. New assurance code
+lives in a nested directory to preserve the locked root sources. The portable
+runtime, ledger journal and private website tooling belong on a separate
+main-based change. Do not merge the research stack into main.
+
+- Replayed the original selection using the pinned numerical environment and
+  two matching BLS captures with negative controls. All 18 checks reproduced
+  with digest 7031f9e51d77b027de592ec4a5290ab2dae1c2dcb23a2bc1d4abd324355bb087.
+  This technical replay is neither independent custody nor new confirmation.
+- The reviewer found Bellman's incremental change protects BLOCK. Gate 5 is
+  inherited. Preserve the 41-launch cap, paid discovery, 1/72 and 1/50 at 200,
+  deterministic verdicts, exact pricing and fixed comparison families.
+- Dedicated screen 43.321% versus 42.327% raw K10 and 24.313% released plus
+  ledger. The 0.75x gap is −2.20 points with −5.40 and −5.15 at 200/2.
+  Eleven of 24 dedicated laws averaged over 20. Pooling cannot establish
+  subgroup leadership. Parity and superiority have different claim language.
+- An external operator must sign and time-stamp the consent and observation
+  records. Preserve all misses, investigate invalid evidence, resume only
+  documented infrastructure interruptions with the same lock and seed.
+- The installed wheel matched the integer reference in fresh offline probes.
+  The Windows host has no WSL distribution. Synthetic filesystem substitutions
+  exercise replay here. Real POSIX supervision and CI remain required.
+- Web snapshot covers eight sitemap routes. A local selection-only preview
+  preserves current material. The checked-in staging tool omits four pages.
+  Hold deployment until authoritative source and rollback identity are known.
+- No live permission, approval to publish claims, new confirmation, independent
+  operational qualification or version re-freeze. The compact protocol
+  estimates $36.34848 before fees. Recheck all-in funding before any API call.
+
+### Technical checkpoint after the review
+
+- The [assurance procedure](v4/assurance97/README.md) verifies distinct owner
+  and observer signatures, links each operation to its original lock and
+  rejects unrecorded restarts. Two local non-scoring preflights produced the
+  same canonical digest, 88d94114c83d2da3b457993dc0f6faf76c82da328aafd5fc679bd56ee1cbb7b1.
+  A real operator must independently verify chronology and the pinned image.
+- The exact observer selects eight rows per shard, replays all 12 deadlines
+  and two conditional routes, and checks the legacy path and history bits.
+  The separate reporting family covers 45 paired gaps and 24 cost limits.
+  These tools have not examined fresh confirmation outcomes.
+- The [synthetic proxy](v4/assurance97/operator/README.md) rehearses durable
+  reservations, acknowledgements, one-action grading and reconciliation.
+  It has no provider transport. Qualification remains closed.
+- The [development-only two-pair study](v4/robust_lab/README.md) improved
+  conditional PASS at 0.75x in three of six hypothetical states. All three
+  increased wrong PASS on an adverse population. Protecting both adverse
+  laws kept the product choice in every state. These are local modeled
+  outcomes, not a campaign comparison. Investigate the joint PASS and BLOCK
+  continuation before testing any successor.
+- The Windows verifier passed the research tests and production probes.
+  The original packaging smoke still needs POSIX signal masking. No signed
+  Linux acceptance, new registration, API charge, merge or deploy occurred.
+
 ## ARCI 4.0 — prospective work, 18 December 2026
 
 [Checklist](V4_TODO.md). Work in a new namespace based on 36c11de7.

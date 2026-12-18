@@ -1,6 +1,8 @@
 name: Ledger validator smoke
 
 on:
+  pull_request:
+    branches: [codex/v4-research]
   push:
     branches: [codex/launch-ledger-study]
     paths:
