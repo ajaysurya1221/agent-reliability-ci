@@ -17,6 +17,15 @@ from arci.cli import main
 RUNNER = pytest.mark.skipif(os.name != "posix", reason="check-change needs a POSIX runner")
 
 
+def test_change_help_explains_the_ledger_scope(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(["check-change", "--help"])
+    assert stop.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "Opt-in launch budget for shadow use only" in help_text.replace("- ", "-")
+    assert "requires --campaign-id and one trusted persistent POSIX runner" in help_text
+
+
 def test_read_receipt_by_id(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     db = tmp_path / "private.sqlite"
     launch_store.init(db)

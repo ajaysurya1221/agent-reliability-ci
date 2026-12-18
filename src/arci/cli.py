@@ -1186,8 +1186,8 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         action=_Once,
         metavar="PATH",
         help=(
-            "experimental outer launch budget on one trusted persistent POSIX runner, "
-            "requires --campaign-id"
+            "requires --campaign-id and one trusted persistent POSIX runner. "
+            "Opt-in launch budget for shadow use only."
         ),
     )
     change.add_argument("--campaign-id", action=_Once, help="unique ID bound to this change")
