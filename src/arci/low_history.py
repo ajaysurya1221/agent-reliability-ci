@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from arci.hashing import canonical_json, hash_record
-from arci.launch_ledger import limit
+from arci.launch_ledger import ALLOWANCE, POLICY, limit
 
 Digest = Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
 PREFIX = "arci-low-shadow/1:"
@@ -24,6 +24,16 @@ class Enrollment(BaseModel):
     policy_sha256: Digest
     quote_sha256: Digest
     tables_sha256: Digest
+
+    @classmethod
+    def decode(cls, raw: bytes) -> Enrollment:
+        """Keep private scheduler fields out of validation errors and CLI output."""
+        from arci.importers import loads_json
+
+        try:
+            return cls.model_validate(loads_json(raw.decode()))
+        except (ValueError, RecursionError):
+            raise ValueError("invalid shadow registration") from None
 
     def check(self, stream: str) -> None:
         from arci.low_rule import TABLES_SHA256
@@ -59,6 +69,15 @@ class Opening(BaseModel):
             )
         ):
             raise ValueError("invalid history window")
+        # A standalone report cannot authenticate earlier receipts. It can still
+        # reject an impossible genesis or savings beyond all observed prefixes.
+        # Credit needs discovery and a pair. Every quiet vote needs two pairs.
+        genesis = hash_record({"stream": self.enrollment.stream, "policy": POLICY})
+        savings = (ALLOWANCE - 3) * self.completed - 2 * sum(self.quiet)
+        if (self.previous_receipt_sha256 == genesis) != (
+            self.completed == 0
+        ) or self.opening_credit > savings:
+            raise ValueError("impossible shadow opening")
         state = hash_record(
             dict(
                 protocol="arci-v4-bellman-5-history/1",
@@ -118,12 +137,10 @@ def finish(
 
 class Journal:
     def __init__(self, db: sqlite3.Connection, stream: str, policy: object, count: object):
-        from arci.importers import loads_json
-
         rows = db.execute("SELECT data FROM low_pins LIMIT 2").fetchall()
         if len(rows) != 1 or type(rows[0][0]) is not bytes:
             raise ValueError("missing shadow registration")
-        self.pins = Enrollment.model_validate(loads_json(rows[0][0].decode()))
+        self.pins = Enrollment.decode(rows[0][0])
         if canonical_json(self.pins.model_dump()) != rows[0][0]:
             raise ValueError("noncanonical shadow registration")
         self.pins.check(stream)
@@ -159,6 +176,7 @@ class Journal:
         verdict: str,
         receipt: str,
         attempts: int,
+        manifest: str | None,
     ) -> None:
         if seq > len(self.rows):
             raise ValueError("missing admission")
@@ -175,12 +193,15 @@ class Journal:
             quiet = stable = None
         else:
             if (
-                type(q) is not int
+                manifest is None
+                or type(q) is not int
                 or type(s) is not int
                 or not 0 <= s <= q <= 1
                 or attempts < 3
                 or attempts % 2 == 0
                 or (attempts < 5 and q != 0)
+                # Missingness by the second pair rules out a quiet prefix.
+                or (verdict == "ERROR" and attempts == 5 and q != 0)
                 or verdict in ("CANCELLED", "RECOVERED", "FORFEITED")
             ):
                 raise ValueError("invalid history votes")

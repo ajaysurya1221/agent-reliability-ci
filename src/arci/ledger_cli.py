@@ -25,12 +25,14 @@ def manage(
     if (operation == "enroll-low") != (registration is not None):
         raise ValueError("--registration is required only for enroll-low")
     if registration is not None:
-        from arci.importers import loads_json
         from arci.low_history import Enrollment
 
         if campaign_id is not None:
             raise ValueError("enrollment has no campaign id")
-        pins = Enrollment.model_validate(loads_json(registration.read_text(encoding="utf-8")))
+        try:
+            pins = Enrollment.decode(registration.read_bytes())
+        except OSError:
+            raise ValueError("unreadable shadow registration") from None
         result = launch_store.enroll(ledger, pins)
     elif operation in ("recover", "receipt"):
         if campaign_id is None:

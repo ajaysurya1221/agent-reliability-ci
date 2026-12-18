@@ -322,6 +322,7 @@ def _audit(store: _Store, *, snapshot: bool = False, lookup: str | None = None) 
                 item.verdict,
                 row[-1],
                 item.attempts,
+                item.manifest_sha256,
             )
         seen.add(item.campaign_sha256)
         charges.append(item.charged)
@@ -500,9 +501,14 @@ class Ticket:
         """Complete a verified campaign or charge a known failure with no credit."""
         if verdict not in _COMPLETE + _FAILURE:
             raise ValueError("invalid ledger settlement")
-        if (self.opening is None and vote is not None) or (
-            self.opening and verdict in _COMPLETE and vote is None
+        if vote is not None and (
+            self.opening is None
+            or manifest_sha256 is None
+            or len(vote) != 2
+            or any(type(value) is not bool for value in vote)
         ):
+            raise ValueError("invalid or unverified routing vote")
+        if self.opening and verdict in _COMPLETE and vote is None:
             raise ValueError("missing or unexpected routing vote")
         return self._post(verdict, manifest_sha256, self.attempts, vote)
 

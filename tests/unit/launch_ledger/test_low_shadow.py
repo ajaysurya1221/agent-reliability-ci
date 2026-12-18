@@ -48,6 +48,33 @@ def bank(tmp_path: Path) -> Path:
     return db
 
 
+@pytest.mark.parametrize("content", [None, b'{"private-batch": "private-task"}', b"\xff"])
+def test_private_registration_failure(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: bytes | None
+) -> None:
+    db = tmp_path / "ledger.db"
+    before = store.init(db)
+    registration = tmp_path / "private-panel.json"
+    if content is not None:
+        registration.write_bytes(content)
+    assert (
+        main(["ledger", "enroll-low", "--ledger", str(db), "--registration", str(registration)])
+        == 3
+    )
+    output = capsys.readouterr()
+    assert not output.out and "shadow registration" in output.err
+    assert "private-" not in output.err and str(tmp_path) not in output.err
+    assert store.verify(db) == before
+
+
+def test_redact_corrupt_pins(bank: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    with closing(sqlite3.connect(bank)) as db, db:
+        db.execute("UPDATE low_pins SET data=?", (b'{"private-batch":"private-task"}',))
+    assert main(["ledger", "verify", "--ledger", str(bank)]) == 3
+    output = capsys.readouterr()
+    assert "invalid shadow registration" in output.err and "private-" not in output.err
+
+
 def test_no_migration_or_downgrade(tmp_path: Path) -> None:
     db = tmp_path / "db"
     data = pins(db)
@@ -76,6 +103,53 @@ def test_uncertain_campaign_never_mints_credit(bank: Path) -> None:
     assert store.verify(bank)["halted"] is True
     with pytest.raises(ValueError, match="halted"), store.reservation(bank, "next", low=True):
         pytest.fail()
+
+
+def test_only_observed_errors_can_vote(bank: Path) -> None:
+    with store.reservation(bank, "case", low=True) as ticket:
+        for _ in range(5):
+            ticket.attempt()
+        with pytest.raises(ValueError, match="vote"):
+            ticket.settle("ERROR", vote=(False, False))
+        with pytest.raises(ValueError, match="vote"):
+            ticket.settle("ERROR", "f" * 64, vote=(True, True))
+        # A complete two-round error can report missing outcomes, never a quiet prefix.
+        ticket.settle("ERROR", "f" * 64, vote=(False, False))
+    assert store.verify(bank)["halted"] is False
+    with store.reservation(bank, "later", low=True) as ticket:
+        assert ticket.opening and ticket.opening.quiet == (False,)
+        for _ in range(7):
+            ticket.attempt()
+        ticket.settle("ERROR", "f" * 64, vote=(True, True))
+    assert store.verify(bank)["balance"] == 0
+
+
+def test_replay_rejects_impossible_credit_and_genesis(bank: Path) -> None:
+    with store.reservation(bank, "first", low=True) as ticket:
+        start = ticket.opening
+        assert start and start.deadline == 9
+        for forged in (
+            {"opening_credit": 60},
+            {"previous_receipt_sha256": "a" * 64},
+        ):
+            with pytest.raises(ValueError, match="opening"):
+                start.model_copy(update=forged).plan()
+        for _ in range(3):
+            ticket.attempt()
+        ticket.settle("PASS", "a" * 64, vote=(False, False))
+
+    with store.reservation(bank, "second", low=True) as ticket:
+        later = ticket.opening
+        assert later and later.opening_credit == 17
+        assert later.plan()["deadline"] == 18
+        for forged in (
+            {"opening_credit": 18},
+            {"previous_receipt_sha256": start.previous_receipt_sha256},
+            {"quiet": (True,)},
+        ):
+            with pytest.raises(ValueError, match="opening"):
+                later.model_copy(update=forged).plan()
+        ticket.settle("ERROR")
 
 
 def test_genesis_to_full_bank_and_tamper(bank: Path) -> None:
