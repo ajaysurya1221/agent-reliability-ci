@@ -1,4 +1,23 @@
-# ARCI wins the pooled low-disagreement comparison by 0.357 points
+# A 0.357-point lead in the dedicated mixed-design simulation
+
+**Scope correction after review.** This is an in-distribution result. The
+working laws, alternative grid and volatility thresholds were designed
+around the synthetic populations. Fresh random draws alone do not establish
+transfer. In the broader 236-position streams the same 24 low-disagreement
+settings gave 184,002 correct ARCI decisions out of 480,000 (38.334%)
+against 42.438% for K10, a deficit of **4.104 points**. Prior ledger Apex
+made 184,000. This post-hoc extraction has no registered subgroup interval.
+The private single-design estimate from the review was unavailable for
+independent replay. The [follow-up study](frontier/README.md) recreates
+that experiment on fresh, separately labeled development streams.
+
+The reported 0.75× losses combine unequal error allowances, a deadline,
+uncertainty about the population and transfer of saved launches across
+campaigns. See the [matched-witness study](frontier/BOUNDS.md) for both
+200-task, two-point settings. The fixed ten-round impossibility result
+does not apply to arbitrary policies with a variable deadline. At 200 tasks
+the ARCI limits are 1/72 for PASS and 1/50 for BLOCK. At 100 they are
+1/40 for both. Calibration at one null law cannot establish anytime validity.
 
 17 December 2026 · [Protocol](LOW_PROTOCOL.md) · [Confirmation data](low_results.json.gz)
 · [Selection data](low_selection.json.gz) · [Development record](LOW_DEVELOPMENT.md)

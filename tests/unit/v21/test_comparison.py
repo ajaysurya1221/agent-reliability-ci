@@ -8,6 +8,8 @@ from hashlib import sha256
 from math import log, sqrt
 from pathlib import Path
 
+import pytest
+
 from bench.v21 import policy
 from bench.v21_compare import COLUMNS, aggregate, fingerprints
 from bench.v21_worlds import SHAPES, grid
@@ -15,6 +17,7 @@ from bench.v21_worlds import SHAPES, grid
 REPORT = Path(__file__).resolve().parents[3] / "bench" / "v21_results.json"
 
 
+@pytest.mark.usefixtures("archived_float_sums")
 def test_development_inventory_and_costs() -> None:
     study = json.loads(REPORT.read_bytes())
     assert study["eligible_for_ci"] is False
