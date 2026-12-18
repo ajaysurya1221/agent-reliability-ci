@@ -33,6 +33,7 @@
 - [x] The hosted numerical validator passed on 17bbc3bd and 5e47ddc6. All eight development tape hashes reproduced after formatting.
 - [x] Reproduce all 1,728,000 retention campaigns byte for byte with another worker count. Complete a second technical review and bind first publication to one standalone push.
 - [x] Pass the [hosted numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50245497167) including the planning inventory and paired retention tests. Add a time witness and full replay on the hosted runner.
+- [x] Pass the [publication preflight](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50246285221) on the hosted numerical validator and prepare the complete selection scoreboard.
 - [ ] Check final hosted CI and independently witness the prospective evidence. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 
@@ -47,6 +48,8 @@
 ## Qualification and release
 
 - [x] Draft the independent real-agent protocol, offline cost check and durable reservation journal.
+- [x] Add the [Bellman cross-campaign audit](v4/pilot/README.md). Use synthetic 64/80 checkpoints and require the original admission deadline.
+- [ ] Review and freeze a production decision verifier and an independently controlled runner only if the candidate advances.
 - [ ] Owner approves actual funding, taxes, access and scope within $50 inclusive before any live call. Requote if needed.
 - [ ] Independent reviewer audits external controls, natural comparisons, generated shadow and canary.
 - [ ] Present raw and fitted K10, launches, remaining losses and proposed claims for review before publication.

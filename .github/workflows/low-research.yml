@@ -88,11 +88,16 @@ jobs:
               (dest / "package").rename(dest / name)
           PY
           status=0
-          python -m bench.v4.screen audit --validator "$BLS_VALIDATOR" --workers 3 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          python -m bench.v4.screen audit --validator "$BLS_VALIDATOR" --workers 3 | tee -a "$RUNNER_TEMP/bellman.log" "$GITHUB_STEP_SUMMARY" || status=$?
           if [[ "$status" -eq 4 ]]; then
             echo "::warning::Registered Bellman proposal missed a gate. Retain the incumbent."
           elif [[ "$status" -ne 0 ]]; then
             exit "$status"
+          fi
+          if [[ -f bench/v4/SELECTION.md ]]; then
+            digest=$(tail -n 1 "$RUNNER_TEMP/bellman.log" | awk '{print $NF}')
+            python -m bench.v4.reports.selection --digest "$digest" --out "$RUNNER_TEMP/selection.md"
+            cmp "$RUNNER_TEMP/selection.md" bench/v4/SELECTION.md
           fi
       - name: Verify the registered validator, panel digest and finite bounds
         run: |

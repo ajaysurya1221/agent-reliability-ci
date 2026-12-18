@@ -81,8 +81,9 @@ costs. Do not rank policies on unknown truths or fit K10 to these observations.
 ## Generated 64 + 16 and operating limits
 
 Use the [generated roster](../frontier/SHADOW.md) on a separate, empty-start
-operational stream. Freeze the candidate-specific replay implementation before
-enrollment. The previous hybrid replay cannot certify a successor. Require
+operational stream. Review and freeze [the Bellman history replay](pilot/README.md) before
+enrollment. Verify both the paid prefixes and the production evidence for each
+command. The previous hybrid replay cannot certify a successor. Require
 independent sign-off and the original 64-campaign checkpoint before the 16
 canaries on that same ledger. Replay the full 80 from genesis.
 

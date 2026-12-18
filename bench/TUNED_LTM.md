@@ -121,6 +121,14 @@ The private kit now checks per-revision move commitments across batch restarts a
 
 The numerical validator passed on 142a8dcc. It includes the paired retention evidence and planning inventory. On a later selection publication, the new workflow checks the actual first push, observes its registration and records the runner UTC time. Once a result exists it installs the two existing external verifier packages in a temporary folder after hashing the archives and reproduces all nine panels. Both historical beacon signatures and altered-message controls passed locally using those archives. The independent operational gate stays separate.
 
+### Scoreboard readiness
+
+[Validator a101230b](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50246285221) passed with no scored enrollment. The reporting helper checks all registered integer differences against the original decision, shows all 24 dedicated laws with the separate K10 diagnostic, and charges every embedded admission. Only rehearsal rows exercised its reporting arithmetic. No selection or live results are implied.
+
+### Pilot replay
+
+The [private stream replay](v4/pilot/README.md) binds both statistical stages, the separately signed pilot checkpoint and budget, route history and original deadline. Synthetic tests distinguish the new controller from #96 on a noisy 200-task, two-point case at 11 versus 15 launches. Windows substituted a test manifest reader. Require POSIX CI on actual manifest files and the release decision verifier separately. Neither the nested pilot code nor the descriptive tables enter the frozen selection generator. No private tasks or credentials were used.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)
