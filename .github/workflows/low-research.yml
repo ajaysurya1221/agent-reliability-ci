@@ -17,7 +17,7 @@ concurrency:
 jobs:
   validator:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -55,6 +55,45 @@ jobs:
           ruff format --check "${files[@]}"
           ruff check "${files[@]}"
           basedpyright "${files[@]}"
+      - name: Witness the first Bellman publication and check the evidence chain
+        run: |
+          date -u +%FT%TZ | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m bench.v4.publication | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Node for an existing Bellman result
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+      - name: Reproduce the public selection on an isolated runner
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        run: |
+          export BLS_VALIDATOR="$RUNNER_TEMP/arci-bls"
+          python - <<'PY'
+          import base64, hashlib, io, os, pathlib, tarfile, urllib.request
+          packages = [
+              ("curves", "1.9.7", "gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw=="),
+              ("hashes", "1.8.0", "jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="),
+          ]
+          dest = pathlib.Path(os.environ["BLS_VALIDATOR"]) / "node_modules/@noble"
+          dest.mkdir(parents=True)
+          for name, version, expected in packages:
+              url = f"https://registry.npmjs.org/@noble/{name}/-/{name}-{version}.tgz"
+              with urllib.request.urlopen(url, timeout=45) as reply:
+                  raw = reply.read(5000000)
+              if hashlib.sha512(raw).digest() != base64.b64decode(expected):
+                  raise ValueError("changed external verifier package")
+              with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as archive:
+                  archive.extractall(dest, filter="data")
+              (dest / "package").rename(dest / name)
+          PY
+          status=0
+          python -m bench.v4.screen audit --validator "$BLS_VALIDATOR" --workers 3 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          if [[ "$status" -eq 4 ]]; then
+            echo "::warning::Registered Bellman proposal missed a gate. Retain the incumbent."
+          elif [[ "$status" -ne 0 ]]; then
+            exit "$status"
+          fi
       - name: Verify the registered validator, panel digest and finite bounds
         run: |
           python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'

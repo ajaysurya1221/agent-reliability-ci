@@ -111,6 +111,16 @@ The [planning inventory](v4/planning.json) retains previous misses. All 17 forec
 
 [Full CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50238066847) succeeded for #96 at 36c11de7. Keep the rejection on the #95 stack. Wait for the ledger CLI integration on main first. The Bellman preflight rebuilt the full 1,002,496-campaign roster in memory without a registration or scored draw.
 
+### Technical review and private handoff
+
+Two builder-side reviews checked the resource and implementation assumptions. All source pins, generated tables, Gate 2 identities, roster sizes, runtime packages, 11 controller checks and the archived beacon passed. Require the first lock in an isolated one-parent push with full history. Verify the event and time externally. No human attestation is implied. A second run reproduced the full paired retention receipt with four workers after six.
+
+The private kit now checks per-revision move commitments across batch restarts and control arms. It refuses to dispatch on uncertain container teardown. The 60 offline tests and ZIP checks passed. No independent account, production host, real engines, beacon assignment or natural evidence exists yet. Private runner and live model gates remain closed.
+
+### Public evidence checks
+
+The numerical validator passed on 142a8dcc. It includes the paired retention evidence and planning inventory. On a later selection publication, the new workflow checks the actual first push, observes its registration and records the runner UTC time. Once a result exists it installs the two existing external verifier packages in a temporary folder after hashing the archives and reproduces all nine panels. Both historical beacon signatures and altered-message controls passed locally using those archives. The independent operational gate stays separate.
+
 ## Low-disagreement frontier, 18 December 2026
 
 **Hybrid rejected. Do not promote or retune.** [PR #96](https://github.com/ajaysurya1221/agent-reliability-ci/pull/96)

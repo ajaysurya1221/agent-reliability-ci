@@ -181,3 +181,20 @@ def test_reject_worker_batch_loss_broadcast_and_conversion() -> None:
             pytest.raises(ValueError),
         ):
             rehearsal.experiment(pool, "historical", 1, 78004)
+
+
+def test_first_registration_is_only_change_in_standalone_push(tmp_path: Path) -> None:
+    path = "bench/v4/evidence/registration.json"
+    before = "b" * 40
+    event = dict(before=before, after=COMMIT)
+    outputs = [b"false", before.encode(), b"", b"A\t" + path.encode()]
+    with patch("subprocess.check_output", side_effect=outputs):
+        screen.first_introduction(tmp_path, event, path)
+    for i, wrong in enumerate([b"true", COMMIT.encode(), b"f" * 40, outputs[3] + b"\nM\tother"]):
+        bad = outputs.copy()
+        bad[i] = wrong
+        with (
+            patch("subprocess.check_output", side_effect=bad),
+            pytest.raises(ValueError, match="first introduction"),
+        ):
+            screen.first_introduction(tmp_path, event, path)

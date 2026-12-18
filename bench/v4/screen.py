@@ -151,6 +151,25 @@ def verify_captures(root: Path, number: int, validator: Path) -> tuple[str, str]
     return data["randomness"], sha256(first).hexdigest()
 
 
+def first_introduction(base: Path, event: Row, path: str) -> None:
+    """One new lock in its own commit. Authenticate the remote history separately."""
+
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(
+            ["git", "--no-replace-objects", *args], cwd=base, timeout=30
+        ).strip()
+
+    before, after = event["before"], event["after"]
+    if (
+        git("rev-parse", "--is-shallow-repository") != b"false"
+        or git("show", "-s", "--format=%P", after) != before.encode("ascii")
+        or git("rev-list", "--full-history", "-1", before, "--", path)
+        or git("diff-tree", "--no-commit-id", "--name-status", "-r", before, after)
+        != ("A\t" + path).encode("ascii")
+    ):
+        raise ValueError("require first introduction in a standalone push")
+
+
 def check_publication(root: Path, number: int, reg: Row, *, stage: str = "selection") -> str:
     if stage not in ("selection", "confirmation") or reg["protocol"]["stage"] != stage:
         raise ValueError("unexpected publication stage")
@@ -162,6 +181,7 @@ def check_publication(root: Path, number: int, reg: Row, *, stage: str = "select
     # Require both the registered bytes and the identical executing code
     # to exist at the published commit, regardless of the current checkout.
     base = HERE.parents[1]
+    first_introduction(base, event, f"{prefix}/registration.json")
     for name in ["registration.json", *reg["protocol"]["inputs"]]:
         relative = (
             f"{prefix}/registration.json" if name == "registration.json" else f"bench/v4/{name}"

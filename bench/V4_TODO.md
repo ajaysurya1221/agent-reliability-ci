@@ -31,13 +31,16 @@
 - [x] Rehearse the pooled stress and low comparisons against natural uncapped Apex. Three of five power checks cleared. Preserve both misses.
 - [x] Inventory all development receipts. Pin the #96 identity and check worker shape, type and count.
 - [x] The hosted numerical validator passed on 17bbc3bd and 5e47ddc6. All eight development tape hashes reproduced after formatting.
-- [ ] Check final assurance, hosted CI and independent implementation review. Record a go/no-go decision.
+- [x] Reproduce all 1,728,000 retention campaigns byte for byte with another worker count. Complete a second technical review and bind first publication to one standalone push.
+- [x] Pass the [hosted numerical validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50245497167) including the planning inventory and paired retention tests. Add a time witness and full replay on the hosted runner.
+- [ ] Check final hosted CI and independently witness the prospective evidence. Record a go/no-go decision.
 - [ ] If eligible, register a fresh selection before its beacon. Require independent verification, a separate powered confirmation and full CI. Report a miss and stop that proposal.
 
 ## Private operator handoff
 
 - [x] Pin 1,001 consecutive public agent revisions and 100 CC0 tasks. Keep private work and example fixtures out.
 - [x] Deliver the offline handoff tools for build inventory, future-beacon selection, journal, retained artifacts and separate controls. Synthetic and archived tests only.
+- [x] Require move continuity and an empty container runtime at handoffs. Private kit passed 60 offline tests on this host. Real POSIX supervision remains open.
 - [ ] Independent owner installs and signs the kit outside builder access. No public recruitment.
 - [ ] Replay all original changes unmodified, then the 50 seeded regressions and 50 improvements separately. Publish redacted outcomes under the approved protocol.
 
