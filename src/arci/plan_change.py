@@ -12,10 +12,11 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from random import Random
-from typing import TYPE_CHECKING, Literal, NoReturn
+from typing import TYPE_CHECKING, Literal, NamedTuple, NoReturn
 
 from pydantic import ValidationError
 
+from arci import centered, centered_v2, change_tuned, plan_change_tuned
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
 from arci.change_interval import (
@@ -84,6 +85,13 @@ INTERVAL_ASSUMPTIONS = (
     "This is a projection from the stated rates. It is not a measurement and not a guarantee."
 )
 INTERVAL_OPTIONS = ("--rule", "--block-above", "--pass-below", "--differ", "--loss")
+SINGLE_MARGIN_SCHEMAS = {
+    "tuned": ("arci.plan.change.v4", change_tuned.RULE_SCHEMA),
+    "bellman": ("arci.plan.change.v5", change_tuned.BELLMAN_SCHEMA),
+    "sparse": ("arci.plan.change.v6", change_tuned.SPARSE_SCHEMA),
+    "centered": ("arci.plan.change.v7", change_tuned.CENTERED_SCHEMA),
+    "centered-v2": ("arci.plan.change.v8", change_tuned.CENTERED_V2_SCHEMA),
+}
 # Bounds `simulations` times the sum of the caps: the rounds of one estimate for each cap.
 # A cap needs up to 13 estimates, and a round costs more on a large suite, so this bounds
 # the campaigns and not the time.
@@ -115,6 +123,9 @@ class _Options(argparse.Namespace):
     pass_below: str | None
     differ: str | None
     loss: list[str]
+    error_rate: str | None
+    swaps: int
+    sensitivity: bool
 
 
 def _cap_list(value: str) -> list[int]:
@@ -147,10 +158,31 @@ def _rate_spelling(value: str) -> str:
     return value
 
 
-def _parser(*, extended: bool = False, interval: bool = False) -> argparse.ArgumentParser:
+def _parser(
+    *, extended: bool = False, interval: bool = False, single_margin: str | None = None
+) -> argparse.ArgumentParser:
+    tuned = single_margin is not None
+    name = single_margin or "interval"
+
+    def legacy_help(description: str) -> str:
+        # Still parse unsupported flags so the error can explain the conflict.
+        return argparse.SUPPRESS if tuned else description
+
+    purpose = " for low-disagreement suites" if name == "sparse" else ""
+    if name in ("centered", "centered-v2"):
+        purpose = " for persistent task effects (experimental)"
     parser = _Parser(
-        prog="arci plan change",
-        description="Project verdict probabilities and launch counts.",
+        prog="python -m bench.research plan change" if tuned else "arci plan change",
+        description=(
+            f"Project the {name.capitalize()} rule{purpose} with separate predictable stakes "
+            "and early futility stopping. Use 100 or 200 tasks, --margin .02 or .03, "
+            "--max-rounds 20 and --differ."
+            if name in ("bellman", "sparse", "centered", "centered-v2")
+            else "Project each listed cap before registering a tuned campaign. Supply --tasks, "
+            "--margin, --max-rounds and --differ. The default target is 80% PASS at no loss."
+            if tuned
+            else "Project verdict probabilities and launch counts."
+        ),
         epilog=(
             "Interval rule: see `arci plan change --rule interval --help`."
             if not interval
@@ -159,22 +191,31 @@ def _parser(*, extended: bool = False, interval: bool = False) -> argparse.Argum
     )
     parser.add_argument("--tasks", type=int, help="number of registered tasks")
     parser.add_argument(
-        "--baseline-rate", type=_rate_spelling, help="assumed baseline pass probability"
+        "--baseline-rate",
+        type=_rate_spelling,
+        help=legacy_help("assumed baseline pass probability"),
     )
     parser.add_argument(
         "--candidate-rate",
         type=_rate_spelling,
         action="append",
         default=[],
-        help="repeat up to 4 times",
+        help=legacy_help("repeat up to 4 times"),
     )
     parser.add_argument(
-        "--agreement", type=_rate_spelling, help="within-pair agreement (default: independent arms)"
+        "--agreement",
+        type=_rate_spelling,
+        help=legacy_help("within-pair agreement (default: independent arms)"),
     )
-    parser.add_argument("--pilot", type=Path, help="finished check-change campaign directory")
     parser.add_argument(
-        "--margin", default="1/10", help="allowed loss as a rational (default: 1/10)"
+        "--pilot", type=Path, help=legacy_help("finished check-change campaign directory")
     )
+    if tuned:
+        parser.add_argument("--margin", type=_rate_spelling, help="required single loss margin")
+    else:
+        parser.add_argument(
+            "--margin", default="1/10", help="allowed loss as a rational (default: 1/10)"
+        )
     parser.add_argument(
         "--max-rounds", action="append", type=_cap_list, default=[], metavar="K[,K,...]"
     )
@@ -186,36 +227,56 @@ def _parser(*, extended: bool = False, interval: bool = False) -> argparse.Argum
     # Existing planner invocations, including option abbreviations and help, keep their parser.
     parser.set_defaults(cluster=None, floor=None, critical=[], simulations=None, seed=None)
     if extended:
-        parser.add_argument("--cluster", choices=["round"], help="project independent round means")
         parser.add_argument(
-            "--floor", type=_rate_spelling, help="registered candidate pass-rate floor"
+            "--cluster",
+            choices=["none", "round"] if tuned else ["round"],
+            help="unit of analysis (default none)" if tuned else "project independent round means",
+        )
+        parser.add_argument(
+            "--floor", type=_rate_spelling, help=legacy_help("registered candidate pass-rate floor")
         )
         parser.add_argument(
             "--critical", action="append", nargs="?", const="", help=argparse.SUPPRESS
         )
         parser.add_argument("--simulations", type=int, help="Monte Carlo campaigns (default 20000)")
         parser.add_argument("--seed", type=int, help="Monte Carlo seed (default 25)")
-    parser.set_defaults(rule=None, block_above=None, pass_below=None, differ=None, loss=[])
-    if interval:
-        # An explicit --margin is refused with this rule, so it must be told from the default.
-        parser.set_defaults(margin=None)
+    parser.set_defaults(
+        rule=None, block_above=None, pass_below=None, differ=None, loss=[], error_rate=None, swaps=0
+    )
+    if name in ("centered", "centered-v2"):
         parser.add_argument(
-            "--rule", choices=("interval",), help="opt-in: plan for the interval rule"
+            "--swaps",
+            type=int,
+            metavar="K",
+            help="simulate K persistent losses and K compensating gains in addition to "
+            "--differ and --loss (default 0)",
         )
+    parser.set_defaults(sensitivity=False)
+    if name == "centered-v2":
+        parser.add_argument(
+            "--sensitivity",
+            action="store_true",
+            help="also vary disagreement and redistribute persistent differences "
+            "where feasible. This affects projections only.",
+        )
+    if interval:
+        # Interval refuses an explicit --margin, tuned requires it.
+        parser.set_defaults(margin=None)
+        parser.add_argument("--rule", choices=(name,), help=f"opt-in: plan for the {name} rule")
         parser.add_argument(
             "--block-above",
             type=_rate_spelling,
-            help="with --rule interval: BLOCK above this mean loss (default 1/50)",
+            help=legacy_help("with --rule interval: BLOCK above this mean loss (default 1/50)"),
         )
         parser.add_argument(
             "--pass-below",
             type=_rate_spelling,
-            help="with --rule interval: PASS below this mean loss (default 1/20)",
+            help=legacy_help("with --rule interval: PASS below this mean loss (default 1/20)"),
         )
         parser.add_argument(
             "--differ",
             type=_rate_spelling,
-            help="with --rule interval: share of task pairs that differ between two runs "
+            help=f"with --rule {name}: share of task pairs that differ between two runs "
             "of one setup",
         )
         parser.add_argument(
@@ -223,8 +284,14 @@ def _parser(*, extended: bool = False, interval: bool = False) -> argparse.Argum
             type=_rate_spelling,
             action="append",
             default=[],
-            help="with --rule interval: a true mean loss to project; repeat up to 4 times",
+            help=f"with --rule {name}: a true mean loss to project; repeat up to 4 times",
         )
+        if tuned:
+            parser.add_argument(
+                "--error-rate",
+                type=_rate_spelling,
+                help="independent error probability per arm (default 0)",
+            )
     return parser
 
 
@@ -1093,6 +1160,61 @@ def _interval_cap(
     )
 
 
+class _SimulationInputs(NamedTuple):
+    tasks: int
+    caps: list[int]
+    differ: Fraction
+    losses: list[Fraction]
+    target: Fraction
+    target_label: str
+    simulations: int
+    seed: int
+
+
+def _simulation_inputs(options: _Options) -> _SimulationInputs:
+    """Shared paired-outcome model and budgets for the interval and tuned rules."""
+    n = options.tasks
+    if n is None:
+        raise ValueError(f"--rule {options.rule} requires --tasks")
+    if n < 1:
+        raise ValueError("--tasks must be positive")
+    caps = [k for group in options.max_rounds for k in group]
+    if not caps:
+        raise ValueError(f"--rule {options.rule} requires --max-rounds")
+    if len(caps) > 8 or min(caps) < 1:
+        raise ValueError("supply at most 8 caps, each at least 1")
+    if options.differ is None:
+        raise ValueError(f"--rule {options.rule} requires --differ")
+    differ = _interval_rate(options.differ, "differ")
+    if len(options.loss) > 4:
+        raise ValueError("at most 4 losses are supported")
+    losses = [Fraction(0)]
+    for spelling in options.loss:
+        loss = _interval_rate(spelling, "loss")
+        if differ + loss > 1:
+            raise ValueError("--differ plus --loss must be at most 1")
+        if loss not in losses:
+            losses.append(loss)
+    target_source = "4/5" if options.target_probability is None else options.target_probability
+    target = _probability(target_source)
+    target_label = _rate_label(target, target_source)
+    if target == 0:
+        raise ValueError("--target-probability must be in (0, 1]")
+    simulations = 20000 if options.simulations is None else options.simulations
+    seed = 25 if options.seed is None else options.seed
+    if simulations < 1:
+        raise ValueError("--simulations must be positive")
+    return _SimulationInputs(n, caps, differ, losses, target, target_label, simulations, seed)
+
+
+def _simulation_limit(simulations: int, rounds: int) -> None:
+    if simulations * rounds > MAX_SIMULATED_ROUNDS:
+        raise ValueError(
+            f"--simulations times the sum of the caps exceeds {MAX_SIMULATED_ROUNDS}: "
+            "lower --simulations or give fewer or smaller caps"
+        )
+
+
 def _interval_plan(options: _Options) -> _IntervalPlan:
     if options.rule is None:
         given = [
@@ -1127,37 +1249,7 @@ def _interval_plan(options: _Options) -> _IntervalPlan:
     ]
     if refused_options:
         raise ValueError(f"--rule interval cannot be combined with {', '.join(refused_options)}")
-    n = options.tasks
-    if n is None:
-        raise ValueError("--rule interval requires --tasks")
-    if n < 1:
-        raise ValueError("--tasks must be positive")
-    caps = [k for group in options.max_rounds for k in group]
-    if not caps:
-        raise ValueError("--rule interval requires --max-rounds")
-    if len(caps) > 8 or min(caps) < 1:
-        raise ValueError("supply at most 8 caps, each at least 1")
-    if options.differ is None:
-        raise ValueError("--rule interval requires --differ")
-    differ = _interval_rate(options.differ, "differ")
-    if len(options.loss) > 4:
-        raise ValueError("at most 4 losses are supported")
-    losses = [Fraction(0)]
-    for spelling in options.loss:
-        loss = _interval_rate(spelling, "loss")
-        if differ + loss > 1:
-            raise ValueError("--differ plus --loss must be at most 1")
-        if loss not in losses:
-            losses.append(loss)
-    target_source = "4/5" if options.target_probability is None else options.target_probability
-    target = _probability(target_source)
-    target_label = _rate_label(target, target_source)
-    if target == 0:
-        raise ValueError("--target-probability must be in (0, 1]")
-    simulations = 20000 if options.simulations is None else options.simulations
-    seed = 25 if options.seed is None else options.seed
-    if simulations < 1:
-        raise ValueError("--simulations must be positive")
+    n, caps, differ, losses, target, target_label, simulations, seed = _simulation_inputs(options)
     margins = _interval_margins(options.block_above, options.pass_below)
     if n > MAX_PAIRS:
         raise ValueError(f"registered pairs exceed {MAX_PAIRS}")
@@ -1173,11 +1265,7 @@ def _interval_plan(options: _Options) -> _IntervalPlan:
             refused.append({"cap": cap, "message": str(exc)})
         else:
             rules.append(rule)
-    if simulations * sum(rule.max_rounds for rule in rules) > MAX_SIMULATED_ROUNDS:
-        raise ValueError(
-            f"--simulations times the sum of the caps exceeds {MAX_SIMULATED_ROUNDS}: "
-            "lower --simulations or give fewer or smaller caps"
-        )
+    _simulation_limit(simulations, sum(rule.max_rounds for rule in rules))
 
     block_j, pass_j = (int(Fraction(margin) * GRID) for margin in margins)
     # Losses at or below the block margin are not meant to be blocked.
@@ -1292,7 +1380,472 @@ def _interval_markdown(plan: _IntervalPlan) -> str:
     return _ascii_text("\n".join(lines))
 
 
+# --- tuned single-margin rule --------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _TunedRow:
+    cap: int
+    stake: str
+    floors: dict[str, int | None]
+    PASS: Fraction
+    BLOCK: Fraction
+    INCONCLUSIVE: Fraction
+    ERROR: Fraction
+    wilson_95: dict[str, tuple[float, float]]
+    mean_rounds: Fraction
+    mean_launches: Fraction
+    p95_launches: int
+    max_launches: int
+
+
+@dataclass(frozen=True)
+class _CenteredRow(_TunedRow):
+    policy_stop_round: int
+    median_launches: int
+    probability_above_20: Fraction
+    mean_limit_met: bool
+    mean_task_runs: Fraction
+
+
+@dataclass(frozen=True)
+class _Sensitivity:
+    differ: Fraction
+    swaps: int
+    probabilities: dict[str, Fraction]
+    mean_launches: Fraction
+    probability_above_20: Fraction
+
+
+@dataclass(frozen=True)
+class _V8Row(_CenteredRow):
+    inconclusive_counts: dict[str, int]
+    sensitivity: list[_Sensitivity]
+
+
+@dataclass(frozen=True)
+class _TunedScenario:
+    label: str
+    loss: Fraction
+    law: Law
+    rows: list[_TunedRow]
+    target: _Target
+
+
+@dataclass(frozen=True)
+class _TunedPlan:
+    schema: str
+    rule: dict[str, object]
+    mode: str
+    differ: Fraction
+    error_rate: Fraction
+    scenarios: list[_TunedScenario]
+    refused_caps: list[dict[str, object]]
+    target: dict[str, str]
+    assumptions: str
+
+
+def _sensitivity_rows(
+    rule: change_tuned.TunedRule,
+    law: Law,
+    error_rate: Fraction,
+    inputs: _SimulationInputs,
+    swaps: int,
+) -> list[_Sensitivity]:
+    """Vary random disagreement, then vary persistence at fixed pooled disagreement."""
+    loss = law[0] - law[2]
+    pooled = 2 * law[2]
+    delta = Fraction(1, 100)
+    if pooled + loss + delta > 1:
+        delta = -delta
+    other_swaps = 0 if swaps else 1
+    cases = (
+        (inputs.differ + delta, swaps),
+        (pooled - Fraction(2 * other_swaps, inputs.tasks), other_swaps),
+    )
+    scenarios: list[_Sensitivity] = []
+    for differ, fixed in cases:
+        if differ < 0:
+            continue
+        varied = pair_law(differ + Fraction(2 * fixed, inputs.tasks), loss)
+        runs = inputs.simulations
+        estimate = plan_change_tuned.estimate(
+            rule, varied, error_rate, runs, inputs.seed, swaps=fixed
+        )
+        scenarios.append(
+            _Sensitivity(
+                differ,
+                fixed,
+                {v.value: Fraction(count, runs) for v, count in estimate.counts.items()},
+                1 + 2 * estimate.mean_rounds,
+                Fraction(sum(estimate.stops[10:]), runs),
+            )
+        )
+    return scenarios
+
+
+def _tuned_row(
+    rule: change_tuned.TunedRule,
+    law: Law,
+    error_rate: Fraction,
+    inputs: _SimulationInputs,
+    swaps: int = 0,
+    *,
+    sensitivity: bool = False,
+) -> _TunedRow:
+    runs = inputs.simulations
+    estimate = plan_change_tuned.estimate(rule, law, error_rate, runs, inputs.seed, swaps=swaps)
+    counts = estimate.counts
+    stop = rule.max_rounds
+    if rule.centered:
+        stop = (
+            centered_v2.stop_limit(inputs.tasks, rule.margin_j // 2)
+            if rule.centered_v2
+            else centered.DESIGNS[inputs.tasks, rule.margin_j // 2][1]
+        )
+    row = _TunedRow(
+        rule.max_rounds,
+        rule.stake,
+        rule.floors(),
+        Fraction(counts[Verdict.PASS], runs),
+        Fraction(counts[Verdict.BLOCK], runs),
+        Fraction(counts[Verdict.INCONCLUSIVE], runs),
+        Fraction(counts[Verdict.ERROR], runs),
+        {v.value: _wilson_95(count, runs) for v, count in counts.items()},
+        estimate.mean_rounds,
+        1 + 2 * estimate.mean_rounds,
+        1 + 2 * estimate.p95_rounds,
+        1 + 2 * stop,
+    )
+    if not rule.centered:
+        return row
+    # As for p95, use the nearest rank and count every stop including ERROR.
+    median = next(r for r in range(len(estimate.stops)) if 2 * sum(estimate.stops[: r + 1]) >= runs)
+    summary = _CenteredRow(
+        **vars(row),
+        policy_stop_round=stop,
+        median_launches=1 + 2 * median,
+        probability_above_20=Fraction(sum(estimate.stops[10:]), runs),
+        mean_limit_met=row.mean_launches <= 20,
+        mean_task_runs=inputs.tasks * row.mean_launches,
+    )
+    if not rule.centered_v2:
+        return summary
+    return _V8Row(
+        **vars(summary),
+        inconclusive_counts=estimate.inconclusive_counts,
+        sensitivity=_sensitivity_rows(rule, law, error_rate, inputs, swaps) if sensitivity else [],
+    )
+
+
+def _tuned_target(
+    rows: list[_TunedRow],
+    verdict: Direction,
+    probability: Fraction,
+    loss: Fraction,
+    margin: Fraction,
+) -> _Target:
+    # Never recommend a budget to reach a wrong verdict. At equality both are wrong.
+    if loss == margin or (loss > margin) != (verdict == "BLOCK"):
+        return _Target("not applicable", None, f"{verdict} would be wrong at this loss.")
+    if not rows:
+        return _Target("undetermined", None, "No listed cap can be registered.")
+    for row in sorted(rows, key=lambda item: item.cap):
+        if row.wilson_95[verdict][0] >= probability:
+            return _Target(
+                "met",
+                row.cap,
+                f"Cap {row.cap} is the smallest listed cap whose lower 95% Wilson limit "
+                f"meets the {verdict} target. It allows up to {row.max_launches} launches.",
+            )
+    if any(row.wilson_95[verdict][1] >= probability for row in rows):
+        return _Target(
+            "undetermined", None, "No cap confirmed. A Wilson interval spans the target."
+        )
+    return _Target("not met", None, "No listed cap reaches the target in this projection.")
+
+
+def _tuned_plan(options: _Options) -> _TunedPlan:
+    assert options.rule is not None
+    plan_schema, rule_schema = SINGLE_MARGIN_SCHEMAS[options.rule]
+    refused_options = [
+        name
+        for name, used in (
+            ("--pilot", options.pilot is not None),
+            ("--baseline-rate", options.baseline_rate is not None),
+            ("--candidate-rate", bool(options.candidate_rate)),
+            ("--agreement", options.agreement is not None),
+            ("--floor", options.floor is not None),
+            ("--critical", bool(options.critical)),
+            ("--block-above", options.block_above is not None),
+            ("--pass-below", options.pass_below is not None),
+        )
+        if used
+    ]
+    if refused_options:
+        raise ValueError(
+            f"--rule {options.rule} cannot be combined with {', '.join(refused_options)}"
+        )
+    if options.margin is None:
+        raise ValueError(f"--rule {options.rule} requires --margin")
+    margin = change_tuned.parse_margin(options.margin)
+    cluster = options.cluster or "none"
+    inputs = _simulation_inputs(options)
+    if options.rule in ("bellman", "sparse", "centered", "centered-v2") and (
+        inputs.tasks not in (100, 200)
+        or inputs.caps != [20]
+        or margin not in ("1/50", "3/100")
+        or cluster != "none"
+    ):
+        raise ValueError(
+            f"--rule {options.rule} requires 100 or 200 tasks, --margin .02 or .03, "
+            "--max-rounds 20 and --cluster none"
+        )
+    if inputs.tasks > MAX_PAIRS:
+        raise ValueError(f"registered pairs exceed {MAX_PAIRS}")
+    swap_share = Fraction(2 * options.swaps, inputs.tasks)
+    if options.swaps < 0 or swap_share + inputs.differ + max(inputs.losses) > 1:
+        raise ValueError(
+            "--swaps must be nonnegative and 2 * swaps / tasks + differ + loss must be at most 1"
+        )
+    verdict = options.target_verdict or "PASS"
+    if verdict == "BLOCK" and max(inputs.losses) <= Fraction(margin):
+        raise ValueError("--target-verdict BLOCK requires a --loss above --margin")
+    error_rate = (
+        Fraction(0)
+        if options.error_rate is None
+        else _interval_rate(options.error_rate, "error-rate")
+    )
+    names = tuple(f"task-{i}" for i in range(inputs.tasks))
+    rules: list[change_tuned.TunedRule] = []
+    refused: list[dict[str, object]] = []
+    for cap in inputs.caps:
+        try:
+            rule = change_tuned.build_rule(
+                "plan",
+                names,
+                cap,
+                margin=margin,
+                cluster=cluster,
+                bellman=options.rule == "bellman",
+                sparse=options.rule == "sparse",
+                centered=options.rule == "centered",
+                centered_v2=options.rule == "centered-v2",
+            )
+            rule.check_plan()
+        except ValueError as exc:
+            refused.append({"cap": cap, "message": str(exc)})
+        else:
+            rules.append(rule)
+    variants = 3 if options.sensitivity else 1
+    _simulation_limit(inputs.simulations, variants * sum(rule.max_rounds for rule in rules))
+    scenarios: list[_TunedScenario] = []
+    for loss in inputs.losses:
+        law = pair_law(inputs.differ + swap_share, loss)
+        rows = [
+            _tuned_row(
+                rule, law, error_rate, inputs, options.swaps, sensitivity=options.sensitivity
+            )
+            for rule in rules
+        ]
+        unchanged = "No net loss with persistent swaps" if options.swaps else "No change"
+        scenarios.append(
+            _TunedScenario(
+                unchanged if loss == 0 else f"Mean loss {_loss_points(loss)}",
+                loss,
+                law,
+                rows,
+                _tuned_target(rows, verdict, inputs.target, loss, Fraction(margin)),
+            )
+        )
+    return _TunedPlan(
+        plan_schema,
+        dict(
+            schema_version=rule_schema,
+            research_only=True,
+            eligible_for_ci=False,
+            alpha=ALPHA,
+            margin=margin,
+            cluster=cluster,
+            n_tasks=inputs.tasks,
+            caps=inputs.caps,
+            seed=inputs.seed,
+            simulations=inputs.simulations,
+            **({"swaps": options.swaps} if options.rule in ("centered", "centered-v2") else {}),
+            **(
+                {"sensitivity": options.sensitivity, "preview_enabled": False}
+                if options.rule == "centered-v2"
+                else {}
+            ),
+        ),
+        "scenario",
+        inputs.differ,
+        error_rate,
+        scenarios,
+        refused,
+        dict(verdict=verdict, probability=inputs.target_label),
+        (
+            (
+                change_tuned.CENTERED_V2_WARNING
+                if options.rule == "centered-v2"
+                else change_tuned.CENTERED_WARNING
+            )
+            + " "
+            + f"Each round has {options.swaps} persistent losses and {options.swaps} "
+            "persistent gains. The remaining tasks vary independently. Across all tasks, "
+            "the expected loss and gain shares are D/2 + L + swaps/N and D/2 + swaps/N, "
+            "where D is unchanged disagreement and L is net loss. Ties split equally in "
+            "expectation between two passes and two failures. Arm errors are independent "
+            "of outcomes. Wilson intervals describe each simulated estimate separately. "
+            "A mean of 20 launches allows individual campaigns to exceed 20."
+        )
+        if options.rule in ("centered", "centered-v2")
+        else (change_tuned.SPARSE_WARNING + " " if options.rule == "sparse" else "")
+        + "The projection assumes independent pairs with the same probabilities across tasks "
+        "and rounds, even in round mode. For disagreement D and loss L, the probability of "
+        "a loss is D/2 + L and the probability of a gain is D/2. Errors occur independently "
+        "per arm and independently of outcomes. The model includes error warnings but cannot "
+        "infer baseline shifts from differences. All-ties rounds and error headroom describe "
+        "wealth crossings before warnings or error stops. Wilson intervals quantify simulation "
+        "uncertainty for each estimate separately. Choose a cap before registration and do "
+        "not extend it after seeing results.",
+    )
+
+
+def _tuned_markdown(plan: _TunedPlan) -> str:
+    rule = plan.rule
+    name = next(
+        name for name, (schema, _) in SINGLE_MARGIN_SCHEMAS.items() if schema == plan.schema
+    )
+    lines = [
+        f"# {name.capitalize()} change plan",
+        "Research only. This projection cannot be used as a CI decision.",
+        "",
+        f"{rule['n_tasks']} tasks, margin {rule['margin']}, cluster {rule['cluster']}. "
+        f"Assumed disagreement {plan.differ} and error rate per arm {plan.error_rate}.",
+        "",
+        plan.assumptions,
+        "",
+        f"Each cap is simulated separately with {rule['simulations']} campaigns per scenario "
+        f"and seed {rule['seed']}. Probabilities include 95% Wilson intervals. "
+        "Launch counts include discovery and two launches per round.",
+        "",
+        f"Target {plan.target['verdict']} probability at least {plan.target['probability']}.",
+    ]
+    if name == "centered-v2":
+        if not rule["preview_enabled"]:
+            lines.extend(["", "Research only. This build disables live centered-v2 campaigns."])
+        lines.extend(
+            [
+                "",
+                "The verdict target and mean launch budget are assessed separately. "
+                "Shared incidents can invalidate the model.",
+            ]
+        )
+        if rule["sensitivity"]:
+            lines.append(
+                "Sensitivity projections change D by one percentage point or redistribute "
+                "disagreement between random and persistent tasks at fixed net loss. "
+                "Infeasible variants are omitted. These are point estimates."
+            )
+    if name in ("bellman", "sparse", "centered", "centered-v2"):
+        ceiling = (
+            "The launch maximum below includes discovery and the policy stop."
+            if name in ("centered", "centered-v2")
+            else "The hard maximum including discovery is 41 launches."
+        )
+        lines.extend(
+            [
+                "",
+                "Both directions choose stakes from previous rounds. If both retire, "
+                "the campaign stops INCONCLUSIVE. The mean launch estimate depends on this "
+                f"scenario. {ceiling}",
+            ]
+        )
+    for refused in plan.refused_caps:
+        lines.extend(["", f"Refused cap {refused['cap']}. {refused['message']}"])
+    for scenario in plan.scenarios:
+        lines.extend(["", f"## {scenario.label}", "", scenario.target.message])
+        if not scenario.rows:
+            continue
+        lines.extend(
+            [
+                "",
+                "| Cap | Stake | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | P(ERROR) | "
+                "Mean launches | p95 launches | Max launches | All-ties PASS round |",
+                "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for row in scenario.rows:
+            cells = [str(row.cap), row.stake]
+            for key, value in (
+                ("PASS", row.PASS),
+                ("BLOCK", row.BLOCK),
+                ("INCONCLUSIVE", row.INCONCLUSIVE),
+                ("ERROR", row.ERROR),
+            ):
+                lo, hi = row.wilson_95[key]
+                cells.append(f"{_decimal(value)} [{lo:.6f}, {hi:.6f}]")
+            cells.extend(
+                [
+                    _decimal(row.mean_launches),
+                    str(row.p95_launches),
+                    str(row.max_launches),
+                    str(row.floors["never_differs_pass_round"]),
+                ]
+            )
+            lines.append("| " + " | ".join(cells) + " |")
+            if isinstance(row, _CenteredRow):
+                lines.extend(
+                    [
+                        "",
+                        f"The policy stops by round {row.policy_stop_round} "
+                        f"({row.max_launches} launches). "
+                        f"Median launches {row.median_launches}. Probability of exceeding 20 "
+                        f"launches {_decimal(row.probability_above_20)}. "
+                        f"Mean task runs including discovery {_decimal(row.mean_task_runs)}.",
+                    ]
+                )
+                if not row.mean_limit_met:
+                    lines.append("The simulated mean exceeds the 20-launch budget.")
+            if isinstance(row, _V8Row):
+                counts = row.inconclusive_counts
+                lines.append(
+                    f"INCONCLUSIVE counts by reason include {counts['conflict']} conflicting "
+                    f"crossings, {counts['monitor']} held by monitoring, "
+                    f"{counts['futility']} early retirements and "
+                    f"{counts['policy_limit']} stops at the policy limit."
+                )
+                if row.sensitivity:
+                    lines.extend(
+                        [
+                            "",
+                            "| D | Swaps | P(PASS) | P(BLOCK) | P(INCONCLUSIVE) | P(ERROR) | "
+                            "Mean launches | P(launches > 20) |",
+                            "|---:|---:|---:|---:|---:|---:|---:|---:|",
+                        ]
+                    )
+                    for variant in row.sensitivity:
+                        cells = [_decimal(variant.differ), str(variant.swaps)]
+                        cells.extend(
+                            _decimal(variant.probabilities[key])
+                            for key in ("PASS", "BLOCK", "INCONCLUSIVE", "ERROR")
+                        )
+                        cells.extend(
+                            [
+                                _decimal(variant.mean_launches),
+                                _decimal(variant.probability_above_20),
+                            ]
+                        )
+                        lines.append("| " + " | ".join(cells) + " |")
+    return _ascii_text("\n".join(lines))
+
+
 def main(argv: list[str]) -> int:
+    return _project(argv, research=False)
+
+
+def _project(argv: list[str], *, research: bool) -> int:
     # argparse recognizes negative integers and decimals as values, but treats -1/2
     # and -1e-3 as flags. Bind those spellings so domain errors get the same exit 3.
     args: list[str] = []
@@ -1308,6 +1861,7 @@ def main(argv: list[str]) -> int:
         "--pass-below",
         "--differ",
         "--loss",
+        "--error-rate",
     }
     for arg in argv:
         if (
@@ -1325,9 +1879,22 @@ def main(argv: list[str]) -> int:
             for arg in args
         )
         interval = any(arg.partition("=")[0] in INTERVAL_OPTIONS for arg in args)
-        options = _parser(extended=extended or interval, interval=interval).parse_args(
-            args, namespace=_Options()
+        single_margin = next(
+            (
+                name
+                for name in SINGLE_MARGIN_SCHEMAS
+                if f"--rule={name}" in args
+                or any(arg == "--rule" and args[i + 1] == name for i, arg in enumerate(args[:-1]))
+            ),
+            None,
         )
+        if (single_margin is not None) != research:
+            print("error: unsupported rule", file=sys.stderr)
+            return 3
+        parser = _parser(
+            extended=extended or interval, interval=interval, single_margin=single_margin
+        )
+        options = parser.parse_args(args, namespace=_Options())
     except BrokenPipeError:
         silence_broken_pipe()
         return 3
@@ -1337,9 +1904,16 @@ def main(argv: list[str]) -> int:
     except SystemExit as exc:
         return 0 if exc.code == 0 else 2
     try:
-        plan = _interval_plan(options) if interval else _plan(options)
+        if options.rule in SINGLE_MARGIN_SCHEMAS:
+            plan = _tuned_plan(options)
+        elif interval:
+            plan = _interval_plan(options)
+        else:
+            plan = _plan(options)
         if options.format == "json":
             text = json.dumps(asdict(plan), default=_exact_fraction, indent=2)
+        elif isinstance(plan, _TunedPlan):
+            text = _tuned_markdown(plan)
         elif isinstance(plan, _IntervalPlan):
             text = _interval_markdown(plan)
         else:

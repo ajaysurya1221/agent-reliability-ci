@@ -1,0 +1,436 @@
+{
+  "draws_per_cell": 4000,
+  "eligible_for_ci": false,
+  "implementation": {
+    "bench/centered_compare.py": "6672187778b0009639a706d37966c179747a9580df0c091c533521b21ed4f0e4",
+    "bench/centered_dev.py": "e1b5c5f7ff59aba91423da6f3998108979c693d3b84fb7c2e472e3046d16745c",
+    "bench/centered_paths.py": "fc060b3023175caff293ee6cad5f5ffce31ee106ac03e7c06afd74f9e7b35ae9",
+    "bench/centered_worlds.py": "363a3fd1ae0b61533cc252b82bef710556b4dcd130347905a800e9ab8a42f715",
+    "bench/sparse_arrays.py": "c98d8c99a5a9402827f00efe1c0736274f9b4cd46312bffe7e3baa9c9c5ac213",
+    "bench/sparse_clinc_panel.json": "a31e5ab15f78df8a22f1411d3de7f510806fd390c7746031504784e809ac586a",
+    "bench/tuned/competitor.py": "fa6e82853c57ef89e2e19caae00278eb925f9d08c09485e28644b617ff6d0e2b",
+    "bench/tuned/fast_validator.py": "9d8055e6d2343862d8fa4d2c4b924d7d41e51214fb419e46ba04426c006cad21",
+    "bench/tuned_history.py": "17af5246181e1678bbef24a2eebbf47af0e99f95ca1a7cca8ef954638ca55b11",
+    "bench/v21.py": "0ef4cf2d018327b13de451678744254e9800f8d9e1cf54b7b7a61306d1bd26be",
+    "bench/v21_compare.py": "94f9a1ac096462f537264bf8faa3c00f147f2bd853e25264a0fdd2b8ddc9f41b",
+    "bench/v21_paths.py": "9a27e41576035aca5643a0243b35747691743b54e8f96290487ca30438a0809f",
+    "bench/v21_refine.py": "2757b8542787f501d3806c84325d3a8a5b46ea5bdaf50b654b92ca8d34b8f419",
+    "bench/v21_search.py": "523f957d9dfbbee68d66bafa7087135227e02045b5d3f964ad060009e09d2870",
+    "bench/v21_worlds.py": "ce334df048de3efb1d25793a0e135046d40f0150136e448595e507b9ee39157f",
+    "bench/v8_calibration.json": "24715da722ffb494397aa3dd98eb929abcda7099ad6b6fddc8d0be79610c2d67",
+    "bench/v8_calibration.py": "9285e4c59929def102d41c30fb437cec292fde7b7ee57ffb44dce667c09fc3af",
+    "bench/v8_lock.json": "004056dc5a95b03678581cfc4ff075c2bba95b71651332419ce63dc2bf896577",
+    "bench/v8_paths.py": "b26ef9465d7e057798ef382647dbc1f79603d528ddba8fae80c2897b3e706324",
+    "src/arci/_v8_tables.py": "11ba9b659623f64ebe0565680e86b482e9c6cc029825afe36a4badb399a41552",
+    "src/arci/bellman.py": "3687c1efadd1819381ac8b4962e25f2624239fc53471d06ea287349f89d95842",
+    "src/arci/centered.py": "cbdb5b95d61e53ab58856b50e62dd5a06856026cb4b0d88d3e4cc694981f8603",
+    "src/arci/centered_v2.py": "4971edbed99e591d9eb45553a7872af971a54743c1695e31cc6ed18a92ef50f6",
+    "src/arci/change_tuned.py": "950c1fa94b474e288780901b8c2e4aa52cbb90a997eae476c7a2495cb7e22301",
+    "src/arci/sparse.py": "6f0347e2f8fecaec8d1e11f237956e9221c4aef263cc9c181f9745fe44da7b14"
+  },
+  "protocol": "bdb246e10b4b467d7590bd81183f9abbce57f3d76e77376e8daa07037e45876a",
+  "rows": [
+    {
+      "active_forecast_rounds": 125,
+      "audited_rounds": 713,
+      "decisions": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 4000,
+          "PASS": 0,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 86,
+          "INC": 3842,
+          "PASS": 72,
+          "mean": 17.8995
+        },
+        "Tango10": {
+          "BLOCK": 55,
+          "INC": 3898,
+          "PASS": 47,
+          "mean": 19.9485
+        },
+        "v21": {
+          "BLOCK": 34,
+          "INC": 3928,
+          "PASS": 38,
+          "mean": 12.8395
+        },
+        "v7": {
+          "BLOCK": 37,
+          "INC": 3923,
+          "PASS": 40,
+          "mean": 15.151
+        },
+        "v7_20": {
+          "BLOCK": 37,
+          "INC": 3923,
+          "PASS": 40,
+          "mean": 15.151
+        },
+        "v8": {
+          "BLOCK": 33,
+          "INC": 3929,
+          "PASS": 38,
+          "mean": 13.104
+        }
+      },
+      "design": "stress-n100-m2",
+      "shared_eight": false
+    },
+    {
+      "active_forecast_rounds": 41,
+      "audited_rounds": 519,
+      "decisions": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 3999,
+          "PASS": 1,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 1299,
+          "INC": 1420,
+          "PASS": 1281,
+          "mean": 13.154
+        },
+        "Tango10": {
+          "BLOCK": 1379,
+          "INC": 1301,
+          "PASS": 1320,
+          "mean": 14.163
+        },
+        "v21": {
+          "BLOCK": 1153,
+          "INC": 1732,
+          "PASS": 1115,
+          "mean": 9.362
+        },
+        "v7": {
+          "BLOCK": 1173,
+          "INC": 1659,
+          "PASS": 1168,
+          "mean": 9.81
+        },
+        "v7_20": {
+          "BLOCK": 1173,
+          "INC": 1659,
+          "PASS": 1168,
+          "mean": 9.81
+        },
+        "v8": {
+          "BLOCK": 1286,
+          "INC": 1569,
+          "PASS": 1145,
+          "mean": 10.0045
+        }
+      },
+      "design": "stress-n100-m2",
+      "shared_eight": true
+    },
+    {
+      "active_forecast_rounds": 38,
+      "audited_rounds": 903,
+      "decisions": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 3999,
+          "PASS": 1,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 52,
+          "INC": 3912,
+          "PASS": 36,
+          "mean": 39.429
+        },
+        "Tango10": {
+          "BLOCK": 45,
+          "INC": 3925,
+          "PASS": 30,
+          "mean": 19.81
+        },
+        "v21": {
+          "BLOCK": 34,
+          "INC": 3944,
+          "PASS": 22,
+          "mean": 14.766
+        },
+        "v7": {
+          "BLOCK": 26,
+          "INC": 3958,
+          "PASS": 16,
+          "mean": 18.9465
+        },
+        "v7_20": {
+          "BLOCK": 29,
+          "INC": 3947,
+          "PASS": 24,
+          "mean": 19.2385
+        },
+        "v8": {
+          "BLOCK": 40,
+          "INC": 3926,
+          "PASS": 34,
+          "mean": 24.0475
+        }
+      },
+      "design": "stress-n100-m3",
+      "shared_eight": false
+    },
+    {
+      "active_forecast_rounds": 10,
+      "audited_rounds": 651,
+      "decisions": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 3995,
+          "PASS": 4,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 1778,
+          "INC": 649,
+          "PASS": 1573,
+          "mean": 15.516
+        },
+        "Tango10": {
+          "BLOCK": 1573,
+          "INC": 1056,
+          "PASS": 1371,
+          "mean": 11.172
+        },
+        "v21": {
+          "BLOCK": 1164,
+          "INC": 1893,
+          "PASS": 943,
+          "mean": 11.361
+        },
+        "v7": {
+          "BLOCK": 1344,
+          "INC": 1332,
+          "PASS": 1324,
+          "mean": 11.59
+        },
+        "v7_20": {
+          "BLOCK": 1346,
+          "INC": 1324,
+          "PASS": 1330,
+          "mean": 11.6015
+        },
+        "v8": {
+          "BLOCK": 1303,
+          "INC": 1593,
+          "PASS": 1104,
+          "mean": 13.5785
+        }
+      },
+      "design": "stress-n100-m3",
+      "shared_eight": true
+    },
+    {
+      "active_forecast_rounds": 11,
+      "audited_rounds": 877,
+      "decisions": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 4000,
+          "PASS": 0,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 24,
+          "INC": 3956,
+          "PASS": 20,
+          "mean": 39.742
+        },
+        "Tango10": {
+          "BLOCK": 53,
+          "INC": 3907,
+          "PASS": 40,
+          "mean": 19.771
+        },
+        "v21": {
+          "BLOCK": 27,
+          "INC": 3952,
+          "PASS": 21,
+          "mean": 15.0085
+        },
+        "v7": {
+          "BLOCK": 30,
+          "INC": 3948,
+          "PASS": 22,
+          "mean": 19.2605
+        },
+        "v7_20": {
+          "BLOCK": 30,
+          "INC": 3948,
+          "PASS": 22,
+          "mean": 19.2605
+        },
+        "v8": {
+          "BLOCK": 32,
+          "INC": 3944,
+          "PASS": 24,
+          "mean": 26.303
+        }
+      },
+      "design": "stress-n200-m2",
+      "shared_eight": false
+    },
+    {
+      "active_forecast_rounds": 16,
+      "audited_rounds": 604,
+      "decisions": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 3998,
+          "PASS": 1,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 1479,
+          "INC": 963,
+          "PASS": 1558,
+          "mean": 18.665
+        },
+        "Tango10": {
+          "BLOCK": 1589,
+          "INC": 943,
+          "PASS": 1468,
+          "mean": 10.042
+        },
+        "v21": {
+          "BLOCK": 1157,
+          "INC": 1800,
+          "PASS": 1043,
+          "mean": 10.68
+        },
+        "v7": {
+          "BLOCK": 1250,
+          "INC": 1436,
+          "PASS": 1314,
+          "mean": 12.1495
+        },
+        "v7_20": {
+          "BLOCK": 1250,
+          "INC": 1436,
+          "PASS": 1314,
+          "mean": 12.1495
+        },
+        "v8": {
+          "BLOCK": 1332,
+          "INC": 1451,
+          "PASS": 1217,
+          "mean": 13.6215
+        }
+      },
+      "design": "stress-n200-m2",
+      "shared_eight": true
+    },
+    {
+      "active_forecast_rounds": 131,
+      "audited_rounds": 799,
+      "decisions": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 4000,
+          "PASS": 0,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 31,
+          "INC": 3943,
+          "PASS": 26,
+          "mean": 39.659
+        },
+        "Tango10": {
+          "BLOCK": 36,
+          "INC": 3933,
+          "PASS": 31,
+          "mean": 19.838
+        },
+        "v21": {
+          "BLOCK": 22,
+          "INC": 3970,
+          "PASS": 8,
+          "mean": 13.5235
+        },
+        "v7": {
+          "BLOCK": 17,
+          "INC": 3967,
+          "PASS": 16,
+          "mean": 17.2935
+        },
+        "v7_20": {
+          "BLOCK": 22,
+          "INC": 3962,
+          "PASS": 16,
+          "mean": 17.3645
+        },
+        "v8": {
+          "BLOCK": 23,
+          "INC": 3969,
+          "PASS": 8,
+          "mean": 36.707
+        }
+      },
+      "design": "stress-n200-m3",
+      "shared_eight": false
+    },
+    {
+      "active_forecast_rounds": 62,
+      "audited_rounds": 529,
+      "decisions": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 3997,
+          "PASS": 1,
+          "mean": 20.0
+        },
+        "Tango": {
+          "BLOCK": 1696,
+          "INC": 747,
+          "PASS": 1557,
+          "mean": 16.027
+        },
+        "Tango10": {
+          "BLOCK": 1540,
+          "INC": 1038,
+          "PASS": 1422,
+          "mean": 10.865
+        },
+        "v21": {
+          "BLOCK": 1176,
+          "INC": 1731,
+          "PASS": 1093,
+          "mean": 8.8535
+        },
+        "v7": {
+          "BLOCK": 1251,
+          "INC": 1268,
+          "PASS": 1481,
+          "mean": 10.3735
+        },
+        "v7_20": {
+          "BLOCK": 1251,
+          "INC": 1267,
+          "PASS": 1482,
+          "mean": 10.376
+        },
+        "v8": {
+          "BLOCK": 1251,
+          "INC": 1578,
+          "PASS": 1171,
+          "mean": 11.031
+        }
+      },
+      "design": "stress-n200-m3",
+      "shared_eight": true
+    }
+  ],
+  "scope": "Development boundary diagnostics. Shared waves violate the task contract.",
+  "version": "dependence/1"
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Terminal-Bench 2.0 — Claude Opus 4.6 vs GPT-5.4 | ARCI</title>
+<meta name="description" content="Claude Opus 4.6 and GPT-5.4 each passed 364 of 445 Terminal-Bench trials. See where the results differ and why the comparison cannot establish a winner.">
+<link rel="canonical" href="https://arcievals.com/case-studies/terminal-bench/">
+<meta property="og:url" content="https://arcievals.com/case-studies/terminal-bench/">
+<meta property="og:title" content="Terminal-Bench 2.0 — Claude Opus 4.6 vs GPT-5.4 | ARCI">
+<meta property="og:description" content="Claude Opus 4.6 and GPT-5.4 each passed 364 of 445 Terminal-Bench trials. See where the results differ and why the comparison cannot establish a winner.">
+<meta property="og:image" content="https://arcievals.com/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ARCI">
+
+<link rel="icon" type="image/png" href="../../favicon.png">
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#112039;--soft:#36465d;--quiet:#526279;--link:#0b57d0;--border:#dfe5ec;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+body{
+  margin:0;color:var(--soft);font:clamp(1rem,1.1vw,1.08rem)/1.7 system-ui,sans-serif;
+  background:radial-gradient(ellipse 800px 410px at 50% 100px,#eaf2fe,transparent),#fbfcfe;
+}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #0755bd;outline-offset:3px}
+.skip{position:absolute;left:10px;top:10px;transform:translateY(-150%);padding:10px;background:white}
+.skip:focus{transform:none}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.bar{
+  width:min(1104px,92%);margin:auto;min-height:70px;display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;font-size:.875rem;font-weight:600;
+}
+.bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.bar>a:last-child{justify-self:end}
+.brand{justify-self:start;gap:10px;color:var(--ink);font-size:1.32rem;font-weight:810;letter-spacing:-.05em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 30px}
+nav a{color:var(--quiet)}
+.bar a:hover{color:var(--link);text-decoration:underline}
+
+main,footer{width:min(44rem,90%);margin-inline:auto;overflow-wrap:anywhere}
+main{padding-top:clamp(2rem,5vw,4rem)}
+h1,h2,h3,strong{color:var(--ink)}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.05em}
+h2{margin-top:2.5rem;font-size:clamp(1.42rem,3vw,1.72rem)}
+h3{margin-top:1.75rem;font-size:1.12rem;letter-spacing:-.015em}
+p,ol,ul{margin:1rem 0 0}
+ol,ul{padding-left:1.4rem}
+li+li{margin-top:.65rem}
+li::marker{color:var(--link);font-weight:650}
+.label{margin:0 0 1rem;color:var(--link);font-weight:700;font-size:.75rem;letter-spacing:.11em;text-transform:uppercase}
+.lede{font-size:clamp(1.12rem,2.2vw,1.28rem);line-height:1.55;text-wrap:pretty}
+.lede+h2{border-top:1px solid var(--border);padding-top:2rem;margin-top:2rem}
+aside{margin:1.5rem 0;padding:1rem 1.25rem;background:#eaf2fe;border-left:3px solid #135ad5;font-size:1rem}
+aside p:first-child{margin:0}
+code{font-family:var(--mono);font-size:.9em;color:var(--ink)}
+p code,li code{background:#edf1f6;border-radius:4px;padding:.08em .28em}
+pre,.scroll{margin:1.25rem 0;overflow-x:auto;border-radius:10px}
+pre{background:#112039;padding:1.15rem;font:.9rem/1.55 var(--mono)}
+pre code{color:#eef5ff;font-size:inherit}
+h3+pre{margin-top:.65rem}
+.scroll{background:white;border:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem;line-height:1.45}
+caption,th,td{padding:.75rem 1rem;text-align:right}
+caption,th:first-child{text-align:left}
+caption{color:var(--ink);font-weight:650}
+th,td{border-top:1px solid var(--border)}
+th{font-weight:600}
+thead{background:#f2f6fa;color:var(--quiet);font-size:.875rem}
+thead th:first-child{min-width:7rem}
+td,thead th{white-space:nowrap}
+.cta{
+  display:inline-block;margin-top:1.75rem;padding:.75rem 1.25rem;border-radius:9px;
+  background:#135ad5;color:white;text-decoration:none;font-size:.975rem;line-height:1.45;font-weight:650;
+}
+.cta:hover{background:#0a49b5}
+.reading,footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.reading h2{margin:0;font-size:1.25rem}
+.reading ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:1.5rem}
+.reading li{margin:0}
+.reading a{display:block;padding:.6rem 0;font-size:1rem;line-height:1.5;font-weight:550}
+footer{font-size:.875rem;color:var(--quiet);padding-bottom:2.5rem}
+footer a{color:var(--ink);font-weight:700;text-decoration:none}
+@media(max-width:40rem){
+  .bar{display:flex;flex-wrap:wrap;justify-content:space-between;padding-top:.5rem}
+  .brand{font-size:1.15rem;gap:7px}
+  .brand img{width:27px;height:27px}
+  nav{order:3;width:100%;column-gap:6vw}
+  .reading ul{grid-template-columns:1fr}
+  caption,th,td{padding:.65rem .55rem}
+  table,thead,pre{font-size:.84rem}
+}
+@media print{
+  @page{margin:16mm}
+  body{background:white;color:black;font-size:11pt;line-height:1.45}
+  nav,.skip,.bar>a:last-child,.reading,.cta{display:none}
+  .bar,main,footer{width:100%;min-height:0;padding:.5rem 0}
+  h1{font-size:24pt}
+  h2,h3{font-size:15pt;margin-top:1.25rem}
+  h1,h2,h3,caption{break-after:avoid}
+  aside,pre,.scroll,tr{break-inside:avoid}
+  pre,.scroll{overflow:visible}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--border)}
+  pre code,a{color:inherit}
+  table,thead,pre{font-size:9pt}
+}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="/"><img src="../../favicon.png" width="32" height="32" alt="">ARCI</a>
+<nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a></nav>
+<a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub ↗</a></div></header>
+<main id="main" tabindex="-1"><article>
+<p class="label">ARCI &nbsp; / &nbsp; Case study</p>
+<h1>Two ForgeCode runs scored 81.8%. Which tasks changed?</h1><p class="lede">Claude Opus 4.6 and GPT-5.4 each passed 364 of 445 Terminal-Bench trials. See where the results differ and why the comparison cannot establish a winner.</p>
+<h2>One installation task changes the decision</h2>
+<p>Suppose a team needs a coding agent to install Windows 3.11 in an emulator. In two public Terminal-Bench 2.0 submissions, ForgeCode with Claude Opus 4.6 passed that task three times in five attempts. ForgeCode with GPT-5.4 passed it zero times. On a chess problem, the counts went from zero to five.</p>
+<p>Both submissions passed <strong>364 of 445 trials</strong>. Across 89 tasks, GPT-5.4 recorded fewer passes on 13, more on 11 and the same number on 65. Each task had five attempts per model, so a single pass moves a task’s score by 20 percentage points.</p>
+
+<h2>Which tasks changed most?</h2>
+<div class="scroll">
+  <table>
+    <caption>All seven tasks with a difference of at least three passes out of five</caption>
+    <thead>
+      <tr><th scope="col">Terminal-Bench task</th><th scope="col">Opus 4.6</th><th scope="col">GPT-5.4</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row"><code>install-windows-3.11</code></th><td>3</td><td>0</td></tr>
+      <tr><th scope="row"><code>break-filter-js-from-html</code></th><td>5</td><td>2</td></tr>
+      <tr><th scope="row"><code>regex-chess</code></th><td>5</td><td>2</td></tr>
+      <tr><th scope="row"><code>extract-moves-from-video</code></th><td>0</td><td>3</td></tr>
+      <tr><th scope="row"><code>sam-cell-seg</code></th><td>0</td><td>3</td></tr>
+      <tr><th scope="row"><code>torch-pipeline-parallelism</code></th><td>1</td><td>5</td></tr>
+      <tr><th scope="row"><code>chess-best-move</code></th><td>0</td><td>5</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Of the remaining 17 changed tasks, seven differed by two passes and ten by one. For those ten, changing a single grade could erase the difference. <a href="/">Inspect all 24 changed tasks</a> to see the individual attempts.</p>
+
+<h2>Why did the replay say PASS?</h2>
+<p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/decision.json">recorded decision</a> asked whether the average loss across the suite was below ten percentage points. It reached PASS after two rounds, using 178 pairs. The table above uses all five rounds. The rule was set after the runs, so the verdict is descriptive and carries no statistical error guarantee.</p>
+<p>The jobs ran on different dates in March 2026. ARCI paired attempts by their order within each task. The files cannot establish that the two jobs used identical conditions or that the model caused any particular difference.</p>
+
+<h2>What should the team test next?</h2>
+<p>If installation is mandatory, neither submission completed it reliably in these trials. Check the installation logs and grader first. Then <a href="/plan/">plan a fresh test</a> in the intended environment, with a separate requirement for installation. The <a href="/#memo">fictional release memo</a> shows how that requirement affects a proposed switch.</p>
+<aside><p>ARCI used existing <a href="https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1">Harbor leaderboard data</a> under Apache 2.0. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/examples/terminal_bench">source files and conversion notes</a> identify the submissions, document how timeouts were graded and show how to reproduce the counts.</p></aside>
+
+<a class="cta" href="/">Explore all 24 changed tasks →</a>
+</article><section class="reading" aria-label="ARCI guides"><h2>Further reading</h2>
+<ul><li><a href="/guides/ai-agent-regression-testing/" target="_blank" rel="noopener noreferrer">Test an AI agent in CI</a></li>
+<li><a href="/guides/compare-llm-evals/" target="_blank" rel="noopener noreferrer">Compare saved LLM evals</a></li>
+<li><a href="/guides/llm-switching-costs/" target="_blank" rel="noopener noreferrer">Calculate the cost of a model switch</a></li>
+<li><a href="/plan/calculator/" target="_blank" rel="noopener noreferrer">How many eval runs do I need?</a></li></ul></section></main>
+<footer><a href="/">ARCI</a> · Agent Reliability CI</footer></body></html>

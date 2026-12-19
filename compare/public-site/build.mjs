@@ -1,0 +1,302 @@
+// Recreate the public tools from verified HTML. Only the explicit outputs below are deployed.
+import assert from "node:assert/strict";
+import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
+import {dirname, join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {csv, feature, researchPage} from "./research.mjs";
+import {auditData} from "./audit-data.mjs";
+import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
+import {fixture} from "../build.mjs";
+import {prepare} from "../calculator.mjs";
+import {digest, selection} from "../preview-v4/selection.mjs";
+import {checkPage} from "../preview-v4/preview.mjs";
+import {evidence, render} from "../preview-v4/evidence.mjs";
+
+assert.equal(process.argv.length, 3, "Usage: node compare/public-site/build.mjs <empty external directory>");
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const origin = "https://arcievals.com";
+const lab = "/research/";
+const research = "/evidence/low-disagreement/";
+const study = "/case-studies/terminal-bench/";
+const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
+const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
+const paperMaintainer = {"@type":"Person", name:maintainer.name};
+const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
+const bytes = path => readFileSync(new URL(path, import.meta.url));
+const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
+const pins = {
+  ...JSON.parse(read("../preview-v4/baseline-v1.json")),
+  ...JSON.parse(read("template-pins.json"))
+};
+const files = new Map();
+const pages = new Map();
+
+function pinned(path, data) {
+  assert.equal(digest(data), pins[path], "Public source changed: " + path);
+  return data;
+}
+
+function change(html, key, replacement) {
+  assert.equal(html.split(key).length, 2, "Expected a single insertion point: " + key.slice(0, 72));
+  return html.replace(key, () => replacement);
+}
+
+// The three analysis routes use the same executable and local data handling.
+// Restore the other two pages from one copy, then check all three template digests.
+const base = pinned("index.html", read("templates/compare.html"));
+const routes = JSON.parse(base.match(/const publicRoutes = (.*);/)[1]);
+function original(key) {
+  if (key === "overview") return base;
+  const route = routes[key];
+  const [head, body] = base.split('</head>');
+  const meta = head.replace(/^<meta name="google-site-verification".*/m, "")
+    .replace(/^<script type="application\/ld\+json">.*\n/m, "")
+    .replaceAll(routes.overview.title, route.title)
+    .replaceAll(routes.overview.description, route.description)
+    .replaceAll('"' + origin + '/"', '"' + origin + route.path + '"')
+    .replace('rel="icon" href="favicon.png"', 'rel="icon" href="../favicon.png"');
+  const htmlStart = meta + "</head>" + body;
+  let html = htmlStart.replace('data-start="site"', 'data-start="site-' + key + '"')
+    .replace('data-view="overview" aria-current="page"', 'data-view="overview"')
+    .replace('data-view="' + key + '"', 'data-view="' + key + '" aria-current="page"')
+    .replace('<section id="overview" aria-label="Task comparison">', '<section id="overview" aria-label="Task comparison" hidden>')
+    .replace(/<noscript>Enable JavaScript for interactive tools\..*?<\/noscript>/,
+      "<noscript>Enable JavaScript for interactive tools. " + (key === "switch" ?
+        "Subtract the extra cost of handling failures from the monthly savings on model requests." :
+        "For N tasks and R rounds, budget N × (2R + 1) task attempts including discovery.") + "</noscript>");
+  html = key === "switch" ? html.replace('aria-label="ARCI Switch" hidden>', 'aria-label="ARCI Switch">') :
+    html.replace('<section id="plan" hidden>', '<section id="plan">');
+  return pinned(key + "/index.html", html);
+}
+
+const {comparison} = fixture();
+const scores = ["task_id,opus_4_6_passes,gpt_5_4_passes,attempts_per_model"];
+for (const task of comparison.tasks) {
+  assert.match(task.id, /^[a-z0-9][a-z0-9_.-]*$/i);
+  scores.push([task.id,task.oldPass,task.newPass,comparison.roundCount].join(","));
+}
+assert.equal(scores.length, 90);
+assert(scores.includes("install-windows-3.11,3,0,5") && scores.includes("chess-best-move,0,5,5"));
+files.set(study + "task-scores.csv", scores.join("\n") + "\n");
+const chart = `<figure class="split" aria-label="Task scores in the GPT-5.4 run relative to Opus 4.6">
+<div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+<figcaption><b>↓ 13 lower</b><b>65 unchanged</b><b>11 higher ↑</b></figcaption></figure>`;
+const style = "<style>\n" + read("story.css") + "</style>\n";
+// Use the original attempt order, including failures. No ordering by grade.
+const tails = comparison.tasks.filter(t => Math.abs(t.oldPass - t.newPass) >= 3);
+assert.equal(tails.length, 7);
+function attempts(tasks, caption) {
+  const cell = (outcomes, total) => {
+    assert.equal(outcomes.length, 5);
+    assert(outcomes.every(x => x === "pass" || x === "fail"));
+    assert.equal(outcomes.filter(x => x === "pass").length, total);
+    const marks = outcomes.map(x => `<i class="${x}">${x === "pass" ? "✓" : "×"}</i>`).join("");
+    return `<td><span class="strip" role="img" aria-label="${outcomes.join(", ")}">${marks}</span>
+      <b>${total}/5</b></td>`;
+  };
+  return `<table class="attempts">
+    <caption><div>${caption} <span><i class="pass">✓</i> Pass <i class="fail">×</i> Fail</span></div></caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Opus 4.6</th><th scope="col">GPT-5.4</th></tr></thead>
+    <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
+  </table>`;
+}
+const examples = ["install-windows-3.11","chess-best-move"].map(id => tails.find(t => t.id === id));
+const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five attempts per model"));
+const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>
+<li><a href="${audit}" target="_blank" rel="noopener noreferrer">Explore 72 Terminal-Bench submissions and 2,556 score comparisons</a></li>`;
+function related(html) {
+  return change(html, "</ul></section>", link + "</ul></section>");
+}
+const websiteTag = base.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
+const website = JSON.stringify({...JSON.parse(websiteTag[1]), maintainer});
+const identity = '<script type="application/ld+json">' + website + '</script>';
+for (const [key, route] of Object.entries(routes)) {
+  let html = original(key).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
+    '<link rel="icon" href="/favicon.png">');
+  html = change(html, "</head>", style + "</head>");
+  html = change(html, 'Did changing your AI model or prompt <span>make your agent worse?</span>',
+    'Both runs scored 81.8%. <span>24 task scores changed.</span>');
+  html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
+    '<p id="intro">ARCI tests AI agents for regressions in CI. Compare these two ForgeCode runs task by task or inspect your own results.</p>');
+  html = change(html, '<section class="reading"', story + '\n<section class="reading"');
+  const local = "<span>Local analysis \u00b7 No uploads</span>";
+  html = change(html, local, local + `<span>${credit}</span>`);
+  html = key === "overview" ? change(html, websiteTag[0], identity) :
+    change(html, "</head>", identity + "\n</head>");
+  html = change(html, '<section id="investigation"', feature() + '\n  <section id="investigation"');
+  pages.set(route.path, related(html));
+}
+
+const articles = {
+  "ai-agent-regression-testing": `<h2>Can I look after each round?</h2>
+<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
+<p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
+  "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
+<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="${study}">Terminal-Bench comparison</a>, the totals matched while 24 task scores differed.</p>`,
+  "compare-llm-evals": `<h2>Can I reproduce this with public data?</h2>
+<p>Start with the <a href="${study}task-scores.csv" download>89 task scores (CSV)</a>. Sum each model’s passes to get 364. Then count the rows where the second score is lower. You’ll find 13. Another 11 rows improved. The <a href="${study}">case study</a> shows where those changes matter.</p>`,
+  "terminal-bench": `<h2 id="data">Reproduce the comparison</h2>
+<p><a href="task-scores.csv" download>Download all 89 task scores (CSV)</a>. Each row gives the number of passes in five attempts per model. Subtract Opus passes from GPT-5.4 passes and sort the difference to see both tails.</p>
+<p>To inspect all 890 outcomes, open the <a href="${github}/tree/v3.10.0/examples/terminal_bench">source files and replay instructions</a>. The rule was written after these results existed. Its descriptive PASS carries no error guarantee.</p>`
+};
+for (const [name, section] of Object.entries(articles)) {
+  const route = name === "terminal-bench" ? study : "/guides/" + name + "/";
+  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  if (route === study) {
+    html = change(html, "</head>", style + "</head>");
+    const originalTable = html.match(/<div class="scroll">\s*<table>[\s\S]*?<\/table>\s*<\/div>/)[0];
+    const ordered = Array.from(originalTable.matchAll(/<code>([^<]+)<\/code><\/th><td>(\d)<\/td><td>(\d)<\/td>/g),
+      ([, id, before, after]) => {
+        const task = tails.find(t => t.id === id);
+        assert.deepEqual([task.oldPass,task.newPass], [+before,+after]);
+        return task;
+      });
+    assert.equal(new Set(ordered).size, tails.length);
+    html = change(html, originalTable, attempts(ordered, "All seven tasks with a difference of at least three passes out of five"));
+    html = change(html, "<h2>Which tasks changed most?", chart + "\n<h2>Which tasks changed most?");
+  }
+  pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
+}
+let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
+calc = change(calc, '</div>\n<ul class="foot-links"', `<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
+pages.set("/plan/calculator/", change(calc, '<ul class="foot-links" aria-label="Project links">',
+  '<ul class="foot-links" aria-label="Project links">\n<li><a href="/guides/ai-agent-regression-testing/">CI guide</a></li>\n' + link));
+
+const data = selection(root);
+assert.deepEqual(data, evidence(), "Reviewed aggregate differs from research inputs");
+files.set(research + "selection-v1.json", JSON.stringify(data) + "\n");
+let explorer = render(data).replaceAll("../../index.html", "/").replaceAll("../../switch/index.html", "/switch/")
+  .replaceAll("../../plan/index.html", "/plan/");
+explorer = change(explorer, "Private research preview", "Simulation study");
+explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "ARCI vs agentstats K10 on low-disagreement AI agent evals");
+explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">',
+  `<link rel="canonical" href="${origin}${research}">`);
+explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
+pages.set(research, explorer);
+pages.set(lab, researchPage());
+const publication = auditData(root);
+pages.set(audit, auditPage(publication.data));
+files.set(audit + "paper.pdf", publication.paper);
+files.set(audit + "methods.md", publication.methods);
+files.set(audit + "upstream.json", publication.upstream);
+files.set(audit + "results.json", publication.json);
+files.set(audit + "pairs.csv", publication.csv);
+const auditCard = bytes("audit.png");
+assert.deepEqual([auditCard.readUInt32BE(16),auditCard.readUInt32BE(20)],[1200,630]);
+files.set(audit + "audit.png", auditCard);
+files.set(lab + "plugin-rounds.csv", csv);
+const reportCard = bytes("research.png");
+assert.deepEqual([reportCard.readUInt32BE(16), reportCard.readUInt32BE(20)], [1200, 630]);
+files.set(lab + "research.png", reportCard);
+const animation = bytes("plugin-run.gif");
+assert.equal(animation.toString("ascii",0,6), "GIF89a");
+assert.deepEqual([animation.readUInt16LE(6),animation.readUInt16LE(8)], [960,540]);
+assert(animation.at(-1) === 0x3b && animation.length < 1500000);
+files.set(lab + "plugin-run.gif", animation);
+
+const card = bytes("terminal-bench.png");
+assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
+files.set("/social-card.png", card);
+const diagnostic = bytes("selection.png");
+assert.deepEqual([diagnostic.readUInt32BE(16), diagnostic.readUInt32BE(20)], [1200, 630]);
+files.set(research + "selection.png", diagnostic);
+files.set("/plan/calculator/social-card.png", pinned("plan/calculator/social-card.png", bytes("templates/social-card.png")));
+files.set("/favicon.png", pinned("favicon.png", bytes("templates/favicon.png")));
+files.set("/404.html", pinned("404", read("templates/404.html")));
+for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
+files.set("/_redirects", "/compare / 301\n/compare/ / 301\n");
+files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
+  "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
+files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
+const urls = [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc></url>");
+files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.join("\n") + "\n</urlset>\n");
+
+const titles = new Set(), descriptions = new Set();
+for (const [path, originalPage] of pages) {
+  const url = origin + path;
+  const title = originalPage.match(/<title>([^<]+)<\/title>/)[1];
+  const description = originalPage.match(/<meta name="description" content="([^"]+)"/)[1];
+  const article = path === study || path.startsWith("/guides/") || path === research || path === lab || path === audit;
+  const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
+  const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
+  assert.deepEqual(canonical.map(m => m[1]), [url]);
+  assert(!titles.has(title) && !descriptions.has(description), "Duplicate search preview");
+  titles.add(title);
+  descriptions.add(description);
+  const page = {
+    "@context":"https://schema.org", "@type":article ? "Article" : "WebPage", url,
+    name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
+  };
+  if (article) {
+    assert(name);
+    page.headline = name;
+    page.image = path === lab ? url + "research.png" : path === research ? url + "selection.png" : origin + "/social-card.png";
+  }
+  if (path === audit) {
+    page.isPartOf.maintainer = paperMaintainer;
+    Object.assign(page, {
+      "@type":"ScholarlyArticle", name:paperTitle, alternativeHeadline:subtitle,
+      maintainer:paperMaintainer,
+      image:url+"audit.png", creativeWorkStatus:"Working paper",
+      encoding:{"@type":"MediaObject",encodingFormat:"application/pdf",contentUrl:url+"paper.pdf"},
+      isBasedOn:"https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+publication.data.source.revision
+    });
+  }
+  let extra = '<meta name="robots" content="max-image-preview:large">\n';
+  if (path === research) extra += `<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ARCI">
+<meta property="og:image" content="${url}selection.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+`;
+  if (!originalPage.includes('property="og:image:alt"')) {
+    extra += path === research ?
+      '<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">\n' :
+      '<meta property="og:image:alt" content="ForgeCode on Terminal-Bench 2.0. Both scored 81.8% but 24 of 89 task scores differed.">\n';
+  }
+  // In-tab navigation between tools keeps private imports. Static WebPage
+  // markup there would go stale. Keep their existing WebSite identity instead.
+  if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
+  let html = change(originalPage, "</head>", extra + "</head>");
+  if (path !== lab) {
+    const external = article ? "" : ' target="_blank" rel="noopener noreferrer"';
+    html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
+  }
+  const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
+  if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
+  assert(html.includes(byline));
+  checkPage(html);
+  assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
+  assert(html.includes('property="og:url" content="' + url + '"'));
+  assert(html.includes('name="twitter:card" content="summary_large_image"'));
+  const image = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)[1]);
+  assert(image.origin === origin && files.has(image.pathname));
+  for (const [,json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
+  if (path === "/") assert(html.includes('name="google-site-verification"'));
+  files.set(path + "index.html", html);
+}
+assert.equal(pages.size, 11);
+for (const [file, contents] of files) {
+  if (!file.endsWith(".html")) continue;
+  assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
+  const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
+  assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);
+  for (const [,href] of markup.matchAll(/<(?:a|link)\s[^>]*?\bhref="([^"]+)"/g)) {
+    const target = new URL(href, origin + file.replace(/index\.html$/, ""));
+    if (target.origin === origin) assert(files.has(target.pathname) || pages.has(target.pathname),
+      "Missing local destination " + file + " → " + target.pathname);
+  }
+}
+const out = prepare(process.argv[2]);
+for (const [path, data] of files) {
+  assert.match(path, /^\/[a-zA-Z0-9_/-]+(?:\.[a-z]+)?$/);
+  const file = join(out, path);
+  mkdirSync(dirname(file), {recursive:true});
+  writeFileSync(file, data, {flag:"wx"});
+}
+console.log("Verified and staged", pages.size, "indexable routes and", files.size, "files including hosting rules.");

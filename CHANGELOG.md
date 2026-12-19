@@ -22,6 +22,12 @@
   evidence that the rounds agree.
   [Recipe](docs/recipes/check-change.md#when-the-rounds-differ) ·
   [Design record 0032](docs/design/0032-rounds-differ.md)
+- Local `arci audit` for saved results. Report repeat disagreement, round and time
+  patterns, errors, alignment sensitivity and recorded timeout grading in text, JSON
+  or HTML. The [example](docs/recipes/audit.md) shows how to investigate a
+  change in missing grades and task versions. Findings are descriptive. The
+  command never issues a verdict. PyPI 3.10.0 does not include this command.
+
 - Experimental launch accounting for `arci check-change --ledger PATH --campaign-id ID`.
   On one trusted, persistent POSIX runner with a serialized scheduler and one
   never-restored ledger, ARCI limits outer command attempts to 20K + 60 across
@@ -31,6 +37,13 @@
   `arci ledger receipt` retrieves a settled debit after a failed publication.
   Keep an independent receipt archive. The hosted Action and default CLI
   behavior are unchanged. [Operating guide and rollout checks](docs/recipes/launch-ledger.md)
+- Added offline research tools for replaying experimental comparisons, auditing
+  Centered v2 and evaluating a successor. The historical rules remain outside the public CLI. See the [research review](bench/CENTERED_REVIEW.md)
+  for transfer results, dependence assumptions and unresolved release gates.
+- Added the opt-in [low-disagreement shadow](docs/recipes/low-disagreement-shadow.md)
+  for enrolled research streams. Bellman passed a synthetic selection screen.
+  Confirmation and independent real-agent qualification remain open. The default
+  check and the published 3.10.0 distribution are unchanged.
 
 ## v3.10.0 (2026-12-13)
 

@@ -1,0 +1,687 @@
+{
+  "scope": "Descriptive retrospective replay of actual changes. No ground truth, power, error-rate or superiority inference. Within-round dependence is possible.",
+  "source": {
+    "commit": "9b4f9a02660aadc02500aa3897efb6c45c7c1663",
+    "path": "plan/exec/v2/study/gate-2",
+    "baseline_manifest_sha256": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+    "change_manifest_sha256": "2e1c651edb2a289d544735c0adca372f31c1e42e867cca59262155a9858b0931",
+    "change_blobs": 448,
+    "rounds": [
+      "round-01",
+      "round-02",
+      "round-03",
+      "round-04",
+      "round-05",
+      "round-06",
+      "round-07",
+      "round-08",
+      "round-09",
+      "round-10",
+      "round-11",
+      "round-12",
+      "round-13",
+      "round-14",
+      "round-15",
+      "round-16",
+      "round-24",
+      "round-25",
+      "round-26",
+      "round-27",
+      "round-28",
+      "round-38",
+      "round-39",
+      "round-40",
+      "round-41",
+      "round-42",
+      "round-43",
+      "round-44",
+      "round-45",
+      "round-46",
+      "round-47",
+      "round-48"
+    ],
+    "baseline": "base-1"
+  },
+  "units": "Loss in percentage points is baseline minus candidate on complete pairs. Bounds retain every pair and allow both binary completions of each candidate error. Always counts a direction on every round. Repeated counts a direction on at least half the scheduled rounds in each chronological half, including always.",
+  "design": "No resampling, arm swaps or synthetic flips. 96-task agent suites are descriptive only. Tool subsets use the first 100 or 200 tasks by ascending SHA-256 of UTF-8 ID. ARCI uses up to 20 rounds and includes one discovery launch. K10 uses one fixed look at 10 rounds per arm. Launches are replay costs.",
+  "K10": "agentstats/0.14.0 curated no_regression",
+  "changes": {
+    "an-agent-bare": {
+      "all": {
+        "tasks": 96,
+        "rounds": 32,
+        "pairs": 3072,
+        "candidate_errors": 0,
+        "losses": 49,
+        "gains": 191,
+        "ties": 2832,
+        "observed_loss_points": -4.622395833333333,
+        "loss_points_bounds": [
+          -4.622395833333333,
+          -4.622395833333333
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 1,
+        "repeated_loss_tasks": 0,
+        "repeated_gain_tasks": 3
+      },
+      "replays": []
+    },
+    "an-agent-effort": {
+      "all": {
+        "tasks": 96,
+        "rounds": 32,
+        "pairs": 3072,
+        "candidate_errors": 0,
+        "losses": 144,
+        "gains": 71,
+        "ties": 2857,
+        "observed_loss_points": 2.3763020833333335,
+        "loss_points_bounds": [
+          2.3763020833333335,
+          2.3763020833333335
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 0,
+        "repeated_loss_tasks": 1,
+        "repeated_gain_tasks": 0
+      },
+      "replays": []
+    },
+    "an-agent-old": {
+      "all": {
+        "tasks": 96,
+        "rounds": 32,
+        "pairs": 3072,
+        "candidate_errors": 0,
+        "losses": 469,
+        "gains": 148,
+        "ties": 2455,
+        "observed_loss_points": 10.44921875,
+        "loss_points_bounds": [
+          10.44921875,
+          10.44921875
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 1,
+        "repeated_loss_tasks": 13,
+        "repeated_gain_tasks": 3
+      },
+      "replays": []
+    },
+    "oa-agent-effort": {
+      "all": {
+        "tasks": 96,
+        "rounds": 32,
+        "pairs": 3072,
+        "candidate_errors": 1,
+        "losses": 170,
+        "gains": 118,
+        "ties": 2783,
+        "observed_loss_points": 1.6932595245848259,
+        "loss_points_bounds": [
+          1.66015625,
+          1.6927083333333333
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 0,
+        "repeated_loss_tasks": 1,
+        "repeated_gain_tasks": 1
+      },
+      "replays": []
+    },
+    "oa-agent-swap": {
+      "all": {
+        "tasks": 96,
+        "rounds": 32,
+        "pairs": 3072,
+        "candidate_errors": 0,
+        "losses": 411,
+        "gains": 182,
+        "ties": 2479,
+        "observed_loss_points": 7.454427083333333,
+        "loss_points_bounds": [
+          7.454427083333333,
+          7.454427083333333
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 0,
+        "repeated_loss_tasks": 10,
+        "repeated_gain_tasks": 1
+      },
+      "replays": []
+    },
+    "an-tool-effort": {
+      "all": {
+        "tasks": 500,
+        "rounds": 32,
+        "pairs": 16000,
+        "candidate_errors": 0,
+        "losses": 190,
+        "gains": 162,
+        "ties": 15648,
+        "observed_loss_points": 0.175,
+        "loss_points_bounds": [
+          0.175,
+          0.175
+        ],
+        "always_loss_tasks": 0,
+        "always_gain_tasks": 0,
+        "repeated_loss_tasks": 2,
+        "repeated_gain_tasks": 0
+      },
+      "replays": [
+        {
+          "tasks": 100,
+          "margin_points": 2,
+          "first_10": {
+            "tasks": 100,
+            "rounds": 10,
+            "pairs": 1000,
+            "candidate_errors": 0,
+            "losses": 11,
+            "gains": 9,
+            "ties": 980,
+            "observed_loss_points": 0.2,
+            "loss_points_bounds": [
+              0.2,
+              0.2
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "first_20": {
+            "tasks": 100,
+            "rounds": 20,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 28,
+            "gains": 19,
+            "ties": 1953,
+            "observed_loss_points": 0.45,
+            "loss_points_bounds": [
+              0.45,
+              0.45
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "centered": {
+            "verdict": "PASS",
+            "rounds": 8,
+            "launches": 17,
+            "stake": "centered/1:7814a1d4a95d0a2ccb6d5d624e58a666e422f00d22398588e1b18ace50c4e9ad",
+            "held": false,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "PASS",
+            "rounds": 8,
+            "launches": 17,
+            "stake": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+            "held": false,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "PASS",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 100,
+          "margin_points": 3,
+          "first_10": {
+            "tasks": 100,
+            "rounds": 10,
+            "pairs": 1000,
+            "candidate_errors": 0,
+            "losses": 11,
+            "gains": 9,
+            "ties": 980,
+            "observed_loss_points": 0.2,
+            "loss_points_bounds": [
+              0.2,
+              0.2
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "first_20": {
+            "tasks": 100,
+            "rounds": 20,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 28,
+            "gains": 19,
+            "ties": 1953,
+            "observed_loss_points": 0.45,
+            "loss_points_bounds": [
+              0.45,
+              0.45
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "centered": {
+            "verdict": "PASS",
+            "rounds": 5,
+            "launches": 11,
+            "stake": "centered/1:a6ab505741ba81d0692cd5794170432d960752a7057d68e5a6ca2e5e9e5bde3e",
+            "held": false,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "PASS",
+            "rounds": 5,
+            "launches": 11,
+            "stake": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+            "held": false,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "PASS",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 200,
+          "margin_points": 2,
+          "first_10": {
+            "tasks": 200,
+            "rounds": 10,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 20,
+            "gains": 19,
+            "ties": 1961,
+            "observed_loss_points": 0.05,
+            "loss_points_bounds": [
+              0.05,
+              0.05
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "first_20": {
+            "tasks": 200,
+            "rounds": 20,
+            "pairs": 4000,
+            "candidate_errors": 0,
+            "losses": 41,
+            "gains": 34,
+            "ties": 3925,
+            "observed_loss_points": 0.175,
+            "loss_points_bounds": [
+              0.175,
+              0.175
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "centered": {
+            "verdict": "PASS",
+            "rounds": 5,
+            "launches": 11,
+            "stake": "centered/1:f5428d7c5443dbb393570c96a57b50b55ea6e4faca9cf3e18ee933ea2a07bcfa",
+            "held": false,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "PASS",
+            "rounds": 5,
+            "launches": 11,
+            "stake": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+            "held": false,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "PASS",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 200,
+          "margin_points": 3,
+          "first_10": {
+            "tasks": 200,
+            "rounds": 10,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 20,
+            "gains": 19,
+            "ties": 1961,
+            "observed_loss_points": 0.05,
+            "loss_points_bounds": [
+              0.05,
+              0.05
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "first_20": {
+            "tasks": 200,
+            "rounds": 20,
+            "pairs": 4000,
+            "candidate_errors": 0,
+            "losses": 41,
+            "gains": 34,
+            "ties": 3925,
+            "observed_loss_points": 0.175,
+            "loss_points_bounds": [
+              0.175,
+              0.175
+            ],
+            "always_loss_tasks": 0,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 1,
+            "repeated_gain_tasks": 0
+          },
+          "centered": {
+            "verdict": "PASS",
+            "rounds": 3,
+            "launches": 7,
+            "stake": "centered/1:fb36c77b7ea4530e33e6f1f63701948a50eeedadc1635b3192c0229b9eee8361",
+            "held": false,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "PASS",
+            "rounds": 3,
+            "launches": 7,
+            "stake": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+            "held": false,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "PASS",
+            "rounds": 10,
+            "launches": 20
+          }
+        }
+      ]
+    },
+    "oa-tool-swap": {
+      "all": {
+        "tasks": 500,
+        "rounds": 32,
+        "pairs": 16000,
+        "candidate_errors": 0,
+        "losses": 1851,
+        "gains": 988,
+        "ties": 13161,
+        "observed_loss_points": 5.39375,
+        "loss_points_bounds": [
+          5.39375,
+          5.39375
+        ],
+        "always_loss_tasks": 3,
+        "always_gain_tasks": 1,
+        "repeated_loss_tasks": 42,
+        "repeated_gain_tasks": 25
+      },
+      "replays": [
+        {
+          "tasks": 100,
+          "margin_points": 2,
+          "first_10": {
+            "tasks": 100,
+            "rounds": 10,
+            "pairs": 1000,
+            "candidate_errors": 0,
+            "losses": 94,
+            "gains": 76,
+            "ties": 830,
+            "observed_loss_points": 1.8,
+            "loss_points_bounds": [
+              1.8,
+              1.8
+            ],
+            "always_loss_tasks": 1,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 4,
+            "repeated_gain_tasks": 7
+          },
+          "first_20": {
+            "tasks": 100,
+            "rounds": 20,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 189,
+            "gains": 138,
+            "ties": 1673,
+            "observed_loss_points": 2.55,
+            "loss_points_bounds": [
+              2.55,
+              2.55
+            ],
+            "always_loss_tasks": 1,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 8,
+            "repeated_gain_tasks": 4
+          },
+          "centered": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 3,
+            "launches": 7,
+            "stake": "centered/1:7814a1d4a95d0a2ccb6d5d624e58a666e422f00d22398588e1b18ace50c4e9ad",
+            "held": true,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 3,
+            "launches": 7,
+            "stake": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+            "held": true,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 100,
+          "margin_points": 3,
+          "first_10": {
+            "tasks": 100,
+            "rounds": 10,
+            "pairs": 1000,
+            "candidate_errors": 0,
+            "losses": 94,
+            "gains": 76,
+            "ties": 830,
+            "observed_loss_points": 1.8,
+            "loss_points_bounds": [
+              1.8,
+              1.8
+            ],
+            "always_loss_tasks": 1,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 4,
+            "repeated_gain_tasks": 7
+          },
+          "first_20": {
+            "tasks": 100,
+            "rounds": 20,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 189,
+            "gains": 138,
+            "ties": 1673,
+            "observed_loss_points": 2.55,
+            "loss_points_bounds": [
+              2.55,
+              2.55
+            ],
+            "always_loss_tasks": 1,
+            "always_gain_tasks": 0,
+            "repeated_loss_tasks": 8,
+            "repeated_gain_tasks": 4
+          },
+          "centered": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 21,
+            "stake": "centered/1:a6ab505741ba81d0692cd5794170432d960752a7057d68e5a6ca2e5e9e5bde3e",
+            "held": true,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 21,
+            "stake": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+            "held": true,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 200,
+          "margin_points": 2,
+          "first_10": {
+            "tasks": 200,
+            "rounds": 10,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 197,
+            "gains": 140,
+            "ties": 1663,
+            "observed_loss_points": 2.85,
+            "loss_points_bounds": [
+              2.85,
+              2.85
+            ],
+            "always_loss_tasks": 2,
+            "always_gain_tasks": 1,
+            "repeated_loss_tasks": 10,
+            "repeated_gain_tasks": 11
+          },
+          "first_20": {
+            "tasks": 200,
+            "rounds": 20,
+            "pairs": 4000,
+            "candidate_errors": 0,
+            "losses": 402,
+            "gains": 259,
+            "ties": 3339,
+            "observed_loss_points": 3.575,
+            "loss_points_bounds": [
+              3.575,
+              3.575
+            ],
+            "always_loss_tasks": 2,
+            "always_gain_tasks": 1,
+            "repeated_loss_tasks": 15,
+            "repeated_gain_tasks": 8
+          },
+          "centered": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 15,
+            "launches": 31,
+            "stake": "centered/1:f5428d7c5443dbb393570c96a57b50b55ea6e4faca9cf3e18ee933ea2a07bcfa",
+            "held": true,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 15,
+            "launches": 31,
+            "stake": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+            "held": true,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 20
+          }
+        },
+        {
+          "tasks": 200,
+          "margin_points": 3,
+          "first_10": {
+            "tasks": 200,
+            "rounds": 10,
+            "pairs": 2000,
+            "candidate_errors": 0,
+            "losses": 197,
+            "gains": 140,
+            "ties": 1663,
+            "observed_loss_points": 2.85,
+            "loss_points_bounds": [
+              2.85,
+              2.85
+            ],
+            "always_loss_tasks": 2,
+            "always_gain_tasks": 1,
+            "repeated_loss_tasks": 10,
+            "repeated_gain_tasks": 11
+          },
+          "first_20": {
+            "tasks": 200,
+            "rounds": 20,
+            "pairs": 4000,
+            "candidate_errors": 0,
+            "losses": 402,
+            "gains": 259,
+            "ties": 3339,
+            "observed_loss_points": 3.575,
+            "loss_points_bounds": [
+              3.575,
+              3.575
+            ],
+            "always_loss_tasks": 2,
+            "always_gain_tasks": 1,
+            "repeated_loss_tasks": 15,
+            "repeated_gain_tasks": 8
+          },
+          "centered": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 6,
+            "launches": 13,
+            "stake": "centered/1:fb36c77b7ea4530e33e6f1f63701948a50eeedadc1635b3192c0229b9eee8361",
+            "held": true,
+            "flags": []
+          },
+          "sparse": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 6,
+            "launches": 13,
+            "stake": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+            "held": true,
+            "flags": []
+          },
+          "K10": {
+            "verdict": "INCONCLUSIVE",
+            "rounds": 10,
+            "launches": 20
+          }
+        }
+      ]
+    }
+  }
+}

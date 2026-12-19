@@ -683,7 +683,6 @@ def test_fx3_ascii_planner() -> None:
 )
 def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point: str) -> None:
     import io
-    import linecache
     import signal
     from types import FrameType
 
@@ -692,9 +691,11 @@ def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point:
     root = tmp_path / "cancel"
     interrupted_footer = point in ("footer", "closed-terminal")
     sig = signal.SIGTERM if point == "last-index-written" else signal.SIGINT
+    received: list[int] = []
 
     def caller(signum: int, frame: FrameType | None) -> None:
         assert signum == sig
+        received.append(signum)
         raise KeyboardInterrupt
 
     class Terminal(io.StringIO):
@@ -706,12 +707,13 @@ def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point:
             return super().write(value)
 
     def trace(frame: FrameType, event: str, arg: object) -> Any:
-        # The return immediately follows the flushed final transcript entry.
+        # The public function delegates to the launcher. Trace its actual
+        # normal return after the flushed index, independent of source layout.
         if (
             not interrupted_footer
-            and event == "line"
+            and event == "return"
             and frame.f_code is check_change.__code__
-            and linecache.getline(frame.f_code.co_filename, frame.f_lineno).strip() == "return code"
+            and type(arg) is int
         ):
             signal.raise_signal(sig)
         return trace
@@ -727,6 +729,7 @@ def test_fx3_late_signal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point:
         finally:
             sys.settrace(old_trace)
             signal.signal(sig, previous)
+    assert received == [sig]
     lines = (root / "verdict.txt").read_text().splitlines()
     assert change.CANCELLATION_LINE not in lines
     assert (lines[-1] == "  verdict.txt") == (not interrupted_footer)

@@ -31,6 +31,9 @@ from xml.etree import ElementTree
 
 import yaml
 
+from arci import centered, centered_v2
+from arci._change_history import decide_tuned as _decide_tuned
+from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change_budget import Budget, BudgetTracker
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
@@ -57,6 +60,17 @@ from arci.change_rule import (
     scope_line,
     task_warning,
 )
+from arci.change_tuned import (
+    CENTERED_V2_WARNING,
+    CENTERED_WARNING,
+    TunedDecision,
+    TunedRule,
+    parse_margin,
+    render_tuned,
+)
+from arci.change_tuned import assumptions as tuned_assumptions
+from arci.change_tuned import build_rule as build_tuned
+from arci.change_tuned import rule_line as tuned_line
 from arci.convert import neutral_jsonl, stream_text
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, claude_plugin_eval, promptfoo
@@ -89,6 +103,9 @@ from arci.suite_stats import (
 )
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
+ResearchRule = Literal["tuned", "bellman", "sparse", "centered", "centered-v2"]
+RegisteredRule = OutcomeRule | ChangeRule | IntervalRule | TunedRule
+RegisteredDecision = OutcomeDecision | ChangeDecision | IntervalDecision | TunedDecision
 ChangeFormat = ScoredFormat | Literal["promptfoo", "claude-plugin-eval"]
 ASSUMPTIONS = """Conditions for the campaign bound:
 Every round must rerun the agent with fresh answers. Matching outcomes alone cannot show a cache.
@@ -273,6 +290,14 @@ def _confirm_group_stopped(pgid: int) -> None:
         time.sleep(0.01)
 
 
+# POSIX supervision shared with the experimental paired runner.
+LaunchCancellation = _Cancellation
+require_exit_observer = _require_exit_observer
+leader_exited = _exited
+signal_group = _signal_group
+confirm_group_stopped = _confirm_group_stopped
+
+
 def _execute(
     argv: list[str],
     arm: Arm,
@@ -373,7 +398,7 @@ def _timestamp(value: str) -> Timestamp:
 
 
 @dataclass
-class _Campaign:
+class Campaign:
     root: Path
     commands: dict[Arm, list[str]]
     fmt: ChangeFormat
@@ -673,7 +698,7 @@ class _ForeignReader:
     versions: tuple[str, ...]
     suffix: str
     exit_codes: tuple[int, ...]
-    snapshot: Callable[[_Campaign, bytes, Arm, str], bytes]
+    snapshot: Callable[[Campaign, bytes, Arm, str], bytes]
     env: dict[str, str] = field(default_factory=dict)
 
 
@@ -684,7 +709,7 @@ FOREIGN_READERS = {
         promptfoo.TESTED_VERSIONS,
         "json",
         (0, 100),
-        _Campaign.promptfoo_snapshot,
+        Campaign.promptfoo_snapshot,
         {"PROMPTFOO_FAILED_TEST_EXIT_CODE": "100"},
     ),
     "claude-plugin-eval": _ForeignReader(
@@ -693,7 +718,7 @@ FOREIGN_READERS = {
         claude_plugin_eval.TESTED_VERSIONS,
         "json",
         (0,),
-        _Campaign.plugin_snapshot,
+        Campaign.plugin_snapshot,
     ),
 }
 
@@ -735,11 +760,11 @@ def _register(
     return discovered.model_copy(update={"fixed_before_runs": True})
 
 
-def _rule_digest(rule: OutcomeRule | ChangeRule | IntervalRule) -> str:
-    return rule.digest() if isinstance(rule, IntervalRule) else rule_sha256(rule)
+def _rule_digest(rule: RegisteredRule) -> str:
+    return rule.digest() if isinstance(rule, IntervalRule | TunedRule) else rule_sha256(rule)
 
 
-def _interval_options(
+def _rule_options(
     rule: str | None,
     margin: str | None,
     cap: int | None,
@@ -752,7 +777,7 @@ def _interval_options(
     example: bool,
     same: bool,
 ) -> tuple[str, str] | None:
-    """Refusals 1 to 5 and 8 of record 0030 that need no discovery; the two margins."""
+    """Check opt-in rule options before discovery and return the two interval margins if used."""
     if rule is None:
         given = [
             name
@@ -763,8 +788,26 @@ def _interval_options(
             verb = "require" if len(given) > 1 else "requires"
             raise ValueError(f"{' and '.join(given)} {verb} --rule interval")
         return None
+    if rule in ("tuned", "bellman", "sparse", "centered", "centered-v2"):
+        if margin is None or cap is None:
+            raise ValueError(f"--rule {rule} requires --margin and --max-rounds")
+        if floor is not None or critical or critical_margin is not None:
+            raise ValueError(f"--rule {rule} cannot be combined with floor or critical options")
+        if block_above is not None or pass_below is not None:
+            raise ValueError(f"--rule {rule} uses --margin only, not interval margins")
+        if example or same:
+            raise ValueError(f"--rule {rule} cannot be combined with --example or --same")
+        # Validate CLI spelling before launching discovery. Actual feasibility depends on N.
+        if rule in ("bellman", "sparse", "centered", "centered-v2"):
+            if cap != 20 or parse_margin(margin) not in ("1/50", "3/100"):
+                raise ValueError(f"--rule {rule} requires --max-rounds 20 and --margin .02 or .03")
+            if cluster not in (None, "none"):
+                raise ValueError(f"--rule {rule} requires independent pairs (--cluster none)")
+        else:
+            build_tuned("preflight", ("task",), cap, margin=margin, cluster=cluster or "none")
+        return None
     if rule != "interval":
-        raise ValueError("--rule must be interval")
+        raise ValueError("--rule must be interval, tuned, bellman, sparse, centered or centered-v2")
     refused = [
         name
         for name, value in (
@@ -867,14 +910,39 @@ def _register_interval(
     return rule
 
 
+def _tuned_plan(rule: TunedRule) -> list[str]:
+    floors = rule.floors()
+    lines = [tuned_line(rule)]
+    if rule.centered:
+        stop = (
+            centered_v2.stop_limit(len(rule.tasks), rule.margin_j // 2)
+            if rule.centered_v2
+            else centered.DESIGNS[len(rule.tasks), rule.margin_j // 2][1]
+        )
+        lines.append(
+            f"The {rule.name.capitalize()} policy stops by round {stop}, "
+            f"at most {1 + 2 * stop} launches including discovery."
+        )
+    for label, key in (
+        ("Earliest PASS", "earliest_pass_round"),
+        ("Earliest BLOCK", "earliest_block_round"),
+        ("PASS with all ties", "never_differs_pass_round"),
+    ):
+        value = floors[key]
+        when = "unreachable within cap" if value is None else f"round {value}"
+        lines.append(f"{label}: {when}.")
+    lines.append("These are extremes. The error tolerance applies to attempted arms at each look.")
+    return lines
+
+
 def _assess_prefix(
-    rule: OutcomeRule | ChangeRule | IntervalRule,
+    rule: RegisteredRule,
     rule_path: Path,
     fmt: ScoredFormat,
     prefix: list[dict[Arm, CapturedResult]],
-    previous: OutcomeDecision | ChangeDecision | IntervalDecision | None,
+    previous: RegisteredDecision | None,
     predecessor: Path | None,
-) -> OutcomeDecision | ChangeDecision | IntervalDecision:
+) -> RegisteredDecision:
     paths: dict[Arm, list[Path]] = {"baseline": [], "candidate": []}
     digests: dict[str, str] = {}
     for pair in prefix:
@@ -882,7 +950,11 @@ def _assess_prefix(
             capture.verify()
             paths[arm].append(capture.snapshot)
             digests[str(capture.snapshot)] = capture.digest
-    if isinstance(rule, IntervalRule):
+    if isinstance(rule, TunedRule):
+        decision = _decide_tuned(
+            rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
+        )
+    elif isinstance(rule, IntervalRule):
         decision = decide_interval(
             rule, paths["baseline"], paths["candidate"], fmt=fmt, previous=predecessor
         )
@@ -970,6 +1042,24 @@ def run_rounds(
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None = None,
 ) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]:
+    if isinstance(rule, TunedRule):
+        raise ValueError("unreleased change rule")
+    decision, identical = _run_registered(order, launch, rule, rule_path, fmt, save, count, tracker)
+    if isinstance(decision, TunedDecision):
+        raise ValueError("unreleased decision")
+    return decision, identical
+
+
+def _run_registered(
+    order: Sequence[tuple[Arm, Arm]],
+    launch: Callable[[Arm, int], LaunchResult],
+    rule: RegisteredRule,
+    rule_path: Path,
+    fmt: ScoredFormat,
+    save: Callable[[int, bytes], None],
+    count: Callable[[int, int, int], None],
+    tracker: BudgetTracker | None = None,
+) -> tuple[RegisteredDecision | None, bool]:
     prefix: list[dict[Arm, CapturedResult]] = []
     identical = True
     previous = None
@@ -989,7 +1079,11 @@ def run_rounds(
         decision = _assess_prefix(rule, rule_path, fmt, prefix, previous, predecessor)
         save(number, (decision.model_dump_json(indent=2) + "\n").encode())
         predecessor = rule_path.parent / f"round-{number:03d}/decision.json"
-        if decision.verdict is not Verdict.INCONCLUSIVE or number == len(order):
+        if (
+            decision.verdict is not Verdict.INCONCLUSIVE
+            or number == len(order)
+            or (isinstance(decision, TunedDecision) and decision.held)
+        ):
             return decision, identical
         previous = decision
     raise ValueError("empty round plan")
@@ -1051,7 +1145,7 @@ def ledger_warning(limit: int, floors: dict[str, int | None]) -> str | None:
 
 
 def _run(
-    campaign: _Campaign,
+    campaign: Campaign,
     baseline: str,
     candidate: str,
     margin: str,
@@ -1065,21 +1159,68 @@ def _run(
     v2: bool,
     interval: tuple[str, str] | None = None,
     ledger_limit: int | None = None,
+    single_margin: ResearchRule | None = None,
 ) -> int:
-    # The interval rule has no --margin; _interval_options has checked its options.
-    min_pairs = 0 if interval else _check_margin_and_cap(margin, cap)
+    # The opt-in rules have already validated their options before discovery.
+    min_pairs = 0 if interval or single_margin else _check_margin_and_cap(margin, cap)
     _require_exit_observer()
     if campaign.tracker:
         campaign.tracker.start()
     discovery = campaign.launch("baseline", 0)
+    if campaign.tracker and campaign.tracker.opening is not None:
+        from arci.low_campaign import run
+
+        tasks = list(_register(discovery, "jsonl", margin, 20, v2=True).tasks)
+        code = run(
+            campaign,
+            tasks,
+            discovery[0].digest,
+            baseline,
+            candidate,
+            margin,
+            emit,
+            campaign.tracker.opening,
+        )
+        _pass_counts(campaign, emit)
+        _launch_record(campaign, emit)
+        return code
     if cap is None:
         # Each round contributes one pair per task to the all-ties floor.
         n = len(discovery[1])
         cap = max(
             default_max_rounds(n), min_pairs if cluster == "round" else (min_pairs + n - 1) // n
         )
-    registered: OutcomeRule | ChangeRule | IntervalRule
-    if interval:
+    registered: RegisteredRule
+    if single_margin:
+        if single_margin in ("bellman", "sparse", "centered", "centered-v2") and len(
+            discovery[1]
+        ) not in (
+            100,
+            200,
+        ):
+            raise ValueError(f"--rule {single_margin} requires 100 or 200 registered tasks")
+        base = _register(discovery, campaign.scored_format, "1/10", cap, v2=True)
+        registered = build_tuned(
+            base.suite_id,
+            base.tasks,
+            cap,
+            margin=margin,
+            cluster=cluster or "none",
+            score=base.score,
+            pass_at_least=base.pass_at_least,
+            bellman=single_margin == "bellman",
+            sparse=single_margin == "sparse",
+            centered=single_margin == "centered",
+            centered_v2=single_margin == "centered-v2",
+        )
+        try:
+            registered.check_plan()
+        except SuitePlanError:
+            for line in _tuned_plan(registered):
+                emit(line)
+            raise
+        fields = registered.rule_fields()
+    elif interval:
         registered = _register_interval(discovery, campaign.scored_format, cap, interval, emit)
         fields = registered.rule_fields()
     else:
@@ -1091,23 +1232,37 @@ def _run(
         fields = rule_fields(registered)
     rule_path = campaign.root / "rule.yaml"
     campaign.register(rule_path.name, yaml.safe_dump(fields, sort_keys=False))
-    rule = load_registered_rule(rule_path) if v2 else load_rule(rule_path)
+    rule = (
+        _load_research_rule(rule_path)
+        if single_margin
+        else load_registered_rule(rule_path)
+        if v2
+        else load_rule(rule_path)
+    )
     if rule != registered:
         raise ValueError("registered rule differs from captured discovery rule")
     digest = _rule_digest(rule)
     campaign.register("rule.sha256", digest + "\n")
     order = [arm_order(digest, 0, r) for r in range(1, rule.max_rounds + 1)]
     # Record 0030: a plan of the interval rule has no margin key.
-    terms: dict[str, object] = (
-        dict(
+    terms: dict[str, object]
+    if isinstance(rule, TunedRule):
+        terms = dict(
+            rule=rule.name,
+            margin=rule.margin,
+            cluster=rule.cluster,
+            stake=rule.stake,
+            max_error_rate=rule.max_error_rate,
+        )
+    elif isinstance(rule, IntervalRule):
+        terms = dict(
             rule="interval",
             block_above=rule.block_above,
             pass_below=rule.pass_below,
             stake_64ths=rule.stake_64ths,
         )
-        if isinstance(rule, IntervalRule)
-        else dict(margin=rule.margin)
-    )
+    else:
+        terms = dict(margin=rule.margin)
     plan: dict[str, object] = dict(
         baseline=baseline,
         candidate=candidate,
@@ -1141,7 +1296,10 @@ def _run(
         f"at most {1 + 2 * rule.max_rounds} launches including discovery."
     )
     floors: dict[str, int | None] | None = None
-    if isinstance(rule, IntervalRule):
+    if isinstance(rule, TunedRule):
+        for line in _tuned_plan(rule):
+            emit(line)
+    elif isinstance(rule, IntervalRule):
         floors = rule.floors()
         for line in _interval_plan(rule, floors):
             emit(line)
@@ -1186,16 +1344,29 @@ def _run(
         return 0
 
     campaign.tasks = frozenset(rule.tasks)
-    decision, identical = run_rounds(
-        order,
-        campaign.launch,
-        rule,
-        rule_path,
-        campaign.scored_format,
-        campaign.save_decision,
-        campaign.count_round,
-        campaign.tracker,
-    )
+    if isinstance(rule, TunedRule):
+        decision, identical = _run_registered(
+            order,
+            campaign.launch,
+            rule,
+            rule_path,
+            campaign.scored_format,
+            campaign.save_decision,
+            campaign.count_round,
+            campaign.tracker,
+        )
+    else:
+        decision, identical = run_rounds(
+            order,
+            campaign.launch,
+            rule,
+            rule_path,
+            campaign.scored_format,
+            campaign.save_decision,
+            campaign.count_round,
+            campaign.tracker,
+        )
+
     campaign.verify()
     campaign.verify_results()
     emit("arci check-change verdict")
@@ -1204,6 +1375,8 @@ def _run(
             "stopped by budget" if decision else "stopped by budget before any evaluated round"
         )
         emit(f"{campaign.stop_reason}: {', '.join(campaign.tracker.reasons)}")
+    elif isinstance(decision, TunedDecision) and decision.stop_reason is not None:
+        campaign.stop_reason = decision.stop_reason
     elif decision:
         campaign.stop_reason = {
             Verdict.PASS: "crossing",
@@ -1221,7 +1394,9 @@ def _run(
     else:
         points = 100 * parse_rational(rule.margin)
         loss = rule.margin + (f", {points} points" if points.denominator == 1 else "")
-    if isinstance(decision, IntervalDecision):
+    if isinstance(decision, TunedDecision):
+        emit(render_tuned(decision))
+    elif isinstance(decision, IntervalDecision):
         emit(render_interval(decision))
     elif isinstance(decision, ChangeDecision):
         emit(render_change(decision))
@@ -1294,7 +1469,7 @@ def _with_scope_line(block: str, decision: OutcomeDecision, tasks: int) -> str:
     return "\n".join(lines)
 
 
-def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:
+def _pass_counts(campaign: Campaign, emit: Callable[[str], None]) -> None:
     n = campaign.completed_pairs
     if n:
         emit(
@@ -1303,7 +1478,7 @@ def _pass_counts(campaign: _Campaign, emit: Callable[[str], None]) -> None:
         )
 
 
-def _launch_record(campaign: _Campaign, emit: Callable[[str], None]) -> None:
+def _launch_record(campaign: Campaign, emit: Callable[[str], None]) -> None:
     reader = FOREIGN_READERS.get(campaign.fmt)
     if (
         reader
@@ -1358,10 +1533,103 @@ def check_change(
     ledger: Path | None = None,
     campaign_id: str | None = None,
 ) -> int:
+    if rule not in (None, "interval", "low-disagreement"):
+        print("arci check-change verdict")
+        print(ERROR_SENTENCE)
+        print("--rule must be interval or low-disagreement")
+        return 3
+    return _launch_campaign(
+        baseline=baseline,
+        candidate=candidate,
+        fmt=fmt,
+        margin=margin,
+        max_rounds=max_rounds,
+        timeout_seconds=timeout_seconds,
+        out_dir=out_dir,
+        plan_only=plan_only,
+        cluster=cluster,
+        floor=floor,
+        critical=critical,
+        critical_margin=critical_margin,
+        max_launches=max_launches,
+        max_minutes=max_minutes,
+        max_cost_usd=max_cost_usd,
+        provenance=provenance,
+        example=example,
+        same=same,
+        judge_check=judge_check,
+        rule=rule,
+        block_above=block_above,
+        pass_below=pass_below,
+        ledger=ledger,
+        campaign_id=campaign_id,
+    )
+
+
+def _launch_campaign(
+    *,
+    baseline: str | None,
+    candidate: str | None,
+    fmt: ChangeFormat,
+    margin: str | None,
+    max_rounds: int | None,
+    timeout_seconds: float,
+    out_dir: str | None,
+    plan_only: bool,
+    cluster: Cluster | None = None,
+    floor: str | None = None,
+    critical: Sequence[str] = (),
+    critical_margin: str | None = None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    provenance: bool = False,
+    example: bool = False,
+    same: bool = False,
+    judge_check: Sequence[str] | None = None,
+    rule: str | None = None,
+    block_above: str | None = None,
+    pass_below: str | None = None,
+    ledger: Path | None = None,
+    campaign_id: str | None = None,
+) -> int:
+    if rule == "low-disagreement":
+        if (
+            ledger is None
+            or not provenance
+            or fmt != "jsonl"
+            or cluster not in (None, "none")
+            or max_rounds not in (None, 20)
+            or margin is None
+            or critical
+            or judge_check
+            or any(
+                v is not None
+                for v in (
+                    floor,
+                    critical_margin,
+                    max_launches,
+                    max_minutes,
+                    max_cost_usd,
+                    block_above,
+                    pass_below,
+                )
+            )
+        ):
+            print(
+                "ERROR: low-disagreement requires an enrolled ledger, --provenance, "
+                "unclustered JSONL, explicit margin and 20 rounds without overrides.",
+                file=sys.stderr,
+            )
+            return 3
+        max_rounds = 20
     if (ledger is None) != (campaign_id is None):
         print("ERROR: --ledger and --campaign-id must be used together.", file=sys.stderr)
         return 3
     if ledger is not None:
+        if rule not in (None, "interval", "low-disagreement"):
+            print("ERROR: historical research rules cannot enter the ledger.", file=sys.stderr)
+            return 3
         if plan_only or example or same:
             print("ERROR: the ledger requires an evaluated, non-example campaign.", file=sys.stderr)
             return 3
@@ -1378,8 +1646,8 @@ def check_change(
         max_cost_usd,
         provenance,
     )
-    # Record 0030: a campaign of the interval rule uses the version-2 campaign format.
-    v2 = v2 or rule == "interval" or ledger is not None
+    # Opt-in rules and ledger campaigns require sealed version-2 evidence.
+    v2 = v2 or rule is not None or ledger is not None
     cancellation = _Cancellation()
     try:
         with cancellation.listen_v2() if v2 else nullcontext():
@@ -1468,8 +1736,13 @@ def _check_change(
     campaign_id: str | None = None,
 ) -> int:
     try:
-        interval = _interval_options(
-            rule,
+        low = rule == "low-disagreement"
+        if low and (
+            margin is None or parse_rational(margin) not in (Fraction(1, 50), Fraction(3, 100))
+        ):
+            raise ValueError("low-disagreement supports only 2 or 3 percentage points")
+        interval = _rule_options(
+            None if low else rule,
             margin,
             max_rounds,
             block_above,
@@ -1528,7 +1801,10 @@ def _check_change(
             raise ValueError("--timeout-seconds must be positive and finite")
         if out_dir is not None and os.path.lexists(out_dir):
             Path(out_dir).absolute().mkdir(parents=True)  # raises the usual "File exists"
-        if (judge_check or ledger is not None) and interval is None:
+        single_margin: ResearchRule | None = (
+            rule if rule in ("tuned", "bellman", "sparse", "centered", "centered-v2") else None
+        )
+        if (judge_check or ledger is not None) and interval is None and single_margin is None:
             _check_margin_and_cap(margin, max_rounds)
         if judge_check:
             refused = _refuse_on_judge(judge_check)
@@ -1551,6 +1827,7 @@ def _check_change(
             critical_margin=critical_margin,
             v2=v2,
             interval=interval,
+            single_margin=single_margin,
             environment=environment,
             example=example,
         )
@@ -1560,7 +1837,7 @@ def _check_change(
             if budget is None or campaign_id is None:
                 raise ValueError("missing ledger identity or launch budget")
             _require_exit_observer()
-            return run_with_ledger(ledger, campaign_id, budget, out_dir, execute)
+            return run_with_ledger(ledger, campaign_id, budget, out_dir, execute, low=low)
         tracker = BudgetTracker(budget) if budget is not None else None
         root = campaign_directory(out_dir)
     except (ValueError, OSError) as exc:
@@ -1601,11 +1878,12 @@ def _write_campaign(
     critical_margin: str | None,
     v2: bool,
     interval: tuple[str, str] | None,
+    single_margin: ResearchRule | None,
     environment: dict[str, object] | None,
     example: bool,
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
-    campaign = _Campaign(
+    campaign = Campaign(
         root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
     )
     digest: str | None = None
@@ -1643,6 +1921,7 @@ def _write_campaign(
                             ledger_limit=(
                                 tracker.budget.max_launches if destination and tracker else None
                             ),
+                            single_margin=single_margin,
                         )
                         if plan_only:
                             _launch_record(campaign, emit)
@@ -1670,7 +1949,15 @@ def _write_campaign(
             code = run_campaign()
             if tracker and tracker.started:
                 emit("Budget summary: " + json.dumps(tracker.summary(), sort_keys=True))
-            if interval:
+            if tracker and tracker.opening is not None:
+                emit(ASSUMPTIONS)
+            elif single_margin is not None:
+                if single_margin in ("centered", "centered-v2") and plan_only:
+                    emit(
+                        CENTERED_V2_WARNING if single_margin == "centered-v2" else CENTERED_WARNING
+                    )
+                emit(tuned_assumptions(cluster or "none"))
+            elif interval:
                 emit(interval_assumptions())
             else:
                 emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)

@@ -1,0 +1,415 @@
+{
+  "agentstats": "0.14.0",
+  "batch": 2000,
+  "calibration_sha256": "9cccfd0e775b7fdca8c95f3357f39cb96e3104e1264fd8520c1af05114de402d",
+  "cells": {
+    "B/200/2/3": {
+      "alternative": {
+        "draw_sha256": "ab40e02e294d41c6ff17377bb9a6ebcf072a948fb8fca914c95b9d5584c354da",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              397,
+              668
+            ],
+            "counts": [
+              156,
+              232281,
+              67563
+            ],
+            "pass_interval": [
+              222776,
+              227657
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              429,
+              709
+            ],
+            "counts": [
+              167,
+              255711,
+              44122
+            ],
+            "pass_interval": [
+              145012,
+              149151
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              397,
+              668
+            ],
+            "counts": [
+              156,
+              255722,
+              44122
+            ],
+            "pass_interval": [
+              145012,
+              149151
+            ]
+          }
+        },
+        "seed": "67a1fb04150a63e38cafd230eac095f530e1d741b1b37f3abac1b367c1b58933"
+      },
+      "diffuse": {
+        "draw_sha256": "35fbeb63e3e325c19a61752c97e47fce33cc567000bcc733a49a0cdeb6601963",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              17935,
+              19521
+            ],
+            "counts": [
+              5615,
+              286142,
+              8243
+            ],
+            "pass_interval": [
+              26532,
+              28444
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              19022,
+              20654
+            ],
+            "counts": [
+              5948,
+              289904,
+              4148
+            ],
+            "pass_interval": [
+              13155,
+              14522
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              17935,
+              19521
+            ],
+            "counts": [
+              5615,
+              290237,
+              4148
+            ],
+            "pass_interval": [
+              13155,
+              14522
+            ]
+          }
+        },
+        "seed": "593980f623f049626543045185bad411b4304f5830199a7330bbe8454239fa1a"
+      },
+      "witness": {
+        "draw_sha256": "188e3c1bd9ef1b18443256468dad6863ccf4eb11dcf9f879a2c017e94da64dcd",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              18017,
+              19606
+            ],
+            "counts": [
+              5640,
+              286007,
+              8353
+            ],
+            "pass_interval": [
+              26892,
+              28817
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              19026,
+              20657
+            ],
+            "counts": [
+              5949,
+              289950,
+              4101
+            ],
+            "pass_interval": [
+              13002,
+              14362
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              18017,
+              19606
+            ],
+            "counts": [
+              5640,
+              290259,
+              4101
+            ],
+            "pass_interval": [
+              13002,
+              14362
+            ]
+          }
+        },
+        "seed": "09e962e5a7eef923aa8e32b8b111bd047fc35075bb854f602b800c5b07578e5e"
+      }
+    },
+    "D/200/2/3": {
+      "alternative": {
+        "draw_sha256": "4199de82cc373376b4664e0c547881595eb43f85d1b48f051c15cb8749b4c117",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              42,
+              156
+            ],
+            "counts": [
+              26,
+              191271,
+              108703
+            ],
+            "pass_interval": [
+              359539,
+              365154
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              68,
+              203
+            ],
+            "counts": [
+              37,
+              229187,
+              70776
+            ],
+            "pass_interval": [
+              233446,
+              238407
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              42,
+              156
+            ],
+            "counts": [
+              26,
+              229198,
+              70776
+            ],
+            "pass_interval": [
+              233446,
+              238407
+            ]
+          }
+        },
+        "seed": "85d274463ce55c3dc19546f6a41d11a83b8cc0078d61290b91aff7dd0f78b6d7"
+      },
+      "diffuse": {
+        "draw_sha256": "f2705f2cfe869be76c999af53bbc116cb9af93dc35a01047a49821bc6045ab93",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              15065,
+              16525
+            ],
+            "counts": [
+              4735,
+              285352,
+              9913
+            ],
+            "pass_interval": [
+              32009,
+              34100
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              19571,
+              21225
+            ],
+            "counts": [
+              6116,
+              289723,
+              4161
+            ],
+            "pass_interval": [
+              13197,
+              14566
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              15065,
+              16525
+            ],
+            "counts": [
+              4735,
+              291104,
+              4161
+            ],
+            "pass_interval": [
+              13197,
+              14566
+            ]
+          }
+        },
+        "seed": "d7412fa7850f9f46a204d72d1615104bf702627dcd1f17fb165d531e92451aec"
+      },
+      "witness": {
+        "draw_sha256": "ecc40d56742bc936c209300b4c08f1861345208c2557ab78cd0cb48204376e73",
+        "methods": {
+          "K10": {
+            "block_interval": [
+              14612,
+              16051
+            ],
+            "counts": [
+              4596,
+              285455,
+              9949
+            ],
+            "pass_interval": [
+              32127,
+              34222
+            ]
+          },
+          "both_law": {
+            "block_interval": [
+              18960,
+              20589
+            ],
+            "counts": [
+              5929,
+              289749,
+              4322
+            ],
+            "pass_interval": [
+              13721,
+              15116
+            ]
+          },
+          "contract_law": {
+            "block_interval": [
+              14612,
+              16051
+            ],
+            "counts": [
+              4596,
+              291082,
+              4322
+            ],
+            "pass_interval": [
+              13721,
+              15116
+            ]
+          }
+        },
+        "seed": "84bb76654a1e2bac7084233117b22511aa0dcae507d8a3260c97f4388d9f2332"
+      }
+    }
+  },
+  "domain": "low-frontier/witness-diagnostic/1",
+  "draws_per_scenario": 300000,
+  "order": [
+    "BLOCK",
+    "INCONCLUSIVE",
+    "PASS"
+  ],
+  "ten_round_comparison": {
+    "B/200/2/3": {
+      "K10": {
+        "efficiency_interval": [
+          950646,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          229688,
+          229708
+        ],
+        "fixed_oracle_interval": [
+          225086,
+          234342
+        ]
+      },
+      "both_law": {
+        "efficiency_interval": [
+          937933,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          149977,
+          149992
+        ],
+        "fixed_oracle_interval": [
+          145413,
+          154608
+        ]
+      },
+      "contract_law": {
+        "efficiency_interval": [
+          937933,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          149977,
+          149992
+        ],
+        "fixed_oracle_interval": [
+          145413,
+          154608
+        ]
+      }
+    },
+    "D/200/2/3": {
+      "K10": {
+        "efficiency_interval": [
+          968934,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          365539,
+          365562
+        ],
+        "fixed_oracle_interval": [
+          360065,
+          371067
+        ]
+      },
+      "both_law": {
+        "efficiency_interval": [
+          946970,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          240342,
+          240362
+        ],
+        "fixed_oracle_interval": [
+          234282,
+          246519
+        ]
+      },
+      "contract_law": {
+        "efficiency_interval": [
+          946970,
+          1000000
+        ],
+        "fixed_oracle_at_estimate": [
+          240342,
+          240362
+        ],
+        "fixed_oracle_interval": [
+          234282,
+          246519
+        ]
+      }
+    }
+  },
+  "units_per_one": 1000000
+}

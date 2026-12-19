@@ -1,0 +1,87 @@
+# Build arcievals.com
+
+Run from a full checkout with Node 24 and Chrome. Use a new directory outside the checkout.
+
+```sh
+node compare/public-site/build.mjs "$OUTPUT"
+node compare/public-site/browser-checks.mjs "$OUTPUT"
+```
+
+The first command emits the complete static site. The second serves the eleven pages
+on loopback, blocks external requests and tests three viewport widths with a
+disposable Chrome profile. The browser driver comes from the same pinned Git
+history as the Compare tests. The Linux CI job runs both commands.
+
+## Sources
+
+The previous deployment was a direct upload. Its public HTML is the source
+for the templates here. The build checks unchanged inputs against the
+[original inventory](../preview-v4/baseline-v1.json). The [updated hashes](template-pins.json)
+cover the public pages edited since that capture. Keep the historical pins intact.
+Compare, Switch and Plan share one application. It opens the worked example for
+old review links and contains no enquiry form. When editing the application,
+review the script diff, update its CSP hash and verify all three generated pages
+before updating their template hashes. Run the browser checks on the output.
+
+The CSV and Terminal-Bench counts come from the two repository fixtures. The
+explorer recomputes the reviewed aggregate from the frozen selection inputs and
+checks it against the bundled record. The [research page](research.mjs) and its
+CSV read the two published plugin reports through [a checked loader](plugin-runs.mjs).
+The chart uses the printed evidence scores and performs no new statistical test.
+Playback advances one recorded round per second after the user presses Play.
+It pauses on manual navigation or when the tab goes into the background.
+The static tables work without JavaScript. The separate GIF is download-only
+so the browser does not fetch or animate it when loading the page.
+Regenerate it with `node compare/public-site/animate.mjs --write` and check
+the crossing at round 11 against the first report. The task tables on the
+homepage and in the case study preserve the original order of all five trials.
+The selected report and round can be shared with a URL such as
+`/research/?run=v1-v3&round=10`. No private files or future draws are read. The site retains the original Google verification tag.
+There are no analytics scripts or remote fonts.
+
+## Leaderboard audit
+
+The working paper at `/research/agent-evaluation-audit/` requires
+`research/audit/PAPER.md`, `paper.pdf`, `results.json`, `upstream.json` and `pairs.csv`.
+The [loader](audit-data.mjs) verifies the reviewed results digest, source CSV
+archive, upstream receipt and pair export. It reconciles the individual submissions, replay
+totals in both directions and A/A counts. Reproduce the tables with
+`python -B -m research.audit` from an installed research checkout before
+reviewing an intentional change to that digest. Keep the release flags false.
+
+The page and the downloadable `arci-audit-public/1` JSON share a public projection.
+Submission names accompany task scores, missing-grade counts and pair comparisons.
+The page shows timing checks and self-comparisons in aggregate. The full research
+receipt, permutation counts and individual timing records stay out of the site.
+The [publication checks](audit-checks.mjs) verify the fields in both outputs
+and compare them against the reviewed results. Never copy the research directory
+directly to the site.
+
+The initial comparison, timing tables and replay counts work without JavaScript.
+The browser checks also exercise pair selection, keyboard task inspection,
+all three multiplicity settings, missing grades, margins and replay truncation.
+To review offline, keep all seven files in the generated
+`research/agent-evaluation-audit/` directory together and open `index.html`.
+The final browser check repeats the controls and checks download paths from
+that local file. The working paper and preview require separate approval
+for publication.
+
+To regenerate the chart images after an intentional content change, run
+`node compare/public-site/card.mjs --write terminal-bench`, then run it for
+`selection` and `research`. Review all three 1200 × 630
+images against the source data. For the audit card, use
+`node compare/public-site/card.mjs --write audit` and check the 89 task
+symbols against the same two fixtures. Font rasterization varies by platform.
+
+## Deploy and verify
+
+Upload only the contents of the new output directory, including the 404 page,
+headers and redirects. Do not upload this source directory, the private preview,
+the legacy four-route staging tree or any capture logs. Keep a known-good
+deployment for rollback. Check HTML and asset hashes, canonical URLs, headers,
+legacy redirects, a missing URL, the downloads and every URL in the sitemap
+after deployment. Verify the homepage and evidence URL in Search Console.
+Search impressions and clicks are separate from successful sitemap submission.
+
+The simulator is a selection record. Publishing this site neither changes the
+released CLI nor qualifies a policy for live deployment.

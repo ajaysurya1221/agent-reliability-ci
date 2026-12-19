@@ -1,0 +1,259 @@
+{
+  "stage": "synthetic_development",
+  "qualified": false,
+  "live_authorized": false,
+  "eligible_for_ci": false,
+  "seed": "arci-audit/synthetic-development/1",
+  "campaigns_per_case": 2048,
+  "tasks": 89,
+  "rounds": 5,
+  "margin": "1/20",
+  "pilot": "9/50",
+  "fixed_q": "9/32",
+  "designs": {
+    "released": "b9603bdd71b7dd308113a996110d6365c9a40f112631ebf458599dca197470df",
+    "c1": "9bcc5e73615121bb3f4247541a19f78be15c7cc90b8a5ea668c9fa4a9c7bdafa",
+    "c2": "f79840d6615fba9e5aff9ca3068203f3ee18ccbdc286ad47e77168f92acfc4e6",
+    "terminal": "78acc71591575d443403d296eec8e38e2a45d909d58ffdc1efa8d50e455d9795",
+    "hinge": "54416fbab2d2dfa080e922e2dc7c873bb10c5adb1e9a0d4a82532e7a620243b9",
+    "simplex": "5b0978544edb89bf2c7e3ebddbed9c609d86dfceb6affdefc277f32194a4d876"
+  },
+  "cases": {
+    "unchanged": {
+      "loss": "0",
+      "methods": {
+        "released": {
+          "PASS": 738,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1310,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 806340,
+          "launches": 20168
+        },
+        "c1": {
+          "PASS": 878,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1170,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 808120,
+          "launches": 20208
+        },
+        "c2": {
+          "PASS": 882,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1166,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 806518,
+          "launches": 20172
+        },
+        "terminal": {
+          "PASS": 803,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1245,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "hinge": {
+          "PASS": 803,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1245,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "simplex": {
+          "PASS": 893,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1155,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        }
+      }
+    },
+    "boundary": {
+      "loss": "1/20",
+      "methods": {
+        "released": {
+          "PASS": 10,
+          "BLOCK": 13,
+          "INCONCLUSIVE": 2025,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 906643,
+          "launches": 22422
+        },
+        "c1": {
+          "PASS": 13,
+          "BLOCK": 15,
+          "INCONCLUSIVE": 2020,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 907622,
+          "launches": 22444
+        },
+        "c2": {
+          "PASS": 12,
+          "BLOCK": 14,
+          "INCONCLUSIVE": 2022,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 907800,
+          "launches": 22448
+        },
+        "terminal": {
+          "PASS": 8,
+          "BLOCK": 7,
+          "INCONCLUSIVE": 2033,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "hinge": {
+          "PASS": 8,
+          "BLOCK": 7,
+          "INCONCLUSIVE": 2033,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "simplex": {
+          "PASS": 12,
+          "BLOCK": 8,
+          "INCONCLUSIVE": 2028,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        }
+      }
+    },
+    "regression": {
+      "loss": "1/10",
+      "methods": {
+        "released": {
+          "PASS": 0,
+          "BLOCK": 527,
+          "INCONCLUSIVE": 1521,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 833663,
+          "launches": 20782
+        },
+        "c1": {
+          "PASS": 0,
+          "BLOCK": 673,
+          "INCONCLUSIVE": 1375,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 833485,
+          "launches": 20778
+        },
+        "c2": {
+          "PASS": 0,
+          "BLOCK": 644,
+          "INCONCLUSIVE": 1404,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 839270,
+          "launches": 20908
+        },
+        "terminal": {
+          "PASS": 0,
+          "BLOCK": 574,
+          "INCONCLUSIVE": 1474,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "hinge": {
+          "PASS": 0,
+          "BLOCK": 574,
+          "INCONCLUSIVE": 1474,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "simplex": {
+          "PASS": 0,
+          "BLOCK": 667,
+          "INCONCLUSIVE": 1381,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        }
+      }
+    },
+    "sparse_boundary": {
+      "loss": "1/20",
+      "methods": {
+        "released": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "c1": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "c2": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "terminal": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "hinge": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        },
+        "simplex": {
+          "PASS": 0,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 2048,
+          "ERROR": 0,
+          "double_hit": 0,
+          "pairs": 911360,
+          "launches": 22528
+        }
+      }
+    }
+  }
+}

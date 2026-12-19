@@ -1,0 +1,779 @@
+{
+  "eligible_for_ci": false,
+  "experiments": [
+    {
+      "canonical_sha256": "818b9ece515fa1cbd83c34da2716a8bb747f4a8d02153b7384f6741cc1dc1961",
+      "command": "python -m bench.night_stop_seek --n 100 --m 2 --reps 800 --steps 140 --out bench/night_stop_stakes.json",
+      "file": "night_stop_stakes.json",
+      "trials": 685
+    },
+    {
+      "canonical_sha256": "d72c3fbb9774cb0e566e3ca4b4faac00ac71cdc806a551de3cbf6d6f19f917ee",
+      "command": "python -m bench.night_stop_seek --n 100 --m 3 --reps 700 --steps 85 --out bench/night_stop_stakes_100_3.json",
+      "file": "night_stop_stakes_100_3.json",
+      "trials": 455
+    },
+    {
+      "canonical_sha256": "6308046e6333e50d0f2a1aea87467a0f12f8d671ad825e549ae6967e9e04c074",
+      "command": "python -m bench.night_stop_seek --n 200 --m 2 --reps 700 --steps 85 --out bench/night_stop_stakes_200_2.json",
+      "file": "night_stop_stakes_200_2.json",
+      "trials": 456
+    },
+    {
+      "canonical_sha256": "0d97f916ca4f438d1209fa96ff701e3bd882029f5d4db1cbe56bf2362d3e81f3",
+      "command": "python -m bench.night_stop_fit --n 100 --m 2 --domain adjusted-01 --reps 3000 --synthetic 800 --screen 2000 --stress-budget 18.3 --extra 400 --variants all blind regular --out bench/night_stop_dev_100_2.json",
+      "file": "night_stop_dev_100_2.json",
+      "trials": 3
+    },
+    {
+      "canonical_sha256": "07d9b97707a67e3bc910e0ddb5308870ee77d6988abae13960fdeed2511bad26",
+      "command": "python -m bench.night_stop_fit --n 100 --m 3 --domain adjusted-01 --reps 3000 --synthetic 800 --screen 2000 --stress-budget 18.3 --extra 400 --variants all blind regular --out bench/night_stop_dev_100_3.json",
+      "file": "night_stop_dev_100_3.json",
+      "trials": 3
+    },
+    {
+      "canonical_sha256": "7bf855dd54b7e4be02d07ab375ca7b3a4cef88ed74768346898a5b7aecae01ee",
+      "command": "python -m bench.night_stop_fit --n 200 --m 2 --domain adjusted-01 --reps 3000 --synthetic 800 --screen 2000 --stress-budget 18.3 --extra 400 --variants all blind regular --out bench/night_stop_dev_200_2.json",
+      "file": "night_stop_dev_200_2.json",
+      "trials": 3
+    },
+    {
+      "canonical_sha256": "66b4e7c4b459e22dd983304cb96fc08157c3c28e44293766f82ad7ec75abc292",
+      "command": "python -m bench.night_stop_fit --n 200 --m 3 --domain adjusted-01 --reps 3000 --synthetic 800 --screen 2000 --stress-budget 18.3 --extra 400 --variants all blind regular --out bench/night_stop_dev_200_3.json",
+      "file": "night_stop_dev_200_3.json",
+      "trials": 3
+    },
+    {
+      "canonical_sha256": "c4ecc8cc2fb2e4c01c10353bb52dcea1151de1460d637d049612ab93d4350f91",
+      "command": "python -m bench.night_stop_extend --n 100 --m 2 --domain extended-01 --reps 1400 --synthetic 350 --screen 1100 --budget 18.86 --stress-budget 17.8 --steps 21 --additional 300 --extra 350 --variants arms base direction support --out bench/night_stop_ext_100_2.json",
+      "file": "night_stop_ext_100_2.json",
+      "trials": 4
+    },
+    {
+      "canonical_sha256": "4d7fbdb00deb77e0350e9f2b22ab2bed07686dcd5ca078429a0287695914b453",
+      "command": "python -m bench.night_stop_extend --n 100 --m 2 --domain prioritized-02 --reps 2600 --synthetic 700 --screen 2050 --budget 18.9 --stress-budget 18.2 --steps 26 --additional 620 --extra 510 --variants focus-arms focus-rare focus-support light-rare light-support --out bench/night_stop_ext_100_2_f.json",
+      "file": "night_stop_ext_100_2_f.json",
+      "trials": 5
+    },
+    {
+      "canonical_sha256": "f9b7ebfa5dad22ffce65147da19b62c4cf890072ca84f1ff55b392b64c5e5441",
+      "command": "python -m bench.night_stop_extend --n 100 --m 3 --domain extended-01 --reps 1400 --synthetic 350 --screen 1100 --budget 18.86 --stress-budget 17.8 --steps 21 --additional 300 --extra 350 --variants arms base direction support --out bench/night_stop_ext_100_3.json",
+      "file": "night_stop_ext_100_3.json",
+      "trials": 4
+    },
+    {
+      "canonical_sha256": "c68339f93dc53e0ea083a684bd60de42e70612445f65af14606cbacf6015416f",
+      "command": "python -m bench.night_stop_extend --n 100 --m 3 --domain focused-03 --reps 2800 --synthetic 670 --screen 2100 --budget 18.85 --stress-budget 18.15 --steps 25 --additional 600 --extra 550 --variants focus-fine focus-support priority-fine priority-pulse priority-tiers --out bench/night_stop_ext_100_3_f.json",
+      "file": "night_stop_ext_100_3_f.json",
+      "trials": 5
+    },
+    {
+      "canonical_sha256": "a6935bdc5325df891810e33f281fda3b094daf1f9bd81051017edd5abe909c0d",
+      "command": "python -m bench.night_stop_extend --n 200 --m 2 --domain extended-01 --reps 1400 --synthetic 350 --screen 1100 --budget 18.86 --stress-budget 17.8 --steps 21 --additional 300 --extra 350 --variants arms base direction support --out bench/night_stop_ext_200_2.json",
+      "file": "night_stop_ext_200_2.json",
+      "trials": 4
+    },
+    {
+      "canonical_sha256": "0271082ea58b8072fd58f35f3c630a954422660c0f477d07ff0b500a9772c89a",
+      "command": "python -m bench.night_stop_extend --n 200 --m 2 --domain prioritized-02 --reps 2600 --synthetic 700 --screen 2050 --budget 18.9 --stress-budget 18.2 --steps 26 --additional 620 --extra 510 --variants focus-arms focus-rare focus-support light-rare light-support --out bench/night_stop_ext_200_2_f.json",
+      "file": "night_stop_ext_200_2_f.json",
+      "trials": 5
+    },
+    {
+      "canonical_sha256": "33527de49318c7b71d79d4be41a8e2d36d072b8a28ea8a20f9c63741617aecef",
+      "command": "python -m bench.night_stop_extend --n 200 --m 3 --domain extended-01 --reps 1400 --synthetic 350 --screen 1100 --budget 18.86 --stress-budget 17.8 --steps 21 --additional 300 --extra 350 --variants arms base direction support --out bench/night_stop_ext_200_3.json",
+      "file": "night_stop_ext_200_3.json",
+      "trials": 4
+    }
+  ],
+  "lock": "4f46ec2794b20f4fd4add0f2d0e62db37bf966c2f44eb2fdb5e9caef34815f78",
+  "scope": "Old panels including transfer, parameter searches and screen seeds are development. Related task draws need not satisfy task independence. The directional capital guarantee needs the original product-law assumptions. Empirical mean launches are diagnostics, with a hard path maximum of 41. No live or production claim.",
+  "screen_totals": {
+    "challenge": 0.9045253273149615,
+    "max_11_rechecked_100_2": 19.301555555555556,
+    "max_432_extra_coupling": 19.232727272727274,
+    "max_504": 19.650731707317075,
+    "max_576_plus_four_boundary": 18.705454545454547,
+    "primary": 0.9312517157639109,
+    "primary_launches": 13.74221214760849,
+    "synthetic_off_boundary": 0.4991123561397951,
+    "transfer": 0.9084454684035477,
+    "transfer_unchanged": 0.9503099593495934
+  },
+  "selected": {
+    "100:2": {
+      "file": "night_stop_ext_100_2_f.json",
+      "intermediate": {
+        "average": 16.162599854756717,
+        "heterogeneous": null,
+        "over": 0,
+        "peak": 18.972549019607843,
+        "power": 0.3454044117647059,
+        "worst": [
+          [
+            "vary5x3",
+            "loss8",
+            18.972549019607843
+          ],
+          [
+            "vary5x2",
+            "loss0",
+            18.862745098039216
+          ],
+          [
+            "vary3x2",
+            "loss7",
+            18.80392156862745
+          ],
+          [
+            "vary7x2",
+            "loss8",
+            18.643137254901962
+          ],
+          [
+            "vary7x4",
+            "loss8",
+            18.643137254901962
+          ],
+          [
+            "vary7x3",
+            "loss1",
+            18.49411764705882
+          ]
+        ]
+      },
+      "screen": {
+        "cost": 16.63051407129456,
+        "groups": {
+          "challenge": {
+            "accuracy": 0.7183333333333334,
+            "cost": 18.498536585365855,
+            "over": 1,
+            "worst": 19.650731707317075
+          },
+          "primary": {
+            "accuracy": 0.7907317073170732,
+            "cost": 17.08951219512195,
+            "over": 0,
+            "worst": 19.269268292682927
+          },
+          "synthetic": {
+            "accuracy": 0.36171951219512194,
+            "cost": 16.411658536585367,
+            "over": 0,
+            "worst": 19.30439024390244
+          },
+          "transfer": {
+            "accuracy": 0.7631219512195122,
+            "cost": 17.757073170731704,
+            "over": 1,
+            "worst": 19.59121951219512
+          }
+        },
+        "hardest": [
+          [
+            "oa-tool",
+            "swap75",
+            19.650731707317075
+          ],
+          [
+            "oa-tool-from401",
+            "conc_det_2m",
+            19.59121951219512
+          ],
+          [
+            "noise10",
+            "loss2",
+            19.30439024390244
+          ],
+          [
+            "oa-tool",
+            "conc_det_2m",
+            19.269268292682927
+          ]
+        ],
+        "over": 2,
+        "primary_oa": [
+          0.6941463414634146,
+          0.5639024390243902,
+          0.5175609756097561,
+          0.6341463414634146,
+          0.5712195121951219,
+          0.5151219512195122,
+          0.3775609756097561,
+          0.45707317073170733,
+          0.5195121951219512,
+          0.5502439024390244
+        ],
+        "transfer_unchanged": 0.8540487804878047,
+        "unchanged": [
+          [
+            "clinc",
+            0.7429268292682927
+          ],
+          [
+            "oa-tool-from201",
+            0.7107317073170731
+          ],
+          [
+            "oa-tool-from401",
+            0.8360975609756097
+          ],
+          [
+            "an-tool-from201",
+            0.9990243902439024
+          ],
+          [
+            "an-tool-from401",
+            0.9814634146341463
+          ]
+        ],
+        "worst": 19.650731707317075
+      },
+      "stress": {
+        "average": 13.500939784197701,
+        "heterogeneous": 13.050980392156863,
+        "over": 0,
+        "peak": 18.59607843137255,
+        "power": null,
+        "worst": [
+          [
+            "an-tool-from201",
+            "whole:0:5",
+            18.59607843137255
+          ],
+          [
+            "an-tool-from201",
+            "half:0:5",
+            18.341176470588234
+          ],
+          [
+            "an-tool",
+            "individual:0:5",
+            17.992156862745098
+          ],
+          [
+            "an-tool",
+            "whole:0:5",
+            17.83921568627451
+          ],
+          [
+            "an-tool-from201",
+            "individual:0:2",
+            17.807843137254903
+          ],
+          [
+            "an-tool",
+            "whole:1:2",
+            17.807843137254903
+          ]
+        ]
+      },
+      "variant": "light-support"
+    },
+    "100:3": {
+      "file": "night_stop_ext_100_3_f.json",
+      "intermediate": {
+        "average": 15.927441077441078,
+        "heterogeneous": null,
+        "over": 0,
+        "peak": 19.232727272727274,
+        "power": 0.5109090909090909,
+        "worst": [
+          [
+            "vary7x2",
+            "loss7",
+            19.232727272727274
+          ],
+          [
+            "vary7x3",
+            "loss7",
+            19.076363636363638
+          ],
+          [
+            "vary3x2",
+            "loss6",
+            19.003636363636364
+          ],
+          [
+            "vary7x2",
+            "loss1",
+            19.003636363636364
+          ],
+          [
+            "vary5x2",
+            "loss7",
+            18.956363636363637
+          ],
+          [
+            "vary7x3",
+            "loss1",
+            18.78909090909091
+          ]
+        ]
+      },
+      "screen": {
+        "cost": 15.786776556776553,
+        "groups": {
+          "challenge": {
+            "accuracy": 0.9492857142857144,
+            "cost": 16.296269841269844,
+            "over": 0,
+            "worst": 18.82190476190476
+          },
+          "primary": {
+            "accuracy": 0.9700595238095238,
+            "cost": 14.826071428571428,
+            "over": 0,
+            "worst": 18.914285714285715
+          },
+          "synthetic": {
+            "accuracy": 0.5213690476190476,
+            "cost": 16.196666666666665,
+            "over": 0,
+            "worst": 19.251428571428573
+          },
+          "transfer": {
+            "accuracy": 0.968,
+            "cost": 15.312428571428573,
+            "over": 0,
+            "worst": 18.946666666666665
+          }
+        },
+        "hardest": [
+          [
+            "noise10",
+            "loss6",
+            19.251428571428573
+          ],
+          [
+            "oa-tool-from201",
+            "swap_zero",
+            18.946666666666665
+          ],
+          [
+            "oa-tool",
+            "swap_zero",
+            18.914285714285715
+          ],
+          [
+            "oa-tool",
+            "swap75",
+            18.82190476190476
+          ]
+        ],
+        "over": 0,
+        "primary_oa": [
+          0.9861904761904762,
+          0.9709523809523809,
+          0.8242857142857143,
+          0.9923809523809524,
+          0.9833333333333333,
+          0.9828571428571429,
+          0.7676190476190476,
+          0.8319047619047619,
+          0.8995238095238095,
+          0.9361904761904762
+        ],
+        "transfer_unchanged": 0.9953333333333333,
+        "unchanged": [
+          [
+            "clinc",
+            0.99
+          ],
+          [
+            "oa-tool-from201",
+            0.9890476190476191
+          ],
+          [
+            "oa-tool-from401",
+            0.9976190476190476
+          ],
+          [
+            "an-tool-from201",
+            1.0
+          ],
+          [
+            "an-tool-from401",
+            1.0
+          ]
+        ],
+        "worst": 19.251428571428573
+      },
+      "stress": {
+        "average": 14.625798816568048,
+        "heterogeneous": 12.81090909090909,
+        "over": 0,
+        "peak": 18.705454545454547,
+        "power": null,
+        "worst": [
+          [
+            "oa-tool-from201",
+            "whole:0:2",
+            18.705454545454547
+          ],
+          [
+            "an-tool-from201",
+            "half:1:2",
+            18.705454545454547
+          ],
+          [
+            "an-tool-from201",
+            "whole:0:5",
+            18.563636363636363
+          ],
+          [
+            "oa-tool-from201",
+            "half:0:2",
+            18.52
+          ],
+          [
+            "an-tool-from201",
+            "half:0:5",
+            18.48
+          ],
+          [
+            "an-tool-from201",
+            "individual:1:2",
+            18.436363636363637
+          ]
+        ]
+      },
+      "variant": "priority-tiers"
+    },
+    "200:2": {
+      "file": "night_stop_ext_200_2_f.json",
+      "intermediate": {
+        "average": 15.724691358024693,
+        "heterogeneous": null,
+        "over": 0,
+        "peak": 18.75686274509804,
+        "power": 0.47160947712418305,
+        "worst": [
+          [
+            "vary5x2",
+            "loss7",
+            18.75686274509804
+          ],
+          [
+            "vary7x2",
+            "loss1",
+            18.694117647058825
+          ],
+          [
+            "vary3x4",
+            "loss6",
+            18.67058823529412
+          ],
+          [
+            "vary3x3",
+            "loss6",
+            18.654901960784315
+          ],
+          [
+            "vary7x2",
+            "loss7",
+            18.6
+          ],
+          [
+            "vary7x4",
+            "loss1",
+            18.572549019607845
+          ]
+        ]
+      },
+      "screen": {
+        "cost": 15.514002399040384,
+        "groups": {
+          "challenge": {
+            "accuracy": 0.9604065040650406,
+            "cost": 15.675691056910571,
+            "over": 0,
+            "worst": 19.17560975609756
+          },
+          "primary": {
+            "accuracy": 0.9668292682926829,
+            "cost": 14.166219512195122,
+            "over": 0,
+            "worst": 18.295609756097562
+          },
+          "synthetic": {
+            "accuracy": 0.4937926829268292,
+            "cost": 15.98531707317073,
+            "over": 0,
+            "worst": 18.75219512195122
+          },
+          "transfer": {
+            "accuracy": 0.9626422764227641,
+            "cost": 15.380813008130083,
+            "over": 0,
+            "worst": 18.80390243902439
+          }
+        },
+        "hardest": [
+          [
+            "oa-tool",
+            "swap50",
+            19.17560975609756
+          ],
+          [
+            "oa-tool",
+            "swap75",
+            19.125853658536585
+          ],
+          [
+            "oa-tool-from201",
+            "swap_zero",
+            18.80390243902439
+          ],
+          [
+            "noise30",
+            "loss2",
+            18.75219512195122
+          ]
+        ],
+        "over": 0,
+        "primary_oa": [
+          0.9634146341463414,
+          0.9590243902439024,
+          0.8268292682926829,
+          0.995609756097561,
+          0.9926829268292683,
+          0.9863414634146341,
+          0.8136585365853658,
+          0.8795121951219512,
+          0.9165853658536586,
+          0.9380487804878048
+        ],
+        "transfer_unchanged": 0.9860162601626016,
+        "unchanged": [
+          [
+            "clinc",
+            0.9975609756097561
+          ],
+          [
+            "oa-tool-from201",
+            0.9604878048780487
+          ],
+          [
+            "an-tool-from201",
+            1.0
+          ]
+        ],
+        "worst": 19.17560975609756
+      },
+      "stress": {
+        "average": 13.63373845405931,
+        "heterogeneous": 11.694117647058823,
+        "over": 0,
+        "peak": 18.227450980392156,
+        "power": null,
+        "worst": [
+          [
+            "an-tool",
+            "individual:0:5",
+            18.227450980392156
+          ],
+          [
+            "an-tool",
+            "whole:0:5",
+            18.12156862745098
+          ],
+          [
+            "an-tool",
+            "half:0:5",
+            17.725490196078432
+          ],
+          [
+            "an-tool",
+            "whole:1:2",
+            17.6
+          ],
+          [
+            "an-tool-from201",
+            "individual:0:5",
+            17.572549019607845
+          ],
+          [
+            "an-tool-from201",
+            "half:0:5",
+            17.341176470588234
+          ]
+        ]
+      },
+      "variant": "focus-rare"
+    },
+    "200:3": {
+      "file": "night_stop_ext_200_3.json",
+      "intermediate": {
+        "average": 13.992380952380952,
+        "heterogeneous": null,
+        "over": 0,
+        "peak": 19.16,
+        "power": 0.6170535714285714,
+        "worst": [
+          [
+            "vary5x2",
+            "loss6",
+            19.16
+          ],
+          [
+            "vary7x2",
+            "loss6",
+            18.874285714285715
+          ],
+          [
+            "vary7x3",
+            "loss2",
+            18.542857142857144
+          ],
+          [
+            "vary7x2",
+            "loss2",
+            18.257142857142856
+          ],
+          [
+            "vary3x2",
+            "loss6",
+            18.18857142857143
+          ],
+          [
+            "vary5x3",
+            "loss6",
+            17.902857142857144
+          ]
+        ]
+      },
+      "screen": {
+        "cost": 12.701713859910578,
+        "groups": {
+          "challenge": {
+            "accuracy": 0.9900757575757576,
+            "cost": 10.53621212121212,
+            "over": 0,
+            "worst": 15.598181818181818
+          },
+          "primary": {
+            "accuracy": 0.9973863636363636,
+            "cost": 8.887045454545454,
+            "over": 0,
+            "worst": 11.698181818181817
+          },
+          "synthetic": {
+            "accuracy": 0.6195681818181817,
+            "cost": 13.886909090909091,
+            "over": 0,
+            "worst": 18.054545454545455
+          },
+          "transfer": {
+            "accuracy": 0.9971969696969697,
+            "cost": 9.536515151515152,
+            "over": 0,
+            "worst": 12.209090909090909
+          }
+        },
+        "hardest": [
+          [
+            "noise40",
+            "loss6",
+            18.054545454545455
+          ],
+          [
+            "noise10",
+            "loss5",
+            17.992727272727272
+          ],
+          [
+            "noise80",
+            "loss6",
+            17.836363636363636
+          ],
+          [
+            "noise60",
+            "loss6",
+            17.74909090909091
+          ]
+        ],
+        "over": 0,
+        "primary_oa": [
+          1.0,
+          0.9990909090909091,
+          0.9845454545454545,
+          0.9972727272727273,
+          0.9990909090909091,
+          0.9972727272727273,
+          0.9518181818181818,
+          0.9790909090909091,
+          0.9663636363636363,
+          0.99
+        ],
+        "transfer_unchanged": 1.0,
+        "unchanged": [
+          [
+            "clinc",
+            1.0
+          ],
+          [
+            "oa-tool-from201",
+            1.0
+          ],
+          [
+            "an-tool-from201",
+            1.0
+          ]
+        ],
+        "worst": 18.054545454545455
+      },
+      "stress": {
+        "average": 13.119811097992915,
+        "heterogeneous": 11.977142857142857,
+        "over": 0,
+        "peak": 18.377142857142857,
+        "power": null,
+        "worst": [
+          [
+            "oa-tool-from201",
+            "whole:0:2",
+            18.377142857142857
+          ],
+          [
+            "oa-tool-from201",
+            "half:0:2",
+            17.765714285714285
+          ],
+          [
+            "oa-tool",
+            "individual:1:2",
+            17.65714285714286
+          ],
+          [
+            "oa-tool",
+            "half:1:2",
+            17.485714285714284
+          ],
+          [
+            "clinc",
+            "whole:1:2",
+            17.325714285714287
+          ],
+          [
+            "oa-tool-from201",
+            "half:1:2",
+            17.32
+          ]
+        ]
+      },
+      "variant": "arms"
+    }
+  },
+  "selection": "Manual after inspecting power, unchanged transfer and high-cost cells. Stake screens used a hindsight proxy at 19.05 mean launches. The 200 by 3 design retains the default stake profile. Recorded trials exclude exploratory tree fits and smoke tests. The scoring policy uses only completed prefixes.",
+  "steps": [
+    "Use the isolated numerical validator and one BLAS thread. Run each command in experiments from the repository root with an unused output path. Compare each canonical_sha256 before learning from that receipt.",
+    "python -m bench.night_stop_budget --out bench/night_stop_budget.json",
+    "python -m bench.night_stop_lock --out bench/night_stop_lock.json",
+    "Check the printed fingerprint against the lock field in this report.",
+    "python -m bench.night_stop_verify --out bench/night_stop_verify.json",
+    "python -m bench.night_stop_recipe --out bench/night_stop_recipe.json"
+  ],
+  "version": "night-stop-recipe/1"
+}

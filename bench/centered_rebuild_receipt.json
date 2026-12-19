@@ -1,0 +1,29 @@
+{
+  "canonical_lock": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+  "environment": {
+    "agentstats": "0.14.0",
+    "blas": "0.3.34.237.2",
+    "numpy": "2.5.5",
+    "python": "3.12.16",
+    "scipy": "1.18.1",
+    "zlib": "1.3.2"
+  },
+  "matches": true,
+  "module_sha256": "11ba9b659623f64ebe0565680e86b482e9c6cc029825afe36a4badb399a41552",
+  "steps": [
+    "v8_train --out runs/v8-dev-a",
+    "v8_train --out runs/v8-dev-b --mode fine --fit 2400 --dev 900",
+    "v8_train --out runs/v8-dev-c --mode plain --jobs 2",
+    "v8_train --out runs/v8-dev-d --mode delayed --jobs 2",
+    "v8_select --out runs/v8-search-a --steps 1060 --reps 280 --review 2900",
+    "v8_select --out runs/v8-search-b --initial runs/v8-search-a --steps 1430 --reps 410 --review 4050",
+    "v8_refine --out runs/v8-final",
+    "v8_refine --assemble runs/v8-final --out runs/v8-choice",
+    "v8_freeze --source runs/v8-choice --lock rebuilt.json --module rebuilt.py"
+  ],
+  "threads": {
+    "MKL_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1
+  }
+}

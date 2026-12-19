@@ -1,0 +1,223 @@
+{
+ "rows": [
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.02655
+  },
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.026475
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.0271
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.02605
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.025225
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.02445
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.026825
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.026475
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.0272
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.026625
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.029
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.027225
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.02815
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.028225
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.026775
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.0252
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 5,
+   "z_false_pass": 0.0319
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/10",
+   "rounds": 10,
+   "z_false_pass": 0.030525
+  },
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.026875
+  },
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.02545
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.02525
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.025075
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.025475
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.026775
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.027375
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.026875
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.02805
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.02935
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.027875
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.026625
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.029175
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.026675
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.026775
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.026825
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 5,
+   "z_false_pass": 0.035875
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "delta": "1/20",
+   "rounds": 10,
+   "z_false_pass": 0.029975
+  }
+ ],
+ "max_z_false_pass": 0.035875,
+ "mean_z_false_pass": 0.027397916666666664,
+ "target": 0.025
+}

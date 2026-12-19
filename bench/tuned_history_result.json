@@ -1,0 +1,1356 @@
+{
+  "scope": "Descriptive only. Within-round dependence can invalidate pair-level guarantees. Resampling discards time ordering and reuses just 32 historical rounds per cell.",
+  "source": {
+    "commit": "9b4f9a02660aadc02500aa3897efb6c45c7c1663",
+    "path": "plan/exec/v2/study/gate-2",
+    "blobs": 519,
+    "sorted_sha256_manifest_digest": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+    "rounds": [
+      "round-01",
+      "round-02",
+      "round-03",
+      "round-04",
+      "round-05",
+      "round-06",
+      "round-07",
+      "round-08",
+      "round-09",
+      "round-10",
+      "round-11",
+      "round-12",
+      "round-13",
+      "round-14",
+      "round-15",
+      "round-16",
+      "round-24",
+      "round-25",
+      "round-26",
+      "round-27",
+      "round-28",
+      "round-38",
+      "round-39",
+      "round-40",
+      "round-41",
+      "round-42",
+      "round-43",
+      "round-44",
+      "round-45",
+      "round-46",
+      "round-47",
+      "round-48"
+    ],
+    "arms": [
+      "base-1",
+      "base-2"
+    ]
+  },
+  "seed": 25,
+  "replicates_per_scenario": 500,
+  "sampling": "Nested task subsets by ascending SHA-256 of UTF-8 ID. Sample paired whole rounds with replacement and swap arms independently per round with probability 1/2. Each method sees the same draws. No new API calls.",
+  "loss_2m": "Flip each candidate pass to failure with probability 2*margin/base_rate. Base rate is pooled across both arms and all complete rounds in this subset.",
+  "incident": "Separately, on 20% of rounds, independently flip 40% of candidate passes. Expected loss is 0.08 times the pooled base rate.",
+  "methods": {
+    "v1": "Default at margin",
+    "v3": "Interval PASS below margin, BLOCK above margin minus 0.005",
+    "v4": "Tuned pair at margin with baseline monitor"
+  },
+  "units": "Verdict counts out of the stated replicates. Launches include discovery and both arms of every round up to stop. Losses are expected proportions, old minus new.",
+  "designs": [
+    {
+      "cell": "an-agent",
+      "tasks": 20,
+      "tasks_sha256": "fec8830f60fbc4f17dfcff6a65147bf80fa7af74a1748bece6f7967916803534",
+      "cap": 20,
+      "margin": 0.1,
+      "base_rate": 0.82421875,
+      "base_disagreement": 0.1015625,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 13.9
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 16.252
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 16.252
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.2,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 458,
+          "INCONCLUSIVE": 42,
+          "ERROR": 0,
+          "mean_launches": 21.56
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 477,
+          "INCONCLUSIVE": 23,
+          "ERROR": 0,
+          "mean_launches": 21.844
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 465,
+          "INCONCLUSIVE": 35,
+          "ERROR": 0,
+          "mean_launches": 23.252
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0659375,
+        "v1": {
+          "PASS": 255,
+          "BLOCK": 17,
+          "INCONCLUSIVE": 228,
+          "ERROR": 0,
+          "mean_launches": 28.288
+        },
+        "v3": {
+          "PASS": 252,
+          "BLOCK": 11,
+          "INCONCLUSIVE": 237,
+          "ERROR": 0,
+          "mean_launches": 30.48
+        },
+        "v4": {
+          "PASS": 252,
+          "BLOCK": 8,
+          "INCONCLUSIVE": 240,
+          "ERROR": 0,
+          "mean_launches": 30.616
+        }
+      }
+    },
+    {
+      "cell": "an-agent",
+      "tasks": 50,
+      "tasks_sha256": "f04e95cc113e65be18cbc6a1955d1eb52102d755e7439e335bc53a987d173730",
+      "cap": 8,
+      "margin": 0.1,
+      "base_rate": 0.7815625,
+      "base_disagreement": 0.061875,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 6.048
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.156
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.156
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.2,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 479,
+          "INCONCLUSIVE": 21,
+          "ERROR": 0,
+          "mean_launches": 9.1
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 492,
+          "INCONCLUSIVE": 8,
+          "ERROR": 0,
+          "mean_launches": 9.484
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 480,
+          "INCONCLUSIVE": 20,
+          "ERROR": 0,
+          "mean_launches": 9.968
+        }
+      },
+      "incident": {
+        "expected_loss": 0.062525,
+        "v1": {
+          "PASS": 327,
+          "BLOCK": 69,
+          "INCONCLUSIVE": 104,
+          "ERROR": 0,
+          "mean_launches": 8.764
+        },
+        "v3": {
+          "PASS": 318,
+          "BLOCK": 57,
+          "INCONCLUSIVE": 125,
+          "ERROR": 0,
+          "mean_launches": 10.52
+        },
+        "v4": {
+          "PASS": 318,
+          "BLOCK": 50,
+          "INCONCLUSIVE": 132,
+          "ERROR": 0,
+          "mean_launches": 10.596
+        }
+      }
+    },
+    {
+      "cell": "an-agent",
+      "tasks": 96,
+      "tasks_sha256": "317ab729488f280b84f08c4755a05d24a048ba62537adc6eac61933ade39c634",
+      "cap": 5,
+      "margin": 0.05,
+      "base_rate": 0.79150390625,
+      "base_disagreement": 0.058268229166666664,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 456,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 44,
+          "ERROR": 0,
+          "mean_launches": 7.404
+        },
+        "v3": {
+          "PASS": 440,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 60,
+          "ERROR": 0,
+          "mean_launches": 8.672
+        },
+        "v4": {
+          "PASS": 440,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 60,
+          "ERROR": 0,
+          "mean_launches": 8.672
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.1,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 292,
+          "INCONCLUSIVE": 208,
+          "ERROR": 0,
+          "mean_launches": 9.052
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 345,
+          "INCONCLUSIVE": 155,
+          "ERROR": 0,
+          "mean_launches": 9.24
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 286,
+          "INCONCLUSIVE": 214,
+          "ERROR": 0,
+          "mean_launches": 9.66
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0633203125,
+        "v1": {
+          "PASS": 246,
+          "BLOCK": 199,
+          "INCONCLUSIVE": 55,
+          "ERROR": 0,
+          "mean_launches": 6.252
+        },
+        "v3": {
+          "PASS": 207,
+          "BLOCK": 213,
+          "INCONCLUSIVE": 80,
+          "ERROR": 0,
+          "mean_launches": 7.252
+        },
+        "v4": {
+          "PASS": 207,
+          "BLOCK": 206,
+          "INCONCLUSIVE": 87,
+          "ERROR": 0,
+          "mean_launches": 7.332
+        }
+      }
+    },
+    {
+      "cell": "oa-agent",
+      "tasks": 20,
+      "tasks_sha256": "fec8830f60fbc4f17dfcff6a65147bf80fa7af74a1748bece6f7967916803534",
+      "cap": 20,
+      "margin": 0.1,
+      "base_rate": 0.78984375,
+      "base_disagreement": 0.0859375,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 13.128
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 15.676
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 15.676
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.2,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 465,
+          "INCONCLUSIVE": 35,
+          "ERROR": 0,
+          "mean_launches": 20.788
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 484,
+          "INCONCLUSIVE": 16,
+          "ERROR": 0,
+          "mean_launches": 21.168
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 477,
+          "INCONCLUSIVE": 23,
+          "ERROR": 0,
+          "mean_launches": 22.488
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0631875,
+        "v1": {
+          "PASS": 259,
+          "BLOCK": 22,
+          "INCONCLUSIVE": 219,
+          "ERROR": 0,
+          "mean_launches": 28.676
+        },
+        "v3": {
+          "PASS": 253,
+          "BLOCK": 16,
+          "INCONCLUSIVE": 231,
+          "ERROR": 0,
+          "mean_launches": 31.344
+        },
+        "v4": {
+          "PASS": 253,
+          "BLOCK": 12,
+          "INCONCLUSIVE": 235,
+          "ERROR": 0,
+          "mean_launches": 31.484
+        }
+      }
+    },
+    {
+      "cell": "oa-agent",
+      "tasks": 50,
+      "tasks_sha256": "f04e95cc113e65be18cbc6a1955d1eb52102d755e7439e335bc53a987d173730",
+      "cap": 8,
+      "margin": 0.1,
+      "base_rate": 0.749375,
+      "base_disagreement": 0.08125,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 6.3
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.4
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.4
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.2,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 479,
+          "INCONCLUSIVE": 21,
+          "ERROR": 0,
+          "mean_launches": 9.532
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 492,
+          "INCONCLUSIVE": 8,
+          "ERROR": 0,
+          "mean_launches": 9.636
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 485,
+          "INCONCLUSIVE": 15,
+          "ERROR": 0,
+          "mean_launches": 10.196
+        }
+      },
+      "incident": {
+        "expected_loss": 0.05995,
+        "v1": {
+          "PASS": 325,
+          "BLOCK": 60,
+          "INCONCLUSIVE": 115,
+          "ERROR": 0,
+          "mean_launches": 9.272
+        },
+        "v3": {
+          "PASS": 311,
+          "BLOCK": 52,
+          "INCONCLUSIVE": 137,
+          "ERROR": 0,
+          "mean_launches": 10.94
+        },
+        "v4": {
+          "PASS": 311,
+          "BLOCK": 43,
+          "INCONCLUSIVE": 146,
+          "ERROR": 0,
+          "mean_launches": 11.064
+        }
+      }
+    },
+    {
+      "cell": "oa-agent",
+      "tasks": 96,
+      "tasks_sha256": "317ab729488f280b84f08c4755a05d24a048ba62537adc6eac61933ade39c634",
+      "cap": 5,
+      "margin": 0.05,
+      "base_rate": 0.7679036458333334,
+      "base_disagreement": 0.07096354166666667,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 441,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 59,
+          "ERROR": 0,
+          "mean_launches": 7.656
+        },
+        "v3": {
+          "PASS": 435,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 65,
+          "ERROR": 0,
+          "mean_launches": 8.668
+        },
+        "v4": {
+          "PASS": 435,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 65,
+          "ERROR": 0,
+          "mean_launches": 8.668
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.1,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 253,
+          "INCONCLUSIVE": 247,
+          "ERROR": 0,
+          "mean_launches": 9.412
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 320,
+          "INCONCLUSIVE": 180,
+          "ERROR": 0,
+          "mean_launches": 9.416
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 265,
+          "INCONCLUSIVE": 235,
+          "ERROR": 0,
+          "mean_launches": 9.816
+        }
+      },
+      "incident": {
+        "expected_loss": 0.061432291666666666,
+        "v1": {
+          "PASS": 223,
+          "BLOCK": 206,
+          "INCONCLUSIVE": 71,
+          "ERROR": 0,
+          "mean_launches": 6.54
+        },
+        "v3": {
+          "PASS": 193,
+          "BLOCK": 215,
+          "INCONCLUSIVE": 92,
+          "ERROR": 0,
+          "mean_launches": 7.308
+        },
+        "v4": {
+          "PASS": 193,
+          "BLOCK": 208,
+          "INCONCLUSIVE": 99,
+          "ERROR": 0,
+          "mean_launches": 7.412
+        }
+      }
+    },
+    {
+      "cell": "an-tool",
+      "tasks": 100,
+      "tasks_sha256": "61c8b6c6ee9bf7fa6f13d16bd9299bb3caaaafbbdf7fd2990dd7fcacdaa6e43a",
+      "cap": 10,
+      "margin": 0.02,
+      "base_rate": 0.84734375,
+      "base_disagreement": 0.0078125,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 11.784
+        },
+        "v3": {
+          "PASS": 245,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 255,
+          "ERROR": 0,
+          "mean_launches": 20.456
+        },
+        "v4": {
+          "PASS": 245,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 255,
+          "ERROR": 0,
+          "mean_launches": 20.456
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.04,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 355,
+          "INCONCLUSIVE": 145,
+          "ERROR": 0,
+          "mean_launches": 16.108
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 293,
+          "INCONCLUSIVE": 207,
+          "ERROR": 0,
+          "mean_launches": 18.96
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 141,
+          "INCONCLUSIVE": 359,
+          "ERROR": 0,
+          "mean_launches": 20.308
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0677875,
+        "v1": {
+          "PASS": 158,
+          "BLOCK": 341,
+          "INCONCLUSIVE": 1,
+          "ERROR": 0,
+          "mean_launches": 7.936
+        },
+        "v3": {
+          "PASS": 32,
+          "BLOCK": 401,
+          "INCONCLUSIVE": 67,
+          "ERROR": 0,
+          "mean_launches": 10.596
+        },
+        "v4": {
+          "PASS": 32,
+          "BLOCK": 373,
+          "INCONCLUSIVE": 95,
+          "ERROR": 0,
+          "mean_launches": 11.024
+        }
+      }
+    },
+    {
+      "cell": "an-tool",
+      "tasks": 100,
+      "tasks_sha256": "61c8b6c6ee9bf7fa6f13d16bd9299bb3caaaafbbdf7fd2990dd7fcacdaa6e43a",
+      "cap": 10,
+      "margin": 0.03,
+      "base_rate": 0.84734375,
+      "base_disagreement": 0.0078125,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 8.004
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 15.152
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 15.152
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.06,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 458,
+          "INCONCLUSIVE": 42,
+          "ERROR": 0,
+          "mean_launches": 12.44
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 446,
+          "INCONCLUSIVE": 54,
+          "ERROR": 0,
+          "mean_launches": 15.824
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 358,
+          "INCONCLUSIVE": 142,
+          "ERROR": 0,
+          "mean_launches": 17.8
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0677875,
+        "v1": {
+          "PASS": 233,
+          "BLOCK": 267,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 6.388
+        },
+        "v3": {
+          "PASS": 110,
+          "BLOCK": 348,
+          "INCONCLUSIVE": 42,
+          "ERROR": 0,
+          "mean_launches": 10.296
+        },
+        "v4": {
+          "PASS": 110,
+          "BLOCK": 342,
+          "INCONCLUSIVE": 48,
+          "ERROR": 0,
+          "mean_launches": 10.688
+        }
+      }
+    },
+    {
+      "cell": "an-tool",
+      "tasks": 200,
+      "tasks_sha256": "b690e6b980970be5d7668b4f46772c37f6ae96c23f0becc5f0aa3c75b3f9979f",
+      "cap": 10,
+      "margin": 0.02,
+      "base_rate": 0.832890625,
+      "base_disagreement": 0.00921875,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 6.972
+        },
+        "v3": {
+          "PASS": 499,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1,
+          "ERROR": 0,
+          "mean_launches": 16.96
+        },
+        "v4": {
+          "PASS": 499,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 1,
+          "ERROR": 0,
+          "mean_launches": 16.96
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.04,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 472,
+          "INCONCLUSIVE": 28,
+          "ERROR": 0,
+          "mean_launches": 11.008
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 465,
+          "INCONCLUSIVE": 35,
+          "ERROR": 0,
+          "mean_launches": 15.836
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 344,
+          "INCONCLUSIVE": 156,
+          "ERROR": 0,
+          "mean_launches": 18.552
+        }
+      },
+      "incident": {
+        "expected_loss": 0.06663125,
+        "v1": {
+          "PASS": 251,
+          "BLOCK": 249,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.708
+        },
+        "v3": {
+          "PASS": 82,
+          "BLOCK": 414,
+          "INCONCLUSIVE": 4,
+          "ERROR": 0,
+          "mean_launches": 9.284
+        },
+        "v4": {
+          "PASS": 82,
+          "BLOCK": 401,
+          "INCONCLUSIVE": 17,
+          "ERROR": 0,
+          "mean_launches": 9.452
+        }
+      }
+    },
+    {
+      "cell": "an-tool",
+      "tasks": 200,
+      "tasks_sha256": "b690e6b980970be5d7668b4f46772c37f6ae96c23f0becc5f0aa3c75b3f9979f",
+      "cap": 10,
+      "margin": 0.03,
+      "base_rate": 0.832890625,
+      "base_disagreement": 0.00921875,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.112
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 11.78
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 11.78
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.06,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.492
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 12.036
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 496,
+          "INCONCLUSIVE": 4,
+          "ERROR": 0,
+          "mean_launches": 14.016
+        }
+      },
+      "incident": {
+        "expected_loss": 0.06663125,
+        "v1": {
+          "PASS": 297,
+          "BLOCK": 203,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.632
+        },
+        "v3": {
+          "PASS": 154,
+          "BLOCK": 344,
+          "INCONCLUSIVE": 2,
+          "ERROR": 0,
+          "mean_launches": 7.98
+        },
+        "v4": {
+          "PASS": 154,
+          "BLOCK": 335,
+          "INCONCLUSIVE": 11,
+          "ERROR": 0,
+          "mean_launches": 8.256
+        }
+      }
+    },
+    {
+      "cell": "an-tool",
+      "tasks": 500,
+      "tasks_sha256": "eddd514e4209fdd06e2081470f90aeac480ab059687ef56229acf54a83e04895",
+      "cap": 5,
+      "margin": 0.05,
+      "base_rate": 0.83803125,
+      "base_disagreement": 0.0148125,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.0
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.0
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.0
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.1,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.308
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.964
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.276
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0670425,
+        "v1": {
+          "PASS": 415,
+          "BLOCK": 85,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.0
+        },
+        "v3": {
+          "PASS": 325,
+          "BLOCK": 175,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.66
+        },
+        "v4": {
+          "PASS": 325,
+          "BLOCK": 175,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.66
+        }
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "tasks": 100,
+      "tasks_sha256": "61c8b6c6ee9bf7fa6f13d16bd9299bb3caaaafbbdf7fd2990dd7fcacdaa6e43a",
+      "cap": 10,
+      "margin": 0.02,
+      "base_rate": 0.7878125,
+      "base_disagreement": 0.065,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 179,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 321,
+          "ERROR": 0,
+          "mean_launches": 18.552
+        },
+        "v3": {
+          "PASS": 122,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 378,
+          "ERROR": 0,
+          "mean_launches": 20.224
+        },
+        "v4": {
+          "PASS": 122,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 378,
+          "ERROR": 0,
+          "mean_launches": 20.224
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.04,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 111,
+          "INCONCLUSIVE": 389,
+          "ERROR": 0,
+          "mean_launches": 19.3
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 177,
+          "INCONCLUSIVE": 323,
+          "ERROR": 0,
+          "mean_launches": 19.488
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 77,
+          "INCONCLUSIVE": 423,
+          "ERROR": 0,
+          "mean_launches": 20.368
+        }
+      },
+      "incident": {
+        "expected_loss": 0.063025,
+        "v1": {
+          "PASS": 50,
+          "BLOCK": 354,
+          "INCONCLUSIVE": 96,
+          "ERROR": 0,
+          "mean_launches": 10.528
+        },
+        "v3": {
+          "PASS": 19,
+          "BLOCK": 370,
+          "INCONCLUSIVE": 111,
+          "ERROR": 0,
+          "mean_launches": 11.596
+        },
+        "v4": {
+          "PASS": 19,
+          "BLOCK": 348,
+          "INCONCLUSIVE": 133,
+          "ERROR": 0,
+          "mean_launches": 12.16
+        }
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "tasks": 100,
+      "tasks_sha256": "61c8b6c6ee9bf7fa6f13d16bd9299bb3caaaafbbdf7fd2990dd7fcacdaa6e43a",
+      "cap": 10,
+      "margin": 0.03,
+      "base_rate": 0.7878125,
+      "base_disagreement": 0.065,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 421,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 79,
+          "ERROR": 0,
+          "mean_launches": 13.812
+        },
+        "v3": {
+          "PASS": 385,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 115,
+          "ERROR": 0,
+          "mean_launches": 17.4
+        },
+        "v4": {
+          "PASS": 385,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 115,
+          "ERROR": 0,
+          "mean_launches": 17.4
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.06,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 250,
+          "INCONCLUSIVE": 250,
+          "ERROR": 0,
+          "mean_launches": 16.972
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 337,
+          "INCONCLUSIVE": 163,
+          "ERROR": 0,
+          "mean_launches": 17.088
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 242,
+          "INCONCLUSIVE": 258,
+          "ERROR": 0,
+          "mean_launches": 18.512
+        }
+      },
+      "incident": {
+        "expected_loss": 0.063025,
+        "v1": {
+          "PASS": 133,
+          "BLOCK": 310,
+          "INCONCLUSIVE": 57,
+          "ERROR": 0,
+          "mean_launches": 9.476
+        },
+        "v3": {
+          "PASS": 71,
+          "BLOCK": 327,
+          "INCONCLUSIVE": 102,
+          "ERROR": 0,
+          "mean_launches": 12.096
+        },
+        "v4": {
+          "PASS": 71,
+          "BLOCK": 316,
+          "INCONCLUSIVE": 113,
+          "ERROR": 0,
+          "mean_launches": 12.488
+        }
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "tasks": 200,
+      "tasks_sha256": "b690e6b980970be5d7668b4f46772c37f6ae96c23f0becc5f0aa3c75b3f9979f",
+      "cap": 10,
+      "margin": 0.02,
+      "base_rate": 0.77484375,
+      "base_disagreement": 0.0509375,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 422,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 78,
+          "ERROR": 0,
+          "mean_launches": 13.18
+        },
+        "v3": {
+          "PASS": 343,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 157,
+          "ERROR": 0,
+          "mean_launches": 17.84
+        },
+        "v4": {
+          "PASS": 343,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 157,
+          "ERROR": 0,
+          "mean_launches": 17.84
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.04,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 303,
+          "INCONCLUSIVE": 197,
+          "ERROR": 0,
+          "mean_launches": 15.612
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 376,
+          "INCONCLUSIVE": 124,
+          "ERROR": 0,
+          "mean_launches": 16.748
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 244,
+          "INCONCLUSIVE": 256,
+          "ERROR": 0,
+          "mean_launches": 18.74
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0619875,
+        "v1": {
+          "PASS": 153,
+          "BLOCK": 332,
+          "INCONCLUSIVE": 15,
+          "ERROR": 0,
+          "mean_launches": 7.932
+        },
+        "v3": {
+          "PASS": 68,
+          "BLOCK": 397,
+          "INCONCLUSIVE": 35,
+          "ERROR": 0,
+          "mean_launches": 9.792
+        },
+        "v4": {
+          "PASS": 68,
+          "BLOCK": 381,
+          "INCONCLUSIVE": 51,
+          "ERROR": 0,
+          "mean_launches": 10.176
+        }
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "tasks": 200,
+      "tasks_sha256": "b690e6b980970be5d7668b4f46772c37f6ae96c23f0becc5f0aa3c75b3f9979f",
+      "cap": 10,
+      "margin": 0.03,
+      "base_rate": 0.77484375,
+      "base_disagreement": 0.0509375,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 7.748
+        },
+        "v3": {
+          "PASS": 497,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 3,
+          "ERROR": 0,
+          "mean_launches": 13.1
+        },
+        "v4": {
+          "PASS": 497,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 3,
+          "ERROR": 0,
+          "mean_launches": 13.1
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.06,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 452,
+          "INCONCLUSIVE": 48,
+          "ERROR": 0,
+          "mean_launches": 11.46
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 484,
+          "INCONCLUSIVE": 16,
+          "ERROR": 0,
+          "mean_launches": 13.104
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 440,
+          "INCONCLUSIVE": 60,
+          "ERROR": 0,
+          "mean_launches": 15.168
+        }
+      },
+      "incident": {
+        "expected_loss": 0.0619875,
+        "v1": {
+          "PASS": 258,
+          "BLOCK": 238,
+          "INCONCLUSIVE": 4,
+          "ERROR": 0,
+          "mean_launches": 6.108
+        },
+        "v3": {
+          "PASS": 142,
+          "BLOCK": 336,
+          "INCONCLUSIVE": 22,
+          "ERROR": 0,
+          "mean_launches": 9.004
+        },
+        "v4": {
+          "PASS": 142,
+          "BLOCK": 325,
+          "INCONCLUSIVE": 33,
+          "ERROR": 0,
+          "mean_launches": 9.344
+        }
+      }
+    },
+    {
+      "cell": "oa-tool",
+      "tasks": 500,
+      "tasks_sha256": "eddd514e4209fdd06e2081470f90aeac480ab059687ef56229acf54a83e04895",
+      "cap": 5,
+      "margin": 0.05,
+      "base_rate": 0.7955625,
+      "base_disagreement": 0.0525,
+      "unchanged": {
+        "expected_loss": 0.0,
+        "v1": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.116
+        },
+        "v3": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.884
+        },
+        "v4": {
+          "PASS": 500,
+          "BLOCK": 0,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.884
+        }
+      },
+      "loss_2m": {
+        "expected_loss": 0.1,
+        "v1": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.916
+        },
+        "v3": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.084
+        },
+        "v4": {
+          "PASS": 0,
+          "BLOCK": 500,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 5.436
+        }
+      },
+      "incident": {
+        "expected_loss": 0.063645,
+        "v1": {
+          "PASS": 396,
+          "BLOCK": 104,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 3.088
+        },
+        "v3": {
+          "PASS": 316,
+          "BLOCK": 184,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.512
+        },
+        "v4": {
+          "PASS": 316,
+          "BLOCK": 184,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "mean_launches": 4.512
+        }
+      }
+    }
+  ]
+}

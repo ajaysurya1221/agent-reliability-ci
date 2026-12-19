@@ -1,0 +1,22 @@
+{
+  "fixture_clock": {
+    "max_skew_ms": 100,
+    "timeout_ms": 2000,
+    "washout_ms": 1000
+  },
+  "held_microusd": 0,
+  "next_wave": 4104,
+  "reason": "",
+  "reported_overage_microusd": 0,
+  "reserved_aa_microusd": 17974400,
+  "reserved_calls": 32804,
+  "reserved_connect_microusd": 2000000,
+  "schedule_sha256": "1eb11d5eb4cff096d7cff1e23bed51b1a6d46c56bbaa4412479bcdf785711302",
+  "scope": "Synthetic reservations, request IDs and clocks only. No provider calls.",
+  "simulated_charges_microusd": 19974400,
+  "spent_microusd": 0,
+  "state": "COMPLETE",
+  "synthetic_max_dispatch_offset_ns": 8,
+  "unique_request_ids": 32804,
+  "waves": 4104
+}

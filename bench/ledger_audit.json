@@ -1,0 +1,139 @@
+{
+  "crosscheck": {
+    "disagreement": {
+      "A": 0.06666666666666667,
+      "B": 0.02,
+      "D": 0.004944623999999987
+    },
+    "historical": [
+      166,
+      382,
+      406
+    ],
+    "registration": "8a66d10afd6ace28b2d56267d747e6c37c3d488362889278f99aa88ff1fcbcab",
+    "sample": {
+      "historical": {
+        "paired_K10": {
+          "losses": 47,
+          "ties": 3102,
+          "wins": 163
+        },
+        "positions": 144,
+        "streams": 23
+      },
+      "low": {
+        "paired_K10": {
+          "losses": 296,
+          "ties": 3449,
+          "wins": 143
+        },
+        "positions": 432,
+        "streams": 9
+      },
+      "other": {
+        "paired_K10": {
+          "losses": 0,
+          "ties": 2080,
+          "wins": 1440
+        },
+        "positions": 508,
+        "streams": 11
+      },
+      "outside": {
+        "paired_K10": {
+          "losses": 170,
+          "ties": 1611,
+          "wins": 127
+        },
+        "positions": 236,
+        "streams": 9
+      },
+      "stress": {
+        "paired_K10": {
+          "losses": 196,
+          "ties": 4191,
+          "wins": 365
+        },
+        "positions": 432,
+        "streams": 11
+      }
+    }
+  },
+  "summary_sha256": "c52d23e2fd62ce7cafa735fdf97566566248ddc1ffd748656e84aa4198b6cb5d",
+  "windows": {
+    "primary": {
+      "historical": {
+        "campaigns": 43200000,
+        "cut": 114860,
+        "lost_correct": 101091,
+        "lost_correct_by_position": {
+          "1": 51104,
+          "100": 100899,
+          "20": 100488,
+          "5": 92200
+        },
+        "max_charge": 41,
+        "windows": 3132000000,
+        "worst_excess": 60
+      },
+      "low": {
+        "campaigns": 8640000,
+        "cut": 165786,
+        "lost_correct": 86892,
+        "lost_correct_by_position": {
+          "1": 4182,
+          "100": 35079,
+          "20": 20553,
+          "5": 11353
+        },
+        "max_charge": 41,
+        "windows": 1870560000,
+        "worst_excess": 60
+      },
+      "other": {
+        "campaigns": 30480000,
+        "cut": 54027,
+        "lost_correct": 24796,
+        "lost_correct_by_position": {
+          "1": 7169,
+          "100": 19823,
+          "20": 18721,
+          "5": 15260
+        },
+        "max_charge": 41,
+        "windows": 7757160000,
+        "worst_excess": 60
+      },
+      "outside": {
+        "campaigns": 4720000,
+        "cut": 20334,
+        "lost_correct": 10362,
+        "lost_correct_by_position": {
+          "1": 2863,
+          "100": 8977,
+          "20": 8100,
+          "5": 6335
+        },
+        "max_charge": 41,
+        "windows": 559320000,
+        "worst_excess": 60
+      },
+      "stress": {
+        "campaigns": 25920000,
+        "cut": 388625,
+        "lost_correct": 166088,
+        "lost_correct_by_position": {
+          "1": 9208,
+          "100": 68621,
+          "20": 42626,
+          "5": 25051
+        },
+        "max_charge": 41,
+        "windows": 5611680000,
+        "worst_excess": 60
+      }
+    },
+    "registration": "8a66d10afd6ace28b2d56267d747e6c37c3d488362889278f99aa88ff1fcbcab",
+    "tapes": "a52601d89cc044797c9452f4156b700b22f8b150ba92c431cad706127ca98dcf"
+  }
+}

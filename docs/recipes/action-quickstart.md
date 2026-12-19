@@ -42,7 +42,14 @@ In the candidate line, replace `old` with `new` and run again. The second job sh
 | old | old | PASS | 0 | 4 |
 | old | new | BLOCK | 1 | 1 |
 
-The action exposes `verdict`, `exit-code` and `report` (the report path). Exit 2 means an error. Exit 3 means INCONCLUSIVE and fails the step by default. Leave that visible while deciding how your team will respond. The fixture checks wiring and makes no claim about your agent.
+The action exposes `verdict`, `exit-code` and `report` (the report path). The fixture checks wiring and makes no claim about your agent.
+
+| Exit code | Verdict | What happens in GitHub Actions |
+|---:|---|---|
+| 0 | PASS | The step passes. |
+| 1 | BLOCK | The step fails. Inspect the regression. |
+| 2 | INCONCLUSIVE | The step fails by default. Set `allow-inconclusive: "true"` to let this verdict pass the step. |
+| 3 | ERROR | The step fails even with `allow-inconclusive` enabled. Inspect the inputs and run logs. |
 
 ## Connect a real suite
 

@@ -1,0 +1,75 @@
+{
+  "designs": [
+    {
+      "blocks": 144,
+      "design": [
+        100,
+        2
+      ],
+      "draws": "5525ad59745e72870091ece5503fbdf64b069bd2c503cbcaa95c261cd30635ca",
+      "packed_paths": 390,
+      "policy": "61701ec21ed0d218451286c3020631a290f72173d69cbacdc30f364bd9252871",
+      "reps": 3,
+      "scalar_paths": 432,
+      "verdicts": [
+        78,
+        221,
+        133
+      ]
+    },
+    {
+      "blocks": 144,
+      "design": [
+        100,
+        3
+      ],
+      "draws": "ce5618a0763e4308eec29479b91b131f658b2103239e20e3156428aa05670e66",
+      "packed_paths": 390,
+      "policy": "8c47dfeaa59e2559e60bb181af4a980a6d57a461edafdc16614f2ee1e906c06a",
+      "reps": 3,
+      "scalar_paths": 432,
+      "verdicts": [
+        115,
+        152,
+        165
+      ]
+    },
+    {
+      "blocks": 136,
+      "design": [
+        200,
+        2
+      ],
+      "draws": "218118907925f25a7a058b4263bf1a339b1ad9e8896e186b6c9eb4d3627a0993",
+      "packed_paths": 366,
+      "policy": "5c262cda001edb981e14bd7dfd2bf3678da5df3adf0e37b5b4cb3e67e9e9463a",
+      "reps": 3,
+      "scalar_paths": 408,
+      "verdicts": [
+        97,
+        157,
+        154
+      ]
+    },
+    {
+      "blocks": 136,
+      "design": [
+        200,
+        3
+      ],
+      "draws": "2e71511f607da0c93c50a18f63c62841553d9d834a7d897aadd8fc7f918af2f3",
+      "packed_paths": 366,
+      "policy": "dd8877964ebf3ba78fac75197792323e934c2ed9bf2bf8b9349ead221f623345",
+      "reps": 3,
+      "scalar_paths": 408,
+      "verdicts": [
+        111,
+        128,
+        169
+      ]
+    }
+  ],
+  "domain": "night-stop-verify-01",
+  "eligible_for_ci": false,
+  "lock": "4f46ec2794b20f4fd4add0f2d0e62db37bf966c2f44eb2fdb5e9caef34815f78"
+}

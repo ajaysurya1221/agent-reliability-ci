@@ -6,6 +6,7 @@ import json
 import math
 from collections import Counter
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from typing import Any, NamedTuple
 
 from arci.hashing import hash_record
@@ -43,6 +44,8 @@ class PromptfooResult:
     run_time: str | None
     cells: tuple[Cell, ...]
     selected_cell: Cell
+    # Optional per-row fingerprints, in selected cell order. Never export grader text.
+    audit_grades: tuple[str | None, ...] = dataclass_field(default=(), repr=False, compare=False)
 
 
 def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -206,8 +209,20 @@ def _check_rounds(rows: list[PromptfooRow], options: dict[str, Any]) -> None:
         raise PromptfooError("rounds of the selected cell have different task ids")
 
 
+def _grade_digest(row: dict[str, Any]) -> str | None:
+    case = _object(row.get("testCase"), "testCase")
+    assertions = case.get("assert")
+    if not isinstance(assertions, list) or not assertions:
+        return None
+    return hash_record({"assert": assertions, "threshold": case.get("threshold")})
+
+
 def read(
-    source: bytes | str, *, prompt: int | None = None, provider: str | None = None
+    source: bytes | str,
+    *,
+    prompt: int | None = None,
+    provider: str | None = None,
+    audit_grading: bool = False,
 ) -> PromptfooResult:
     """Validate the captured export, then select exactly one cell in source order."""
     try:
@@ -219,7 +234,7 @@ def read(
             parse_constant=_finite_float,
         )
         _check_unicode(document)
-        return _read_export(_object(document, "input"), prompt, provider)
+        return _read_export(_object(document, "input"), prompt, provider, audit_grading)
     except PromptfooError:
         raise
     except UnicodeEncodeError as exc:
@@ -231,7 +246,7 @@ def read(
 
 
 def _read_export(
-    document: dict[str, Any], prompt: int | None, provider: str | None
+    document: dict[str, Any], prompt: int | None, provider: str | None, audit_grading: bool = False
 ) -> PromptfooResult:
     results = _object(document.get("results"), "results")
     version = results.get("version")
@@ -241,7 +256,8 @@ def _read_export(
     _check_result_cache(results, stats)
     grouped: dict[Cell, list[PromptfooRow]] = {}
     counts: Counter[str] = Counter()
-    for value in _array(results.get("results"), "results.results"):
+    records = _array(results.get("results"), "results.results")
+    for value in records:
         row = _object(value, "result row")
         cell = _cell(row)
         parsed = _read_row(row)
@@ -279,4 +295,7 @@ def _read_export(
         _optional_text(results.get("timestamp"), "results.timestamp"),
         cells,
         selected,
+        tuple(_grade_digest(row) for row in records if _cell(row) == selected)
+        if audit_grading
+        else (),
     )

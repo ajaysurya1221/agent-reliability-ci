@@ -1,0 +1,77 @@
+export const meta = {
+  name: 'apex-reports-review-limits',
+  description: 'Write the independent review and the limits report from verified results, then fact-check each against the stored receipts',
+  phases: [
+    { title: 'Write', detail: 'bench/APEX_REVIEW.md and bench/APEX_LIMITS.md' },
+    { title: 'Fact-check', detail: 'every number against receipts and verifier corrections' },
+  ],
+}
+
+const REPO = '/home/user/agent-reliability-ci'
+const N = REPO + '/bench/apex_notes/reports'
+
+const COMMON = [
+  'You are working on ARCI (Agent Reliability CI), repository ' + REPO + ', branch claude/sleepy-pascal-eef9zg. Read AGENTS.md and obey it: no git commands that change state, no network. You may edit exactly ONE file, named below. Do not run heavy simulations (other agents are using the CPU); small recomputations from stored JSON files are fine with: cd ' + REPO + ' && PYTHONPATH=src:. .venv/validator/bin/python -B ...',
+  '',
+  'CONTEXT. A new lead took over ARCI at commit 72b36803 and ran an independent review of the previous team\'s near-margin study (bench/SLACK_RESULTS.md, bench/SLACK_PROTOCOL.md, bench/slack_stop.md) and a limits study, under the program protocol bench/APEX_PROTOCOL.md. Six work items were each done by one agent and then attacked by a second agent. Their unedited reports are in ' + N + '/ as work-<item>.md and verify-<item>.md for the items: prototype, limits-any-test, limits-kernel, review-math, review-numbers, review-design-eng. The stored receipts are bench/apex_limits.json, bench/apex_kernel.json, bench/apex_review_math.json, bench/apex_review_resim.json, bench/apex_review_design.json, produced by the modules of the same names (each has --check or --quick modes described in its docstring) with tests under tests/unit/apex_limits, apex_kernel and apex_review. Phase 0 results are in the top section of bench/TUNED_LTM.md.',
+  '',
+  'RULES FOR THE DOCUMENT.',
+  '- Where a verifier corrected or refuted a statement, the VERIFIER\'S version is the one to report, and say that it was corrected. Where a verifier marked something unverified, either leave it out or label it "not independently checked".',
+  '- Separate three kinds of statement visibly: (a) reproduced from the previous study\'s scored pack or stored receipts; (b) new measurements on review or limits streams, independently replicated; (c) tuning-stream prototype measurements, which are NOT evidence.',
+  '- Report unfavourable and favourable findings with the same weight. Do not soften: if a previous conclusion does not hold, say so; if it holds, say so.',
+  '- Plain, precise English for a statistically literate owner who has not read the agent reports. Define each term once (for example "no-swap cell", "exact-margin cell", "kernel", "taskwise"). Short sentences. Tables for numbers. No hype, no adjectives of praise. Give every number with its unit and, where one exists, its uncertainty.',
+  '- Follow the layout conventions of the existing reports in bench/ (look at bench/SLACK_RESULTS.md and bench/CENTERED_REVIEW.md): Markdown, relative links to files in the repository, lines wrapped at about 90 characters. Do not link to anything under /tmp; scratch scripts are archived in bench/apex_notes/scratch-src.tar.gz and may be cited by their path inside that archive.',
+  '- End with "What was not verified" and "How to reproduce" (the receipt commands from the modules\' docstrings).',
+  '- Length: as long as needed to be complete and checkable, but no padding; roughly 350 to 550 lines.',
+].join('\n')
+
+const DOCS = [
+  {
+    key: 'review',
+    file: REPO + '/bench/APEX_REVIEW.md',
+    brief: [
+      'WRITE bench/APEX_REVIEW.md: "Independent review of the near-margin study". Sources: work/verify reports for review-math, review-numbers, review-design-eng (primary), the prototype and limits reports where they bear on a previous conclusion, bench/TUNED_LTM.md top section, and the previous study\'s own documents. Required sections:',
+      '1. Verdict in one short section: is the previous result trustworthy, what stands, what does not, and the three findings that matter most for what happens next.',
+      '2. What was checked and how (a table: area, method, size of the check, result).',
+      '3. Mathematics and validity: the exact recomputation, predictability, boundary error under heterogeneous laws and adaptive adversaries (largest well-estimated share of a bound), the conditions the guarantee needs, where the error allowance goes (crossing, overshoot, retired wealth, compensator), what the committed coin can and cannot recover, and the shared-round sensitivity (three 200-task whole-round settings above their limits in point estimates, outside the guarantee).',
+      '4. The numbers: reproduction on Linux (integers equal, 1,349 float fields differ, digests not portable); the headline arithmetic; the swap-share curve and the break-even share; the historical miss cell (true gap about -0.82 from 9.3M fresh campaigns, so the workload is inside the guard but a 300,000-draw study certifies it under 1% of the time); the near-threshold cell that flatters slack by 0.33; K10\'s false PASS above nominal (range, how many cells, which panels); the error-matched comparators as a BRACKET (worst-panel calibration against per-panel calibration), and the 200-task level comparators.',
+      '5. Experimental design: co-adaptation (shared roster, fitted integers per design, hard-coded swap size, panel-naming accuracy, K10 information in the inherited feature design); the selection rule without a buffer (predicted miss probability); the generalization test outside the benchmark family, including the verifier\'s stronger finding that ordinary untargeted laws break the 20-launch mean (give the table) and that out-of-family leads are not at matched cost; panel reuse.',
+      '6. Engineering: CI never ran on the handoff commit and why; the full local suite result and the two failing tests with their cause; the 74 numerical tests that never run in CI; bench.v8_native; the small-suite archive (regenerated, but the check is circular); wheel contents and the import-time exposure of research modules; a test that writes arci-changes/ into the working directory if that is confirmed by the reports (otherwise omit); float digests.',
+      '7. "The previous team\'s conclusions, one by one": a table with each headline claim of bench/SLACK_RESULTS.md and bench/CENTERED_REVIEW.md that was examined, and the verdict (stands / stands with a qualification / does not stand), with the evidence in one line.',
+      '8. Consequences for the program (short, factual): what the review implies for candidate design and for how the next study must be run and stored.',
+    ].join('\n'),
+  },
+  {
+    key: 'limits',
+    file: REPO + '/bench/APEX_LIMITS.md',
+    brief: [
+      'WRITE bench/APEX_LIMITS.md: "How far can ARCI be pushed near the margin? Limits and attainable trade-offs". Sources: work/verify reports for limits-any-test, limits-kernel, prototype (primary), review-numbers (matched comparators) and review-math (allowance split, coin), and the receipts bench/apex_limits.json and bench/apex_kernel.json. Required sections:',
+      '1. Summary: one table for the 72 no-swap independent-draw cells with four lines (ceiling for any valid test, this kernel knowing the law, K10, slack_stop), overall and by design and by loss level (0.5m, 0.75m, 1.25m), followed by five or six plain statements of what is and is not possible. State clearly which statements are proofs (upper bounds), which are "best found" values, and which are tuning-stream indications.',
+      '2. Scope and definitions: which cells, why only these have a contract-implied error level, the budget and cap, the 200-task bounds, what "knowing the law" means.',
+      '3. Ceiling for any valid test: the method in words and the one formula (the dual bound), the two null laws and why the minimum is reported, why discretisation errs upward, how it was checked (independent recomputation of all 306 bounds, exhaustive small-case check, simulated attainment). Then the three caveats the verifier added: the attaining rules break the cost requirement in sibling cells; the attaining rule is not a wealth-threshold rule, so the ceiling says little about a betting design; and K10 sits at or beyond the best fixed-sample test at the contract level in 39 of 72 cells (21 even at 1/40), so all contract-valid headroom over K10 comes from sequential stopping. Include the verifier\'s correction about the Gaussian idealisation.',
+      '4. This kernel knowing the law: method, the headline and its independent brackets, the hard spot at 200 tasks and loss 0.75m (K10 above the kernel\'s upper bound in 10 of 10 cells), the variants (coin, mixtures, shifts, forced horizons, initial wealth one, equal cost) with their numbers, and the corrections.',
+      '5. A policy that does not know the law: what the surrogate program shows (at matched error level the ideal adaptive policy is at parity with a 10-round z-test, so the 200-task deficit measures the 1/72 bound, not anytime validity - use the verifier\'s table); the prototype result on all 1,084 settings (R4 against slack and K10, with the historical damage as the verifier measured it); the null results (table stakes, mixture kernel, round-sum variance, lighter variance prior); the matched-cost hint. Label all of this as tuning-stream, not evidence.',
+      '6. Where the no-swap deficit comes from: the decomposition supported by the reports (discovery launch, the 200-task bounds, K10\'s excess error, controller), and the error-matched comparator bracket. Be explicit about which parts are firm and which are approximate.',
+      '7. Outside the benchmark family: the launch budget is not held by construction (numbers from verify-review-design-eng), and what that implies for a robust design.',
+      '8. Verdict on the program\'s targets (bench/APEX_PROTOCOL.md goals table): for each target say "not excluded by any bound", "excluded for this kernel as far as the search shows", or "excluded", with the reason. Then "Best attainable trade-offs": the options that remain (stopping refit, committed coin as a labelled secondary, the 1/40 sensitivity at 200 tasks, a size-free forecaster and a budget rule that holds outside the family, a wider class of bets), each with the measured or bounded size of its effect.',
+    ].join('\n'),
+  },
+]
+
+const CHECK = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string', description: 'Markdown: what you checked, how many statements, what you changed in the document and why' },
+    changes: { type: 'array', items: { type: 'object', properties: { where: { type: 'string' }, was: { type: 'string' }, now: { type: 'string' }, source: { type: 'string' } }, required: ['where', 'was', 'now', 'source'] } },
+    unresolved: { type: 'string', description: 'Statements you could not trace to a source and left flagged, or judgment calls the lead must make' },
+  },
+  required: ['summary', 'changes', 'unresolved'],
+}
+
+const out = await pipeline(
+  DOCS,
+  d => agent(COMMON + '\n\nTHE ONE FILE YOU MAY CREATE AND EDIT: ' + d.file + '\n\n' + d.brief + '\n\nFINAL MESSAGE: the list of sections written, the sources used for each, and any statement you were unsure how to report.', { label: 'write:' + d.key, phase: 'Write' }),
+  (note, d) => agent(COMMON + '\n\nYOU ARE THE FACT-CHECKER for ' + d.file + ', which another agent has just written from the brief below. You may edit that one file. Go through the document statement by statement: trace EVERY number, count, file path, line reference and command to a stored receipt (recompute from the JSON where possible), to a verify-*.md report, or to the previous study\'s documents; where the document follows a work report that its verifier corrected, fix it to the verifier\'s version; remove or label anything that cannot be traced; check that tuning-stream numbers are labelled as not evidence, that no unfavourable finding from the reports is missing or softened, that no favourable finding is overstated, and that every relative link resolves to an existing file. Also check the arithmetic of every table (sums, differences, means) and the internal consistency between sections. Fix what is wrong directly in the file, keeping the style rules. Then report what you changed.\n\nTHE WRITER\'S BRIEF:\n' + d.brief + '\n\nTHE WRITER\'S NOTE:\n' + note, { label: 'check:' + d.key, phase: 'Fact-check', schema: CHECK })
+    .then(c => ({ key: d.key, note, check: c }), e => ({ key: d.key, note, check: null, error: String(e && e.message) }))
+)
+return out
