@@ -93,6 +93,7 @@ export function researchPage() {
 <div class="eyebrow">ARCI Research &nbsp; / &nbsp; Recorded runs</div>
 <h1>How ARCI decides when to stop</h1>
 <p>A maintainer tested two edits to the same Claude Code plugin. With one instruction removed, two tasks failed every round. With a word limit added, the outcome stayed uncertain.</p>
+<p><a href="/research/agent-evaluation-audit/"><strong>New working paper · How much can you trust an AI agent leaderboard?</strong><br>Explore 32,803 public Terminal-Bench trials and compare all 72 complete submissions →</a></p>
 </div>
 <section aria-label="Recorded evidence">
 <noscript><p>The chart shows the first run. Both sets of scores are in the tables below.</p></noscript>

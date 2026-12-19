@@ -7,7 +7,7 @@ node compare/public-site/build.mjs "$OUTPUT"
 node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
-The first command emits the complete static site. The second serves the ten pages
+The first command emits the complete static site. The second serves the eleven pages
 on loopback, blocks external requests and tests three viewport widths with a
 disposable Chrome profile. The browser driver comes from the same pinned Git
 history as the Compare tests. The Linux CI job runs both commands.
@@ -39,10 +39,28 @@ The selected report and round can be shared with a URL such as
 `/research/?run=v1-v3&round=10`. No private files or future draws are read. The site retains the original Google verification tag.
 There are no analytics scripts or remote fonts.
 
+## Leaderboard audit
+
+The working paper at `/research/agent-evaluation-audit/` requires
+`research/audit/PAPER.md`, `paper.pdf`, `results.json` and `pairs.csv`.
+The [loader](audit-data.mjs) verifies the reviewed results digest, source CSV
+archive and pair export. It reconciles the individual submissions, replay
+totals in both directions and A/A counts. Reproduce the tables with
+`python -B -m research.audit` from an installed research checkout before
+reviewing an intentional change to that digest. Keep the release flags false.
+
+The page embeds public summaries and replay outcomes for offline exploration.
+It never opens a visitor’s files. The first comparison, diagnostics and replay
+counts are static HTML. The browser checks exercise pair selection, keyboard
+task inspection, missing grades, margin changes and truncation of the original
+replay. The working paper and preview require separate approval for publication.
+
 To regenerate the chart images after an intentional content change, run
 `node compare/public-site/card.mjs --write terminal-bench`, then run it for
 `selection` and `research`. Review all three 1200 × 630
-images against the source data. Font rasterization varies by platform.
+images against the source data. For the audit card, use
+`node compare/public-site/card.mjs --write audit` and check the 89 task
+symbols against the same two fixtures. Font rasterization varies by platform.
 
 ## Deploy and verify
 
