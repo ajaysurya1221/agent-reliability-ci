@@ -8,10 +8,11 @@ import {fileURLToPath} from "node:url";
 import {fixture} from "../build.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
+import {pluginRuns} from "./plugin-runs.mjs";
 
 const card = process.argv[3] ?? "terminal-bench";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection]");
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research]");
 const file = path => new URL(path, import.meta.url);
 const font = readFileSync(file("../inter.css"), "utf8");
 const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
@@ -142,7 +143,48 @@ ${row("0.75× the margin", subset)}
 </footer>`;
 }
 
-const html = card === "selection" ? selectionCard() : terminal;
+function researchCard() {
+  const [{id, rounds}] = pluginRuns();
+  const last = rounds.at(-1);
+  const threshold = 40;
+  assert.deepEqual([id, last.round, last.verdict], ["v1-v3", 11, "BLOCK"]);
+  assert.equal(rounds.find(row => row.block >= threshold), last);
+  // Plot the report's printed scores on a linear scale at completed rounds only.
+  const x = round => 120 + (round - 1) * 89;
+  const y = score => 248 - score * 3.5;
+  const line = rounds.map(row => x(row.round) + "," + y(row.block)).join(" ");
+  return `${header("Research")}
+<style>
+body {background:#fbfaf5}
+h1 {font-size:66px; margin:26px 0 28px}
+svg {width:100%; display:block; background:#0c203b; border-radius:24px; stroke:none;
+  fill:#c2d4eb; font-size:23px; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.accent {fill:#ffce72; font-weight:730}
+footer {padding-top:23px; border:none; font-size:26px; color:#364b65}
+</style>
+<h1>Why ARCI blocked a plugin change</h1>
+<svg viewBox="0 0 1088 316">
+<defs><linearGradient id="wash" x2="0" y2="1">
+  <stop stop-color="#47dcd5" stop-opacity=".38"/><stop offset="1" stop-color="#47dcd5" stop-opacity=".03"/>
+</linearGradient></defs>
+${[0,20,40,60].map(score => `<text x="75" y="${y(score) + 8}" text-anchor="end">${score}</text>
+<path d="M105 ${y(score)}H${score === 60 ? 854 : 1032}" ${score === threshold ? 'stroke="#ffce72" stroke-dasharray="10 10"' :
+  'stroke="#284360" stroke-width="1.5"'}/>`).join("")}
+<polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}" fill="url(#wash)"/>
+<polyline points="${line}" stroke="#63e5df" stroke-width="6" fill="none"/>
+${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 12 : 7}"
+  fill="${row === last ? "#ffce72" : "#63e5df"}" stroke="#0c203b" stroke-width="3"/>
+<text x="${x(row.round)}" y="290" text-anchor="middle" class="${row === last ? "accent" : ""}">${row.round}</text>`).join("")}
+<text x="85" y="290" text-anchor="end">Round</text>
+<text x="119" y="78" fill="#ffffff" font-size="28" font-weight="680">BLOCK score</text>
+<text x="119" y="${y(threshold) + 34}" class="accent">Threshold ${threshold}</text>
+<text x="${x(last.round) - 26}" y="${y(last.block) + 11}" text-anchor="end" class="accent" font-size="36">${last.block.toFixed(2)}</text>
+</svg>
+<footer><strong>One recorded Claude Code comparison</strong>
+<aside>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</aside></footer>`;
+}
+
+const html = card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {

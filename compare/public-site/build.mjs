@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {csv, feature, researchPage} from "./research.mjs";
 import {fixture} from "../build.mjs";
 import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
@@ -12,6 +13,7 @@ import {evidence, render} from "../preview-v4/evidence.mjs";
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/build.mjs <empty external directory>");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const origin = "https://arcievals.com";
+const lab = "/research/";
 const research = "/evidence/low-disagreement/";
 const study = "/case-studies/terminal-bench/";
 const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
@@ -92,12 +94,13 @@ for (const [key, route] of Object.entries(routes)) {
   html = change(html, 'Did changing your AI model or prompt <span>make your agent worse?</span>',
     'Both runs scored 81.8%. <span>24 task scores changed.</span>');
   html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
-    '<p id="intro">Compare AI agent evals task by task. Inspect two public ForgeCode runs on Terminal-Bench 2.0 or open your own results.</p>');
+    '<p id="intro">ARCI tests AI agents for regressions in CI. Compare these two ForgeCode runs task by task or inspect your own results.</p>');
   html = change(html, '<section class="reading"', story + '\n<section class="reading"');
   const local = "<span>Local analysis \u00b7 No uploads</span>";
   html = change(html, local, local + `<span>${credit}</span>`);
   html = key === "overview" ? change(html, websiteTag[0], identity) :
     change(html, "</head>", identity + "\n</head>");
+  html = change(html, '<section id="investigation"', feature() + '\n  <section id="investigation"');
   pages.set(route.path, related(html));
 }
 
@@ -138,6 +141,11 @@ explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarc
   `<link rel="canonical" href="${origin}${research}">`);
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
 pages.set(research, explorer);
+pages.set(lab, researchPage());
+files.set(lab + "plugin-rounds.csv", csv);
+const reportCard = bytes("research.png");
+assert.deepEqual([reportCard.readUInt32BE(16), reportCard.readUInt32BE(20)], [1200, 630]);
+files.set(lab + "research.png", reportCard);
 
 const card = bytes("terminal-bench.png");
 assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
@@ -162,7 +170,7 @@ for (const [path, originalPage] of pages) {
   const url = origin + path;
   const title = originalPage.match(/<title>([^<]+)<\/title>/)[1];
   const description = originalPage.match(/<meta name="description" content="([^"]+)"/)[1];
-  const article = path === study || path.startsWith("/guides/") || path === research;
+  const article = path === study || path.startsWith("/guides/") || path === research || path === lab;
   const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
   const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
   assert.deepEqual(canonical.map(m => m[1]), [url]);
@@ -176,7 +184,7 @@ for (const [path, originalPage] of pages) {
   if (article) {
     assert(name);
     page.headline = name;
-    page.image = path === research ? url + "selection.png" : origin + "/social-card.png";
+    page.image = path === lab ? url + "research.png" : path === research ? url + "selection.png" : origin + "/social-card.png";
   }
   let extra = '<meta name="robots" content="max-image-preview:large">\n';
   if (path === research) extra += `<meta property="og:title" content="${title}">
@@ -198,6 +206,10 @@ for (const [path, originalPage] of pages) {
   // markup there would go stale. Keep their existing WebSite identity instead.
   if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
   let html = change(originalPage, "</head>", extra + "</head>");
+  if (path !== lab) {
+    const external = article ? "" : ' target="_blank" rel="noopener noreferrer"';
+    html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
+  }
   if (article) html = change(html, "</footer>", ` \u00b7 ${credit}</footer>`);
   assert(html.includes(credit));
   checkPage(html);
@@ -210,7 +222,7 @@ for (const [path, originalPage] of pages) {
   if (path === "/") assert(html.includes('name="google-site-verification"'));
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 9);
+assert.equal(pages.size, 10);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);

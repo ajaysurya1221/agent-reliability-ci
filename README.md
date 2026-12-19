@@ -7,7 +7,7 @@
 
 # ARCI · AI agent regression testing for CI
 
-**[Explore the live demo](https://arcievals.com/)** · [Run locally](#try-it-in-one-minute) · [GitHub Actions](#check-every-pull-request) · [Research evidence](https://arcievals.com/evidence/low-disagreement/)
+**[Explore the live demo](https://arcievals.com/)** · [Run locally](#try-it-in-one-minute) · [GitHub Actions](#check-every-pull-request) · [Research evidence](https://arcievals.com/research/)
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/agent-reliability-ci/)
@@ -226,7 +226,7 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 | Study: working note dropped | **BLOCK** at round 1 | 15 of 16 | 0 of 16 |
 | Study: identical copy | **PASS** at round 6 | 15 of 16 each round | 15 of 16 each round |
 
-The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
+[Step through both recorded comparisons](https://arcievals.com/research/). The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
 
 ## What it does not tell you
 

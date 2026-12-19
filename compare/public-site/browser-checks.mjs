@@ -10,9 +10,10 @@ import {join} from "node:path";
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
 const inventory = JSON.parse(readFileSync(new URL("../preview-v4/baseline-v1.json", import.meta.url)));
+const lab = "/research/";
 const evidence = "/evidence/low-disagreement/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 const icon = readFileSync(join(root, "favicon.png"));
 
@@ -36,7 +37,8 @@ function metadata(page) {
 }
 
 async function compare(page, visited) {
-  assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
+  assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0 &&
+    document.querySelector(".studyLead a")?.getAttribute("href") === "/research/"));
   assert(await page.evaluate(() => {
     const primary = document.querySelector("#overview .comparison .actions button");
     const source = document.querySelectorAll('header a[href="https://github.com/ajaysurya1221/agent-reliability-ci"]');
@@ -59,7 +61,8 @@ async function compare(page, visited) {
       field.dispatchEvent(new Event("change"));
     }
     await document.getElementById("openFile").onclick();
-    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0;
+    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0 &&
+      document.querySelector(".studyLead").offsetHeight === 0;
   }), "Public example should be hidden in a local comparison");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
@@ -73,6 +76,28 @@ async function compare(page, visited) {
     ]), [route, view, false, evidence]);
     visited.set(route, await metadata(page));
   }
+}
+
+async function recorded(page, origin) {
+  const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
+    document.getElementById(id).textContent));
+  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  await page.click("#prev");
+  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  await page.click("#next");
+  await page.click('[data-run="1"]');
+  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
+  assert.equal(await page.evaluate(() => location.search), "?run=v1-v2&round=20");
+  await page.evaluate(() => {
+    const slider = document.getElementById("round");
+    slider.value = "1";
+    slider.dispatchEvent(new Event("input"));
+  });
+  assert.deepEqual(await state(), ["1","CONTINUE","0.81","1.28","6"]);
+  await page.goto(origin + lab + "?run=v1-v3&round=9");
+  assert.deepEqual(await state(), ["9","CONTINUE","22.72","0.00891","54"]);
+  await page.goto(origin + lab + "?run=missing&round=22");
+  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
 }
 
 async function explore(page) {
@@ -93,6 +118,7 @@ async function explore(page) {
 }
 
 const server = createServer(({url}, response) => {
+  url = url.split("?", 1)[0];
   if (url === "/favicon.png") return response.writeHead(200, {"Content-Type":"image/png"}).end(icon);
   if (!html.has(url)) return response.writeHead(404).end();
   response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"}).end(html.get(url));
@@ -144,6 +170,11 @@ try {
       assert(await page.evaluate(() => !document.querySelector(
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
+      assert(await page.evaluate(() => document.querySelectorAll('header nav a[href="/research/"]').length === 1));
+      if (route === lab) {
+        await recorded(page, origin);
+        await check(route, width);
+      }
       direct.set(route, await metadata(page));
       if (route === "/" || route === evidence) {
         if (route === "/") await compare(page, visited);
