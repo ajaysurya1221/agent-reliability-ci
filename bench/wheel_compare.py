@@ -118,9 +118,7 @@ def tables() -> bytes:
 def export(raw: bytes, target: Path) -> None:
     encoded = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
     with target.open("x", encoding="utf8", newline="\n") as handle:
-        handle.write(
-            '"""Frozen Bellman and Apex data. Rebuild with bench/wheel_compare.py."""\n'
-        )
+        handle.write('"""Frozen Bellman and Apex data. Rebuild with bench/wheel_compare.py."""\n')
         handle.write(f'\nTABLES_SHA256 = "{hashlib.sha256(raw).hexdigest()}"\n')
         handle.write('PACKED = b"""\n')
         for i in range(0, len(encoded), 96):
