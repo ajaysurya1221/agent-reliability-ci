@@ -293,6 +293,8 @@ Opt-in, and never the default:
 
 ## Community
 
+Maintained by [Ajay Surya Senthilrajan](https://github.com/ajaysurya1221). [See the engineering behind ARCI](https://github.com/ajaysurya1221/ajaysurya1221/blob/main/showcase/EVIDENCE.md).
+
 [Report an issue or share a run](https://github.com/ajaysurya1221/agent-reliability-ci/issues). Teams deciding within 30 days with grades for both versions can [request a free written review](https://arcievals.com/#written) while the first ten places are available.
 
 [Contributing](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CONTRIBUTING.md) · [Code of conduct](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CODE_OF_CONDUCT.md) · [Security](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/SECURITY.md) · [Cite ARCI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CITATION.cff) · [Apache-2.0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/LICENSE)

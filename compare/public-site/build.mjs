@@ -15,6 +15,8 @@ const origin = "https://arcievals.com";
 const research = "/evidence/low-disagreement/";
 const study = "/case-studies/terminal-bench/";
 const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
+const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
+const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
 const bytes = path => readFileSync(new URL(path, import.meta.url));
 const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
 const pins = JSON.parse(read("../preview-v4/baseline-v1.json"));
@@ -77,6 +79,9 @@ const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer
 function related(html) {
   return change(html, "</ul></section>", link + "</ul></section>");
 }
+const websiteTag = base.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
+const website = JSON.stringify({...JSON.parse(websiteTag[1]), maintainer});
+const identity = '<script type="application/ld+json">' + website + '</script>';
 for (const [key, route] of Object.entries(routes)) {
   let html = original(key).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
     '<link rel="icon" href="/favicon.png">');
@@ -86,6 +91,10 @@ for (const [key, route] of Object.entries(routes)) {
   html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
     '<p id="intro">Compare AI agent evals task by task. See where two ForgeCode runs diverged on Terminal-Bench 2.0, or open your own files. They stay in this tab.</p>');
   html = change(html, '<section class="reading"', story + '\n<section class="reading"');
+  const local = "<span>Local analysis \u00b7 No uploads</span>";
+  html = change(html, local, local + `<span>${credit}</span>`);
+  html = key === "overview" ? change(html, websiteTag[0], identity) :
+    change(html, "</head>", identity + "\n</head>");
   pages.set(route.path, related(html));
 }
 
@@ -110,7 +119,8 @@ for (const [name, section] of Object.entries(articles)) {
   }
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
 }
-const calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
+let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
+calc = change(calc, '</p>\n</div>\n<ul class="foot-links"', `</p>\n<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
 pages.set("/plan/calculator/", change(calc, '<ul class="foot-links" aria-label="Project links">',
   '<ul class="foot-links" aria-label="Project links">\n<li><a href="/guides/ai-agent-regression-testing/">CI guide</a></li>\n' + link));
 
@@ -158,7 +168,7 @@ for (const [path, originalPage] of pages) {
   descriptions.add(description);
   const page = {
     "@context":"https://schema.org", "@type":article ? "Article" : "WebPage", url,
-    name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/"}
+    name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
   };
   if (article) {
     assert(name);
@@ -184,7 +194,9 @@ for (const [path, originalPage] of pages) {
   // In-tab navigation between tools keeps private imports. Static WebPage
   // markup there would go stale. Keep their existing WebSite identity instead.
   if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
-  const html = change(originalPage, "</head>", extra + "</head>");
+  let html = change(originalPage, "</head>", extra + "</head>");
+  if (article) html = change(html, "</footer>", ` \u00b7 ${credit}</footer>`);
+  assert(html.includes(credit));
   checkPage(html);
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));

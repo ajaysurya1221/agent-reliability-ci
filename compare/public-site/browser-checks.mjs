@@ -125,6 +125,16 @@ try {
       assert(await page.evaluate(() => document.querySelector("h1") &&
         !!document.querySelector('meta[http-equiv="Content-Security-Policy"]')), route);
       await check(route, width);
+      assert(await page.evaluate(() => {
+        const link = document.querySelector('footer a[href="https://github.com/ajaysurya1221"]');
+        return link?.textContent === "Ajay Surya Senthilrajan" && link.getClientRects().length > 0 &&
+          link.target === "_blank" && link.relList.contains("noreferrer") &&
+          [...document.querySelectorAll('script[type="application/ld+json"]')].some(script => {
+            const data = JSON.parse(script.textContent);
+            const person = (data.isPartOf ?? data).maintainer;
+            return person?.url === link.href && person.name === link.textContent;
+          });
+      }), "Missing visible maintainer credit or matching website data on " + route);
       direct.set(route, await metadata(page));
       if (route === "/" || route === evidence) {
         if (route === "/") await compare(page, visited);
