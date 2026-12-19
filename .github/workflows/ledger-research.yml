@@ -8,6 +8,8 @@ on:
     paths:
       - ".github/workflows/ledger-research.yml"
       - "bench/ledger*"
+      - "research/custody/registered.py"
+      - "src/arci/__init__.py"
       - "bench/LEDGER_PROTOCOL.md"
       - "src/arci/launch_ledger.py"
       - "tests/unit/ledger_study/**"
