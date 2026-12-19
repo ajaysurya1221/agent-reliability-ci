@@ -46,7 +46,7 @@ def stage(target: Path) -> None:
     old = historical_bytes(ROOT / INIT)
     target.mkdir()
     # Include unexpected study files so the original inventory checks still see them.
-    for folder in ("bench", "src", "tests", "research", "examples", "docs"):
+    for folder in ("bench", "src", "tests", "research", "examples"):
         shutil.copytree(
             ROOT / folder,
             target / folder,
@@ -59,8 +59,9 @@ def stage(target: Path) -> None:
     if init.resolve() != init.absolute() or historical_bytes(init) != old:
         raise ValueError("changed replay path")
     init.write_bytes(old)
-    # Historical readers need git cat-file. No refs, remotes, hooks or credentials
-    # are copied. A custody replay can still supply its own GIT_OBJECT_DIRECTORY.
+    # The publication checks walk HEAD back to the original registration. Keep
+    # the actual commit and shallow boundaries, with no branch refs or remotes.
+    # The historical initializer stays a visible local change to the temporary view.
     objects = subprocess.check_output(
         ["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"], cwd=ROOT
     ).rstrip(b"\r\n")
@@ -69,6 +70,21 @@ def stage(target: Path) -> None:
     clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     subprocess.run(["git", "init", "--quiet"], cwd=target, check=True, env=clean)
     (target / ".git/objects/info/alternates").write_bytes(objects + b"\n")
+    head = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT)
+    shallow = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-path", "shallow"], cwd=ROOT
+    )
+    boundary = Path(os.fsdecode(shallow.rstrip(b"\r\n")))
+    if boundary.is_file():
+        shutil.copyfile(boundary, target / ".git/shallow")
+    subprocess.run(
+        ["git", "update-ref", "--no-deref", "HEAD", head.decode("ascii").strip()],
+        cwd=target,
+        env=clean,
+        check=True,
+    )
+    if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=target, env=clean) != head:
+        raise ValueError("historical publication head differs")
     print(f"Historical source view, 3.10.0 initializer SHA-256 {REGISTERED}", flush=True)
 
 

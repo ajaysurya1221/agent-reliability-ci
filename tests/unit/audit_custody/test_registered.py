@@ -51,3 +51,16 @@ def test_replay_and_release_partition(monkeypatch: pytest.MonkeyPatch) -> None:
     assert second[0][6:] == [f"--ignore={p}" for p in paths]
     assert first[1]["cwd"] != registered.ROOT == second[1]["cwd"]
     assert first[1]["check"] is second[1]["check"] is True
+
+
+def test_stage_keeps_publication_history(tmp_path: Path) -> None:
+    view = tmp_path / "history"
+    registered.stage(view)
+    path = "bench/v4/evidence/registration.json"
+    walk = ["git", "rev-list", "--full-history", "--simplify-merges", "HEAD", "--", path]
+    assert subprocess.check_output(walk, cwd=view) == subprocess.check_output(
+        walk, cwd=registered.ROOT
+    )
+    assert (view / registered.INIT).read_bytes() == registered.historical_bytes(
+        registered.ROOT / registered.INIT
+    )
