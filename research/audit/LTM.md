@@ -19,3 +19,15 @@
 **Draft update** The owner authorized proceeding to [PR 102](https://github.com/ajaysurya1221/agent-reliability-ci/pull/102). The branch includes the PR 101 process-ID isolation fix at e74e19c9. The [upstream verifier](upstream.py) independently reproduced all 18 CSV columns from the pinned Git tree and checked the Harbor grades and timeouts. The source confirms 197 zero costs discarded by extraction. This internal computation does not substitute for independent publication review. Use the PR checks for the current head, including the full Linux matrix.
 
 **Next checkpoint** Require external review and owner approval to release, deploy or fund an experiment. The [server proposal](SERVER_STUDY.md) separates process reuse from opaque backend state. No balances or credentials are needed to review this package.
+
+## 20 December 2026
+
+**Goal** Resolve the 2032bcc4 review and give the owner a checked publication candidate. Keep [PR 102](https://github.com/ajaysurya1221/agent-reliability-ci/pull/102) in draft. The AI reviewer wrote #101 and disclosed the conflict. It verified several calculations but did not render the site or repeat all permutations. This cycle reran those steps internally. An independent human has yet to take responsibility for the final paper. The maintainer credit does not imply authorship.
+
+**Evidence** The [second timing implementation](verify_timing.py) matched all 282 defined tests, six undefined lags, 9,999 seeded draws per submission and both levels of Holm adjustment. The [upstream receipt](upstream.json) still matches 33,121 published blobs. Median planning counts are 216 or 270 across positive gaps and 419 or 524 with ties, depending on the estimator. The revised paper leads with missing grades and repeat disagreement. See [corrections](CORRECTIONS.md) before quoting #101.
+
+**Public surface** Named scores remain comparable. The web projection excludes named timing panels, per-submission timing data and A/A diagnostics. Tests check both JSON and embedded data. The research repository retains source-level tables for reproduction. The CLI stays diagnostic and unreleased. Preserve the [source example](../../docs/recipes/audit.md) until the coordinated package release. The PR tracks the final head, shallow clone checks and CI results.
+
+**Research decision** Prioritize [run integrity](INTEGRITY.md) over additional synthetic rule tuning. Only deterministic synthetic records were generated. The [server study](SERVER_STUDY.md) requires a separately approved operator, licensed inputs, compute, witnessed preregistration and physical verification. The hosted-worker illustration asks a different question. No contact, enrollment, paid calls or access to an unregistered holdout. No change to qualifications, defaults or the ledger.
+
+**Next gate** Review the exact paper and preview, confirm attribution and wording, then decide on merge and a separate sanctioned release. 3.11.0 is a proposal. The version pins and frozen files remain unchanged.

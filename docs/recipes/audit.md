@@ -1,17 +1,52 @@
 # Audit saved evaluations
 
-`arci audit` runs locally on previously scored trials. Use this source checkout while the command is unreleased. A flag means there is something to investigate. No combination of flags or non-flags makes a release decision.
+**Unreleased.** The PyPI package at 3.10.0 does not include `arci audit`.
+Run the examples from the root of a source checkout containing
+[`src/arci/audit`](../../src/arci/audit/) with Python 3.11+ in your existing ARCI
+environment. The commands below put this checkout first on the import path.
+They use saved trials and make no requests to agents or APIs.
+
+## Try a synthetic timing problem
+
+On macOS or Linux run
 
 ```sh
-arci audit examples/terminal_bench/forge-opus-4.6.jsonl
-arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --margin 1/20 --json audit.json --html audit.html
+PYTHONPATH=src python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
 ```
 
-On those saved runs, 24 task scores differ. Their total absolute difference is 48 successes. Pairing trials by rank gives 54 discordant pairs out of 445. Reordering attempts within each task can produce any feasible count between 48 and 56 in steps of two. Check that the saved order really encodes the intended pairing. [Read the observational study](../../research/audit/PAPER.md) for why the two runs cannot isolate a model effect.
+In a PowerShell session run
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
+```
+
+The [30 synthetic trials](../../examples/audit/attempt-drift.csv) cover the same
+ten tasks three times. All ten pass on the first attempt and fail on the second.
+The third has six errors. Twelve consecutive timeouts receive three different
+grades, and one task changes checksum. The example deliberately mixes these
+problems. They trigger all four round and timing checks after Holm adjustment.
+
+Start by checking the task revision and the timeout grading policy. Then look at
+the order of collection. Of the 18 within-task pairs with two grades, 14 disagree
+(77.8%). On a grid this small, the default paired rule could not establish a
+ten-point margin even if all pairs tied. This is a planning observation. The
+audit never decides whether to release a change.
+
+## Compare two recorded evaluations
+
+```sh
+PYTHONPATH=src python -m arci audit \
+  --baseline examples/terminal_bench/forge-opus-4.6.jsonl \
+  --candidate examples/terminal_bench/forge-gpt-5.4.jsonl \
+  --margin 1/20 --json audit.json --html audit.html
+```
+
+On those saved runs, 24 task scores differ (exploratory p = 0.0682). Their total absolute difference is 48 successes (p = 1.54 × 10⁻⁶). The second measure triggers the repeat-noise message. Pairing trials by rank gives 54 discordant pairs out of 445. Reordering attempts within each task can produce any feasible count between 48 and 56 in steps of two. Check that the saved order really encodes the intended pairing. [Read the observational study](../../research/audit/PAPER.md) for why the two runs cannot isolate a model effect.
 
 ## Inputs and outputs
 
-Provide one file (or `--input FILE`) or two arms. Use a local directory for a Harbor job. No agent, API, exported program or embedded tool is run. The HTML has no scripts or external assets. Each optional report path must be new, outside input directories. Report files are created separately. An I/O failure can leave the first report in place. Success returns 0 even for flagged or insufficient results. An invalid invocation, unreadable input or failed write returns 3. Never use status 0 as a CI gate.
+Provide one regular file (or `--input FILE`) or two arms. Save piped input to a file first. Use a local directory for a Harbor job. Input errors identify the affected arm and suggest a fix without quoting private records. The HTML has no scripts or external assets. Each optional report path must be new, outside input directories. Report files are created separately. An I/O failure can leave the first report in place. Success returns 0 even for flagged or insufficient results. An invalid invocation, unreadable input or failed write returns 3. Never use status 0 as a CI gate.
 
 | Input | Selection |
 |---|---|
@@ -31,6 +66,6 @@ Neutral files can include `task_checksum`, `started_at` (date-time with explicit
 - **Multiplicity** uses Holm at 5% across the available slot tests in this invocation. Up to 10,000 labelings are enumerated exactly. Larger spaces use 9,999 seeded shuffles and count ties, with one added to numerator and denominator. These checks assume the indicated label permutations are valid. Changing files or running more audits starts another family. A small p-value does not identify the cause. A large one can reflect weak power.
 - **Comparison** uses common tasks with equal, contiguous grids, no errors and no conflicting known checksums. Unknown versions are counted separately and retained. A partial task with the same recorded prefix in both arms cannot reveal missing future trials. Check the registration. Counts disclose exclusions. For each task pool both arms' grades, allocate half uniformly to each arm and convolve the exact hypergeometric counts across tasks. Both tails (changed task count and total absolute difference) are exploratory and unadjusted. The comparison flag uses the latter at 5%. Positive tails too small for a float are null in numeric fields and retained in decimal text. The comparison assumes exchangeable labels within tasks and independence across tasks. Separate-day runs, paired seeds or adaptive stopping may violate this. Alignment bounds are descriptive.
 - **Limits** include 100,000 rows per arm, 64 MiB per neutral or promptfoo file, importer-specific limits elsewhere, 5,000 slots per permutation test, and 50 repeats per task and 2,000 matched pairs for the conditional comparison. Missing metadata, too few repeats and bounded-out calculations appear as insufficient evidence.
-- **Planning** checks whether the default pair rule can reach PASS on ties and after its planned error allowance, separately on each complete arm grid. This is a hypothetical check on the grid size. Use `--margin` with a reduced fraction, for example `1/50` for two points. The ten-point default permits smaller losses. Pick a tolerable loss before collecting fresh observations and use the planner to check power. A saved result chosen after inspection carries no prospective guarantee.
+- **Planning** checks whether the default paired rule could establish the requested margin on all ties, and also with the full error allowance if every other pair improved. The audit checks complete arm grids separately. Use `--margin` with a reduced fraction, for example `1/50` for two points. Omitting it skips this check. Reachability alone says nothing about power. Pick a tolerable loss before collecting fresh observations and use the planner to check power. A saved result chosen after inspection carries no prospective guarantee.
 
 The paper uses a separate, pinned permutation family across submissions, with additional raw-outcome and timestamp sensitivity analyses. Its p-values need not equal a single invocation. Use [the reproduction commands](../../research/audit/README.md) for the study.

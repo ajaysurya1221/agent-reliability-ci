@@ -3,30 +3,29 @@ import {readFileSync} from "node:fs";
 import {auditViews} from "./audit-views.mjs";
 
 export const route = "/research/agent-evaluation-audit/";
-export const paperTitle = "Can We Trust AI Agent Evaluations?";
-export const subtitle = "A trial-level audit of repeatability, drift and regression detection";
+export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2.0";
+export const subtitle = "Repeatability, missing grades and regression detection across 72 submissions";
 const site = "https://arcievals.com";
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
 const read = file => readFileSync(new URL(file,import.meta.url),"utf8").replaceAll("\r\n","\n");
 const icon = readFileSync(new URL("templates/favicon.png",import.meta.url)).toString("base64");
-export const headline = "How much can you trust an AI agent leaderboard?";
 const origin = site+route;
-const title = "AI agent leaderboard audit · 32,803 Terminal-Bench trials | ARCI";
-const description = "Explore repeated tasks, tied scores, missing grades and round effects across 72 Terminal-Bench 2.0 submissions. Download the working paper and replay data.";
-export const imageAlt = "An audit of 32,803 public Terminal-Bench trials. The two ForgeCode submissions tied at 364 passes but differed on 24 tasks.";
+const description = "Compare 72 Terminal-Bench 2.0 submissions across 89 tasks. Explore repeatability, missing grades and what five attempts can reveal about regressions.";
+export const imageAlt = "What five attempts reveal on Terminal-Bench 2.0. Two ForgeCode runs tied at 81.8% but differed on 24 of 89 task scores.";
 
 export function auditPage(data) {
   const views = auditViews(data);
-  const {receipt,source,tests,pairs,submissions} = data;
+  const {receipt,source,tests,pairs,submissions,tasks,aa,structure,verdicts,planning} = data;
   const start = pairs[views.initial];
-  const first = submissions.find(s => s.id===start[0]);
-  const raw = JSON.stringify(data).replaceAll("<","\\u003c").replaceAll(">","\\u003e").replaceAll("&","\\u0026");
+  const interactive = {submissions,tasks,tests,aa,structure,pairs,verdicts};
+  const raw = JSON.stringify(interactive).replaceAll("<","\\u003c").replaceAll(">","\\u003e").replaceAll("&","\\u0026");
   const script = ('"use strict";\nconst data='+raw+';\n'+auditViews.toString()+'\n'+read("audit.js")).replaceAll("\r\n","\n");
   const hash = createHash("sha256").update(script).digest("base64");
   const n = x => x.toLocaleString("en-US");
-  const check = tests.round;
-  const flips = submissions.map(s => s.discordance).sort((a,b)=>a-b);
-  const median = (50*(flips[35]+flips[36])).toFixed(1);
+  const rate = x => (x*100).toFixed(1)+"%";
+  const graded = structure.mean_graded_rates;
+  const missing = structure.errors_by_round;
+  const issues = repo+"/issues";
   const selected = source.selected_outcomes;
   const link = "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+source.revision;
   return `<!doctype html>
@@ -35,15 +34,14 @@ export function auditPage(data) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; img-src 'self' data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
-<title>${title}</title>
+<title>${paperTitle} | ARCI</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${origin}">
 <link rel="icon" href="data:image/png;base64,${icon}">
-<meta name="citation_title" content="${paperTitle} ${subtitle}">
-<meta name="citation_author" content="ARCI Research">
+<meta name="citation_title" content="${paperTitle}">
 <meta name="citation_pdf_url" content="${origin}paper.pdf">
 <meta property="og:url" content="${origin}">
-<meta property="og:title" content="${headline}">
+<meta property="og:title" content="${paperTitle}">
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ARCI">
@@ -60,10 +58,10 @@ export function auditPage(data) {
 <a href="${repo}">GitHub ↗</a></div></header>
 <main id="main" class="wrap">
 <div class="lead">
-<div><div class="eyebrow">ARCI Research &nbsp; / &nbsp; Working paper</div>
-<h1>${headline}</h1>
-<p>Small gaps are hard to interpret. Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero every time. Explore all 72 submissions from Terminal-Bench 2.0.</p>
-<p class="fine">Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for that selection or for multiple comparisons. Including zero does not establish a tie.</p>
+<div><div class="eyebrow">ARCI &nbsp; / &nbsp; Working paper</div>
+<h1>${paperTitle}</h1>
+<p>Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
+<p class="fine">How many attempts might separate neighbors on the leaderboard? A <a href="#planning">rough planning estimate</a> gives a median of <strong>${Math.round(planning.median_positive)} per task per side</strong> for the ${planning.positive_adjacent} pairs with different scores. Each side supplied five.</p>
 <div class="actions"><a class="primary" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
 <p>Each square represents one submission.</p>
@@ -72,14 +70,16 @@ ${views.histogram()}
 <div class="numbers">
 <div><strong>${n(source.raw_trials)}</strong> public attempts audited</div>
 <div><strong>${n(pairs.length)}</strong> pairs · ${views.filter("ties").length} exact ties</div>
-<div><strong>${median}%</strong> median disagreement on repeat attempts</div>
+<div><strong>${(100*structure.median_graded_discordance).toFixed(2)}%</strong> median disagreement on graded attempts</div>
 </div>
-<p class="fine">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two attempts at the same task split between pass and nonpass, including missing grades as nonpasses. We report the median across submissions.</p>
+<p class="fine">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
 <div class="jump" aria-label="Sections"><a href="#compare">01 Compare</a><a href="#tasks">02 Tasks</a><a href="#rounds">03 Timing</a><a href="#replays">04 Replay</a><a href="#methods">05 Data &amp; paper</a></div>
 <noscript>The opening example and tables work offline. Enable JavaScript to switch submissions and explore the replays.</noscript>
 <section id="compare" class="section">
 <div class="eyebrow">01 &nbsp; / &nbsp; Submissions</div><h2>Would a different run change the ranking?</h2>
 <p>For the ${data.adjacent.n} neighboring entries in score order, the median gap was <strong>${data.medianGap.toFixed(2)} percentage points</strong>. The approximate fixed-task interval excluded zero for ${data.adjacent.fixed_z} of those pairs. When we accounted for variation across tasks, that count fell to ${data.adjacent.task_z}.</p>
+<p id="planning" class="note"><strong>How many repeats?</strong> A one-look normal approximation uses each observed gap and a plug-in estimate of variance from five attempts. For ${planning.positive_adjacent} positive neighboring gaps the median is ${Math.round(planning.median_positive)} attempts per task per side. Including the 15 neighboring ties as requiring infinitely many attempts gives ${Math.round(planning.median_with_ties)}. Using sample variance instead gives ${Math.round(planning.median_positive_sample_variance)} and ${Math.round(planning.median_with_ties_sample_variance)}, respectively. These are planning estimates from noisy observations.</p>
+<p class="fine">Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero. Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for selection or multiple comparisons. Including zero does not establish a tie.</p>
 <p>Choose any two submissions or browse pairs by score gap. A has the higher observed total. Ties use ID order and share a rank. These are ranks in this snapshot. The runs can differ in model, tools, dates and task versions.</p>
 <div class="sheet">
 <div data-controls hidden>
@@ -96,7 +96,7 @@ ${views.histogram()}
 <p><strong>Missing grades.</strong> The possible gap if missing grades on either side could have gone either way. This range excludes sampling variation.</p>
 <p>The first two intervals use normal approximations and count missing grades as nonpasses. Looking at many pairs or choosing the higher-scoring side after seeing the results can distort coverage. These intervals carry no protection for that selection.</p></details>
 </div>
-<p class="fine">In the <a href="/case-studies/terminal-bench/">ForgeCode example</a>, GPT-5.4 scored lower than Opus 4.6 on 13 tasks and higher on 11. Randomly redistributing each task’s ten grades into two groups of five would give at least 24 changed tasks about ${(100*data.forge.differ.p).toFixed(1)}% of the time. The size of the differences tells a different story. See the paper for both tests.</p>
+<p class="fine">In the <a href="/case-studies/terminal-bench/">ForgeCode example</a>, GPT-5.4 scored lower than Opus 4.6 on 13 tasks and higher on 11. Randomly redistributing each task’s ten grades into two groups of five would give at least 24 changed tasks about ${(100*data.forgeChangeTail).toFixed(1)}% of the time. The size of the differences tells a different story. See the paper for both tests.</p>
 </section>
 
 <section id="tasks" class="section">
@@ -109,21 +109,22 @@ ${views.histogram()}
 </section>
 
 <section id="rounds" class="section">
-<div class="eyebrow">03 &nbsp; / &nbsp; Timing and infrastructure</div><h2>Do results change together?</h2>
-<p>Among ${n(source.selected_trials)} selected attempts, ${n(selected.error)} had no grade. A timeout can still have a grade. These attempts include ${n(source.selected_timeouts.pass)} passes with an agent timeout. Treating every timeout as a failure changes the question.</p>
-<div class="sheet">
-<div class="two choicesRow" data-controls hidden>
-<label>Explore one submission<select id="submission">${views.options(first.id)}</select></label>
-<label>Adjust for multiple tests<select id="adjustment">
-<option value="global_holm">Holm across all tests</option><option value="holm">Holm within each diagnostic</option><option value="p">Unadjusted</option></select></label></div>
-<div id="roundChart" role="status">${views.rounds(first)}</div>
-<p class="fine">Round 1 groups the first attempt at each task. Tasks may start at different times. Each row contains 89 results.</p>
-<div id="flags" role="status">${views.diagnostics(first,"global_holm")}</div>
+<div class="eyebrow">03 &nbsp; / &nbsp; Timing and infrastructure</div><h2>What changed across attempts?</h2>
+<p>Missing grades rose from ${missing[0]} on the first attempt to ${missing[3]} on the fourth, then fell to ${missing[4]} on the fifth. The mean pass rate on graded attempts stayed between <strong>${rate(Math.min(...graded))} and ${rate(Math.max(...graded))}</strong>. Those averages can hide differences across submissions.</p>
+<div class="sheet timing two">
+<div><h3>Missing grades by attempt</h3>
+<div id="roundChart">${views.rounds()}</div>
+<p class="fine">Attempt 1 groups the first start for each task across 72 submissions. Start times can be hours apart. The last column averages the graded pass rate of each submission.</p></div>
+<div><h3>Timing checks</h3>
+<div id="signals" role="status">${views.diagnostics("global_holm")}</div>
+<label data-controls hidden>Adjust for multiple tests<select id="adjustment">
+<option value="global_holm">Holm across all tests</option><option value="holm">Holm within each diagnostic</option><option value="nominal">Unadjusted</option></select></label></div>
 </div>
-<p>After adjusting across all tests, <strong>${check.global_holm} of ${check.n}</strong> submissions showed more variation in pass counts across rounds than expected under shuffled attempt order. Timing, infrastructure and agent behavior are possible explanations. These checks cannot identify the cause.</p>
+<p>After Holm adjustment across 282 tests, pass counts varied more than expected under shuffled attempt order for <strong>${tests.round.global_holm} of ${tests.round.n}</strong> submissions. For graded rates, ${tests.graded.global_holm} of ${tests.graded.n} met the same threshold. These patterns cannot establish a cause or assign fault. <a href="${issues}">Suggest a correction on GitHub</a>.</p>
+<p>Among ${n(source.selected_trials)} selected attempts, ${n(selected.error)} had no grade. An agent timeout can still receive a grade. These attempts include ${n(source.selected_timeouts.pass)} passes with a timeout. Check the verifier’s rules before treating every timeout as a failure.</p>
 <details><summary>How the diagnostics work</summary>
 <p>We shuffled outcomes within each task 9,999 times. The first two checks compare variation across rounds, first counting errors as nonpasses, then keeping missing positions fixed and using graded attempts only.</p>
-<p>The last two checks ask whether neighboring trials in start-time order have unusually similar outcomes or timeouts after accounting for task difficulty. N/A means the diagnostic was undefined. The table counts each diagnostic separately, so flags can overlap. A low p-value indicates a surprising pattern under the shuffle model.</p></details>
+<p>The last two checks ask whether neighboring trials in start-time order have unusually similar outcomes or timeouts after accounting for task difficulty. The table counts signals among submissions where the check was defined. Signals can overlap. The unadjusted view counts p-values below 0.05. The Holm views count adjusted p-values at or below 0.05.</p></details>
 </section>
 
 <section id="replays" class="section">
@@ -147,9 +148,12 @@ ${views.histogram()}
 
 <section id="methods" class="section">
 <div class="eyebrow">05 &nbsp; / &nbsp; Reproduction</div><h2>${paperTitle}</h2>
-<p>${subtitle}. ARCI Research working paper, pending review.</p>
-<div class="actions"><a class="primary" href="paper.pdf" download>Download PDF ↓</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Audit results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
-<p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. It includes the public task summaries and replays. It reads no private files and sends no results.</p>
+<p>${subtitle}.</p>
+<p class="note"><strong>Working paper · Maintained by Ajay Surya Senthilrajan.</strong> AI agents performed the analysis, wrote the code, drafted the paper and reviewed the work. The AI reviewer also wrote the earlier report this study corrects. Independent human review is pending. <a href="${issues}">Corrections are welcome</a>.</p>
+<p>This retrospective study cannot isolate model effects or estimate a failure rate for the industry.</p>
+<div class="actions"><a class="primary" href="paper.pdf" download>Download PDF ↓</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
+<p class="fine">This page and its downloads name submissions for score comparisons. They show timing checks and self-comparisons in aggregate. The GitHub research archive retains submission-level results for reproduction.</p>
+<p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
 <p>From the repository root with the research checkout installed, run this command using the two bundled ForgeCode files. This example follows the case study’s order, Opus then GPT. The audit command is a source preview, unavailable in PyPI 3.10.0.</p>
 <pre>arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --html audit.html</pre>
@@ -157,6 +161,6 @@ ${views.histogram()}
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
 <p class="fine"><a href="${repo}/tree/main/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
-</section></main><footer><a href="/">ARCI</a> · ARCI Research</footer>
+</section></main><footer><a href="/">ARCI</a> · Working paper</footer>
 <script>${script}</script></body></html>`;
 }

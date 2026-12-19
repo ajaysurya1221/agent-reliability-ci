@@ -1,6 +1,15 @@
 # What changed after checking PR 101
 
-We preserved the [original report](../independent-review-2026-12/REPORT.md) and checked its claims against their inputs. The auditable results are in [the working paper](PAPER.md), [numerical checks](CHALLENGE.md), [the exact prototypes](../../bench/audit_exact/README.md) and [the design calculator](design.py). These are review records. They do not authorize an experiment or change an existing decision.
+We added a notice to the [original report](../independent-review-2026-12/REPORT.md) and checked its claims against their inputs. The auditable results are in [the working paper](PAPER.md), [numerical checks](CHALLENGE.md), [the exact prototypes](../../bench/audit_exact/README.md) and [the design calculator](design.py). These are review records. They do not authorize an experiment or change an existing decision.
+
+## Corrections for readers of the original report, 20 December 2026
+
+- The count below two points is **180**, previously 172. Ranking by integer pass counts also corrects the estimate of "about 250" attempts per task per arm. Among the 56 positive adjacent gaps the median is 216 using plug-in variance, or 270 with the sample variance used for intervals. Including the 15 ties at infinity gives 419 or 524. See [page 3](paper.pdf#page=3) for the formula and limits.
+- Withdraw the claim that Bellman beats every fixed test. The stream-level lower bound (38.99%) falls below the fixed-horizon ceiling (39.6471%). The point estimate alone cannot settle that comparison.
+- The difference between 0.21 and 0.74 cannot measure the price of anytime validity. Error rates, stopping and the use of saved data differ.
+- The original roughly 15% timing figure described nominal tests. After global Holm correction, three submissions show graded round effects and six show round effects when missing grades count as nonpasses. These tests share data. Do not add the counts or infer causes.
+
+AI agents produced the analysis and text. The AI reviewer of PR 102 also wrote the report in PR 101. Its review disclosed that overlap and did not rerun all permutations. Separate implementations in this branch check the arithmetic. Independent human review is still pending.
 
 ## Claims and evidence
 

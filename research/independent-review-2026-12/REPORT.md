@@ -1,3 +1,5 @@
+> **Corrections, 20 December 2026.** Read the [recalculated results and limitations](../audit/CORRECTIONS.md) before quoting the estimates, test comparisons or timing claims below.
+
 # ARCI: independent review, original research and the move that changes its trajectory
 
 19 December 2026 · reviewed commit `af85fcf` (main) · PyPI 3.10.0 · https://arcievals.com

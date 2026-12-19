@@ -8,6 +8,12 @@ The historical [AgentDojo probes](CORRECTIONS.md) compared one session after a c
 
 There are two different questions. A test of model-server reuse requires an independently supplied machine capable of hosting the frozen model server. No such machine has been provisioned. With a paid model endpoint, the experiment can instead vary **agent worker** reuse and measure that effect under the endpoint. Its backend sessions cannot be controlled or audited from the client. Freeze one intervention before registration and never pool or silently substitute the two.
 
+## Proposed primary question
+
+Prioritize the open-weight model-server experiment. Estimate whether reusing the model process changes within-slot absolute operational-success drift in this setup. Keep the agent and tool state fresh in both arms. Concurrency, retry rules, session history and timeout policy are controls, not additional interventions. A change in drift does not establish false regressions, a general independence failure or any effect on a release decision. A false-verdict study would need a separate known-null population and its own error and power design.
+
+Before registration name the independent operator, agree on compute and storage limits and verify the open weights, agent, task and grader licenses. Pin the exact executable images, weights, tokenizer, task content and versions, prompts, seeds, decoding, tool environment, timeouts, washout intervals, reset evidence and clock resolution in a signed manifest. Publish the analysis revision, stopping policy, failure taxonomy, budget ceiling and data retention and disclosure rules together. All remain open gates. Do not use the public rehearsal sequence or any exposed holdout data.
+
 ## Preregistration and allocation
 
 - A separate operator registers 96 independent matched blocks. Each has two predeclared time slots, each with the same eight tasks in four repeats. Use one identical, independently shuffled task order per repeat within both slots of a block. Give each request one fresh context and exactly one scored tool choice. No continuations. Pin cap, region, cache policy, load, concurrency one, inter-request delay and reset/warmup procedure. No uncounted inference in warmup.
@@ -15,11 +21,15 @@ There are two different questions. A test of model-server reuse requires an inde
 - Before the first real request publish the signed protocol, inclusion list and digests, the hash of a secret held by the operator, and an explicit future public randomness round plus outage policy. After the round derive allocation from the secret, beacon randomness, protocol hash and distinct block domains. Release the secret and receipts after close. No reassignments, replacements, interim tests or seed shopping. External registration, beacon and live execution all require approval.
 - Track 192 slots, 32 requests per slot and 6,144 requests in total. Log every attempt before sending. Disable retries. Count missing/invalid replies, tool errors and infrastructure timeouts as operational non-successes for this endpoint, with their reasons retained. A verifier may separately report whether a timeout completed an action. Never silently overwrite a result. If a block cannot start, an assignment leaks, washout fails, a cap trips or the contract changes, stop and publish incomplete status. No confirmatory test on a selected prefix.
 
+## Offline rehearsal
+
+Run `python -B -m research.audit.rehearsal` with the source path configured as in the [record specification](INTEGRITY.md). It checks synthetic inventory, order, version pins, process and context isolation, serialized timing, retry count and grading categories. No block is dropped for ties or missing replies. The signed primary direction is persistent minus isolated. Check the randomization tail conditional on nonzero differences. The rehearsal cannot validate the physical server, prove exchangeability, authenticate records or approve registration.
+
 ## Endpoint and precision
 
 For each slot, compute the absolute difference between operational success fractions in repeats 1–2 and 3–4. Each half covers the same tasks twice. Compare persistent minus isolated drift within each block. Publish the full 96 paired differences, their mean, the number above and below zero, and the tie count. The primary two-sided sign randomization test under the sharp no-effect null removes ties and doubles the smaller binomial tail, capped at one. With zero informative blocks return one. Independent flips require no cross-slot interference. The effect includes startup and operating conditions in the registered configuration.
 
-A two-sided .05 test with 96 informative blocks rejects at 59 or more positive or negative differences. If all are informative and independent and the probability of the predicted sign is .70, the probability of at least 59 positive differences is about .972. Ties reduce precision. This is an illustrative alternative, with no guarantee of that effect or that many informative blocks. Report timeout rate, action instability, graded-only drift, period effects, error strata, latency and accounting descriptively. Reproduce the primary test independently using [design.py](design.py).
+A two-sided .05 test with 96 informative blocks rejects at 59 or more positive or negative differences. If all are informative and independent and the probability of the predicted sign is .70, the probability of at least 59 positive differences is about .972. Ties reduce precision. This is an illustrative alternative, with no guarantee of that effect or that many informative blocks. Report timeout rate, action instability, graded-only drift, period effects, error strata, latency and accounting descriptively. The rehearsal uses [design.py](design.py) for the sign test. An external reviewer must independently reconstruct the paired differences and the exact randomization tail from the signed logs.
 
 ## Budget for review
 

@@ -32,7 +32,17 @@ Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For r
 
 Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
 
-[Audit saved runs locally](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) with `arci audit` in this source tree (unreleased). Check repeat disagreement, missing trials, timeout grades and changes across rounds. The audit cannot clear a change. See the [observational study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) for the limits of these checks.
+### Audit saved runs (unreleased)
+
+PyPI 3.10.0 does not include `arci audit`. From a checkout containing the [audit recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md), with the project dependencies installed, try this synthetic example in a POSIX shell.
+
+```sh
+PYTHONPATH=src python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
+```
+
+Inspect the six missing grades, the changed task checksum and how the verifier graded timeouts. The audit cannot clear a change. The [Terminal-Bench study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) explains what five attempts can tell you.
+
+### Plan a recheck
 
 **What should you check next?** In the demo, three tasks that passed at least once now have zero passes. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
 

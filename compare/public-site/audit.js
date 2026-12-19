@@ -9,9 +9,7 @@ function updateTasks() {
   el("taskView").innerHTML = ui.tasksView(row,el("taskFilter").value,null);
 }
 function updateTests() {
-  const submission = data.submissions.find(s => s.id===el("submission").value);
-  el("roundChart").innerHTML = ui.rounds(submission);
-  el("flags").innerHTML = ui.diagnostics(submission,el("adjustment").value);
+  el("signals").innerHTML = ui.diagnostics(el("adjustment").value);
 }
 function updateReplay() {
   const budget = +el("budget").value;
@@ -80,7 +78,7 @@ el("taskView").addEventListener("keydown",e => {
     group[next].focus();
   }
 });
-for (const id of ["submission","adjustment"]) el(id).addEventListener("change",updateTests);
+el("adjustment").addEventListener("change",updateTests);
 for (const id of ["margin","tolerance","split","direction"]) el(id).addEventListener("change",updateReplay);
 el("budget").addEventListener("input",updateReplay);
 select(row);
@@ -90,6 +88,7 @@ if (location.protocol==="file:") {
   const base = document.querySelector('link[rel="canonical"]').href;
   for (const a of document.links) {
     const path = a.getAttribute("href");
-    if (path && !path.startsWith("#")) a.href = new URL(path,base).href;
+    // A review bundle keeps the paper and downloads beside the HTML file.
+    if (path?.startsWith("/")) a.href = new URL(path,base).href;
   }
 }

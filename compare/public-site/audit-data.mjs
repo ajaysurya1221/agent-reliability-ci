@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
+import {paperTitle,subtitle} from "./audit.mjs";
 
 const sum = a => a.reduce((x,y) => x+y,0);
 const count = (v,n) => Number.isInteger(v) && v >= 0 && v <= n;
@@ -10,6 +11,40 @@ const bounded = (x,n) => Number.isFinite(x) && Math.abs(x) <= n;
 const pairKey = (a,b) => [a,b].sort().join("/");
 const verdicts = ["PASS","BLOCK","INCONCLUSIVE","ERROR"];
 const settings = ["10pt","5pt","2pt"].flatMap(m => ["default_tolerance","adversarial"].map(k => m + "_" + k));
+const pick = (record,keys) => Object.fromEntries(keys.map(k => [k,record[k]]));
+
+// Both public outputs start here. Keep the raw receipt in the verifier only.
+// Stable IDs are join keys, so dropping names alone would disclose timing tests.
+function publicResults(result) {
+  const {source,submissions,structure,tasks,tests,aa,pairs} = result;
+  const outcomes = ["pass","fail","error"];
+  const counts = table => Object.fromEntries(["10pt","5pt","2pt"].map(m => [m,
+    Object.fromEntries(["default_tolerance","adversarial"].map(t => [t,pick(table[m][t],verdicts)]))
+  ]));
+  return {
+    schema:"arci-audit-public/1",
+    ...pick(result,["qualified","live_authorized","eligible_for_ci","permutations"]),
+    source:{
+      ...pick(source,["revision","sha256","raw_trials","selected_trials","raw_submissions",
+        "completed_submissions","tasks","rounds","multiple_jobs"]),
+      selected_outcomes:pick(source.selected_outcomes,outcomes),
+      selected_timeouts:pick(source.selected_timeouts,outcomes)
+    },
+    tasks,
+    submissions:submissions.map(s => pick(s,["id","name","passes","errors","n_pass","n_error"])),
+    structure:pick(structure,["errors_by_round","mean_graded_rates","median_discordance","median_graded_discordance"]),
+    tests:Object.fromEntries(["round","graded","lag","timeout"].map(name =>
+      [name,pick(tests[name],["n","nominal","holm","global_holm"])])),
+    aa:{sequential:counts(aa.sequential),interleaved:counts(aa.interleaved)},
+    pairs:{
+      ...pick(pairs,["total","ties","median_adjacent_points"]),
+      adjacent_counts:pick(pairs.adjacent_counts,["n","fixed_z","task_z"]),
+      planning:pick(pairs.planning,["positive_adjacent","median_positive","median_with_ties",
+        "median_positive_sample_variance","median_with_ties_sample_variance"]),
+      replays:counts(pairs.replays),reverse_replays:counts(pairs.reverse_replays)
+    }
+  };
+}
 
 export function auditData(root) {
   const read = path => readFileSync(join(root,"research/audit",path));
@@ -18,6 +53,8 @@ export function auditData(root) {
   const csv = text("pairs.csv");
   const result = JSON.parse(json);
   const upstream = text("upstream.json");
+  assert.equal(createHash("sha256").update(upstream).digest("hex"),
+    "9fb36aad810514ea249caa19ba3771f86bf18f7b9197b35b52d0968b3e530c90");
   const receipt = JSON.parse(upstream);
   assert.equal(receipt.revision,result.source.revision);
   assert.equal(receipt.uncompressed_sha256,"20e8080df1b9e50fad2c80fc305ef5d2f9d8163bb4d174abf090365f1fbe52f1");
@@ -30,7 +67,7 @@ export function auditData(root) {
     assert.equal(c.nonzero+c.zero_exported_as_blank+c.absent,result.source[panel+"_trials"]);
   }
   assert.equal(createHash("sha256").update(json).digest("hex"),
-    "b9afbce07e04aa095854d127fa91df008be5b060722cddafc220988a72cfb844","Review the regenerated audit before changing this digest");
+    "ecc709dcf8e42f3862b3ca7e2a0970b43652a463b5039b96209b9f66f65fd1f1","Review the regenerated audit before changing this digest");
   const {source,submissions,tasks,pairs,tests} = result;
   assert.equal(result.schema,1);
   assert.equal(result.permutations,9999);
@@ -59,6 +96,12 @@ export function auditData(root) {
     assert(s.round_passes.every((p,j) => p + s.round_errors[j] <= 89));
     assert(count(s.timeouts,445) && bounded(s.discordance,1) && s.discordance >= 0);
   }
+  for (let j=0;j<source.rounds;j++) {
+    assert.equal(sum(submissions.map(s => s.round_errors[j])),result.structure.errors_by_round[j]);
+    const mean = sum(submissions.map(s => s.round_passes[j]/(tasks.length-s.round_errors[j]))) / submissions.length;
+    assert(Math.abs(mean-result.structure.mean_graded_rates[j]) < 1e-12);
+  }
+  assert.equal(sum(result.structure.errors_by_round),source.selected_outcomes.error);
   for (const key of ["round","graded","lag","timeout"]) {
     const valid = submissions.map(s => s.tests[key]).filter(Boolean);
     assert.equal(valid.length,tests[key].n);
@@ -123,10 +166,17 @@ export function auditData(root) {
   const paper = read("paper.pdf");
   assert(paper.subarray(0,5).equals(Buffer.from("%PDF-")) && paper.subarray(-32).includes("%%EOF"));
   const methods = text("PAPER.md");
-  assert(methods.includes("Can We Trust AI Agent Evaluations?"));
+  assert(methods.startsWith("# "+paperTitle+"\n") && methods.includes(subtitle));
   assert.equal(ids.get("s17").name,"Forge__GPT-5.4");
   assert.equal(ids.get("s19").name,"Forge__Opus-4.6");
   assert.deepEqual([ids.get("s17").passes,ids.get("s19").passes,result.forge.differ.observed],[364,364,24]);
-  return {json,csv,paper,methods,upstream,data:{receipt,source,submissions,tasks,tests,pairs:values,verdicts,forge:result.forge,
-    adjacent:pairs.adjacent_counts,medianGap:pairs.median_adjacent_points}};
+  const published = publicResults(result);
+  const {structure} = published;
+  const data = {
+    receipt,source:published.source,submissions:published.submissions,tasks,structure,tests:published.tests,
+    pairs:values,verdicts,aa:published.aa,forgeChangeTail:result.forge.differ.p,
+    adjacent:published.pairs.adjacent_counts,medianGap:published.pairs.median_adjacent_points,
+    planning:published.pairs.planning
+  };
+  return {json:JSON.stringify(published,null,2)+"\n",csv,paper,methods,upstream,data};
 }

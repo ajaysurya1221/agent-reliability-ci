@@ -2,7 +2,7 @@
 :root {--sea:#00685e;--blue:#164ac6;--night:#10253f;--light:#eaf0f8}
 body {background:#fcfcfb;color:#112438;font-variant-numeric:tabular-nums}
 .skip {z-index:3}
-h1 {font-size:clamp(2.3rem,4.15vw,3.55rem);line-height:1.065;margin:14px 0 18px}
+h1 {font-size:clamp(2.15rem,4.1vw,3.5rem);line-height:1.065;margin:14px 0 18px;text-wrap:balance}
 h2 {margin-bottom:14px}
 p {max-width:78ch;line-height:1.6}
 .eyebrow {color:var(--sea)}
@@ -80,15 +80,21 @@ input[type=range] {accent-color:var(--blue);height:44px}
 .n5 {background:#104156;color:white}
 #taskReadout {font-size:15px;font-weight:610;padding:16px 0;overflow-wrap:anywhere}
 th:first-child {text-align:left}
-.rounds {display:grid;gap:10px;margin-top:18px}
-.rounds>div {display:grid;grid-template-columns:80px 1fr 210px;gap:12px;align-items:center;font-size:14px}
-.rounds>div>div {display:flex;height:15px}
-.rounds i {background:#0a7d72}
-.rounds i+i {background:#b2c3d6}
-.rounds i+i+i {background:#d66528}
-#flags {margin-top:25px}
-#flags th,#flags td {padding-block:12px}
-#flags caption {font-size:13px}
+.timing {gap:34px 5%}
+.timing>div {min-width:0}
+.timing h3 {font-size:21px;margin:0 0 6px}
+.timing caption {font-size:14px}
+.timing th,.timing td {padding:9px 4px}
+.timing thead {color:var(--gray);font-size:13px}
+.timing tbody th {font-weight:550}
+.timing select {display:block;width:100%;margin-top:5px}
+.timing label {display:block;margin-top:17px}
+.rounds th:first-child {width:18%}
+.rounds th:last-child {width:31%}
+.rounds td div {display:grid;grid-template-columns:1fr 3ch;align-items:center;gap:12px}
+.rounds span {background:#eef2f6;border-radius:3px}
+.rounds i {height:14px;display:block;background:var(--sea);border-radius:3px}
+#signals td {color:var(--sea);font-weight:680;white-space:nowrap}
 #replay .conclusion {margin-top:0;padding:16px 20px;border-radius:8px;background:#eaf2fb;color:#142740}
 .counts {padding:24px 0 10px}
 .counts h3 {font-size:18px;margin-bottom:14px}
@@ -125,10 +131,10 @@ th:first-child {text-align:left}
   .track {grid-column:1/-1;grid-row:2;height:33px}
   .axis {margin:0}
   .matrix {grid-template-columns:repeat(8,minmax(0,1fr))}
-  .rounds>div {grid-template-columns:auto 1fr;gap:7px;font-size:13px}
-  .rounds>div>div {grid-row:2;grid-column:1/-1}
-  .rounds span:last-child {text-align:right}
-  #flags th,#flags td {font-size:13px;padding:8px 4px}
+  .timing {gap:24px}
+  .timing th,.timing td {font-size:13px;padding:8px 3px}
+  .timing thead th {font-size:12px}
+  .rounds td div {gap:6px}
 }
 @media(max-width:440px) {
   .matrix {grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -138,7 +144,6 @@ th:first-child {text-align:left}
   .range {font-size:12px}
   .browse {gap:9px}
   .browse .link {padding-inline:0}
-  .rounds>div {font-size:12px}
 }
 @media print {
   [data-controls],.jump {display:none}

@@ -49,11 +49,22 @@ totals in both directions and A/A counts. Reproduce the tables with
 `python -B -m research.audit` from an installed research checkout before
 reviewing an intentional change to that digest. Keep the release flags false.
 
-The page embeds public summaries and replay outcomes for offline exploration.
-It never opens a visitor’s files. The first comparison, diagnostics and replay
-counts are static HTML. The browser checks exercise pair selection, keyboard
-task inspection, missing grades, margin changes and truncation of the original
-replay. The working paper and preview require separate approval for publication.
+The page and the downloadable `arci-audit-public/1` JSON share a public projection.
+Submission names accompany task scores, missing-grade counts and pair comparisons.
+The page shows timing checks and self-comparisons in aggregate. The full research
+receipt, permutation counts and individual timing records stay out of the site.
+The [publication checks](audit-checks.mjs) verify the fields in both outputs
+and compare them against the reviewed results. Never copy the research directory
+directly to the site.
+
+The initial comparison, timing tables and replay counts work without JavaScript.
+The browser checks also exercise pair selection, keyboard task inspection,
+all three multiplicity settings, missing grades, margins and replay truncation.
+To review offline, keep all seven files in the generated
+`research/agent-evaluation-audit/` directory together and open `index.html`.
+The final browser check repeats the controls and checks download paths from
+that local file. The working paper and preview require separate approval
+for publication.
 
 To regenerate the chart images after an intentional content change, run
 `node compare/public-site/card.mjs --write terminal-bench`, then run it for

@@ -1,5 +1,5 @@
 // Identical markup at build time and on interaction. Receipts are data only.
-export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
+export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}) {
   const byID = new Map(submissions.map(s => [s.id,s]));
   const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const label = s => esc(s.name.replaceAll("__"," · ").replaceAll("_"," "));
@@ -82,24 +82,23 @@ export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
       <thead><tr><th>Task</th><th>A passes</th><th>B passes</th><th>A errors</th><th>B errors</th></tr></thead>
       <tbody>${ids.map(j => `<tr><th scope="row">${esc(tasks[j])}</th><td>${a.n_pass[j]}</td><td>${b.n_pass[j]}</td><td>${a.n_error[j]}</td><td>${b.n_error[j]}</td></tr>`).join("")}</tbody></table></div></details>`;
   }
-  function rounds(s) {
-    const summary = `${label(s)} · ${s.jobs} job${s.jobs===1 ? "" : "s"} · ${s.errors} errors · ${s.timeouts} agent timeouts`;
-    return `<p class="conclusion">${summary}</p>
-      <div class="rounds" role="group" aria-label="Outcomes by round">
-      ${s.round_passes.map((n,j) => {
-        const e = s.round_errors[j], f=89-n-e;
-        return `<div><span>Round ${j+1}</span><div aria-hidden="true"><i style="width:${100*n/89}%"></i><i style="width:${100*f/89}%"></i><i style="width:${100*e/89}%"></i></div>
-        <span>${n} pass · ${f} fail · ${e} error${e===1 ? "" : "s"}</span></div>`;
-      }).join("")}</div>
-      <p class="fine">Across all pairs of attempts at the same task, pass and nonpass differ ${pct(s.discordance,1)} of the time. ${s.graded_discordance==null ? "" : "Among graded pairs the figure is "+pct(s.graded_discordance,1)+"."}</p>`;
+  function rounds() {
+    const missing = structure.errors_by_round;
+    const ceiling = Math.ceil(Math.max(...missing)/50)*50;
+    return `<table class="rounds"><caption>${digits(submissions.length*tasks.length)} trials at each attempt number</caption>
+      <thead><tr><th>Attempt</th><th>Missing grades</th><th>Graded pass rate</th></tr></thead>
+      <tbody>${missing.map((n,j) => `<tr><th scope="row">${j+1}</th>
+        <td><div><span aria-hidden="true"><i style="width:${100*n/ceiling}%"></i></span>${n}</div></td>
+        <td>${pct(structure.mean_graded_rates[j],1)}</td></tr>`).join("")}</tbody></table>`;
   }
-  const testNames = {round:"Pass counts by round",graded:"Graded rates by round",lag:"Consecutive outcomes",timeout:"Consecutive timeouts"};
-  function diagnostics(s,field) {
-    return `<table id="testTable"><caption>Selected submission and all tested submissions at the 5% threshold</caption>
-      <thead><tr><th>Diagnostic</th><th>Selected p</th><th>Flagged</th></tr></thead>
+  const testNames = {round:"Pass counts by attempt",graded:"Graded rates by attempt",lag:"Consecutive outcomes",timeout:"Consecutive timeouts"};
+  function diagnostics(field) {
+    const mode = {global_holm:"Holm across all tests",holm:"Holm within each diagnostic",nominal:"Unadjusted"};
+    return `<table id="testTable"><caption>${mode[field]} · 5% threshold</caption>
+      <thead><tr><th>Diagnostic</th><th>Signals / tested</th></tr></thead>
       <tbody>${Object.entries(testNames).map(([key,title]) => {
-        const t = tests[key], p = s.tests[key]?.[field];
-        return `<tr><th scope="row">${title}</th><td>${p==null ? "N/A" : p.toFixed(4)}</td><td>${t[field==="p" ? "nominal" : field]} / ${t.n}</td></tr>`;
+        const t = tests[key];
+        return `<tr><th scope="row">${title}</th><td>${t[field]} / ${t.n}</td></tr>`;
       }).join("")}</tbody></table>`;
   }
   function replay(row,i,limit,split,reverse=false) {
@@ -108,14 +107,13 @@ export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
     const outcomes = verdicts.map((_,c) => pairs.filter(x => state(x[direction][i])===c).length);
     const [code,round] = row[direction][i];
     const value = verdicts[state([code,round])];
-    const aa = submissions.map(s => s.aa[split][margin(i)][treatment(i)]);
-    const totals = verdicts.map(v => aa.filter(r => r.verdict===v).length);
+    const totals = verdicts.map(v => aa[split][margin(i)][treatment(i)][v]);
     const block = (label,n,values) => `<div class="counts"><h3>${label}</h3>${values.map((x,k) => `<div><b>${verdicts[k]}</b><span>${digits(x)} / ${digits(n)}</span><span>${pct(x,n)}</span></div>`).join("")}</div>`;
     return `<p class="conclusion">Selected pair ${reverse ? "B → A" : "A → B"} &nbsp; <strong>${value}</strong>
       ${limit<round ? "through round "+limit : "at round "+round} · ${178*Math.min(limit,round)} replayed attempts.</p>
       <div class="two">${block("All pairs · up to "+limit+" rounds",pairs.length,outcomes)}
-      ${block("A/A · two rounds",aa.length,totals)}</div>
-      <p>Comparing each submission with itself produced <strong>${totals[1]} BLOCK decisions</strong> and <strong>${totals[3]} errors</strong> across ${aa.length} replays. A flagged regression could reflect timing or drift. These replays cannot measure a guaranteed false-alarm rate.</p>
+      ${block("A/A · two rounds",submissions.length,totals)}</div>
+      <p>Comparing each submission with itself produced <strong>${totals[1]} BLOCK decisions</strong> and <strong>${totals[3]} errors</strong> across ${submissions.length} replays. An apparent regression could reflect timing or drift. These replays cannot measure a guaranteed false-alarm rate.</p>
       ${i%2 ? '<p class="warning">Sensitivity only. The error cutoff is disabled. Missing outcomes still count against each decision. The CLI would refuse these plans.</p>' : ""}
       ${i>=4 ? '<p class="warning">The two-round A/A replay at a two-point margin uses the statistical kernel alone. The CLI would refuse this plan.</p>' : ""}`;
   }

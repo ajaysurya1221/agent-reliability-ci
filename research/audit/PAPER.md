@@ -1,22 +1,24 @@
-# Can We Trust AI Agent Evaluations?
+# What Five Attempts Can Tell Us About Terminal-Bench 2.0
 
-A trial-level audit of repeatability, drift and regression detection
+Repeatability, missing grades and regression detection across 72 submissions
 
-ARCI Research · Maintained by Ajay Surya Senthilrajan · Working paper · 19 December 2026
+Maintained by Ajay Surya Senthilrajan · Working paper · 20 December 2026
 
-## What five attempts can tell us
+## Check which attempts earned a grade
 
-Two ForgeCode submissions each passed 364 of 445 trials. They earned different scores on 24 tasks. Across 72 submissions to Terminal-Bench 2.0, we found that errors, the order of attempts and the choice of which tasks to compare all affected what the scores could tell us.
+The first attempt on each task lacked a grade in 91 of 6,408 cases. By the fourth attempt that count was 272. It fell to 222 on the fifth. Meanwhile, mean pass rates among graded attempts stayed between 64.2% and 64.8% across all five positions.
 
 <!-- figure:distribution -->
 
-**The central finding** Across the 180 pairs whose observed scores differed by less than two percentage points, two approximate 95% intervals for each gap included zero. One treated the tasks as fixed. The other treated them as a sample. Neither analysis establishes that the systems are equivalent.
+**How often did repeats disagree?** Across submissions, the median share of graded pairs with different outcomes on the same task was 14.58%. Three of 72 submissions showed differences in graded pass rates across attempt positions after adjustment for all 282 timing tests.
 
-The median disagreement between two graded attempts on the same task was 14.58% across submissions. Three of 72 submissions showed differences across graded attempt ranks after adjusting for all 282 timing tests. Timeouts sometimes earned passing grades. An audit should expose those choices before anyone reads a score change as a regression.
+Before interpreting a leaderboard gap, check for missing grades, inspect how the verifier scored timeouts and compare repeats on the same tasks. In these data, even two submissions with identical totals differed on 24 of 89 tasks.
 
-### Scope
+### Scope and contributions
 
-We reanalysed public records for 89 tasks. The pairs reuse submissions, and the leaderboard did not randomly assign the systems. This study cannot identify a model effect or estimate an industry-wide failure rate. We made no live calls. All results are retrospective.
+These observations describe 32,040 public trials. The submissions share tasks and were never randomly assigned. We cannot infer a model effect or an industry-wide failure rate. We made no live calls.
+
+AI agents wrote the analysis code, ran the checks, drafted this paper and reviewed it. The AI reviewer also wrote the earlier report that this study corrects. Independent human review is pending.
 
 ---
 
@@ -57,9 +59,18 @@ The count of changed tasks has a one-sided tail of 0.0682. The sum of absolute d
 
 ### From two submissions to 2,556 comparisons
 
-We ranked by observed pass counts, counting errors as nonpasses for scores, and formed every unordered pair. Seventeen pairs tied. Of the 71 adjacent gaps, 15 were zero. The median adjacent gap was 0.45 points. A one-look normal heuristic with multiplier 1.96 + 0.84 gives continuous sample-size estimates with a median of 216 attempts per task per arm for the 56 positive gaps, or 419 when ties are assigned infinite cost. Those estimates depend on noisy observed gaps.
+We ranked submissions by total passes, counting missing grades as nonpasses. Seventeen pairs tied. The median adjacent gap was 0.45 percentage points. Of 71 adjacent pairs, 15 tied.
 
-**Missing grades matter** Allowing each missing grade to be either pass or fail put zero within the possible score gap for 215 comparisons. That range addresses missingness alone. It excludes sampling uncertainty.
+For a single planned look, let g be the absolute gap in total passes and k the passes in five attempts on one task for one arm. With p = k/5, the normal approximation using p(1 - p) gives (1.96 + 0.84)² times the sum of k(5 - k) over both arms and all tasks, divided by g². Using the sample variance as on page 6 multiplies this by 5/4.
+
+| Median attempts per task per arm | Plug-in variance | Sample variance |
+|---|---:|---:|
+| 56 positive adjacent gaps | 216 | 270 |
+| All 71 gaps, ties assigned infinity | 419 | 524 |
+
+These estimates use noisy, selected gaps. They cannot guarantee power.
+
+**Missing grades matter** In 215 comparisons, assigning each missing grade a pass or fail could give a tie. This range excludes sampling uncertainty.
 
 ---
 
@@ -122,12 +133,12 @@ For each arm and task with k successes among five attempts, we estimated the var
 | 5 to below 10 | 415 | 414 | 258 |
 | At least 10 | 1,703 | 1,703 | 1,701 |
 
-These normal approximations can misbehave at extreme rates. They omit dependence, selection by observed score, repeated inspection and multiple comparisons. We count positive lower endpoints with positive standard errors. These counts have no anytime interpretation.
+Both intervals included zero for each of the 180 close pairs. This does not establish equivalence. Normal intervals can misbehave at extreme rates. They omit dependence, selection by score, repeated inspection and multiplicity. We count positive lower endpoints with positive standard errors. These counts have no anytime interpretation.
 
 ### Reproduction record
 
-Run python -B -m research.audit from a checkout containing this study to rebuild the tables in memory and check their bytes. Run python -B -m research.audit.recount to repeat the extraction from the CSV and verify verdicts and stopping rounds using independent integer arithmetic. Both analyses use the same CSV. The separate upstream verifier checks its extraction against 33,121 Git blobs. The second also checks the conditional ForgeCode calculation. The permutation tables use one implementation and a separate small reference test.
+From a checkout, run python -B -m research.audit to rebuild the tables and check their bytes. Run python -B -m research.audit.recount to check verdicts, stopping rounds and the conditional ForgeCode calculation with separate integer arithmetic. Run python -B -m research.audit.verify_timing for a second implementation of the permutation and Holm checks. These checks share one CSV. The upstream verifier checks its extraction against 33,121 Git blobs.
 
 [Leaderboard dataset and revision](https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1) · [Review and extracted CSV](https://github.com/ajaysurya1221/agent-reliability-ci/tree/654d88320c2f52255b103f4a6569a09f184bf1b1/research/independent-review-2026-12) · [ARCI source](https://github.com/ajaysurya1221/agent-reliability-ci)
 
-The source extraction is attributed to the Terminal-Bench 2.0 leaderboard, Apache-2.0. The accompanying repository contains the full analysis, pair tables, seed convention, scope corrections and limitations. This working paper is pending independent review. No release authorization follows from these results.
+The source extraction is attributed to the Terminal-Bench 2.0 leaderboard, Apache-2.0. The accompanying repository contains the full analysis, pair tables, seed convention, scope corrections and limitations. Independent human review is pending. No release authorization follows from these results.

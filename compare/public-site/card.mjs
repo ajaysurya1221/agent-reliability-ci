@@ -9,6 +9,7 @@ import {fixture} from "../build.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
+import {paperTitle} from "./audit.mjs";
 
 const card = process.argv[3] ?? "terminal-bench";
 assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit"].includes(card),
@@ -199,11 +200,11 @@ h1 span {color:#00685e}
 .d-1 {background:#ffbf83}.d1 {background:#79dcca}.d0 {background:#4a6687}
 .grid svg {stroke:#162641}.d0 svg {stroke:white}
 </style>
-<main><section><h1>How much can you<br>trust an AI agent<span>leaderboard?</span></h1>
-32,803 public Terminal-Bench trials</section>
+<main><section><h1>What Five Attempts<br>Can Tell Us About<span>Terminal-Bench 2.0</span></h1>
+32,040 attempts across 89 tasks</section>
 <div class="ledger"><strong>Two runs tied at ${score}%</strong>
 <div class="grid">${tiles.map(tile).join("")}</div><small>${lower+higher} of ${c.taskCount} task scores differed</small></div></main>
-<footer><strong>ARCI Research</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
+<footer><strong>Repeatability and missing grades</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
 }
 const html = card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
 
@@ -231,6 +232,8 @@ try {
     if (document.querySelector("h1").offsetHeight > 225) throw Error("Unexpected headline wrap");
   });
   await page.frames(2);
+  if (card === "audit") assert.equal(await page.evaluate(() =>
+    document.querySelector("h1").innerText.replace(/\s+/g," ")),paperTitle);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();

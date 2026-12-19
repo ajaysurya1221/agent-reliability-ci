@@ -207,10 +207,16 @@ def _tally(rows: list[dict[str, Any]], prefix: str) -> dict[str, Any]:
 def pair_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     adj = [r for r in rows if r["adjacent"]]
     positive = [r["planning_trials"] for r in adj if r["gap_passes"]]
+    # With five attempts on every task, switching p̂(1-p̂) to the sample
+    # variance multiplies each finite planning estimate by the same K/(K-1).
+    sample = [x * K / (K - 1) for x in positive]
+    ties = [float("inf")] * (len(adj) - len(positive))
     planning = {
         "positive_adjacent": len(positive),
         "median_positive": median(positive),
-        "median_with_ties": median(positive + [float("inf")] * (len(adj) - len(positive))),
+        "median_with_ties": median(positive + ties),
+        "median_positive_sample_variance": median(sample),
+        "median_with_ties_sample_variance": median(sample + ties),
         "positive_over_50": sum(x > 50 for x in positive),
     }
     bands = []

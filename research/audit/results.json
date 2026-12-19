@@ -276,7 +276,9 @@
     "median_adjacent_points": 0.449438202247191,
     "planning": {
       "median_positive": 216.0355555555555,
+      "median_positive_sample_variance": 270.04444444444437,
       "median_with_ties": 419.43999999999994,
+      "median_with_ties_sample_variance": 524.3,
       "positive_adjacent": 56,
       "positive_over_50": 39
     },

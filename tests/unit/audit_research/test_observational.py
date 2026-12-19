@@ -7,6 +7,7 @@ import json
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
+from statistics import median, pvariance, variance
 from typing import Any
 
 import pytest
@@ -105,3 +106,34 @@ def test_registration_and_error_precedence() -> None:
     }
     assert replay([tied, crossing], "10pt")["default_tolerance"] == Decision("PASS", 1)
     assert replay([Counts(87, 0, 0, 2), tied], "10pt")["default_tolerance"] == Decision("BLOCK", 1)
+
+
+def test_planning_uses_both_variances_and_handles_ties() -> None:
+    doc = report()
+    counts = {s["id"]: s["n_pass"] for s in doc["submissions"]}
+    plugin: list[float] = []
+    sample: list[float] = []
+    ties = 0
+    with (HERE / "pairs.csv").open(encoding="utf8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["adjacent"] != "1":
+                continue
+            a, b = counts[row["baseline_id"]], counts[row["candidate_id"]]
+            gap = (sum(a) - sum(b)) / 5
+            if gap == 0:
+                assert row["planning_trials"] == ""
+                ties += 1
+                continue
+            # Compute population and sample variances on actual binary vectors.
+            trials = [[1] * k + [0] * (5 - k) for k in a + b]
+            factor = (1.96 + 0.84) ** 2 / gap**2
+            plugin.append(factor * sum(pvariance(v) for v in trials))
+            sample.append(factor * sum(variance(v) for v in trials))
+            assert float(row["planning_trials"]) == pytest.approx(plugin[-1])
+    assert (len(plugin), ties) == (56, 15)
+    planning = doc["pairs"]["planning"]
+    for values, suffix in ((plugin, ""), (sample, "_sample_variance")):
+        assert planning["median_positive" + suffix] == pytest.approx(median(values))
+        assert planning["median_with_ties" + suffix] == pytest.approx(
+            median(values + [float("inf")] * ties)
+        )

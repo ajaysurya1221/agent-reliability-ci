@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import stat
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -12,9 +13,13 @@ from typing import Any, Literal
 
 from arci.convert import pass_threshold
 from arci.hashing import hash_bytes
-from arci.importers import OutcomeValue, harbor, inspect_eval, loads_json, promptfoo
+from arci.importers import OutcomeError, OutcomeValue, harbor, inspect_eval, loads_json, promptfoo
 from arci.outcomes import read_outcome_rows
 from arci.timestamps import parsed_timestamp
+
+
+class InputProblem(ValueError):
+    """Only authored, value-free advice may reach the CLI through this exception."""
 
 
 @dataclass(frozen=True)
@@ -63,7 +68,7 @@ def _metadata(row: dict[str, Any], key: str) -> str | None:
     if v is None or v == "":
         return None
     if not isinstance(v, str) or len(v) > 512:
-        raise ValueError("invalid diagnostic metadata")
+        raise InputProblem(f"Use a string of at most 512 characters for {key}, or leave it empty.")
     return v
 
 
@@ -77,13 +82,19 @@ def _neutral(
         start = _metadata(fields, "started_at")
         exc = _metadata(fields, "exception")
         if r.outcome is None:
-            raise ValueError("missing outcome")
+            raise InputProblem("Set outcome to pass, fail or error.")
+        try:
+            started = parsed_timestamp(start) if start else None
+        except ValueError:
+            raise InputProblem(
+                "Use a valid started_at timestamp with a UTC offset, such as 2026-01-01T00:00:00Z."
+            ) from None
         obs.append(
             Trial(
                 r.task_id,
                 r.round,
                 r.outcome,
-                parsed_timestamp(start) if start else None,
+                started,
                 (exc == "AgentTimeoutError") if "exception" in fields else None,
                 _metadata(fields, "task_checksum"),
             )
@@ -95,20 +106,30 @@ def _regular_bytes(source: Path) -> bytes:
     with source.open("rb") as f:
         raw = f.read(64 * 1024 * 1024 + 1)
     if len(raw) > 64 * 1024 * 1024:
-        raise ValueError("input exceeds 64 MiB")
+        raise InputProblem("The input exceeds the 64 MiB limit for this format.")
     return raw
 
 
-def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate"]) -> Arm:
-    fmt = options.fmt or source.suffix.lower().lstrip(".")
-    if fmt != "harbor" and not source.is_file():
-        raise ValueError("expected a regular file")
+def _read_arm(
+    source: Path, options: Options, arm: Literal["baseline", "candidate"], fmt: str
+) -> Arm:
+    info = source.stat()
+    if not stat.S_ISREG(info.st_mode) and not (fmt == "harbor" and stat.S_ISDIR(info.st_mode)):
+        if stat.S_ISDIR(info.st_mode):
+            raise InputProblem("Choose a regular file or use --from harbor for a job directory.")
+        raise InputProblem("Expected a regular file. Save piped or stdin data to a file first.")
+    if fmt not in ("csv", "jsonl", "inspect", "promptfoo", "harbor"):
+        raise InputProblem(
+            "Use .csv or .jsonl, or specify --from csv, jsonl, inspect, promptfoo or harbor."
+        )
+    if not info.st_size and stat.S_ISREG(info.st_mode):
+        raise InputProblem("The file is empty. Supply at least one recorded trial.")
     if fmt != "promptfoo" and (options.prompt is not None or options.provider is not None):
-        raise ValueError("prompt and provider require promptfoo")
+        raise InputProblem("Use --prompt and --provider only with --from promptfoo.")
     if fmt != "inspect" and any(
         x is not None for x in (options.score, options.score_key, options.pass_at_least)
     ):
-        raise ValueError("scorer options require inspect")
+        raise InputProblem("Use --score, --score-key and --pass-at-least only with --from inspect.")
     items: list[Trial] = []
     inspect_score = None
     inspect_ids: tuple[tuple[str, str], ...] = ()
@@ -132,11 +153,15 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
                 )
             )
     elif fmt == "inspect":
+        try:
+            threshold = pass_threshold(options.pass_at_least)
+        except ValueError:
+            raise InputProblem("Give --pass-at-least as a fraction such as 1/2.") from None
         log = inspect_eval.read(
             source,
             score=options.score,
             score_key=options.score_key,
-            pass_at_least=pass_threshold(options.pass_at_least),
+            pass_at_least=threshold,
         )
         digest = log.source_sha256
         inspect_score = (log.score, log.score_key, log.pass_at_least)
@@ -153,16 +178,14 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
                 (r.task_id, grade) for r, grade in zip(run.rows, run.audit_grades, strict=True)
             )
             items = [Trial(r.task_id, r.round or 1, r.outcome) for r in run.rows]
-        elif fmt in ("jsonl", "csv"):
-            items = _neutral(raw, fmt, arm)
         else:
-            raise ValueError("choose an input format")
+            items = _neutral(raw, fmt, arm)
     if not 1 <= len(items) <= 100000:
-        raise ValueError("expected 1 to 100000 rows")
+        raise InputProblem("Supply between 1 and 100,000 rows per input.")
     if any(t.round < 1 or not t.task.strip() for t in items):
-        raise ValueError("invalid task or round")
+        raise InputProblem("Use a nonempty task_id and positive round numbers starting at 1.")
     if len({(t.task, t.round) for t in items}) != len(items):
-        raise ValueError("duplicated task and round")
+        raise InputProblem("Duplicate task/round pair. Supply one outcome per task per round.")
     return Arm(
         fmt,
         digest,
@@ -171,3 +194,78 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
         inspect_ids,
         promptfoo_grades,
     )
+
+
+def _advice(exc: Exception, fmt: str) -> str:
+    # Importer messages can include paths, task IDs, grades or available
+    # selectors. Use them only to classify the failure, never in output.
+    if isinstance(exc, FileNotFoundError):
+        return "Input not found. Check the local path."
+    if isinstance(exc, OSError):
+        return "Cannot read the input. Check permissions and the local path."
+    if isinstance(exc, UnicodeError):
+        return "Save the input as valid UTF-8."
+    msg = str(exc)
+    if fmt == "inspect":
+        if msg == inspect_eval.UNREADABLE_COMPRESSION:
+            return "Use Inspect JSON or a Python with Zstandard support."
+        if msg in (inspect_eval.NOT_AN_ARCHIVE, inspect_eval.UNSUPPORTED_COMPRESSION):
+            return "Cannot read the .eval archive. Export the Inspect log as JSON."
+        if msg.startswith("the log status is"):
+            return "Choose a completed Inspect log with status success."
+        if msg.startswith(("--score ", "the log has ", "the log declares no scorer")):
+            return "Choose a declared Inspect scorer with --score."
+        if msg.endswith("set --pass-at-least"):
+            return "Numeric Inspect scores need --pass-at-least as a fraction such as 1/2."
+        if "--score-key" in msg or "score value has no key" in msg:
+            return "For nested Inspect scores, select one existing field with --score-key."
+        return "Check the Inspect log's eval, sample IDs, epochs and score values."
+    if fmt == "promptfoo":
+        if msg.startswith("selection matches"):
+            return "Select exactly one promptfoo cell with --prompt and --provider."
+        if "cache use reported" in msg:
+            return "The export reports cached responses. Use an uncached promptfoo export."
+        if "round" in msg or "repeatIndex" in msg:
+            return "Check promptfoo repeatIndex and supply one row per task in each repeat."
+        return "Supply a promptfoo v3 JSON export with consistent results and statistics."
+    if fmt == "harbor":
+        if msg.startswith("the same trial appears twice"):
+            return "The Harbor job contains duplicate trial IDs. Check the exported trial set."
+        if "symbolic link" in msg:
+            return "Use regular Harbor trial files and directories without internal symlinks."
+        if "reward" in msg:
+            return "Check Harbor reward_valid and the verifier reward in the range 0 to 1."
+        return (
+            "Supply one complete Harbor job folder or a trial result.json "
+            "with task_name and trial_name."
+        )
+    if isinstance(exc, OutcomeError):
+        if msg.startswith("duplicate outcome for "):
+            return "Duplicate task/round pair. Supply a unique round number for each repeat."
+        if msg.startswith("outcome "):
+            return "Set outcome to pass, fail or error on every row."
+        if "gives round on some rows" in msg:
+            return "Supply round on every row, or omit it for one observation per task."
+    if msg.startswith(("invalid round", "round or epoch must")):
+        return "Use positive integer round numbers starting at 1, with at most nine digits."
+    if msg == "invalid task id":
+        return "Use a nonempty string task_id on every row."
+    if msg == "input has no records":
+        return "Supply at least one recorded trial."
+    if msg == "duplicate JSON key":
+        return "Duplicate JSON key. Use each field name only once per row."
+    if fmt == "csv":
+        return "Check CSV column counts and unique headers including task_id and outcome."
+    return "Use one JSON object per line with a string task_id and an outcome."
+
+
+def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate"]) -> Arm:
+    fmt = options.fmt or source.suffix.lower().lstrip(".")
+    try:
+        return _read_arm(source, options, arm, fmt)
+    except InputProblem:
+        raise
+    except (OSError, ValueError, OverflowError, RecursionError, csv.Error) as exc:
+        if source == Path("-") and isinstance(exc, FileNotFoundError):
+            raise InputProblem("Save stdin to a regular file and supply its path.") from None
+        raise InputProblem(_advice(exc, fmt)) from None

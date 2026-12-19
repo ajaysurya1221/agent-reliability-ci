@@ -20,6 +20,7 @@ const research = "/evidence/low-disagreement/";
 const study = "/case-studies/terminal-bench/";
 const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
+const paperMaintainer = {"@type":"Person", name:maintainer.name};
 const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
 const bytes = path => readFileSync(new URL(path, import.meta.url));
 const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
@@ -233,9 +234,10 @@ for (const [path, originalPage] of pages) {
     page.image = path === lab ? url + "research.png" : path === research ? url + "selection.png" : origin + "/social-card.png";
   }
   if (path === audit) {
+    page.isPartOf.maintainer = paperMaintainer;
     Object.assign(page, {
       "@type":"ScholarlyArticle", name:paperTitle, alternativeHeadline:subtitle,
-      author:{"@type":"Organization",name:"ARCI Research",url:origin+lab},
+      maintainer:paperMaintainer,
       image:url+"audit.png", creativeWorkStatus:"Working paper",
       encoding:{"@type":"MediaObject",encodingFormat:"application/pdf",contentUrl:url+"paper.pdf"},
       isBasedOn:"https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+publication.data.source.revision
@@ -265,8 +267,9 @@ for (const [path, originalPage] of pages) {
     const external = article ? "" : ' target="_blank" rel="noopener noreferrer"';
     html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
   }
-  if (article) html = change(html, "</footer>", ` \u00b7 ${credit}</footer>`);
-  assert(html.includes(credit));
+  const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
+  if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
+  assert(html.includes(byline));
   checkPage(html);
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));
