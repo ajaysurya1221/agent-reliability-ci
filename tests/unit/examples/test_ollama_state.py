@@ -127,6 +127,9 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> Iterator[Fakes]:
     monkeypatch.setattr(subprocess, "run", fake.run)
     monkeypatch.setattr(ollama_state.os, "execvp", fake.execvp)
     monkeypatch.setattr(ollama_state.signal, "signal", fake.signal)
+    # The probe skips its own process ID. Pin it to one no fake process table uses, so the test
+    # cannot drop a fake process when the real test process happens to have the same ID.
+    monkeypatch.setattr(ollama_state.os, "getpid", lambda: 999999)
     yield fake
 
 
