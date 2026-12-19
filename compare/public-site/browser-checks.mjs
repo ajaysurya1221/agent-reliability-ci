@@ -11,11 +11,76 @@ assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-ch
 const root = process.argv[2];
 const inventory = JSON.parse(readFileSync(new URL("../preview-v4/baseline-v1.json", import.meta.url)));
 const lab = "/research/";
+const audit = lab + "agent-evaluation-audit/";
 const evidence = "/evidence/low-disagreement/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 const icon = readFileSync(join(root, "favicon.png"));
+const results = JSON.parse(readFileSync(join(root,audit,"results.json")));
+const article = html.get(audit).toString("utf8").split("<script>")[0];
+assert(article.includes("180 pairs less than two points apart") && article.includes("Pairs share submissions."));
+assert.equal([...article.matchAll(/data-task="/g)].length,89,"Missing initial no-JavaScript task scores");
+assert(article.includes("25 / 72") && article.includes("1,277 / 2,556"),"Missing no-JavaScript replay counts");
+assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("\n").length,2557);
+assert.match(readFileSync(join(root,audit,"methods.md"),"utf8"),/Can We Trust AI Agent Evaluations/);
+assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
+assert(readFileSync(join(root,"sitemap.xml"),"utf8").includes("https://arcievals.com"+audit));
+
+async function checkAudit(page) {
+  const set = (id,value) => page.evaluate((id,value) => {
+    const field = document.getElementById(id);
+    field.value = value;
+    field.dispatchEvent(new Event(id==="budget" ? "input" : "change",{bubbles:true}));
+  },id,value);
+  const count = () => page.evaluate(() => document.querySelectorAll("[data-task]").length);
+  const replay = () => page.evaluate(() => [...document.querySelectorAll("#replay .counts")].map(group =>
+    [...group.querySelectorAll("div span:first-of-type")].map(x => Number(x.textContent.split(" / ")[0].replaceAll(",","")))));
+  const counts = d => [d.PASS,d.BLOCK,d.INCONCLUSIVE,d.ERROR];
+  assert(await page.evaluate(() => {
+    const info = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    return info["@type"]==="ScholarlyArticle" && info.encoding.contentUrl===document.querySelector('meta[name="citation_pdf_url"]').content &&
+      document.querySelectorAll(".distribution rect").length===72 &&
+      document.querySelectorAll("#first option").length===72 &&
+      document.querySelector("#comparison").textContent.includes("24 of 89") &&
+      document.querySelector("#flags").textContent.includes("6 / 72");
+  }));
+  assert.deepEqual(await replay(),[counts(results.pairs.replays["10pt"].default_tolerance),
+    counts(results.aa.sequential["10pt"].default_tolerance)]);
+  assert.equal(await count(),89);
+  await set("taskFilter","changed");
+  assert.equal(await count(),24);
+  await page.evaluate(() => document.querySelector("[data-task]").focus());
+  await page.key("ArrowRight");
+  assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
+    document.activeElement.getAttribute("aria-pressed")==="true" &&
+    document.activeElement.getAttribute("aria-label")===document.querySelector("#taskReadout").textContent));
+  await set("taskFilter","errors");
+  assert.equal(await count(),0);
+  await set("gapFilter","adjacent");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 71");
+  await set("gapFilter","ties");
+  await page.click("#nextPair");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"2 of 17");
+  await set("second","s01");
+  assert(await page.evaluate(() => document.querySelector("#gapFilter").value==="all" &&
+    [...document.querySelectorAll("#first,#second")].some(el => el.value==="s01")));
+  await page.click("#resetPair");
+  await set("adjustment","p");
+  await set("submission","s01");
+  assert(await page.evaluate(() => document.querySelector("#flags").textContent.includes("12 / 72") &&
+    document.querySelectorAll(".rounds>div").length===5));
+  await set("budget","1");
+  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/INCONCLUSIVE\s+through round 1/);
+  await set("budget","5");
+  await set("direction","reverse");
+  await set("split","interleaved");
+  await set("margin","2");
+  await set("tolerance","1");
+  assert.deepEqual(await replay(),[counts(results.pairs.reverse_replays["2pt"].adversarial),
+    counts(results.aa.interleaved["2pt"].adversarial)]);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#replay .warning").length),2);
+}
 
 // Same pinned driver and disposable Chrome profile as compare/browser-checks.mjs.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -229,8 +294,13 @@ try {
         assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
       }
       if (route === lab) {
+        assert(await page.evaluate(() => !!document.querySelector('main a[href="/research/agent-evaluation-audit/"]')));
         await recorded(page, origin);
         await check(route, width);
+      }
+      if (route === audit) {
+        await checkAudit(page);
+        await check(route,width);
       }
       direct.set(route, await metadata(page));
       if (route === "/" || route === evidence) {
