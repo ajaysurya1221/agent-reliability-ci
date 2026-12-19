@@ -22,7 +22,7 @@ In two public [Terminal-Bench runs](https://arcievals.com/case-studies/terminal-
 
 [Compare all 89 tasks](https://arcievals.com/) or [download the scores as CSV](https://arcievals.com/case-studies/terminal-bench/task-scores.csv). The runs took place on different days. The scores alone cannot tell you what caused the differences.
 
-**Testing a prompt, model or tool change?** ARCI gives the old version and the new version the same tasks, several times each, and checks whether the drop in pass rate exceeds your limit. Choose how far the average pass rate may fall before you run the test. ARCI returns **PASS**, **BLOCK** or **INCONCLUSIVE** and lists the tasks that got worse. A single task can fail every time and the suite can still PASS.
+**Testing a prompt, model or tool change?** ARCI gives the old version and the new version the same tasks, several times each, and tells you in one word whether to ship. Choose how far the average pass rate may fall before you run the test. ARCI returns **PASS**, **BLOCK** or **INCONCLUSIVE** and lists the tasks that got worse. A single task can fail every time and the suite can still PASS.
 
 ## Compare saved results
 
