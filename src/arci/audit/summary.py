@@ -178,9 +178,31 @@ def _noise(counts: list[tuple[int, int, int]]) -> dict[str, object]:
     }
 
 
+def _validate_pair(left: Arm, right: Arm, common: set[str]) -> None:
+    if "inspect" in (left.reader, right.reader):
+        if left.inspect_score is None or left.inspect_score != right.inspect_score:
+            raise ValueError("Use the same Inspect scorer, score key and threshold in both logs.")
+        a, b = dict(left.inspect_ids), dict(right.inspect_ids)
+        if any(task not in a or a[task] != b.get(task) for task in common):
+            raise ValueError("Use consistent Inspect sample ID types in both logs.")
+    if "promptfoo" in (left.reader, right.reader):
+        # Providers and prompts can differ. Each shared task needs one declared
+        # grading definition across all repeats and both selected cells.
+        grades: dict[str, str] = {}
+        for arm in (left, right):
+            if len(arm.promptfoo_grades) != len(arm.trials):
+                raise ValueError("Use promptfoo exports with grading details on both sides.")
+            for task, grade in arm.promptfoo_grades:
+                if task in common and (grade is None or grades.setdefault(task, grade) != grade):
+                    raise ValueError(
+                        "Shared promptfoo tasks need matching assertions and thresholds."
+                    )
+
+
 def compare(left: Arm, right: Arm) -> dict[str, object]:
     before, after = _cells(left), _cells(right)
     common = before.keys() & after.keys()
+    _validate_pair(left, right, common)
     counts: list[tuple[int, int, int]] = []
     aligned = lo = hi = different = unknown = 0
     for task in sorted(common):
@@ -226,6 +248,7 @@ def compare(left: Arm, right: Arm) -> dict[str, object]:
 
 
 def summarize(arms: dict[str, Arm], margin: Fraction | None) -> dict[str, Any]:
+    comparison = compare(arms["baseline"], arms["candidate"]) if "candidate" in arms else None
     results = {key: diagnostics(arm.trials) for key, arm in arms.items()}
     adjust([test for suite in results.values() for test in suite])
     data: dict[str, Any] = {
@@ -240,6 +263,6 @@ def summarize(arms: dict[str, Arm], margin: Fraction | None) -> dict[str, Any]:
         },
         "arms": {key: _arm(arm, results[key], margin) for key, arm in arms.items()},
     }
-    if "candidate" in arms:
-        data["comparison"] = compare(arms["baseline"], arms["candidate"])
+    if comparison is not None:
+        data["comparison"] = comparison
     return data

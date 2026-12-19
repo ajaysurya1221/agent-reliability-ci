@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal
@@ -32,6 +32,10 @@ class Arm:
     reader: str
     sha256: str
     trials: tuple[Trial, ...]
+    # Comparison inputs stay private. They are never part of the aggregate report.
+    inspect_score: tuple[str, str | None, Fraction | None] | None = field(default=None, repr=False)
+    inspect_ids: tuple[tuple[str, str], ...] = field(default=(), repr=False)
+    promptfoo_grades: tuple[tuple[str, str | None], ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,9 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
     ):
         raise ValueError("scorer options require inspect")
     items: list[Trial] = []
+    inspect_score = None
+    inspect_ids: tuple[tuple[str, str], ...] = ()
+    promptfoo_grades: tuple[tuple[str, str | None], ...] = ()
     if fmt == "harbor":
         job = harbor.read(source)
         digest = job.source_sha256
@@ -132,12 +139,19 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
             pass_at_least=pass_threshold(options.pass_at_least),
         )
         digest = log.source_sha256
+        inspect_score = (log.score, log.score_key, log.pass_at_least)
+        inspect_ids = log.id_types
         items = [Trial(r.task_id, r.round or 1, r.outcome) for r in log.rows]
     else:
         raw = _regular_bytes(source)
         digest = hash_bytes(raw)
         if fmt == "promptfoo":
-            run = promptfoo.read(raw, prompt=options.prompt, provider=options.provider)
+            run = promptfoo.read(
+                raw, prompt=options.prompt, provider=options.provider, audit_grading=True
+            )
+            promptfoo_grades = tuple(
+                (r.task_id, grade) for r, grade in zip(run.rows, run.audit_grades, strict=True)
+            )
             items = [Trial(r.task_id, r.round or 1, r.outcome) for r in run.rows]
         elif fmt in ("jsonl", "csv"):
             items = _neutral(raw, fmt, arm)
@@ -149,4 +163,11 @@ def read_arm(source: Path, options: Options, arm: Literal["baseline", "candidate
         raise ValueError("invalid task or round")
     if len({(t.task, t.round) for t in items}) != len(items):
         raise ValueError("duplicated task and round")
-    return Arm(fmt, digest, tuple(sorted(items, key=lambda t: (t.task, t.round))))
+    return Arm(
+        fmt,
+        digest,
+        tuple(sorted(items, key=lambda t: (t.task, t.round))),
+        inspect_score,
+        inspect_ids,
+        promptfoo_grades,
+    )
