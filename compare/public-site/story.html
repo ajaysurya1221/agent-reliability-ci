@@ -1,0 +1,26 @@
+<section class="feature" aria-label="Try ARCI with public and local examples">
+ <div class="story">
+  <div>
+   <h2>Where the scores diverged</h2>
+   <p>ForgeCode passed the Windows installation task 3 times out of 5 with Claude Opus 4.6 and 0 times with GPT-5.4. On a chess puzzle, it went from 0 to 5. These separate runs cannot tell us why.</p>
+   <a href="/case-studies/terminal-bench/">Read the Terminal-Bench case study →</a>
+  </div>
+  <div>
+   <small>GPT-5.4 versus Opus 4.6 · 89 task scores</small>
+   {{CHART}}
+   <a href="/case-studies/terminal-bench/task-scores.csv" download>Download all 89 scores (CSV)</a>
+  </div>
+ </div>
+ <div class="story">
+  <div>
+   <h2>Catch a regression in CI</h2>
+   <p>Run a deliberately broken example locally. ARCI should print <strong>BLOCK</strong> and exit with code 1. The example needs no API key or model calls.</p>
+   <a href="/guides/ai-agent-regression-testing/">Add a check to GitHub Actions →</a>
+  </div>
+  <div>
+   <small>Python 3.11 or newer · Linux or macOS</small>
+   <pre>pip install agent-reliability-ci==3.10.0
+arci check-change --example</pre>
+  </div>
+ </div>
+</section>

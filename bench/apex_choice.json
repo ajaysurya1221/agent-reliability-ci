@@ -1,0 +1,2729 @@
+{
+  "calibration": {
+    "100:2": {
+      "K10@contract": {
+        "below_package": false,
+        "binding": "primary/an-tool/100/2/uniform_m/taskwise",
+        "bound": "1/40",
+        "critical": 2.103,
+        "needed": 2.1021528304750867,
+        "settings": 25
+      }
+    },
+    "100:3": {
+      "K10@contract": {
+        "below_package": false,
+        "binding": "primary/an-tool/100/3/uniform_m/taskwise",
+        "bound": "1/40",
+        "critical": 2.088,
+        "needed": 2.087355016037691,
+        "settings": 25
+      }
+    },
+    "200:2": {
+      "K10@2.5%": {
+        "below_package": false,
+        "binding": "transfer/clinc/200/2/uniform_m/taskwise",
+        "bound": "1/40",
+        "critical": 2.026,
+        "needed": 2.025268425976896,
+        "settings": 21
+      },
+      "K10@contract": {
+        "below_package": false,
+        "binding": "transfer/clinc/200/2/uniform_m/taskwise",
+        "bound": "1/72",
+        "critical": 2.287,
+        "needed": 2.2862188370053573,
+        "settings": 21
+      }
+    },
+    "200:3": {
+      "K10@2.5%": {
+        "below_package": false,
+        "binding": "primary/an-tool/200/3/uniform_m/taskwise",
+        "bound": "1/40",
+        "critical": 2.021,
+        "needed": 2.0206454890863608,
+        "settings": 21
+      },
+      "K10@contract": {
+        "below_package": false,
+        "binding": "primary/an-tool/200/3/uniform_m/taskwise",
+        "bound": "1/72",
+        "critical": 2.295,
+        "needed": 2.294462956809031,
+        "settings": 21
+      }
+    }
+  },
+  "candidates": {
+    "100:2": {
+      "plus(0,0)": {
+        "guard": -0.0038696173411911236,
+        "guard_setting": "transfer/an-tool-from401/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.01634126984126984,
+        "peak": 19.4319,
+        "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "stress": 0.02856984126984127
+      },
+      "plus(3,5)": {
+        "guard": -0.0031613352908589497,
+        "guard_setting": "primary/an-tool/100/2/conc_det_2m/whole_round_bootstrap",
+        "no_swap": -0.01440079365079365,
+        "peak": 19.5572,
+        "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "stress": 0.030937698412698413
+      },
+      "plus(4,-2)": {
+        "guard": -0.0031974577271865973,
+        "guard_setting": "transfer/an-tool-from401/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.014984126984126983,
+        "peak": 19.4942,
+        "peak_setting": "transfer/oa-tool-from401/100/2/conc_det_2m/whole_round_bootstrap",
+        "stress": 0.030169444444444443
+      },
+      "plus(5,-12)": {
+        "guard": -0.006649003029537826,
+        "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.016444444444444446,
+        "peak": 19.3786,
+        "peak_setting": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+        "stress": 0.028452777777777778
+      },
+      "shift(2,0)": {
+        "guard": -0.008156928797104664,
+        "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.020416666666666666,
+        "peak": 19.4063,
+        "peak_setting": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+        "stress": 0.02542420634920635
+      },
+      "shift(2,2)": {
+        "guard": -0.006971298617708957,
+        "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.02000714285714286,
+        "peak": 19.4383,
+        "peak_setting": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+        "stress": 0.02588015873015873
+      },
+      "shift(2,6)": {
+        "guard": -0.004712371740195863,
+        "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.019227777777777778,
+        "peak": 19.5155,
+        "peak_setting": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+        "stress": 0.026793650793650793
+      },
+      "slack_stop": {
+        "guard": -0.010302284809719493,
+        "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "no_swap": -0.021384920634920635,
+        "peak": 19.3194,
+        "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+        "stress": 0.02435595238095238
+      }
+    },
+    "100:3": {
+      "plus(0,0)": {
+        "guard": -0.0034558975704286816,
+        "guard_setting": "transfer/an-tool-from401/100/3/identical/whole_round_bootstrap",
+        "no_swap": -0.01337063492063492,
+        "peak": 19.4438,
+        "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+        "stress": 0.05968214285714286
+      },
+      "plus(2,-11)": {
+        "guard": -0.0034018089470141794,
+        "guard_setting": "challenge/an-tool/100/3/swap90/whole_round_bootstrap",
+        "no_swap": -0.014259523809523809,
+        "peak": 19.3243,
+        "peak_setting": "challenge/oa-tool/100/3/swap50/whole_round_bootstrap",
+        "stress": 0.05849047619047619
+      },
+      "plus(4,-10)": {
+        "guard": -0.0044282957901068554,
+        "guard_setting": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+        "no_swap": -0.012095238095238095,
+        "peak": 19.4949,
+        "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+        "stress": 0.06063849206349206
+      },
+      "plus(6,-12)": {
+        "guard": -0.004193960628004089,
+        "guard_setting": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+        "no_swap": -0.010883333333333333,
+        "peak": 19.5819,
+        "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+        "stress": 0.06175119047619047
+      },
+      "shift(3,12)": {
+        "guard": -0.003750929921233848,
+        "guard_setting": "challenge/an-tool/100/3/swap95/whole_round_bootstrap",
+        "no_swap": -0.013835714285714286,
+        "peak": 19.3504,
+        "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+        "stress": 0.05918373015873016
+      },
+      "shift(4,-1)": {
+        "guard": -0.003783885860434423,
+        "guard_setting": "primary/an-tool/100/3/uniform_2m/whole_round_bootstrap",
+        "no_swap": -0.01679126984126984,
+        "peak": 19.2454,
+        "peak_setting": "challenge/oa-tool/100/3/swap95/whole_round_bootstrap",
+        "stress": 0.0563984126984127
+      },
+      "shift(4,14)": {
+        "guard": -0.003750929921233848,
+        "guard_setting": "challenge/an-tool/100/3/swap95/whole_round_bootstrap",
+        "no_swap": -0.012208730158730158,
+        "peak": 19.4811,
+        "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+        "stress": 0.0608047619047619
+      },
+      "shift(5,14)": {
+        "guard": -0.003660091570316782,
+        "guard_setting": "challenge/an-tool/100/3/swap95/whole_round_bootstrap",
+        "no_swap": -0.011133333333333334,
+        "peak": 19.5721,
+        "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+        "stress": 0.061875396825396826
+      },
+      "shift(5,5)": {
+        "guard": -0.003660091570316782,
+        "guard_setting": "challenge/an-tool/100/3/swap95/whole_round_bootstrap",
+        "no_swap": -0.013807142857142856,
+        "peak": 19.4288,
+        "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+        "stress": 0.059310714285714286
+      },
+      "slack_stop": {
+        "guard": -0.004303603860744722,
+        "guard_setting": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+        "no_swap": -0.02084206349206349,
+        "peak": 19.1874,
+        "peak_setting": "challenge/oa-tool/100/3/swap95/whole_round_bootstrap",
+        "stress": 0.05238888888888889
+      }
+    },
+    "200:2": {
+      "plus(-1,-2)": {
+        "guard": -0.004322743773547509,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04239111111111111,
+        "peak": 19.3981,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.021341111111111113
+      },
+      "plus(-3,-4)": {
+        "guard": -0.004322743773547509,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.044013333333333335,
+        "peak": 19.3034,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.01951666666666667
+      },
+      "plus(0,0)": {
+        "guard": -0.004363630066006773,
+        "guard_setting": "challenge/oa-tool/200/2/swap50/whole_round_bootstrap",
+        "no_swap": -0.04144111111111111,
+        "peak": 19.5004,
+        "peak_setting": "transfer/oa-tool-from201/200/2/swap_half_m/whole_round",
+        "stress": 0.022445555555555555
+      },
+      "plus(2,-3)": {
+        "guard": -0.0039967208217447925,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04084111111111111,
+        "peak": 19.5067,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.022975
+      },
+      "shift(2,11)": {
+        "guard": -0.004401982165369023,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04612666666666667,
+        "peak": 19.3516,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.019364444444444445
+      },
+      "shift(3,16)": {
+        "guard": -0.004401982165369023,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04438444444444444,
+        "peak": 19.4146,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.021297777777777777
+      },
+      "shift(5,13)": {
+        "guard": -0.004401982165369023,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.0433,
+        "peak": 19.4542,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.02224777777777778
+      },
+      "shift(6,16)": {
+        "guard": -0.004401982165369023,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04197888888888889,
+        "peak": 19.5671,
+        "peak_setting": "transfer/clinc/200/2/swap_half_m/taskwise",
+        "stress": 0.023665
+      },
+      "shift(6,6)": {
+        "guard": -0.004401982165369023,
+        "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+        "no_swap": -0.04411888888888889,
+        "peak": 19.4271,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.021277777777777777
+      },
+      "slack_stop": {
+        "guard": -0.0037632804172672953,
+        "guard_setting": "challenge/an-tool/200/2/swap75/whole_round_bootstrap",
+        "no_swap": -0.05021333333333333,
+        "peak": 19.2051,
+        "peak_setting": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+        "stress": 0.014892777777777777
+      }
+    },
+    "200:3": {
+      "plus(-2,8)": {
+        "guard": -0.004335455756609856,
+        "guard_setting": "transfer/clinc/200/3/swap_zero/whole_round_bootstrap",
+        "no_swap": -0.026174444444444445,
+        "peak": 19.3187,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.05193333333333333
+      },
+      "plus(0,0)": {
+        "guard": -0.004417971551889,
+        "guard_setting": "challenge/oa-tool/200/3/swap95/whole_round_bootstrap",
+        "no_swap": -0.026512222222222222,
+        "peak": 19.3339,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.051574444444444444
+      },
+      "plus(2,2)": {
+        "guard": -0.00442662065396501,
+        "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+        "no_swap": -0.025032222222222223,
+        "peak": 19.4039,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.053155
+      },
+      "plus(8,-6)": {
+        "guard": -0.004383422973973549,
+        "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+        "no_swap": -0.023747777777777777,
+        "peak": 19.502,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.05448833333333333
+      },
+      "shift(11,-8)": {
+        "guard": -0.004250730954045122,
+        "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+        "no_swap": -0.029653333333333334,
+        "peak": 19.4454,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.048932222222222224
+      },
+      "shift(3,-2)": {
+        "guard": -0.005068199366429001,
+        "guard_setting": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+        "no_swap": -0.03240777777777778,
+        "peak": 19.251,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.04632
+      },
+      "shift(3,3)": {
+        "guard": -0.005044644492537205,
+        "guard_setting": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+        "no_swap": -0.03070111111111111,
+        "peak": 19.3912,
+        "peak_setting": "transfer/an-tool-from201/200/3/near_above/taskwise",
+        "stress": 0.04809611111111111
+      },
+      "shift(6,-3)": {
+        "guard": -0.004494732764741329,
+        "guard_setting": "primary/oa-tool/200/3/swap_zero/whole_round_bootstrap",
+        "no_swap": -0.030704444444444444,
+        "peak": 19.3486,
+        "peak_setting": "transfer/an-tool-from201/200/3/near_above/taskwise",
+        "stress": 0.04797277777777778
+      },
+      "slack_stop": {
+        "guard": -0.005912805453259539,
+        "guard_setting": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+        "no_swap": -0.03389222222222222,
+        "peak": 19.152,
+        "peak_setting": "primary/oa-tool/200/3/half_m/taskwise",
+        "stress": 0.044936666666666666
+      }
+    }
+  },
+  "complete": true,
+  "criteria": {
+    "first_failure": null,
+    "guard": -0.004383422973973549,
+    "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+    "historical": 0.03864513888888889,
+    "no_swap": -0.020830555555555557,
+    "passes": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "peak": 19.5819,
+    "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+    "rank": 1,
+    "selected": {
+      "100:2": "plus(3,5)",
+      "100:3": "plus(6,-12)",
+      "200:2": "plus(2,-3)",
+      "200:3": "plus(8,-6)"
+    },
+    "stress": 0.043172453703703706,
+    "violations": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "weakest_endpoint": 0.00954375,
+    "weakest_endpoint_name": "primary/endpoint/identical",
+    "with_swap": 0.10717546296296296
+  },
+  "critical": {
+    "100:2": {
+      "K10@contract": 2.103
+    },
+    "100:3": {
+      "K10@contract": 2.088
+    },
+    "200:2": {
+      "K10@2.5%": 2.026,
+      "K10@contract": 2.287
+    },
+    "200:3": {
+      "K10@2.5%": 2.021,
+      "K10@contract": 2.295
+    }
+  },
+  "deep": [
+    {
+      "draws": 700000,
+      "estimate": -0.0027285714285714287,
+      "index": 166,
+      "label": "transfer/an-tool-from401/100/3/identical/whole_round_bootstrap",
+      "spec": {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 100,
+        "reps": 3000000,
+        "shape": "identical",
+        "source": "an-tool-from401",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      }
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0029714285714285715,
+      "index": 382,
+      "label": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+      "spec": {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 3000000,
+        "shape": "identical",
+        "source": "oa-tool",
+        "stage": "primary",
+        "study": "core",
+        "target": 1
+      }
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0026557142857142856,
+      "index": 406,
+      "label": "transfer/oa-tool-from201/200/3/identical/whole_round_bootstrap",
+      "spec": {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 3000000,
+        "shape": "identical",
+        "source": "oa-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      }
+    }
+  ],
+  "development": {
+    "pack": "164ee62a4ec4be283185c09e54ef373b195e0eef0e1fb8ca122b9dffa96e1a15",
+    "registration": "a70a04dddd6acdadbff982251a46127364a8d039d3b358a3c7b16b1e09718116",
+    "seed": "c77f5ab6180cf43b9d16092028f89a747aaba7b3e05963e60baefd1aa5588629"
+  },
+  "development2": {
+    "pack": "dc7fe68d66b9ebbb326d45731820f1a05c0b326bac7f8f963f7c0c9d8bf44034",
+    "registration": "09fa6af757432ebf67b0cbe9f75ba7478220e25c7e06d28ce515181048b008e2",
+    "seed": "c97ba386677f5700ef46e06067befc243b6472b177c0c2c537abe114446cacf8"
+  },
+  "digests": {
+    "100:2": "34ecd5640e15e8d81a3d39225e59bba5722428e28e48defe5c5e5c8883ff3287",
+    "100:3": "744ecc8c989d1885d20de19260f8185dda5c5cd85c03494b5853870edf8a142e",
+    "200:2": "79dc31ba4fee3e25ebf606c67d7cee68b8bfbe4139a163c8a5a831b55bbead27",
+    "200:3": "84ab57ebc3b2ec64288658984afcd59ba475eced1781f4dcfa067761a0d5e100"
+  },
+  "eligible_for_ci": false,
+  "evidence": true,
+  "first_failure": null,
+  "guards": [
+    {
+      "draws": 20000,
+      "estimate": 0.02835,
+      "index": 0,
+      "label": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+      "losses": 1152,
+      "lower": 0.011949104209774866,
+      "status": "clear",
+      "wins": 1719
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1504,
+      "index": 1,
+      "label": "primary/oa-tool/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 1013,
+      "lower": 0.1304116650041471,
+      "status": "clear",
+      "wins": 4021
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0346,
+      "index": 2,
+      "label": "primary/oa-tool/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 1330,
+      "lower": 0.01712765060634041,
+      "status": "clear",
+      "wins": 2022
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0751,
+      "index": 3,
+      "label": "primary/oa-tool/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 1394,
+      "lower": 0.05588074883489904,
+      "status": "clear",
+      "wins": 2896
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.11545,
+      "index": 4,
+      "label": "challenge/oa-tool/100/2/mixed1/whole_round_bootstrap",
+      "losses": 1142,
+      "lower": 0.0959427891132684,
+      "status": "clear",
+      "wins": 3451
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1582,
+      "index": 5,
+      "label": "challenge/oa-tool/100/2/mixed2/whole_round_bootstrap",
+      "losses": 1046,
+      "lower": 0.1378914941648525,
+      "status": "clear",
+      "wins": 4210
+    },
+    {
+      "draws": 700000,
+      "estimate": 0.012134285714285714,
+      "first_estimate": 0.01155,
+      "first_lower": -0.006373942024887719,
+      "index": 6,
+      "label": "challenge/oa-tool/100/2/swap50/whole_round_bootstrap",
+      "losses": 58318,
+      "lower": 0.009507652919325245,
+      "status": "second stage",
+      "wins": 66812
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0579,
+      "index": 7,
+      "label": "challenge/oa-tool/100/2/swap75/whole_round_bootstrap",
+      "losses": 1356,
+      "lower": 0.03942641694896092,
+      "status": "clear",
+      "wins": 2514
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.10055,
+      "index": 8,
+      "label": "challenge/oa-tool/100/2/swap90/whole_round_bootstrap",
+      "losses": 1085,
+      "lower": 0.08172169803045962,
+      "status": "clear",
+      "wins": 3096
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1131,
+      "index": 9,
+      "label": "challenge/oa-tool/100/2/swap95/whole_round_bootstrap",
+      "losses": 1084,
+      "lower": 0.09388665251156814,
+      "status": "clear",
+      "wins": 3346
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 10,
+      "label": "primary/an-tool/100/2/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01535,
+      "index": 11,
+      "label": "primary/an-tool/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": 0.008019645603602644,
+      "status": "clear",
+      "wins": 307
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.09205,
+      "index": 12,
+      "label": "primary/an-tool/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 333,
+      "lower": 0.07692832121296972,
+      "status": "clear",
+      "wins": 2174
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0008,
+      "index": 13,
+      "label": "primary/an-tool/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0031613352908589497,
+      "status": "clear",
+      "wins": 16
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00325,
+      "index": 14,
+      "label": "challenge/an-tool/100/2/mixed1/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0017306826340517862,
+      "status": "clear",
+      "wins": 65
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0164,
+      "index": 15,
+      "label": "challenge/an-tool/100/2/mixed2/whole_round_bootstrap",
+      "losses": 0,
+      "lower": 0.00892489236334256,
+      "status": "clear",
+      "wins": 328
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.07505,
+      "index": 16,
+      "label": "challenge/an-tool/100/2/swap50/whole_round_bootstrap",
+      "losses": 2,
+      "lower": 0.06270493084825687,
+      "status": "clear",
+      "wins": 1503
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.08335,
+      "index": 17,
+      "label": "challenge/an-tool/100/2/swap75/whole_round_bootstrap",
+      "losses": 0,
+      "lower": 0.07055797392742852,
+      "status": "clear",
+      "wins": 1667
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0538,
+      "index": 18,
+      "label": "challenge/an-tool/100/2/swap90/whole_round_bootstrap",
+      "losses": 1,
+      "lower": 0.04280752570130445,
+      "status": "clear",
+      "wins": 1077
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.03755,
+      "index": 19,
+      "label": "challenge/an-tool/100/2/swap95/whole_round_bootstrap",
+      "losses": 2,
+      "lower": 0.02781070244920223,
+      "status": "clear",
+      "wins": 753
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0706,
+      "index": 20,
+      "label": "transfer/clinc/100/2/identical/whole_round_bootstrap",
+      "losses": 475,
+      "lower": 0.05567568452275587,
+      "status": "clear",
+      "wins": 1887
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.17895,
+      "index": 21,
+      "label": "transfer/clinc/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 521,
+      "lower": 0.1601182196239438,
+      "status": "clear",
+      "wins": 4100
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.04625,
+      "index": 22,
+      "label": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 1329,
+      "lower": 0.02832206748850015,
+      "status": "clear",
+      "wins": 2254
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0965,
+      "index": 23,
+      "label": "transfer/clinc/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 952,
+      "lower": 0.07834636520233154,
+      "status": "clear",
+      "wins": 2882
+    },
+    {
+      "draws": 700000,
+      "estimate": 0.0030742857142857143,
+      "first_estimate": 0.0016,
+      "first_lower": -0.013937248569681013,
+      "index": 24,
+      "label": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+      "losses": 42981,
+      "lower": 0.0008557568787078175,
+      "status": "second stage",
+      "wins": 45133
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.11445,
+      "index": 25,
+      "label": "transfer/oa-tool-from201/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 1212,
+      "lower": 0.09470613721541242,
+      "status": "clear",
+      "wins": 3501
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01785,
+      "index": 26,
+      "label": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 1454,
+      "lower": 0.0005298760471564093,
+      "status": "clear",
+      "wins": 1811
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.02565,
+      "index": 27,
+      "label": "transfer/oa-tool-from201/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 1666,
+      "lower": 0.007117584344055735,
+      "status": "clear",
+      "wins": 2179
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0605,
+      "index": 28,
+      "label": "transfer/oa-tool-from401/100/2/identical/whole_round_bootstrap",
+      "losses": 545,
+      "lower": 0.04567001273395803,
+      "status": "clear",
+      "wins": 1755
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.19325,
+      "index": 29,
+      "label": "transfer/oa-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 594,
+      "lower": 0.1737817379918365,
+      "status": "clear",
+      "wins": 4459
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.05365,
+      "index": 30,
+      "label": "transfer/oa-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 1309,
+      "lower": 0.03552622990687675,
+      "status": "clear",
+      "wins": 2382
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.08205,
+      "index": 31,
+      "label": "transfer/oa-tool-from401/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 1162,
+      "lower": 0.06352060427757081,
+      "status": "clear",
+      "wins": 2803
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0057,
+      "index": 32,
+      "label": "transfer/an-tool-from201/100/2/identical/whole_round_bootstrap",
+      "losses": 11,
+      "lower": -0.0001827934945929869,
+      "status": "clear",
+      "wins": 125
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1126,
+      "index": 33,
+      "label": "transfer/an-tool-from201/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 21,
+      "lower": 0.09827779759708238,
+      "status": "clear",
+      "wins": 2273
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1242,
+      "index": 34,
+      "label": "transfer/an-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 451,
+      "lower": 0.10728484360055733,
+      "status": "clear",
+      "wins": 2935
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0299,
+      "index": 35,
+      "label": "transfer/an-tool-from201/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": 0.020883815356932588,
+      "status": "clear",
+      "wins": 598
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0044,
+      "index": 36,
+      "label": "transfer/an-tool-from401/100/2/identical/whole_round_bootstrap",
+      "losses": 109,
+      "lower": -0.002954352774415474,
+      "status": "clear",
+      "wins": 197
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1563,
+      "index": 37,
+      "label": "transfer/an-tool-from401/100/2/swap_zero/whole_round_bootstrap",
+      "losses": 70,
+      "lower": 0.1400829054566452,
+      "status": "clear",
+      "wins": 3196
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.07925,
+      "index": 38,
+      "label": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+      "losses": 820,
+      "lower": 0.062285257123484455,
+      "status": "clear",
+      "wins": 2405
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.06845,
+      "index": 39,
+      "label": "transfer/an-tool-from401/100/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 9,
+      "lower": 0.05644511302497448,
+      "status": "clear",
+      "wins": 1378
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01725,
+      "index": 130,
+      "label": "primary/oa-tool/100/3/identical/whole_round_bootstrap",
+      "losses": 196,
+      "lower": 0.007490901651682249,
+      "status": "clear",
+      "wins": 541
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.13495,
+      "index": 131,
+      "label": "primary/oa-tool/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 139,
+      "lower": 0.11913197336946146,
+      "status": "clear",
+      "wins": 2838
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.05535,
+      "index": 132,
+      "label": "primary/oa-tool/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 812,
+      "lower": 0.039392525943210785,
+      "status": "clear",
+      "wins": 1919
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.07115,
+      "index": 133,
+      "label": "primary/oa-tool/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 24,
+      "lower": 0.0588814367737902,
+      "status": "clear",
+      "wins": 1447
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.09305,
+      "index": 134,
+      "label": "challenge/oa-tool/100/3/mixed1/whole_round_bootstrap",
+      "losses": 28,
+      "lower": 0.07958636368625346,
+      "status": "clear",
+      "wins": 1889
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1214,
+      "index": 135,
+      "label": "challenge/oa-tool/100/3/mixed2/whole_round_bootstrap",
+      "losses": 13,
+      "lower": 0.10675152304822572,
+      "status": "clear",
+      "wins": 2441
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.055,
+      "index": 136,
+      "label": "challenge/oa-tool/100/3/swap50/whole_round_bootstrap",
+      "losses": 478,
+      "lower": 0.040803630294491355,
+      "status": "clear",
+      "wins": 1578
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0848,
+      "index": 137,
+      "label": "challenge/oa-tool/100/3/swap75/whole_round_bootstrap",
+      "losses": 392,
+      "lower": 0.06968185256387655,
+      "status": "clear",
+      "wins": 2088
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.09655,
+      "index": 138,
+      "label": "challenge/oa-tool/100/3/swap90/whole_round_bootstrap",
+      "losses": 365,
+      "lower": 0.0810767996709163,
+      "status": "clear",
+      "wins": 2296
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.11575,
+      "index": 139,
+      "label": "challenge/oa-tool/100/3/swap95/whole_round_bootstrap",
+      "losses": 233,
+      "lower": 0.10017985398263055,
+      "status": "clear",
+      "wins": 2548
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 140,
+      "label": "primary/an-tool/100/3/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 141,
+      "label": "primary/an-tool/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01075,
+      "index": 142,
+      "label": "primary/an-tool/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 288,
+      "lower": 0.0007277597697969099,
+      "status": "clear",
+      "wins": 503
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 143,
+      "label": "primary/an-tool/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 144,
+      "label": "challenge/an-tool/100/3/mixed1/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 145,
+      "label": "challenge/an-tool/100/3/mixed2/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00665,
+      "index": 146,
+      "label": "challenge/an-tool/100/3/swap50/whole_round_bootstrap",
+      "losses": 2,
+      "lower": 0.0007589408907168306,
+      "status": "clear",
+      "wins": 135
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0051,
+      "index": 147,
+      "label": "challenge/an-tool/100/3/swap75/whole_round_bootstrap",
+      "losses": 8,
+      "lower": -0.0005826857712523227,
+      "status": "clear",
+      "wins": 110
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0007,
+      "index": 148,
+      "label": "challenge/an-tool/100/3/swap90/whole_round_bootstrap",
+      "losses": 2,
+      "lower": -0.003322506482758482,
+      "status": "clear",
+      "wins": 16
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00025,
+      "index": 149,
+      "label": "challenge/an-tool/100/3/swap95/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0032677841604439317,
+      "status": "clear",
+      "wins": 5
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.011,
+      "index": 150,
+      "label": "transfer/clinc/100/3/identical/whole_round_bootstrap",
+      "losses": 138,
+      "lower": 0.0024541426016120565,
+      "status": "clear",
+      "wins": 358
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.094,
+      "index": 151,
+      "label": "transfer/clinc/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 114,
+      "lower": 0.07998599412149988,
+      "status": "clear",
+      "wins": 1994
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0797,
+      "index": 152,
+      "label": "transfer/clinc/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 460,
+      "lower": 0.06445037631966583,
+      "status": "clear",
+      "wins": 2054
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.05095,
+      "index": 153,
+      "label": "transfer/clinc/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 18,
+      "lower": 0.040024893577246125,
+      "status": "clear",
+      "wins": 1037
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0108,
+      "index": 154,
+      "label": "transfer/oa-tool-from201/100/3/identical/whole_round_bootstrap",
+      "losses": 135,
+      "lower": 0.0023105676412331355,
+      "status": "clear",
+      "wins": 351
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.11435,
+      "index": 155,
+      "label": "transfer/oa-tool-from201/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 86,
+      "lower": 0.09959843156163302,
+      "status": "clear",
+      "wins": 2373
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.05425,
+      "index": 156,
+      "label": "transfer/oa-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 713,
+      "lower": 0.03883364473829607,
+      "status": "clear",
+      "wins": 1798
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0532,
+      "index": 157,
+      "label": "transfer/oa-tool-from201/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 48,
+      "lower": 0.04188587055715012,
+      "status": "clear",
+      "wins": 1112
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00245,
+      "index": 158,
+      "label": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+      "losses": 83,
+      "lower": -0.004193960628004089,
+      "status": "clear",
+      "wins": 132
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.06475,
+      "index": 159,
+      "label": "transfer/oa-tool-from401/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 54,
+      "lower": 0.0526550950924589,
+      "status": "clear",
+      "wins": 1349
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.088,
+      "index": 160,
+      "label": "transfer/oa-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 274,
+      "lower": 0.07336810833226842,
+      "status": "clear",
+      "wins": 2034
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0243,
+      "index": 161,
+      "label": "transfer/oa-tool-from401/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 2,
+      "lower": 0.015841991630375994,
+      "status": "clear",
+      "wins": 488
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 162,
+      "label": "transfer/an-tool-from201/100/3/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0017,
+      "index": 163,
+      "label": "transfer/an-tool-from201/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0027212389167114454,
+      "status": "clear",
+      "wins": 34
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.03695,
+      "index": 164,
+      "label": "transfer/an-tool-from201/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 266,
+      "lower": 0.025120338824055642,
+      "status": "clear",
+      "wins": 1005
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 165,
+      "label": "transfer/an-tool-from201/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0027285714285714287,
+      "first_estimate": -0.00265,
+      "first_lower": -0.007434730065979138,
+      "index": 166,
+      "label": "transfer/an-tool-from401/100/3/identical/whole_round_bootstrap",
+      "losses": 1912,
+      "lower": -0.003127114612111354,
+      "status": "second stage",
+      "wins": 2
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0051,
+      "index": 167,
+      "label": "transfer/an-tool-from401/100/3/swap_zero/whole_round_bootstrap",
+      "losses": 16,
+      "lower": -0.0007624946921922955,
+      "status": "clear",
+      "wins": 118
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0355,
+      "index": 168,
+      "label": "transfer/an-tool-from401/100/3/uniform_2m/whole_round_bootstrap",
+      "losses": 224,
+      "lower": 0.024075240904094304,
+      "status": "clear",
+      "wins": 934
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00035,
+      "index": 169,
+      "label": "transfer/an-tool-from401/100/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.003270832468450632,
+      "status": "clear",
+      "wins": 7
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.03305,
+      "index": 260,
+      "label": "primary/oa-tool/200/2/identical/whole_round_bootstrap",
+      "losses": 148,
+      "lower": 0.022399483363841087,
+      "status": "clear",
+      "wins": 809
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0993,
+      "index": 261,
+      "label": "primary/oa-tool/200/2/swap_zero/whole_round_bootstrap",
+      "losses": 76,
+      "lower": 0.08525879902985074,
+      "status": "clear",
+      "wins": 2062
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.09275,
+      "index": 262,
+      "label": "primary/oa-tool/200/2/uniform_2m/whole_round_bootstrap",
+      "losses": 283,
+      "lower": 0.07786108928847771,
+      "status": "clear",
+      "wins": 2138
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.07545,
+      "index": 263,
+      "label": "primary/oa-tool/200/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 14,
+      "lower": 0.06300165577380513,
+      "status": "clear",
+      "wins": 1523
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.08545,
+      "index": 264,
+      "label": "challenge/oa-tool/200/2/mixed1/whole_round_bootstrap",
+      "losses": 10,
+      "lower": 0.07248279084027225,
+      "status": "clear",
+      "wins": 1719
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.09305,
+      "index": 265,
+      "label": "challenge/oa-tool/200/2/mixed2/whole_round_bootstrap",
+      "losses": 8,
+      "lower": 0.07970758437483444,
+      "status": "clear",
+      "wins": 1869
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01555,
+      "index": 266,
+      "label": "challenge/oa-tool/200/2/swap50/whole_round_bootstrap",
+      "losses": 1180,
+      "lower": -0.00039879329898087797,
+      "status": "clear",
+      "wins": 1491
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0539,
+      "index": 267,
+      "label": "challenge/oa-tool/200/2/swap75/whole_round_bootstrap",
+      "losses": 769,
+      "lower": 0.038217764951635876,
+      "status": "clear",
+      "wins": 1847
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.103,
+      "index": 268,
+      "label": "challenge/oa-tool/200/2/swap90/whole_round_bootstrap",
+      "losses": 156,
+      "lower": 0.08834995483159379,
+      "status": "clear",
+      "wins": 2216
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.1052,
+      "index": 269,
+      "label": "challenge/oa-tool/200/2/swap95/whole_round_bootstrap",
+      "losses": 84,
+      "lower": 0.09084932574698583,
+      "status": "clear",
+      "wins": 2188
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 270,
+      "label": "primary/an-tool/200/2/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 271,
+      "label": "primary/an-tool/200/2/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0081,
+      "index": 272,
+      "label": "primary/an-tool/200/2/uniform_2m/whole_round_bootstrap",
+      "losses": 78,
+      "lower": 0.0006666461541315269,
+      "status": "clear",
+      "wins": 240
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 273,
+      "label": "primary/an-tool/200/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 274,
+      "label": "challenge/an-tool/200/2/mixed1/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 275,
+      "label": "challenge/an-tool/200/2/mixed2/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00105,
+      "index": 276,
+      "label": "challenge/an-tool/200/2/swap50/whole_round_bootstrap",
+      "losses": 13,
+      "lower": -0.0036299425730393527,
+      "status": "clear",
+      "wins": 34
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00045,
+      "index": 277,
+      "label": "challenge/an-tool/200/2/swap75/whole_round_bootstrap",
+      "losses": 8,
+      "lower": -0.0037632804172672953,
+      "status": "clear",
+      "wins": 17
+    },
+    {
+      "draws": 20000,
+      "estimate": 5e-05,
+      "index": 278,
+      "label": "challenge/an-tool/200/2/swap90/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.003156798706173723,
+      "status": "clear",
+      "wins": 1
+    },
+    {
+      "draws": 20000,
+      "estimate": 5e-05,
+      "index": 279,
+      "label": "challenge/an-tool/200/2/swap95/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.003156798706173723,
+      "status": "clear",
+      "wins": 1
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0105,
+      "index": 280,
+      "label": "transfer/clinc/200/2/identical/whole_round_bootstrap",
+      "losses": 46,
+      "lower": 0.0031877210465776386,
+      "status": "clear",
+      "wins": 256
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.04935,
+      "index": 281,
+      "label": "transfer/clinc/200/2/swap_zero/whole_round_bootstrap",
+      "losses": 58,
+      "lower": 0.038223984011861195,
+      "status": "clear",
+      "wins": 1045
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.07665,
+      "index": 282,
+      "label": "transfer/clinc/200/2/uniform_2m/whole_round_bootstrap",
+      "losses": 149,
+      "lower": 0.0632781755128239,
+      "status": "clear",
+      "wins": 1682
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0291,
+      "index": 283,
+      "label": "transfer/clinc/200/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 5,
+      "lower": 0.02011028540671573,
+      "status": "clear",
+      "wins": 587
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.01575,
+      "index": 284,
+      "label": "transfer/oa-tool-from201/200/2/identical/whole_round_bootstrap",
+      "losses": 136,
+      "lower": 0.006723799150278258,
+      "status": "clear",
+      "wins": 451
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0797,
+      "index": 285,
+      "label": "transfer/oa-tool-from201/200/2/swap_zero/whole_round_bootstrap",
+      "losses": 105,
+      "lower": 0.06643983267818022,
+      "status": "clear",
+      "wins": 1699
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.053,
+      "index": 286,
+      "label": "transfer/oa-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+      "losses": 530,
+      "lower": 0.03861281694606519,
+      "status": "clear",
+      "wins": 1590
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0548,
+      "index": 287,
+      "label": "transfer/oa-tool-from201/200/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 39,
+      "lower": 0.04344602653364353,
+      "status": "clear",
+      "wins": 1135
+    },
+    {
+      "draws": 20000,
+      "estimate": -0.0001,
+      "index": 288,
+      "label": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+      "losses": 8,
+      "lower": -0.0039967208217447925,
+      "status": "clear",
+      "wins": 6
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00225,
+      "index": 289,
+      "label": "transfer/an-tool-from201/200/2/swap_zero/whole_round_bootstrap",
+      "losses": 2,
+      "lower": -0.0024648501384522477,
+      "status": "clear",
+      "wins": 47
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.04525,
+      "index": 290,
+      "label": "transfer/an-tool-from201/200/2/uniform_2m/whole_round_bootstrap",
+      "losses": 102,
+      "lower": 0.03407084701792346,
+      "status": "clear",
+      "wins": 1007
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0002,
+      "index": 291,
+      "label": "transfer/an-tool-from201/200/2/conc_det_2m/whole_round_bootstrap",
+      "losses": 2,
+      "lower": -0.003466882736486072,
+      "status": "clear",
+      "wins": 6
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0029714285714285715,
+      "first_estimate": -0.0023,
+      "first_lower": -0.007297889654866119,
+      "index": 382,
+      "label": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+      "losses": 2368,
+      "lower": -0.0034259556049712533,
+      "status": "second stage",
+      "wins": 288
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00115,
+      "index": 383,
+      "label": "primary/oa-tool/200/3/swap_zero/whole_round_bootstrap",
+      "losses": 30,
+      "lower": -0.004097384337764567,
+      "status": "clear",
+      "wins": 53
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0131,
+      "index": 384,
+      "label": "primary/oa-tool/200/3/uniform_2m/whole_round_bootstrap",
+      "losses": 115,
+      "lower": 0.004582601202309831,
+      "status": "clear",
+      "wins": 377
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0005,
+      "index": 385,
+      "label": "primary/oa-tool/200/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 11,
+      "lower": -0.0038785647716753275,
+      "status": "clear",
+      "wins": 21
+    },
+    {
+      "draws": 700000,
+      "estimate": 0.0004042857142857143,
+      "first_estimate": -0.0002,
+      "first_lower": -0.004898589228220697,
+      "index": 386,
+      "label": "challenge/oa-tool/200/3/mixed1/whole_round_bootstrap",
+      "losses": 522,
+      "lower": 5.796280081772409e-05,
+      "status": "second stage",
+      "wins": 805
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0004,
+      "index": 387,
+      "label": "challenge/oa-tool/200/3/mixed2/whole_round_bootstrap",
+      "losses": 17,
+      "lower": -0.004185940217219894,
+      "status": "clear",
+      "wins": 25
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00855,
+      "index": 388,
+      "label": "challenge/oa-tool/200/3/swap50/whole_round_bootstrap",
+      "losses": 14,
+      "lower": 0.0020580236415908256,
+      "status": "clear",
+      "wins": 185
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00925,
+      "index": 389,
+      "label": "challenge/oa-tool/200/3/swap75/whole_round_bootstrap",
+      "losses": 15,
+      "lower": 0.0026197226522454604,
+      "status": "clear",
+      "wins": 200
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00345,
+      "index": 390,
+      "label": "challenge/oa-tool/200/3/swap90/whole_round_bootstrap",
+      "losses": 22,
+      "lower": -0.0021773575067940898,
+      "status": "clear",
+      "wins": 91
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0015,
+      "index": 391,
+      "label": "challenge/oa-tool/200/3/swap95/whole_round_bootstrap",
+      "losses": 37,
+      "lower": -0.004020884147029991,
+      "status": "clear",
+      "wins": 67
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 392,
+      "label": "primary/an-tool/200/3/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 393,
+      "label": "primary/an-tool/200/3/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0006657142857142858,
+      "first_estimate": -0.00065,
+      "first_lower": -0.004863169679916755,
+      "index": 394,
+      "label": "primary/an-tool/200/3/uniform_2m/whole_round_bootstrap",
+      "losses": 796,
+      "lower": -0.0009913659093171382,
+      "status": "second stage",
+      "wins": 330
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 395,
+      "label": "primary/an-tool/200/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 396,
+      "label": "challenge/an-tool/200/3/mixed1/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 397,
+      "label": "challenge/an-tool/200/3/mixed2/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": -0.0002,
+      "index": 398,
+      "label": "challenge/an-tool/200/3/swap50/whole_round_bootstrap",
+      "losses": 4,
+      "lower": -0.0036583990009745847,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 399,
+      "label": "challenge/an-tool/200/3/swap75/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 400,
+      "label": "challenge/an-tool/200/3/swap90/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 401,
+      "label": "challenge/an-tool/200/3/swap95/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": -0.00035,
+      "index": 402,
+      "label": "transfer/clinc/200/3/identical/whole_round_bootstrap",
+      "losses": 8,
+      "lower": -0.00405999090559171,
+      "status": "clear",
+      "wins": 1
+    },
+    {
+      "draws": 20000,
+      "estimate": 5e-05,
+      "index": 403,
+      "label": "transfer/clinc/200/3/swap_zero/whole_round_bootstrap",
+      "losses": 8,
+      "lower": -0.003942715309827349,
+      "status": "clear",
+      "wins": 9
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00645,
+      "index": 404,
+      "label": "transfer/clinc/200/3/uniform_2m/whole_round_bootstrap",
+      "losses": 53,
+      "lower": -0.0003559599696301768,
+      "status": "clear",
+      "wins": 182
+    },
+    {
+      "draws": 20000,
+      "estimate": -0.00055,
+      "index": 405,
+      "label": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 11,
+      "lower": -0.0043395409528952265,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0026557142857142856,
+      "first_estimate": -0.00265,
+      "first_lower": -0.007469020620976048,
+      "index": 406,
+      "label": "transfer/oa-tool-from201/200/3/identical/whole_round_bootstrap",
+      "losses": 1889,
+      "lower": -0.003054691169205219,
+      "status": "second stage",
+      "wins": 30
+    },
+    {
+      "draws": 700000,
+      "estimate": -0.0006714285714285714,
+      "first_estimate": -0.0007,
+      "first_lower": -0.005905798154979289,
+      "index": 407,
+      "label": "transfer/oa-tool-from201/200/3/swap_zero/whole_round_bootstrap",
+      "losses": 1475,
+      "lower": -0.0011138772079847174,
+      "status": "second stage",
+      "wins": 1005
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0061,
+      "index": 408,
+      "label": "transfer/oa-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "losses": 127,
+      "lower": -0.0017298940143754575,
+      "status": "clear",
+      "wins": 249
+    },
+    {
+      "draws": 20000,
+      "estimate": -0.0003,
+      "index": 409,
+      "label": "transfer/oa-tool-from201/200/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 11,
+      "lower": -0.0042616813807854585,
+      "status": "clear",
+      "wins": 5
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 410,
+      "label": "transfer/an-tool-from201/200/3/identical/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 411,
+      "label": "transfer/an-tool-from201/200/3/swap_zero/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.00115,
+      "index": 412,
+      "label": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "losses": 41,
+      "lower": -0.004383422973973549,
+      "status": "clear",
+      "wins": 64
+    },
+    {
+      "draws": 20000,
+      "estimate": 0.0,
+      "index": 413,
+      "label": "transfer/an-tool-from201/200/3/conc_det_2m/whole_round_bootstrap",
+      "losses": 0,
+      "lower": -0.0029551606623631987,
+      "status": "clear",
+      "wins": 0
+    }
+  ],
+  "maps": 7200,
+  "passes_all": true,
+  "previous": {
+    "first_failure": 3,
+    "guard": -0.010302284809719493,
+    "guard_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+    "historical": 0.03528229166666667,
+    "no_swap": -0.029838194444444445,
+    "passes": [
+      true,
+      true,
+      false,
+      true
+    ],
+    "peak": 19.3194,
+    "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+    "rank": 7200,
+    "selected": {
+      "100:2": "slack_stop",
+      "100:3": "slack_stop",
+      "200:2": "slack_stop",
+      "200:3": "slack_stop"
+    },
+    "stress": 0.03484837962962963,
+    "violations": [
+      0.0,
+      0.0,
+      0.005802284809719493,
+      0.0
+    ],
+    "weakest_endpoint": 0.007325,
+    "weakest_endpoint_name": "primary/endpoint/identical",
+    "with_swap": 0.0995349537037037
+  },
+  "ranking": [
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03864513888888889,
+      "no_swap": -0.020830555555555557,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 1,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.043172453703703706,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00954375,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10717546296296296
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03855555555555556,
+      "no_swap": -0.020903472222222223,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 2,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04320868055555555,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00953125,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10732083333333334
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03857777777777778,
+      "no_swap": -0.020955555555555557,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 3,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04306215277777778,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00951875,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.1070798611111111
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.038378472222222224,
+      "no_swap": -0.021000694444444443,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 4,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04294837962962963,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0093,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10689745370370371
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03848819444444444,
+      "no_swap": -0.021028472222222223,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 5,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04309837962962963,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00950625,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10722523148148148
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004401982165369023,
+      "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+      "historical": 0.03868819444444444,
+      "no_swap": -0.021067592592592593,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 6,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "shift(6,16)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.043316203703703704,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0095125,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.1077
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.038288888888888886,
+      "no_swap": -0.021073611111111112,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 7,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04298460648148148,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0092875,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10704282407407407
+    },
+    {
+      "first_failure": null,
+      "guard": -0.00442662065396501,
+      "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "historical": 0.038612152777777776,
+      "no_swap": -0.021098148148148147,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 8,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(2,2)"
+      },
+      "stress": 0.042894675925925926,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00950625,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.1068875
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03831111111111111,
+      "no_swap": -0.021125694444444443,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 9,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.0428380787037037,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.009275,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10680185185185186
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004401982165369023,
+      "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+      "historical": 0.03859861111111111,
+      "no_swap": -0.021140509259259258,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 10,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "shift(6,16)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04335243055555556,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0095,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10784537037037037
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03850486111111111,
+      "no_swap": -0.021153472222222223,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 11,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(-1,-2)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.042832060185185185,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00949375,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10681759259259259
+    },
+    {
+      "first_failure": null,
+      "guard": -0.00442662065396501,
+      "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "historical": 0.038522569444444446,
+      "no_swap": -0.021171064814814816,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 12,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(2,2)"
+      },
+      "stress": 0.04293090277777778,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00949375,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10703287037037038
+    },
+    {
+      "first_failure": null,
+      "guard": -0.0044282957901068554,
+      "guard_setting": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+      "historical": 0.03856145833333333,
+      "no_swap": -0.021184027777777777,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5572,
+      "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+      "rank": 13,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(4,-10)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.042847916666666666,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.009525,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10687986111111111
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03822152777777778,
+      "no_swap": -0.021198611111111113,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 14,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.042874305555555554,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0092625,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10694722222222222
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03846145833333333,
+      "no_swap": -0.02121712962962963,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5572,
+      "peak_setting": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+      "rank": 15,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(4,14)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.042896412037037035,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.009475,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.1070099537037037
+    },
+    {
+      "first_failure": null,
+      "guard": -0.00442662065396501,
+      "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "historical": 0.03854479166666667,
+      "no_swap": -0.021223148148148147,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 16,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(2,2)"
+      },
+      "stress": 0.042784375,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00948125,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10679189814814814
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004383422973973549,
+      "guard_setting": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+      "historical": 0.03841527777777778,
+      "no_swap": -0.02122638888888889,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 17,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(-1,-2)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04286828703703704,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00948125,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10696296296296297
+    },
+    {
+      "first_failure": null,
+      "guard": -0.004401982165369023,
+      "guard_setting": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+      "historical": 0.03842152777777778,
+      "no_swap": -0.021237731481481482,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 18,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "plus(6,-12)",
+        "200:2": "shift(6,16)",
+        "200:3": "plus(8,-6)"
+      },
+      "stress": 0.04309212962962963,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00926875,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10742199074074074
+    },
+    {
+      "first_failure": null,
+      "guard": -0.00442662065396501,
+      "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "historical": 0.03834548611111111,
+      "no_swap": -0.021268287037037037,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5819,
+      "peak_setting": "transfer/an-tool-from401/100/3/swap_near_above/whole_round",
+      "rank": 19,
+      "selected": {
+        "100:2": "plus(4,-2)",
+        "100:3": "plus(6,-12)",
+        "200:2": "plus(2,-3)",
+        "200:3": "plus(2,2)"
+      },
+      "stress": 0.04267060185185185,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.0092625,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10660949074074073
+    },
+    {
+      "first_failure": null,
+      "guard": -0.00442662065396501,
+      "guard_setting": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "historical": 0.03845520833333333,
+      "no_swap": -0.021296064814814816,
+      "passes": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "peak": 19.5721,
+      "peak_setting": "transfer/an-tool-from201/100/3/swap_half_m/taskwise",
+      "rank": 20,
+      "selected": {
+        "100:2": "plus(3,5)",
+        "100:3": "shift(5,14)",
+        "200:2": "plus(0,0)",
+        "200:3": "plus(2,2)"
+      },
+      "stress": 0.04282060185185185,
+      "violations": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_endpoint": 0.00946875,
+      "weakest_endpoint_name": "primary/endpoint/identical",
+      "with_swap": 0.10693726851851852
+    }
+  ],
+  "rule": {
+    "alpha": 1.2647554806070825e-05,
+    "criteria": [
+      "peak mean cost at most 19.75",
+      "gap on the stress alternatives at least +0.60 points",
+      "every historical lower bound above -0.45 points",
+      "weakest historical endpoint at least +0.15 points"
+    ],
+    "deep": {
+      "below": -0.0015,
+      "reps": 3000000
+    },
+    "endpoint": 0.0015,
+    "guard": -0.0045,
+    "peak": 19.75,
+    "stage2": {
+      "band": 0.006,
+      "basis": "estimate",
+      "limit": -0.0045,
+      "total": 700000
+    },
+    "stress": 0.006,
+    "ties": "first map in the lock's candidate order, designs in the registered order"
+  },
+  "second_stage": {
+    "contention": {
+      "100:2": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(2,0)",
+        "shift(2,6)",
+        "plus(5,-12)",
+        "plus(4,-2)",
+        "plus(3,5)",
+        "shift(2,2)"
+      ],
+      "100:3": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(4,-1)",
+        "shift(3,12)",
+        "shift(4,14)",
+        "shift(5,14)",
+        "plus(2,-11)",
+        "plus(4,-10)",
+        "plus(6,-12)",
+        "shift(5,5)"
+      ],
+      "200:2": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(2,11)",
+        "shift(3,16)",
+        "shift(5,13)",
+        "shift(6,16)",
+        "plus(-3,-4)",
+        "plus(-1,-2)",
+        "plus(2,-3)",
+        "shift(6,6)"
+      ],
+      "200:3": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(3,-2)",
+        "shift(6,-3)",
+        "shift(11,-8)",
+        "plus(-2,8)",
+        "plus(2,2)",
+        "plus(8,-6)",
+        "shift(3,3)"
+      ]
+    },
+    "draws": 12920000,
+    "only_by_estimate": [
+      "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap"
+    ],
+    "settings": [
+      "challenge/oa-tool/100/2/swap50/whole_round_bootstrap",
+      "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+      "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+      "transfer/an-tool-from401/100/2/identical/whole_round_bootstrap",
+      "primary/an-tool/100/3/uniform_2m/whole_round_bootstrap",
+      "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+      "transfer/an-tool-from401/100/3/identical/whole_round_bootstrap",
+      "challenge/oa-tool/200/2/swap50/whole_round_bootstrap",
+      "challenge/an-tool/200/2/swap50/whole_round_bootstrap",
+      "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+      "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+      "primary/oa-tool/200/3/swap_zero/whole_round_bootstrap",
+      "challenge/oa-tool/200/3/mixed1/whole_round_bootstrap",
+      "challenge/oa-tool/200/3/swap95/whole_round_bootstrap",
+      "primary/an-tool/200/3/uniform_2m/whole_round_bootstrap",
+      "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+      "transfer/oa-tool-from201/200/3/identical/whole_round_bootstrap",
+      "transfer/oa-tool-from201/200/3/swap_zero/whole_round_bootstrap",
+      "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap"
+    ]
+  },
+  "selected": {
+    "100:2": "plus(3,5)",
+    "100:3": "plus(6,-12)",
+    "200:2": "plus(2,-3)",
+    "200:3": "plus(8,-6)"
+  },
+  "version": "apex-select/1"
+}

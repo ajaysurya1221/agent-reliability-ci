@@ -38,6 +38,7 @@ from arci.change_rule import (
 )
 from arci.change_rule import digest as rule_sha256
 from arci.change_rule import from_mapping as change_from_mapping
+from arci.change_tuned import TunedRule
 from arci.hashing import hash_bytes, hash_record
 from arci.importers import (
     OutcomeError,
@@ -526,7 +527,9 @@ def _read_inputs(
     return _Inputs(tuple(inputs), arms["baseline"], arms["candidate"], assigned)
 
 
-def _validate_rounds(data: _Inputs, rule: OutcomeRule | ChangeRule | IntervalRule) -> int:
+def _validate_rounds(
+    data: _Inputs, rule: OutcomeRule | ChangeRule | IntervalRule | TunedRule
+) -> int:
     # E3 follows input order; E4 and E5 follow only after all labels are in range.
     for item in data.inputs:
         for r in item.rounds:
@@ -1142,3 +1145,12 @@ def rule_from_inventory(
         return validate(values)
     except Exception as exc:
         raise OutcomeError(text("E15", reason=str(exc).splitlines()[0])) from None
+
+
+# Parsing primitives shared with the historical reader. Keep the registered
+# loader and public decision dispatch limited to released schemas.
+TaskCounter = _Counts
+RuleLoader = _RuleLoader
+read_inputs = _read_inputs
+validate_rounds = _validate_rounds
+task_counts = _task_counts

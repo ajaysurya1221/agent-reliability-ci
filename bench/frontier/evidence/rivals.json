@@ -1,0 +1,147 @@
+{
+  "qualified": false,
+  "sections": {
+    "mixed": {
+      "campaigns": 604800,
+      "charged": 12093106,
+      "scores": {
+        "all": {
+          "correct": {
+            "K10": 255899,
+            "both_law": 235392,
+            "contract_law": 228956,
+            "predictable": 172185,
+            "uniform_law": 242313
+          },
+          "draws": 604800
+        },
+        "q2": {
+          "correct": {
+            "K10": 157505,
+            "both_law": 146090,
+            "contract_law": 146090,
+            "predictable": 118939,
+            "uniform_law": 151324
+          },
+          "draws": 201600
+        },
+        "q3": {
+          "correct": {
+            "K10": 60570,
+            "both_law": 45042,
+            "contract_law": 45042,
+            "predictable": 27902,
+            "uniform_law": 53165
+          },
+          "draws": 201600
+        },
+        "q5": {
+          "correct": {
+            "K10": 37824,
+            "both_law": 44260,
+            "contract_law": 37824,
+            "predictable": 25344,
+            "uniform_law": 37824
+          },
+          "draws": 201600
+        }
+      },
+      "tape": "e9e9d28cc18bc7368b7976d64ef08ad1325f20b754ea21cd5fcaf1973425ab4b"
+    },
+    "outside": {
+      "campaigns": 67968,
+      "charged": 1358218,
+      "scores": {
+        "all": {
+          "correct": {
+            "K10": 2964,
+            "both_law": 2737,
+            "contract_law": 2659,
+            "predictable": 2039,
+            "uniform_law": 2811
+          },
+          "draws": 6912
+        },
+        "q2": {
+          "correct": {
+            "K10": 1822,
+            "both_law": 1697,
+            "contract_law": 1697,
+            "predictable": 1410,
+            "uniform_law": 1746
+          },
+          "draws": 2304
+        },
+        "q3": {
+          "correct": {
+            "K10": 705,
+            "both_law": 525,
+            "contract_law": 525,
+            "predictable": 315,
+            "uniform_law": 628
+          },
+          "draws": 2304
+        },
+        "q5": {
+          "correct": {
+            "K10": 437,
+            "both_law": 515,
+            "contract_law": 437,
+            "predictable": 314,
+            "uniform_law": 437
+          },
+          "draws": 2304
+        }
+      },
+      "tape": "002143c7c37010cd6759c74f56538ec41455efc98d4670f5f4ba13e84185df37"
+    },
+    "single": {
+      "campaigns": 290304,
+      "charged": 5804358,
+      "scores": {
+        "all": {
+          "correct": {
+            "K10": 123097,
+            "both_law": 113182,
+            "contract_law": 110129,
+            "predictable": 83678,
+            "uniform_law": 116669
+          },
+          "draws": 290304
+        },
+        "q2": {
+          "correct": {
+            "K10": 75737,
+            "both_law": 70298,
+            "contract_law": 70298,
+            "predictable": 56923,
+            "uniform_law": 72824
+          },
+          "draws": 96768
+        },
+        "q3": {
+          "correct": {
+            "K10": 29194,
+            "both_law": 21665,
+            "contract_law": 21665,
+            "predictable": 13957,
+            "uniform_law": 25679
+          },
+          "draws": 96768
+        },
+        "q5": {
+          "correct": {
+            "K10": 18166,
+            "both_law": 21219,
+            "contract_law": 18166,
+            "predictable": 12798,
+            "uniform_law": 18166
+          },
+          "draws": 96768
+        }
+      },
+      "tape": "4522cea97323a44abc9f01ab40ba51bbf44ecfbbf4bdc6a7b7c5767ed3ceec0d"
+    }
+  },
+  "stage": "development only"
+}

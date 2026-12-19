@@ -1,0 +1,165 @@
+export const meta = {
+  name: 'apex-review-limits-prototype',
+  description: 'Independent review, limits and a float prototype for the ARCI near-margin program, each adversarially verified',
+  phases: [
+    { title: 'Work', detail: 'prototype, two limits studies and three review areas' },
+    { title: 'Verify', detail: 'one adversarial verifier per work item' },
+  ],
+}
+
+const REPO = '/home/user/agent-reliability-ci'
+const SCR = '/tmp/claude-0/s/647859284058/scratchpad/apex'
+
+const COMMON = [
+  'You are working on ARCI (Agent Reliability CI), repository ' + REPO + ', branch claude/sleepy-pascal-eef9zg (handoff commit 72b36803 plus a protocol commit). Read AGENTS.md and obey it: edit only the files you own (listed below), no git commands that change state, no network, no new dependencies.',
+  '',
+  'BACKGROUND. ARCI decides PASS / BLOCK / INCONCLUSIVE for a candidate agent version against a baseline using paired rounds over n = 100 or 200 tasks with noninferiority margin m = 2 or 3 points. Per round and direction s (+1 PASS tests "mean loss >= m", -1 BLOCK tests "mean loss <= m") wealth is multiplied by prod_i [1 + s*(a/64)*(D_i + m - u_i)/(1 - s*m)] with D_i = candidate - baseline in {-1,0,1}, one common integer stake a per direction fixed before the round, zero-sum predictable per-task shifts u_i, per-task factor floor 1/64. A verdict needs wealth >= 40. Initial wealth is 1 at 100 tasks and 5/9 (PASS), 4/5 (BLOCK) at 200 tasks, so the bounds are 1/40 per direction at 100 tasks and 1/72 (PASS), 1/50 (BLOCK) at 200 tasks. Validity needs latent differences conditionally independent across tasks given the past and the conditional mean on the null side at every reached round. Cost = 1 discovery launch + 2 per paired round, at most 20 rounds (41 launches), and the MEAN must be <= 20 launches in every one of 1,084 benchmark settings (144 historical whole-round-bootstrap cells, 364 independent synthetic cells, 576 stress cells = 24 panel-designs x 8 shapes x 3 layouts; 432 stress cells are near-margin alternatives at loss 0.5m / 0.75m / 1.25m with and without deterministic balanced swaps, 144 are exact-margin boundary cells). The comparator K10 is the agentstats 0.14.0 fixed-sample gate with 10 runs per arm and one look.',
+  'The current policy is bench/slack_stop.py (state: bench/slack_stop_state.py, formulas: bench/slack_stop_model.py, fast path: bench/slack_stop_paths.py, description: bench/slack_stop.md). Its scored result on 99.6M fresh paired draws (bench/slack_scored.json.gz, bench/SLACK_RESULTS.md): 24.09% vs 20.61% correct on the 432 alternatives, but -2.99 points without swaps (-5.02 at 0.75m) and one historical cell (100 tasks, 2 points, unchanged, oa-tool-from201) missed a -1 point noninferiority guard. The new program is described in bench/APEX_PROTOCOL.md (read it).',
+  '',
+  'ENVIRONMENT.',
+  '- Numerical code: cd ' + REPO + ' && export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src:. && .venv/validator/bin/python -B ...   (Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, agentstats 0.14.0, pydantic, pytest).',
+  '- Lint and types for repository files: .venv/bin/ruff format <files>; .venv/bin/ruff check <files>; .venv/bin/basedpyright <files> (strict). In bench/ the convention is np = import_module("numpy") typed as Any, so no stubs are needed. Do not call uv.',
+  '- Old-study functions that call bench.night_eval.runtime() refuse to run on Linux because of the zlib build string only. To read or re-check old registrations, patch it BEFORE importing other bench modules, as in ' + SCR + '/verify_slack.py (import bench.centered_rebuild as cr; wrap cr.environment so that env["zlib"] = "1.3.2"). Never edit any existing bench module, lock, pack or registration: they are hashed by old registrations.',
+  '- Useful APIs: bench.v21_compare.sources() (panels, loaded from pinned Git objects), bench.night_stress.grid/draw/panel/law (stress cells), bench.next_eval.grid and bench.night_eval_cells.cells/simulate (all 1,084 cells), bench.sparse_arrays.Design(source, n, m), bench.slack_stop.score(d, old, new, checks) and bench.slack_stop.state(n, m), bench.night_k10.score (K10 leg; see bench/slack_eval_paths.py:cell for how the harness builds the Gate and calls both legs), bench.slack_eval.unpack(bench.slack_summary.SCORED) for the scored pack, bench.margin_information (exact per-task laws: profiles, task_law, witness).',
+  '- Throughput: the slack fast path does about 11,000 campaigns per second on one core. The machine has 4 cores shared with other agents: run single-process, keep any one simulation under about 15 CPU-minutes, and never start more than one heavy job at a time.',
+  '- Random streams: derive every seed from SHA-256 of a domain string that starts with the domain given in your task (for example "apex-review/1/<name>"). Never use the seeds of earlier studies except to reproduce a stored record exactly, and never use the domains "apex/1/development" or "apex/1/scored".',
+  '- Integrity rules: never tune anything on bench/slack_scored.json.gz; you may read it to compare. Report unfavourable results as plainly as favourable ones. If something cannot be done, say so.',
+  '',
+  'FINAL MESSAGE: a dense technical report (Markdown): what you built, the exact commands to reproduce, the key numbers in tables, every limitation, and what you could not do. No long logs.',
+].join('\n')
+
+const WORK = [
+  {
+    key: 'prototype',
+    own: SCR + '/proto/ (scratch directory outside the repository; create it; write nothing inside the repository)',
+    domain: 'apex-tuning/1',
+    task: [
+      'YOUR TASK: build a FLOAT PROTOTYPE of a jointly controlled stake-and-stopping policy ("apex") and measure it against slack_stop and K10 on tuning-stream draws. This is the cheap kill-or-reshape experiment before any exact implementation, so favour speed, clarity and honest measurement over polish.',
+      '',
+      'PART 1 - tables from a surrogate (not from benchmark panels). For each design (n, points) and each side s:',
+      '- Distance d = 32*log2(40/W) in [0, 320]; crossing when d <= 0; start distance from arci.sparse.INITIAL via the same formula.',
+      '- Stake a in A = {0, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 19, 22, 26, 30, 35, 40, 46, 52, 58, 63}. With zero shifts the per-task factor for D in {-1,0,1} is f_D(a) = 1 + s*a*(D + m)/(64*(1 - s*m)), m = points/100. For a round with L losses (D=-1) and G gains (D=+1): delta_d = -(32/ln 2)*[L*ln f_{-1} + G*ln f_{+1} + (n-L-G)*ln f_0].',
+      '- Surrogate round: given discordance rate v (probability that a task-round is discordant) and mean loss theta: L ~ Poisson(n*(v+theta)/2), G ~ Poisson(n*(v-theta)/2), independent (clip rates at a small positive value).',
+      '- Evidence shared by both sides: E_t = sum over rounds of (n*m - (L_r - G_r)); standardized e = E_t/sqrt(n*v). Prior over theta on the grid theta/m in {-1, -0.5, 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3} (uniform by default); posterior from the Gaussian likelihood E_t ~ N(t*n*(m-theta), t*n*v).',
+      '- Bayes dynamic program per side: V[t](d, e, v) = max(0, max_a { -price(t,e,v) + sum_theta post(theta) * E_{L,G|theta,v}[ 1{d\'<=0}*correct_s(theta) + 1{d\'>0}*V[t+1](d\', e\', v) ] }), V[20] = 0, where correct_s(theta) = 1 if (s=+1 and theta<m) or (s=-1 and theta>m) else 0, and price(t,e,v) = 2*sum_theta post(theta)*c(theta/m, v) with a nonnegative price table c. Store the best action and the gross continuation value G_s (before price).',
+      '- Grids: d 0..320 step 4, e -8..16 step 0.5, v in {0.004, 0.008, 0.015, 0.025, 0.04, 0.06, 0.09, 0.13}. Interpolate in (d, e). Use exact Poisson enumeration when the rates are small and a (L-G, L+G) quadrature otherwise. Keep it vectorized in NumPy.',
+      '- Runtime rule: continue the campaign iff G_PASS + G_BLOCK - price > 0 (the launch price is paid once for both sides); when continuing, each side bets its gross-optimal stake even if its own net value is 0.',
+      '- Launch prices c(theta/m, v): dual ascent in the surrogate world: simulate the joint policy on each surrogate workload (theta, v), raise c where mean launches exceed 19.3 and lower it (not below 0) where they are under; iterate until stable. Record surrogate power and cost per workload.',
+      '',
+      'PART 2 - run it on benchmark laws (variant A). Copy the logic of bench/slack_stop_paths.py:accumulate into your own module and change only two things: (1) the stake comes from your table, looked up by (t, ceil(distance of that side), e, v) with v the same shrunk variance estimate slack uses (per-thousand -> fraction) and E_t = n*m*t - (cumulative losses - cumulative gains) from completed rounds only; keep slack\'s cap for persistent-change modes (stake <= plateau when obs.mode > 0) because the projection cannot centre a deterministic task at large stakes; (2) stopping is your joint rule, evaluated after every completed round, replacing the LOOKS/cuts/effects retirement. Keep the forecaster, the projection (increment), crossings and the baseline veto exactly as they are. Every input to a bet must come from completed rounds.',
+      '',
+      'PART 3 - evaluation on the tuning stream, 20,000 campaigns per cell, the same draws for apex, slack_stop (bench.slack_stop.score) and K10: for each of the four designs, stress cells on primary/an-tool and primary/oa-tool with shapes half_m, near_below, uniform_m, near_above in the taskwise layout; swap_half_m and swap_near_below (taskwise) on primary/oa-tool; near_below in the whole_round layout on primary/oa-tool; plus the historical whole_round_bootstrap cells identical, uniform_2m and swap_zero on transfer/oa-tool-from201 at 100 tasks / 2 points and on primary/oa-tool at 200 tasks / 3 points. Use bench.night_stress.grid + draw for stress cells and the harness functions for historical cells. Report per cell: correct % for the three methods, apex and slack mean launches, share of campaigns over 20 launches, and false PASS / false BLOCK on the boundary cells against the bounds. Summarize by group (no-swap PASS side by design, BLOCK side, swap, boundary, historical) and say plainly where apex is better or worse than slack_stop and than K10, and whether every cell keeps mean launches <= 19.75.',
+      '',
+      'PART 4 - within your time, try a small number of principled variants on the tuning stream only and report ALL of them (no cherry-picking): (i) variance from round sums instead of within-task variance on the whole_round cell; (ii) a different price target or per-workload prices; (iii) a mixture kernel in which the round factor is (1-pi) + pi*prod_i f(a) with pi in {0.25, 0.5, 0.75, 1} (valid because a convex combination of valid round factors is valid); (iv) the committed-coin expected credit min(1, W/40*initial...) at the stop as a separately labelled secondary column. Finish with: the recommended configuration, its full table, the failure modes you saw, table sizes, and whether an exact integer implementation looks feasible.',
+    ].join('\n'),
+  },
+  {
+    key: 'limits-any-test',
+    own: 'bench/apex_limits.py, bench/apex_limits.json, tests/unit/apex_limits/test_limits.py',
+    domain: 'apex-limits/1',
+    task: [
+      'YOUR TASK: compute a rigorous UPPER BOUND on the correct-decision probability of ANY test that satisfies the contract, for each of the 72 stress alternatives WITHOUT swaps in the taskwise layout (shapes half_m, near_below, near_above; 24 panel-designs). No simulation of policies is needed.',
+      '',
+      'Setting for one cell: tasks are independent, rounds are independent, and each task-round pair (old, new) has an exact four-outcome law. Use bench.margin_information (profiles, task_law) for the alternative law P (the panel thinned at the cell\'s loss). Two null laws Q: (Q1) the same panel thinned at exactly the margin (the benchmark\'s own uniform_m cell); (Q2) the least-favourable tilted product law built by bench.margin_information.witness. For a PASS-correct cell (loss < m) the relevant level is alpha = 1/40 at 100 tasks and 1/72 at 200 tasks; for a BLOCK-correct cell (loss > m) it is 1/40 at 100 tasks and 1/50 at 200 tasks.',
+      '',
+      'Bound. Any contract-valid policy, looked at only through "declares the correct direction", is a sequential test (stopping time T <= 20 rounds, declaration event A) with Q(A) <= alpha, E_P[T] <= 9.5 (mean launches 1 + 2T <= 20 in this cell) and, for Q1 only (it is a benchmark cell with its own budget), E_Q1[T] <= 9.5. Let r_t = prod over rounds and tasks of Q(outcome)/P(outcome), a P-martingale. For multipliers lambda, cP, cQ >= 0:',
+      '  power <= lambda*alpha + 9.5*cP + 9.5*cQ + W_0(1), with W_20(r) = max(0, 1 - lambda*r) and W_t(r) = max( max(0, 1 - lambda*r), -cP - cQ*r + E_P[W_{t+1}(r*rho)] ), rho = the one-round ratio.',
+      'Minimize the right-hand side over the multipliers (it is convex; use a robust search). For Q2 use cQ = 0. Report min(bound_Q1, bound_Q2) per cell, plus each separately, plus bound_Q1 without the E_Q1 budget, plus (for 200-task cells) the same bounds at alpha = 1/40 as a sensitivity.',
+      '',
+      'Rigor. W_t is convex and non-increasing in r. Make every numerical approximation err UPWARD: (i) build the distribution of rho under P by convolving the per-task ratios and, whenever an atom is moved to a grid, split it between the two neighbouring grid points so that the mean of rho is preserved exactly (a mean-preserving spread; convex order is preserved under independent products, so E[W(r*rho)] can only increase); (ii) represent W_t on a log-spaced r grid and interpolate linearly in r (the chord of a convex function lies above it); (iii) for r below the grid use the value 1, for r above the grid use the value at the top grid point. State the argument in the module docstring and test each property (mean preservation, monotone and convex W, a brute-force check on a tiny case where the optimal test can be enumerated, and a check that the bound at lambda large, c = 0 reproduces a known Neyman-Pearson value for a simple case).',
+      '',
+      'Also read from the scored pack (comparison only, no tuning) the measured correct rates of slack and K10 on the same 72 cells, with a simultaneous one-sided 95% lower confidence bound for K10 over the 72 cells (Clopper-Pearson with Bonferroni). Flag cells where K10\'s lower bound exceeds the upper bound: those are provably unwinnable under the contract. Write everything to bench/apex_limits.json (per cell and summaries by design and shape: mean bound, mean slack, mean K10, counts of flagged cells) with integer or rounded-decimal content that is stable across platforms. The module must run as: python -B -m bench.apex_limits --out NEW.json. Keep the full run under about 20 CPU-minutes; cache what repeats across cells of the same panel.',
+    ].join('\n'),
+  },
+  {
+    key: 'limits-kernel',
+    own: 'bench/apex_kernel.py, bench/apex_kernel.json, tests/unit/apex_kernel/test_kernel.py',
+    domain: 'apex-limits/1',
+    task: [
+      'YOUR TASK: compute, for each of the 72 stress alternatives WITHOUT swaps in the taskwise layout (shapes half_m, near_below, near_above; 24 panel-designs), the best that ARCI\'s betting kernel can do when the law of the cell is KNOWN (an oracle), under the same budget. This is an oracle for the architecture, labelled "best oracle found", not a proof.',
+      '',
+      'Kernel. Distance d = 32*log2(40/W), start from arci.sparse.INITIAL, crossing when d <= 0, at most 20 rounds. Only the side that is correct for the cell matters (PASS for loss < m, BLOCK for loss > m). With zero shifts the per-task factor for D in {-1,0,1} is f_D(a) = 1 + s*a*(D + m)/(64*(1 - s*m)), stake a in 0..63, so a round with L losses and G gains multiplies wealth by f_{-1}^L f_{+1}^G f_0^(n-L-G). Compute the exact joint distribution of (L, G) per round under the cell law (independent tasks with their own loss and gain probabilities from bench.margin_information.profiles/task_law; convolve over tasks, truncate negligible tails and renormalize, and report the truncated mass).',
+      '',
+      'Oracle dynamic program on (round t, distance d): U_t(d) = max(0, max_a E[ 1{d\'<=0} + 1{d\'>0}*U_{t+1}(d\') ] - c), U_20 = 0, with c a price per round. Find the smallest c >= 0 for which the resulting policy has E[T] <= 9.5 rounds (mean launches <= 20) by bisection, evaluating the policy forward exactly on the grid (not by simulation). Report the crossing probability (power) and E[T]. Use a fine distance grid (step 0.5 or finer) with linear interpolation and report the sensitivity of the answer to the grid step.',
+      '',
+      'Variants, each reported per cell: (a) single common stake, zero shifts (above); (b) the same with oracle shifts u_i = mean of D_i minus the task average, projected to respect the 1/64 floor as bench.next_predict.project does (then the round log-factor is a sum over tasks; build its distribution for each stake by convolution on a fine grid); (c) a mixture kernel: round factor = (1 - pi) + pi * prod_i f(a) with pi in {0.25, 0.5, 0.75, 1} and a in a subset of stakes (a convex combination of valid round factors is valid and keeps one wealth state); (d) the committed-coin secondary: terminal reward at any stop or at round 20 equal to min(1, 2^(-d/32)) instead of 0; (e) for 200-task cells, variant (a) with initial wealth 1 (sensitivity). Also report (f) the fixed-budget reference: the same oracle forced to run exactly 9 or 10 rounds without stopping early for futility (to separate the value of stopping from the value of staking).',
+      '',
+      'Read from the scored pack (comparison only) the measured correct rates of slack and K10 on the same 72 cells and write bench/apex_kernel.json: per cell all variants, slack, K10; summaries by design and shape; the count of cells where K10 exceeds each oracle variant; the mean headroom oracle(a) - slack. Content must be stable across platforms (round decimals to 6 places). The module must run as: python -B -m bench.apex_kernel --out NEW.json, in under about 20 CPU-minutes. Add focused tests (exactness of the (L,G) distribution on a tiny case against enumeration; a two-point toy where the optimal stake is known; monotonicity of power in the budget).',
+    ].join('\n'),
+  },
+  {
+    key: 'review-math',
+    own: 'bench/apex_review_math.py, bench/apex_review_math.json, tests/unit/apex_review/test_math.py',
+    domain: 'apex-review/1/math',
+    task: [
+      'YOUR TASK: independently verify the mathematics of slack_stop by running code, and measure where its error allowance goes.',
+      '1. Independent exact check. For randomized campaigns driven through the exact scalar state (bench.slack_stop.state(n, m), all four designs, with complete, partially missing and persistent-task inputs), capture before each round the declared bets (state.forecast(side) -> shifts, denominator, stake) and recompute the round with your own Fraction arithmetic from the formula in bench/NIGHT_PROTOCOL.md ("Conditional guarantee"): per-task factors, the product, the zero sum of shifts, the per-task floor (>= 1/64 at the worst binary outcome), the adverse completion of missing arms, the wealth, the first crossing at 40. Report counts and any mismatch.',
+      '2. Predictability fuzz. For many prefixes, copy the state, then feed several different versions of the NEXT round (all losses, all gains, all ties, random, with missing arms, and with the baseline arm changed as well as the candidate arm) and assert that the bets used for that round (both stakes and both shift vectors) are identical in every copy, and that the retirement decision after round t depends only on rounds <= t. Report counts.',
+      '3. Validity under independent heterogeneous boundary laws that are NOT the benchmark\'s: at mean loss exactly m, at least (i) persistent losers plus gainers plus diffuse noise, (ii) all loss on a few always-passing tasks, (iii) an ADAPTIVE adversary allowed by the contract: nature chooses each round\'s independent task laws as a function of the past (for example low variance with exactly-margin deterministic losses when a wealth is high, high variance otherwise), always with conditional mean loss exactly m. Use the fast path where it applies and the exact state for the adaptive adversary (it is slow; a few thousand campaigns per design is acceptable). Report false PASS and false BLOCK rates with Clopper-Pearson upper limits against 1/40, 1/72 and 1/50.',
+      '4. Where the allowance goes. On the taskwise boundary cells (shape uniform_m) of primary/an-tool and primary/oa-tool at all four designs, with fresh draws (about 100,000 campaigns per cell), split each direction\'s allowance W0/40 into: probability of crossing; overshoot (E[W/40 at crossing] minus the crossing probability); wealth left at retirement (E[W_stop/40] over retired campaigns, by retirement look); wealth left at round 20. These four parts sum to at most W0/40 when wealth is a martingale at the boundary: report the sum too (it shows how much expected wealth is lost to the per-round supermartingale slack). To get the final wealth you may copy the logic of bench/slack_stop_paths.py:accumulate into your own module and return the final distances. Also report E[min(1, W_stop/40)] for the same campaigns on the matching near_below and half_m cells: that is the most a committed-coin verdict or any final bet could add there.',
+      'Write a machine-readable receipt to bench/apex_review_math.json (integers and rounded decimals only) and make the module runnable as python -B -m bench.apex_review_math --out NEW.json with a --quick option used by the tests.',
+    ].join('\n'),
+  },
+  {
+    key: 'review-numbers',
+    own: 'bench/apex_review_resim.py, bench/apex_review_resim.json, tests/unit/apex_review/test_resim.py',
+    domain: 'apex-review/1/resim',
+    task: [
+      'YOUR TASK: independently re-derive the previous study\'s numbers and build the supplementary comparators.',
+      '1. Independent re-simulation. Write YOUR OWN generator for the stress laws from their description (bench/SLACK_PROTOCOL.md and bench/night_stress.py are the specification; do not call night_stress.draw): taskwise resampling of historical pairs with a random orientation, the whole_round layout, deterministic balanced swaps on the first k stable tasks, independent thinning of candidate passes. Also your own whole-round bootstrap for one historical cell. Cells (50,000 fresh campaigns each): near_below and half_m without swaps (taskwise) on primary/an-tool and primary/oa-tool for all four designs; near_above on primary/an-tool for all four designs; swap_half_m on primary/oa-tool at 100/2 and 200/3; uniform_m (boundary) on primary/oa-tool at 100/2 and 200/2 in the taskwise and whole_round layouts; and the historical miss cell transfer/oa-tool-from201, 100 tasks, 2 points, identical, whole_round_bootstrap (300,000 campaigns). Run bench.slack_stop.score and the K10 leg on your draws and compare each rate and mean launch count with the scored pack (bench/slack_scored.json.gz): report differences with standard errors and flag anything beyond 3.5 standard errors.',
+      '2. K10 against the installed package. On at least 2,000 campaigns spread over designs and shapes compare the vectorized K10 leg with the installed agentstats gate (see how bench/slack_eval_paths.py and bench/night_k10.py build and audit it), including constant arms where agentstats\' overdispersion pretest can fire through floating-point error; describe exactly what happens there.',
+      '3. Supplementary comparators (taskwise stress cells only). (a) Error-matched K10: for each design find the smallest critical value z >= 1.96 (replace the normal critical value in a copy of the K10 computation inside your own module; do not edit bench/night_k10.py) such that the false PASS and false BLOCK rates are at most 2.5% on EVERY taskwise uniform_m boundary cell of that design (7 panels at 100 tasks, 5 at 200; 60,000 campaigns per cell), then measure its correct rate on the 18 or so no-swap alternatives of that design (taskwise; 30,000 campaigns per cell) next to plain K10 and slack_stop on the same draws. (b) K10 run at ARCI\'s 200-task levels (critical values for 1/72 on the PASS side and 1/50 on the BLOCK side) on the 200-task no-swap taskwise alternatives. Report design-level means and the resulting no-swap gaps slack - K10, slack - K10(matched), slack - K10(1/72, 1/50).',
+      '4. From the scored pack only: the curve of the pooled gap on the 432 alternatives as a function of the share of swap cells (0% to 100% in steps of 10%), holding the composition inside each half fixed, and the break-even share.',
+      'Write bench/apex_review_resim.json (integers and rounded decimals only) and make the module runnable as python -B -m bench.apex_review_resim --out NEW.json with a --quick option used by the tests. Budget: keep the total under about 40 CPU-minutes, one heavy job at a time.',
+    ].join('\n'),
+  },
+  {
+    key: 'review-design-eng',
+    own: 'bench/apex_review_design.py, bench/apex_review_design.json, tests/unit/apex_review/test_design.py',
+    domain: 'apex-review/1/design',
+    task: [
+      'YOUR TASK: audit the experimental design and the engineering of the handoff, by running things.',
+      '1. Co-adaptation, with file:line evidence and counts: which laws the slack_stop training used (bench/slack_stop_draw.py, slack_stop_train.py, slack_stop_fit.py, slack_stop_calibrate.py, slack_stop_search.py) versus the 432 scored alternatives; the number of fitted integers per design in bench/slack_stop_lock.json (cuts, effects, config; count nonzero effects); every place where the benchmark\'s swap size k = 2mn/100 is hard-coded in the policy; the retirement features that bin baseline pass rate and whether those bins separate the seven panels (compute each panel\'s value); every use of K10 outputs in fitting. Then a direct test of generalization that needs no new policy: evaluate slack_stop and K10 on 20,000 fresh campaigns per cell for a handful of laws OUTSIDE its training family, built by you from primary/oa-tool and primary/an-tool at 100 tasks / 2 points and 200 tasks / 3 points: balanced swaps of half and double the benchmark size, swaps placed on randomly chosen stable tasks per campaign, and a net-zero swap that flips with probability 0.75 per round, each combined with thinning at 0.5m; report correct rates and mean launches next to the matching in-family cell.',
+      '2. Selection and guard arithmetic from the packs: reproduce the development and scored gap of every historical cell for slack_stop; the standard error of each; show quantitatively why a -0.60 point development tolerance at 20,000 draws cannot protect a -1 point guard judged with a simultaneous bound at 300,000 draws; what development sample would be needed; which cells would be marginal under a rule "development lower bound above -0.45".',
+      '3. Engineering, by running: (a) the full repository test suite with the project environment (.venv/bin/python -m pytest -q -o addopts= -p no:cacheprovider; it can take 40 minutes on one core: run it once in the background early and collect the result at the end), and separately the list of tests that are SKIPPED there because NumPy or agentstats are missing; (b) python -m bench.v8_native --out <new file under ' + SCR + '/native.json> with the project environment and report what it does on this Linux host; (c) whether the 20/50-task small-suite archive runs/tuned-guard can be regenerated from the repository (find the generating command in bench/tuned, try it into ' + SCR + '/tuned-guard, then run python -B -m bench.registration_check --small-guard on it with the validator environment); (d) which research modules ship inside the wheel (list src/arci modules that implement unreleased rules and whether any public entry point can reach them: try the public CLI with --rule values other than interval and report exit codes); (e) confirm that no file listed in FROZEN.sha256 differs from main for this branch (git diff --stat origin/main...HEAD -- <frozen files> is read-only and allowed).',
+      '4. Reproducibility gaps: list everything that cannot be reproduced from the repository alone, and the platform dependence of the stored report digests (the Linux reanalysis differs from the stored reports in the last digits of 1,349 floating-point fields; see ' + SCR + '/verify_slack.py). Recommend how a new study should store results so that verification is exact on any platform.',
+      'Write bench/apex_review_design.json (integers and rounded decimals only) and make the pack-only parts runnable as python -B -m bench.apex_review_design --out NEW.json with a --quick option used by the tests.',
+    ].join('\n'),
+  },
+]
+
+const VERDICT = {
+  type: 'object',
+  properties: {
+    overall: { type: 'string', description: 'Dense verdict in Markdown: what holds, what does not, corrected numbers' },
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          claim: { type: 'string' },
+          verdict: { type: 'string', enum: ['confirmed', 'corrected', 'refuted', 'unverified'] },
+          detail: { type: 'string' },
+        },
+        required: ['claim', 'verdict', 'detail'],
+      },
+    },
+    defects: { type: 'string', description: 'Bugs or invalid reasoning found in the code or method, with file and line' },
+    missed: { type: 'string', description: 'Important things the first agent missed' },
+  },
+  required: ['overall', 'findings', 'defects', 'missed'],
+}
+
+const out = await pipeline(
+  WORK,
+  w => agent(
+    COMMON + '\n\nFILES YOU OWN (edit nothing else): ' + w.own + '\nRANDOM-STREAM DOMAIN PREFIX: ' + w.domain + '\n\n' + w.task +
+      (w.key === 'prototype' ? '' : '\n\nBefore finishing, run ruff format, ruff check and basedpyright on your repository files and the tests you added, and make them clean. Tests go under the tests/unit directory named in your owned files and must pass with the validator environment (skip cleanly when NumPy is missing, as the existing bench tests do).'),
+    { label: 'work:' + w.key, phase: 'Work' }
+  ),
+  (report, w) => agent(
+    COMMON + '\n\nYOU ARE AN ADVERSARIAL VERIFIER. Another agent did the work described below and reported the results that follow. Your job is to try hard to REFUTE its key claims and to find defects, by reading its code and by running your own independent checks (write your own scripts only under ' + SCR + '/verify-' + w.key + '/ ; do not edit the first agent\'s files or anything else in the repository). Check in particular: (1) anything that would make a statistical claim invalid (bets that use current-round data, a bound that is not actually an upper bound, a simulation that does not implement the stated law, tuning on evaluation draws, wrong error levels at 200 tasks); (2) the three or four most important numbers, by recomputing them with different code or different seeds; (3) whether unfavourable results were reported; (4) whether the stated commands actually run. Default to "unverified" when you could not check, never to "confirmed".\n\nTHE WORK ITEM:\n' + w.task + '\n\nFILES IT OWNED: ' + w.own + '\n\nITS REPORT:\n' + (typeof report === 'string' ? report : JSON.stringify(report)),
+    { label: 'verify:' + w.key, phase: 'Verify', schema: VERDICT }
+  ).then(v => ({ key: w.key, report, verdict: v }), e => ({ key: w.key, report, verdict: null, error: String(e) }))
+)
+return out.filter(Boolean)

@@ -1,0 +1,2523 @@
+{
+  "cells": [
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "drift-regression",
+      "loss_points": 12.0,
+      "margin_points": 10.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 81,
+            "PASS": 19
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.19
+        },
+        "fresh": {
+          "correct_rate": 0.1,
+          "counts": {
+            "BLOCK": 10,
+            "ERROR": 0,
+            "INCONCLUSIVE": 90,
+            "PASS": 0
+          },
+          "mean_launches": 40.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "drift-n20-m10-l24-f0-c0-e0",
+      "paired_prefix_sha256": "f27609f7ae3a052c2143f748696811a5280af47915199adc50759e12a8c52674",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 4.0,
+      "target": "BLOCK",
+      "tasks": 20,
+      "template": "drift",
+      "twenty_round_sha256": "2970b1ecd43ee608533837aa59600c86df7ede266821e9355ba78139f0d49160",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 1,
+      "group": "drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 10.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.02,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 96,
+            "PASS": 2
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.02,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 1.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 0,
+            "PASS": 100
+          },
+          "mean_launches": 40.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n20-m10-l0-f0-c0-e0",
+      "paired_prefix_sha256": "1f117340ed22b4f693a36b882db8b4f4f8356e5638acaa30a0e6444096e6ce1f",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 20,
+      "template": "drift",
+      "twenty_round_sha256": "d36a57105ae4973aac8e8bb8cafa465c275d847b3905d7c78ec9e979629e80e9",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "drift-regression",
+      "loss_points": 12.0,
+      "margin_points": 10.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 67,
+            "PASS": 33
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.33
+        },
+        "fresh": {
+          "correct_rate": 0.05,
+          "counts": {
+            "BLOCK": 5,
+            "ERROR": 0,
+            "INCONCLUSIVE": 94,
+            "PASS": 1
+          },
+          "mean_launches": 16.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        }
+      },
+      "name": "drift-n50-m10-l24-f0-c0-e0",
+      "paired_prefix_sha256": "669c20fc0a51b322bd78bee060957457269a749d4d0208d5f16e82be34c2ad03",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 4.0,
+      "target": "BLOCK",
+      "tasks": 50,
+      "template": "drift",
+      "twenty_round_sha256": "e813030a8957dff9032a14db39d995f47eed77aa73356144367d206b03092261",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 0,
+      "group": "drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 10.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.11,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 89,
+            "PASS": 11
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 1.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 0,
+            "PASS": 100
+          },
+          "mean_launches": 16.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n50-m10-l0-f0-c0-e0",
+      "paired_prefix_sha256": "fd9c194de2ab69662b21091ca2f9437484a4c4162221765357e4c4ab7dd2d262",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 50,
+      "template": "drift",
+      "twenty_round_sha256": "06424c6b55878faa7068a982d1a9a5984c4e0475cf793853aec32a92665f05d8",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-double",
+      "loss_points": 4.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.1,
+          "counts": {
+            "BLOCK": 10,
+            "ERROR": 0,
+            "INCONCLUSIVE": 89,
+            "PASS": 1
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        },
+        "fresh": {
+          "correct_rate": 0.16,
+          "counts": {
+            "BLOCK": 16,
+            "ERROR": 0,
+            "INCONCLUSIVE": 83,
+            "PASS": 1
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        },
+        "v7": {
+          "correct_rate": 0.07,
+          "counts": {
+            "BLOCK": 7,
+            "ERROR": 0,
+            "INCONCLUSIVE": 93,
+            "PASS": 0
+          },
+          "mean_launches": 8.6,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.09,
+          "counts": {
+            "BLOCK": 9,
+            "ERROR": 0,
+            "INCONCLUSIVE": 90,
+            "PASS": 1
+          },
+          "mean_launches": 9.36,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        }
+      },
+      "name": "as-default-n100-m2-l8-f0-c0-e0",
+      "paired_prefix_sha256": "c0f7a1a28640072046e34bb83a0ca0670bb622b012bee8d8de847539afbc2e6a",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 4.0,
+      "target": "BLOCK",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "bc34486aaf42cd775cc72291b3a6c706ae0f7034667d0ff317186b77adfee904",
+      "v8_paired": {
+        "committed": {
+          "losses": 7,
+          "wins": 6
+        },
+        "fresh": {
+          "losses": 9,
+          "wins": 2
+        },
+        "v7": {
+          "losses": 0,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-regression",
+      "loss_points": 4.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 29,
+            "PASS": 71
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.71
+        },
+        "fresh": {
+          "correct_rate": 0.27,
+          "counts": {
+            "BLOCK": 27,
+            "ERROR": 0,
+            "INCONCLUSIVE": 72,
+            "PASS": 1
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        },
+        "v7": {
+          "correct_rate": 0.15,
+          "counts": {
+            "BLOCK": 15,
+            "ERROR": 0,
+            "INCONCLUSIVE": 84,
+            "PASS": 1
+          },
+          "mean_launches": 10.98,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        },
+        "v8": {
+          "correct_rate": 0.17,
+          "counts": {
+            "BLOCK": 17,
+            "ERROR": 0,
+            "INCONCLUSIVE": 82,
+            "PASS": 1
+          },
+          "mean_launches": 11.74,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.01
+        }
+      },
+      "name": "drift-n100-m2-l8-f0-c0-e0",
+      "paired_prefix_sha256": "000185ac0f88b5a90dcae5786f7932949a728b42de039be4943d97cbc8036e1b",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": -4.0,
+      "target": "BLOCK",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "3a065be91475d3e5f34ba6a7a5ceccb6ed37c42872bafa80a34ca5cf683f55b0",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 17
+        },
+        "fresh": {
+          "losses": 13,
+          "wins": 3
+        },
+        "v7": {
+          "losses": 0,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-boundary",
+      "loss_points": 2.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 3
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.03
+        },
+        "fresh": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 3,
+            "ERROR": 0,
+            "INCONCLUSIVE": 92,
+            "PASS": 5
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.03,
+          "wrong_pass_rate": 0.05
+        },
+        "v7": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 1
+          },
+          "mean_launches": 7.3,
+          "wrong_block_rate": 0.02,
+          "wrong_pass_rate": 0.01
+        },
+        "v8": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 96,
+            "PASS": 2
+          },
+          "mean_launches": 8.74,
+          "wrong_block_rate": 0.02,
+          "wrong_pass_rate": 0.02
+        }
+      },
+      "name": "as-default-n100-m2-l4-f0-c0-e0",
+      "paired_prefix_sha256": "b601abb0026bc4fa85ab26aa5a0de6ed5e4b5fa9e842289f776b679d70c07b2b",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 2.0,
+      "target": null,
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "e636148de6a524cf024ebf7ba0aa9b1457c6d9da81ac9cf0f558d2bdeeb495dd",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-half",
+      "loss_points": 1.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.03,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 3
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.07,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 93,
+            "PASS": 7
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 100,
+            "PASS": 0
+          },
+          "mean_launches": 8.8,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.03,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 3
+          },
+          "mean_launches": 9.98,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n100-m2-l2-f0-c0-e0",
+      "paired_prefix_sha256": "9f0ee0d9e13629aed5c2d16aab81ff50b8baf7d1f673ca06bc338baf0e5c4c07",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 1.0,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "eaf1995403bae88e18fe3f66b373224cade34e3202431688d55d6ac10f7ce5dd",
+      "v8_paired": {
+        "committed": {
+          "losses": 3,
+          "wins": 3
+        },
+        "fresh": {
+          "losses": 5,
+          "wins": 1
+        },
+        "v7": {
+          "losses": 0,
+          "wins": 3
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 1,
+      "group": "as-default-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.14,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 86,
+            "PASS": 14
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.31,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 69,
+            "PASS": 31
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.09,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 91,
+            "PASS": 9
+          },
+          "mean_launches": 8.6,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.11,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 89,
+            "PASS": 11
+          },
+          "mean_launches": 10.02,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n100-m2-l0-f0-c0-e0",
+      "paired_prefix_sha256": "10127915b1266cfb6aaad414b13a602b26b084b9bf90098e72a37861dc1d609c",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 0.0,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "09c529b3e7d082b5fbd404bfe6b5cfbe17c832b5883be4b92f8694fde8640210",
+      "v8_paired": {
+        "committed": {
+          "losses": 9,
+          "wins": 6
+        },
+        "fresh": {
+          "losses": 22,
+          "wins": 2
+        },
+        "v7": {
+          "losses": 1,
+          "wins": 3
+        }
+      }
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 76,
+            "ERROR": 0,
+            "INCONCLUSIVE": 24,
+            "PASS": 0
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.76,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.24,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 76,
+            "PASS": 24
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.09,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 91,
+            "PASS": 9
+          },
+          "mean_launches": 9.4,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.09,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 91,
+            "PASS": 9
+          },
+          "mean_launches": 10.04,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n100-m2-l0-f0-c0-e0",
+      "paired_prefix_sha256": "3cae5083618e2884c3f3dc3cf447cfaf4f4491aacf6cf626647c3346e69e3b0a",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "e97975ef8cf65477c9271027c10a91db98bcd1f38225ad828584c9674264ccd5",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 9
+        },
+        "fresh": {
+          "losses": 16,
+          "wins": 1
+        },
+        "v7": {
+          "losses": 4,
+          "wins": 4
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-double",
+      "loss_points": 6.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.21,
+          "counts": {
+            "BLOCK": 21,
+            "ERROR": 0,
+            "INCONCLUSIVE": 79,
+            "PASS": 0
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "fresh": {
+          "correct_rate": 0.45,
+          "counts": {
+            "BLOCK": 45,
+            "ERROR": 0,
+            "INCONCLUSIVE": 55,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.29,
+          "counts": {
+            "BLOCK": 29,
+            "ERROR": 0,
+            "INCONCLUSIVE": 71,
+            "PASS": 0
+          },
+          "mean_launches": 20.24,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.28,
+          "counts": {
+            "BLOCK": 28,
+            "ERROR": 0,
+            "INCONCLUSIVE": 72,
+            "PASS": 0
+          },
+          "mean_launches": 16.4,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "as-default-n100-m3-l12-f0-c0-e0",
+      "paired_prefix_sha256": "d806e1228a378cb881c1a69e8170abc77ca6a0b68acc8e6849983ffdc69aee77",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 6.0,
+      "target": "BLOCK",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "b4bd71eb28d0117f976b94de1065a4a1936cbe6035903dad949ce73e747df7ea",
+      "v8_paired": {
+        "committed": {
+          "losses": 10,
+          "wins": 17
+        },
+        "fresh": {
+          "losses": 20,
+          "wins": 3
+        },
+        "v7": {
+          "losses": 3,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-regression",
+      "loss_points": 6.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 48,
+            "PASS": 52
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.52
+        },
+        "fresh": {
+          "correct_rate": 0.49,
+          "counts": {
+            "BLOCK": 49,
+            "ERROR": 0,
+            "INCONCLUSIVE": 51,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.35,
+          "counts": {
+            "BLOCK": 35,
+            "ERROR": 0,
+            "INCONCLUSIVE": 65,
+            "PASS": 0
+          },
+          "mean_launches": 18.98,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.36,
+          "counts": {
+            "BLOCK": 36,
+            "ERROR": 0,
+            "INCONCLUSIVE": 64,
+            "PASS": 0
+          },
+          "mean_launches": 15.38,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "drift-n100-m3-l12-f0-c0-e0",
+      "paired_prefix_sha256": "8695699e67447b14e4d76bc74a99f08ee2463871e0eb206746652bd2bc5e47d6",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": -2.0,
+      "target": "BLOCK",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "defae1f18d008df062b82d8cc27a1bd9ea537e3708fe16cb5f286b5909f238df",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 36
+        },
+        "fresh": {
+          "losses": 15,
+          "wins": 2
+        },
+        "v7": {
+          "losses": 3,
+          "wins": 4
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-boundary",
+      "loss_points": 3.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 3
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.03
+        },
+        "fresh": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 3,
+            "ERROR": 0,
+            "INCONCLUSIVE": 96,
+            "PASS": 1
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.03,
+          "wrong_pass_rate": 0.01
+        },
+        "v7": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 99,
+            "PASS": 1
+          },
+          "mean_launches": 18.28,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.01
+        },
+        "v8": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 99,
+            "PASS": 1
+          },
+          "mean_launches": 14.88,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.01
+        }
+      },
+      "name": "as-default-n100-m3-l6-f0-c0-e0",
+      "paired_prefix_sha256": "6a06da32696b3f9b53058db420ad08b3a8d1e2ba1301c9ccff207bab4e2fe6c4",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 3.0,
+      "target": null,
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "74bdd0901c0e1d68fd8794c9832a0fce82bc598cb603f33a2ba96b2fc7ef60ed",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-half",
+      "loss_points": 1.5,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.13,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 86,
+            "PASS": 13
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.15,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 85,
+            "PASS": 15
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.12,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 87,
+            "PASS": 12
+          },
+          "mean_launches": 19.02,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.11,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 88,
+            "PASS": 11
+          },
+          "mean_launches": 18.9,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n100-m3-l3-f0-c0-e0",
+      "paired_prefix_sha256": "c66cdda5dbfa67f6e820317ac7bca575fadfc6af2e2048bc70fe6043501ec27a",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 1.5,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "e64ef86b704473717846ff685f089e6daf42104b18cd4af2b9aaa6f94be1780a",
+      "v8_paired": {
+        "committed": {
+          "losses": 8,
+          "wins": 6
+        },
+        "fresh": {
+          "losses": 8,
+          "wins": 4
+        },
+        "v7": {
+          "losses": 4,
+          "wins": 3
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 1,
+      "group": "as-default-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.18,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 82,
+            "PASS": 18
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.47,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 53,
+            "PASS": 47
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.35,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 65,
+            "PASS": 35
+          },
+          "mean_launches": 19.86,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.46,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 54,
+            "PASS": 46
+          },
+          "mean_launches": 20.96,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n100-m3-l0-f0-c0-e0",
+      "paired_prefix_sha256": "06c8b4cc12132790a0dacf29af0175c7a10785cb6b92e22d4c5819bd173916f6",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 0.0,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "3f9e149d1327f998f1972098f6f5c82362301e844b41ed17f3e59f5f66f7b8ff",
+      "v8_paired": {
+        "committed": {
+          "losses": 7,
+          "wins": 35
+        },
+        "fresh": {
+          "losses": 10,
+          "wins": 9
+        },
+        "v7": {
+          "losses": 1,
+          "wins": 12
+        }
+      }
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 45,
+            "ERROR": 0,
+            "INCONCLUSIVE": 55,
+            "PASS": 0
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.45,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.4,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 60,
+            "PASS": 40
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.33,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 67,
+            "PASS": 33
+          },
+          "mean_launches": 20.74,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.38,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 62,
+            "PASS": 38
+          },
+          "mean_launches": 21.42,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n100-m3-l0-f0-c0-e0",
+      "paired_prefix_sha256": "1a8f068ebb12769143bb32c00ddaa73db6caa35948a415beb978eb16d0d7e99a",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 100,
+      "template": "as-default",
+      "twenty_round_sha256": "7546b9805e938577910084795813f24a67e55b30809b813ca6a8f4facebfe8fb",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 38
+        },
+        "fresh": {
+          "losses": 10,
+          "wins": 8
+        },
+        "v7": {
+          "losses": 4,
+          "wins": 9
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-double",
+      "loss_points": 4.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.2,
+          "counts": {
+            "BLOCK": 20,
+            "ERROR": 0,
+            "INCONCLUSIVE": 80,
+            "PASS": 0
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "fresh": {
+          "correct_rate": 0.44,
+          "counts": {
+            "BLOCK": 44,
+            "ERROR": 0,
+            "INCONCLUSIVE": 56,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.29,
+          "counts": {
+            "BLOCK": 29,
+            "ERROR": 0,
+            "INCONCLUSIVE": 71,
+            "PASS": 0
+          },
+          "mean_launches": 25.38,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.14,
+          "counts": {
+            "BLOCK": 14,
+            "ERROR": 0,
+            "INCONCLUSIVE": 86,
+            "PASS": 0
+          },
+          "mean_launches": 25.76,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "as-default-n200-m2-l8-f0-c0-e0",
+      "paired_prefix_sha256": "64e6faaa3c3c7b1d28b9ef40628a8df311850c57d75b8df0fd68231a4ac46e96",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 4.0,
+      "target": "BLOCK",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "15baa0aafb58b9a81ac711114b999ec569110e431e1210e1b0bc8b59e1204988",
+      "v8_paired": {
+        "committed": {
+          "losses": 14,
+          "wins": 8
+        },
+        "fresh": {
+          "losses": 30,
+          "wins": 0
+        },
+        "v7": {
+          "losses": 15,
+          "wins": 0
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-regression",
+      "loss_points": 4.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 4,
+            "PASS": 96
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.96
+        },
+        "fresh": {
+          "correct_rate": 0.43,
+          "counts": {
+            "BLOCK": 43,
+            "ERROR": 0,
+            "INCONCLUSIVE": 57,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.27,
+          "counts": {
+            "BLOCK": 27,
+            "ERROR": 0,
+            "INCONCLUSIVE": 73,
+            "PASS": 0
+          },
+          "mean_launches": 24.62,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.21,
+          "counts": {
+            "BLOCK": 21,
+            "ERROR": 0,
+            "INCONCLUSIVE": 79,
+            "PASS": 0
+          },
+          "mean_launches": 24.44,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "drift-n200-m2-l8-f0-c0-e0",
+      "paired_prefix_sha256": "f6f2ab1b611133f322596804d52056511d6b841ec59e3e64eea5945e013fab36",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": -4.0,
+      "target": "BLOCK",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "4616e92e6d3b7c94c4baf80072c1daa240b3e6513683537438be61a3b4f83d8d",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 21
+        },
+        "fresh": {
+          "losses": 24,
+          "wins": 2
+        },
+        "v7": {
+          "losses": 6,
+          "wins": 0
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-boundary",
+      "loss_points": 2.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 1
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.02,
+          "wrong_pass_rate": 0.01
+        },
+        "fresh": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 2
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": 0.02
+        },
+        "v7": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 100,
+            "PASS": 0
+          },
+          "mean_launches": 21.66,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 99,
+            "PASS": 0
+          },
+          "mean_launches": 26.86,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "as-default-n200-m2-l4-f0-c0-e0",
+      "paired_prefix_sha256": "4a25f33ff76d3903c83f3764f2ccf382b5417d1969d083cb7d0518a8dee691a8",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 2.0,
+      "target": null,
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "f81a46b84564efc06cfc016f2aa5e9bba3026abdc0a9c2acafc6b924b40cdfbe",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-half",
+      "loss_points": 1.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.07,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 93,
+            "PASS": 7
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.08,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 92,
+            "PASS": 8
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 100,
+            "PASS": 0
+          },
+          "mean_launches": 22.68,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.02,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 97,
+            "PASS": 2
+          },
+          "mean_launches": 27.1,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n200-m2-l2-f0-c0-e0",
+      "paired_prefix_sha256": "161b5ec3e5496f1e4e7a884163bd0248c59b1575a9d16f2395fd0a721bba0695",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 1.0,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "41cfe95176eeb06ed2e19a52803900a21e5be2bea76cc76ad4dfd98cfd94e119",
+      "v8_paired": {
+        "committed": {
+          "losses": 7,
+          "wins": 2
+        },
+        "fresh": {
+          "losses": 6,
+          "wins": 0
+        },
+        "v7": {
+          "losses": 0,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.28,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 72,
+            "PASS": 28
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.43,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 57,
+            "PASS": 43
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.18,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 82,
+            "PASS": 18
+          },
+          "mean_launches": 25.72,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.18,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 82,
+            "PASS": 18
+          },
+          "mean_launches": 27.06,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n200-m2-l0-f0-c0-e0",
+      "paired_prefix_sha256": "59f94f07e8363169c38039d62592992f84eef5f1cbf9e5cc3dd0b0ff0c67958c",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 0.0,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "93062f8c837333af87eb447cbf00e6ef904a33850e31e24cd9ed60f5b937bb6a",
+      "v8_paired": {
+        "committed": {
+          "losses": 17,
+          "wins": 7
+        },
+        "fresh": {
+          "losses": 28,
+          "wins": 3
+        },
+        "v7": {
+          "losses": 5,
+          "wins": 5
+        }
+      }
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 2.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 96,
+            "ERROR": 0,
+            "INCONCLUSIVE": 4,
+            "PASS": 0
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.96,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.55,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 45,
+            "PASS": 55
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.19,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 81,
+            "PASS": 19
+          },
+          "mean_launches": 25.96,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.24,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 76,
+            "PASS": 24
+          },
+          "mean_launches": 26.96,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n200-m2-l0-f0-c0-e0",
+      "paired_prefix_sha256": "c68f7bbdbd49488f1977c7205bb25d58f5fd59c5fcddbd000896fadbf21f4c21",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "71095ef86d6efa0f5345326ca21217e0abdf8c6501ccb9d2b1fa77ab1be34b57",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 24
+        },
+        "fresh": {
+          "losses": 32,
+          "wins": 1
+        },
+        "v7": {
+          "losses": 2,
+          "wins": 7
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-double",
+      "loss_points": 6.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.39,
+          "counts": {
+            "BLOCK": 39,
+            "ERROR": 0,
+            "INCONCLUSIVE": 61,
+            "PASS": 0
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "fresh": {
+          "correct_rate": 0.77,
+          "counts": {
+            "BLOCK": 77,
+            "ERROR": 0,
+            "INCONCLUSIVE": 23,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.64,
+          "counts": {
+            "BLOCK": 64,
+            "ERROR": 0,
+            "INCONCLUSIVE": 36,
+            "PASS": 0
+          },
+          "mean_launches": 24.12,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.41,
+          "counts": {
+            "BLOCK": 41,
+            "ERROR": 0,
+            "INCONCLUSIVE": 59,
+            "PASS": 0
+          },
+          "mean_launches": 29.38,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "as-default-n200-m3-l12-f0-c0-e0",
+      "paired_prefix_sha256": "40d79cf06630ac05f1af96f2873b0861e16a6bee8dede1010b1fe5f8bbb2f3d2",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 6.0,
+      "target": "BLOCK",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "ce2f40d6766a6dec3ed01151058b98d17f559c700422dd1fd99e328101af0cf3",
+      "v8_paired": {
+        "committed": {
+          "losses": 18,
+          "wins": 20
+        },
+        "fresh": {
+          "losses": 39,
+          "wins": 3
+        },
+        "v7": {
+          "losses": 26,
+          "wins": 3
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-regression",
+      "loss_points": 6.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 26,
+            "PASS": 74
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.74
+        },
+        "fresh": {
+          "correct_rate": 0.73,
+          "counts": {
+            "BLOCK": 73,
+            "ERROR": 0,
+            "INCONCLUSIVE": 27,
+            "PASS": 0
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v7": {
+          "correct_rate": 0.66,
+          "counts": {
+            "BLOCK": 66,
+            "ERROR": 0,
+            "INCONCLUSIVE": 34,
+            "PASS": 0
+          },
+          "mean_launches": 22.58,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.53,
+          "counts": {
+            "BLOCK": 53,
+            "ERROR": 0,
+            "INCONCLUSIVE": 47,
+            "PASS": 0
+          },
+          "mean_launches": 26.82,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "drift-n200-m3-l12-f0-c0-e0",
+      "paired_prefix_sha256": "a9683f40aac6a6f77e2e29267f9d12762e859690af4e3d8f1b436c0e94c416a4",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": -2.0,
+      "target": "BLOCK",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "a704b9928dcba6b613de6682e7d7622f1e9a9c813d803785bd9705f44008de50",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 53
+        },
+        "fresh": {
+          "losses": 23,
+          "wins": 3
+        },
+        "v7": {
+          "losses": 18,
+          "wins": 5
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-boundary",
+      "loss_points": 3.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 4,
+            "ERROR": 0,
+            "INCONCLUSIVE": 95,
+            "PASS": 1
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.04,
+          "wrong_pass_rate": 0.01
+        },
+        "fresh": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 4,
+            "ERROR": 0,
+            "INCONCLUSIVE": 92,
+            "PASS": 4
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.04,
+          "wrong_pass_rate": 0.04
+        },
+        "v7": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 99,
+            "PASS": 0
+          },
+          "mean_launches": 20.76,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 100,
+            "PASS": 0
+          },
+          "mean_launches": 37.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": 0.0
+        }
+      },
+      "name": "as-default-n200-m3-l6-f0-c0-e0",
+      "paired_prefix_sha256": "30ea15b384f7d05464836dda8c275826bfa17c88ca9b4ae3fde823f337c0d9a2",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 3.0,
+      "target": null,
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "6ac5ab6e2557b0793b7d4fe60daf73cc5143cf0c48c7708c2863f8d98e7267ee",
+      "v8_paired": {}
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-half",
+      "loss_points": 1.5,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.19,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 81,
+            "PASS": 19
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.25,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 75,
+            "PASS": 25
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.04,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 96,
+            "PASS": 4
+          },
+          "mean_launches": 29.48,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.02,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 98,
+            "PASS": 2
+          },
+          "mean_launches": 36.64,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n200-m3-l3-f0-c0-e0",
+      "paired_prefix_sha256": "d8d83a464bb733296392439f6975b7e4c2fca6ef222f42c732e71066e2253499",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 1.5,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "5ae691103e5b5401351ee20e74917441da2452097a0b6bf96fd7d12b3cc70f8d",
+      "v8_paired": {
+        "committed": {
+          "losses": 19,
+          "wins": 2
+        },
+        "fresh": {
+          "losses": 23,
+          "wins": 0
+        },
+        "v7": {
+          "losses": 3,
+          "wins": 1
+        }
+      }
+    },
+    {
+      "baseline_shift_points": 0,
+      "full_gate_checks": 0,
+      "group": "as-default-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.39,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 61,
+            "PASS": 39
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.83,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 17,
+            "PASS": 83
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.16,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 84,
+            "PASS": 16
+          },
+          "mean_launches": 34.58,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.35,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 65,
+            "PASS": 35
+          },
+          "mean_launches": 31.92,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "as-default-n200-m3-l0-f0-c0-e0",
+      "paired_prefix_sha256": "0a253099886a3655083b0041afc9c92377f9fd442655aa3db1322f5d298e4b2b",
+      "paths": 100,
+      "stage": "dev",
+      "stored_loss_points": 0.0,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "f306b51ba8ef7c1cde36ca39571a33997b14aabb3a91582d5f627ed4f5aab2d7",
+      "v8_paired": {
+        "committed": {
+          "losses": 23,
+          "wins": 19
+        },
+        "fresh": {
+          "losses": 53,
+          "wins": 5
+        },
+        "v7": {
+          "losses": 3,
+          "wins": 22
+        }
+      }
+    },
+    {
+      "baseline_shift_points": -8,
+      "full_gate_checks": 0,
+      "group": "synthetic-drift-unchanged",
+      "loss_points": 0.0,
+      "margin_points": 3.0,
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 78,
+            "ERROR": 0,
+            "INCONCLUSIVE": 22,
+            "PASS": 0
+          },
+          "mean_launches": 3.0,
+          "wrong_block_rate": 0.78,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.8,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 20,
+            "PASS": 80
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.12,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 88,
+            "PASS": 12
+          },
+          "mean_launches": 34.56,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.24,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 76,
+            "PASS": 24
+          },
+          "mean_launches": 32.92,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "name": "drift-n200-m3-l0-f0-c0-e0",
+      "paired_prefix_sha256": "c3d59a67c871e8da24328af77072c3de9c2824fa85690ccc928b2feb0c97ce80",
+      "paths": 100,
+      "stage": "v8-drift-diagnostic/1",
+      "stored_loss_points": 8.0,
+      "target": "PASS",
+      "tasks": 200,
+      "template": "as-default",
+      "twenty_round_sha256": "84ce2f82003cb974a86eb87c835ff93017d4044d3d0f1cfdb187abcca61beac7",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 24
+        },
+        "fresh": {
+          "losses": 58,
+          "wins": 2
+        },
+        "v7": {
+          "losses": 1,
+          "wins": 13
+        }
+      }
+    }
+  ],
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "design": [
+    "Reconstruct 20 reference dev cells and extend their fresh paired draws to 20 rounds.",
+    "Eight new cells reuse the drift odds shift and as-default gate template.",
+    "A positive shift means a better current baseline. Stored loss equals current loss minus shift.",
+    "Fresh pays two launches per round. Committed pays only for current candidate runs. Add five to include baseline collection. ARCI pays one plus twice the stop round.",
+    "Current loss defines correctness. At equality both directions are wrong.",
+    "Paired wins count paths only v8 gets right. Losses count paths only the named comparator gets right."
+  ],
+  "diagnostic_only": true,
+  "groups": {
+    "as-default-boundary": {
+      "methods": {
+        "committed": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 6,
+            "ERROR": 0,
+            "INCONCLUSIVE": 386,
+            "PASS": 8
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": 0.015,
+          "wrong_pass_rate": 0.02
+        },
+        "fresh": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 11,
+            "ERROR": 0,
+            "INCONCLUSIVE": 377,
+            "PASS": 12
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0275,
+          "wrong_pass_rate": 0.03
+        },
+        "v7": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 3,
+            "ERROR": 0,
+            "INCONCLUSIVE": 395,
+            "PASS": 2
+          },
+          "mean_launches": 17.0,
+          "wrong_block_rate": 0.0075,
+          "wrong_pass_rate": 0.005
+        },
+        "v8": {
+          "correct_rate": null,
+          "counts": {
+            "BLOCK": 3,
+            "ERROR": 0,
+            "INCONCLUSIVE": 394,
+            "PASS": 3
+          },
+          "mean_launches": 21.87,
+          "wrong_block_rate": 0.0075,
+          "wrong_pass_rate": 0.0075
+        }
+      },
+      "paths": 400,
+      "target": null,
+      "v8_paired": {}
+    },
+    "as-default-double": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.225,
+          "counts": {
+            "BLOCK": 90,
+            "ERROR": 0,
+            "INCONCLUSIVE": 309,
+            "PASS": 1
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        },
+        "fresh": {
+          "correct_rate": 0.455,
+          "counts": {
+            "BLOCK": 182,
+            "ERROR": 0,
+            "INCONCLUSIVE": 217,
+            "PASS": 1
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        },
+        "v7": {
+          "correct_rate": 0.3225,
+          "counts": {
+            "BLOCK": 129,
+            "ERROR": 0,
+            "INCONCLUSIVE": 271,
+            "PASS": 0
+          },
+          "mean_launches": 19.585,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0
+        },
+        "v8": {
+          "correct_rate": 0.23,
+          "counts": {
+            "BLOCK": 92,
+            "ERROR": 0,
+            "INCONCLUSIVE": 307,
+            "PASS": 1
+          },
+          "mean_launches": 20.225,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        }
+      },
+      "paths": 400,
+      "target": "BLOCK",
+      "v8_paired": {
+        "committed": {
+          "losses": 49,
+          "wins": 51
+        },
+        "fresh": {
+          "losses": 98,
+          "wins": 8
+        },
+        "v7": {
+          "losses": 44,
+          "wins": 7
+        }
+      }
+    },
+    "as-default-half": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.105,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 357,
+            "PASS": 42
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": 0.0025,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.1375,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 345,
+            "PASS": 55
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.04,
+          "counts": {
+            "BLOCK": 1,
+            "ERROR": 0,
+            "INCONCLUSIVE": 383,
+            "PASS": 16
+          },
+          "mean_launches": 19.995,
+          "wrong_block_rate": 0.0025,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.045,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 380,
+            "PASS": 18
+          },
+          "mean_launches": 23.155,
+          "wrong_block_rate": 0.005,
+          "wrong_pass_rate": null
+        }
+      },
+      "paths": 400,
+      "target": "PASS",
+      "v8_paired": {
+        "committed": {
+          "losses": 37,
+          "wins": 13
+        },
+        "fresh": {
+          "losses": 42,
+          "wins": 5
+        },
+        "v7": {
+          "losses": 7,
+          "wins": 9
+        }
+      }
+    },
+    "as-default-unchanged": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.2475,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 301,
+            "PASS": 99
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.51,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 196,
+            "PASS": 204
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.195,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 322,
+            "PASS": 78
+          },
+          "mean_launches": 22.19,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.275,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 290,
+            "PASS": 110
+          },
+          "mean_launches": 22.49,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "paths": 400,
+      "target": "PASS",
+      "v8_paired": {
+        "committed": {
+          "losses": 56,
+          "wins": 67
+        },
+        "fresh": {
+          "losses": 113,
+          "wins": 19
+        },
+        "v7": {
+          "losses": 10,
+          "wins": 42
+        }
+      }
+    },
+    "drift-regression": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 148,
+            "PASS": 52
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.26
+        },
+        "fresh": {
+          "correct_rate": 0.075,
+          "counts": {
+            "BLOCK": 15,
+            "ERROR": 0,
+            "INCONCLUSIVE": 184,
+            "PASS": 1
+          },
+          "mean_launches": 28.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.005
+        }
+      },
+      "paths": 200,
+      "target": "BLOCK",
+      "v8_paired": {}
+    },
+    "drift-unchanged": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.065,
+          "counts": {
+            "BLOCK": 2,
+            "ERROR": 0,
+            "INCONCLUSIVE": 185,
+            "PASS": 13
+          },
+          "mean_launches": 5.0,
+          "wrong_block_rate": 0.01,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 1.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 0,
+            "PASS": 200
+          },
+          "mean_launches": 28.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "paths": 200,
+      "target": "PASS",
+      "v8_paired": {}
+    },
+    "synthetic-drift-regression": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 107,
+            "PASS": 293
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.7325
+        },
+        "fresh": {
+          "correct_rate": 0.48,
+          "counts": {
+            "BLOCK": 192,
+            "ERROR": 0,
+            "INCONCLUSIVE": 207,
+            "PASS": 1
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        },
+        "v7": {
+          "correct_rate": 0.3575,
+          "counts": {
+            "BLOCK": 143,
+            "ERROR": 0,
+            "INCONCLUSIVE": 256,
+            "PASS": 1
+          },
+          "mean_launches": 19.29,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        },
+        "v8": {
+          "correct_rate": 0.3175,
+          "counts": {
+            "BLOCK": 127,
+            "ERROR": 0,
+            "INCONCLUSIVE": 272,
+            "PASS": 1
+          },
+          "mean_launches": 19.595,
+          "wrong_block_rate": null,
+          "wrong_pass_rate": 0.0025
+        }
+      },
+      "paths": 400,
+      "target": "BLOCK",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 127
+        },
+        "fresh": {
+          "losses": 75,
+          "wins": 10
+        },
+        "v7": {
+          "losses": 27,
+          "wins": 11
+        }
+      }
+    },
+    "synthetic-drift-unchanged": {
+      "methods": {
+        "committed": {
+          "correct_rate": 0.0,
+          "counts": {
+            "BLOCK": 295,
+            "ERROR": 0,
+            "INCONCLUSIVE": 105,
+            "PASS": 0
+          },
+          "mean_launches": 4.0,
+          "wrong_block_rate": 0.7375,
+          "wrong_pass_rate": null
+        },
+        "fresh": {
+          "correct_rate": 0.4975,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 201,
+            "PASS": 199
+          },
+          "mean_launches": 20.0,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v7": {
+          "correct_rate": 0.1825,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 327,
+            "PASS": 73
+          },
+          "mean_launches": 22.665,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        },
+        "v8": {
+          "correct_rate": 0.2375,
+          "counts": {
+            "BLOCK": 0,
+            "ERROR": 0,
+            "INCONCLUSIVE": 305,
+            "PASS": 95
+          },
+          "mean_launches": 22.835,
+          "wrong_block_rate": 0.0,
+          "wrong_pass_rate": null
+        }
+      },
+      "paths": 400,
+      "target": "PASS",
+      "v8_paired": {
+        "committed": {
+          "losses": 0,
+          "wins": 95
+        },
+        "fresh": {
+          "losses": 116,
+          "wins": 12
+        },
+        "v7": {
+          "losses": 11,
+          "wins": 33
+        }
+      }
+    }
+  },
+  "limits": [
+    "Costs differ and paths are synthetic. These results cannot decide release.",
+    "The stored comparison targets a different loss under drift. Its discrepancy with current truth does not estimate error against its own historical target.",
+    "Reference drift uses 20 or 50 tasks at ten points, outside both centered designs.",
+    "Each cell has only 100 paths. The five stored runs are redrawn per path, so this does not model repeated decisions against one shared stored file."
+  ],
+  "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+  "paths_per_cell": 100,
+  "stored_runs": 5,
+  "version": "arci-v8-committed/1"
+}

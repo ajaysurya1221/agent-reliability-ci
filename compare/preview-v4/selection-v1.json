@@ -1,0 +1,1742 @@
+{
+  "schema": "arci-public-selection/1",
+  "stage": "selection",
+  "candidate": "bellman-5",
+  "qualified": false,
+  "live_authorized": false,
+  "release": false,
+  "source": {
+    "revision": "8b7b58088d2a16dabb82b1b33fd2fbc443fbd6c4",
+    "round": 6738372,
+    "registration": "def5b161efd4e3b74f14e159d44ece6a8e2a315d456a500bd78a46af959e751f",
+    "pins": {
+      "SELECTION.md": "45fc95081cf2ff18324c93333010bfc488117d3288d82e25d9ec8c56b47815da",
+      "evidence/result.json": "7031f9e51d77b027de592ec4a5290ab2dae1c2dcb23a2bc1d4abd324355bb087",
+      "evidence/registration.json": "0eb2227c0fd855441998e0391baa52e99a11fef9da1c8ae124328748c14f817b",
+      "k10-dev.json": "6601a2f8c0c75dc84df14d9959e1088c8c3934a1b06e3c7bc383e5608a7ad220"
+    }
+  },
+  "totals": {
+    "admitted": 1002496,
+    "launches": 18712496,
+    "maxLaunches": 41,
+    "prefixExcess": 0,
+    "windowExcess": 60
+  },
+  "policies": {
+    "hybrid": "Bellman",
+    "pr95": "PR #95",
+    "apex": "Ledger Apex",
+    "released": "Released v2 + ledger",
+    "K10": "Raw K10"
+  },
+  "panels": [
+    {
+      "name": "Dedicated",
+      "admitted": 345600,
+      "scored": 345600,
+      "decisions": {
+        "hybrid": {
+          "launches": 6695038,
+          "correct": 149716,
+          "wrong": 105,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 6605182,
+          "correct": 147344,
+          "wrong": 110,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 6353182,
+          "correct": 129545,
+          "wrong": 73,
+          "errors": 0
+        },
+        "released": {
+          "launches": 6910016,
+          "correct": 84026,
+          "wrong": 115,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 6912000,
+          "correct": 146283,
+          "wrong": 253,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Single design",
+      "admitted": 221184,
+      "scored": 221184,
+      "decisions": {
+        "hybrid": {
+          "launches": 4209098,
+          "correct": 94142,
+          "wrong": 63,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 4145606,
+          "correct": 91976,
+          "wrong": 65,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 4063072,
+          "correct": 82818,
+          "wrong": 36,
+          "errors": 0
+        },
+        "released": {
+          "launches": 4421342,
+          "correct": 55107,
+          "wrong": 52,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 4423680,
+          "correct": 93779,
+          "wrong": 141,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Embedded",
+      "admitted": 60416,
+      "scored": 6144,
+      "decisions": {
+        "hybrid": {
+          "launches": 973066,
+          "correct": 2499,
+          "wrong": 1,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 970556,
+          "correct": 2365,
+          "wrong": 1,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 970572,
+          "correct": 2365,
+          "wrong": 1,
+          "errors": 0
+        },
+        "released": {
+          "launches": 1176638,
+          "correct": 1543,
+          "wrong": 1,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 1208320,
+          "correct": 2570,
+          "wrong": 5,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Homogeneous",
+      "admitted": 49152,
+      "scored": 49152,
+      "decisions": {
+        "hybrid": {
+          "launches": 896670,
+          "correct": 19843,
+          "wrong": 15,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 893340,
+          "correct": 19057,
+          "wrong": 15,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 887994,
+          "correct": 17655,
+          "wrong": 13,
+          "errors": 0
+        },
+        "released": {
+          "launches": 957062,
+          "correct": 13324,
+          "wrong": 9,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 983040,
+          "correct": 20830,
+          "wrong": 40,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Transfer",
+      "admitted": 81920,
+      "scored": 81920,
+      "decisions": {
+        "hybrid": {
+          "launches": 1590390,
+          "correct": 32456,
+          "wrong": 21,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 1578958,
+          "correct": 31940,
+          "wrong": 24,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 1354590,
+          "correct": 20619,
+          "wrong": 14,
+          "errors": 0
+        },
+        "released": {
+          "launches": 1637826,
+          "correct": 18441,
+          "wrong": 22,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 1638400,
+          "correct": 20720,
+          "wrong": 17,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Alternating",
+      "admitted": 36864,
+      "scored": 36864,
+      "decisions": {
+        "hybrid": {
+          "launches": 600440,
+          "correct": 9706,
+          "wrong": 24,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 594136,
+          "correct": 9202,
+          "wrong": 24,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 608618,
+          "correct": 8962,
+          "wrong": 22,
+          "errors": 0
+        },
+        "released": {
+          "launches": 737022,
+          "correct": 5801,
+          "wrong": 37,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 737280,
+          "correct": 11218,
+          "wrong": 56,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Transport",
+      "admitted": 92160,
+      "scored": 92160,
+      "decisions": {
+        "hybrid": {
+          "launches": 1813872,
+          "correct": 42018,
+          "wrong": 14,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 1804662,
+          "correct": 41186,
+          "wrong": 11,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 1518508,
+          "correct": 25478,
+          "wrong": 7,
+          "errors": 0
+        },
+        "released": {
+          "launches": 1842422,
+          "correct": 23365,
+          "wrong": 11,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 1843200,
+          "correct": 30102,
+          "wrong": 11,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Stress",
+      "admitted": 69120,
+      "scored": 69120,
+      "decisions": {
+        "hybrid": {
+          "launches": 1237566,
+          "correct": 16831,
+          "wrong": 30,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 1237880,
+          "correct": 16798,
+          "wrong": 29,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 1237880,
+          "correct": 16798,
+          "wrong": 29,
+          "errors": 0
+        },
+        "released": {
+          "launches": 1382280,
+          "correct": 4909,
+          "wrong": 30,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 1382400,
+          "correct": 14289,
+          "wrong": 55,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "name": "Historical",
+      "admitted": 46080,
+      "scored": 46080,
+      "decisions": {
+        "hybrid": {
+          "launches": 696356,
+          "correct": 42908,
+          "wrong": 0,
+          "errors": 0
+        },
+        "pr95": {
+          "launches": 696620,
+          "correct": 42917,
+          "wrong": 0,
+          "errors": 0
+        },
+        "apex": {
+          "launches": 696620,
+          "correct": 42917,
+          "wrong": 0,
+          "errors": 0
+        },
+        "released": {
+          "launches": 900400,
+          "correct": 33508,
+          "wrong": 1,
+          "errors": 0
+        },
+        "K10": {
+          "launches": 921600,
+          "correct": 41240,
+          "wrong": 0,
+          "errors": 0
+        }
+      }
+    }
+  ],
+  "laws": [
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 326902,
+          "correct": 10537,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 86
+        },
+        "pr95": {
+          "launches": 327676,
+          "correct": 10714,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 87.4
+        },
+        "apex": {
+          "launches": 281930,
+          "correct": 8618,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 72.6
+        },
+        "released": {
+          "launches": 290254,
+          "correct": 4578,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 38.4
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 10175,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 13960,
+          "fitted": 12239
+        },
+        "falsePass": {
+          "raw": 829,
+          "fitted": 539
+        },
+        "falseBlock": {
+          "raw": 215,
+          "fitted": 485
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 276890,
+          "correct": 2890,
+          "wrong": 7,
+          "errors": 0,
+          "ceilingPct": 74.2
+        },
+        "pr95": {
+          "launches": 289068,
+          "correct": 2916,
+          "wrong": 7,
+          "errors": 0,
+          "ceilingPct": 72.9
+        },
+        "apex": {
+          "launches": 249152,
+          "correct": 1993,
+          "wrong": 2,
+          "errors": 0,
+          "ceilingPct": 54.5
+        },
+        "released": {
+          "launches": 314078,
+          "correct": 760,
+          "wrong": 2,
+          "errors": 0,
+          "ceilingPct": 18
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 3396,
+          "wrong": 2,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 4729,
+          "fitted": 3505
+        },
+        "falsePass": {
+          "raw": 829,
+          "fitted": 522
+        },
+        "falseBlock": {
+          "raw": 280,
+          "fitted": 521
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 202242,
+          "correct": 1741,
+          "wrong": 12,
+          "errors": 0,
+          "ceilingPct": 59.2
+        },
+        "pr95": {
+          "launches": 216094,
+          "correct": 1823,
+          "wrong": 13,
+          "errors": 0,
+          "ceilingPct": 59.6
+        },
+        "apex": {
+          "launches": 295456,
+          "correct": 1962,
+          "wrong": 16,
+          "errors": 0,
+          "ceilingPct": 52.5
+        },
+        "released": {
+          "launches": 314984,
+          "correct": 621,
+          "wrong": 12,
+          "errors": 0,
+          "ceilingPct": 15.9
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 1603,
+          "wrong": 51,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 2217,
+          "fitted": 3438
+        },
+        "falsePass": {
+          "raw": 716,
+          "fitted": 494
+        },
+        "falseBlock": {
+          "raw": 273,
+          "fitted": 512
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 274944,
+          "correct": 6299,
+          "wrong": 5,
+          "errors": 0,
+          "ceilingPct": 73.9
+        },
+        "pr95": {
+          "launches": 280246,
+          "correct": 6311,
+          "wrong": 5,
+          "errors": 0,
+          "ceilingPct": 73.7
+        },
+        "apex": {
+          "launches": 276966,
+          "correct": 5683,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 66.5
+        },
+        "released": {
+          "launches": 297922,
+          "correct": 2757,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 31.6
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 6290,
+          "wrong": 2,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 8939,
+          "fitted": 8404
+        },
+        "falsePass": {
+          "raw": 570,
+          "fitted": 489
+        },
+        "falseBlock": {
+          "raw": 377,
+          "fitted": 513
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 215830,
+          "correct": 1799,
+          "wrong": 16,
+          "errors": 0,
+          "ceilingPct": 67.9
+        },
+        "pr95": {
+          "launches": 221832,
+          "correct": 1763,
+          "wrong": 14,
+          "errors": 0,
+          "ceilingPct": 65.3
+        },
+        "apex": {
+          "launches": 240584,
+          "correct": 1442,
+          "wrong": 7,
+          "errors": 0,
+          "ceilingPct": 50.4
+        },
+        "released": {
+          "launches": 312978,
+          "correct": 611,
+          "wrong": 5,
+          "errors": 0,
+          "ceilingPct": 19.7
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 2132,
+          "wrong": 12,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 2845,
+          "fitted": 2541
+        },
+        "falsePass": {
+          "raw": 603,
+          "fitted": 510
+        },
+        "falseBlock": {
+          "raw": 374,
+          "fitted": 517
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 2,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 158420,
+          "correct": 1097,
+          "wrong": 35,
+          "errors": 0,
+          "ceilingPct": 53.8
+        },
+        "pr95": {
+          "launches": 165366,
+          "correct": 1111,
+          "wrong": 34,
+          "errors": 0,
+          "ceilingPct": 52.9
+        },
+        "apex": {
+          "launches": 268484,
+          "correct": 1381,
+          "wrong": 25,
+          "errors": 0,
+          "ceilingPct": 49.3
+        },
+        "released": {
+          "launches": 314398,
+          "correct": 550,
+          "wrong": 24,
+          "errors": 0,
+          "ceilingPct": 19.7
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 1332,
+          "wrong": 77,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 1809,
+          "fitted": 2363
+        },
+        "falsePass": {
+          "raw": 635,
+          "fitted": 490
+        },
+        "falseBlock": {
+          "raw": 357,
+          "fitted": 533
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 303940,
+          "correct": 13114,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 92.1
+        },
+        "pr95": {
+          "launches": 288606,
+          "correct": 13170,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 93
+        },
+        "apex": {
+          "launches": 271676,
+          "correct": 11666,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 83.2
+        },
+        "released": {
+          "launches": 254504,
+          "correct": 8418,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 60.7
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 12565,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 17520,
+          "fitted": 16431
+        },
+        "falsePass": {
+          "raw": 772,
+          "fitted": 457
+        },
+        "falseBlock": {
+          "raw": 319,
+          "fitted": 537
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 317606,
+          "correct": 4793,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 81.9
+        },
+        "pr95": {
+          "launches": 318150,
+          "correct": 4568,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 78
+        },
+        "apex": {
+          "launches": 251222,
+          "correct": 3420,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 64.7
+        },
+        "released": {
+          "launches": 307866,
+          "correct": 1518,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 26.3
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 4746,
+          "wrong": 2,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 6545,
+          "fitted": 5269
+        },
+        "falsePass": {
+          "raw": 799,
+          "fitted": 524
+        },
+        "falseBlock": {
+          "raw": 271,
+          "fitted": 464
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 259940,
+          "correct": 3214,
+          "wrong": 2,
+          "errors": 0,
+          "ceilingPct": 69.2
+        },
+        "pr95": {
+          "launches": 270138,
+          "correct": 3278,
+          "wrong": 6,
+          "errors": 0,
+          "ceilingPct": 69.2
+        },
+        "apex": {
+          "launches": 263888,
+          "correct": 2707,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 57.8
+        },
+        "released": {
+          "launches": 310178,
+          "correct": 1202,
+          "wrong": 7,
+          "errors": 0,
+          "ceilingPct": 23.7
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 2490,
+          "wrong": 25,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 3539,
+          "fitted": 4581
+        },
+        "falsePass": {
+          "raw": 741,
+          "fitted": 500
+        },
+        "falseBlock": {
+          "raw": 288,
+          "fitted": 475
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 306530,
+          "correct": 10778,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 84.6
+        },
+        "pr95": {
+          "launches": 296558,
+          "correct": 10589,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 83.7
+        },
+        "apex": {
+          "launches": 273060,
+          "correct": 9149,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 73.5
+        },
+        "released": {
+          "launches": 272968,
+          "correct": 5740,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 46.1
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 10002,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 13854,
+          "fitted": 13015
+        },
+        "falsePass": {
+          "raw": 646,
+          "fitted": 489
+        },
+        "falseBlock": {
+          "raw": 359,
+          "fitted": 526
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 275268,
+          "correct": 3106,
+          "wrong": 7,
+          "errors": 0,
+          "ceilingPct": 73.9
+        },
+        "pr95": {
+          "launches": 265416,
+          "correct": 2953,
+          "wrong": 8,
+          "errors": 0,
+          "ceilingPct": 71.6
+        },
+        "apex": {
+          "launches": 233408,
+          "correct": 2350,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 61.1
+        },
+        "released": {
+          "launches": 309144,
+          "correct": 1067,
+          "wrong": 2,
+          "errors": 0,
+          "ceilingPct": 23.7
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 3138,
+          "wrong": 6,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 4375,
+          "fitted": 3787
+        },
+        "falsePass": {
+          "raw": 599,
+          "fitted": 470
+        },
+        "falseBlock": {
+          "raw": 338,
+          "fitted": 476
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 100,
+      "margin": 3,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 201542,
+          "correct": 2012,
+          "wrong": 9,
+          "errors": 0,
+          "ceilingPct": 63.2
+        },
+        "pr95": {
+          "launches": 208868,
+          "correct": 2061,
+          "wrong": 9,
+          "errors": 0,
+          "ceilingPct": 63.4
+        },
+        "apex": {
+          "launches": 251476,
+          "correct": 2092,
+          "wrong": 8,
+          "errors": 0,
+          "ceilingPct": 57.9
+        },
+        "released": {
+          "launches": 310378,
+          "correct": 925,
+          "wrong": 12,
+          "errors": 0,
+          "ceilingPct": 22.5
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 2031,
+          "wrong": 22,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 2834,
+          "fitted": 3678
+        },
+        "falsePass": {
+          "raw": 584,
+          "fitted": 478
+        },
+        "falseBlock": {
+          "raw": 330,
+          "fitted": 510
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 301724,
+          "correct": 13341,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 93.2
+        },
+        "pr95": {
+          "launches": 280916,
+          "correct": 13295,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 92.9
+        },
+        "apex": {
+          "launches": 264648,
+          "correct": 12003,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 84.7
+        },
+        "released": {
+          "launches": 230594,
+          "correct": 9986,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 71.9
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 13182,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 18403,
+          "fitted": 16765
+        },
+        "falsePass": {
+          "raw": 691,
+          "fitted": 285
+        },
+        "falseBlock": {
+          "raw": 338,
+          "fitted": 424
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 321694,
+          "correct": 4476,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 79.3
+        },
+        "pr95": {
+          "launches": 313892,
+          "correct": 4138,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 74.3
+        },
+        "apex": {
+          "launches": 254382,
+          "correct": 3020,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 61.3
+        },
+        "released": {
+          "launches": 304238,
+          "correct": 1817,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 33.2
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 5254,
+          "wrong": 1,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 7215,
+          "fitted": 4611
+        },
+        "falsePass": {
+          "raw": 684,
+          "fitted": 313
+        },
+        "falseBlock": {
+          "raw": 301,
+          "fitted": 407
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 274466,
+          "correct": 3762,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 73.3
+        },
+        "pr95": {
+          "launches": 283520,
+          "correct": 3801,
+          "wrong": 3,
+          "errors": 0,
+          "ceilingPct": 73
+        },
+        "apex": {
+          "launches": 299606,
+          "correct": 3451,
+          "wrong": 2,
+          "errors": 0,
+          "ceilingPct": 64.5
+        },
+        "released": {
+          "launches": 305792,
+          "correct": 1663,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 30.8
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 3150,
+          "wrong": 9,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 4441,
+          "fitted": 5109
+        },
+        "falsePass": {
+          "raw": 669,
+          "fitted": 267
+        },
+        "falseBlock": {
+          "raw": 290,
+          "fitted": 393
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 314896,
+          "correct": 10183,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 82.3
+        },
+        "pr95": {
+          "launches": 290340,
+          "correct": 9492,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 78
+        },
+        "apex": {
+          "launches": 280358,
+          "correct": 8998,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 74.5
+        },
+        "released": {
+          "launches": 267220,
+          "correct": 5927,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 49.5
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 10219,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 14130,
+          "fitted": 11817
+        },
+        "falsePass": {
+          "raw": 572,
+          "fitted": 268
+        },
+        "falseBlock": {
+          "raw": 372,
+          "fitted": 395
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 270068,
+          "correct": 2443,
+          "wrong": 5,
+          "errors": 0,
+          "ceilingPct": 70.1
+        },
+        "pr95": {
+          "launches": 236664,
+          "correct": 2209,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 68
+        },
+        "apex": {
+          "launches": 238844,
+          "correct": 1919,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 58.8
+        },
+        "released": {
+          "launches": 307334,
+          "correct": 1105,
+          "wrong": 8,
+          "errors": 0,
+          "ceilingPct": 29.8
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 3184,
+          "wrong": 7,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 4519,
+          "fitted": 2931
+        },
+        "falsePass": {
+          "raw": 545,
+          "fitted": 265
+        },
+        "falseBlock": {
+          "raw": 350,
+          "fitted": 353
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 2,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 235924,
+          "correct": 2282,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 67.6
+        },
+        "pr95": {
+          "launches": 201484,
+          "correct": 2030,
+          "wrong": 6,
+          "errors": 0,
+          "ceilingPct": 65.8
+        },
+        "apex": {
+          "launches": 278306,
+          "correct": 2335,
+          "wrong": 6,
+          "errors": 0,
+          "ceilingPct": 62.4
+        },
+        "released": {
+          "launches": 308354,
+          "correct": 1013,
+          "wrong": 19,
+          "errors": 0,
+          "ceilingPct": 25.4
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 2320,
+          "wrong": 20,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 3285,
+          "fitted": 3332
+        },
+        "falsePass": {
+          "raw": 577,
+          "fitted": 265
+        },
+        "falseBlock": {
+          "raw": 370,
+          "fitted": 377
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 236112,
+          "correct": 14281,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 99.2
+        },
+        "pr95": {
+          "launches": 226728,
+          "correct": 14264,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 99.1
+        },
+        "apex": {
+          "launches": 226392,
+          "correct": 13980,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 97.1
+        },
+        "released": {
+          "launches": 176504,
+          "correct": 13099,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 91
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 14213,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 19759,
+          "fitted": 19373
+        },
+        "falsePass": {
+          "raw": 625,
+          "fitted": 298
+        },
+        "falseBlock": {
+          "raw": 321,
+          "fitted": 389
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 380058,
+          "correct": 7812,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 84.6
+        },
+        "pr95": {
+          "launches": 366906,
+          "correct": 7371,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 80.8
+        },
+        "apex": {
+          "launches": 280682,
+          "correct": 5640,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 67.2
+        },
+        "released": {
+          "launches": 290218,
+          "correct": 3230,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 38.1
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 7519,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 10284,
+          "fitted": 7533
+        },
+        "falsePass": {
+          "raw": 640,
+          "fitted": 288
+        },
+        "falseBlock": {
+          "raw": 327,
+          "fitted": 397
+        }
+      }
+    },
+    {
+      "population": "D",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 360074,
+          "correct": 6972,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 81.5
+        },
+        "pr95": {
+          "launches": 367800,
+          "correct": 6955,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 80.7
+        },
+        "apex": {
+          "launches": 265722,
+          "correct": 4821,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 62.2
+        },
+        "released": {
+          "launches": 292782,
+          "correct": 3029,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 38
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 5021,
+          "wrong": 2,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 7051,
+          "fitted": 7484
+        },
+        "falsePass": {
+          "raw": 641,
+          "fitted": 311
+        },
+        "falseBlock": {
+          "raw": 358,
+          "fitted": 426
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 0.5,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 264194,
+          "correct": 13619,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 94.9
+        },
+        "pr95": {
+          "launches": 273550,
+          "correct": 13446,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 93.7
+        },
+        "apex": {
+          "launches": 263904,
+          "correct": 13156,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 91.7
+        },
+        "released": {
+          "launches": 216402,
+          "correct": 10481,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 74.4
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 13304,
+          "wrong": 0,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 18506,
+          "fitted": 17439
+        },
+        "falsePass": {
+          "raw": 588,
+          "fitted": 288
+        },
+        "falseBlock": {
+          "raw": 349,
+          "fitted": 384
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 0.75,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 327556,
+          "correct": 4810,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 75.2
+        },
+        "pr95": {
+          "launches": 321124,
+          "correct": 4724,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 74.5
+        },
+        "apex": {
+          "launches": 277800,
+          "correct": 4056,
+          "wrong": 1,
+          "errors": 0,
+          "ceilingPct": 68
+        },
+        "released": {
+          "launches": 298748,
+          "correct": 2105,
+          "wrong": 4,
+          "errors": 0,
+          "ceilingPct": 34.2
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 5293,
+          "wrong": 2,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 7382,
+          "fitted": 5181
+        },
+        "falsePass": {
+          "raw": 534,
+          "fitted": 251
+        },
+        "falseBlock": {
+          "raw": 389,
+          "fitted": 420
+        }
+      }
+    },
+    {
+      "population": "B",
+      "tasks": 200,
+      "margin": 3,
+      "loss": 1.25,
+      "scored": 14400,
+      "decisions": {
+        "hybrid": {
+          "launches": 288218,
+          "correct": 4355,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 73.9
+        },
+        "pr95": {
+          "launches": 294240,
+          "correct": 4362,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 73.4
+        },
+        "apex": {
+          "launches": 265236,
+          "correct": 3703,
+          "wrong": 0,
+          "errors": 0,
+          "ceilingPct": 65
+        },
+        "released": {
+          "launches": 302178,
+          "correct": 1824,
+          "wrong": 9,
+          "errors": 0,
+          "ceilingPct": 30.4
+        },
+        "K10": {
+          "launches": 288000,
+          "correct": 3724,
+          "wrong": 13,
+          "errors": 0
+        }
+      },
+      "development": {
+        "hits": {
+          "raw": 5280,
+          "fitted": 5503
+        },
+        "falsePass": {
+          "raw": 590,
+          "fitted": 313
+        },
+        "falseBlock": {
+          "raw": 359,
+          "fitted": 393
+        }
+      }
+    }
+  ],
+  "development": {
+    "drawsPerSplit": 20000,
+    "launches": 20
+  }
+}

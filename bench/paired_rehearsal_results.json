@@ -1,0 +1,349 @@
+{
+  "mean_abs_pp": {
+    "blocked": 39.725,
+    "paired": 3.1125
+  },
+  "mean_absolute_imbalance_change_pp": -36.6125,
+  "mean_paired_shift_pp": -0.4875,
+  "missing": 0,
+  "raw_correct": 32804,
+  "receipt_sha256": "5a41d8f3997866c86a3c8fa103e22d25c510543e2b24800c42fbb15b8e58a1d6",
+  "rounds": [
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 0.0,
+        "paired": 0.0
+      },
+      "first_design": "blocked",
+      "round": 0
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 38.5,
+        "paired": 3.0
+      },
+      "first_design": "paired",
+      "round": 1
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -37.0,
+        "paired": 2.0
+      },
+      "first_design": "blocked",
+      "round": 2
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 38.5,
+        "paired": -8.0
+      },
+      "first_design": "paired",
+      "round": 3
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -35.5,
+        "paired": 2.0
+      },
+      "first_design": "blocked",
+      "round": 4
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 41.5,
+        "paired": 3.5
+      },
+      "first_design": "paired",
+      "round": 5
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 38.0,
+        "paired": -6.5
+      },
+      "first_design": "blocked",
+      "round": 6
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 40.5,
+        "paired": 6.0
+      },
+      "first_design": "paired",
+      "round": 7
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 37.5,
+        "paired": 1.0
+      },
+      "first_design": "blocked",
+      "round": 8
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 34.5,
+        "paired": -3.5
+      },
+      "first_design": "paired",
+      "round": 9
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -45.5,
+        "paired": 4.0
+      },
+      "first_design": "blocked",
+      "round": 10
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 37.5,
+        "paired": 1.0
+      },
+      "first_design": "paired",
+      "round": 11
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -39.5,
+        "paired": -1.5
+      },
+      "first_design": "blocked",
+      "round": 12
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -41.5,
+        "paired": -3.0
+      },
+      "first_design": "paired",
+      "round": 13
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 37.0,
+        "paired": 2.5
+      },
+      "first_design": "blocked",
+      "round": 14
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -39.0,
+        "paired": 3.5
+      },
+      "first_design": "paired",
+      "round": 15
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 33.5,
+        "paired": 3.5
+      },
+      "first_design": "blocked",
+      "round": 16
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -43.0,
+        "paired": -2.5
+      },
+      "first_design": "paired",
+      "round": 17
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 41.0,
+        "paired": 0.0
+      },
+      "first_design": "blocked",
+      "round": 18
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -41.0,
+        "paired": -3.0
+      },
+      "first_design": "paired",
+      "round": 19
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 46.5,
+        "paired": 1.5
+      },
+      "first_design": "blocked",
+      "round": 20
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 42.5,
+        "paired": -2.0
+      },
+      "first_design": "paired",
+      "round": 21
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -40.5,
+        "paired": -1.5
+      },
+      "first_design": "blocked",
+      "round": 22
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 37.0,
+        "paired": -3.0
+      },
+      "first_design": "paired",
+      "round": 23
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 43.0,
+        "paired": 0.0
+      },
+      "first_design": "blocked",
+      "round": 24
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -36.5,
+        "paired": 1.0
+      },
+      "first_design": "paired",
+      "round": 25
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 44.5,
+        "paired": -8.0
+      },
+      "first_design": "blocked",
+      "round": 26
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 45.5,
+        "paired": 1.0
+      },
+      "first_design": "paired",
+      "round": 27
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -39.0,
+        "paired": 1.0
+      },
+      "first_design": "blocked",
+      "round": 28
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 41.5,
+        "paired": 7.0
+      },
+      "first_design": "paired",
+      "round": 29
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -37.5,
+        "paired": -1.5
+      },
+      "first_design": "blocked",
+      "round": 30
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -37.0,
+        "paired": -2.5
+      },
+      "first_design": "paired",
+      "round": 31
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 41.0,
+        "paired": 1.5
+      },
+      "first_design": "blocked",
+      "round": 32
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 35.0,
+        "paired": -1.0
+      },
+      "first_design": "paired",
+      "round": 33
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 42.5,
+        "paired": -2.0
+      },
+      "first_design": "blocked",
+      "round": 34
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -38.0,
+        "paired": -13.0
+      },
+      "first_design": "paired",
+      "round": 35
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -40.5,
+        "paired": -2.0
+      },
+      "first_design": "blocked",
+      "round": 36
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 35.0,
+        "paired": 7.5
+      },
+      "first_design": "paired",
+      "round": 37
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": -38.5,
+        "paired": -4.5
+      },
+      "first_design": "blocked",
+      "round": 38
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 43.5,
+        "paired": -0.5
+      },
+      "first_design": "paired",
+      "round": 39
+    },
+    {
+      "baseline_minus_candidate_pp": {
+        "blocked": 44.0,
+        "paired": -2.5
+      },
+      "first_design": "blocked",
+      "round": 40
+    }
+  ],
+  "schedule": "paired-pilot-v1",
+  "scope": "Synthetic offline fixture only. Perfect local grades. No assessments of provider behavior, interference or live timing.",
+  "spent_microusd": 0,
+  "task_runs": 32804,
+  "theoretical_rms_pp": {
+    "blocked": 40.14971979976947,
+    "paired": 4.47213595499958
+  }
+}

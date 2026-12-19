@@ -1145,8 +1145,16 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         ),
         allow_abbrev=False,
     )
-    ledger.add_argument("operation", choices=("init", "status", "verify", "receipt", "recover"))
+    ledger.add_argument(
+        "operation", choices=("init", "status", "verify", "receipt", "recover", "enroll-low")
+    )
     ledger.add_argument("--ledger", type=Path, action=_Once, required=True, metavar="PATH")
+    ledger.add_argument(
+        "--registration",
+        type=Path,
+        action=_Once,
+        help="private pins for enroll-low on a new stream",
+    )
     ledger.add_argument("--campaign-id", action=_Once, help="required for receipt and recover")
 
     change = commands.add_parser(
@@ -1163,7 +1171,10 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     # be refused together with --rule interval (record 0030).
     change.add_argument("--margin", help="allowed mean loss as a rational")
     change.add_argument(
-        "--rule", choices=("interval",), help="opt-in: decide by an interval for the loss"
+        "--rule",
+        action=_Once,
+        choices=("interval", "low-disagreement"),
+        help="opt-in: decide by interval or run the low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1351,6 +1362,7 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(str, values["operation"]),
             cast(Path, values["ledger"]),
             cast(str | None, values["campaign_id"]),
+            cast(Path | None, values["registration"]),
         )
     if command == "check-change":
         from arci.change import ChangeFormat, check_change
@@ -1703,7 +1715,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             except Exception:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
-        _outcome_error(decision.reasons[0])
+        _outcome_error(decision.reasons[0], values)
     elif isinstance(decision, IntervalDecision):
         _print(render_interval_replay(decision))
     else:
@@ -1758,11 +1770,41 @@ def _cmd_outcome_rule(values: dict[str, object]) -> int:
     return 0
 
 
-def _outcome_error(reason: str) -> None:
+def _outcome_error(reason: str, options: dict[str, object] | None = None) -> None:
     """Preserve opaque diagnostics while keeping stderr to one physical line."""
     from arci.outcome_report import escape_terminal
 
-    print(f"error: {escape_terminal(reason)}", file=sys.stderr)
+    rendered = escape_terminal(reason)
+    if os.name == "nt" and options and "\\" in reason:
+        rendered = _windows_diagnostic(reason, options)
+    print(f"error: {rendered}", file=sys.stderr)
+
+
+def _windows_diagnostic(reason: str, options: dict[str, object]) -> str:
+    """Keep native separators only in a path argument of a fixed diagnostic."""
+    from arci.outcome_report import FIXED_TEXT, escape_terminal
+
+    def safe(value: str) -> str:
+        return value.encode("utf-8", "backslashreplace").decode("utf-8")
+
+    keys = ("rule", "previous", "baseline", "candidate", "tasks", "out", "json", "markdown")
+    for key in keys:
+        value = options.get(key)
+        for raw in value if isinstance(value, list) else [value]:
+            if not isinstance(raw, str) or "\\" not in raw:
+                continue
+            prefix, path, suffix = reason.rpartition(safe(raw))
+            if not path:
+                continue
+            template = prefix + "<path>" + suffix
+            # E12 also contains the caller's opaque score name.
+            head, _, tail = FIXED_TEXT["E12"].partition("<name>")
+            if template in FIXED_TEXT.values() or (
+                template.startswith(head) and template.endswith(tail)
+            ):
+                visible = "\\".join(escape_terminal(safe(p)) for p in raw.split("\\"))
+                return escape_terminal(prefix) + visible + escape_terminal(suffix)
+    return escape_terminal(reason)
 
 
 def _outcomes_main(arguments: list[str]) -> int:
@@ -1770,6 +1812,7 @@ def _outcomes_main(arguments: list[str]) -> int:
     from arci.importers import OutcomeError
     from arci.outcome_report import text
 
+    values: dict[str, object] = {}
     try:
         options = _outcome_options(arguments)
         values = cast(dict[str, object], vars(_parser().parse_args(arguments)))
@@ -1801,10 +1844,10 @@ def _outcomes_main(arguments: list[str]) -> int:
         # argparse's help path is successful; invalid syntax uses _Parser.error.
         return 0 if exc.code == 0 else 3
     except (OutcomeError, CliError) as exc:
-        _outcome_error(str(exc))
+        _outcome_error(str(exc), values)
         return 3
     except Exception as exc:
-        _outcome_error(str(exc))
+        _outcome_error(str(exc), values)
         return 3
 
 

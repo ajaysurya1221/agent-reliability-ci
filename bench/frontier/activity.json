@@ -1,0 +1,60 @@
+{
+  "drand": {
+    "endpoints": [
+      "https://api.drand.sh",
+      "https://api2.drand.sh"
+    ],
+    "genesis_time": 1595431050,
+    "hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+    "period": 30,
+    "schemeID": "pedersen-bls-chained"
+  },
+  "github_activity": "https://api.github.com/repos/ajaysurya1221/agent-reliability-ci/activity?ref=refs/heads/codex/low-disagreement&per_page=100",
+  "ref": "refs/heads/codex/low-disagreement",
+  "schema": "arci-low-activity/1",
+  "stages": {
+    "confirmation": {
+      "beacon_event": {
+        "activity_type": "push",
+        "after": "2bff1fb58362a7f23f5b7473b99c13a375577a64",
+        "before": "ef16853d3304528ce92f64faee6bf196e0d3b9ac",
+        "id": 55148599212,
+        "timestamp": "2026-12-17T08:45:12Z"
+      },
+      "lead_seconds": 110,
+      "randomness": "0b195985b9424a2f3ee0ead40979bc981f548ea2899bd98630c84890bddf5ec2",
+      "registration": "6439e46d2f07bf39193f3e19f474cc6a30fbfd3d36460cc41a54a02d12ef496c",
+      "registration_event": {
+        "activity_type": "push",
+        "after": "ef16853d3304528ce92f64faee6bf196e0d3b9ac",
+        "before": "9e84c4d3d6f05f022939c8b58501b9e27b447155",
+        "id": 55148351770,
+        "timestamp": "2026-12-17T08:43:10Z"
+      },
+      "round": 6735536,
+      "scheduled_round_utc": "2026-12-17T08:45:00Z"
+    },
+    "selection": {
+      "beacon_event": {
+        "activity_type": "push",
+        "after": "9e84c4d3d6f05f022939c8b58501b9e27b447155",
+        "before": "ba538013525512dcac0c196b70961cbfb0dd14b1",
+        "id": 55147808187,
+        "timestamp": "2026-12-17T08:38:43Z"
+      },
+      "lead_seconds": 147,
+      "randomness": "b5057c9cfcf228d3090bd0af2ce2e8c1b97eec5705805b24d17ef1ce6367cd83",
+      "registration": "ae490ba0ea664992e751ebcdedcada1c39959c733c021a7909c9a27c61c8065e",
+      "registration_event": {
+        "activity_type": "branch_creation",
+        "after": "ba538013525512dcac0c196b70961cbfb0dd14b1",
+        "before": "0000000000000000000000000000000000000000",
+        "id": 55147483495,
+        "timestamp": "2026-12-17T08:36:03Z"
+      },
+      "round": 6735523,
+      "scheduled_round_utc": "2026-12-17T08:38:30Z"
+    }
+  },
+  "verification": "Redacted GitHub activity and scheduled round times. Both public endpoints matched the committed beacon signatures and randomness. No independent BLS verification."
+}

@@ -1,5 +1,7 @@
 # ARCI
 
+For the complete arcievals.com deployment, use the [public site builder](public-site/README.md). The staging instructions below cover the standalone tools.
+
 [Compare](https://arci-switch.pages.dev/) · [Switch](https://arci-switch.pages.dev/switch/) · [Plan](https://arci-switch.pages.dev/plan/)
 
 Both ForgeCode runs passed 364 of 445 Terminal-Bench trials. **24 of 89 task scores changed.** Inspect those tasks, put a price on failures, then plan a fresh test. Use the navigation in the same tab to keep your inputs. Reloading starts a new session.

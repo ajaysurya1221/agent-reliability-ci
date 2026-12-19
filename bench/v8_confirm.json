@@ -1,0 +1,5147 @@
+{
+  "cells": [
+    {
+      "cell": "confirm-oa-tool-n100-m2-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "81a3dacef76a4a4f93c1c8f8bfacbeeded4b0a5d7ae2f08b18fe024977ef3b1d",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 31525,
+          "PASS": 68475,
+          "above20": 0,
+          "correct": 68475,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 7702,
+          "only_selected": 8149,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 48205,
+          "PASS": 51795,
+          "above20": 0,
+          "correct": 51795,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3005,
+          "only_selected": 20132,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 25802,
+          "PASS": 74198,
+          "above20": 36865,
+          "correct": 74198,
+          "launch_histogram": {
+            "10": 3009,
+            "12": 9358,
+            "14": 1639,
+            "16": 23685,
+            "18": 13579,
+            "20": 11324,
+            "22": 9928,
+            "24": 26937,
+            "6": 8,
+            "8": 533
+          },
+          "maximum": 24,
+          "mean_launches": 18.8441,
+          "only_other": 9874,
+          "only_selected": 4598,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 41336,
+          "PASS": 58664,
+          "above20": 0,
+          "correct": 58664,
+          "launch_histogram": {
+            "10": 3604,
+            "12": 7318,
+            "16": 23058,
+            "18": 12509,
+            "20": 52751,
+            "6": 13,
+            "8": 747
+          },
+          "maximum": 20,
+          "mean_launches": 17.7902,
+          "only_other": 4412,
+          "only_selected": 14670,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 26746,
+          "PASS": 73254,
+          "above20": 42131,
+          "correct": 73254,
+          "launch_histogram": {
+            "11": 10834,
+            "13": 10275,
+            "15": 9292,
+            "17": 8757,
+            "19": 7893,
+            "21": 7025,
+            "23": 6251,
+            "25": 5618,
+            "27": 4726,
+            "29": 4026,
+            "31": 3521,
+            "33": 3023,
+            "35": 2461,
+            "37": 2034,
+            "39": 1582,
+            "41": 1864,
+            "5": 271,
+            "7": 2195,
+            "9": 8352
+          },
+          "maximum": 41,
+          "mean_launches": 19.67382,
+          "only_other": 7446,
+          "only_selected": 3114,
+          "p95": 37
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 31078,
+          "PASS": 68922,
+          "above20": 40664,
+          "correct": 68922,
+          "launch_histogram": {
+            "11": 9750,
+            "13": 9356,
+            "15": 9420,
+            "17": 9053,
+            "19": 8201,
+            "21": 7346,
+            "23": 6524,
+            "25": 5705,
+            "27": 4865,
+            "29": 3946,
+            "31": 3364,
+            "33": 2882,
+            "35": 2334,
+            "37": 1756,
+            "39": 1942,
+            "5": 40,
+            "7": 1098,
+            "9": 12418
+          },
+          "maximum": 39,
+          "mean_launches": 19.14068,
+          "mean_upper": 19.384787155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 35
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m2-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "47f920570d89a8628c0bc18398f58b98b45b66bdb179e496177e2697db9f3cd7",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 53950,
+          "PASS": 46050,
+          "above20": 0,
+          "correct": 46050,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 5484,
+          "only_selected": 16938,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 70546,
+          "PASS": 29454,
+          "above20": 0,
+          "correct": 29454,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 1596,
+          "only_selected": 29646,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 66566,
+          "PASS": 33434,
+          "above20": 77774,
+          "correct": 33434,
+          "launch_histogram": {
+            "10": 17,
+            "12": 2812,
+            "14": 1684,
+            "16": 5413,
+            "18": 5092,
+            "20": 7207,
+            "22": 8569,
+            "24": 69205,
+            "8": 1
+          },
+          "maximum": 24,
+          "mean_launches": 22.2934,
+          "only_other": 2971,
+          "only_selected": 27041,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 82377,
+          "PASS": 17623,
+          "above20": 0,
+          "correct": 17623,
+          "launch_histogram": {
+            "10": 24,
+            "12": 360,
+            "16": 4491,
+            "18": 5327,
+            "20": 89797,
+            "8": 1
+          },
+          "maximum": 20,
+          "mean_launches": 19.6825,
+          "only_other": 697,
+          "only_selected": 40578,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 47182,
+          "PASS": 52818,
+          "above20": 44310,
+          "correct": 52818,
+          "launch_histogram": {
+            "11": 3076,
+            "13": 3910,
+            "15": 4530,
+            "17": 4967,
+            "19": 5053,
+            "21": 4913,
+            "23": 4699,
+            "25": 4372,
+            "27": 3991,
+            "29": 3723,
+            "31": 3435,
+            "33": 3319,
+            "35": 3107,
+            "37": 2984,
+            "39": 3160,
+            "41": 6607,
+            "5": 265,
+            "7": 32366,
+            "9": 1523
+          },
+          "maximum": 41,
+          "mean_launches": 19.40222,
+          "only_other": 6149,
+          "only_selected": 10835,
+          "p95": 41
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 42496,
+          "PASS": 57504,
+          "above20": 43226,
+          "correct": 57504,
+          "launch_histogram": {
+            "11": 5570,
+            "13": 5841,
+            "15": 6339,
+            "17": 6753,
+            "19": 6539,
+            "21": 6406,
+            "23": 6171,
+            "25": 5648,
+            "27": 5036,
+            "29": 4326,
+            "31": 3887,
+            "33": 3457,
+            "35": 2800,
+            "37": 2500,
+            "39": 2995,
+            "7": 17050,
+            "9": 8682
+          },
+          "maximum": 39,
+          "mean_launches": 18.89786,
+          "mean_upper": 19.141967155980936,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 37
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m2-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 51,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "9815a8eca0a5c0f882a45ae0715feca9cee91b51fc0a4f146e0fb994e25b2822",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 48519,
+          "INC": 51480,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 48519,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 7683,
+          "only_selected": 10520,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 34673,
+          "INC": 65321,
+          "PASS": 6,
+          "above20": 0,
+          "correct": 34673,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3094,
+          "only_selected": 19777,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 57706,
+          "INC": 42291,
+          "PASS": 3,
+          "above20": 45676,
+          "correct": 57706,
+          "launch_histogram": {
+            "10": 2206,
+            "12": 8859,
+            "14": 3422,
+            "16": 18125,
+            "18": 10721,
+            "20": 10431,
+            "22": 9360,
+            "24": 36316,
+            "6": 32,
+            "8": 528
+          },
+          "maximum": 24,
+          "mean_launches": 19.49794,
+          "only_other": 11372,
+          "only_selected": 5022,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 43375,
+          "INC": 56622,
+          "PASS": 3,
+          "above20": 0,
+          "correct": 43375,
+          "launch_histogram": {
+            "10": 2582,
+            "12": 5322,
+            "16": 15081,
+            "18": 10059,
+            "20": 66195,
+            "6": 50,
+            "8": 711
+          },
+          "maximum": 20,
+          "mean_launches": 18.4193,
+          "only_other": 5232,
+          "only_selected": 13213,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 54766,
+          "INC": 45228,
+          "PASS": 6,
+          "above20": 43620,
+          "correct": 54766,
+          "launch_histogram": {
+            "11": 8971,
+            "13": 7598,
+            "15": 7047,
+            "17": 6880,
+            "19": 6475,
+            "21": 6125,
+            "23": 5757,
+            "25": 5351,
+            "27": 4721,
+            "29": 4319,
+            "3": 1,
+            "31": 3792,
+            "33": 3464,
+            "35": 2941,
+            "37": 2413,
+            "39": 2152,
+            "41": 2585,
+            "5": 267,
+            "7": 6660,
+            "9": 12481
+          },
+          "maximum": 41,
+          "mean_launches": 19.64954,
+          "only_other": 4339,
+          "only_selected": 929,
+          "p95": 37
+        },
+        "v8": {
+          "BLOCK": 51356,
+          "INC": 48641,
+          "PASS": 3,
+          "above20": 40801,
+          "correct": 51356,
+          "launch_histogram": {
+            "11": 9607,
+            "13": 7365,
+            "15": 6658,
+            "17": 6279,
+            "19": 6120,
+            "21": 5877,
+            "23": 5604,
+            "25": 4935,
+            "27": 4620,
+            "29": 4261,
+            "3": 13,
+            "31": 3857,
+            "33": 3394,
+            "35": 2825,
+            "37": 2345,
+            "39": 3083,
+            "5": 529,
+            "7": 4697,
+            "9": 17931
+          },
+          "maximum": 39,
+          "mean_launches": 18.82696,
+          "mean_upper": 19.071067155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 37
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m2-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "6086e707b90ac31f049707f02c83d8167df66a67a8641d8cffd3f5867afb18e3",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 57160,
+          "INC": 42840,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 57160,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 9223,
+          "only_selected": 12570,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 39612,
+          "INC": 60387,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 39612,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3279,
+          "only_selected": 24174,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 56519,
+          "INC": 43481,
+          "PASS": 0,
+          "above20": 57005,
+          "correct": 56519,
+          "launch_histogram": {
+            "10": 858,
+            "12": 4961,
+            "14": 1733,
+            "16": 14418,
+            "18": 10115,
+            "20": 10796,
+            "22": 10813,
+            "24": 46192,
+            "8": 114
+          },
+          "maximum": 24,
+          "mean_launches": 20.68458,
+          "only_other": 9009,
+          "only_selected": 12997,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 38829,
+          "INC": 61171,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 38829,
+          "launch_histogram": {
+            "10": 1080,
+            "12": 3235,
+            "16": 13213,
+            "18": 10474,
+            "20": 71814,
+            "6": 1,
+            "8": 183
+          },
+          "maximum": 20,
+          "mean_launches": 18.8731,
+          "only_other": 3715,
+          "only_selected": 25393,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 58197,
+          "INC": 41803,
+          "PASS": 0,
+          "above20": 42640,
+          "correct": 58197,
+          "launch_histogram": {
+            "11": 2020,
+            "13": 3466,
+            "15": 4752,
+            "17": 5726,
+            "19": 5805,
+            "21": 5684,
+            "23": 5593,
+            "25": 5091,
+            "27": 4376,
+            "29": 3914,
+            "31": 3387,
+            "33": 3017,
+            "35": 2614,
+            "37": 2278,
+            "39": 2128,
+            "41": 4558,
+            "7": 34859,
+            "9": 732
+          },
+          "maximum": 41,
+          "mean_launches": 18.53936,
+          "only_other": 3789,
+          "only_selected": 6099,
+          "p95": 39
+        },
+        "v8": {
+          "BLOCK": 60507,
+          "INC": 39493,
+          "PASS": 0,
+          "above20": 43132,
+          "correct": 60507,
+          "launch_histogram": {
+            "11": 5101,
+            "13": 5110,
+            "15": 5612,
+            "17": 5926,
+            "19": 6200,
+            "21": 5941,
+            "23": 5664,
+            "25": 5344,
+            "27": 4782,
+            "29": 4103,
+            "31": 3728,
+            "33": 3421,
+            "35": 3117,
+            "37": 2806,
+            "39": 4226,
+            "5": 113,
+            "7": 20354,
+            "9": 8452
+          },
+          "maximum": 39,
+          "mean_launches": 18.873,
+          "mean_upper": 19.117107155980936,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 37
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m2-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "ae6121ef5327058a81ef92c13e5575595b14d0493123cc2ac681c225c7fe037a",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 36,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 21,
+          "PASS": 99979,
+          "above20": 0,
+          "correct": 99979,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 31,
+          "only_selected": 16,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 1,
+          "PASS": 99999,
+          "above20": 15,
+          "correct": 99999,
+          "launch_histogram": {
+            "10": 21315,
+            "12": 45458,
+            "16": 31747,
+            "18": 1031,
+            "20": 146,
+            "22": 12,
+            "24": 3,
+            "8": 288
+          },
+          "maximum": 24,
+          "mean_launches": 12.90716,
+          "only_other": 35,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 10,
+          "PASS": 99990,
+          "above20": 0,
+          "correct": 99990,
+          "launch_histogram": {
+            "10": 32981,
+            "12": 42241,
+            "16": 23543,
+            "18": 833,
+            "20": 110,
+            "8": 292
+          },
+          "maximum": 20,
+          "mean_launches": 12.3292,
+          "only_other": 33,
+          "only_selected": 7,
+          "p95": 16
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 229,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 33857,
+            "13": 17714,
+            "15": 6933,
+            "17": 2172,
+            "19": 677,
+            "21": 174,
+            "23": 39,
+            "25": 13,
+            "27": 3,
+            "7": 2693,
+            "9": 35725
+          },
+          "maximum": 27,
+          "mean_launches": 11.01824,
+          "only_other": 36,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 36,
+          "PASS": 99964,
+          "above20": 295,
+          "correct": 99964,
+          "launch_histogram": {
+            "11": 38493,
+            "13": 23111,
+            "15": 8765,
+            "17": 3155,
+            "19": 907,
+            "21": 214,
+            "23": 59,
+            "25": 17,
+            "27": 4,
+            "29": 1,
+            "7": 505,
+            "9": 24769
+          },
+          "maximum": 29,
+          "mean_launches": 11.59078,
+          "mean_upper": 11.834887155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m2-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "4af0f6b7e6ca9ebd6d5d0f59c578d9dab0e8e6751570722514db93dec721e207",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1562,
+          "PASS": 98438,
+          "above20": 0,
+          "correct": 98438,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 19,
+          "only_selected": 1531,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 16779,
+          "PASS": 83221,
+          "above20": 0,
+          "correct": 83221,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 16729,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 22191,
+          "PASS": 77809,
+          "above20": 74477,
+          "correct": 77809,
+          "launch_histogram": {
+            "16": 312,
+            "18": 5417,
+            "20": 19794,
+            "22": 26300,
+            "24": 48177
+          },
+          "maximum": 24,
+          "mean_launches": 22.33226,
+          "only_other": 1,
+          "only_selected": 22142,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 70666,
+          "PASS": 29334,
+          "above20": 0,
+          "correct": 29334,
+          "launch_histogram": {
+            "16": 881,
+            "18": 7603,
+            "20": 91516
+          },
+          "maximum": 20,
+          "mean_launches": 19.8127,
+          "only_other": 0,
+          "only_selected": 70616,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 63,
+          "PASS": 99937,
+          "above20": 27490,
+          "correct": 99937,
+          "launch_histogram": {
+            "11": 244,
+            "13": 4435,
+            "15": 17202,
+            "17": 26830,
+            "19": 23733,
+            "21": 15581,
+            "23": 7422,
+            "25": 3067,
+            "27": 986,
+            "29": 315,
+            "31": 96,
+            "33": 19,
+            "35": 3,
+            "37": 1,
+            "7": 63,
+            "9": 3
+          },
+          "maximum": 37,
+          "mean_launches": 18.39958,
+          "only_other": 42,
+          "only_selected": 55,
+          "p95": 23
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 50,
+          "PASS": 99950,
+          "above20": 16914,
+          "correct": 99950,
+          "launch_histogram": {
+            "11": 704,
+            "13": 10852,
+            "15": 25514,
+            "17": 27508,
+            "19": 18466,
+            "21": 10030,
+            "23": 4242,
+            "25": 1737,
+            "27": 596,
+            "29": 200,
+            "31": 80,
+            "33": 23,
+            "35": 4,
+            "37": 2,
+            "7": 4,
+            "9": 38
+          },
+          "maximum": 37,
+          "mean_launches": 17.27356,
+          "mean_upper": 17.517667155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m2-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "45be04c8edb48737d858d05adfd617d4ddc6f4a4f1768f68007b7f57ef947627",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 83824,
+          "INC": 16176,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 83824,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 198,
+          "only_selected": 13922,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 67320,
+          "INC": 32680,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 67320,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 129,
+          "only_selected": 30357,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 92765,
+          "INC": 7235,
+          "PASS": 0,
+          "above20": 11265,
+          "correct": 92765,
+          "launch_histogram": {
+            "10": 16083,
+            "12": 16456,
+            "14": 740,
+            "16": 31535,
+            "18": 11577,
+            "20": 7571,
+            "22": 4827,
+            "24": 6438,
+            "6": 119,
+            "8": 4654
+          },
+          "maximum": 24,
+          "mean_launches": 15.3168,
+          "only_other": 417,
+          "only_selected": 5200,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 86776,
+          "INC": 13224,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 86776,
+          "launch_histogram": {
+            "10": 15580,
+            "12": 17478,
+            "16": 28194,
+            "18": 11330,
+            "20": 20652,
+            "6": 124,
+            "8": 6642
+          },
+          "maximum": 20,
+          "mean_launches": 14.875,
+          "only_other": 248,
+          "only_selected": 11020,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 95357,
+          "INC": 4643,
+          "PASS": 0,
+          "above20": 38809,
+          "correct": 95357,
+          "launch_histogram": {
+            "11": 8820,
+            "13": 11833,
+            "15": 11626,
+            "17": 11350,
+            "19": 9716,
+            "21": 8386,
+            "23": 7167,
+            "25": 5660,
+            "27": 4419,
+            "29": 3681,
+            "3": 1,
+            "31": 2857,
+            "33": 2231,
+            "35": 1566,
+            "37": 1127,
+            "39": 724,
+            "41": 991,
+            "5": 155,
+            "7": 2104,
+            "9": 5586
+          },
+          "maximum": 41,
+          "mean_launches": 19.04648,
+          "only_other": 544,
+          "only_selected": 2735,
+          "p95": 33
+        },
+        "v8": {
+          "BLOCK": 97548,
+          "INC": 2452,
+          "PASS": 0,
+          "above20": 34775,
+          "correct": 97548,
+          "launch_histogram": {
+            "11": 11018,
+            "13": 11724,
+            "15": 11010,
+            "17": 9977,
+            "19": 8605,
+            "21": 7143,
+            "23": 5762,
+            "25": 4886,
+            "27": 3790,
+            "29": 3234,
+            "3": 2,
+            "31": 2624,
+            "33": 2195,
+            "35": 1682,
+            "37": 1379,
+            "39": 2080,
+            "5": 388,
+            "7": 4118,
+            "9": 8383
+          },
+          "maximum": 39,
+          "mean_launches": 18.2367,
+          "mean_upper": 18.480807155980933,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 35
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m2-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "148053844872b0e21e06377528eb49c818b0241b61390ae45fdd39fc24cff654",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 99955,
+          "INC": 45,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99955,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 27,
+          "only_selected": 44,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 98169,
+          "INC": 1831,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98169,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 9,
+          "only_selected": 1812,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 99854,
+          "INC": 146,
+          "PASS": 0,
+          "above20": 2447,
+          "correct": 99854,
+          "launch_histogram": {
+            "10": 12052,
+            "12": 15258,
+            "16": 49411,
+            "18": 14760,
+            "20": 6029,
+            "22": 1775,
+            "24": 672,
+            "8": 43
+          },
+          "maximum": 24,
+          "mean_launches": 15.35974,
+          "only_other": 27,
+          "only_selected": 145,
+          "p95": 20
+        },
+        "Tango10": {
+          "BLOCK": 98220,
+          "INC": 1780,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98220,
+          "launch_histogram": {
+            "10": 11848,
+            "12": 18917,
+            "16": 49845,
+            "18": 12782,
+            "20": 6318,
+            "8": 290
+          },
+          "maximum": 20,
+          "mean_launches": 15.0176,
+          "only_other": 18,
+          "only_selected": 1770,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 99691,
+          "INC": 309,
+          "PASS": 0,
+          "above20": 15821,
+          "correct": 99691,
+          "launch_histogram": {
+            "11": 1752,
+            "13": 11299,
+            "15": 24340,
+            "17": 27571,
+            "19": 18868,
+            "21": 9632,
+            "23": 3989,
+            "25": 1465,
+            "27": 471,
+            "29": 164,
+            "31": 69,
+            "33": 22,
+            "35": 7,
+            "37": 2,
+            "7": 309,
+            "9": 40
+          },
+          "maximum": 37,
+          "mean_launches": 17.12282,
+          "only_other": 1,
+          "only_selected": 282,
+          "p95": 23
+        },
+        "v8": {
+          "BLOCK": 99972,
+          "INC": 28,
+          "PASS": 0,
+          "above20": 7819,
+          "correct": 99972,
+          "launch_histogram": {
+            "11": 10944,
+            "13": 24293,
+            "15": 26577,
+            "17": 18731,
+            "19": 10305,
+            "21": 4933,
+            "23": 1858,
+            "25": 673,
+            "27": 243,
+            "29": 81,
+            "31": 24,
+            "33": 5,
+            "35": 2,
+            "7": 6,
+            "9": 1325
+          },
+          "maximum": 35,
+          "mean_launches": 15.34078,
+          "mean_upper": 15.584887155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 21
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m3-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 51,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "fe8315ada69d4cda44312521aefe459ae0fa55c6726db81441452b91e59179cc",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 3369,
+          "PASS": 96631,
+          "above20": 0,
+          "correct": 96631,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 106,
+          "only_selected": 3188,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 12103,
+          "PASS": 87897,
+          "above20": 0,
+          "correct": 87897,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 60,
+          "only_selected": 11876,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 266,
+          "PASS": 99734,
+          "above20": 13895,
+          "correct": 99734,
+          "launch_histogram": {
+            "12": 24085,
+            "16": 18487,
+            "20": 11932,
+            "24": 7058,
+            "28": 3566,
+            "32": 1783,
+            "36": 869,
+            "4": 8990,
+            "40": 619,
+            "8": 22611
+          },
+          "maximum": 40,
+          "mean_launches": 14.2264,
+          "only_other": 118,
+          "only_selected": 97,
+          "p95": 28
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 13053,
+          "PASS": 86947,
+          "above20": 0,
+          "correct": 86947,
+          "launch_histogram": {
+            "12": 24192,
+            "16": 19130,
+            "20": 24527,
+            "4": 9266,
+            "8": 22885
+          },
+          "maximum": 20,
+          "mean_launches": 13.07068,
+          "only_other": 40,
+          "only_selected": 12806,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 2028,
+          "PASS": 97972,
+          "above20": 24323,
+          "correct": 97972,
+          "launch_histogram": {
+            "11": 13693,
+            "13": 14184,
+            "15": 12319,
+            "17": 10537,
+            "19": 8326,
+            "21": 6633,
+            "23": 5113,
+            "25": 3879,
+            "27": 2894,
+            "29": 2058,
+            "31": 1426,
+            "33": 2320,
+            "5": 493,
+            "7": 5134,
+            "9": 10991
+          },
+          "maximum": 33,
+          "mean_launches": 16.06898,
+          "only_other": 54,
+          "only_selected": 1795,
+          "p95": 29
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 287,
+          "PASS": 99713,
+          "above20": 24987,
+          "correct": 99713,
+          "launch_histogram": {
+            "11": 14560,
+            "13": 15979,
+            "15": 13661,
+            "17": 11248,
+            "19": 9064,
+            "21": 6658,
+            "23": 5230,
+            "25": 3849,
+            "27": 2769,
+            "29": 2058,
+            "31": 1544,
+            "33": 1103,
+            "35": 759,
+            "37": 475,
+            "39": 234,
+            "41": 308,
+            "7": 1369,
+            "9": 9132
+          },
+          "maximum": 41,
+          "mean_launches": 16.6894,
+          "mean_upper": 16.933507155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m3-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 51,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "d1dd9916cde6f5090385c5a9c887c3f89e474b2925e84429fda3702f5763dea7",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 15941,
+          "PASS": 84059,
+          "above20": 0,
+          "correct": 84059,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 66,
+          "only_selected": 15360,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 37504,
+          "PASS": 62496,
+          "above20": 0,
+          "correct": 62496,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 17,
+          "only_selected": 36874,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 18425,
+          "PASS": 81575,
+          "above20": 78038,
+          "correct": 81575,
+          "launch_histogram": {
+            "12": 3259,
+            "16": 6809,
+            "20": 10851,
+            "24": 13032,
+            "28": 13961,
+            "32": 12900,
+            "36": 11109,
+            "4": 73,
+            "40": 27036,
+            "8": 970
+          },
+          "maximum": 40,
+          "mean_launches": 29.70964,
+          "only_other": 81,
+          "only_selected": 17859,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 76242,
+          "PASS": 23758,
+          "above20": 0,
+          "correct": 23758,
+          "launch_histogram": {
+            "12": 3715,
+            "16": 7604,
+            "20": 87462,
+            "4": 73,
+            "8": 1146
+          },
+          "maximum": 20,
+          "mean_launches": 19.24944,
+          "only_other": 0,
+          "only_selected": 75595,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 4647,
+          "PASS": 95353,
+          "above20": 41546,
+          "correct": 95353,
+          "launch_histogram": {
+            "11": 8282,
+            "13": 11224,
+            "15": 12099,
+            "17": 11261,
+            "19": 10270,
+            "21": 9172,
+            "23": 7685,
+            "25": 6279,
+            "27": 4969,
+            "29": 4144,
+            "31": 3056,
+            "33": 6241,
+            "5": 20,
+            "7": 982,
+            "9": 4316
+          },
+          "maximum": 33,
+          "mean_launches": 19.32254,
+          "only_other": 137,
+          "only_selected": 4137,
+          "p95": 33
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 647,
+          "PASS": 99353,
+          "above20": 35216,
+          "correct": 99353,
+          "launch_histogram": {
+            "11": 8624,
+            "13": 12980,
+            "15": 14536,
+            "17": 13609,
+            "19": 11843,
+            "21": 9817,
+            "23": 7197,
+            "25": 5142,
+            "27": 3798,
+            "29": 2796,
+            "31": 2043,
+            "33": 1505,
+            "35": 1077,
+            "37": 706,
+            "39": 513,
+            "41": 622,
+            "7": 131,
+            "9": 3061
+          },
+          "maximum": 41,
+          "mean_launches": 18.72672,
+          "mean_upper": 18.970827155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 31
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m3-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "53fffcae1b60a958538153ec88d3f0983c6da8c7bff1fa0cae79fafae9474022",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 78832,
+          "INC": 21168,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 78832,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1258,
+          "only_selected": 11686,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 61627,
+          "INC": 38372,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 61627,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 449,
+          "only_selected": 28082,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 94375,
+          "INC": 5624,
+          "PASS": 1,
+          "above20": 36748,
+          "correct": 94375,
+          "launch_histogram": {
+            "12": 15475,
+            "16": 14354,
+            "20": 12795,
+            "24": 10250,
+            "28": 8028,
+            "32": 5717,
+            "36": 4114,
+            "4": 7480,
+            "40": 8639,
+            "8": 13148
+          },
+          "maximum": 40,
+          "mean_launches": 19.5376,
+          "only_other": 5530,
+          "only_selected": 415,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 64441,
+          "INC": 35558,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 64441,
+          "launch_histogram": {
+            "12": 15148,
+            "16": 14267,
+            "20": 48106,
+            "4": 8141,
+            "8": 14338
+          },
+          "maximum": 20,
+          "mean_launches": 15.19436,
+          "only_other": 289,
+          "only_selected": 25108,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 85201,
+          "INC": 14799,
+          "PASS": 0,
+          "above20": 41646,
+          "correct": 85201,
+          "launch_histogram": {
+            "11": 8326,
+            "13": 11425,
+            "15": 10147,
+            "17": 9900,
+            "19": 8043,
+            "21": 7237,
+            "23": 6273,
+            "25": 5383,
+            "27": 4625,
+            "29": 3852,
+            "3": 8,
+            "31": 3349,
+            "33": 10927,
+            "5": 842,
+            "7": 3385,
+            "9": 6278
+          },
+          "maximum": 33,
+          "mean_launches": 19.29688,
+          "only_other": 943,
+          "only_selected": 5002,
+          "p95": 33
+        },
+        "v8": {
+          "BLOCK": 89260,
+          "INC": 10740,
+          "PASS": 0,
+          "above20": 40308,
+          "correct": 89260,
+          "launch_histogram": {
+            "11": 8486,
+            "13": 9943,
+            "15": 10590,
+            "17": 10209,
+            "19": 8893,
+            "21": 7450,
+            "23": 6441,
+            "25": 5384,
+            "27": 4612,
+            "29": 3675,
+            "31": 3175,
+            "33": 2574,
+            "35": 2109,
+            "37": 1820,
+            "39": 1470,
+            "41": 1598,
+            "5": 1103,
+            "7": 3873,
+            "9": 6595
+          },
+          "maximum": 41,
+          "mean_launches": 19.33618,
+          "mean_upper": 19.580287155980933,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 35
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n100-m3-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "3d67688aabb0c35cde8b5edaf7662af27193faad35326ce40d7469e891cdd439",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 91542,
+          "INC": 8458,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 91542,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 116,
+          "only_selected": 7721,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 75880,
+          "INC": 24120,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 75880,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 49,
+          "only_selected": 23316,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 97081,
+          "INC": 2919,
+          "PASS": 0,
+          "above20": 38998,
+          "correct": 97081,
+          "launch_histogram": {
+            "12": 15117,
+            "16": 16618,
+            "20": 16557,
+            "24": 13055,
+            "28": 9784,
+            "32": 6545,
+            "36": 4168,
+            "4": 3486,
+            "40": 5446,
+            "8": 9224
+          },
+          "maximum": 40,
+          "mean_launches": 20.30768,
+          "only_other": 144,
+          "only_selected": 2210,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 62462,
+          "INC": 37538,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 62462,
+          "launch_histogram": {
+            "12": 14795,
+            "16": 16895,
+            "20": 53681,
+            "4": 4150,
+            "8": 10479
+          },
+          "maximum": 20,
+          "mean_launches": 16.21912,
+          "only_other": 6,
+          "only_selected": 36691,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 97192,
+          "INC": 2808,
+          "PASS": 0,
+          "above20": 31182,
+          "correct": 97192,
+          "launch_histogram": {
+            "11": 10210,
+            "13": 13608,
+            "15": 13899,
+            "17": 12864,
+            "19": 11009,
+            "21": 8828,
+            "23": 6580,
+            "25": 4865,
+            "27": 3560,
+            "29": 2385,
+            "31": 1751,
+            "33": 3213,
+            "5": 121,
+            "7": 1542,
+            "9": 5565
+          },
+          "maximum": 33,
+          "mean_launches": 17.7099,
+          "only_other": 100,
+          "only_selected": 2055,
+          "p95": 29
+        },
+        "v8": {
+          "BLOCK": 99147,
+          "INC": 853,
+          "PASS": 0,
+          "above20": 28023,
+          "correct": 99147,
+          "launch_histogram": {
+            "11": 12393,
+            "13": 14583,
+            "15": 13974,
+            "17": 11918,
+            "19": 9620,
+            "21": 7486,
+            "23": 5674,
+            "25": 4234,
+            "27": 3071,
+            "29": 2258,
+            "31": 1656,
+            "33": 1178,
+            "35": 845,
+            "37": 646,
+            "39": 464,
+            "41": 511,
+            "5": 188,
+            "7": 1956,
+            "9": 7345
+          },
+          "maximum": 41,
+          "mean_launches": 17.26326,
+          "mean_upper": 17.507367155980933,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 31
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m3-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "2b8d6f0db601458de46829e1482d16464056f09981a15d899be413ef888b113d",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 6763,
+            "16": 89,
+            "4": 27884,
+            "8": 65264
+          },
+          "maximum": 16,
+          "mean_launches": 7.16228,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 3805,
+            "16": 40,
+            "4": 27884,
+            "8": 68271
+          },
+          "maximum": 16,
+          "mean_launches": 7.04004,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 9466,
+            "13": 1066,
+            "15": 98,
+            "17": 7,
+            "19": 2,
+            "7": 42749,
+            "9": 46612
+          },
+          "maximum": 19,
+          "mean_launches": 8.38362,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 49844,
+            "13": 8739,
+            "15": 697,
+            "17": 44,
+            "19": 5,
+            "7": 2,
+            "9": 40669
+          },
+          "maximum": 19,
+          "mean_launches": 10.39224,
+          "mean_upper": 10.636347155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m3-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "09d88efe99c98b1a7c9b02a76d5a5dfb08e86eee896441d4e7eabaa132c4d068",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 169,
+          "PASS": 99831,
+          "above20": 0,
+          "correct": 99831,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 169,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 1,
+          "PASS": 99999,
+          "above20": 57689,
+          "correct": 99999,
+          "launch_histogram": {
+            "12": 223,
+            "16": 7788,
+            "20": 34300,
+            "24": 38443,
+            "28": 16625,
+            "32": 2361,
+            "36": 244,
+            "40": 16
+          },
+          "maximum": 40,
+          "mean_launches": 22.86392,
+          "only_other": 0,
+          "only_selected": 1,
+          "p95": 28
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 50931,
+          "PASS": 49069,
+          "above20": 0,
+          "correct": 49069,
+          "launch_histogram": {
+            "12": 332,
+            "16": 10188,
+            "20": 89480
+          },
+          "maximum": 20,
+          "mean_launches": 19.56592,
+          "only_other": 0,
+          "only_selected": 50931,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 14,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 23532,
+            "13": 51403,
+            "15": 21333,
+            "17": 3033,
+            "19": 314,
+            "21": 13,
+            "23": 1,
+            "9": 371
+          },
+          "maximum": 23,
+          "mean_launches": 13.08248,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 56,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 9984,
+            "13": 52219,
+            "15": 30289,
+            "17": 6732,
+            "19": 697,
+            "21": 53,
+            "23": 3,
+            "9": 23
+          },
+          "maximum": 23,
+          "mean_launches": 13.72082,
+          "mean_upper": 13.964927155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 17
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m3-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "0cca25ecb542d55d69cdb3fdd1991bd7f58eb54c1e0c27e3fc59aeb26fcfb9f8",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 96491,
+          "INC": 3509,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 96491,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 6,
+          "only_selected": 3452,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 87511,
+          "INC": 12489,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 87511,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3,
+          "only_selected": 12429,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 99978,
+          "INC": 22,
+          "PASS": 0,
+          "above20": 4345,
+          "correct": 99978,
+          "launch_histogram": {
+            "12": 22909,
+            "16": 12629,
+            "20": 5991,
+            "24": 2553,
+            "28": 1068,
+            "32": 453,
+            "36": 174,
+            "4": 24287,
+            "40": 97,
+            "8": 29839
+          },
+          "maximum": 40,
+          "mean_launches": 10.48468,
+          "only_other": 43,
+          "only_selected": 2,
+          "p95": 20
+        },
+        "Tango10": {
+          "BLOCK": 95789,
+          "INC": 4211,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 95789,
+          "launch_histogram": {
+            "12": 20196,
+            "16": 11981,
+            "20": 9604,
+            "4": 24306,
+            "8": 33913
+          },
+          "maximum": 20,
+          "mean_launches": 9.94656,
+          "only_other": 1,
+          "only_selected": 4149,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 98852,
+          "INC": 1148,
+          "PASS": 0,
+          "above20": 10885,
+          "correct": 98852,
+          "launch_histogram": {
+            "11": 17992,
+            "13": 15266,
+            "15": 11375,
+            "17": 8281,
+            "19": 5455,
+            "21": 3829,
+            "23": 2544,
+            "25": 1641,
+            "27": 1116,
+            "29": 711,
+            "3": 1,
+            "31": 442,
+            "33": 602,
+            "5": 1225,
+            "7": 11588,
+            "9": 17932
+          },
+          "maximum": 33,
+          "mean_launches": 13.24314,
+          "only_other": 2,
+          "only_selected": 1087,
+          "p95": 23
+        },
+        "v8": {
+          "BLOCK": 99937,
+          "INC": 63,
+          "PASS": 0,
+          "above20": 10704,
+          "correct": 99937,
+          "launch_histogram": {
+            "11": 18070,
+            "13": 15706,
+            "15": 11771,
+            "17": 8467,
+            "19": 5546,
+            "21": 3695,
+            "23": 2425,
+            "25": 1532,
+            "27": 1021,
+            "29": 711,
+            "31": 417,
+            "33": 323,
+            "35": 225,
+            "37": 140,
+            "39": 116,
+            "41": 99,
+            "5": 2528,
+            "7": 10386,
+            "9": 16822
+          },
+          "maximum": 41,
+          "mean_launches": 13.30646,
+          "mean_upper": 13.550567155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 23
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n100-m3-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "8342c8e309d143d3dfbf5dbfd708afe963a4254228e6b798ad3aca8100a4dc03",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 20,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 38555,
+            "16": 8128,
+            "20": 763,
+            "24": 20,
+            "4": 8875,
+            "8": 43659
+          },
+          "maximum": 24,
+          "mean_launches": 9.9322,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "Tango10": {
+          "BLOCK": 99981,
+          "INC": 19,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99981,
+          "launch_histogram": {
+            "12": 35023,
+            "16": 5613,
+            "20": 477,
+            "4": 8875,
+            "8": 50012
+          },
+          "maximum": 20,
+          "mean_launches": 9.5522,
+          "only_other": 0,
+          "only_selected": 19,
+          "p95": 16
+        },
+        "v7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 39,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 43831,
+            "13": 35777,
+            "15": 9260,
+            "17": 1613,
+            "19": 300,
+            "21": 37,
+            "23": 2,
+            "7": 78,
+            "9": 9102
+          },
+          "maximum": 23,
+          "mean_launches": 12.0255,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "v8": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 8,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 43467,
+            "13": 33452,
+            "15": 9147,
+            "17": 1410,
+            "19": 144,
+            "21": 7,
+            "23": 1,
+            "7": 86,
+            "9": 12286
+          },
+          "maximum": 23,
+          "mean_launches": 11.8827,
+          "mean_upper": 12.126807155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m2-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "bf616d9f14d9846b9e001e19efbdfbbc8ea6fe64c79809e397b28eb774846fad",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 5666,
+          "PASS": 94334,
+          "above20": 0,
+          "correct": 94334,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 142,
+          "only_selected": 5284,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 16291,
+          "PASS": 83709,
+          "above20": 0,
+          "correct": 83709,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 81,
+          "only_selected": 15848,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 546,
+          "PASS": 99454,
+          "above20": 16525,
+          "correct": 99454,
+          "launch_histogram": {
+            "12": 22562,
+            "16": 17687,
+            "20": 12540,
+            "24": 7435,
+            "28": 4307,
+            "32": 2360,
+            "36": 1267,
+            "4": 10074,
+            "40": 1156,
+            "8": 20612
+          },
+          "maximum": 40,
+          "mean_launches": 14.76136,
+          "only_other": 138,
+          "only_selected": 160,
+          "p95": 28
+        },
+        "Tango10": {
+          "BLOCK": 22,
+          "INC": 9542,
+          "PASS": 90436,
+          "above20": 0,
+          "correct": 90436,
+          "launch_histogram": {
+            "12": 22765,
+            "16": 15010,
+            "20": 18485,
+            "4": 17304,
+            "8": 26436
+          },
+          "maximum": 20,
+          "mean_launches": 11.63744,
+          "only_other": 70,
+          "only_selected": 9110,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 1713,
+          "PASS": 98287,
+          "above20": 26457,
+          "correct": 98287,
+          "launch_histogram": {
+            "11": 12642,
+            "13": 14053,
+            "15": 12675,
+            "17": 11013,
+            "19": 8684,
+            "21": 6972,
+            "23": 5436,
+            "25": 4096,
+            "27": 3062,
+            "29": 2295,
+            "31": 1649,
+            "33": 1165,
+            "35": 805,
+            "37": 482,
+            "39": 245,
+            "41": 250,
+            "5": 590,
+            "7": 4438,
+            "9": 9448
+          },
+          "maximum": 41,
+          "mean_launches": 16.61588,
+          "only_other": 158,
+          "only_selected": 1347,
+          "p95": 29
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 524,
+          "PASS": 99476,
+          "above20": 24009,
+          "correct": 99476,
+          "launch_histogram": {
+            "11": 14397,
+            "13": 14199,
+            "15": 12082,
+            "17": 9661,
+            "19": 7677,
+            "21": 5805,
+            "23": 4633,
+            "25": 3418,
+            "27": 2656,
+            "29": 2073,
+            "31": 1640,
+            "33": 1236,
+            "35": 960,
+            "37": 674,
+            "39": 396,
+            "41": 518,
+            "5": 663,
+            "7": 5650,
+            "9": 11662
+          },
+          "maximum": 41,
+          "mean_launches": 16.14698,
+          "mean_upper": 16.391087155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 31
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m2-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "96d09d3a2f719f8dd4377b30f684817b08682c8810a2d9d342e01bc4c79e2d2b",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 12388,
+          "PASS": 87612,
+          "above20": 0,
+          "correct": 87612,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 77,
+          "only_selected": 11389,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 30718,
+          "PASS": 69282,
+          "above20": 0,
+          "correct": 69282,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 42,
+          "only_selected": 29684,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 17070,
+          "PASS": 82930,
+          "above20": 72504,
+          "correct": 82930,
+          "launch_histogram": {
+            "12": 5022,
+            "16": 8550,
+            "20": 11482,
+            "24": 13160,
+            "28": 12818,
+            "32": 11838,
+            "36": 9947,
+            "4": 402,
+            "40": 24741,
+            "8": 2040
+          },
+          "maximum": 40,
+          "mean_launches": 28.45924,
+          "only_other": 43,
+          "only_selected": 16037,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 54021,
+          "PASS": 45979,
+          "above20": 0,
+          "correct": 45979,
+          "launch_histogram": {
+            "12": 10288,
+            "16": 13922,
+            "20": 69059,
+            "4": 1340,
+            "8": 5391
+          },
+          "maximum": 20,
+          "mean_launches": 17.75876,
+          "only_other": 5,
+          "only_selected": 52950,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 2026,
+          "PASS": 97974,
+          "above20": 40348,
+          "correct": 97974,
+          "launch_histogram": {
+            "11": 8344,
+            "13": 11414,
+            "15": 11785,
+            "17": 11479,
+            "19": 10112,
+            "21": 8861,
+            "23": 7288,
+            "25": 6058,
+            "27": 4852,
+            "29": 3870,
+            "31": 3018,
+            "33": 2332,
+            "35": 1575,
+            "37": 1038,
+            "39": 595,
+            "41": 861,
+            "5": 130,
+            "7": 1529,
+            "9": 4859
+          },
+          "maximum": 41,
+          "mean_launches": 19.30236,
+          "only_other": 206,
+          "only_selected": 1156,
+          "p95": 33
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 1076,
+          "PASS": 98924,
+          "above20": 33067,
+          "correct": 98924,
+          "launch_histogram": {
+            "11": 10604,
+            "13": 13135,
+            "15": 13264,
+            "17": 12174,
+            "19": 10220,
+            "21": 8229,
+            "23": 6301,
+            "25": 4859,
+            "27": 3585,
+            "29": 2631,
+            "31": 2083,
+            "33": 1555,
+            "35": 1171,
+            "37": 958,
+            "39": 800,
+            "41": 895,
+            "5": 23,
+            "7": 1583,
+            "9": 5930
+          },
+          "maximum": 41,
+          "mean_launches": 18.24578,
+          "mean_upper": 18.489887155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 33
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m2-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "47b0d431c1ee6ec44b0e0ce43a1a0c215434e6bd94381c8b913682067992da16",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 81254,
+          "INC": 18746,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 81254,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 662,
+          "only_selected": 13019,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 65306,
+          "INC": 34692,
+          "PASS": 2,
+          "above20": 0,
+          "correct": 65306,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 357,
+          "only_selected": 28662,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 94232,
+          "INC": 5765,
+          "PASS": 3,
+          "above20": 37030,
+          "correct": 94232,
+          "launch_histogram": {
+            "12": 15005,
+            "16": 14512,
+            "20": 12522,
+            "24": 10207,
+            "28": 8012,
+            "32": 5826,
+            "36": 4272,
+            "4": 7799,
+            "40": 8713,
+            "8": 13132
+          },
+          "maximum": 40,
+          "mean_launches": 19.56992,
+          "only_other": 1769,
+          "only_selected": 1148,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 74274,
+          "INC": 25713,
+          "PASS": 13,
+          "above20": 0,
+          "correct": 74274,
+          "launch_histogram": {
+            "12": 17306,
+            "16": 14619,
+            "20": 37189,
+            "4": 12823,
+            "8": 18063
+          },
+          "maximum": 20,
+          "mean_launches": 13.81152,
+          "only_other": 220,
+          "only_selected": 19557,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 93318,
+          "INC": 6682,
+          "PASS": 0,
+          "above20": 39234,
+          "correct": 93318,
+          "launch_histogram": {
+            "11": 8621,
+            "13": 11824,
+            "15": 10888,
+            "17": 10506,
+            "19": 8729,
+            "21": 7480,
+            "23": 6404,
+            "25": 5291,
+            "27": 4612,
+            "29": 3570,
+            "3": 3,
+            "31": 2949,
+            "33": 2387,
+            "35": 1910,
+            "37": 1586,
+            "39": 1295,
+            "41": 1750,
+            "5": 1166,
+            "7": 3073,
+            "9": 5956
+          },
+          "maximum": 41,
+          "mean_launches": 19.19948,
+          "only_other": 1469,
+          "only_selected": 1762,
+          "p95": 35
+        },
+        "v8": {
+          "BLOCK": 93611,
+          "INC": 6389,
+          "PASS": 0,
+          "above20": 38353,
+          "correct": 93611,
+          "launch_histogram": {
+            "11": 9597,
+            "13": 9741,
+            "15": 9337,
+            "17": 8555,
+            "19": 7348,
+            "21": 6359,
+            "23": 5511,
+            "25": 4562,
+            "27": 5799,
+            "29": 3700,
+            "3": 89,
+            "31": 3056,
+            "33": 2437,
+            "35": 2109,
+            "37": 1701,
+            "39": 1437,
+            "41": 1682,
+            "5": 2909,
+            "7": 5871,
+            "9": 8200
+          },
+          "maximum": 41,
+          "mean_launches": 18.6214,
+          "mean_upper": 18.865507155980936,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 35
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m2-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "c1c409db278bc9a3838d7cce1ac35d8136e93f0fb7507feb1ea01c1b1c3edf10",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 91358,
+          "INC": 8642,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 91358,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 104,
+          "only_selected": 7687,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 76906,
+          "INC": 23094,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 76906,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 44,
+          "only_selected": 22079,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 96234,
+          "INC": 3766,
+          "PASS": 0,
+          "above20": 38937,
+          "correct": 96234,
+          "launch_histogram": {
+            "12": 14870,
+            "16": 16255,
+            "20": 14889,
+            "24": 12385,
+            "28": 9439,
+            "32": 6327,
+            "36": 4307,
+            "4": 4818,
+            "40": 6479,
+            "8": 10231
+          },
+          "maximum": 40,
+          "mean_launches": 20.15628,
+          "only_other": 208,
+          "only_selected": 2915,
+          "p95": 40
+        },
+        "Tango10": {
+          "BLOCK": 74814,
+          "INC": 25186,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 74814,
+          "launch_histogram": {
+            "12": 18833,
+            "16": 17228,
+            "20": 38924,
+            "4": 9014,
+            "8": 16001
+          },
+          "maximum": 20,
+          "mean_launches": 14.44188,
+          "only_other": 17,
+          "only_selected": 24144,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 98275,
+          "INC": 1725,
+          "PASS": 0,
+          "above20": 30529,
+          "correct": 98275,
+          "launch_histogram": {
+            "11": 9878,
+            "13": 13577,
+            "15": 13938,
+            "17": 12916,
+            "19": 11017,
+            "21": 8564,
+            "23": 6472,
+            "25": 4811,
+            "27": 3533,
+            "29": 2469,
+            "31": 1690,
+            "33": 1100,
+            "35": 752,
+            "37": 513,
+            "39": 305,
+            "41": 320,
+            "5": 829,
+            "7": 1916,
+            "9": 5400
+          },
+          "maximum": 41,
+          "mean_launches": 17.64254,
+          "only_other": 316,
+          "only_selected": 982,
+          "p95": 29
+        },
+        "v8": {
+          "BLOCK": 98941,
+          "INC": 1059,
+          "PASS": 0,
+          "above20": 22055,
+          "correct": 98941,
+          "launch_histogram": {
+            "11": 14678,
+            "13": 14384,
+            "15": 12769,
+            "17": 10040,
+            "19": 7921,
+            "21": 5813,
+            "23": 4448,
+            "25": 3190,
+            "27": 2345,
+            "29": 1796,
+            "31": 1255,
+            "33": 929,
+            "35": 697,
+            "37": 579,
+            "39": 442,
+            "41": 561,
+            "5": 1402,
+            "7": 5470,
+            "9": 11281
+          },
+          "maximum": 41,
+          "mean_launches": 15.83138,
+          "mean_upper": 16.075487155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 29
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m2-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "f0dee77bc28df6229341a96da2d7ad915531281da9054c5d9415662e323af0cd",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 7137,
+            "16": 106,
+            "20": 1,
+            "4": 20579,
+            "8": 72177
+          },
+          "maximum": 20,
+          "mean_launches": 7.47092,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 1614,
+            "16": 11,
+            "4": 46817,
+            "8": 51558
+          },
+          "maximum": 16,
+          "mean_launches": 6.19276,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 7675,
+            "13": 875,
+            "15": 61,
+            "17": 1,
+            "5": 602,
+            "7": 52278,
+            "9": 38508
+          },
+          "maximum": 17,
+          "mean_launches": 8.1226,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 7737,
+            "13": 801,
+            "15": 37,
+            "17": 3,
+            "5": 325,
+            "7": 50943,
+            "9": 40154
+          },
+          "maximum": 17,
+          "mean_launches": 8.15738,
+          "mean_upper": 8.401487155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m2-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "4f5c9a085b1aca8e3c62cc2754550c9764064db0f3916139f984103b391719d8",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 31,
+          "PASS": 99969,
+          "above20": 0,
+          "correct": 99969,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 31,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 42243,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 1371,
+            "16": 16018,
+            "20": 40365,
+            "24": 30086,
+            "28": 10146,
+            "32": 1852,
+            "36": 151,
+            "40": 8,
+            "8": 3
+          },
+          "maximum": 40,
+          "mean_launches": 21.51236,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 28
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 9331,
+          "PASS": 90669,
+          "above20": 0,
+          "correct": 90669,
+          "launch_histogram": {
+            "12": 15017,
+            "16": 42760,
+            "20": 41885,
+            "8": 338
+          },
+          "maximum": 20,
+          "mean_launches": 17.04768,
+          "only_other": 0,
+          "only_selected": 9331,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 3,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 40901,
+            "13": 41227,
+            "15": 12058,
+            "17": 1653,
+            "19": 132,
+            "21": 3,
+            "9": 4026
+          },
+          "maximum": 21,
+          "mean_launches": 12.33638,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 20,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 44525,
+            "13": 35100,
+            "15": 10349,
+            "17": 1800,
+            "19": 217,
+            "21": 20,
+            "9": 7989
+          },
+          "maximum": 21,
+          "mean_launches": 12.08354,
+          "mean_upper": 12.327647155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m2-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 51,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "46538d6d25049cedd941b423bc748d32160f9c6dda427c1fff6ec2e4aaaa4961",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 98590,
+          "INC": 1410,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98590,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 3,
+          "only_selected": 1399,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 92614,
+          "INC": 7386,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 92614,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 1,
+          "only_selected": 7373,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 99986,
+          "INC": 14,
+          "PASS": 0,
+          "above20": 3869,
+          "correct": 99986,
+          "launch_histogram": {
+            "12": 24505,
+            "16": 13209,
+            "20": 6054,
+            "24": 2471,
+            "28": 941,
+            "32": 301,
+            "36": 105,
+            "4": 21156,
+            "40": 51,
+            "8": 31207
+          },
+          "maximum": 40,
+          "mean_launches": 10.61868,
+          "only_other": 3,
+          "only_selected": 3,
+          "p95": 20
+        },
+        "Tango10": {
+          "BLOCK": 98157,
+          "INC": 1842,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 98157,
+          "launch_histogram": {
+            "12": 20336,
+            "16": 8979,
+            "20": 5428,
+            "4": 32664,
+            "8": 32593
+          },
+          "maximum": 20,
+          "mean_launches": 8.87656,
+          "only_other": 1,
+          "only_selected": 1830,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 99605,
+          "INC": 395,
+          "PASS": 0,
+          "above20": 6935,
+          "correct": 99605,
+          "launch_histogram": {
+            "11": 19013,
+            "13": 14575,
+            "15": 9775,
+            "17": 6588,
+            "19": 4154,
+            "21": 2684,
+            "23": 1624,
+            "25": 1060,
+            "27": 638,
+            "29": 389,
+            "31": 257,
+            "33": 147,
+            "35": 64,
+            "37": 39,
+            "39": 21,
+            "41": 12,
+            "5": 1910,
+            "7": 15491,
+            "9": 21559
+          },
+          "maximum": 41,
+          "mean_launches": 12.14718,
+          "only_other": 0,
+          "only_selected": 381,
+          "p95": 21
+        },
+        "v8": {
+          "BLOCK": 99986,
+          "INC": 14,
+          "PASS": 0,
+          "above20": 7363,
+          "correct": 99986,
+          "launch_histogram": {
+            "11": 17586,
+            "13": 13597,
+            "15": 9206,
+            "17": 6204,
+            "19": 4163,
+            "21": 2734,
+            "23": 1659,
+            "25": 1100,
+            "27": 733,
+            "29": 443,
+            "3": 1,
+            "31": 300,
+            "33": 174,
+            "35": 101,
+            "37": 57,
+            "39": 39,
+            "41": 23,
+            "5": 3617,
+            "7": 17344,
+            "9": 20919
+          },
+          "maximum": 41,
+          "mean_launches": 11.99488,
+          "mean_upper": 12.238987155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 21
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m2-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "3c1420b9638cd8cc80e793f01fd09a2295f3beb8c4b831c19b2bdb106b0e2a46",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 48,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 38677,
+            "16": 9696,
+            "20": 915,
+            "24": 48,
+            "4": 11907,
+            "8": 38757
+          },
+          "maximum": 24,
+          "mean_launches": 9.96396,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "Tango10": {
+          "BLOCK": 99997,
+          "INC": 3,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99997,
+          "launch_histogram": {
+            "12": 23737,
+            "16": 2624,
+            "20": 133,
+            "4": 22030,
+            "8": 51476
+          },
+          "maximum": 20,
+          "mean_launches": 8.29416,
+          "only_other": 0,
+          "only_selected": 3,
+          "p95": 12
+        },
+        "v7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 18,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 41837,
+            "13": 16541,
+            "15": 3640,
+            "17": 583,
+            "19": 120,
+            "21": 16,
+            "23": 2,
+            "7": 3101,
+            "9": 34160
+          },
+          "maximum": 23,
+          "mean_launches": 10.7156,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        },
+        "v8": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 2,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 37637,
+            "13": 11081,
+            "15": 1848,
+            "17": 204,
+            "19": 22,
+            "21": 2,
+            "7": 5848,
+            "9": 43358
+          },
+          "maximum": 21,
+          "mean_launches": 10.20866,
+          "mean_upper": 10.452767155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m3-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "a98bd4123d39e0d19e1bdefa8d950e6399c074756e210e5774fdd5ad3df083ca",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 59,
+          "PASS": 99941,
+          "above20": 0,
+          "correct": 99941,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 19,
+          "only_selected": 58,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1060,
+          "PASS": 98940,
+          "above20": 0,
+          "correct": 98940,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 10,
+          "only_selected": 1050,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 236,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 17047,
+            "16": 4552,
+            "20": 938,
+            "24": 193,
+            "28": 38,
+            "32": 5,
+            "4": 34044,
+            "8": 43183
+          },
+          "maximum": 32,
+          "mean_launches": 7.83652,
+          "only_other": 20,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 129,
+          "PASS": 99871,
+          "above20": 0,
+          "correct": 99871,
+          "launch_histogram": {
+            "12": 13435,
+            "16": 3287,
+            "20": 717,
+            "4": 40861,
+            "8": 41700
+          },
+          "maximum": 20,
+          "mean_launches": 7.25196,
+          "only_other": 16,
+          "only_selected": 125,
+          "p95": 12
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 37,
+          "PASS": 99963,
+          "above20": 1082,
+          "correct": 99963,
+          "launch_histogram": {
+            "11": 11364,
+            "13": 5986,
+            "15": 3175,
+            "17": 1664,
+            "19": 881,
+            "21": 492,
+            "23": 236,
+            "25": 139,
+            "27": 101,
+            "29": 57,
+            "3": 3040,
+            "31": 29,
+            "33": 15,
+            "35": 6,
+            "37": 4,
+            "39": 3,
+            "5": 25129,
+            "7": 28072,
+            "9": 19607
+          },
+          "maximum": 39,
+          "mean_launches": 8.2869,
+          "only_other": 18,
+          "only_selected": 35,
+          "p95": 15
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 20,
+          "PASS": 99980,
+          "above20": 1295,
+          "correct": 99980,
+          "launch_histogram": {
+            "11": 13644,
+            "13": 7005,
+            "15": 3456,
+            "17": 1827,
+            "19": 974,
+            "21": 573,
+            "23": 302,
+            "25": 193,
+            "27": 104,
+            "29": 47,
+            "31": 35,
+            "33": 25,
+            "35": 6,
+            "37": 7,
+            "39": 3,
+            "5": 15580,
+            "7": 31938,
+            "9": 24281
+          },
+          "maximum": 39,
+          "mean_launches": 8.9302,
+          "mean_upper": 9.174307155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 15
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m3-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "d82a8dd17228c02662facde7d0733757c1c9dbc3a4577270868431a18db5ee9b",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 315,
+          "PASS": 99685,
+          "above20": 0,
+          "correct": 99685,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 34,
+          "only_selected": 305,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 3502,
+          "PASS": 96498,
+          "above20": 0,
+          "correct": 96498,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 14,
+          "only_selected": 3472,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 73,
+          "PASS": 99927,
+          "above20": 19569,
+          "correct": 99927,
+          "launch_histogram": {
+            "12": 22930,
+            "16": 26422,
+            "20": 20252,
+            "24": 11361,
+            "28": 5108,
+            "32": 2101,
+            "36": 667,
+            "4": 1150,
+            "40": 332,
+            "8": 9677
+          },
+          "maximum": 40,
+          "mean_launches": 17.0518,
+          "only_other": 41,
+          "only_selected": 70,
+          "p95": 28
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 12457,
+          "PASS": 87543,
+          "above20": 0,
+          "correct": 87543,
+          "launch_histogram": {
+            "12": 28017,
+            "16": 25503,
+            "20": 29258,
+            "4": 2615,
+            "8": 14607
+          },
+          "maximum": 20,
+          "mean_launches": 14.56728,
+          "only_other": 12,
+          "only_selected": 12425,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 52,
+          "PASS": 99948,
+          "above20": 10899,
+          "correct": 99948,
+          "launch_histogram": {
+            "11": 17459,
+            "13": 17927,
+            "15": 15010,
+            "17": 11093,
+            "19": 7044,
+            "21": 4276,
+            "23": 2554,
+            "25": 1606,
+            "27": 960,
+            "29": 610,
+            "31": 449,
+            "33": 228,
+            "35": 127,
+            "37": 53,
+            "39": 36,
+            "5": 1745,
+            "7": 6336,
+            "9": 12487
+          },
+          "maximum": 39,
+          "mean_launches": 13.99678,
+          "only_other": 35,
+          "only_selected": 43,
+          "p95": 23
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 44,
+          "PASS": 99956,
+          "above20": 3346,
+          "correct": 99956,
+          "launch_histogram": {
+            "11": 22334,
+            "13": 16035,
+            "15": 9593,
+            "17": 5362,
+            "19": 2873,
+            "21": 1514,
+            "23": 826,
+            "25": 459,
+            "27": 250,
+            "29": 156,
+            "31": 77,
+            "33": 24,
+            "35": 24,
+            "37": 9,
+            "39": 7,
+            "5": 3019,
+            "7": 14016,
+            "9": 23422
+          },
+          "maximum": 39,
+          "mean_launches": 11.45936,
+          "mean_upper": 11.703467155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 19
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m3-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "57906e7e7679e370b3a80a8c7bf9fb09de2f081d25f7f06a1151d97d0bb08ee6",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 97539,
+          "INC": 2461,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 97539,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 102,
+          "only_selected": 2281,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 89909,
+          "INC": 10091,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 89909,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 47,
+          "only_selected": 9856,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 99960,
+          "INC": 39,
+          "PASS": 1,
+          "above20": 5451,
+          "correct": 99960,
+          "launch_histogram": {
+            "12": 23221,
+            "16": 13449,
+            "20": 6847,
+            "24": 3129,
+            "28": 1391,
+            "32": 575,
+            "36": 234,
+            "4": 20959,
+            "40": 122,
+            "8": 30073
+          },
+          "maximum": 40,
+          "mean_launches": 11.00944,
+          "only_other": 243,
+          "only_selected": 1,
+          "p95": 24
+        },
+        "Tango10": {
+          "BLOCK": 96174,
+          "INC": 3825,
+          "PASS": 1,
+          "above20": 0,
+          "correct": 96174,
+          "launch_histogram": {
+            "12": 21587,
+            "16": 11544,
+            "20": 9274,
+            "4": 26310,
+            "8": 31285
+          },
+          "maximum": 20,
+          "mean_launches": 9.84748,
+          "only_other": 50,
+          "only_selected": 3594,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 99256,
+          "INC": 743,
+          "PASS": 1,
+          "above20": 10977,
+          "correct": 99256,
+          "launch_histogram": {
+            "11": 16257,
+            "13": 13822,
+            "15": 10101,
+            "17": 7504,
+            "19": 5166,
+            "21": 3635,
+            "23": 2517,
+            "25": 1673,
+            "27": 1176,
+            "29": 792,
+            "3": 110,
+            "31": 537,
+            "33": 302,
+            "35": 191,
+            "37": 82,
+            "39": 72,
+            "5": 5453,
+            "7": 13339,
+            "9": 17271
+          },
+          "maximum": 39,
+          "mean_launches": 12.82068,
+          "only_other": 165,
+          "only_selected": 627,
+          "p95": 23
+        },
+        "v8": {
+          "BLOCK": 99718,
+          "INC": 282,
+          "PASS": 0,
+          "above20": 11563,
+          "correct": 99718,
+          "launch_histogram": {
+            "11": 13259,
+            "13": 10652,
+            "15": 8064,
+            "17": 5875,
+            "19": 4374,
+            "21": 3235,
+            "23": 2373,
+            "25": 1675,
+            "27": 1194,
+            "29": 922,
+            "3": 2642,
+            "31": 672,
+            "33": 518,
+            "35": 385,
+            "37": 274,
+            "39": 315,
+            "5": 12111,
+            "7": 15709,
+            "9": 15751
+          },
+          "maximum": 39,
+          "mean_launches": 12.05658,
+          "mean_upper": 12.300687155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 25
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-oa-tool-n200-m3-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "8484e4112fc209800c4accfcb758dd0bea4f281bed1d5686cf05132647853a9d",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 99874,
+          "INC": 126,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99874,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 13,
+          "only_selected": 120,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 98106,
+          "INC": 1894,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98106,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 3,
+          "only_selected": 1878,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 99998,
+          "INC": 2,
+          "PASS": 0,
+          "above20": 2714,
+          "correct": 99998,
+          "launch_histogram": {
+            "12": 29069,
+            "16": 15502,
+            "20": 6140,
+            "24": 1971,
+            "28": 544,
+            "32": 150,
+            "36": 34,
+            "4": 14378,
+            "40": 15,
+            "8": 32197
+          },
+          "maximum": 40,
+          "mean_launches": 11.03908,
+          "only_other": 17,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "Tango10": {
+          "BLOCK": 98330,
+          "INC": 1670,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98330,
+          "launch_histogram": {
+            "12": 26695,
+            "16": 12316,
+            "20": 5951,
+            "4": 19394,
+            "8": 35644
+          },
+          "maximum": 20,
+          "mean_launches": 9.99144,
+          "only_other": 4,
+          "only_selected": 1655,
+          "p95": 20
+        },
+        "v7": {
+          "BLOCK": 99973,
+          "INC": 27,
+          "PASS": 0,
+          "above20": 2233,
+          "correct": 99973,
+          "launch_histogram": {
+            "11": 23865,
+            "13": 15985,
+            "15": 9117,
+            "17": 4829,
+            "19": 2388,
+            "21": 1190,
+            "23": 570,
+            "25": 258,
+            "27": 131,
+            "29": 48,
+            "31": 19,
+            "33": 8,
+            "35": 5,
+            "37": 4,
+            "5": 3172,
+            "7": 13741,
+            "9": 24670
+          },
+          "maximum": 37,
+          "mean_launches": 11.19272,
+          "only_other": 14,
+          "only_selected": 22,
+          "p95": 17
+        },
+        "v8": {
+          "BLOCK": 99981,
+          "INC": 19,
+          "PASS": 0,
+          "above20": 1918,
+          "correct": 99981,
+          "launch_histogram": {
+            "11": 18238,
+            "13": 10492,
+            "15": 5763,
+            "17": 2960,
+            "19": 1697,
+            "21": 942,
+            "23": 475,
+            "25": 253,
+            "27": 127,
+            "29": 54,
+            "3": 1615,
+            "31": 32,
+            "33": 19,
+            "35": 6,
+            "37": 7,
+            "39": 3,
+            "5": 9469,
+            "7": 22524,
+            "9": 25324
+          },
+          "maximum": 39,
+          "mean_launches": 9.88028,
+          "mean_upper": 10.124387155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 17
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m3-identical",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "fc91bf7111414f14d34dd5f7b11248d2f4313abd0cb8cc6584c6777e56ffd1b9",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "4": 90095,
+            "8": 9905
+          },
+          "maximum": 8,
+          "mean_launches": 4.3962,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "4": 95022,
+            "8": 4978
+          },
+          "maximum": 8,
+          "mean_launches": 4.19912,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 4
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "5": 79708,
+            "7": 20163,
+            "9": 129
+          },
+          "maximum": 9,
+          "mean_launches": 5.40842,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 7
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "5": 51521,
+            "7": 47819,
+            "9": 660
+          },
+          "maximum": 9,
+          "mean_launches": 5.98278,
+          "mean_upper": 6.2268871559809345,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 7
+        }
+      },
+      "shape": "identical",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m3-swap_zero",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "d81f4deb9fb8540145774189914d2944602650b4f52c6b7b578b4f416da1fab5",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 5,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 61798,
+            "16": 33812,
+            "20": 1342,
+            "24": 5,
+            "8": 3043
+          },
+          "maximum": 24,
+          "mean_launches": 13.33872,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "Tango10": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 71944,
+            "16": 13305,
+            "20": 136,
+            "8": 14615
+          },
+          "maximum": 20,
+          "mean_launches": 11.95848,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 16
+        },
+        "v7": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 37167,
+            "13": 3855,
+            "15": 87,
+            "7": 4269,
+            "9": 54622
+          },
+          "maximum": 15,
+          "mean_launches": 9.81738,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 11
+        },
+        "v8": {
+          "BLOCK": 0,
+          "INC": 0,
+          "PASS": 100000,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 3823,
+            "13": 52,
+            "5": 25,
+            "7": 42843,
+            "9": 53257
+          },
+          "maximum": 13,
+          "mean_launches": 8.22068,
+          "mean_upper": 8.464787155980934,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 9
+        }
+      },
+      "shape": "swap_zero",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m3-uniform_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "e185a0a02827c2b30a68da31e3d3501dc6ab5061f9fd9a7bc4433b03acfb4946",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 99947,
+          "INC": 53,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99947,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 1,
+          "only_selected": 53,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 98675,
+          "INC": 1325,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 98675,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 1324,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 71,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 11727,
+            "16": 2423,
+            "20": 389,
+            "24": 65,
+            "28": 6,
+            "4": 48647,
+            "8": 36743
+          },
+          "maximum": 28,
+          "mean_launches": 6.77532,
+          "only_other": 1,
+          "only_selected": 0,
+          "p95": 12
+        },
+        "Tango10": {
+          "BLOCK": 99968,
+          "INC": 32,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 99968,
+          "launch_histogram": {
+            "12": 9659,
+            "16": 1599,
+            "20": 281,
+            "4": 55953,
+            "8": 32508
+          },
+          "maximum": 20,
+          "mean_launches": 6.30988,
+          "only_other": 1,
+          "only_selected": 32,
+          "p95": 12
+        },
+        "v7": {
+          "BLOCK": 99985,
+          "INC": 15,
+          "PASS": 0,
+          "above20": 373,
+          "correct": 99985,
+          "launch_histogram": {
+            "11": 13226,
+            "13": 5960,
+            "15": 2562,
+            "17": 1114,
+            "19": 437,
+            "21": 205,
+            "23": 98,
+            "25": 37,
+            "27": 18,
+            "29": 10,
+            "3": 15,
+            "31": 3,
+            "33": 1,
+            "35": 1,
+            "5": 12659,
+            "7": 37455,
+            "9": 26199
+          },
+          "maximum": 35,
+          "mean_launches": 8.58374,
+          "only_other": 1,
+          "only_selected": 15,
+          "p95": 13
+        },
+        "v8": {
+          "BLOCK": 99999,
+          "INC": 1,
+          "PASS": 0,
+          "above20": 333,
+          "correct": 99999,
+          "launch_histogram": {
+            "11": 10568,
+            "13": 5043,
+            "15": 2130,
+            "17": 942,
+            "19": 424,
+            "21": 174,
+            "23": 100,
+            "25": 26,
+            "27": 14,
+            "29": 13,
+            "3": 1074,
+            "31": 1,
+            "33": 4,
+            "35": 1,
+            "5": 23974,
+            "7": 34664,
+            "9": 20848
+          },
+          "maximum": 35,
+          "mean_launches": 7.98756,
+          "mean_upper": 8.231667155980935,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 13
+        }
+      },
+      "shape": "uniform_2m",
+      "stage": "confirm"
+    },
+    {
+      "cell": "confirm-an-tool-n200-m3-conc_det_2m",
+      "checks": {
+        "K10": 5,
+        "K7": 5,
+        "Tango": 50,
+        "Tango10": 50,
+        "v7": 50,
+        "v8": 100
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "8379a151bed3440e39c27e875ee3973a4f67f8df61a128400cee46feb912376b",
+      "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+      "reps": 100000,
+      "results": {
+        "K10": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "20": 100000
+          },
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "14": 100000
+          },
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 1603,
+            "4": 46748,
+            "8": 51649
+          },
+          "maximum": 12,
+          "mean_launches": 6.1942,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "Tango10": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "12": 692,
+            "4": 61090,
+            "8": 38218
+          },
+          "maximum": 12,
+          "mean_launches": 5.58408,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 8
+        },
+        "v7": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 3432,
+            "13": 144,
+            "5": 1419,
+            "7": 59895,
+            "9": 35110
+          },
+          "maximum": 13,
+          "mean_launches": 7.81974,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 9
+        },
+        "v8": {
+          "BLOCK": 100000,
+          "INC": 0,
+          "PASS": 0,
+          "above20": 0,
+          "correct": 100000,
+          "launch_histogram": {
+            "11": 233,
+            "13": 2,
+            "5": 13823,
+            "7": 73336,
+            "9": 12606
+          },
+          "maximum": 13,
+          "mean_launches": 6.9851,
+          "mean_upper": 7.2292071559809346,
+          "only_other": 0,
+          "only_selected": 0,
+          "p95": 9
+        }
+      },
+      "shape": "conc_det_2m",
+      "stage": "confirm"
+    }
+  ],
+  "lock_sha256": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+  "registration": "f04d9433575b766cf52a2e1ab437f4473699db7056eef06e1916bb89c6e57a83",
+  "scorecard": {
+    "cost_upper_failures": [],
+    "leadership": false,
+    "max_boundary": {
+      "K10": {
+        "BLOCK": 0.0001,
+        "PASS": 0.00011
+      },
+      "K7": {
+        "BLOCK": 0.00018,
+        "PASS": 0.00014
+      },
+      "Tango": {
+        "BLOCK": 0.02722,
+        "PASS": 0.02338
+      },
+      "Tango10": {
+        "BLOCK": 0.02201,
+        "PASS": 0.01569
+      },
+      "v7": {
+        "BLOCK": 0.01638,
+        "PASS": 0.01605
+      },
+      "v8": {
+        "BLOCK": 0.01565,
+        "PASS": 0.01717
+      }
+    },
+    "max_upper": 19.759727155980933,
+    "maximum": 41,
+    "preview_scorecard": true,
+    "primary": {
+      "K10": {
+        "correct": 0.906284375,
+        "gain": 0.0354984375,
+        "losses": 33081,
+        "mean": 20.0,
+        "overruns": 0,
+        "wins": 146676,
+        "worst_mean": 20.0
+      },
+      "K7": {
+        "correct": 0.8279309375,
+        "gain": 0.113851875,
+        "losses": 12320,
+        "mean": 14.0,
+        "overruns": 0,
+        "wins": 376646,
+        "worst_mean": 14.0
+      },
+      "Tango": {
+        "correct": 0.9180459375,
+        "gain": 0.023736875,
+        "losses": 42105,
+        "mean": 15.362949375,
+        "overruns": 9,
+        "wins": 118063,
+        "worst_mean": 29.70964
+      },
+      "Tango10": {
+        "correct": 0.784834375,
+        "gain": 0.1569484375,
+        "losses": 15087,
+        "mean": 12.9502625,
+        "overruns": 0,
+        "wins": 517322,
+        "worst_mean": 19.8127
+      },
+      "v7": {
+        "correct": 0.935991875,
+        "gain": 0.0057909375,
+        "losses": 25964,
+        "lower": 0.003872913772394852,
+        "mean": 14.24979625,
+        "overruns": 0,
+        "wins": 44495,
+        "worst_mean": 19.67382
+      },
+      "v8": {
+        "correct": 0.9417828125,
+        "gain": 0.0,
+        "losses": 0,
+        "mean": 13.8215825,
+        "overruns": 0,
+        "wins": 0,
+        "worst_mean": 19.33618
+      }
+    },
+    "shapes": {
+      "conc_det_2m": {
+        "K10": {
+          "correct": 0.92486125,
+          "gain": 0.02332375,
+          "losses": 9483,
+          "lower": 0.019487702544789706,
+          "mean": 20.0,
+          "overruns": 0,
+          "wins": 28142,
+          "worst_mean": 20.0
+        },
+        "K7": {
+          "correct": 0.86084125,
+          "gain": 0.08734375,
+          "losses": 3384,
+          "mean": 14.0,
+          "overruns": 0,
+          "wins": 73259,
+          "worst_mean": 14.0
+        },
+        "Tango": {
+          "correct": 0.9371075,
+          "gain": 0.0110775,
+          "losses": 9405,
+          "lower": 0.0072414525447897045,
+          "mean": 14.204715,
+          "overruns": 3,
+          "wins": 18267,
+          "worst_mean": 20.68458
+        },
+        "Tango10": {
+          "correct": 0.84079125,
+          "gain": 0.10739375,
+          "losses": 3760,
+          "mean": 12.2466975,
+          "overruns": 0,
+          "wins": 89675,
+          "worst_mean": 18.8731
+        },
+        "v7": {
+          "correct": 0.94166,
+          "gain": 0.006525,
+          "losses": 4220,
+          "mean": 14.0960225,
+          "overruns": 0,
+          "wins": 9440,
+          "worst_mean": 18.53936
+        },
+        "v8": {
+          "correct": 0.948185,
+          "gain": 0.0,
+          "losses": 0,
+          "mean": 13.283145,
+          "overruns": 0,
+          "wins": 0,
+          "worst_mean": 18.873
+        }
+      },
+      "identical": {
+        "K10": {
+          "correct": 0.94922625,
+          "gain": 0.0108425,
+          "losses": 8005,
+          "lower": 0.007006452544789704,
+          "mean": 20.0,
+          "overruns": 0,
+          "wins": 16679,
+          "worst_mean": 20.0
+        },
+        "K7": {
+          "correct": 0.9029,
+          "gain": 0.05716875,
+          "losses": 3187,
+          "mean": 14.0,
+          "overruns": 0,
+          "wins": 48922,
+          "worst_mean": 14.0
+        },
+        "Tango": {
+          "correct": 0.96673125,
+          "gain": -0.0066625,
+          "losses": 10185,
+          "lower": -0.010498547455210297,
+          "mean": 10.9506175,
+          "overruns": 0,
+          "wins": 4855,
+          "worst_mean": 18.8441
+        },
+        "Tango10": {
+          "correct": 0.919885,
+          "gain": 0.04018375,
+          "losses": 4571,
+          "mean": 9.938925,
+          "overruns": 0,
+          "wins": 36718,
+          "worst_mean": 17.7902
+        },
+        "v7": {
+          "correct": 0.961845,
+          "gain": -0.00177625,
+          "losses": 7712,
+          "mean": 11.6973075,
+          "overruns": 0,
+          "wins": 6291,
+          "worst_mean": 19.67382
+        },
+        "v8": {
+          "correct": 0.96006875,
+          "gain": 0.0,
+          "losses": 0,
+          "mean": 12.128805,
+          "overruns": 0,
+          "wins": 0,
+          "worst_mean": 19.14068
+        }
+      },
+      "swap_zero": {
+        "K10": {
+          "correct": 0.894805,
+          "gain": 0.04980375,
+          "losses": 5680,
+          "lower": 0.045967702544789706,
+          "mean": 20.0,
+          "overruns": 0,
+          "wins": 45523,
+          "worst_mean": 20.0
+        },
+        "K7": {
+          "correct": 0.80093875,
+          "gain": 0.14367,
+          "losses": 1669,
+          "mean": 14.0,
+          "overruns": 0,
+          "wins": 116605,
+          "worst_mean": 14.0
+        },
+        "Tango": {
+          "correct": 0.8445925,
+          "gain": 0.10001625,
+          "losses": 3137,
+          "lower": 0.0961802025447897,
+          "mean": 22.1951675,
+          "overruns": 6,
+          "wins": 83150,
+          "worst_mean": 29.70964
+        },
+        "Tango10": {
+          "correct": 0.55496875,
+          "gain": 0.38964,
+          "losses": 714,
+          "mean": 17.455345,
+          "overruns": 0,
+          "wins": 312426,
+          "worst_mean": 19.8127
+        },
+        "v7": {
+          "correct": 0.9325375,
+          "gain": 0.01207125,
+          "losses": 6569,
+          "mean": 15.707465,
+          "overruns": 0,
+          "wins": 16226,
+          "worst_mean": 19.40222
+        },
+        "v8": {
+          "correct": 0.94460875,
+          "gain": 0.0,
+          "losses": 0,
+          "mean": 14.82854,
+          "overruns": 0,
+          "wins": 0,
+          "worst_mean": 18.89786
+        }
+      },
+      "uniform_2m": {
+        "K10": {
+          "correct": 0.856245,
+          "gain": 0.05802375,
+          "losses": 9913,
+          "lower": 0.054187702544789704,
+          "mean": 20.0,
+          "overruns": 0,
+          "wins": 56332,
+          "worst_mean": 20.0
+        },
+        "K7": {
+          "correct": 0.74704375,
+          "gain": 0.167225,
+          "losses": 4080,
+          "mean": 14.0,
+          "overruns": 0,
+          "wins": 137860,
+          "worst_mean": 14.0
+        },
+        "Tango": {
+          "correct": 0.9237525,
+          "gain": -0.00948375,
+          "losses": 19378,
+          "lower": -0.013319797455210298,
+          "mean": 14.1012975,
+          "overruns": 0,
+          "wins": 11791,
+          "worst_mean": 19.56992
+        },
+        "Tango10": {
+          "correct": 0.8236925,
+          "gain": 0.09057625,
+          "losses": 6042,
+          "mean": 12.1600825,
+          "overruns": 0,
+          "wins": 78503,
+          "worst_mean": 18.4193
+        },
+        "v7": {
+          "correct": 0.907925,
+          "gain": 0.00634375,
+          "losses": 7463,
+          "mean": 15.49839,
+          "overruns": 0,
+          "wins": 12538,
+          "worst_mean": 19.64954
+        },
+        "v8": {
+          "correct": 0.91426875,
+          "gain": 0.0,
+          "losses": 0,
+          "mean": 15.04584,
+          "overruns": 0,
+          "wins": 0,
+          "worst_mean": 19.33618
+        }
+      }
+    },
+    "stretch": {
+      "cost": false,
+      "power": false
+    },
+    "tango": false,
+    "tests": {
+      "K10": true,
+      "budget": true,
+      "v7": true,
+      "v7_tolerance": true
+    },
+    "transfer": {
+      "K10": {
+        "correct": 0.88646671875,
+        "gain": 0.02602578125,
+        "losses": 152795,
+        "mean": 20.0,
+        "overruns": 0,
+        "wins": 319360,
+        "worst_mean": 20.0
+      },
+      "K7": {
+        "correct": 0.7829309375,
+        "gain": 0.1295615625,
+        "losses": 57865,
+        "mean": 14.0,
+        "overruns": 0,
+        "wins": 887059,
+        "worst_mean": 14.0
+      },
+      "Tango": {
+        "correct": 0.89026203125,
+        "gain": 0.02223046875,
+        "losses": 163068,
+        "mean": 16.8429121875,
+        "overruns": 18,
+        "wins": 305343,
+        "worst_mean": 29.629
+      },
+      "Tango10": {
+        "correct": 0.72681140625,
+        "gain": 0.18568109375,
+        "losses": 71882,
+        "mean": 14.2468115625,
+        "overruns": 0,
+        "wins": 1260241,
+        "worst_mean": 19.6819
+      },
+      "v7": {
+        "correct": 0.921625625,
+        "gain": -0.009133125,
+        "losses": 157439,
+        "mean": 15.949200625,
+        "overruns": 8,
+        "wins": 98987,
+        "worst_mean": 21.91654
+      },
+      "v8": {
+        "correct": 0.9124925,
+        "gain": 0.0,
+        "losses": 0,
+        "mean": 14.9890609375,
+        "overruns": 0,
+        "wins": 0,
+        "worst_mean": 19.51562
+      }
+    }
+  },
+  "stage": "confirm",
+  "version": "arci-v8-blind-01"
+}

@@ -5,6 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 
+from arci.low_history import Opening
+
 
 @dataclass(frozen=True)
 class Budget:
@@ -32,6 +34,7 @@ class BudgetTracker:
         *,
         before_launch: Callable[[], None] | None = None,
     ):
+        self.opening: Opening | None = None
         self.budget = budget
         self._before_launch = before_launch
         self._clock = clock

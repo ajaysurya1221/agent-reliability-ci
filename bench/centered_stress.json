@@ -1,0 +1,3789 @@
+{
+  "batch": 2000,
+  "cells": [
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "fda05e217230a762c51cafcf4b8e6e6b374db6958e48f6e4489f2619188b11f2",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 761,
+          "INC": 1239,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 514,
+          "INC": 1486,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 891,
+          "INC": 1109,
+          "PASS": 0,
+          "above20": 1042,
+          "maximum": 24,
+          "mean_launches": 19.992,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 682,
+          "INC": 1318,
+          "PASS": 0,
+          "above20": 587,
+          "maximum": 41,
+          "mean_launches": 16.033,
+          "p95": 35
+        },
+        "sparse": {
+          "BLOCK": 690,
+          "INC": 1310,
+          "PASS": 0,
+          "above20": 581,
+          "maximum": 41,
+          "mean_launches": 15.967,
+          "p95": 35
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "a694362b6f9ea30146fd4baff93c720e1a84dc9fc40687c91fb17c143321b7bd",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1639,
+          "PASS": 361,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1,
+          "INC": 1723,
+          "PASS": 276,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 1585,
+          "PASS": 415,
+          "above20": 967,
+          "maximum": 24,
+          "mean_launches": 19.391,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 1667,
+          "PASS": 333,
+          "above20": 569,
+          "maximum": 41,
+          "mean_launches": 17.028,
+          "p95": 35
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 1656,
+          "PASS": 344,
+          "above20": 586,
+          "maximum": 41,
+          "mean_launches": 17.072,
+          "p95": 35
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "8a1670fe0d09bd0f73a1f8dcf0e65863fe84ab7360c0e115c4f2d5a50107c55a",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1769,
+          "PASS": 230,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1736,
+          "PASS": 262,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 532,
+          "INC": 284,
+          "PASS": 1184,
+          "above20": 284,
+          "maximum": 24,
+          "mean_launches": 12.313,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 398,
+          "INC": 550,
+          "PASS": 1052,
+          "above20": 122,
+          "maximum": 37,
+          "mean_launches": 9.349,
+          "p95": 21
+        },
+        "sparse": {
+          "BLOCK": 395,
+          "INC": 557,
+          "PASS": 1048,
+          "above20": 115,
+          "maximum": 41,
+          "mean_launches": 9.28,
+          "p95": 21
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "8aad61256b0cc28fd888477bbfc671eea7c57813f854949d5c5b9ef28471de79",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 64,
+          "INC": 1800,
+          "PASS": 136,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 36,
+          "INC": 1734,
+          "PASS": 230,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1412,
+          "INC": 377,
+          "PASS": 211,
+          "above20": 331,
+          "maximum": 24,
+          "mean_launches": 13.436,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 830,
+          "INC": 921,
+          "PASS": 249,
+          "above20": 152,
+          "maximum": 37,
+          "mean_launches": 9.602,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 822,
+          "INC": 928,
+          "PASS": 250,
+          "above20": 148,
+          "maximum": 37,
+          "mean_launches": 9.557,
+          "p95": 23
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "433e5973c821c96cca5fa47a9e27ede18b2c1a1aab89e424d8b8085a8678f682",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1994,
+          "PASS": 5,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 5,
+          "INC": 1985,
+          "PASS": 10,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 7,
+          "INC": 1828,
+          "PASS": 165,
+          "above20": 746,
+          "maximum": 24,
+          "mean_launches": 18.24,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 6,
+          "INC": 1981,
+          "PASS": 13,
+          "above20": 507,
+          "maximum": 41,
+          "mean_launches": 16.346,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 6,
+          "INC": 1979,
+          "PASS": 15,
+          "above20": 509,
+          "maximum": 41,
+          "mean_launches": 16.451,
+          "p95": 35
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "7b3b42bbe70bb1cb55a375ac1a5afe70ad7130308b6b97812b10b08c6ae82732",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 11,
+          "INC": 1980,
+          "PASS": 9,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 10,
+          "INC": 1980,
+          "PASS": 10,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 3,
+          "INC": 1995,
+          "PASS": 2,
+          "above20": 734,
+          "maximum": 24,
+          "mean_launches": 18.129,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 10,
+          "INC": 1986,
+          "PASS": 4,
+          "above20": 252,
+          "maximum": 41,
+          "mean_launches": 11.196,
+          "p95": 25
+        },
+        "sparse": {
+          "BLOCK": 1,
+          "INC": 1999,
+          "PASS": 0,
+          "above20": 18,
+          "maximum": 39,
+          "mean_launches": 8.07,
+          "p95": 13
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "2afc6421aca5f5a53166feeba970a62165a483f11c2bf1d7d7d4e410312ffe0d",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 24,
+          "INC": 1954,
+          "PASS": 22,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 20,
+          "INC": 1956,
+          "PASS": 24,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18,
+          "INC": 1975,
+          "PASS": 7,
+          "above20": 646,
+          "maximum": 24,
+          "mean_launches": 17.781,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 7,
+          "INC": 1989,
+          "PASS": 4,
+          "above20": 241,
+          "maximum": 41,
+          "mean_launches": 13.566,
+          "p95": 25
+        },
+        "sparse": {
+          "BLOCK": 9,
+          "INC": 1988,
+          "PASS": 3,
+          "above20": 222,
+          "maximum": 41,
+          "mean_launches": 13.147,
+          "p95": 25
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m2",
+      "draw_sha256": "73682ea0d9adf74a3625b4bc8ade3c14fed441a27ec4f4636cd76caf4bcf0f5b",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 24,
+          "INC": 1938,
+          "PASS": 38,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 26,
+          "INC": 1932,
+          "PASS": 42,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 29,
+          "INC": 1931,
+          "PASS": 40,
+          "above20": 697,
+          "maximum": 24,
+          "mean_launches": 18.066,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 18,
+          "INC": 1957,
+          "PASS": 25,
+          "above20": 318,
+          "maximum": 41,
+          "mean_launches": 14.209,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 17,
+          "INC": 1959,
+          "PASS": 24,
+          "above20": 334,
+          "maximum": 41,
+          "mean_launches": 14.329,
+          "p95": 29
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "e565c0e24cf453341a305dd9e2d0d039af1ccc7340fde40d075a857e041bf165",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1164,
+          "INC": 836,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 855,
+          "INC": 1144,
+          "PASS": 1,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1307,
+          "INC": 693,
+          "PASS": 0,
+          "above20": 792,
+          "maximum": 24,
+          "mean_launches": 18.969,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 1351,
+          "INC": 649,
+          "PASS": 0,
+          "above20": 1031,
+          "maximum": 41,
+          "mean_launches": 21.56,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 1357,
+          "INC": 642,
+          "PASS": 1,
+          "above20": 1007,
+          "maximum": 41,
+          "mean_launches": 21.3,
+          "p95": 39
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "a9af9434634044d7cd66c6eeb44b8407c2e070968d3135867b83c23299d395cd",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 797,
+          "PASS": 1203,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1043,
+          "PASS": 957,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 892,
+          "PASS": 1108,
+          "above20": 785,
+          "maximum": 24,
+          "mean_launches": 19.154,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 744,
+          "PASS": 1256,
+          "above20": 1060,
+          "maximum": 41,
+          "mean_launches": 23.202,
+          "p95": 41
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 743,
+          "PASS": 1257,
+          "above20": 1059,
+          "maximum": 41,
+          "mean_launches": 23.195,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "300315f8db11f41cdd979b3433665c06ebd21e0d96ce04d80a347ae7662058b5",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1721,
+          "PASS": 277,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 4,
+          "INC": 1549,
+          "PASS": 447,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 699,
+          "INC": 22,
+          "PASS": 1279,
+          "above20": 20,
+          "maximum": 24,
+          "mean_launches": 8.696,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 617,
+          "INC": 57,
+          "PASS": 1326,
+          "above20": 1,
+          "maximum": 23,
+          "mean_launches": 7.734,
+          "p95": 13
+        },
+        "sparse": {
+          "BLOCK": 617,
+          "INC": 57,
+          "PASS": 1326,
+          "above20": 1,
+          "maximum": 23,
+          "mean_launches": 7.734,
+          "p95": 13
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "01b5bdcb5539c319cfa7f60f6003d22c39e2b3bc4d0c03473ac02517b9c7634b",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 67,
+          "INC": 1715,
+          "PASS": 218,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 47,
+          "INC": 1529,
+          "PASS": 424,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1498,
+          "INC": 9,
+          "PASS": 493,
+          "above20": 5,
+          "maximum": 24,
+          "mean_launches": 8.533,
+          "p95": 16
+        },
+        "selected": {
+          "BLOCK": 1238,
+          "INC": 76,
+          "PASS": 686,
+          "above20": 1,
+          "maximum": 21,
+          "mean_launches": 7.729,
+          "p95": 13
+        },
+        "sparse": {
+          "BLOCK": 1238,
+          "INC": 76,
+          "PASS": 686,
+          "above20": 1,
+          "maximum": 21,
+          "mean_launches": 7.729,
+          "p95": 13
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "e1a4fb8ce459a95b671f06eed4cbb43c0bcc57d5ff2f7c7b973560a20150ef28",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 3,
+          "INC": 1991,
+          "PASS": 6,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 9,
+          "INC": 1978,
+          "PASS": 13,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 13,
+          "INC": 1701,
+          "PASS": 286,
+          "above20": 538,
+          "maximum": 24,
+          "mean_launches": 17.249,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 5,
+          "INC": 1972,
+          "PASS": 23,
+          "above20": 657,
+          "maximum": 41,
+          "mean_launches": 19.558,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 5,
+          "INC": 1972,
+          "PASS": 23,
+          "above20": 653,
+          "maximum": 41,
+          "mean_launches": 19.54,
+          "p95": 39
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "92305e0e6d4deceeedb22d3bd34c2ee4ac9cb2dbde14328c03c487a3eda2c8aa",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1996,
+          "PASS": 2,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1995,
+          "PASS": 3,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 453,
+          "maximum": 24,
+          "mean_launches": 16.661,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 2,
+          "INC": 1995,
+          "PASS": 3,
+          "above20": 426,
+          "maximum": 41,
+          "mean_launches": 15.275,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 11,
+          "maximum": 29,
+          "mean_launches": 9.129,
+          "p95": 13
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "9afa4a0cc3dcba4cbd80e05ceb086ed545141dd849588637eed03a7d20b599d7",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1998,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1,
+          "INC": 1999,
+          "PASS": 0,
+          "above20": 60,
+          "maximum": 24,
+          "mean_launches": 13.76,
+          "p95": 18
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 98,
+          "maximum": 41,
+          "mean_launches": 14.858,
+          "p95": 19
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 98,
+          "maximum": 41,
+          "mean_launches": 14.858,
+          "p95": 19
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m2",
+      "draw_sha256": "49561daef0ba2b365f7c4a001382649f8eb1767c2e9c569782cb5e21936e5ae2",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 24,
+          "INC": 1913,
+          "PASS": 63,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 24,
+          "INC": 1905,
+          "PASS": 71,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 56,
+          "INC": 1907,
+          "PASS": 37,
+          "above20": 345,
+          "maximum": 24,
+          "mean_launches": 16.103,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 14,
+          "INC": 1960,
+          "PASS": 26,
+          "above20": 484,
+          "maximum": 41,
+          "mean_launches": 18.5,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 13,
+          "INC": 1961,
+          "PASS": 26,
+          "above20": 484,
+          "maximum": 41,
+          "mean_launches": 18.502,
+          "p95": 37
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "f2dd3064a0d759560041993ebd79b5930fe299c2f0830bcfe65afdbd1c3ced28",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1278,
+          "INC": 722,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 958,
+          "INC": 1042,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1639,
+          "INC": 361,
+          "PASS": 0,
+          "above20": 1122,
+          "maximum": 40,
+          "mean_launches": 24.806,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1274,
+          "INC": 726,
+          "PASS": 0,
+          "above20": 1088,
+          "maximum": 33,
+          "mean_launches": 20.832,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 1391,
+          "INC": 609,
+          "PASS": 0,
+          "above20": 1077,
+          "maximum": 41,
+          "mean_launches": 21.125,
+          "p95": 37
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "456ece1605371da377be5a9b0d441f1000c2094883433c9f6e894708b1fe6a2e",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1260,
+          "PASS": 740,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1426,
+          "PASS": 574,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 1056,
+          "PASS": 944,
+          "above20": 1619,
+          "maximum": 40,
+          "mean_launches": 32.856,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 1298,
+          "PASS": 702,
+          "above20": 1204,
+          "maximum": 33,
+          "mean_launches": 24.058,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 1040,
+          "PASS": 960,
+          "above20": 1197,
+          "maximum": 41,
+          "mean_launches": 25.763,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "8a7207a94a3ab0922d2267ea5c4ce840aa9ccfc837aa2085c37531ad7d01648e",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1634,
+          "PASS": 364,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1603,
+          "PASS": 395,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 554,
+          "INC": 57,
+          "PASS": 1389,
+          "above20": 193,
+          "maximum": 40,
+          "mean_launches": 10.37,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 642,
+          "INC": 102,
+          "PASS": 1256,
+          "above20": 103,
+          "maximum": 33,
+          "mean_launches": 8.97,
+          "p95": 21
+        },
+        "sparse": {
+          "BLOCK": 642,
+          "INC": 100,
+          "PASS": 1258,
+          "above20": 101,
+          "maximum": 33,
+          "mean_launches": 8.955,
+          "p95": 21
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "b2314e7d4609f083150a6852fa08bfc63684012825c970606d5d50ddf93e536b",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 53,
+          "INC": 1714,
+          "PASS": 233,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 12,
+          "INC": 1610,
+          "PASS": 378,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1343,
+          "INC": 94,
+          "PASS": 563,
+          "above20": 216,
+          "maximum": 40,
+          "mean_launches": 11.128,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1361,
+          "INC": 174,
+          "PASS": 465,
+          "above20": 118,
+          "maximum": 33,
+          "mean_launches": 9.421,
+          "p95": 21
+        },
+        "sparse": {
+          "BLOCK": 1365,
+          "INC": 168,
+          "PASS": 467,
+          "above20": 119,
+          "maximum": 35,
+          "mean_launches": 9.406,
+          "p95": 21
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "c9d0a62fcd71179d20e7e16cfc05f6b6c7255f6617613f4de21a378d9ab1a187",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 3,
+          "INC": 1994,
+          "PASS": 3,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 7,
+          "INC": 1984,
+          "PASS": 9,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 6,
+          "INC": 1732,
+          "PASS": 262,
+          "above20": 1848,
+          "maximum": 40,
+          "mean_launches": 37.412,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 2,
+          "INC": 1962,
+          "PASS": 36,
+          "above20": 749,
+          "maximum": 33,
+          "mean_launches": 20.07,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 3,
+          "INC": 1958,
+          "PASS": 39,
+          "above20": 745,
+          "maximum": 41,
+          "mean_launches": 20.961,
+          "p95": 41
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "4f13f0b9568e6d83dc9e477e1445093d0c6b36e43a067926c1cc8fbf890bd4d7",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 6,
+          "INC": 1988,
+          "PASS": 6,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 9,
+          "INC": 1988,
+          "PASS": 3,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 3,
+          "INC": 1996,
+          "PASS": 1,
+          "above20": 670,
+          "maximum": 33,
+          "mean_launches": 19.134,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 672,
+          "maximum": 31,
+          "mean_launches": 17.038,
+          "p95": 21
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "29a9765d84599d2e432244f01031baa343a44660201bde83156f612be76dda0c",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 13,
+          "INC": 1970,
+          "PASS": 17,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 11,
+          "INC": 1976,
+          "PASS": 13,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 7,
+          "INC": 1992,
+          "PASS": 1,
+          "above20": 1997,
+          "maximum": 40,
+          "mean_launches": 39.942,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1,
+          "INC": 1997,
+          "PASS": 2,
+          "above20": 479,
+          "maximum": 33,
+          "mean_launches": 17.901,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 5,
+          "INC": 1993,
+          "PASS": 2,
+          "above20": 480,
+          "maximum": 41,
+          "mean_launches": 18.043,
+          "p95": 33
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n100-m3",
+      "draw_sha256": "78f4093a961e4bd28e782ca9fea79221528577c44aa33997b1d66b6eddf0289d",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 26,
+          "INC": 1939,
+          "PASS": 35,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 33,
+          "INC": 1932,
+          "PASS": 35,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 31,
+          "INC": 1947,
+          "PASS": 22,
+          "above20": 1965,
+          "maximum": 40,
+          "mean_launches": 39.462,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 16,
+          "INC": 1967,
+          "PASS": 17,
+          "above20": 647,
+          "maximum": 33,
+          "mean_launches": 19.093,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 25,
+          "INC": 1954,
+          "PASS": 21,
+          "above20": 644,
+          "maximum": 41,
+          "mean_launches": 19.498,
+          "p95": 37
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "8b78d75691f7dda0151465b701faa658251ec0cf321e838ce6b101399a674059",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1546,
+          "INC": 454,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1226,
+          "INC": 774,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1855,
+          "INC": 145,
+          "PASS": 0,
+          "above20": 803,
+          "maximum": 40,
+          "mean_launches": 20.502,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1650,
+          "INC": 350,
+          "PASS": 0,
+          "above20": 859,
+          "maximum": 33,
+          "mean_launches": 19.612,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 1772,
+          "INC": 228,
+          "PASS": 0,
+          "above20": 859,
+          "maximum": 41,
+          "mean_launches": 20.034,
+          "p95": 37
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "624b34bf707538adc8d20bfbf34f8670bd171f758b1476af1ba287bc93654b55",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 318,
+          "PASS": 1682,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 589,
+          "PASS": 1411,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 154,
+          "PASS": 1846,
+          "above20": 963,
+          "maximum": 40,
+          "mean_launches": 22.49,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 693,
+          "PASS": 1307,
+          "above20": 1177,
+          "maximum": 33,
+          "mean_launches": 23.144,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 301,
+          "PASS": 1699,
+          "above20": 1177,
+          "maximum": 41,
+          "mean_launches": 24.259,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "e4f0c62a17138db97cbf86ac89838e7616ba3443bea39ae26ff266ca1c21fbda",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1691,
+          "PASS": 309,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1,
+          "INC": 1536,
+          "PASS": 463,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 505,
+          "INC": 2,
+          "PASS": 1493,
+          "above20": 11,
+          "maximum": 40,
+          "mean_launches": 6.374,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 531,
+          "INC": 11,
+          "PASS": 1458,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.613,
+          "p95": 9
+        },
+        "sparse": {
+          "BLOCK": 531,
+          "INC": 11,
+          "PASS": 1458,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.613,
+          "p95": 9
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "853d49e503404e2dc3a534dfe0e1d46b524429e65cf995d456047f87ad5c72d6",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 47,
+          "INC": 1744,
+          "PASS": 209,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 6,
+          "INC": 1584,
+          "PASS": 410,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1082,
+          "INC": 0,
+          "PASS": 918,
+          "above20": 2,
+          "maximum": 24,
+          "mean_launches": 6.0,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 1125,
+          "INC": 1,
+          "PASS": 874,
+          "above20": 0,
+          "maximum": 13,
+          "mean_launches": 6.582,
+          "p95": 9
+        },
+        "sparse": {
+          "BLOCK": 1125,
+          "INC": 1,
+          "PASS": 874,
+          "above20": 0,
+          "maximum": 13,
+          "mean_launches": 6.582,
+          "p95": 9
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "83e99c26382ff1a72b37901edafd1ca47559e2fdd04efdd81b95dc1ae4d4f983",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 6,
+          "INC": 1990,
+          "PASS": 4,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 6,
+          "INC": 1986,
+          "PASS": 8,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 14,
+          "INC": 1472,
+          "PASS": 514,
+          "above20": 1747,
+          "maximum": 40,
+          "mean_launches": 35.482,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 6,
+          "INC": 1946,
+          "PASS": 48,
+          "above20": 564,
+          "maximum": 33,
+          "mean_launches": 18.508,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 6,
+          "INC": 1945,
+          "PASS": 49,
+          "above20": 564,
+          "maximum": 41,
+          "mean_launches": 19.213,
+          "p95": 41
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "c2a103d6152f5e2b7deb1af2f8713a9716abe4faa8c8f6bf9c9b762ea10ddc0a",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1999,
+          "PASS": 1,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1998,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 368,
+          "maximum": 33,
+          "mean_launches": 16.997,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 368,
+          "maximum": 27,
+          "mean_launches": 15.928,
+          "p95": 21
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "66b65e14921768eaee1cc6f7912f2b326b37a2bd6a50c12432531dd4cc483eee",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 12,
+          "maximum": 25,
+          "mean_launches": 13.67,
+          "p95": 17
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 12,
+          "maximum": 25,
+          "mean_launches": 13.67,
+          "p95": 17
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n100-m3",
+      "draw_sha256": "ee9497b0efe8139cff1c6e1cac0268bfa4d250418e079ba1c6534cd9df8a8377",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 25,
+          "INC": 1915,
+          "PASS": 60,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 26,
+          "INC": 1905,
+          "PASS": 69,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 38,
+          "INC": 1943,
+          "PASS": 19,
+          "above20": 1965,
+          "maximum": 40,
+          "mean_launches": 39.404,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 10,
+          "INC": 1981,
+          "PASS": 9,
+          "above20": 337,
+          "maximum": 33,
+          "mean_launches": 16.602,
+          "p95": 31
+        },
+        "sparse": {
+          "BLOCK": 16,
+          "INC": 1971,
+          "PASS": 13,
+          "above20": 337,
+          "maximum": 41,
+          "mean_launches": 16.826,
+          "p95": 31
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "199757911b944ed737d4dd22c562963af576df7a2e282eaa71cdcd60ba61005b",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1402,
+          "INC": 598,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1069,
+          "INC": 931,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1654,
+          "INC": 346,
+          "PASS": 0,
+          "above20": 1112,
+          "maximum": 40,
+          "mean_launches": 24.482,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1632,
+          "INC": 368,
+          "PASS": 0,
+          "above20": 959,
+          "maximum": 41,
+          "mean_launches": 21.504,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 1633,
+          "INC": 367,
+          "PASS": 0,
+          "above20": 945,
+          "maximum": 41,
+          "mean_launches": 21.339,
+          "p95": 39
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "e14bc396f0c6d89df0089b3dce6eab0246fb24e5e3e42adbd5d0713da1cafe30",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1180,
+          "PASS": 820,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1375,
+          "PASS": 625,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 1093,
+          "PASS": 907,
+          "above20": 1598,
+          "maximum": 40,
+          "mean_launches": 32.65,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 1068,
+          "PASS": 932,
+          "above20": 1143,
+          "maximum": 41,
+          "mean_launches": 25.16,
+          "p95": 41
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 1058,
+          "PASS": 942,
+          "above20": 1138,
+          "maximum": 41,
+          "mean_launches": 25.002,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "2375ef626563498e29491ed847173ea9876acc100a0e81d6ad669a87a9812dbd",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 1758,
+          "PASS": 242,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1651,
+          "PASS": 349,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 693,
+          "INC": 17,
+          "PASS": 1290,
+          "above20": 96,
+          "maximum": 40,
+          "mean_launches": 9.06,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 764,
+          "INC": 23,
+          "PASS": 1213,
+          "above20": 72,
+          "maximum": 39,
+          "mean_launches": 8.84,
+          "p95": 19
+        },
+        "sparse": {
+          "BLOCK": 763,
+          "INC": 23,
+          "PASS": 1214,
+          "above20": 70,
+          "maximum": 39,
+          "mean_launches": 8.825,
+          "p95": 19
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "dea45d91b530e9c04a574932f0d30281726c42e916c5161f5dca90a19b714abf",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 73,
+          "INC": 1717,
+          "PASS": 210,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 43,
+          "INC": 1614,
+          "PASS": 343,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1419,
+          "INC": 15,
+          "PASS": 566,
+          "above20": 81,
+          "maximum": 40,
+          "mean_launches": 8.512,
+          "p95": 20
+        },
+        "selected": {
+          "BLOCK": 1514,
+          "INC": 18,
+          "PASS": 468,
+          "above20": 71,
+          "maximum": 35,
+          "mean_launches": 8.774,
+          "p95": 19
+        },
+        "sparse": {
+          "BLOCK": 1510,
+          "INC": 17,
+          "PASS": 473,
+          "above20": 69,
+          "maximum": 35,
+          "mean_launches": 8.746,
+          "p95": 19
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "5cec211519ba9f763e5ca983a96e3b299362dd336b15fca6f0f800cc23490ab2",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 9,
+          "INC": 1981,
+          "PASS": 10,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 14,
+          "INC": 1972,
+          "PASS": 14,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18,
+          "INC": 1727,
+          "PASS": 255,
+          "above20": 1839,
+          "maximum": 40,
+          "mean_launches": 37.258,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 10,
+          "INC": 1930,
+          "PASS": 60,
+          "above20": 732,
+          "maximum": 41,
+          "mean_launches": 20.633,
+          "p95": 41
+        },
+        "sparse": {
+          "BLOCK": 12,
+          "INC": 1928,
+          "PASS": 60,
+          "above20": 730,
+          "maximum": 41,
+          "mean_launches": 20.613,
+          "p95": 41
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "bd76713da751038b018561e845c66298543f27d26fa162b39717df10ec45bbd4",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 15,
+          "INC": 1973,
+          "PASS": 12,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 10,
+          "INC": 1976,
+          "PASS": 14,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 14,
+          "INC": 1981,
+          "PASS": 5,
+          "above20": 617,
+          "maximum": 41,
+          "mean_launches": 19.605,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 624,
+          "maximum": 37,
+          "mean_launches": 19.073,
+          "p95": 31
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "2fa8708967b29af96d5e123904d6ace3a00d189929cd7d9ff4f961962b6c2eea",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 29,
+          "INC": 1929,
+          "PASS": 42,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 32,
+          "INC": 1930,
+          "PASS": 38,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 11,
+          "INC": 1985,
+          "PASS": 4,
+          "above20": 1989,
+          "maximum": 40,
+          "mean_launches": 39.83,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 13,
+          "INC": 1982,
+          "PASS": 5,
+          "above20": 529,
+          "maximum": 41,
+          "mean_launches": 18.645,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 13,
+          "INC": 1984,
+          "PASS": 3,
+          "above20": 529,
+          "maximum": 41,
+          "mean_launches": 18.644,
+          "p95": 37
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m2",
+      "draw_sha256": "36b6785a91c2494915c9b802fa8c5f937577262f6b58b6db547645fc0a9a1277",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 41,
+          "INC": 1896,
+          "PASS": 63,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 46,
+          "INC": 1897,
+          "PASS": 57,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 35,
+          "INC": 1935,
+          "PASS": 30,
+          "above20": 1949,
+          "maximum": 40,
+          "mean_launches": 39.146,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 34,
+          "INC": 1933,
+          "PASS": 33,
+          "above20": 625,
+          "maximum": 41,
+          "mean_launches": 19.673,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 34,
+          "INC": 1932,
+          "PASS": 34,
+          "above20": 626,
+          "maximum": 41,
+          "mean_launches": 19.676,
+          "p95": 39
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "81eb7bebe98620818598cef230f083f4d74d398f329fadfecaa5a5410eac6e96",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1717,
+          "INC": 283,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1385,
+          "INC": 615,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1915,
+          "INC": 85,
+          "PASS": 0,
+          "above20": 734,
+          "maximum": 40,
+          "mean_launches": 19.684,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 1917,
+          "INC": 83,
+          "PASS": 0,
+          "above20": 816,
+          "maximum": 41,
+          "mean_launches": 19.711,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 1915,
+          "INC": 85,
+          "PASS": 0,
+          "above20": 815,
+          "maximum": 41,
+          "mean_launches": 19.646,
+          "p95": 37
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "2326260eef173ef59c922bb6486ec6b41b85e7c93576269e82d1fdde56c52c09",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 254,
+          "PASS": 1746,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 539,
+          "PASS": 1461,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 165,
+          "PASS": 1835,
+          "above20": 1037,
+          "maximum": 40,
+          "mean_launches": 23.49,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 382,
+          "PASS": 1618,
+          "above20": 1026,
+          "maximum": 41,
+          "mean_launches": 23.092,
+          "p95": 41
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 382,
+          "PASS": 1618,
+          "above20": 1026,
+          "maximum": 41,
+          "mean_launches": 23.093,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "56d888640a1c24c8acbea21dff4b5128fac1b3c2bb0721ae95040321d063ae02",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1732,
+          "PASS": 267,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1581,
+          "PASS": 417,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 568,
+          "INC": 0,
+          "PASS": 1432,
+          "above20": 11,
+          "maximum": 36,
+          "mean_launches": 6.51,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 563,
+          "INC": 4,
+          "PASS": 1433,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.431,
+          "p95": 9
+        },
+        "sparse": {
+          "BLOCK": 563,
+          "INC": 4,
+          "PASS": 1433,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.431,
+          "p95": 9
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "1551bbc0e4754bfbcf2e1c1bdb423944fab000e69923af26064e2382f2c713e5",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 58,
+          "INC": 1719,
+          "PASS": 223,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 60,
+          "INC": 1511,
+          "PASS": 429,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1097,
+          "INC": 0,
+          "PASS": 903,
+          "above20": 0,
+          "maximum": 16,
+          "mean_launches": 6.236,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 1070,
+          "INC": 0,
+          "PASS": 930,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.497,
+          "p95": 9
+        },
+        "sparse": {
+          "BLOCK": 1070,
+          "INC": 0,
+          "PASS": 930,
+          "above20": 0,
+          "maximum": 15,
+          "mean_launches": 6.497,
+          "p95": 9
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "cb2ae510b4dd07feed6c1790f011d043ae90f4dafcbd3a84ac8f10b4c87e4bc3",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1991,
+          "PASS": 7,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 4,
+          "INC": 1981,
+          "PASS": 15,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 6,
+          "INC": 1527,
+          "PASS": 467,
+          "above20": 1761,
+          "maximum": 40,
+          "mean_launches": 35.988,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 2,
+          "INC": 1939,
+          "PASS": 59,
+          "above20": 460,
+          "maximum": 41,
+          "mean_launches": 18.053,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 2,
+          "INC": 1939,
+          "PASS": 59,
+          "above20": 459,
+          "maximum": 41,
+          "mean_launches": 18.052,
+          "p95": 37
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "a6cdb4d012d95520b42140b4463eb89cf6a04d0f5b48709b8283c30a5730c5ce",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1998,
+          "PASS": 1,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 3,
+          "INC": 1997,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 1999,
+          "PASS": 1,
+          "above20": 264,
+          "maximum": 41,
+          "mean_launches": 16.474,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 264,
+          "maximum": 33,
+          "mean_launches": 16.215,
+          "p95": 29
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "e359602bb839441008f7c12dbc3c77895a121351453a7e12fcd0a4eb52b607c5",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1997,
+          "PASS": 1,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1,
+          "INC": 1995,
+          "PASS": 4,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 11,
+          "maximum": 29,
+          "mean_launches": 13.798,
+          "p95": 17
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 11,
+          "maximum": 29,
+          "mean_launches": 13.798,
+          "p95": 17
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m2",
+      "draw_sha256": "45b11a7f05a22378ae7b8bbe7ae526f571a5027e5140569db7d57cbca629b6df",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 26,
+          "INC": 1921,
+          "PASS": 53,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 23,
+          "INC": 1920,
+          "PASS": 57,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 18,
+          "INC": 1980,
+          "PASS": 2,
+          "above20": 1984,
+          "maximum": 40,
+          "mean_launches": 39.718,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 10,
+          "INC": 1987,
+          "PASS": 3,
+          "above20": 248,
+          "maximum": 41,
+          "mean_launches": 16.21,
+          "p95": 27
+        },
+        "sparse": {
+          "BLOCK": 11,
+          "INC": 1986,
+          "PASS": 3,
+          "above20": 248,
+          "maximum": 41,
+          "mean_launches": 16.201,
+          "p95": 27
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "612affe1c7495480edffec4c0d9793e1befc63a2094b9cf2f5d9034333d7fe08",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1805,
+          "INC": 195,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1518,
+          "INC": 482,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1974,
+          "INC": 25,
+          "PASS": 1,
+          "above20": 451,
+          "maximum": 40,
+          "mean_launches": 15.892,
+          "p95": 32
+        },
+        "selected": {
+          "BLOCK": 1909,
+          "INC": 90,
+          "PASS": 1,
+          "above20": 578,
+          "maximum": 39,
+          "mean_launches": 16.605,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 1917,
+          "INC": 82,
+          "PASS": 1,
+          "above20": 565,
+          "maximum": 41,
+          "mean_launches": 16.478,
+          "p95": 33
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "b5a69caf8d50485dca445616069fbcb2bb08ba2d235064582ea5e97844f21ef2",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 659,
+          "PASS": 1341,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 987,
+          "PASS": 1013,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 316,
+          "PASS": 1684,
+          "above20": 1046,
+          "maximum": 40,
+          "mean_launches": 23.92,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 812,
+          "PASS": 1188,
+          "above20": 1007,
+          "maximum": 39,
+          "mean_launches": 23.018,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 787,
+          "PASS": 1213,
+          "above20": 1008,
+          "maximum": 41,
+          "mean_launches": 23.336,
+          "p95": 41
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "14d3abc075b160afa9a0e15f6f165eb1fbae07db26e7b9a83560d1515b2fdf86",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1631,
+          "PASS": 368,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1574,
+          "PASS": 426,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 521,
+          "INC": 3,
+          "PASS": 1476,
+          "above20": 14,
+          "maximum": 40,
+          "mean_launches": 6.432,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 525,
+          "INC": 1,
+          "PASS": 1474,
+          "above20": 3,
+          "maximum": 29,
+          "mean_launches": 6.251,
+          "p95": 11
+        },
+        "sparse": {
+          "BLOCK": 520,
+          "INC": 1,
+          "PASS": 1479,
+          "above20": 3,
+          "maximum": 29,
+          "mean_launches": 6.207,
+          "p95": 11
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "4efc642192205cc95df4fced38973120a0e15e3bfceaea2bd2f54548236b99ce",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 65,
+          "INC": 1715,
+          "PASS": 220,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 18,
+          "INC": 1556,
+          "PASS": 426,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1093,
+          "INC": 3,
+          "PASS": 904,
+          "above20": 13,
+          "maximum": 40,
+          "mean_launches": 6.33,
+          "p95": 12
+        },
+        "selected": {
+          "BLOCK": 1059,
+          "INC": 3,
+          "PASS": 938,
+          "above20": 1,
+          "maximum": 21,
+          "mean_launches": 6.309,
+          "p95": 11
+        },
+        "sparse": {
+          "BLOCK": 1050,
+          "INC": 3,
+          "PASS": 947,
+          "above20": 1,
+          "maximum": 21,
+          "mean_launches": 6.266,
+          "p95": 11
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "24612384b6a56b62c308e28a59ddd43eeb5051e50771327131471804a24f203f",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 5,
+          "INC": 1988,
+          "PASS": 7,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 6,
+          "INC": 1985,
+          "PASS": 9,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 21,
+          "INC": 1347,
+          "PASS": 632,
+          "above20": 1610,
+          "maximum": 40,
+          "mean_launches": 33.208,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 10,
+          "INC": 1832,
+          "PASS": 158,
+          "above20": 503,
+          "maximum": 39,
+          "mean_launches": 17.966,
+          "p95": 39
+        },
+        "sparse": {
+          "BLOCK": 11,
+          "INC": 1814,
+          "PASS": 175,
+          "above20": 488,
+          "maximum": 41,
+          "mean_launches": 17.918,
+          "p95": 41
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "19591da44ebd2a9ee4e800d3af4e8a6cbf6a5dc718af88ab972d28fa78eb99aa",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 8,
+          "INC": 1978,
+          "PASS": 14,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 8,
+          "INC": 1980,
+          "PASS": 12,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 7,
+          "INC": 1993,
+          "PASS": 0,
+          "above20": 405,
+          "maximum": 39,
+          "mean_launches": 17.569,
+          "p95": 37
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 408,
+          "maximum": 41,
+          "mean_launches": 17.688,
+          "p95": 37
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "1af02883930744cc52deff8f4b466fe86e8761e500442acc81a1a291b6d9d0f0",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 37,
+          "INC": 1933,
+          "PASS": 30,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 38,
+          "INC": 1930,
+          "PASS": 32,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 25,
+          "INC": 1967,
+          "PASS": 8,
+          "above20": 1981,
+          "maximum": 40,
+          "mean_launches": 39.64,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 6,
+          "INC": 1992,
+          "PASS": 2,
+          "above20": 288,
+          "maximum": 39,
+          "mean_launches": 16.527,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 6,
+          "INC": 1992,
+          "PASS": 2,
+          "above20": 288,
+          "maximum": 41,
+          "mean_launches": 16.563,
+          "p95": 29
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "oa-tool-n200-m3",
+      "draw_sha256": "689aa63db8976c2ede5a2600a84ae5ee2edc663d1ab2d98799d4661dcf811f63",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 48,
+          "INC": 1900,
+          "PASS": 52,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 46,
+          "INC": 1898,
+          "PASS": 56,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 55,
+          "INC": 1907,
+          "PASS": 38,
+          "above20": 1941,
+          "maximum": 40,
+          "mean_launches": 38.942,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 26,
+          "INC": 1955,
+          "PASS": 19,
+          "above20": 387,
+          "maximum": 39,
+          "mean_launches": 17.289,
+          "p95": 33
+        },
+        "sparse": {
+          "BLOCK": 28,
+          "INC": 1947,
+          "PASS": 25,
+          "above20": 386,
+          "maximum": 41,
+          "mean_launches": 17.295,
+          "p95": 33
+        }
+      },
+      "shape": "uniform_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "3b5d78fec858da255c7c3106222b8c49670f965b7b203e7fa78b93dac65df41d",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1931,
+          "INC": 69,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 1777,
+          "INC": 223,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 1996,
+          "INC": 4,
+          "PASS": 0,
+          "above20": 198,
+          "maximum": 40,
+          "mean_launches": 12.778,
+          "p95": 24
+        },
+        "selected": {
+          "BLOCK": 1981,
+          "INC": 19,
+          "PASS": 0,
+          "above20": 335,
+          "maximum": 39,
+          "mean_launches": 14.063,
+          "p95": 27
+        },
+        "sparse": {
+          "BLOCK": 1981,
+          "INC": 19,
+          "PASS": 0,
+          "above20": 331,
+          "maximum": 41,
+          "mean_launches": 13.966,
+          "p95": 27
+        }
+      },
+      "shape": "mixed_2m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "c8c799a418c3e6d4a9eabdd87f73019aaab962f122bf9e9244b98004d2fc65f0",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 0,
+          "INC": 53,
+          "PASS": 1947,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 130,
+          "PASS": 1870,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 4,
+          "PASS": 1996,
+          "above20": 226,
+          "maximum": 40,
+          "mean_launches": 14.142,
+          "p95": 28
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 77,
+          "PASS": 1923,
+          "above20": 324,
+          "maximum": 39,
+          "mean_launches": 14.376,
+          "p95": 27
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 73,
+          "PASS": 1927,
+          "above20": 324,
+          "maximum": 41,
+          "mean_launches": 14.382,
+          "p95": 27
+        }
+      },
+      "shape": "half_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "b4c07c192d55d84eb46e58fa0ed37c474d4d15efbcf841c5e0b9aad1cdb4b3a6",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1703,
+          "PASS": 296,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1544,
+          "PASS": 456,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 345,
+          "INC": 1,
+          "PASS": 1654,
+          "above20": 5,
+          "maximum": 40,
+          "mean_launches": 4.454,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 354,
+          "INC": 0,
+          "PASS": 1646,
+          "above20": 0,
+          "maximum": 7,
+          "mean_launches": 4.904,
+          "p95": 7
+        },
+        "sparse": {
+          "BLOCK": 354,
+          "INC": 0,
+          "PASS": 1646,
+          "above20": 0,
+          "maximum": 7,
+          "mean_launches": 4.904,
+          "p95": 7
+        }
+      },
+      "shape": "random_arm"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "347b8b98367bcd66853c5a03f96de6353f88eb26042ef647ed5858dd424d71eb",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 67,
+          "INC": 1717,
+          "PASS": 216,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 11,
+          "INC": 1569,
+          "PASS": 420,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 707,
+          "INC": 0,
+          "PASS": 1293,
+          "above20": 0,
+          "maximum": 8,
+          "mean_launches": 4.202,
+          "p95": 8
+        },
+        "selected": {
+          "BLOCK": 725,
+          "INC": 0,
+          "PASS": 1275,
+          "above20": 0,
+          "maximum": 7,
+          "mean_launches": 4.828,
+          "p95": 7
+        },
+        "sparse": {
+          "BLOCK": 725,
+          "INC": 0,
+          "PASS": 1275,
+          "above20": 0,
+          "maximum": 7,
+          "mean_launches": 4.828,
+          "p95": 7
+        }
+      },
+      "shape": "candidate_incident"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "c589d157e8503d66f4ba80c3cb2ae9d9fa7d2bc897fa566c429413cb5ca2814e",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 3,
+          "INC": 1990,
+          "PASS": 7,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 2,
+          "INC": 1986,
+          "PASS": 12,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 12,
+          "INC": 1110,
+          "PASS": 878,
+          "above20": 1494,
+          "maximum": 40,
+          "mean_launches": 31.09,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 6,
+          "INC": 1773,
+          "PASS": 221,
+          "above20": 307,
+          "maximum": 39,
+          "mean_launches": 15.438,
+          "p95": 29
+        },
+        "sparse": {
+          "BLOCK": 6,
+          "INC": 1772,
+          "PASS": 222,
+          "above20": 304,
+          "maximum": 41,
+          "mean_launches": 15.409,
+          "p95": 29
+        }
+      },
+      "shape": "outage"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "95135af4cd1c33bf6b15d8a9851ab7826fd30444ac971eac9ff73b4a53d390f1",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 2,
+          "INC": 1996,
+          "PASS": 2,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 1997,
+          "PASS": 3,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 146,
+          "maximum": 39,
+          "mean_launches": 15.109,
+          "p95": 23
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 146,
+          "maximum": 41,
+          "mean_launches": 15.12,
+          "p95": 23
+        }
+      },
+      "shape": "swap_plus_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "831c2eed39d41bd165f4e9f07835e67f1414734399ce7923ee48dc5588b8ff39",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 1,
+          "INC": 1999,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 2000,
+          "maximum": 40,
+          "mean_launches": 40.0,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 17,
+          "mean_launches": 13.231,
+          "p95": 15
+        },
+        "sparse": {
+          "BLOCK": 0,
+          "INC": 2000,
+          "PASS": 0,
+          "above20": 0,
+          "maximum": 17,
+          "mean_launches": 13.231,
+          "p95": 15
+        }
+      },
+      "shape": "conc_det_m"
+    },
+    {
+      "checks": {
+        "K10": 2,
+        "K7": 2,
+        "selected": 2,
+        "sparse": 2
+      },
+      "design": "an-tool-n200-m3",
+      "draw_sha256": "e880662ab0a6d435831abfcbdb0fd5107e28db79a3f90ff1e7c3cba84209e0c6",
+      "reps": 2000,
+      "results": {
+        "K10": {
+          "BLOCK": 27,
+          "INC": 1925,
+          "PASS": 48,
+          "above20": 0,
+          "maximum": 20,
+          "mean_launches": 20.0,
+          "p95": 20
+        },
+        "K7": {
+          "BLOCK": 25,
+          "INC": 1914,
+          "PASS": 61,
+          "above20": 0,
+          "maximum": 14,
+          "mean_launches": 14.0,
+          "p95": 14
+        },
+        "Tango": {
+          "BLOCK": 31,
+          "INC": 1955,
+          "PASS": 14,
+          "above20": 1969,
+          "maximum": 40,
+          "mean_launches": 39.472,
+          "p95": 40
+        },
+        "selected": {
+          "BLOCK": 14,
+          "INC": 1973,
+          "PASS": 13,
+          "above20": 107,
+          "maximum": 39,
+          "mean_launches": 14.797,
+          "p95": 21
+        },
+        "sparse": {
+          "BLOCK": 16,
+          "INC": 1971,
+          "PASS": 13,
+          "above20": 105,
+          "maximum": 41,
+          "mean_launches": 14.778,
+          "p95": 21
+        }
+      },
+      "shape": "uniform_m"
+    }
+  ],
+  "lock_sha256": "891ac7035646ac769a522e727a377d98be3cae49bff6cb31234d27c3f49fb0c0",
+  "packages": {
+    "agentstats": "0.14.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "stage": "stress",
+  "version": "arci-centered-v1"
+}

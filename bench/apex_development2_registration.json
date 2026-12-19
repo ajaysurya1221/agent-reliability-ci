@@ -1,0 +1,1272 @@
+{
+  "protocol": {
+    "allocation": {
+      "family_sizes": {
+        "cost": 4336,
+        "error": 2544,
+        "power": 1186
+      },
+      "per_test": {
+        "cost": 3.459409594095941e-06,
+        "error": 7.861635220125786e-06,
+        "power": 1.2647554806070825e-05
+      }
+    },
+    "alpha": {
+      "cost": 0.015,
+      "error": 0.02,
+      "power": 0.015
+    },
+    "arguments": {
+      "mode": "development2",
+      "phase": "development2",
+      "round": 6734294,
+      "schedule": {
+        "contention": {
+          "100:2": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(2,0)",
+            "shift(2,6)",
+            "plus(5,-12)",
+            "plus(4,-2)",
+            "plus(3,5)",
+            "shift(2,2)"
+          ],
+          "100:3": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(4,-1)",
+            "shift(3,12)",
+            "shift(4,14)",
+            "shift(5,14)",
+            "plus(2,-11)",
+            "plus(4,-10)",
+            "plus(6,-12)",
+            "shift(5,5)"
+          ],
+          "200:2": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(2,11)",
+            "shift(3,16)",
+            "shift(5,13)",
+            "shift(6,16)",
+            "plus(-3,-4)",
+            "plus(-1,-2)",
+            "plus(2,-3)",
+            "shift(6,6)"
+          ],
+          "200:3": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(3,-2)",
+            "shift(6,-3)",
+            "shift(11,-8)",
+            "plus(-2,8)",
+            "plus(2,2)",
+            "plus(8,-6)",
+            "shift(3,3)"
+          ]
+        },
+        "development": "164ee62a4ec4be283185c09e54ef373b195e0eef0e1fb8ca122b9dffa96e1a15",
+        "draws": 12920000,
+        "legs": {
+          "100:2": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(2,0)",
+            "shift(2,6)",
+            "plus(5,-12)",
+            "plus(4,-2)",
+            "plus(3,5)",
+            "shift(2,2)"
+          ],
+          "100:3": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(4,-1)",
+            "shift(3,12)",
+            "shift(4,14)",
+            "shift(5,14)",
+            "plus(2,-11)",
+            "plus(4,-10)",
+            "plus(6,-12)",
+            "shift(5,5)"
+          ],
+          "200:2": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(2,11)",
+            "shift(3,16)",
+            "shift(5,13)",
+            "shift(6,16)",
+            "plus(-3,-4)",
+            "plus(-1,-2)",
+            "plus(2,-3)",
+            "shift(6,6)"
+          ],
+          "200:3": [
+            "slack_stop",
+            "plus(0,0)",
+            "shift(3,-2)",
+            "shift(6,-3)",
+            "shift(11,-8)",
+            "plus(-2,8)",
+            "plus(2,2)",
+            "plus(8,-6)",
+            "shift(3,3)"
+          ]
+        },
+        "rule": {
+          "alpha": 1.2647554806070825e-05,
+          "band": 0.006,
+          "basis": "estimate",
+          "limit": -0.0045,
+          "total": 700000
+        },
+        "settings": [
+          {
+            "bound_within_band": [
+              "shift(2,6)",
+              "plus(4,-2)",
+              "plus(3,5)"
+            ],
+            "index": 6,
+            "label": "challenge/oa-tool/100/2/swap50/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 100,
+              "reps": 680000,
+              "shape": "swap50",
+              "source": "oa-tool",
+              "stage": "challenge",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(2,0)",
+              "shift(2,6)",
+              "plus(5,-12)",
+              "plus(4,-2)",
+              "plus(3,5)",
+              "shift(2,2)"
+            ]
+          },
+          {
+            "bound_within_band": [],
+            "index": 24,
+            "label": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 100,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "oa-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(2,0)",
+              "shift(2,6)",
+              "plus(5,-12)",
+              "plus(4,-2)",
+              "plus(3,5)",
+              "shift(2,2)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "plus(5,-12)"
+            ],
+            "index": 26,
+            "label": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 100,
+              "reps": 680000,
+              "shape": "uniform_2m",
+              "source": "oa-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "plus(5,-12)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "shift(2,0)",
+              "shift(2,6)",
+              "shift(2,2)"
+            ],
+            "index": 36,
+            "label": "transfer/an-tool-from401/100/2/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 100,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "an-tool-from401",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "shift(2,0)",
+              "shift(2,6)",
+              "shift(2,2)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop"
+            ],
+            "index": 142,
+            "label": "primary/an-tool/100/3/uniform_2m/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 100,
+              "reps": 680000,
+              "shape": "uniform_2m",
+              "source": "an-tool",
+              "stage": "primary",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "slack_stop"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(0,0)",
+              "plus(2,-11)"
+            ],
+            "index": 158,
+            "label": "transfer/oa-tool-from401/100/3/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 100,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "oa-tool-from401",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "plus(0,0)",
+              "plus(2,-11)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(4,-1)",
+              "shift(3,12)",
+              "shift(4,14)",
+              "shift(5,14)",
+              "plus(2,-11)",
+              "plus(4,-10)",
+              "plus(6,-12)",
+              "shift(5,5)"
+            ],
+            "index": 166,
+            "label": "transfer/an-tool-from401/100/3/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 100,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "an-tool-from401",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(4,-1)",
+              "shift(3,12)",
+              "shift(4,14)",
+              "shift(5,14)",
+              "plus(2,-11)",
+              "plus(4,-10)",
+              "plus(6,-12)",
+              "shift(5,5)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(-1,-2)"
+            ],
+            "index": 266,
+            "label": "challenge/oa-tool/200/2/swap50/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 200,
+              "reps": 680000,
+              "shape": "swap50",
+              "source": "oa-tool",
+              "stage": "challenge",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(-3,-4)",
+              "plus(-1,-2)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop"
+            ],
+            "index": 276,
+            "label": "challenge/an-tool/200/2/swap50/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 200,
+              "reps": 680000,
+              "shape": "swap50",
+              "source": "an-tool",
+              "stage": "challenge",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop"
+            ],
+            "index": 288,
+            "label": "transfer/an-tool-from201/200/2/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 2,
+              "n": 200,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "an-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ],
+            "index": 382,
+            "label": "primary/oa-tool/200/3/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "oa-tool",
+              "stage": "primary",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "shift(3,3)"
+            ],
+            "index": 383,
+            "label": "primary/oa-tool/200/3/swap_zero/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "swap_zero",
+              "source": "oa-tool",
+              "stage": "primary",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "shift(3,3)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(0,0)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)"
+            ],
+            "index": 386,
+            "label": "challenge/oa-tool/200/3/mixed1/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "mixed1",
+              "source": "oa-tool",
+              "stage": "challenge",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "plus(0,0)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(-2,8)"
+            ],
+            "index": 391,
+            "label": "challenge/oa-tool/200/3/swap95/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "swap95",
+              "source": "oa-tool",
+              "stage": "challenge",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "plus(-2,8)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ],
+            "index": 394,
+            "label": "primary/an-tool/200/3/uniform_2m/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "uniform_2m",
+              "source": "an-tool",
+              "stage": "primary",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(0,0)",
+              "plus(-2,8)"
+            ],
+            "index": 405,
+            "label": "transfer/clinc/200/3/conc_det_2m/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "conc_det_2m",
+              "source": "clinc",
+              "stage": "transfer",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "plus(0,0)",
+              "plus(-2,8)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ],
+            "index": 406,
+            "label": "transfer/oa-tool-from201/200/3/identical/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "identical",
+              "source": "oa-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ],
+            "index": 407,
+            "label": "transfer/oa-tool-from201/200/3/swap_zero/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "swap_zero",
+              "source": "oa-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": 1
+            },
+            "triggers": [
+              "slack_stop",
+              "plus(0,0)",
+              "shift(3,-2)",
+              "shift(6,-3)",
+              "shift(11,-8)",
+              "plus(-2,8)",
+              "plus(2,2)",
+              "plus(8,-6)",
+              "shift(3,3)"
+            ]
+          },
+          {
+            "bound_within_band": [
+              "plus(0,0)",
+              "plus(-2,8)",
+              "plus(2,2)"
+            ],
+            "index": 412,
+            "label": "transfer/an-tool-from201/200/3/uniform_2m/whole_round_bootstrap",
+            "spec": {
+              "full_agentstats": false,
+              "layout": "whole_round_bootstrap",
+              "m": 3,
+              "n": 200,
+              "reps": 680000,
+              "shape": "uniform_2m",
+              "source": "an-tool-from201",
+              "stage": "transfer",
+              "study": "core",
+              "target": -1
+            },
+            "triggers": [
+              "plus(0,0)",
+              "plus(-2,8)",
+              "plus(2,2)"
+            ]
+          }
+        ]
+      },
+      "source": "drand default chain, https://api.drand.sh/public/<round>"
+    },
+    "audit": "Per batch the installed K10 gate, each candidate's own exact checks and a scalar replay of the last campaign for every policy leg. Matched K10 lines are checked against the K10 leg at the package's own level in every batch that uses them.",
+    "batch": 2000,
+    "candidates": {
+      "100:2": {
+        "digests": {
+          "plus(0,0)": "3ad4cc9f4206b62d1a2e287db1a8f323bee5a5d34f93d457596bc7586335777b",
+          "plus(3,5)": "34ecd5640e15e8d81a3d39225e59bba5722428e28e48defe5c5e5c8883ff3287",
+          "plus(4,-2)": "0276d0cc20879a88820e83d96a31e2b8e98262ab34602a62cd72852c1fdcd8cf",
+          "plus(5,-12)": "fc733281bfa532854b5548c67f56accce35ddae5fef9c4a48b7d38b99e75c0a6",
+          "shift(2,0)": "9a4c746268e262eccedd51a19fe4e9fb5f8871f353b7d4d15b60b73068f3c4d1",
+          "shift(2,2)": "dde94598643e17dfa7c0a3e2cedaf109756fa09b5ffa30bff98104fa0794cbe1",
+          "shift(2,6)": "885ed15460aa4f3de31b74bd00c86d1c466dee143502c7a6a4aa20dcdf580f1b",
+          "slack_stop": "7a9192ca169dcb5dd726938454840f07122b3e84f8b3d8d5591ec198f299b647"
+        },
+        "names": [
+          "slack_stop",
+          "plus(0,0)",
+          "shift(2,0)",
+          "shift(2,6)",
+          "plus(5,-12)",
+          "plus(4,-2)",
+          "plus(3,5)",
+          "shift(2,2)"
+        ]
+      },
+      "100:3": {
+        "digests": {
+          "plus(0,0)": "f86d781fb2a481da3df25f17f9220a1ed01be0209a3a37b7c106e1b4924e6193",
+          "plus(2,-11)": "269288ce4671f80120d043d9246ba21e2adf2fa7933e8c9613d17bbd3ab328e8",
+          "plus(4,-10)": "5cc4d47910c7566081cbeb0e2b38835ebff31bc851c5cece48d48e1d2b22c764",
+          "plus(6,-12)": "744ecc8c989d1885d20de19260f8185dda5c5cd85c03494b5853870edf8a142e",
+          "shift(3,12)": "7c85075cbb7c942b942215fed1895a18964d496dc71128b60ef43a84e90d2552",
+          "shift(4,-1)": "4aee7188dcaa465031871fe0396e72821c20d21caa333861e01482d2134ff8a8",
+          "shift(4,14)": "91c6c08d504e3434ba1680b5142928c14cd3c7d1af430b4b2ab01ef5610d3b6d",
+          "shift(5,14)": "42a23348798fb2035d241d9dcea832409a05c3dadafcab6934b67ee66d64cb0d",
+          "shift(5,5)": "58a368bb5fec0970bb94972bb12ca7bf60e32e8cc66ead3fb4b987767f323de4",
+          "slack_stop": "bcb1ceff992d29887d6e540bdd3796970948de8382d983f1b35b0a81af5d5029"
+        },
+        "names": [
+          "slack_stop",
+          "plus(0,0)",
+          "shift(4,-1)",
+          "shift(3,12)",
+          "shift(4,14)",
+          "shift(5,14)",
+          "plus(2,-11)",
+          "plus(4,-10)",
+          "plus(6,-12)",
+          "shift(5,5)"
+        ]
+      },
+      "200:2": {
+        "digests": {
+          "plus(-1,-2)": "f234b2e0d94451d5c8e2182c959e9ca5601e35508e831cb00eb9c9acd5206bc1",
+          "plus(-3,-4)": "8966a8506e4fb48de96d2cce27c1d21655036082d2690ebace15810fadef0574",
+          "plus(0,0)": "8fa3a2fff07ee875ab1c22d71c7ef0a53c8084253c39acdea3ccb07ec3c7933e",
+          "plus(2,-3)": "79dc31ba4fee3e25ebf606c67d7cee68b8bfbe4139a163c8a5a831b55bbead27",
+          "shift(2,11)": "a036977639611f435462e5439dc2b4a16a3ce4a365a8f9665f6950bc33f83d60",
+          "shift(3,16)": "2d816638eb74f1edfc6a2a327fd392281a18fc1b7cdbe9e0621bff19522c0c81",
+          "shift(5,13)": "c4caa0cc78b191f4334b8b955c85ceca959f50f9593d6b178baa9fa63cd341d0",
+          "shift(6,16)": "e0d698f1c611318a7287f4e361bfa4ca6e231cdcc7b59f067ec0eb93ba9109bc",
+          "shift(6,6)": "9d48803ddfcc04fb8665f778a536ba232be781d977607a69cfd87eac52ac13d9",
+          "slack_stop": "523fd4602da8d8389849d817f4754a3dedbc270488c5565910a392b08620a790"
+        },
+        "names": [
+          "slack_stop",
+          "plus(0,0)",
+          "shift(2,11)",
+          "shift(3,16)",
+          "shift(5,13)",
+          "shift(6,16)",
+          "plus(-3,-4)",
+          "plus(-1,-2)",
+          "plus(2,-3)",
+          "shift(6,6)"
+        ]
+      },
+      "200:3": {
+        "digests": {
+          "plus(-2,8)": "275455b731ac97036a034329f2f007d85949f20d97f3cc532201c13302967ead",
+          "plus(0,0)": "8f7776c962326d07689b7b58e307e67e4168617a5d3d896922d30e93013b8676",
+          "plus(2,2)": "6d324764f21267bedc870234a7fe4161ce8e2d75f9363f393c7ff4caff3fdfb2",
+          "plus(8,-6)": "84ab57ebc3b2ec64288658984afcd59ba475eced1781f4dcfa067761a0d5e100",
+          "shift(11,-8)": "e29ecbbdf3d6da51865259238868cc50adc33dd234181a87c7d7388fa0e32186",
+          "shift(3,-2)": "16ae22ab32e2f935de181719cce0301a248cdfb85d6b93cd9be6bd1615cb1502",
+          "shift(3,3)": "b71083419fb689bb778dfee40751971315cc820597a67210a8ee3e6bcbc09608",
+          "shift(6,-3)": "f2ba85497af542dad5f467f93dc1923481f8f9e5759712609f08ac62d6fb52df",
+          "slack_stop": "46f4ca65e0d018126a0b5e6fc12df9062fd31db53f455d9e4962d72b44ba9df6"
+        },
+        "names": [
+          "slack_stop",
+          "plus(0,0)",
+          "shift(3,-2)",
+          "shift(6,-3)",
+          "shift(11,-8)",
+          "plus(-2,8)",
+          "plus(2,2)",
+          "plus(8,-6)",
+          "shift(3,3)"
+        ]
+      }
+    },
+    "cells": [
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 100,
+        "reps": 680000,
+        "shape": "swap50",
+        "source": "oa-tool",
+        "stage": "challenge",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 100,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "oa-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 100,
+        "reps": 680000,
+        "shape": "uniform_2m",
+        "source": "oa-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": -1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 100,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "an-tool-from401",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 100,
+        "reps": 680000,
+        "shape": "uniform_2m",
+        "source": "an-tool",
+        "stage": "primary",
+        "study": "core",
+        "target": -1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 100,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "oa-tool-from401",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 100,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "an-tool-from401",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 200,
+        "reps": 680000,
+        "shape": "swap50",
+        "source": "oa-tool",
+        "stage": "challenge",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 200,
+        "reps": 680000,
+        "shape": "swap50",
+        "source": "an-tool",
+        "stage": "challenge",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 2,
+        "n": 200,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "an-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "oa-tool",
+        "stage": "primary",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "swap_zero",
+        "source": "oa-tool",
+        "stage": "primary",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "mixed1",
+        "source": "oa-tool",
+        "stage": "challenge",
+        "study": "core",
+        "target": -1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "swap95",
+        "source": "oa-tool",
+        "stage": "challenge",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "uniform_2m",
+        "source": "an-tool",
+        "stage": "primary",
+        "study": "core",
+        "target": -1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "conc_det_2m",
+        "source": "clinc",
+        "stage": "transfer",
+        "study": "core",
+        "target": -1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "identical",
+        "source": "oa-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "swap_zero",
+        "source": "oa-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": 1
+      },
+      {
+        "full_agentstats": false,
+        "layout": "whole_round_bootstrap",
+        "m": 3,
+        "n": 200,
+        "reps": 680000,
+        "shape": "uniform_2m",
+        "source": "an-tool-from201",
+        "stage": "transfer",
+        "study": "core",
+        "target": -1
+      }
+    ],
+    "critical": null,
+    "decision_order": [
+      "BLOCK",
+      "INC",
+      "PASS"
+    ],
+    "domain": "apex/1/development2",
+    "eligible_for_ci": false,
+    "evidence": true,
+    "extra_groups": [
+      "historical/all",
+      "historical/design/100:2",
+      "historical/design/100:3",
+      "historical/design/200:2",
+      "historical/design/200:3"
+    ],
+    "legs": {
+      "100:2": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(2,0)",
+        "shift(2,6)",
+        "plus(5,-12)",
+        "plus(4,-2)",
+        "plus(3,5)",
+        "shift(2,2)"
+      ],
+      "100:3": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(4,-1)",
+        "shift(3,12)",
+        "shift(4,14)",
+        "shift(5,14)",
+        "plus(2,-11)",
+        "plus(4,-10)",
+        "plus(6,-12)",
+        "shift(5,5)"
+      ],
+      "200:2": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(2,11)",
+        "shift(3,16)",
+        "shift(5,13)",
+        "shift(6,16)",
+        "plus(-3,-4)",
+        "plus(-1,-2)",
+        "plus(2,-3)",
+        "shift(6,6)"
+      ],
+      "200:3": [
+        "slack_stop",
+        "plus(0,0)",
+        "shift(3,-2)",
+        "shift(6,-3)",
+        "shift(11,-8)",
+        "plus(-2,8)",
+        "plus(2,2)",
+        "plus(8,-6)",
+        "shift(3,3)"
+      ]
+    },
+    "lock": "7a568ab6f401cf7cecdc6b902d5cfc5935d9eed0a5350dae36817a94535482d6",
+    "max_launches": 41,
+    "mean_limit": 20,
+    "mode": "development2",
+    "noninferiority": 0.01,
+    "panels": {
+      "an-tool": "05b5fc2826cc3ebfaa1ce1445d9bd1a29803fc859e3bd92e83d1e5444676a055",
+      "an-tool-from201": "5f22a6668b5f014db30b05d5b468794f28eef5305c1d351b10f885c8d814f1eb",
+      "an-tool-from401": "9459ed2c6f4cfa9cff962b94be9d5d5851bfa8b9a262c274b86cb0c261869dd3",
+      "clinc": "66f224d9f4d7cddca40296f770d7f21afbe6ed8970c283c45b1906a2059df574",
+      "oa-tool": "a8a26474c592d2616e126a4f4022add448a732a5e55ee22313e7ccd1329d7708",
+      "oa-tool-from201": "00c42a153fd93feb8c23011ff561935b51ef5d8c0738bbee330761cb9009b213",
+      "oa-tool-from401": "24a19984aba481d2af297d0a99ebde24c874ddcb34dbb5bb02ba940f01fefd30"
+    },
+    "phase": "development2",
+    "previous": {
+      "100:2": "f716b2721b891f4acbc310a25b8a25cd0051429f7f07ac0ad6c9b8d29a901f5e",
+      "100:3": "3ff6d48563e8dab1356824ff9c6b2f7d9c1545903856303ccaeb27be33cd50ea",
+      "200:2": "6f28edc21e053b0469882be0cd4870b42ab93383058395223780d23e05f3c05e",
+      "200:3": "22504a1c9f0b2ab4f97f612600a245f69453b528296513cce2539607806b9a47"
+    },
+    "randomness": {
+      "round": 6734294,
+      "rule": "seed = SHA-256 of the ASCII string made of the registration digest followed by the randomness of the named round in lowercase hexadecimal",
+      "source": "drand default chain, https://api.drand.sh/public/<round>"
+    },
+    "roots": [
+      "bench/apex_eval.py",
+      "bench/apex_eval_paths.py",
+      "bench/apex_select.py",
+      "bench/apex_supplements.py",
+      "bench/apex_summary.py",
+      "bench/APEX_PROTOCOL.md"
+    ],
+    "runtime": {
+      "agentstats": "0.14.0",
+      "agentstats_sources": "cd312d86ff0d0ebd3a2dc20848fd15c20ad8536434d199a45126a780165bc846",
+      "blas": "0.3.34.237.2",
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "python": "3.12.16",
+      "scipy": "1.18.1",
+      "threads": {
+        "MKL_NUM_THREADS": 1,
+        "OMP_NUM_THREADS": 1,
+        "OPENBLAS_NUM_THREADS": 1
+      },
+      "zlib": "1.4"
+    },
+    "scope": "Offline simulation on familiar laws and historical panels. Intervals cover Monte Carlo noise on these laws only. Whole-round and mixture replay assess sensitivity to dependence. The candidates were fitted or chosen on this family of laws. No external confirmation or production eligibility.",
+    "scores": false,
+    "selected": null,
+    "shape": "candidates",
+    "sources": {
+      "bench/APEX_PROTOCOL.md": "6025e324980b64fffeb668a8496af314d0e895ebca811e5490c856a9a3fa9842",
+      "bench/COMBINED_PROTOCOL.md": "8c01a64ca99c5c52b21fd92cd16e77d163a9b9cf0d8cec3a5c3db86f2b9a1cce",
+      "bench/EDGE_PROTOCOL.md": "2d2cf059dc6104804ffaf89e51c5090b6f7ee0ef958039f04e32b996aef775bb",
+      "bench/SLACK_PROTOCOL.md": "cff83da936bcdfccb39fa6deb2065ebbe1d21d55f2d80ec404eb7a12a73d3ce2",
+      "bench/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bench/apex_eval.py": "c55364e390b37f191b12f3a6b18d2f6876ef15adbddaac2ce79be841b4690da4",
+      "bench/apex_eval_paths.py": "294a8154476d6da3e481e9fe1b53c38196eeecac3fe33db207552a3887386520",
+      "bench/apex_oof.py": "104817b21c1dfa8dbcc198dd273813bc5b147ac520f0c8b337d3846fc6fd835a",
+      "bench/apex_review_resim.py": "c2536a95b7f4c3e635f0ee75fba2c30f7b4b0df727faa6f8daaeaaadabb8e28f",
+      "bench/apex_select.py": "8f8479fbea602f99e159ce35b5307bfcf74d55988cdd29ac473f359fa6cf38de",
+      "bench/apex_stop.py": "16eb0dd29ce9ecceb312b5872686eafcd0ba4b1e4d99f9e7d039940b58030897",
+      "bench/apex_stop_lock.json": "7a568ab6f401cf7cecdc6b902d5cfc5935d9eed0a5350dae36817a94535482d6",
+      "bench/apex_stop_paths.py": "8021545874127616845ce0e99c5990be665e4b6f59bd33cb6ddd5377b6597fb9",
+      "bench/apex_stop_state.py": "c241096666eac717eb91acff2f349cea016155a6c6600fdbc98b7a8ff19f79b1",
+      "bench/apex_summary.py": "95ed3e1d08fc8dd0c3ce71c0698a0f45351d71e8e72ddb384b17b2f101735e9e",
+      "bench/apex_supplements.py": "03ead28cbd9c1f011d105241c19bf7a2402fda28de9303b6c8f8c5ea2632be0b",
+      "bench/centered_compare.py": "6672187778b0009639a706d37966c179747a9580df0c091c533521b21ed4f0e4",
+      "bench/centered_confirmation.py": "bdb246e10b4b467d7590bd81183f9abbce57f3d76e77376e8daa07037e45876a",
+      "bench/centered_dev.py": "e1b5c5f7ff59aba91423da6f3998108979c693d3b84fb7c2e472e3046d16745c",
+      "bench/centered_environment.json": "49e6dff2ba674e2be1a464632e1ca04805c778e6c7ba0e38b2ae256201ea33db",
+      "bench/centered_lock.json": "c812165a41917f1b65cee8e7907e9dbbdf8b36b37b36680b6c76d4259c1bc3eb",
+      "bench/centered_paths.py": "fc060b3023175caff293ee6cad5f5ffce31ee106ac03e7c06afd74f9e7b35ae9",
+      "bench/centered_rebuild.py": "5def69103251e7b3ee7322acd6dd6af5ba322b83a085187fc204af33b6615e78",
+      "bench/centered_round.py": "0c334f56ecafd69c86f89be86ac7fa0e1342ae645a26f8b5dde23fd83e7b9cce",
+      "bench/centered_worlds.py": "363a3fd1ae0b61533cc252b82bef710556b4dcd130347905a800e9ab8a42f715",
+      "bench/combined_eval.py": "c8c716f0d4ae5a0b3bb86e736733aca54774f195f50386d0beaaf17e6539ec47",
+      "bench/combined_policy.py": "d6127ca2796adc9cdfba2907385e2d5f54d2222b60ded2cd38c1c781e9368989",
+      "bench/edge_eval.py": "5a434ca9f7874b9e9e84fadfa13feede23976ef63260c1b566319cb08b53fc4a",
+      "bench/edge_predict.py": "ad45d637107fb765c72b1e0080f381f373dc7056f19f33791f8ba3121cc83318",
+      "bench/edge_predict_calibration.py": "66d798076468e0c89a8387a313f53a7f14a3f26244cc706befb6e870c1693bfd",
+      "bench/edge_predict_fit.py": "3d8c371ab85055c4a9fd0c6de7af52e1440fb2e276eab834a3ff98be327e81ba",
+      "bench/edge_predict_lock.json": "15cca95011f8dc3aa30e1c8cfbe937de7682308ce0c3df781a8809cb92652e25",
+      "bench/edge_predict_paths.py": "85b7fe252dec58493cb04161be64579f7db75e004b99bbf39ee6b840ea685f7b",
+      "bench/edge_predict_refine.py": "c2cfc08594dd3851b759c4fed24b4ee0c99475738a446b79c98226ed43f355fa",
+      "bench/edge_predict_train.py": "d8011387defc681b5a643f44939f460508d71237323f29d49ea7e730c7807e42",
+      "bench/edge_review.py": "8e004dbc9d57825630580a24215b33ddfe0b974803627d68135396e8bdd9a71d",
+      "bench/edge_stop.py": "26b34b3c605ce4797313e76ed7abe8ec52155ca3d0dc057aa706d0b0228e855d",
+      "bench/edge_stop_draw.py": "a1d727977a3355878013716300c5e9a54476aadd6da79dd5fa98e63e0aea7384",
+      "bench/edge_stop_features.py": "3476ee1e281831205fbe640226178ba446efde32f0cd898c17bca2a33147a1fc",
+      "bench/edge_stop_fit.py": "a63a8f2706ad03cc894d9fcad5f48c1e90743cecb2bd6ddaa55110a483213243",
+      "bench/edge_stop_lock.json": "267bcab1cdfedd8e54fd7ad439eb11bc76fefd0662b03cc38af635fbca704c69",
+      "bench/edge_stop_model.py": "1803e65fa692a1ccf0bdfd34af7f21e2c0064e800094bce459fb5746039e1cba",
+      "bench/edge_stop_paths.py": "1ebb0c6e6ad8a65c83e81a9ee11fb2e15ab2e1b56f957255a75a0d937334f7fe",
+      "bench/edge_stop_train.py": "e22da71e5bc8c73b847797290d6dec396cd324e43e9cdf70959f9d12c6757e8a",
+      "bench/edge_stop_verify.py": "115117a62a8c6da30167282117f93ecc7e2c3908b634de2788b0ec45b13932b6",
+      "bench/next_best.py": "a03131797452f455155e9cb799802efa23bea870c30383e2c9d96763578ea3c3",
+      "bench/next_choice.py": "516f62f3f4507541af4f4b4b1b3944cda63b5b17a217529bd1a9cdbfdded039d",
+      "bench/next_eval.py": "d54f67c9d61acf1d19d25718345f61cda9275eca6c2e5086c2643fbe4478ea93",
+      "bench/next_eval_paths.py": "034361f456a5077887b4ec57aa0ba2989364951c061f6eb843e1f223c83def5b",
+      "bench/next_predict.py": "31eb91c595be18b11d4787d54b359d75968e8bcfa5a2eebb219eff0caa8c9ea8",
+      "bench/next_predict_lock.json": "5167bae5d2ad0b903ebb22a51a8cdeeac9b750b78894fca6d1682177e8317128",
+      "bench/next_predict_paths.py": "8986f767d8777e2c3a9ee265916fef3016612f813ed7c0fd09a99bdaccfdf2b5",
+      "bench/next_selection.json": "51b7ec8a1af91345bd1a644ac39ec65ec56cbc50c0dcf02fbf48c4b92040511f",
+      "bench/next_stop.py": "5c022ce4bcf6619acab4169cb93be8e00716f10c2605872351071452fade24a9",
+      "bench/next_stop_lock.json": "7e0b11283a72a8156a3fa8f309b10c2c2d0ab2fb8714c264c69b33afeb9381e8",
+      "bench/next_stop_model.py": "d9bcf46698b426fc573d1e7adc0e1e0f884cc1f13aab7eb445a0f65b05bb2e27",
+      "bench/next_stop_paths.py": "c9ef094f6479bbecbcdbc398c24118d65fcf3644ad966c340b639c8f5bb0e78e",
+      "bench/next_summary.py": "1b5b0c98ead33b6fb2949a784184131ad977aa98af15e7567cd04bc847460b04",
+      "bench/night_best.py": "135cfb74eb6dd150a7468cd326decb98a740ba9a7c1b5eb6ed2fdb92384c8c40",
+      "bench/night_eval.py": "1c44088bf4fdaf9d0bda60cedb20f1c04ef0bf5a3b71f55d527268cebb9d5223",
+      "bench/night_eval_cells.py": "40d5e81acf0831efe016597249ef3003624167babebb46c9b7d2c1c6b5e286eb",
+      "bench/night_eval_stats.py": "201df7e1be1c03c5d8690eacba745f4eea7182700dd2710a346ae95690717032",
+      "bench/night_k10.py": "f04f3f7647d576b23ab38b588fbd7af2f530e978cdb830385a59fde2bcdc32cc",
+      "bench/night_oracle.py": "c9937173d718e122cc7024f9a34194f3c2b99d04c23f66d3f4e58e6da0d80afd",
+      "bench/night_select.py": "d6edf78701abbfc91f4c9e9c78aa86b7413020609df04ba4b056c2aaac52de29",
+      "bench/night_selection.json": "163431460ee2dd8ec888c74aa12a4f4eb121bcd43dd7d309c0c2c79686f2e9d3",
+      "bench/night_shrink.py": "3ddc5815eba141442c530d48864752a7428b39e61f05a033e690fc23efceedde",
+      "bench/night_shrink_paths.py": "9e4006682d3a88158186d661c1ba12cfb87f6adf659a5ee0693c6a964d161d9f",
+      "bench/night_stake.py": "28f836b938f25269af7125a4296b0e0237606e368ea271217d5187454770b05a",
+      "bench/night_stake_lock.json": "b5d67aa6b3a1449a39cb285f4563c0afd60484c8363526eb90005d80f41eec73",
+      "bench/night_stake_paths.py": "991e33458c47c766807a75d1107422d91e5a5b3f0d0c43dbd7163c9ff45e2535",
+      "bench/night_stop.py": "a97e502db4e4700787878b5402df24ed5e1e3e75bd4985c792b5aad7c2d9dfc6",
+      "bench/night_stop_lock.json": "7f352360fc07984b7772dc14609b5e7ea2c06d13e97280ef8e619481bbbb2d2a",
+      "bench/night_stop_model.py": "21d0e6c4ff18e57d79d7c8ac26ba19bb1641de5d131ee3561c7f928ba5c8924a",
+      "bench/night_stop_paths.py": "ac4944e1a2863487c8b6e606a71625c4cbb3430fc2cc39a8554ce91520c160fb",
+      "bench/night_stress.py": "193ff579d06678da5c4de7f42e01c9c5b2350c325eda5d71831e71e43e7b38a5",
+      "bench/night_summary.py": "ea210a23d10fd703942932a3c910e7147f1c0c9ce9c0d98f606b4cc938942082",
+      "bench/slack_eval.py": "85ad7a85fcfd6ce55b4e54706e2487ecdd14966d2b7e94ebc1863a552a423150",
+      "bench/slack_eval_paths.py": "fff37c950696d055c9a38b3865a63ac845a93ef87d6f02b6ac46262d2f53568a",
+      "bench/slack_select.py": "8978f79e2ef23b733288c04cc87328142278a20df402eff08f19038060932027",
+      "bench/slack_stop.py": "3aca769565a8bb4b551f219cc0ec3fffafd1f33e7faaf061bf1f58a34e646dbf",
+      "bench/slack_stop_lock.json": "dd73f8d135cdf2e3943211bf0173a1c1b2a54e6d1df0dcfd33697c125d94881a",
+      "bench/slack_stop_model.py": "f356e0979af2ab1bb9b7f2853185cb3f27f2cf2dd6b9c75ab5d283b9b8969248",
+      "bench/slack_stop_paths.py": "24b2dcb111c71ed50c6e9e4fa11ebdcc9b0f130da932412a1f924a89159554ff",
+      "bench/slack_stop_state.py": "d5930fbf65b3f54a933ce1bbed04c9042bc1b3250f499a39199a9cc2deb8708b",
+      "bench/slack_summary.py": "3033e30ae42eb2d62f301374cea9e94c6990c0f974ef36e83060fe8b4fcd15d9",
+      "bench/sparse_arrays.py": "c98d8c99a5a9402827f00efe1c0736274f9b4cd46312bffe7e3baa9c9c5ac213",
+      "bench/sparse_clinc_panel.json": "a31e5ab15f78df8a22f1411d3de7f510806fd390c7746031504784e809ac586a",
+      "bench/tuned/__init__.py": "9551a1a63a183177e20e1113a155fdc595b18605f2ee3c834596175aa15a1f92",
+      "bench/tuned/analysis.py": "a4c37b54aa933d3ec0fd4d4668715da937b1a713f23c43d2312793eb0e8f708d",
+      "bench/tuned/archive.py": "b5c121176628fa084597701f1ee7d82d64b623c7610f2f2eca5bb8d05f9702cf",
+      "bench/tuned/competitor.py": "fa6e82853c57ef89e2e19caae00278eb925f9d08c09485e28644b617ff6d0e2b",
+      "bench/tuned/fast_validator.py": "9d8055e6d2343862d8fa4d2c4b924d7d41e51214fb419e46ba04426c006cad21",
+      "bench/tuned/policies.py": "7d1c173af0b7f2d87f5fabb3508e628ea345a57bfcff3f0de1b4e2fec06c3824",
+      "bench/tuned/worlds.py": "3489f402c719267e9de6e5c1ead3451d20365da5f3262eb115f7773d55de0cae",
+      "bench/tuned_history.py": "17af5246181e1678bbef24a2eebbf47af0e99f95ca1a7cca8ef954638ca55b11",
+      "bench/tuned_policy.py": "adc6c3fcda51625631d05e12b70cb3267795a19131ccfbcb47d6e188e2de14d4",
+      "bench/v21.py": "0ef4cf2d018327b13de451678744254e9800f8d9e1cf54b7b7a61306d1bd26be",
+      "bench/v21_compare.py": "94f9a1ac096462f537264bf8faa3c00f147f2bd853e25264a0fdd2b8ddc9f41b",
+      "bench/v21_paths.py": "9a27e41576035aca5643a0243b35747691743b54e8f96290487ca30438a0809f",
+      "bench/v21_worlds.py": "ce334df048de3efb1d25793a0e135046d40f0150136e448595e507b9ee39157f",
+      "bench/v8_calibration.json": "24715da722ffb494397aa3dd98eb929abcda7099ad6b6fddc8d0be79610c2d67",
+      "bench/v8_calibration.py": "9285e4c59929def102d41c30fb437cec292fde7b7ee57ffb44dce667c09fc3af",
+      "bench/v8_comparators.py": "7570d51c5dc8427fbf10b3599fe449c4ab2852338cd42bc30288e8962dc55b52",
+      "bench/v8_compare.py": "bd6e40e8333bf8041fcd50e8c17855bacf68c4b0e55d5b2d8492888fcc5d16ec",
+      "bench/v8_lock.json": "004056dc5a95b03678581cfc4ff075c2bba95b71651332419ce63dc2bf896577",
+      "bench/v8_paths.py": "b26ef9465d7e057798ef382647dbc1f79603d528ddba8fae80c2897b3e706324",
+      "bench/v8_release.py": "2b8414f68382ad4adce576bbfa1c89f3dc749f04bded09451d0b72c98608d5af",
+      "src/arci/__init__.py": "f543f84a05a2b6c8d5efbd2c79c2231b5792b1d8caceb82c7efc1a394f09b9e9",
+      "src/arci/_v8_tables.py": "11ba9b659623f64ebe0565680e86b482e9c6cc029825afe36a4badb399a41552",
+      "src/arci/bellman.py": "3687c1efadd1819381ac8b4962e25f2624239fc53471d06ea287349f89d95842",
+      "src/arci/centered.py": "cbdb5b95d61e53ab58856b50e62dd5a06856026cb4b0d88d3e4cc694981f8603",
+      "src/arci/centered_v2.py": "4971edbed99e591d9eb45553a7872af971a54743c1695e31cc6ed18a92ef50f6",
+      "src/arci/change_interval.py": "b229d39c0b9f067f74be1f1dbe55a19b05cb90c292f4798b8143d182f7d39fb3",
+      "src/arci/change_rule.py": "f5ea1a63f93817ad42f9e726d11be416eef6879a4173f011396285c4c1fafdb8",
+      "src/arci/change_tuned.py": "950c1fa94b474e288780901b8c2e4aa52cbb90a997eae476c7a2495cb7e22301",
+      "src/arci/hashing.py": "230d847e80c1be05c90e06921e2c0222016390a523565e69c1da832e1a62cfb3",
+      "src/arci/importers/__init__.py": "6b57c2ba77d0ce7016dd44191b2bd602afec0ba1b6df81864ec71e12fe948f31",
+      "src/arci/outcome_report.py": "a15118b08d74caed36b1407bad5d76ff5b56d8210bfddd1a975baeacb2057426",
+      "src/arci/outcome_schema.py": "70f7deda58675f0f767f455ebf2ca56a61857488ea8c3aea1ce5d4a7b9f870ec",
+      "src/arci/outcomes.py": "b31bd91893e7d0a5998922d864f19e7f37b118062b54b8a35e85ebac9e230ad6",
+      "src/arci/per_task.py": "86ecd829386eb4975bc3b6bfcdd18720ab8b302a26d3434bae0d331668d15c6c",
+      "src/arci/plan_change_interval.py": "8a3c5c1826fbdc276e2739333c60a2872d7d37ecbdaa659de4ed6b80404d0f3e",
+      "src/arci/schedule.py": "4bdb13af11ffb3b33f5e354b43cc1ee87c84ace76948ed154b7737f80c89b2fc",
+      "src/arci/schema.py": "d7008ccc518a2e81af8d24776886fd6a03eabb615e0c27553a1fff7bc63d5756",
+      "src/arci/sparse.py": "6f0347e2f8fecaec8d1e11f237956e9221c4aef263cc9c181f9745fe44da7b14",
+      "src/arci/suite_gate.py": "919cb1a53d185d5dcefc6b9db7aabc1a603f4da9f62390f13f0d4ca158c752cb",
+      "src/arci/suite_schedule.py": "ae6d310a264b4f0b7924611792dafdc4105065543dbf4a6e36363ddd329ab493",
+      "src/arci/suite_schema.py": "b84dc2245074544a26df7a6ca38027bf739a561efea5487e1412ce7be47557b0",
+      "src/arci/suite_stats.py": "038073b754d06e9b3bdb26c473265f0e70daede0ad2f08887ef7613391f8407c"
+    },
+    "spot_check": {
+      "rule": "Each layout's setting with the largest upper cost bound of the selected leg, the historical setting with the smallest lower gap against K10, and the settings numbered SHA-256(seed + '/spot-check/' + j) modulo the number of settings for j below the sample size.",
+      "sample": 8
+    },
+    "streams": "next_eval_paths.stream with the domain as its mode, PCG64",
+    "supplements": false,
+    "version": "apex/1"
+  },
+  "registration": "09fa6af757432ebf67b0cbe9f75ba7478220e25c7e06d28ce515181048b008e2"
+}

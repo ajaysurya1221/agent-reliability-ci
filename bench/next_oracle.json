@@ -1,0 +1,210 @@
+{
+  "eligible_for_ci": false,
+  "rows": [
+    {
+      "digest": "ee22d8357f111088c03c1580399c172f6754f8ed1d5b006e6cb862c5de0e1814",
+      "m": 2,
+      "method": "next_predict",
+      "minimum": "1/4",
+      "n": 100,
+      "partial_rounds": 345,
+      "rounds": 716,
+      "runs": 128,
+      "shifted": 1129,
+      "verdicts": {
+        "BLOCK": 56,
+        "ERROR": 4,
+        "INCONCLUSIVE": 57,
+        "PASS": 11
+      }
+    },
+    {
+      "digest": "24b7a90625c8d8b85fce4a9d728b5455e2aa4d0a90e3a21faee3e1bef58bc5a0",
+      "m": 3,
+      "method": "next_predict",
+      "minimum": "1/8",
+      "n": 100,
+      "partial_rounds": 398,
+      "rounds": 749,
+      "runs": 128,
+      "shifted": 1220,
+      "verdicts": {
+        "BLOCK": 42,
+        "ERROR": 4,
+        "INCONCLUSIVE": 63,
+        "PASS": 19
+      }
+    },
+    {
+      "digest": "c1f162eef337c5ae1fdca6fd9aeefc5f398c764e5c5d2da40ddc63fce9c3436e",
+      "m": 2,
+      "method": "next_predict",
+      "minimum": "1/16",
+      "n": 200,
+      "partial_rounds": 468,
+      "rounds": 712,
+      "runs": 128,
+      "shifted": 1146,
+      "verdicts": {
+        "BLOCK": 67,
+        "ERROR": 4,
+        "INCONCLUSIVE": 43,
+        "PASS": 14
+      }
+    },
+    {
+      "digest": "d47b25955c7d04eceb64661637adf53efa74180a789bf395d295f458da910e1b",
+      "m": 3,
+      "method": "next_predict",
+      "minimum": "1/4",
+      "n": 200,
+      "partial_rounds": 563,
+      "rounds": 796,
+      "runs": 128,
+      "shifted": 1314,
+      "verdicts": {
+        "BLOCK": 49,
+        "ERROR": 4,
+        "INCONCLUSIVE": 49,
+        "PASS": 26
+      }
+    },
+    {
+      "digest": "a63bcf52ff858a02e5e1b3dc05f525191507055d9215a9100ee975951594c7f5",
+      "m": 2,
+      "method": "next_stop",
+      "minimum": "1/2",
+      "n": 100,
+      "partial_rounds": 429,
+      "rounds": 883,
+      "runs": 128,
+      "shifted": 964,
+      "verdicts": {
+        "BLOCK": 59,
+        "ERROR": 4,
+        "INCONCLUSIVE": 53,
+        "PASS": 12
+      }
+    },
+    {
+      "digest": "6831ed077d9451ccf8e7a29585b1a3b8763b9b56012efeafd7ade7011819e843",
+      "m": 3,
+      "method": "next_stop",
+      "minimum": "1/2",
+      "n": 100,
+      "partial_rounds": 367,
+      "rounds": 702,
+      "runs": 128,
+      "shifted": 614,
+      "verdicts": {
+        "BLOCK": 43,
+        "ERROR": 4,
+        "INCONCLUSIVE": 64,
+        "PASS": 17
+      }
+    },
+    {
+      "digest": "2cc3de046d5b6adac24c2dca9b67ba7e66d8585c51d6618c1f8680665ff21b71",
+      "m": 2,
+      "method": "next_stop",
+      "minimum": "1/2",
+      "n": 200,
+      "partial_rounds": 397,
+      "rounds": 601,
+      "runs": 128,
+      "shifted": 549,
+      "verdicts": {
+        "BLOCK": 65,
+        "ERROR": 4,
+        "INCONCLUSIVE": 47,
+        "PASS": 12
+      }
+    },
+    {
+      "digest": "54da5f3f98eef0c92245fdee9a5a91fd8a1c05fbc9dfccd532889ca51b1709c0",
+      "m": 3,
+      "method": "next_stop",
+      "minimum": "1/2",
+      "n": 200,
+      "partial_rounds": 453,
+      "rounds": 679,
+      "runs": 128,
+      "shifted": 774,
+      "verdicts": {
+        "BLOCK": 48,
+        "ERROR": 4,
+        "INCONCLUSIVE": 49,
+        "PASS": 27
+      }
+    },
+    {
+      "digest": "a63bcf52ff858a02e5e1b3dc05f525191507055d9215a9100ee975951594c7f5",
+      "m": 2,
+      "method": "next_best",
+      "minimum": "1/2",
+      "n": 100,
+      "partial_rounds": 429,
+      "rounds": 883,
+      "runs": 128,
+      "shifted": 964,
+      "verdicts": {
+        "BLOCK": 59,
+        "ERROR": 4,
+        "INCONCLUSIVE": 53,
+        "PASS": 12
+      }
+    },
+    {
+      "digest": "24b7a90625c8d8b85fce4a9d728b5455e2aa4d0a90e3a21faee3e1bef58bc5a0",
+      "m": 3,
+      "method": "next_best",
+      "minimum": "1/8",
+      "n": 100,
+      "partial_rounds": 398,
+      "rounds": 749,
+      "runs": 128,
+      "shifted": 1220,
+      "verdicts": {
+        "BLOCK": 42,
+        "ERROR": 4,
+        "INCONCLUSIVE": 63,
+        "PASS": 19
+      }
+    },
+    {
+      "digest": "2cc3de046d5b6adac24c2dca9b67ba7e66d8585c51d6618c1f8680665ff21b71",
+      "m": 2,
+      "method": "next_best",
+      "minimum": "1/2",
+      "n": 200,
+      "partial_rounds": 397,
+      "rounds": 601,
+      "runs": 128,
+      "shifted": 549,
+      "verdicts": {
+        "BLOCK": 65,
+        "ERROR": 4,
+        "INCONCLUSIVE": 47,
+        "PASS": 12
+      }
+    },
+    {
+      "digest": "d47b25955c7d04eceb64661637adf53efa74180a789bf395d295f458da910e1b",
+      "m": 3,
+      "method": "next_best",
+      "minimum": "1/4",
+      "n": 200,
+      "partial_rounds": 563,
+      "rounds": 796,
+      "runs": 128,
+      "shifted": 1314,
+      "verdicts": {
+        "BLOCK": 49,
+        "ERROR": 4,
+        "INCONCLUSIVE": 49,
+        "PASS": 26
+      }
+    }
+  ],
+  "seed": 1320012565
+}

@@ -1,0 +1,64 @@
+{
+  "accounting": "USD at standard token rates, ignoring cache discounts, including pilot. Each request with unknown charges reserves $0.41904. ARCI launch counts include an unscored discovery. Gate costs are replay projections.",
+  "charged_usd": 1.2567728,
+  "collector_sha256": "4f1946e02e420d0eeec0678265bb90381f3d4d9b5ee1ae8524b5594cd33e1b60",
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "complete_rounds": 3,
+  "excluded_study_attempts": 800,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "pilot": {
+    "complete": true,
+    "cumulative_nanodollars": 831200,
+    "duplicates": 0,
+    "errors": [],
+    "input_tokens": 2062,
+    "invalid_predictions": 0,
+    "output_tokens": 4,
+    "requests": 4,
+    "rows_sha256": "fbdb846ac3a8d99796660763f2751e4a46c078cda9b738cd03390997cf8d66e2",
+    "schedule_sha256": "da96f62af565b681edc1fcba2a35c37e3d0ef459333e345fb067fea0254e31f9",
+    "stage_usd": 0.0008312,
+    "stopped": "",
+    "summary_sha256": "2498fdb94dc833709f358d6e209f914a6527d9d0aa8eef9698661b1f6d2cc903",
+    "target": 4
+  },
+  "policy_locks_sha256": {
+    "bellman": "b9eae4238396534a5557a7bcb2e64b108107250fdc25b78baf79f27daf0dc5c0",
+    "sparse": "41405e7abd58dbb287324902591a47a3d2b44d2e3d1968a33a2ef1c9e8c4cbbf"
+  },
+  "protocol_sha256": "220a9d235a1ad8c6c48932c27e05999e68bac4c620205f11a78609d2ceb3a262",
+  "replay_sha256": "f2be9da82593bf18e400a40b01ef1e61fd5bf41d1f29cd9494266caba9e817af",
+  "scope": "Nested task subsets from one Banking77 collection. Planted losses are relative to the observed candidate. These replays do not estimate population power.",
+  "status": "diagnostics_only",
+  "study": {
+    "complete": false,
+    "cumulative_nanodollars": 1256772800,
+    "duplicates": 0,
+    "errors": [
+      {
+        "arm": "candidate",
+        "error": "transport",
+        "http_status": null,
+        "index": 147,
+        "round": 4
+      },
+      {
+        "arm": "candidate",
+        "error": "transport",
+        "http_status": null,
+        "index": 121,
+        "round": 5
+      }
+    ],
+    "input_tokens": 1036662,
+    "invalid_predictions": 0,
+    "output_tokens": 1998,
+    "requests": 2000,
+    "rows_sha256": "3a35d2aad64ba78ca7b3d4314a0a7e9a825b1d92240b46e3a4532c9d24fe1be6",
+    "schedule_sha256": "7c5998a728a7636f783d674a362255aca62f35f03393280cc7e125e2f6073161",
+    "stage_usd": 1.2559416,
+    "stopped": "infrastructure",
+    "summary_sha256": "898c6cf2dc6cbebabdf8b92a6a8a58e21da57c24e6ea851d0f3881ff6584664a",
+    "target": 8000
+  }
+}

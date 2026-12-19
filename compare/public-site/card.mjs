@@ -1,0 +1,179 @@
+// Regenerate with Node 22+, local Chrome and the same Git history as browser-checks.mjs.
+// PNG encoding and rasterization vary by platform. The checked-in files are deployment inputs.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {readFileSync, writeFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {fixture} from "../build.mjs";
+import {selection} from "../preview-v4/selection.mjs";
+import {evidence, render} from "../preview-v4/evidence.mjs";
+
+const card = process.argv[3] ?? "terminal-bench";
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection]");
+const file = path => new URL(path, import.meta.url);
+const font = readFileSync(file("../inter.css"), "utf8");
+const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
+const {comparison: c} = fixture(); // Checks both public input hashes and the descriptive record.
+const tiles = c.tasks.map(t => Math.sign(t.newPass - t.oldPass));
+const [lower, same, higher] = [-1, 0, 1].map(direction => tiles.filter(d => d === direction).length);
+const score = (100 * c.newPass / c.pairs).toFixed(1);
+assert.equal(c.newPass, c.oldPass);
+assert.deepEqual([lower, same, higher, score], [13, 65, 11, "81.8"]);
+
+// Each square represents one task across all five attempts, in the fixture's original order.
+// Both the symbol and its background encode the direction relative to the baseline.
+function tile(direction) {
+  const path = direction === 0 ? "M6 12h12" : "M12 20V4M5 11l7-7 7 7";
+  return `<i class="d${direction}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></i>`;
+}
+
+const header = title => `<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
+<style>
+${font}
+* {box-sizing:border-box}
+body {
+  margin:0; padding:42px 56px; width:1200px; height:630px;
+  color:#10213c; font:560 24px Inter; letter-spacing:-.035em;
+  background:radial-gradient(ellipse at 93% 28%,#e7f0ff,transparent 55%),#fbfcff;
+}
+header,footer,main,.legend,.legend span {display:flex; align-items:center}
+header {height:60px; font-size:26px; font-weight:620}
+header strong {margin:0 26px 0 13px; font-size:39px; letter-spacing:-.055em; font-weight:820}
+header span {padding-left:25px; border-left:2px solid #cbd7e7; color:#3c506c}
+header b {margin-left:auto; color:#135ad5; font-weight:680}
+main {height:408px; justify-content:space-between}
+h1 {font-size:71px; letter-spacing:-.053em; line-height:1.05; margin:0 0 38px; font-weight:755}
+h1 span {display:block; color:#1057d5}
+.grid {display:grid; grid-template-columns:repeat(10, 34px); gap:6px}
+i {width:34px; height:34px; display:grid; place-items:center; border-radius:8px; color:white}
+svg {width:72%; fill:none; stroke:currentColor; stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round}
+.d-1 {background:#c34420}
+.d-1 svg {transform:rotate(180deg)}
+.d0 {background:#d8e2f1; color:#74869f}
+.d1 {background:#135ad5}
+.legend {gap:28px; font-size:26px; font-weight:685}
+.legend span {gap:9px}
+.legend i {width:30px; height:30px; border-radius:7px}
+footer {padding-top:20px; border-top:2px solid #d2dff0; justify-content:space-between; line-height:1.25}
+footer small {display:block; margin-top:5px; font-size:21px; color:#465976}
+footer strong {font-weight:695; font-size:26px}
+footer aside {text-align:right}
+</style>
+<header><img width="56" height="56" src="data:image/svg+xml;base64,${logo}"><strong>ARCI</strong>
+<span>${title}</span><b>arcievals.com</b></header>`;
+
+const terminal = `${header("ForgeCode on Terminal-Bench 2.0")}
+<main>
+<section>
+<h1>Both scored ${score}%.<span>${lower + higher} of ${c.taskCount} task<br>scores differed.</span></h1>
+<div class="legend">
+<span>${tile(-1)}${lower} lower</span><span>${tile(0)}${same} unchanged</span><span>${tile(1)}${higher} higher</span>
+</div>
+</section>
+<div class="grid">${tiles.map(tile).join("")}</div>
+</main>
+<footer>
+<div><strong>GPT-5.4 compared with Claude Opus 4.6</strong>
+<small>Each square shows one task over ${c.roundCount} attempts per model.</small></div>
+<aside><strong>Each passed ${c.newPass} of ${c.pairs} trials</strong><small>Public runs · Descriptive comparison</small></aside>
+</footer>`;
+
+function selectionCard() {
+  const data = evidence();
+  assert.deepEqual(data, selection(fileURLToPath(file("../../"))));
+  render(data); // Enforce the same reviewed JSON digest and publication flags as the evidence page.
+  const {laws, panels:[dedicated]} = data;
+  assert.equal(dedicated.name, "Dedicated");
+  const near = laws.filter(row => row.loss === 0.75);
+  assert.equal(near.length, 8);
+  function summary(rows) {
+    const n = rows.reduce((sum, row) => sum + row.scored, 0);
+    const mean = (policy, key) => rows.reduce((sum, row) => sum + row.decisions[policy][key], 0) / n;
+    const bellman = 100 * mean("hybrid", "correct");
+    const raw = 100 * mean("K10", "correct");
+    assert.equal(mean("K10", "launches"), 20);
+    return {n, bellman, raw, delta:bellman - raw, launches:mean("hybrid", "launches").toFixed(2)};
+  }
+  const all = summary([dedicated]), subset = summary(near);
+  assert(all.delta > 0 && subset.delta < 0);
+  function row(label, {bellman, raw, delta}) {
+    // Both bars use a shared zero and the same ±2.5 percentage point scale.
+    const width = Math.abs(delta) * 20;
+    assert(width <= 50);
+    return `<div class="row ${delta < 0 ? "negative" : "positive"}">
+      <span>${label}</span><b>${bellman.toFixed(2)}%</b><b>${raw.toFixed(2)}%</b>
+      <div class="axis"><div style="width:${width}%"></div></div>
+      <strong>${delta < 0 ? "−" : "+"}${Math.abs(delta).toFixed(2)}</strong></div>`;
+  }
+  return `${header("Low-disagreement research")}
+<style>
+main {display:block; padding-top:29px; font-variant-numeric:tabular-nums}
+h1 {font-size:66px; margin:0 0 10px}
+p {margin:0 0 30px; font-size:28px; color:#3c506c}
+.row {display:grid; grid-template-columns:305px 195px 185px 265px 138px; align-items:center;
+  height:81px; text-align:right; white-space:nowrap; font-size:41px; letter-spacing:-.045em}
+.row span {text-align:left; font-size:30px; font-weight:640; letter-spacing:-.04em}
+.labels {height:46px; color:#465976; font-size:24px; font-weight:625; letter-spacing:-.02em;
+  border-bottom:2px solid #d2dff0}
+.labels span {font-size:24px}
+.labels div:last-child {grid-column:4/6}
+.positive {--tone:#135ad5}
+.negative {--tone:#b43a1a}
+.row strong {color:var(--tone)}
+.axis {margin-left:35px; height:100%; position:relative}
+.axis:before {content:""; position:absolute; left:50%; top:0; height:100%; width:2px; background:#a1b4cc}
+.axis div {position:absolute; top:calc(50% - 14px); left:50%; height:28px; background:var(--tone); border-radius:4px}
+.negative .axis div {left:auto; right:50%}
+</style>
+<main>
+<h1>Bellman vs. raw agentstats K10</h1>
+<p>Correct decisions in ${all.n.toLocaleString("en-US")} simulated campaigns on the dedicated panel</p>
+<div class="row labels"><span>Simulated loss</span><div>Bellman</div><div>Raw K10</div><div>Bellman minus K10 (points)</div></div>
+${row("All 24 settings", all)}
+${row("0.75× the margin", subset)}
+</main>
+<footer>
+<div><strong>Selection study</strong><small>Confirmation and qualification pending</small></div>
+<aside><strong>Mean launches per campaign</strong>
+<small>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</small></aside>
+</footer>`;
+}
+
+const html = card === "selection" ? selectionCard() : terminal;
+
+// Reuse the pinned local headless driver. No checkout, download or HTTP server.
+const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
+  cwd: file("../../"), windowsHide:true,
+  env:{...process.env, GIT_NO_LAZY_FETCH:"1", GIT_NO_REPLACE_OBJECTS:"1"}
+});
+assert.equal(createHash("sha256").update(driver).digest("hex"),
+  "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
+const {launchChrome} = await import("data:text/javascript;base64," + driver.toString("base64"));
+const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
+try {
+  const page = await browser.newPage();
+  await page.setViewport({width:1200, height:630, dpr:1});
+  await page.send("Network.setBlockedURLs", {urls:["http://*", "https://*"]});
+  await page.goto("data:text/html;base64," + Buffer.from(html).toString("base64"));
+  await page.evaluate(async () => {
+    await Promise.all([document.fonts.ready, document.images[0].decode()]);
+    if (![...document.fonts].some(f => f.family === "Inter" && f.status === "loaded")) throw Error("Missing Inter");
+    for (const element of document.querySelectorAll("body *")) {
+      const box = element.getBoundingClientRect();
+      if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName);
+    }
+    if (document.querySelector("h1").offsetHeight > 225) throw Error("Unexpected headline wrap");
+  });
+  await page.frames(2);
+  assert.deepEqual(page.consoleErrors(), []);
+  assert(page.network.every(r => r.url.startsWith("data:")));
+  const png = await page.screenshot();
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  writeFileSync(file(card + ".png"), png);
+  console.log("Generated", card + ".png · 1200×630 ·", png.length, "bytes");
+} finally {
+  await browser.close();
+}
