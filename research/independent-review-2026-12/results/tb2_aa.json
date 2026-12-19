@@ -1,0 +1,4373 @@
+{
+ "submissions": 72,
+ "results": {
+  "interleaved/10pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 44,
+    "PASS": 28
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "interleaved/10pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 33,
+    "INCONCLUSIVE": 16,
+    "PASS": 23
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "interleaved/2pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 72
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "interleaved/2pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 35,
+    "INCONCLUSIVE": 37
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "interleaved/5pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 70,
+    "PASS": 2
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "interleaved/5pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 35,
+    "INCONCLUSIVE": 35,
+    "PASS": 2
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/10pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 43,
+    "PASS": 29
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/10pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 33,
+    "INCONCLUSIVE": 14,
+    "PASS": 25
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/2pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 72
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/2pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 35,
+    "INCONCLUSIVE": 37
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/5pt/adversarial": {
+   "verdicts": {
+    "INCONCLUSIVE": 68,
+    "PASS": 4
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  },
+  "sequential/5pt/default_tolerance": {
+   "verdicts": {
+    "ERROR": 34,
+    "INCONCLUSIVE": 34,
+    "PASS": 4
+   },
+   "false_block_share": 0.0,
+   "bound": 0.025,
+   "expected_false_blocks_at_bound": 1.8
+  }
+ },
+ "rows": [
+  {
+   "submission": "0error-Ledger__Claude-Opus-4.7",
+   "sequential": {
+    "baseline_rate": 0.6348314606741573,
+    "candidate_rate": 0.3146067415730337,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6179775280898876,
+    "candidate_rate": 0.33146067415730335,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Ante__Gemini-3-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.7134831460674157,
+    "candidate_rate": 0.6123595505617978,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6685393258426966,
+    "candidate_rate": 0.6573033707865169,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Ante__Gemini-3.1-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.7415730337078652,
+    "candidate_rate": 0.7471910112359551,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7528089887640449,
+    "candidate_rate": 0.7359550561797753,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "BashAgent__TermiGen-32B",
+   "sequential": {
+    "baseline_rate": 0.19101123595505617,
+    "candidate_rate": 0.1853932584269663,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.20224719101123595,
+    "candidate_rate": 0.17415730337078653,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Capy__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.7415730337078652,
+    "candidate_rate": 0.7640449438202247,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7752808988764045,
+    "candidate_rate": 0.7303370786516854,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Capy__GPT-5.5",
+   "sequential": {
+    "baseline_rate": 0.8202247191011236,
+    "candidate_rate": 0.8426966292134831,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8426966292134831,
+    "candidate_rate": 0.8202247191011236,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "ClaudeCode__GLM-4.7",
+   "sequential": {
+    "baseline_rate": 0.33146067415730335,
+    "candidate_rate": 0.3146067415730337,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.3202247191011236,
+    "candidate_rate": 0.3258426966292135,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "CodeBrain-1.5__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.8089887640449438,
+    "candidate_rate": 0.8202247191011236,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8202247191011236,
+    "candidate_rate": 0.8089887640449438,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "CodeBrain-1__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7078651685393258,
+    "candidate_rate": 0.702247191011236,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.702247191011236,
+    "candidate_rate": 0.7078651685393258,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "CodeBrain-1__Gemini-3-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.6292134831460674,
+    "candidate_rate": 0.6179775280898876,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6179775280898876,
+    "candidate_rate": 0.6292134831460674,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Codelia__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7528089887640449,
+    "candidate_rate": 0.7584269662921348,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7752808988764045,
+    "candidate_rate": 0.7359550561797753,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Crux__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.550561797752809,
+    "candidate_rate": 0.5730337078651685,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.5674157303370787,
+    "candidate_rate": 0.5561797752808989,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Deep-Agents__GPT-5.2-Codex",
+   "sequential": {
+    "baseline_rate": 0.6460674157303371,
+    "candidate_rate": 0.6685393258426966,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6404494382022472,
+    "candidate_rate": 0.6741573033707865,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Dirac__Gemini-3-Flash-Preview",
+   "sequential": {
+    "baseline_rate": 0.6629213483146067,
+    "candidate_rate": 0.6292134831460674,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6404494382022472,
+    "candidate_rate": 0.651685393258427,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Droid__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.702247191011236,
+    "candidate_rate": 0.6966292134831461,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6853932584269663,
+    "candidate_rate": 0.7134831460674157,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Droid__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7696629213483146,
+    "candidate_rate": 0.7696629213483146,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7696629213483146,
+    "candidate_rate": 0.7696629213483146,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Forge__GPT-5.4",
+   "sequential": {
+    "baseline_rate": 0.8089887640449438,
+    "candidate_rate": 0.8089887640449438,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.797752808988764,
+    "candidate_rate": 0.8202247191011236,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Forge__Gemini-3.1-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.7640449438202247,
+    "candidate_rate": 0.797752808988764,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8033707865168539,
+    "candidate_rate": 0.7584269662921348,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Forge__Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.8146067415730337,
+    "candidate_rate": 0.8202247191011236,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8033707865168539,
+    "candidate_rate": 0.8314606741573034,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Gemini_CLI__Gemini-3-Flash-Preview",
+   "sequential": {
+    "baseline_rate": 0.47752808988764045,
+    "candidate_rate": 0.449438202247191,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.449438202247191,
+    "candidate_rate": 0.47752808988764045,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Gemini_CLI__Gemini-3.1-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.5786516853932584,
+    "candidate_rate": 0.6123595505617978,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.5730337078651685,
+    "candidate_rate": 0.6179775280898876,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "IndusAGICodingAgent__MiniMax-M2.7",
+   "sequential": {
+    "baseline_rate": 0.42134831460674155,
+    "candidate_rate": 0.21910112359550563,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.33146067415730335,
+    "candidate_rate": 0.3089887640449438,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "IndusAGICodingAgent__gpt-5.3-codex",
+   "sequential": {
+    "baseline_rate": 0.6123595505617978,
+    "candidate_rate": 0.5617977528089888,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6404494382022472,
+    "candidate_rate": 0.5337078651685393,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "JJAgent__Multiple",
+   "sequential": {
+    "baseline_rate": 0.8707865168539326,
+    "candidate_rate": 0.8764044943820225,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8932584269662921,
+    "candidate_rate": 0.8539325842696629,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Judy__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.7134831460674157,
+    "candidate_rate": 0.7078651685393258,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7078651685393258,
+    "candidate_rate": 0.7134831460674157,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Judy__Gemini-3.1-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.7752808988764045,
+    "candidate_rate": 0.8314606741573034,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8314606741573034,
+    "candidate_rate": 0.7752808988764045,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Junie_CLI__Gemini-3-Flash-Preview-Gemini-3.1-Pro-Preview-Claude-Opus-4.6-GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.6966292134831461,
+    "candidate_rate": 0.7191011235955056,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7303370786516854,
+    "candidate_rate": 0.6853932584269663,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "LemonCode__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7528089887640449,
+    "candidate_rate": 0.8089887640449438,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7584269662921348,
+    "candidate_rate": 0.8033707865168539,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "LemonHarness_GPT-5.3-CodeX",
+   "sequential": {
+    "baseline_rate": 0.8764044943820225,
+    "candidate_rate": 0.8089887640449438,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8314606741573034,
+    "candidate_rate": 0.8539325842696629,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "MAYA__Claude-4.5-sonnet",
+   "sequential": {
+    "baseline_rate": 0.42696629213483145,
+    "candidate_rate": 0.42696629213483145,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.42696629213483145,
+    "candidate_rate": 0.42696629213483145,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "MAYA__Claude-4.6-opus",
+   "sequential": {
+    "baseline_rate": 0.7359550561797753,
+    "candidate_rate": 0.6966292134831461,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7191011235955056,
+    "candidate_rate": 0.7134831460674157,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Meta-Harness__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.7584269662921348,
+    "candidate_rate": 0.7584269662921348,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7528089887640449,
+    "candidate_rate": 0.7640449438202247,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Mux__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.6797752808988764,
+    "candidate_rate": 0.6573033707865169,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6629213483146067,
+    "candidate_rate": 0.6741573033707865,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Mux__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7471910112359551,
+    "candidate_rate": 0.7471910112359551,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7528089887640449,
+    "candidate_rate": 0.7415730337078652,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "NexAU-AHE__gpt-5.5",
+   "sequential": {
+    "baseline_rate": 0.848314606741573,
+    "candidate_rate": 0.848314606741573,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8314606741573034,
+    "candidate_rate": 0.8651685393258427,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.7303370786516854,
+    "candidate_rate": 0.7191011235955056,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7303370786516854,
+    "candidate_rate": 0.7191011235955056,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.8089887640449438,
+    "candidate_rate": 0.8314606741573034,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8202247191011236,
+    "candidate_rate": 0.8202247191011236,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "OpenSage__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7808988764044944,
+    "candidate_rate": 0.7865168539325843,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7865168539325843,
+    "candidate_rate": 0.7808988764044944,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "OpenSage__Gemini-3-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.6460674157303371,
+    "candidate_rate": 0.6629213483146067,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6629213483146067,
+    "candidate_rate": 0.6460674157303371,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Polaris__Claude-Opus-4.7-GPT-5.5-Gemini-3.1-Pro",
+   "sequential": {
+    "baseline_rate": 0.8258426966292135,
+    "candidate_rate": 0.8089887640449438,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8202247191011236,
+    "candidate_rate": 0.8146067415730337,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Simplai-Agent__Claude-Sonnet-4.6",
+   "sequential": {
+    "baseline_rate": 0.5224719101123596,
+    "candidate_rate": 0.5168539325842697,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.5112359550561798,
+    "candidate_rate": 0.5280898876404494,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Simple-Codex__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7359550561797753,
+    "candidate_rate": 0.7415730337078652,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7415730337078652,
+    "candidate_rate": 0.7359550561797753,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Terminus-KIRA__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.7247191011235955,
+    "candidate_rate": 0.7865168539325843,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7696629213483146,
+    "candidate_rate": 0.7415730337078652,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus-KIRA__Gemini-3.1-Pro-Preview",
+   "sequential": {
+    "baseline_rate": 0.7640449438202247,
+    "candidate_rate": 0.7191011235955056,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7415730337078652,
+    "candidate_rate": 0.7415730337078652,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.6404494382022472,
+    "candidate_rate": 0.6235955056179775,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6573033707865169,
+    "candidate_rate": 0.6067415730337079,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__DeepSeek-V3.2",
+   "sequential": {
+    "baseline_rate": 0.38764044943820225,
+    "candidate_rate": 0.4101123595505618,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.4044943820224719,
+    "candidate_rate": 0.39325842696629215,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__GLM-4.7",
+   "sequential": {
+    "baseline_rate": 0.34269662921348315,
+    "candidate_rate": 0.3089887640449438,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.33707865168539325,
+    "candidate_rate": 0.3146067415730337,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__GLM-5",
+   "sequential": {
+    "baseline_rate": 0.5112359550561798,
+    "candidate_rate": 0.5168539325842697,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.5,
+    "candidate_rate": 0.5280898876404494,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.6292134831460674,
+    "candidate_rate": 0.6685393258426966,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6292134831460674,
+    "candidate_rate": 0.6685393258426966,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__Kimi-k2.5",
+   "sequential": {
+    "baseline_rate": 0.42696629213483145,
+    "candidate_rate": 0.449438202247191,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.42696629213483145,
+    "candidate_rate": 0.449438202247191,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Terminus2__Minimax-m2.5",
+   "sequential": {
+    "baseline_rate": 0.4101123595505618,
+    "candidate_rate": 0.42134831460674155,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.4157303370786517,
+    "candidate_rate": 0.4157303370786517,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "WOZCODE__Claude-Opus-4-7",
+   "sequential": {
+    "baseline_rate": 0.7921348314606742,
+    "candidate_rate": 0.797752808988764,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.797752808988764,
+    "candidate_rate": 0.7921348314606742,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "Wecode__GPT-5.5",
+   "sequential": {
+    "baseline_rate": 0.9269662921348315,
+    "candidate_rate": 0.8707865168539326,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.9101123595505618,
+    "candidate_rate": 0.8876404494382022,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "WozCode__Claude-Opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.6629213483146067,
+    "candidate_rate": 0.7078651685393258,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6853932584269663,
+    "candidate_rate": 0.6853932584269663,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "cchuter__minimax-m2.5",
+   "sequential": {
+    "baseline_rate": 0.43820224719101125,
+    "candidate_rate": 0.4157303370786517,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.43820224719101125,
+    "candidate_rate": 0.4157303370786517,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "clnkr__GPT-5.5",
+   "sequential": {
+    "baseline_rate": 0.6741573033707865,
+    "candidate_rate": 0.6404494382022472,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6348314606741573,
+    "candidate_rate": 0.6797752808988764,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "copilot-cli__claude-opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.5786516853932584,
+    "candidate_rate": 0.6179775280898876,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6123595505617978,
+    "candidate_rate": 0.5842696629213483,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "dakou__qwen3-coder-480b",
+   "sequential": {
+    "baseline_rate": 0.24719101123595505,
+    "candidate_rate": 0.2808988764044944,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.2696629213483146,
+    "candidate_rate": 0.25842696629213485,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "grok-cli__grok-4.20-0309-reasoning",
+   "sequential": {
+    "baseline_rate": 0.5393258426966292,
+    "candidate_rate": 0.3595505617977528,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.5112359550561798,
+    "candidate_rate": 0.38764044943820225,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "harness-agent__minimax-m2-7-highspeed",
+   "sequential": {
+    "baseline_rate": 0.4438202247191011,
+    "candidate_rate": 0.4044943820224719,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.4157303370786517,
+    "candidate_rate": 0.43258426966292135,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "hookele__gpt5.1-codex-mini",
+   "sequential": {
+    "baseline_rate": 0.6460674157303371,
+    "candidate_rate": 0.5898876404494382,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6123595505617978,
+    "candidate_rate": 0.6235955056179775,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "just-another-coding-agent__GLM-5",
+   "sequential": {
+    "baseline_rate": 0.5280898876404494,
+    "candidate_rate": 0.449438202247191,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.47191011235955055,
+    "candidate_rate": 0.5056179775280899,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "little-coder__qwen3.5-9b",
+   "sequential": {
+    "baseline_rate": 0.15168539325842698,
+    "candidate_rate": 0.07865168539325842,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.15730337078651685,
+    "candidate_rate": 0.07303370786516854,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "little-coder__qwen3.6-35b-a3b",
+   "sequential": {
+    "baseline_rate": 0.2303370786516854,
+    "candidate_rate": 0.25280898876404495,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.24157303370786518,
+    "candidate_rate": 0.24157303370786518,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "INCONCLUSIVE",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "logos-latest__claude-opus-4.7",
+   "sequential": {
+    "baseline_rate": 0.8370786516853933,
+    "candidate_rate": 0.8370786516853933,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8314606741573034,
+    "candidate_rate": 0.8426966292134831,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "logos-ts__claude-opus-4.7",
+   "sequential": {
+    "baseline_rate": 0.797752808988764,
+    "candidate_rate": 0.797752808988764,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.797752808988764,
+    "candidate_rate": 0.797752808988764,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "logos__claude-opus-4.6",
+   "sequential": {
+    "baseline_rate": 0.651685393258427,
+    "candidate_rate": 0.6629213483146067,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.6573033707865169,
+    "candidate_rate": 0.6573033707865169,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "pilot-real__claude-opus-4-6",
+   "sequential": {
+    "baseline_rate": 0.8426966292134831,
+    "candidate_rate": 0.7921348314606742,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.797752808988764,
+    "candidate_rate": 0.8370786516853933,
+    "10pt/adversarial": [
+     "PASS",
+     1
+    ],
+    "10pt/default_tolerance": [
+     "PASS",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "spoox-o-m__GPT-5-Nano",
+   "sequential": {
+    "baseline_rate": 0.25280898876404495,
+    "candidate_rate": 0.1797752808988764,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.2303370786516854,
+    "candidate_rate": 0.20224719101123595,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "spoox-o-m__GPT-5.3-Codex",
+   "sequential": {
+    "baseline_rate": 0.7078651685393258,
+    "candidate_rate": 0.7303370786516854,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.7415730337078652,
+    "candidate_rate": 0.6966292134831461,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     2
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     2
+    ]
+   }
+  },
+  {
+   "submission": "terminus-2__AfterQuery-GPT-OSS-20B",
+   "sequential": {
+    "baseline_rate": 0.20786516853932585,
+    "candidate_rate": 0.16292134831460675,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.1797752808988764,
+    "candidate_rate": 0.19101123595505617,
+    "10pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  },
+  {
+   "submission": "vix__claude-opus-4-7",
+   "sequential": {
+    "baseline_rate": 0.8932584269662921,
+    "candidate_rate": 0.9101123595505618,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   },
+   "interleaved": {
+    "baseline_rate": 0.8932584269662921,
+    "candidate_rate": 0.9101123595505618,
+    "10pt/adversarial": [
+     "PASS",
+     2
+    ],
+    "10pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "5pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "5pt/default_tolerance": [
+     "ERROR",
+     1
+    ],
+    "2pt/adversarial": [
+     "INCONCLUSIVE",
+     2
+    ],
+    "2pt/default_tolerance": [
+     "ERROR",
+     1
+    ]
+   }
+  }
+ ],
+ "mean_candidate_minus_baseline_points": {
+  "sequential": -1.4122971285892634,
+  "interleaved": -0.9597378277153555
+ },
+ "share_candidate_worse_by_5pt_or_more": {
+  "sequential": 0.16666666666666666,
+  "interleaved": 0.08333333333333333
+ }
+}
