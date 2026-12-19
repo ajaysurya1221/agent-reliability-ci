@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, codex/v4-research]
   push:
-    branches: [codex/launch-ledger-study]
+    branches: [main, codex/launch-ledger-study]
     paths:
       - ".github/workflows/ledger-research.yml"
       - "bench/ledger*"

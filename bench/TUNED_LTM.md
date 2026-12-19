@@ -16,6 +16,15 @@ authorization to publish a new package or operate a live trial follows.
 No independent operator, witnessed confirmation or real-agent qualification
 exists. Report any incomplete source cache alongside the private inventory.
 
+Integration keeps both histories at a0b7cd75. The historical study discovers
+its first publication by commit ancestry. Never squash this integration.
+The [public site builder](../compare/public-site/README.md) covers eight
+existing routes plus a selection explorer. The two new downloads expose
+only the public task counts and the reviewed synthetic aggregates.
+Use Search Console impressions and clicks to measure reach. A successful
+sitemap or passing build alone says nothing about attention. Pause after
+publication. No unattended studies or paid requests.
+
 ## 18 December 2026 · Review branches and CI handoff
 
 - [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) targets
@@ -34,7 +43,7 @@ exists. Report any incomplete source cache alongside the private inventory.
   passed 220 tests, 92,160 probes, 4,320 campaigns and ten installed-wheel
   histories across all three routes. The [first general suite](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062496)
   failed lint and adapter typing. The top-level tools directory collided with
-  the LangChain example. The comparison now lives in `bench/low_rule_compare.py`.
+  the LangChain example. The integration uses `bench/wheel_compare.py` to keep registered input hashes stable.
 - Runtime review caught an impossible credit claim in standalone replay and
   a routing vote without a manifest. Keep the stream audit separate from an
   individual report. Check every CLI error for private registration data.

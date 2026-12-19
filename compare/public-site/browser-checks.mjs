@@ -1,0 +1,141 @@
+// Exercise the exact public HTML on loopback. Never import code from the staged site.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {once} from "node:events";
+import {readFileSync} from "node:fs";
+import {createServer} from "node:http";
+import {join} from "node:path";
+
+assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
+const root = process.argv[2];
+const inventory = JSON.parse(readFileSync(new URL("../preview-v4/baseline-v1.json", import.meta.url)));
+const evidence = "/evidence/low-disagreement/";
+const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence);
+const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
+const icon = readFileSync(join(root, "favicon.png"));
+
+// Same pinned driver and disposable Chrome profile as compare/browser-checks.mjs.
+const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
+  cwd: new URL("../../", import.meta.url), windowsHide: true,
+  env: {...process.env, GIT_NO_LAZY_FETCH:"1", GIT_NO_REPLACE_OBJECTS:"1"}
+});
+assert.equal(createHash("sha256").update(driver).digest("hex"),
+  "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
+const {launchChrome} = await import("data:text/javascript;base64," + driver.toString("base64"));
+
+function metadata(page) {
+  return page.evaluate(() => ({
+    title: document.title,
+    canonical: document.querySelector('link[rel="canonical"]').href,
+    description: document.querySelector('meta[name="description"]').content,
+    openGraph: ["url","title","description"].map(name =>
+      document.querySelector('meta[property="og:' + name + '"]').content)
+  }));
+}
+
+async function compare(page, visited) {
+  assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
+  await page.click("#explore");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 3);
+  await page.click("#invList");
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 18);
+  // The public case study must not look like a finding about someone's import.
+  assert(await page.evaluate(async () => {
+    document.querySelector("#overview [data-action=import]").click();
+    for (const [id, outcome] of [["oldFile","pass"], ["newFile","fail"]]) {
+      const data = new DataTransfer();
+      data.items.add(new File([JSON.stringify({task_id:"example", outcome})], "sample.jsonl"));
+      const field = document.getElementById(id);
+      field.files = data.files;
+      field.dispatchEvent(new Event("change"));
+    }
+    await document.getElementById("openFile").onclick();
+    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0;
+  }), "Public example should be hidden in a local comparison");
+  // Walk the in-app links with a private session open. Public metadata must
+  // match direct visits, and loading a new document would lose the session.
+  for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview","/"]]) {
+    await page.click("nav a[data-view=" + view + "]");
+    assert.deepEqual(await page.evaluate(() => [
+      location.pathname + location.search + location.hash,
+      document.querySelector("nav [aria-current=page]")?.dataset.view,
+      document.getElementById("local").hidden,
+      document.querySelector('a[href*="/evidence/low-disagreement/"]')?.getAttribute("href")
+    ]), [route, view, false, evidence]);
+    visited.set(route, await metadata(page));
+  }
+}
+
+async function explore(page) {
+  const counts = () => page.evaluate(() => ["#laws", "#diagnostic"].map(id =>
+    document.querySelectorAll(id + " tbody tr:not([hidden])").length));
+  assert.deepEqual(await counts(), [24, 24]);
+  await page.evaluate(() => {
+    for (const [id, value] of Object.entries({population:"D", tasks:"200", margin:"2", loss:"0.75", metric:"launches"})) {
+      const field = document.getElementById(id);
+      field.value = value;
+      field.dispatchEvent(new Event("change", {bubbles:true}));
+    }
+  });
+  assert.deepEqual(await counts(), [1, 1]);
+  assert.equal(await page.evaluate(() => document.querySelector("#laws tbody tr:not([hidden]) td").textContent), "22.340");
+  await page.click("#reset");
+  assert.deepEqual(await counts(), [24, 24]);
+}
+
+const server = createServer(({url}, response) => {
+  if (url === "/favicon.png") return response.writeHead(200, {"Content-Type":"image/png"}).end(icon);
+  if (!html.has(url)) return response.writeHead(404).end();
+  response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"}).end(html.get(url));
+});
+server.listen(0, "127.0.0.1");
+await once(server, "listening");
+let browser;
+try {
+  const origin = "http://127.0.0.1:" + server.address().port;
+  browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+    "--proxy-server=http://127.0.0.1:9"]});
+  const page = await browser.newPage();
+  const failures = [];
+  page.on("Fetch.requestPaused", ({requestId, request}) => {
+    const local = request.url.startsWith(origin + "/");
+    if (!local) failures.push("Unexpected outbound request");
+    const action = local ? page.send("Fetch.continueRequest", {requestId}) :
+      page.send("Fetch.failRequest", {requestId, errorReason:"BlockedByClient"});
+    action.catch(error => failures.push(error.message));
+  });
+  await page.send("Fetch.enable", {patterns:[{urlPattern:"http://*"}, {urlPattern:"https://*"}]});
+  await page.emulate({reducedMotion:"reduce"});
+  async function check(route, width) {
+    await page.frames(2);
+    assert.deepEqual(failures, []);
+    assert.deepEqual(page.consoleErrors(), []);
+    assert.equal(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth)),
+      width, route + " overflows or has an incorrect viewport at " + width);
+  }
+  for (const width of [1280, 390, 320]) {
+    const direct = new Map(), visited = new Map();
+    await page.setViewport({width, height:844, mobile:width < 600});
+    for (const route of routes) {
+      await page.goto(origin + route);
+      assert.equal(await page.evaluate(() => location.href), origin + route);
+      assert(await page.evaluate(() => document.querySelector("h1") &&
+        !!document.querySelector('meta[http-equiv="Content-Security-Policy"]')), route);
+      await check(route, width);
+      direct.set(route, await metadata(page));
+      if (route === "/" || route === evidence) {
+        if (route === "/") await compare(page, visited);
+        else await explore(page);
+        await check(route, width);
+      }
+    }
+    for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
+    console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
+  }
+} finally {
+  server.close();
+  await browser?.close();
+}

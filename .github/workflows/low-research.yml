@@ -2,9 +2,9 @@ name: Low-disagreement research validator
 
 on:
   pull_request:
-    branches: [codex/launch-ledger-study, codex/low-disagreement, codex/v4-research]
+    branches: [main, codex/launch-ledger-study, codex/low-disagreement, codex/v4-research]
   push:
-    branches: [codex/low-disagreement, codex/low-frontier, codex/v4-research]
+    branches: [main, codex/low-disagreement, codex/low-frontier, codex/v4-research]
   workflow_dispatch:
 
 permissions:
@@ -246,3 +246,11 @@ jobs:
           PYTHONPATH: "src:."
         run: |
           python -B -m bench.v4.internal_rehearsal.generated --wheel-python "$RUNNER_TEMP/runtime/bin/python" --wheel "$RUNNER_TEMP"/wheels/*.whl
+      - name: Rehearse the same checkpoints against the integrated package
+        env:
+          PYTHONPATH: "src:."
+        run: |
+          python -m venv "$RUNNER_TEMP/integrated"
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/combined" .
+          "$RUNNER_TEMP/integrated/bin/python" -m pip install --only-binary=:all: pydantic==2.14.4 pyyaml==6.0.5 "$RUNNER_TEMP"/combined/*.whl
+          python -B -m bench.v4.internal_rehearsal.generated --wheel-python "$RUNNER_TEMP/integrated/bin/python" --wheel "$RUNNER_TEMP"/combined/*.whl

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How to Compare LLM Eval Results by Task — ARCI</title>
+<meta name="description" content="Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.">
+<link rel="canonical" href="https://arcievals.com/guides/compare-llm-evals/">
+<meta property="og:url" content="https://arcievals.com/guides/compare-llm-evals/">
+<meta property="og:title" content="How to Compare LLM Eval Results by Task — ARCI">
+<meta property="og:description" content="Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.">
+<meta property="og:image" content="https://arcievals.com/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ARCI">
+
+<link rel="icon" type="image/png" href="../../favicon.png">
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#112039;--soft:#36465d;--quiet:#526279;--link:#0b57d0;--border:#dfe5ec;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+body{
+  margin:0;color:var(--soft);font:clamp(1rem,1.1vw,1.08rem)/1.7 system-ui,sans-serif;
+  background:radial-gradient(ellipse 800px 410px at 50% 100px,#eaf2fe,transparent),#fbfcfe;
+}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #0755bd;outline-offset:3px}
+.skip{position:absolute;left:10px;top:10px;transform:translateY(-150%);padding:10px;background:white}
+.skip:focus{transform:none}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.bar{
+  width:min(1104px,92%);margin:auto;min-height:70px;display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;font-size:.875rem;font-weight:600;
+}
+.bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.bar>a:last-child{justify-self:end}
+.brand{justify-self:start;gap:10px;color:var(--ink);font-size:1.32rem;font-weight:810;letter-spacing:-.05em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 30px}
+nav a{color:var(--quiet)}
+.bar a:hover{color:var(--link);text-decoration:underline}
+
+main,footer{width:min(44rem,90%);margin-inline:auto;overflow-wrap:anywhere}
+main{padding-top:clamp(2rem,5vw,4rem)}
+h1,h2,h3,strong{color:var(--ink)}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.05em}
+h2{margin-top:2.5rem;font-size:clamp(1.42rem,3vw,1.72rem)}
+h3{margin-top:1.75rem;font-size:1.12rem;letter-spacing:-.015em}
+p,ol,ul{margin:1rem 0 0}
+ol,ul{padding-left:1.4rem}
+li+li{margin-top:.65rem}
+li::marker{color:var(--link);font-weight:650}
+.label{margin:0 0 1rem;color:var(--link);font-weight:700;font-size:.75rem;letter-spacing:.11em;text-transform:uppercase}
+.lede{font-size:clamp(1.12rem,2.2vw,1.28rem);line-height:1.55;text-wrap:pretty}
+.lede+h2{border-top:1px solid var(--border);padding-top:2rem;margin-top:2rem}
+aside{margin:1.5rem 0;padding:1rem 1.25rem;background:#eaf2fe;border-left:3px solid #135ad5;font-size:1rem}
+aside p:first-child{margin:0}
+code{font-family:var(--mono);font-size:.9em;color:var(--ink)}
+p code,li code{background:#edf1f6;border-radius:4px;padding:.08em .28em}
+pre,.scroll{margin:1.25rem 0;overflow-x:auto;border-radius:10px}
+pre{background:#112039;padding:1.15rem;font:.9rem/1.55 var(--mono)}
+pre code{color:#eef5ff;font-size:inherit}
+h3+pre{margin-top:.65rem}
+.scroll{background:white;border:1px solid var(--border)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem;line-height:1.45}
+caption,th,td{padding:.75rem 1rem;text-align:right}
+caption,th:first-child{text-align:left}
+caption{color:var(--ink);font-weight:650}
+th,td{border-top:1px solid var(--border)}
+th{font-weight:600}
+thead{background:#f2f6fa;color:var(--quiet);font-size:.875rem}
+thead th:first-child{min-width:7rem}
+td,thead th{white-space:nowrap}
+.cta{
+  display:inline-block;margin-top:1.75rem;padding:.75rem 1.25rem;border-radius:9px;
+  background:#135ad5;color:white;text-decoration:none;font-size:.975rem;line-height:1.45;font-weight:650;
+}
+.cta:hover{background:#0a49b5}
+.reading,footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.reading h2{margin:0;font-size:1.25rem}
+.reading ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:1.5rem}
+.reading li{margin:0}
+.reading a{display:block;padding:.6rem 0;font-size:1rem;line-height:1.5;font-weight:550}
+footer{font-size:.875rem;color:var(--quiet);padding-bottom:2.5rem}
+footer a{color:var(--ink);font-weight:700;text-decoration:none}
+@media(max-width:40rem){
+  .bar{display:flex;flex-wrap:wrap;justify-content:space-between;padding-top:.5rem}
+  .brand{font-size:1.15rem;gap:7px}
+  .brand img{width:27px;height:27px}
+  nav{order:3;width:100%;column-gap:6vw}
+  .reading ul{grid-template-columns:1fr}
+  caption,th,td{padding:.65rem .55rem}
+  table,thead,pre{font-size:.84rem}
+}
+@media print{
+  @page{margin:16mm}
+  body{background:white;color:black;font-size:11pt;line-height:1.45}
+  nav,.skip,.bar>a:last-child,.reading,.cta{display:none}
+  .bar,main,footer{width:100%;min-height:0;padding:.5rem 0}
+  h1{font-size:24pt}
+  h2,h3{font-size:15pt;margin-top:1.25rem}
+  h1,h2,h3,caption{break-after:avoid}
+  aside,pre,.scroll,tr{break-inside:avoid}
+  pre,.scroll{overflow:visible}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--border)}
+  pre code,a{color:inherit}
+  table,thead,pre{font-size:9pt}
+}
+</style></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="/"><img src="../../favicon.png" width="32" height="32" alt="">ARCI</a>
+<nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a></nav>
+<a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub ↗</a></div></header>
+<main id="main" tabindex="-1"><article>
+<p class="label">ARCI &nbsp; / &nbsp; Guide</p>
+<h1>How to compare LLM eval results by task</h1><p class="lede">Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.</p>
+<h2>Find the change hidden by a tie</h2>
+<p>Two prompts each scored 8 out of 12 on a saved Promptfoo run. One task got worse, one improved and two kept the same score. Would you roll back the new prompt?</p>
+<p>There’s a catch. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/tests/unit/integrations/real/promptfoo/provider.js.txt">scripted provider</a> ignored both prompts and randomly gave wrong answers. Even a real difference in the files can arise by chance. Here’s how to inspect the evidence before investigating a regression.</p>
+
+<h2>Try the two tasks that changed</h2>
+<p>These rows come from the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/promptfoo-old.jsonl">baseline</a> and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/promptfoo-new.jsonl">candidate</a> files. We shortened both task IDs and kept all three attempts per task. Save each block as a UTF-8 text file, one JSON object per line.</p>
+<h3>Baseline · old.jsonl</h3>
+<pre><code>{"task_id":"word-beta","round":1,"outcome":"pass"}
+{"task_id":"word-beta","round":2,"outcome":"pass"}
+{"task_id":"word-beta","round":3,"outcome":"pass"}
+{"task_id":"word-delta","round":1,"outcome":"pass"}
+{"task_id":"word-delta","round":2,"outcome":"fail"}
+{"task_id":"word-delta","round":3,"outcome":"fail"}</code></pre>
+<h3>Candidate · new.jsonl</h3>
+<pre><code>{"task_id":"word-beta","round":1,"outcome":"fail"}
+{"task_id":"word-beta","round":2,"outcome":"pass"}
+{"task_id":"word-beta","round":3,"outcome":"pass"}
+{"task_id":"word-delta","round":1,"outcome":"pass"}
+{"task_id":"word-delta","round":2,"outcome":"pass"}
+{"task_id":"word-delta","round":3,"outcome":"fail"}</code></pre>
+
+<h2>Compare the files in your browser</h2>
+<ol>
+  <li>Open <a href="/">ARCI Compare</a> and select <strong>Compare your eval results</strong>. Choose <strong>Two JSONL runs</strong>.</li>
+  <li>Put <code>old.jsonl</code> under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>. Select <strong>Compare locally</strong>. ARCI reads the files in this tab without uploading them.</li>
+  <li>In <strong>Task breakdown</strong>, select each row to see the attempts. On <code>word-beta</code>, the candidate lost the first round. On <code>word-delta</code>, it gained the second.</li>
+</ol>
+<div class="scroll">
+  <table>
+    <caption>Pass counts for the two selected tasks</caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Baseline</th><th scope="col">Candidate</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">word-beta</th><td>3/3</td><td>2/3</td><td>−33.33 pp</td></tr>
+      <tr><th scope="row">word-delta</th><td>1/3</td><td>2/3</td><td>+33.33 pp</td></tr>
+      <tr><th scope="row">Total</th><td>4/6</td><td>4/6</td><td>0 pp</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Change measures the candidate pass rate minus the baseline rate in percentage points. With three attempts, a single grade moves a task by 33.33 points. Check the original response and grader before drawing conclusions from a large-looking swing.</p>
+
+<h2>Apply the same checks to your own evals</h2>
+<p>Use stable task IDs, the same grader and consecutive round numbers starting at 1. Each task should appear once per round in each file. If an attempt could not be graded, mark it <code>error</code>. Missing or errored pairs prevent a complete comparison. Matching round numbers alone cannot establish that two runs used the same inputs or random seeds.</p>
+<p>To investigate a task, open its row and choose <strong>Include in the fresh recheck</strong>. Close the dialog, then choose <strong>Plan a recheck</strong> in the same tab. Fix the task list and acceptable loss before <a href="/guides/ai-agent-regression-testing/">running a fresh regression test</a>. A decision on that subset covers just those tasks.</p>
+
+<a class="cta" href="/">Compare your eval results →</a>
+</article><section class="reading" aria-label="ARCI guides"><h2>Further reading</h2>
+<ul><li><a href="/guides/ai-agent-regression-testing/" target="_blank" rel="noopener noreferrer">Test an AI agent in CI</a></li>
+<li><a href="/guides/llm-switching-costs/" target="_blank" rel="noopener noreferrer">Calculate the cost of a model switch</a></li>
+<li><a href="/case-studies/terminal-bench/" target="_blank" rel="noopener noreferrer">Explore the Terminal-Bench case study</a></li>
+<li><a href="/plan/calculator/" target="_blank" rel="noopener noreferrer">How many eval runs do I need?</a></li></ul></section></main>
+<footer><a href="/">ARCI</a> · Agent Reliability CI</footer></body></html>

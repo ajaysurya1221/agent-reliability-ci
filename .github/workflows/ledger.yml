@@ -3,18 +3,8 @@ name: Launch ledger
 on:
   pull_request:
     branches: [main, codex/launch-ledger]
-    paths:
-      - ".github/workflows/ledger.yml"
-      - "src/arci/launch_*.py"
-      - "src/arci/low_*.py"
-      - "bench/wheel_compare.py"
-      - "tests/unit/change/test_low_rule.py"
-      - "src/arci/change*.py"
-      - "src/arci/cli.py"
-      - "src/arci/ledger_cli.py"
-      - "tests/unit/launch_ledger/**"
-      - "tests/unit/ledger_release/**"
-      - "bench/ledger_shadow.py"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

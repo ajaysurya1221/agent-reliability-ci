@@ -8,8 +8,9 @@
 
 ## Draft review and verification
 
-**Current goal** — verify both draft heads on Linux, preserve the two separate
-bases and provide reproducible evidence for an independent reviewer.
+**Current goal** — help people discover and reproduce ARCI. Preserve the original
+selection history and the current default. Publish the checked public artifacts
+and pause research until a new decision.
 
 - [x] Open [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) against the pinned #97 research branch and [#99](https://github.com/ajaysurya1221/agent-reliability-ci/pull/99) against main.
 - [x] Recheck the actual validator runtime and both signatures and log contents for each prior incident when consuming recovery records.
@@ -17,8 +18,10 @@ bases and provide reproducible evidence for an independent reviewer.
 - [x] Add Linux checks for selection-derived preview data, isolated offline Chrome behavior, installed-wheel parity and both replay paths.
 - [x] Verify 25 checks on #98 at 15f40fa4 and 27 on #99 at 9b8d8a17, including both general Linux versions.
 - [x] Add the [internal rehearsal](v4/internal_rehearsal/README.md) and strict incident classification.
-- [ ] Require green combined CI and record the exact main integration commit. Preserve the locked study and released defaults.
-- [ ] Hold all scored and live work until independent custody and explicit authorization exist.
+- [x] Integrate the two original parent histories at a0b7cd75 without changing a registered artifact.
+- [x] Check the nine-route public site, 89-task download and independent reproduction of the selection table.
+- [x] Keep all scored and live work on hold. Neither publication nor internal rehearsal opens the gate.
+- [ ] Before any future qualification, obtain independent custody, funding approval and a separate authorization.
 
 ## PR 97 follow-up and release gates
 
