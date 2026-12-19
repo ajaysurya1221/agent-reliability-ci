@@ -15,7 +15,10 @@ bases and provide reproducible evidence for an independent reviewer.
 - [x] Recheck the actual validator runtime and both signatures and log contents for each prior incident when consuming recovery records.
 - [x] Reject impossible opening credit, inconsistent genesis and votes without evidence. Redact private scheduler input on registration errors.
 - [x] Add Linux checks for selection-derived preview data, isolated offline Chrome behavior, installed-wheel parity and both replay paths.
-- [ ] Confirm every required job on the final pair of commits. Check the latest SHA and run links on each draft before relying on any green run.
+- [x] Verify 25 checks on #98 at 15f40fa4 and 27 on #99 at 9b8d8a17, including both general Linux versions.
+- [x] Add the [internal rehearsal](v4/internal_rehearsal/README.md) and strict incident classification.
+- [ ] Require green combined CI and record the exact main integration commit. Preserve the locked study and released defaults.
+- [ ] Hold all scored and live work until independent custody and explicit authorization exist.
 
 ## PR 97 follow-up and release gates
 

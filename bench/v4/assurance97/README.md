@@ -123,6 +123,15 @@ Maintain an independent monotonic archive of attempts to detect deletion and rol
 A code error, corruption, unexplained divergence or missed publication deadline
 cannot be classified as an infrastructure retry.
 
+The observer now records a start before regeneration and a completion bound
+to the canonical review digest. Admission rechecks that record and every signed
+infrastructure interruption. An explicit scalar or terminal disagreement records
+a veto. A divergent tape or malformed result is invalid evidence. Never reclassify
+either as infrastructure. When verification published a result but lost its final
+receipt, retain the original file and both signatures on the incident. Verification
+regenerates the entire result in isolation and compares the canonical plaintext
+byte for byte before issuing a completion. An untracked file cannot be recovered.
+
 Before any provider interaction require independent signed ledger evidence, green CI,
 reviewed exact production equivalence, the frozen private rosters, a reviewed quote and
 explicit owner approval. Live execution and public release are separate decisions.

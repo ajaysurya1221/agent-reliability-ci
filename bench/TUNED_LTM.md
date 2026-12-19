@@ -1,5 +1,21 @@
 # ARCI small-suite project memory
 
+## 19 December 2026 · Internal rehearsal and public integration
+
+The owner chose internal fixtures only, no paid infrastructure and no live
+model calls. Separate AI sessions cannot witness independent qualification.
+The prior draft commits 15f40fa4 and 9b8d8a17 passed all 52 checks.
+The [rehearsal](v4/internal_rehearsal/README.md) is for engineering only.
+It creates no signed study and cannot establish a competitive result.
+
+The owner subsequently authorized integrating the full research history
+into main with the opt-in shadow and existing checks, updating the README
+and arcievals.com, then pausing. This supersedes earlier branch separation
+instructions. Keep experiments distinct from the released package. No
+authorization to publish a new package or operate a live trial follows.
+No independent operator, witnessed confirmation or real-agent qualification
+exists. Report any incomplete source cache alongside the private inventory.
+
 ## 18 December 2026 · Review branches and CI handoff
 
 - [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) targets

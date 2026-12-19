@@ -8,8 +8,9 @@ import json
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from bench import ledger_study as ledger
 from bench.night_eval_stats import Row
@@ -191,6 +192,7 @@ def completed(
     tapes: str,
     *,
     status: int | None = None,
+    review: Row | None = None,
 ) -> None:
     """Recheck the complete signed recovery history whenever consuming a checkpoint."""
     starts = sorted(folder.glob(f"{operation}-*.start"), key=lambda p: (len(p.name), p.name))
@@ -199,6 +201,13 @@ def completed(
     expected: Row = dict(proof=proof, tapes=archive.hex64(tapes))
     if status is not None:
         expected["status"] = status
+    if review is not None:
+        expected["review_sha256"] = ledger.digest(review)
+    require(
+        not list(folder.glob(f"{operation}-*.invalid"))
+        and not list(folder.glob(f"{operation}-*.veto")),
+        "quarantined or vetoed operation",
+    )
     require(
         done[0] == starts[-1].with_suffix(".done")
         and ledger.encode(custody.record(done[0])) == ledger.encode(expected),
@@ -219,12 +228,19 @@ def completed(
 def begin_attempt(folder: Path, trust: custody.Trust, action: str, proof: Row) -> Path:
     """Consume exactly one signed incident report for each interrupted attempt."""
     key = ledger.digest(proof)
-    for index in range(1, 10001):
+    starts = list(folder.glob(f"{action}-*.start"))
+    require(
+        not any(list(folder.glob(f"{action}-*.{suffix}")) for suffix in ("done", "invalid", "veto"))
+        and len(starts) < 10000,
+        "completed or quarantined operation",
+    )
+    for index in range(1, len(starts) + 2):
         name = f"{action}-{index:04d}"
         base = folder / name
         record = dict(domain=DOMAIN + "/attempt", operation=action, number=index, proof=key)
         started = base.with_suffix(".start")
-        if not started.exists():
+        if index == len(starts) + 1:
+            require(not started.is_symlink(), "invalid attempt")
             save(started, record)
             return base.with_suffix(".done")
         require(
@@ -234,6 +250,61 @@ def begin_attempt(folder: Path, trust: custody.Trust, action: str, proof: Row) -
         )
         _verify_incident(started, trust, record)
     raise ValueError("attempt counter exhausted")
+
+
+def verify_attempt(
+    folder: Path,
+    trust: custody.Trust,
+    proof: Row,
+    tapes: str,
+    target: Path,
+    finish: Callable[[Path], int],
+) -> int:
+    """A lost completion receipt never licenses overwriting a published result."""
+    completed(folder, trust, "collect", proof, tapes)
+    require(not target.is_symlink(), "redirected result")
+    stranded = target.exists()
+    if stranded:
+        require(bool(list(folder.glob("verify-*.start"))), "untracked result")
+    # Every previous attempt needs a dual-signed infrastructure incident and log.
+    done = begin_attempt(folder, trust, "verify", proof)
+    try:
+        if stranded:
+            original = custody.read(target)
+            with TemporaryDirectory(dir=folder) as temp:
+                replay = Path(temp) / target.name
+                status = finish(replay)
+                require(
+                    original == custody.read(target)
+                    and gzip.decompress(original) == gzip.decompress(custody.read(replay)),
+                    "stranded result differs from full regeneration",
+                )
+        else:
+            status = finish(target)
+        require(type(status) is int and status in (0, 4), "invalid verification status")
+    except (ValueError, ArithmeticError, LookupError, TypeError, gzip.BadGzipFile, EOFError):
+        save(done.with_suffix(".invalid"), dict(proof=proof, tapes=tapes, status=3))
+        raise
+    save(done, dict(proof=proof, tapes=tapes, status=status))
+    return status
+
+
+def observe_attempt(
+    folder: Path, trust: custody.Trust, proof: Row, tapes: str, observe: Callable[[], Row]
+) -> int:
+    """Keep a permanent attempt even when the observer dies before reporting."""
+    done = begin_attempt(folder, trust, "observe", proof)
+    try:
+        review = observe()
+        status = 0 if review["advance_to_independent_review"] is True else 4
+    except terminal.ExactnessVeto as exc:
+        save(done.with_suffix(".veto"), dict(proof=proof, tapes=tapes, status=4, reason=str(exc)))
+        raise
+    except (ValueError, ArithmeticError, LookupError, TypeError, gzip.BadGzipFile, EOFError):
+        save(done.with_suffix(".invalid"), dict(proof=proof, tapes=tapes, status=3))
+        raise
+    save(done, dict(proof=proof, tapes=tapes, status=status, review_sha256=ledger.digest(review)))
+    return status
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -304,6 +375,15 @@ def _run(args: argparse.Namespace) -> int:
         )
         completed(folder, trust, "collect", result["proof"], result["replay"]["tapes"])
         completed(folder, trust, "verify", result["proof"], result["replay"]["tapes"], status=0)
+        completed(
+            folder,
+            trust,
+            "observe",
+            result["proof"],
+            result["replay"]["tapes"],
+            status=0,
+            review=report,
+        )
         expected = check_outputs(
             result["proof"],
             result["replay"],
@@ -316,12 +396,10 @@ def _run(args: argparse.Namespace) -> int:
     proof = coordinator.identity(EVIDENCE, args.validator, archive.SCREEN_RESULT, reg)
     require(proof["registration"] == reg, "wrong confirmation")
     if args.action in ("collect", "verify"):
-        require(not RESULT.exists(), "no repetition of a completed study")
-        if args.action == "verify":
-            completed(folder, trust, "collect", proof, args.tape_sha256)
         coordinator.location(args.tapes, proof["seed"], args.workers)
-        done = begin_attempt(folder, trust, args.action, proof)
         if args.action == "collect":
+            require(not RESULT.exists() and not RESULT.is_symlink(), "prior result")
+            done = begin_attempt(folder, trust, args.action, proof)
             digest = coordinator.store(args.tapes, proof["seed"], args.workers)
             require(
                 coordinator.identity(EVIDENCE, args.validator, archive.SCREEN_RESULT, reg) == proof,
@@ -337,9 +415,32 @@ def _run(args: argparse.Namespace) -> int:
                 "changed verification evidence",
             )
 
-        status = coordinator.finish(args.tapes, proof, args.tape_sha256, RESULT, recheck)
-        save(done, dict(proof=proof, tapes=args.tape_sha256, status=status))
-        return status
+        return verify_attempt(
+            folder,
+            trust,
+            proof,
+            args.tape_sha256,
+            RESULT,
+            lambda path: coordinator.finish(args.tapes, proof, args.tape_sha256, path, recheck),
+        )
+    return observe_attempt(
+        folder,
+        trust,
+        proof,
+        archive.hex64(args.tape_sha256),
+        lambda: _observe(args, folder, trust, proof, approved, reg, number),
+    )
+
+
+def _observe(
+    args: argparse.Namespace,
+    folder: Path,
+    trust: custody.Trust,
+    proof: Row,
+    approved: Row,
+    reg: str,
+    number: int,
+) -> Row:
     # The observer owns a different immutable snapshot, with its own digest.
     randomness, _ = screen.verify_captures(FOLDER, number, args.validator)
     require(archive.reviewed_seed(LOCK, reg, number, randomness) == proof["seed"], "seed mismatch")
@@ -391,7 +492,7 @@ def _run(args: argparse.Namespace) -> int:
         else:
             save(output, data)
     print(ledger.encode(review).decode())
-    return 0 if review["advance_to_independent_review"] else 4
+    return review
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -421,10 +522,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("missing external archive digest")
     try:
         return _run(args)
-    except ArithmeticError as exc:
+    except terminal.ExactnessVeto as exc:
         print("Veto. Preserve the evidence.", exc, file=sys.stderr)
         return 4
     except (
+        ArithmeticError,
+        EOFError,
         OSError,
         ValueError,
         TypeError,
