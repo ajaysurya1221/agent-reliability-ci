@@ -9,6 +9,35 @@
 .feature a {font-weight:620;text-underline-offset:4px}
 .feature pre {font:14px/1.8 ui-monospace,Consolas,monospace;padding:20px 22px;background:#101f38;color:white;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;margin:0;user-select:all}
 .feature small {color:#516077;font-size:14px}
+.attempts {width:100%;margin:18px 0 22px;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:1.45;color:#12213c;font-variant-numeric:tabular-nums}
+.attempts caption {padding:0 0 10px;text-align:left;font-size:15px;font-weight:620}
+.attempts caption div {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.attempts caption span {display:inline-flex;align-items:center;gap:4px;color:#475971;font-size:13px;font-weight:520}
+.attempts caption .fail {margin-left:5px}
+.attempts thead {background:#edf3fb;color:#3d506b}
+.attempts th,.attempts td {padding:10px 5px;text-align:center;border:0;border-bottom:1px solid #dce4ef}
+.attempts th {font-size:13px;font-weight:600}
+.attempts th:first-child {text-align:left;width:36%;min-width:0;padding-left:10px;overflow-wrap:anywhere}
+.attempts .strip {display:inline-flex;gap:2px;vertical-align:middle}
+.attempts i {display:grid;place-items:center;width:19px;height:21px;font:700 15px/1 system-ui,sans-serif;border-radius:4px}
+.attempts .pass {background:#dceaff;color:#104baf}
+.attempts .fail {background:#ffe5d5;color:#973804}
+.attempts b {display:inline-block;margin-left:4px;font-size:13px;vertical-align:middle}
+.feature .attempts {margin-top:0}
+.feature .attempts b {display:block;margin:3px 0 0}
+@media(max-width:1010px) and (min-width:821px), (max-width:580px) {
+  .attempts b {display:block;margin:3px 0 0}
+  .attempts th,.attempts td {padding:9px 1px}
+  .attempts th:first-child {padding-left:2px;width:34%}
+  .attempts th {font-size:12px}
+  .attempts i {width:clamp(14px,5.2vw,18px);height:19px;font-size:13px}
+  .attempts .strip {gap:1px}
+}
+@media(max-width:370px) {
+  .attempts i {width:14px}
+  .attempts th:first-child {width:33%}
+}
+@media print {.attempts {print-color-adjust:exact;break-inside:avoid}}
 .split {margin:18px 0 22px}
 .split .track,.split figcaption {display:flex;justify-content:space-between;gap:4px}
 .split .track {height:21px;border-radius:5px;overflow:hidden}

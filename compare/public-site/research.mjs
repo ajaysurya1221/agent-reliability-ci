@@ -29,11 +29,13 @@ export function feature() {
   <div><small>RESEARCH &nbsp; / &nbsp; CLAUDE CODE PLUGIN</small>
   <h2>Why did ARCI stop at round 11?</h2>
   <p>One instruction was removed. Two tasks went from 11 passes each to zero. Follow the evidence that blocked the change.</p>
-  <a href="/research/" target="_blank" rel="noopener noreferrer">Inspect both recorded runs <span aria-hidden="true">→</span></a></div>
+  <a href="/research/" target="_blank" rel="noopener noreferrer">Replay both recorded runs <span aria-hidden="true">→</span></a></div>
   <svg viewBox="0 0 346 132" role="img" aria-label="BLOCK score rose from 1.49 to 57.37 over 11 rounds, crossing 40 in the last round.">
     <g transform="translate(5 10)">
       <path d="M0 96H284M0 64H284M0 0H284" stroke="#304561" fill="none"/>
       <path d="M0 32H284" stroke="#c1d3ec" stroke-dasharray="5 4"/>
+      <defs><linearGradient id="rise" x2="0" y2="1"><stop stop-color="#ffa466" stop-opacity=".32"/><stop offset="1" stop-color="#ffa466" stop-opacity=".03"/></linearGradient></defs>
+      <polygon points="0,96 ${points} 284,96" fill="url(#rise)"/>
       <polyline points="${points}" stroke="#ffa466" fill="none" stroke-width="3" stroke-linejoin="round"/>
       ${points.split(" ").map(pt => {
         const [x,y] = pt.split(",");
@@ -105,15 +107,22 @@ export function researchPage() {
 <span class="threshold">Decision threshold</span>
 <span id="unused">Unused rounds</span>
 <svg viewBox="0 0 760 240" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffac72" stop-opacity=".32"/><stop offset="1" stop-color="#ffac72" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="cool" x2="0" y2="1"><stop stop-color="#70caff" stop-opacity=".32"/><stop offset="1" stop-color="#70caff" stop-opacity=".02"/></linearGradient>
+  </defs>
+  <polygon id="blockArea" points="0,240 ${trend(first,"block",20,760,240)} 400,240" fill="url(#warm)"/>
+  <polygon id="passArea" points="0,240 ${trend(first,"pass",20,760,240)} 400,240" fill="url(#cool)"/>
   <path d="M0 0H760M0 160H760M0 240H760" stroke="#384e6a" fill="none"/>
   <path d="M0 80H760" stroke="#c5d5ed" stroke-dasharray="5 4"/>
   <polyline id="blockLine" points="${trend(first,"block",20,760,240)}" stroke="#ffac72" />
   <polyline id="passLine" points="${trend(first,"pass",20,760,240)}" stroke="#70caff" stroke-dasharray="5 4"/>
 </svg>
-<i id="cursor"></i><i id="blockDot"></i><i id="passDot"></i>
+<span id="marks" aria-hidden="true"></span><i id="cursor"></i><i id="blockDot"></i><i id="passDot"></i>
 ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n}</span>`).join("")}
 </div>
 <div class="scrub" hidden>
+<button id="play">Play</button>
 <button id="prev" aria-label="Previous round">←</button>
 <label for="round">Round <b id="step">11</b></label>
 <input id="round" min="1" max="11" value="11" type="range">
@@ -130,7 +139,7 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 <div><dt>Candidate wins</dt><dd id="plus">2</dd></div></dl>
 </div>
 </div>
-<div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><a href="plugin-rounds.csv" download>Download all 31 rounds (CSV) ↓</a></div>
+<div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><div class="downloads"><a href="plugin-run.gif" download>BLOCK replay (GIF) ↓</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV) ↓</a></div></div>
 </section>
 
 <section class="detail">
@@ -140,7 +149,7 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 <p>The plugin explains CI verdicts. The edit removed the instruction for explaining INCONCLUSIVE. On each of the two affected tasks the original passed 11 times and the edit passed zero. Across the six tasks, passes fell from 64 of 66 to 43 of 66.</p>
 <h3>A word limit added</h3>
 <p>The other edit asked for a reply under 15 words. The original passed 117 of 120 attempts and the edit passed 115. The PASS score ended at 33.55, short of 40. Neither score crossed, so the check ended INCONCLUSIVE.</p>
-<p class="note">Each comparison ran once on 30 November 2026, with Haiku as both model and judge. ARCI 3.0.0 RC read the results. The chart follows the rounded scores in the reports. These two examples cannot establish typical performance.</p>
+<p class="note">Each comparison ran once on 30 November 2026, with Haiku as both model and judge. ARCI 3.0.0 RC read the results. The chart uses the printed scores. CONTINUE means the report was still inconclusive and another round followed. These two examples cannot establish typical performance.</p>
 ${runs.map(rows).join("")}
 <p><a href="${tag}/docs/recipes/claude-plugin-eval.md#real-runs">Run setup</a> · <a href="${repo}/tree/v3.10.0/tests/unit/integrations/real/claude_plugin_eval/plugins">Plugin versions</a></p>
 </div></section>

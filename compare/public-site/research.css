@@ -61,6 +61,13 @@ button,input,summary {font:inherit;cursor:pointer}
 .scrub label {min-width:69px;white-space:nowrap}
 .scrub button {background:#213653;color:#fff;border:1px solid #425777;border-radius:8px;height:40px;width:42px;font-size:20px}
 .scrub input {flex:1;min-width:28px;accent-color:#8dbbff;height:36px;margin:0}
+#marks i {position:absolute;transform:translate(-50%,-50%);width:8px;height:8px;border:1px solid var(--night);background:currentColor}
+#marks .block {border-radius:50%}
+#play {color:#0e1d33;background:#c4dfff;border:0;width:87px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;font-weight:680}
+#play:before {content:"";border-block:6px solid transparent;border-left:10px solid}
+#play.playing:before {width:4px;height:12px;border-block:0;border-inline:3px solid}
+#play:hover {background:#fff}
+.scrub button:not(:disabled):hover {border-color:#b5d6ff}
 .scrub button:disabled {opacity:.42;cursor:default}
 .scrub button:focus-visible,.scrub input:focus-visible {outline-color:white}
 .result {padding:30px 28px;background:#eaf1fc;display:flex;flex-direction:column;justify-content:center}
@@ -70,6 +77,7 @@ dl {margin-top:18px;font-size:14px}
 dl div {display:flex;justify-content:space-between;border-top:1px solid #cddbee;padding:7px 0}
 dd {font-weight:680}
 .context {display:flex;justify-content:space-between;gap:9px 20px;flex-wrap:wrap;color:var(--gray);font-size:14px;margin:15px 0 42px}
+.downloads {display:flex;gap:9px 20px;flex-wrap:wrap}
 .context a,.detail a {font-weight:570}
 .detail {display:grid;grid-template-columns:34% minmax(0,1fr);gap:7%;padding:46px 0;border-top:1px solid var(--line)}
 .detail p:first-child {margin-top:0}
@@ -109,6 +117,9 @@ footer {padding:25px 0 40px;border-top:1px solid var(--line);font-size:14px;colo
   .series b {font-size:15px}
   .scrub {gap:8px;font-size:13px}
   .scrub label {min-width:60px}
+  #play {width:40px;font-size:0;gap:0}
+  #marks i {width:6px;height:6px}
+  .downloads {gap:9px 13px}
   .result {display:block;padding:18px}
   .result .eyebrow {display:block}
   #verdict {display:block;font-size:23px}
@@ -119,5 +130,10 @@ footer {padding:25px 0 40px;border-top:1px solid var(--line);font-size:14px;colo
   .bar .brand {font-size:18px}
   .brand img {width:27px;height:27px}
 }
-@media(max-width:370px) {nav {gap:3.4vw}}
+@media(max-width:370px) {
+  nav {gap:3.4vw}
+  .scrub {gap:6px}
+  .scrub button {width:38px}
+  .downloads {font-size:12px}
+}
 @media print {.scrub,.choices,header {display:none}.instrument,.bars {print-color-adjust:exact}.detail {display:block}.graph {break-inside:avoid}}

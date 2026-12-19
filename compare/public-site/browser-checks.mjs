@@ -82,9 +82,55 @@ async function recorded(page, origin) {
   const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
     document.getElementById(id).textContent));
   assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  assert(await page.evaluate(() => {
+    const gif = document.querySelector('a[download][href="plugin-run.gif"]');
+    return !!gif && !performance.getEntriesByName(gif.href).length;
+  }), "The GIF should be available without loading automatically");
+  // Advance the real controls on a manual clock, independent of CI scheduling.
+  const playback = await page.evaluate(() => {
+    const start = window.setInterval, stop = window.clearInterval;
+    const play = document.getElementById("play");
+    const first = document.getElementById("step");
+    const snapshots = [];
+    let tick = null;
+    function record() {
+      snapshots.push([play.textContent, first.textContent, !!tick,
+        document.querySelector(".result").getAttribute("aria-live")]);
+    }
+    try {
+      window.setInterval = fn => { tick = fn; return 1; };
+      window.clearInterval = id => { if (id === 1) tick = null; };
+      play.click();
+      record();
+      tick();
+      play.click();
+      record();
+      play.click();
+      document.getElementById("next").click();
+      record();
+      play.click();
+      for (let i = 3; i < 11; i++) tick();
+      record();
+      play.click();
+      document.querySelector('[data-run="1"]').click();
+      record();
+      document.querySelector('[data-run="0"]').click();
+      return snapshots;
+    } finally {
+      window.setInterval = start;
+      window.clearInterval = stop;
+    }
+  });
+  assert.deepEqual(playback, [
+    ["Pause","1",true,"off"], ["Play","2",false,"polite"], ["Play","3",false,"polite"],
+    ["Play","11",false,"polite"], ["Play","20",false,"polite"]
+  ]);
   await page.click("#prev");
   assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
-  await page.click("#next");
+  await page.evaluate(() => document.getElementById("next").focus());
+  await page.key("Enter");
+  assert(await page.evaluate(() => document.activeElement.id === "round" &&
+    document.activeElement.getAttribute("aria-valuetext").includes("BLOCK score 57.37, PASS score 0.00351")));
   await page.click('[data-run="1"]');
   assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
   assert.equal(await page.evaluate(() => location.search), "?run=v1-v2&round=20");
@@ -171,6 +217,17 @@ try {
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
       assert(await page.evaluate(() => document.querySelectorAll('header nav a[href="/research/"]').length === 1));
+      if (route === "/" || route === "/case-studies/terminal-bench/") {
+        const matrix = await page.evaluate(() => {
+          const rows = Array.from(document.querySelectorAll(".attempts tbody tr"));
+          if (rows.some(row => row.cells.length !== 3)) return false;
+          const scores = Array.from(document.querySelectorAll(".attempts td"));
+          return scores.every(cell => cell.querySelectorAll("i").length === 5 &&
+            cell.querySelector("b").textContent === cell.querySelectorAll("i.pass").length + "/5" &&
+            cell.scrollWidth <= cell.clientWidth + 1) ? rows.length : false;
+        });
+        assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
+      }
       if (route === lab) {
         await recorded(page, origin);
         await check(route, width);

@@ -79,7 +79,26 @@ const chart = `<figure class="split" aria-label="Task scores in the GPT-5.4 run 
 <div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
 <figcaption><b>↓ 13 lower</b><b>65 unchanged</b><b>11 higher ↑</b></figcaption></figure>`;
 const style = "<style>\n" + read("story.css") + "</style>\n";
-const story = change(read("story.html"), "{{CHART}}", chart);
+// Use the original attempt order, including failures. No ordering by grade.
+const tails = comparison.tasks.filter(t => Math.abs(t.oldPass - t.newPass) >= 3);
+assert.equal(tails.length, 7);
+function attempts(tasks, caption) {
+  const cell = (outcomes, total) => {
+    assert.equal(outcomes.length, 5);
+    assert(outcomes.every(x => x === "pass" || x === "fail"));
+    assert.equal(outcomes.filter(x => x === "pass").length, total);
+    const marks = outcomes.map(x => `<i class="${x}">${x === "pass" ? "✓" : "×"}</i>`).join("");
+    return `<td><span class="strip" role="img" aria-label="${outcomes.join(", ")}">${marks}</span>
+      <b>${total}/5</b></td>`;
+  };
+  return `<table class="attempts">
+    <caption><div>${caption} <span><i class="pass">✓</i> Pass <i class="fail">×</i> Fail</span></div></caption>
+    <thead><tr><th scope="col">Task</th><th scope="col">Opus 4.6</th><th scope="col">GPT-5.4</th></tr></thead>
+    <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
+  </table>`;
+}
+const examples = ["install-windows-3.11","chess-best-move"].map(id => tails.find(t => t.id === id));
+const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five attempts per model"));
 const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>`;
 function related(html) {
   return change(html, "</ul></section>", link + "</ul></section>");
@@ -121,6 +140,15 @@ for (const [name, section] of Object.entries(articles)) {
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
   if (route === study) {
     html = change(html, "</head>", style + "</head>");
+    const originalTable = html.match(/<div class="scroll">\s*<table>[\s\S]*?<\/table>\s*<\/div>/)[0];
+    const ordered = Array.from(originalTable.matchAll(/<code>([^<]+)<\/code><\/th><td>(\d)<\/td><td>(\d)<\/td>/g),
+      ([, id, before, after]) => {
+        const task = tails.find(t => t.id === id);
+        assert.deepEqual([task.oldPass,task.newPass], [+before,+after]);
+        return task;
+      });
+    assert.equal(new Set(ordered).size, tails.length);
+    html = change(html, originalTable, attempts(ordered, "All seven tasks with a difference of at least three passes out of five"));
     html = change(html, "<h2>Which tasks changed most?", chart + "\n<h2>Which tasks changed most?");
   }
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
@@ -146,6 +174,11 @@ files.set(lab + "plugin-rounds.csv", csv);
 const reportCard = bytes("research.png");
 assert.deepEqual([reportCard.readUInt32BE(16), reportCard.readUInt32BE(20)], [1200, 630]);
 files.set(lab + "research.png", reportCard);
+const animation = bytes("plugin-run.gif");
+assert.equal(animation.toString("ascii",0,6), "GIF89a");
+assert.deepEqual([animation.readUInt16LE(6),animation.readUInt16LE(8)], [960,540]);
+assert(animation.at(-1) === 0x3b && animation.length < 1500000);
+files.set(lab + "plugin-run.gif", animation);
 
 const card = bytes("terminal-bench.png");
 assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);

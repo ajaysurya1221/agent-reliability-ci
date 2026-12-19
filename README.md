@@ -226,7 +226,7 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 | Study: working note dropped | **BLOCK** at round 1 | 15 of 16 | 0 of 16 |
 | Study: identical copy | **PASS** at round 6 | 15 of 16 each round | 15 of 16 each round |
 
-[Step through both recorded comparisons](https://arcievals.com/research/). The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
+[Replay both recorded comparisons](https://arcievals.com/research/) or [watch the 11-round BLOCK decision (GIF)](https://arcievals.com/research/plugin-run.gif). The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
 
 ## What it does not tell you
 

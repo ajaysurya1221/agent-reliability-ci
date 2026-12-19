@@ -28,6 +28,13 @@ explorer recomputes the reviewed aggregate from the frozen selection inputs and
 checks it against the bundled record. The [research page](research.mjs) and its
 CSV read the two published plugin reports through [a checked loader](plugin-runs.mjs).
 The chart uses the printed evidence scores and performs no new statistical test.
+Playback advances one recorded round per second after the user presses Play.
+It pauses on manual navigation or when the tab goes into the background.
+The static tables work without JavaScript. The separate GIF is download-only
+so the browser does not fetch or animate it when loading the page.
+Regenerate it with `node compare/public-site/animate.mjs --write` and check
+the crossing at round 11 against the first report. The task tables on the
+homepage and in the case study preserve the original order of all five trials.
 The selected report and round can be shared with a URL such as
 `/research/?run=v1-v3&round=10`. No private files or future draws are read. The site retains the original Google verification tag.
 There are no analytics scripts or remote fonts.
