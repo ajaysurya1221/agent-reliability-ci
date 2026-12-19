@@ -1,5 +1,104 @@
 # ARCI small-suite project memory
 
+## 19 December 2026 · Internal rehearsal and public integration
+
+The owner chose internal fixtures only, no paid infrastructure and no live
+model calls. Separate AI sessions cannot witness independent qualification.
+The prior draft commits 15f40fa4 and 9b8d8a17 passed all 52 checks.
+The [rehearsal](v4/internal_rehearsal/README.md) is for engineering only.
+It creates no signed study and cannot establish a competitive result.
+
+The owner subsequently authorized integrating the full research history
+into main with the opt-in shadow and existing checks, updating the README
+and arcievals.com, then pausing. This supersedes earlier branch separation
+instructions. Keep experiments distinct from the released package. No
+authorization to publish a new package or operate a live trial follows.
+No independent operator, witnessed confirmation or real-agent qualification
+exists. Report any incomplete source cache alongside the private inventory.
+
+## 18 December 2026 · Review branches and CI handoff
+
+- [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) targets
+  `codex/v4-research` at 8b7b5808. [#99](https://github.com/ajaysurya1221/agent-reliability-ci/pull/99)
+  targets main at cb29dfde. Keep the research tooling off the release branch.
+  Verify each head against its GitHub checks. Neither PR authorizes a new draw.
+- The [first Linux validator](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50330883743)
+  reproduced the reviewed selection digest and passed 388 numerical tests
+  plus 12 historical checks at a4ea833a. Recheck the latest commit.
+- After binding the preflight to installed versions and checking all signed
+  prior incident logs again, two Windows runs produced the same object digest
+  `df9fe25c2c25ab980912ca54bfd3d9a7c4cc8d9b2b0a7b2f4753f43ecacb7670`.
+  The digest includes host details. Same-runner reproducibility does not
+  count as independent observation on two controlled Linux machines.
+- [Initial POSIX job](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062481)
+  passed 220 tests, 92,160 probes, 4,320 campaigns and ten installed-wheel
+  histories across all three routes. The [first general suite](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062496)
+  failed lint and adapter typing. The top-level tools directory collided with
+  the LangChain example. The comparison now lives in `bench/low_rule_compare.py`.
+- Runtime review caught an impossible credit claim in standalone replay and
+  a routing vote without a manifest. Keep the stream audit separate from an
+  individual report. Check every CLI error for private registration data.
+- CI can re-derive the offline evidence page from #97 without the production
+  snapshot. The complete eight-route overlay still requires the private
+  capture. Deployment and all qualification and publication gates stay closed.
+
+## 18 December 2026 · PR 97 review and launch work
+
+Latest status supersedes older planning notes. The [checklist](V4_TODO.md)
+tracks release gates. The #93/#94 ledger is on main. Keep #97 pinned at
+8b7b5808 for selection and the prospective powered test. New assurance code
+lives in a nested directory to preserve the locked root sources. The portable
+runtime, ledger journal and private website tooling belong on a separate
+main-based change. Do not merge the research stack into main.
+
+- Replayed the original selection using the pinned numerical environment and
+  two matching BLS captures with negative controls. All 18 checks reproduced
+  with digest 7031f9e51d77b027de592ec4a5290ab2dae1c2dcb23a2bc1d4abd324355bb087.
+  This technical replay is neither independent custody nor new confirmation.
+- The reviewer found Bellman's incremental change protects BLOCK. Gate 5 is
+  inherited. Preserve the 41-launch cap, paid discovery, 1/72 and 1/50 at 200,
+  deterministic verdicts, exact pricing and fixed comparison families.
+- Dedicated screen 43.321% versus 42.327% raw K10 and 24.313% released plus
+  ledger. The 0.75x gap is −2.20 points with −5.40 and −5.15 at 200/2.
+  Eleven of 24 dedicated laws averaged over 20. Pooling cannot establish
+  subgroup leadership. Parity and superiority have different claim language.
+- An external operator must sign and time-stamp the consent and observation
+  records. Preserve all misses, investigate invalid evidence, resume only
+  documented infrastructure interruptions with the same lock and seed.
+- The installed wheel matched the integer reference in fresh offline probes.
+  The Windows host has no WSL distribution. Synthetic filesystem substitutions
+  exercise replay here. Real POSIX supervision and CI remain required.
+- Web snapshot covers eight sitemap routes. A local selection-only preview
+  preserves current material. The checked-in staging tool omits four pages.
+  Hold deployment until authoritative source and rollback identity are known.
+- No live permission, approval to publish claims, new confirmation, independent
+  operational qualification or version re-freeze. The compact protocol
+  estimates $36.34848 before fees. Recheck all-in funding before any API call.
+
+### Technical checkpoint after the review
+
+- The [assurance procedure](v4/assurance97/README.md) verifies distinct owner
+  and observer signatures, links each operation to its original lock and
+  rejects unrecorded restarts. Two local non-scoring preflights produced the
+  same canonical digest, 88d94114c83d2da3b457993dc0f6faf76c82da328aafd5fc679bd56ee1cbb7b1.
+  A real operator must independently verify chronology and the pinned image.
+- The exact observer selects eight rows per shard, replays all 12 deadlines
+  and two conditional routes, and checks the legacy path and history bits.
+  The separate reporting family covers 45 paired gaps and 24 cost limits.
+  These tools have not examined fresh confirmation outcomes.
+- The [synthetic proxy](v4/assurance97/operator/README.md) rehearses durable
+  reservations, acknowledgements, one-action grading and reconciliation.
+  It has no provider transport. Qualification remains closed.
+- The [development-only two-pair study](v4/robust_lab/README.md) improved
+  conditional PASS at 0.75x in three of six hypothetical states. All three
+  increased wrong PASS on an adverse population. Protecting both adverse
+  laws kept the product choice in every state. These are local modeled
+  outcomes, not a campaign comparison. Investigate the joint PASS and BLOCK
+  continuation before testing any successor.
+- The Windows verifier passed the research tests and production probes.
+  The original packaging smoke still needs POSIX signal masking. No signed
+  Linux acceptance, new registration, API charge, merge or deploy occurred.
+
 ## ARCI 4.0 — prospective work, 18 December 2026
 
 [Checklist](V4_TODO.md). Work in a new namespace based on 36c11de7.

@@ -2,9 +2,39 @@
 
 **Goal** — deliver an enforceable empty-start 20K + 60 launch ledger, test a deterministic low-disagreement successor and preserve the incumbent unless all evidence gates pass. No tuning on selection, confirmation or qualification draws. Keep 1:1 sampling, exact anytime validity, pricing, alpha, per-law means and the Apex guard.
 
-**Current decision** — Bellman passed selection only. Advance to independent review. Keep released v2 and the opt-in ledger unchanged. No confirmation, paid preflight, live traffic or release authorization.
+**Current decision** — Bellman passed selection only. The independent technical review found no validity defect. Close the assurance and custody conditions before registration. Keep released v2 and the opt-in ledger unchanged. No confirmation, paid preflight, live traffic or release authorization.
 
 [Selection scoreboard](v4/SELECTION.md) · [Review request](v4/REVIEW.md) · [Project memory](TUNED_LTM.md) · [Development record](v4/README.md) · [Independent protocol](v4/QUALIFICATION.md)
+
+## Draft review and verification
+
+**Current goal** — verify both draft heads on Linux, preserve the two separate
+bases and provide reproducible evidence for an independent reviewer.
+
+- [x] Open [#98](https://github.com/ajaysurya1221/agent-reliability-ci/pull/98) against the pinned #97 research branch and [#99](https://github.com/ajaysurya1221/agent-reliability-ci/pull/99) against main.
+- [x] Recheck the actual validator runtime and both signatures and log contents for each prior incident when consuming recovery records.
+- [x] Reject impossible opening credit, inconsistent genesis and votes without evidence. Redact private scheduler input on registration errors.
+- [x] Add Linux checks for selection-derived preview data, isolated offline Chrome behavior, installed-wheel parity and both replay paths.
+- [x] Verify 25 checks on #98 at 15f40fa4 and 27 on #99 at 9b8d8a17, including both general Linux versions.
+- [x] Add the [internal rehearsal](v4/internal_rehearsal/README.md) and strict incident classification.
+- [ ] Require green combined CI and record the exact main integration commit. Preserve the locked study and released defaults.
+- [ ] Hold all scored and live work until independent custody and explicit authorization exist.
+
+## PR 97 follow-up and release gates
+
+- [x] Keep gate 5, paid discovery, 41-launch cap, 1/72 PASS at 200 and frozen comparator fits.
+- [x] Authenticate the archived screen captures and reproduce all 1,002,496 campaigns. Original receipt unchanged.
+- [x] Implement [signed oversight](v4/assurance97/README.md), the independent scalar audit, final-action checks and descriptive intervals separately from locked inputs.
+- [x] Port exact integer decisions and atomic low-disagreement history on the separate main-equivalent ledger tree. Preserve incumbent defaults.
+- [x] Build the private site overlay against all eight deployed routes. Preserve losses, calibration misses and launch counts.
+- [x] Rehearse the synthetic reservation proxy with independent acknowledgements, strict grading and billing reconciliation.
+- [x] Compare two local technical preflights, each with 129 non-scoring campaigns and 30,816 terminal checks. This does not count as a second observer.
+- [x] Test the [development-only LP and RESERVE mixture](v4/robust_lab/README.md). Retain the original candidate after the adverse-law diagnostic.
+- [ ] Obtain independently controlled public keys, time witness and clean reviewed code. Freeze the numerical image and compare preflight hashes.
+- [x] Rehearse the installed wheel on [hosted Linux](https://github.com/ajaysurya1221/agent-reliability-ci/actions/runs/50331062481), including subprocess supervision, atomic publication, recovery and the independent replay tools. Repeat on every revision.
+- [ ] Run the signed confirmation and apply every original gate plus the exactness veto. Never replace a failed seed.
+- [ ] Recover the authoritative deployment source and previous deployment identifier. Hold the live site pending final claims review.
+- [ ] Keep the post-4.0 research domain separate. Any new candidate needs fresh selection and confirmation.
 
 ## Shipping the ledger
 
