@@ -1,0 +1,36 @@
+# Audit saved evaluations
+
+`arci audit` runs locally on previously scored trials. Use this source checkout while the command is unreleased. A flag means there is something to investigate. No combination of flags or non-flags makes a release decision.
+
+```sh
+arci audit examples/terminal_bench/forge-opus-4.6.jsonl
+arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --margin 1/20 --json audit.json --html audit.html
+```
+
+On those saved runs, 24 task scores differ. Their total absolute difference is 48 successes. Pairing trials by rank gives 54 discordant pairs out of 445. Reordering attempts within each task can produce any feasible count between 48 and 56 in steps of two. Check that the saved order really encodes the intended pairing. [Read the observational study](../../research/audit/PAPER.md) for why the two runs cannot isolate a model effect.
+
+## Inputs and outputs
+
+Provide one file (or `--input FILE`) or two arms. Use a local directory for a Harbor job. No agent, API, exported program or embedded tool is run. The HTML has no scripts or external assets. Each optional report path must be new, outside input directories. Report files are created separately. An I/O failure can leave the first report in place. Success returns 0 even for flagged or insufficient results. An invalid invocation, unreadable input or failed write returns 3. Never use status 0 as a CI gate.
+
+| Input | Selection |
+|---|---|
+| JSONL or CSV | `task_id`, `outcome` (pass, fail, error), and `round` starting at 1 for repeats. Extension inferred or use `--from jsonl` or `--from csv`. |
+| Harbor | `--from harbor JOB_DIR`. Uses Harbor reader grading and attempt ordering. |
+| Inspect | `--from inspect --score match LOG.json`. Select a nested result with `--score-key` and a numeric threshold with `--pass-at-least 1/2` when needed. For Zstandard .eval archives use Python 3.14+ or export JSON. |
+| promptfoo | `--from promptfoo RESULTS.json`. Use `--prompt 0` or `--provider NAME` when required by the reader. |
+
+Selections apply to both arms. Save the invocation privately with the originals. The `arci-audit/1` JSON stores source digests, a hash of text selectors, numeric options, counts, diagnostics, method and seed. It omits paths, task names and private logs. Hashes and rare counts may still be identifying. Review before sharing.
+
+Neutral files can include `task_checksum`, `started_at` (date-time with explicit UTC offset) and `exception`. An absent exception field means unknown. A present, empty field denotes no recorded exception. The timeout check tracks `AgentTimeoutError` and reports how those trials were graded. Review any recorded successes and failures against the evaluation policy. The audit never changes a grade. A missing combination in the observed task-by-round grid is a hole. An entirely absent task or trailing round cannot be inferred from a file.
+
+## Reading the checks
+
+- **Repeat disagreement** counts pass/fail pairs within each task divided by all twice-graded pairs. More graded attempts give a task more weight. Omitting one task at a time shows sensitivity to the inventory. This range has no confidence level.
+- **Round and timing checks** shuffle labels within each task at fixed slots. Graded round uses variance across round pass fractions with the error locations fixed. Error round uses variance across error fractions. Lag checks use the absolute sum of successive products after subtracting within-task means from graded success or timeout indicators. They need distinct start times. A time trend, task scheduling and server state can all affect these diagnostics.
+- **Multiplicity** uses Holm at 5% across the available slot tests in this invocation. Up to 10,000 labelings are enumerated exactly. Larger spaces use 9,999 seeded shuffles and count ties, with one added to numerator and denominator. These checks assume the indicated label permutations are valid. Changing files or running more audits starts another family. A small p-value does not identify the cause. A large one can reflect weak power.
+- **Comparison** uses common tasks with equal, contiguous grids, no errors and no conflicting known checksums. Unknown versions are counted separately and retained. A partial task with the same recorded prefix in both arms cannot reveal missing future trials. Check the registration. Counts disclose exclusions. For each task pool both arms' grades, allocate half uniformly to each arm and convolve the exact hypergeometric counts across tasks. Both tails (changed task count and total absolute difference) are exploratory and unadjusted. The comparison flag uses the latter at 5%. Positive tails too small for a float are null in numeric fields and retained in decimal text. The comparison assumes exchangeable labels within tasks and independence across tasks. Separate-day runs, paired seeds or adaptive stopping may violate this. Alignment bounds are descriptive.
+- **Limits** include 100,000 rows per arm, 64 MiB per neutral or promptfoo file, importer-specific limits elsewhere, 5,000 slots per permutation test, and 50 repeats per task and 2,000 matched pairs for the conditional comparison. Missing metadata, too few repeats and bounded-out calculations appear as insufficient evidence.
+- **Planning** checks whether the default pair rule can reach PASS on ties and after its planned error allowance, separately on each complete arm grid. This is a hypothetical check on the grid size. Use `--margin` with a reduced fraction, for example `1/50` for two points. The ten-point default permits smaller losses. Pick a tolerable loss before collecting fresh observations and use the planner to check power. A saved result chosen after inspection carries no prospective guarantee.
+
+The paper uses a separate, pinned permutation family across submissions, with additional raw-outcome and timestamp sensitivity analyses. Its p-values need not equal a single invocation. Use [the reproduction commands](../../research/audit/README.md) for the study.

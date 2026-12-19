@@ -136,6 +136,8 @@ class Trial:
     partial: bool
     agent: str | None
     model: str | None
+    task_checksum: str | None = None
+    has_agent_timeout: bool = False
 
 
 @dataclass(frozen=True)
@@ -486,6 +488,8 @@ def _trial(raw: bytes, path: str) -> Trial:
         partial=partial,
         agent=_name(agent.get("name")),
         model=model,
+        task_checksum=_name(doc.get("task_checksum")),
+        has_agent_timeout=any(kind == "AgentTimeoutError" for kind, _ in exceptions),
     )
 
 
