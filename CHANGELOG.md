@@ -2,11 +2,17 @@
 
 ## Unreleased
 
+## v3.11.0 (2026-12-20)
+
 - Local `arci audit` for saved results. Report repeat disagreement, round and time
   patterns, errors, alignment sensitivity and recorded timeout grading in text, JSON
   or HTML. The [example](docs/recipes/audit.md) shows how to investigate a
   change in missing grades and task versions. Findings are descriptive. The
-  command never issues a verdict. PyPI 3.10.0 does not include this command.
+  command never issues a verdict.
+- Published a [Terminal-Bench 2.0 working paper](research/audit/PAPER.md) and
+  [interactive explorer](https://arcievals.com/research/agent-evaluation-audit/)
+  covering five attempts per task across 72 submissions. The retrospective
+  analysis cannot establish a cause for timing differences.
 
 - Experimental launch accounting for `arci check-change --ledger PATH --campaign-id ID`.
   On one trusted, persistent POSIX runner with a serialized scheduler and one
@@ -23,7 +29,8 @@
 - Added the opt-in [low-disagreement shadow](docs/recipes/low-disagreement-shadow.md)
   for enrolled research streams. Bellman passed a synthetic selection screen.
   Confirmation and independent real-agent qualification remain open. The default
-  check and the published 3.10.0 distribution are unchanged.
+  check is unchanged. The shadow cannot authorize production decisions.
+- [Release record](docs/design/0040-v3.11.0-release.md)
 
 ## v3.10.0 (2026-12-13)
 

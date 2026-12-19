@@ -55,8 +55,11 @@ jobs:
           ruff format --check "${files[@]}"
           ruff check "${files[@]}"
           basedpyright "${files[@]}"
+      - name: Isolate the historical 3.10.0 source registrations
+        run: python -B -m research.custody.registered --stage "$RUNNER_TEMP/registered"
       - name: Witness the first Bellman publication and check the evidence chain
         run: |
+          cd "$RUNNER_TEMP/registered"
           date -u +%FT%TZ | tee -a "$GITHUB_STEP_SUMMARY"
           python -m bench.v4.publication | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Set up Node for an existing Bellman result
@@ -68,6 +71,7 @@ jobs:
       - name: Reproduce the public selection on an isolated runner
         if: hashFiles('bench/v4/evidence/result.json') != ''
         run: |
+          cd "$RUNNER_TEMP/registered"
           export BLS_VALIDATOR="$RUNNER_TEMP/arci-bls"
           python - <<'PY'
           import base64, hashlib, io, os, pathlib, tarfile, urllib.request
@@ -101,6 +105,7 @@ jobs:
           fi
       - name: Verify the registered validator, panel digest and finite bounds
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'
           python -m bench.low_limits --check bench/low_limits.json
           python -m bench.frontier.payoff
@@ -110,6 +115,7 @@ jobs:
           python -m bench.frontier.report bench/frontier/evidence/f_*.json
       - name: Verify screen integrity and record eligibility separately
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m bench.frontier.beacon.publication | tee -a "$GITHUB_STEP_SUMMARY"
           # The gate CLI deliberately distinguishes a miss from malformed data.
           status=0
@@ -122,6 +128,7 @@ jobs:
           fi
       - name: Audit the fixed development rehearsal
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m bench.v4.rehearsal audit
           python -m bench.v4.planning --check bench/v4/planning.json
           python -m bench.v4.confirmation
@@ -133,6 +140,7 @@ jobs:
           cmp "$RUNNER_TEMP/scoreboard.md" bench/v4/SCOREBOARD.md
       - name: Run the research tests with the installed comparator
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier tests/unit/v4 | tee "$RUNNER_TEMP/low-tests.log"
           if grep -q '^SKIPPED ' "$RUNNER_TEMP/low-tests.log"; then
             echo "::error::The research validator skipped tests"
@@ -140,6 +148,7 @@ jobs:
           fi
       - name: Verify historical scorecards and late signals on the registered Python
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m pytest -q -o addopts= -p no:cacheprovider \
             tests/unit/planning/test_plan_change.py::test_fx3_late_signal \
             tests/unit/slack_eval/test_slack_study.py::test_complete_grid_and_multiplicity_without_numerical_extras \
@@ -152,6 +161,7 @@ jobs:
             tests/unit/v8_validation/test_validation.py::test_reproduce_release
       - name: Verify each published registration and beacon against current inputs
         run: |
+          cd "$RUNNER_TEMP/registered"
           python - <<'PY'
           from bench import ledger_study as ledger
           from bench import low_study as study
@@ -188,6 +198,7 @@ jobs:
           PY
       - name: Audit the recorded confirmation when published
         run: |
+          cd "$RUNNER_TEMP/registered"
           if [[ -f bench/low_results.json.gz ]]; then
             python -m bench.low_audit bench/low_results.json.gz
           else
@@ -195,6 +206,7 @@ jobs:
           fi
       - name: Replay only the independent smoke trial
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m bench.low_study run --stage trial --root "$RUNNER_TEMP/low" --workers 2
           python -m bench.low_study summarize --stage trial --root "$RUNNER_TEMP/low"
           python -m bench.low_study verify --stage trial --root "$RUNNER_TEMP/low"

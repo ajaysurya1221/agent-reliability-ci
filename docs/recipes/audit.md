@@ -1,24 +1,17 @@
 # Audit saved evaluations
 
-**Unreleased.** The PyPI package at 3.10.0 does not include `arci audit`.
-Run the examples from the root of a source checkout containing
-[`src/arci/audit`](../../src/arci/audit/) with Python 3.11+ in your existing ARCI
-environment. The commands below put this checkout first on the import path.
-They use saved trials and make no requests to agents or APIs.
+Install the command with Python 3.11 or newer.
+
+```sh
+python -m pip install agent-reliability-ci==3.11.0
+```
+
+The examples below use the [v3.11.0 example files](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.11.0/examples). Run them from the root of that checkout or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
 
 ## Try a synthetic timing problem
 
-On macOS or Linux run
-
 ```sh
-PYTHONPATH=src python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
-```
-
-In a PowerShell session run
-
-```powershell
-$env:PYTHONPATH = (Resolve-Path .\src).Path
-python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
+arci audit examples/audit/attempt-drift.csv --margin 1/10
 ```
 
 The [30 synthetic trials](../../examples/audit/attempt-drift.csv) cover the same
@@ -36,7 +29,7 @@ audit never decides whether to release a change.
 ## Compare two recorded evaluations
 
 ```sh
-PYTHONPATH=src python -m arci audit \
+arci audit \
   --baseline examples/terminal_bench/forge-opus-4.6.jsonl \
   --candidate examples/terminal_bench/forge-gpt-5.4.jsonl \
   --margin 1/20 --json audit.json --html audit.html

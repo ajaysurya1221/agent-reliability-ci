@@ -28,10 +28,11 @@
 - [ ] Obtain owner review of the [paper](PAPER.md), [corrections](CORRECTIONS.md), [scoreboard](../../bench/audit_exact/PAIRED.md) and site before release.
 - [ ] Obtain external replication starting at the upstream extraction or document the exact boundary of replication. Ask a reviewer distinct from the builder to sign off the analysis, privacy and supported wording. Resolve all material discrepancies in a dated addendum.
 - [ ] Reconcile with the current main revision. Run the complete Linux matrix, Windows subset, browser checks and shallow-history checks against the exact integration SHA. Stop on regressions. Confirm launch ledger and shadow isolation. Never publish an ignored or red job as a pass.
-- [ ] Proposed release 3.11.0. Owner approves the exact release diff and sanctions any frozen version metadata. Use [the release procedure](../../docs/RELEASING.md), check both distributions in clean environments and retain attestations. C9 attribution requires separate sanction.
+- [x] The owner approved v3.11.0 and the associated release metadata.
+- [ ] Use [the release procedure](../../docs/RELEASING.md), check both distributions in clean environments and retain attestations. C9 attribution requires separate sanction.
 - [ ] After approval publish the diagnostic CLI, paper and site together. Verify the live CLI, static assets, paper and data digests, mobile controls, canonical links, social preview, discoverability and rollback target. No sign-up or visitor-file uploads.
 - [ ] Keep statistical qualification, server research and the older 133M confirmation off the release path. No use of an unregistered holdout.
-- [ ] After explicit merge approval, integrate #102, verify #101 is incorporated and reconcile open review threads before closing it. Check the tested main tree again before any tag.
+- [x] Merged #102 at `70321063` after owner approval. GitHub also marks #101 merged. The live study remains closed.
 - [ ] For an approved release, retain the previous site deployment and previous package pin. On a mismatch restore the site, stop promotion and follow the release guide for an immutable package. Never overwrite a published version.
 
 ## Separate future research

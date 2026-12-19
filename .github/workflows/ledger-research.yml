@@ -41,9 +41,12 @@ jobs:
         run: |
           git cat-file -e 9b4f9a02660aadc02500aa3897efb6c45c7c1663^{commit}
           sha256sum --quiet -c FROZEN.sha256
+          python -B -m research.custody.registered --stage "$RUNNER_TEMP/registered"
+          cd "$RUNNER_TEMP/registered"
           python -c 'from bench.ledger_study import identity; print(identity(False)[1])'
       - name: Test and replay the small separate trial
         run: |
+          cd "$RUNNER_TEMP/registered"
           python -m pytest -q -o addopts= -p no:cacheprovider tests/unit/ledger_study
           python -m bench.ledger_study run --trial --workers 2
           python -m bench.ledger_study summarize --trial
@@ -51,6 +54,7 @@ jobs:
           python -m bench.ledger_crosscheck --trial
       - name: Verify the recorded score and independently recompute the statistical gates
         run: |
+          cd "$RUNNER_TEMP/registered"
           echo "c52d23e2fd62ce7cafa735fdf97566566248ddc1ffd748656e84aa4198b6cb5d  -" > "$RUNNER_TEMP/score.sha256"
           gzip -dc bench/ledger_results.json.gz | sha256sum --check "$RUNNER_TEMP/score.sha256"
           python -m bench.ledger_bounds bench/ledger_results.json.gz

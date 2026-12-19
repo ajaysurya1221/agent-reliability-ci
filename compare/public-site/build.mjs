@@ -212,6 +212,16 @@ const urls = [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</l
 files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.join("\n") + "\n</urlset>\n");
 
+// Keep the current install examples synchronized without rewriting historical replay pins.
+const version = read("../../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
+const install = "pip install agent-reliability-ci==" + version;
+for (const route of ["/", "/switch/", "/plan/", lab, audit, "/guides/ai-agent-regression-testing/"]) {
+  assert(pages.get(route).includes(install), "Stale install pin on " + route);
+}
+assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
+assert(pages.get(lab).includes("https://pypi.org/project/agent-reliability-ci/" + version + "/"));
+assert(pages.get(audit).includes(github + "/tree/v" + version + "/examples/terminal_bench"));
+
 const titles = new Set(), descriptions = new Set();
 for (const [path, originalPage] of pages) {
   const url = origin + path;

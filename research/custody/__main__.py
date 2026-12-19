@@ -7,6 +7,8 @@ import os
 import subprocess
 import sys
 from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import (
     HERE,
@@ -21,6 +23,7 @@ from . import (
     source,
     verify,
 )
+from .registered import stage
 
 GRID = (
     "tests/unit/slack_eval/test_slack_study.py::"
@@ -64,23 +67,29 @@ def main() -> int:
             env.pop("PYTEST_ADDOPTS", None)
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
             env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-            return subprocess.call(
-                [
-                    sys.executable,
-                    "-B",
-                    "-m",
-                    "pytest",
-                    "-q",
-                    "-o",
-                    "addopts=",
-                    "-p",
-                    "no:cacheprovider",
-                    GRID,
-                    *([PHASES] if args.validator else []),
-                ],
-                cwd=ROOT,
-                env=env,
-            )
+            with TemporaryDirectory(prefix="arci-archive-") as directory:
+                view = Path(directory) / "registered"
+                stage(view)
+                env["PYTHONPATH"] = os.pathsep.join(
+                    ("src", ".", *env.get("PYTHONPATH", "").split(os.pathsep))
+                )
+                return subprocess.call(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-m",
+                        "pytest",
+                        "-q",
+                        "-o",
+                        "addopts=",
+                        "-p",
+                        "no:cacheprovider",
+                        GRID,
+                        *([PHASES] if args.validator else []),
+                    ],
+                    cwd=view,
+                    env=env,
+                )
     return 0
 
 

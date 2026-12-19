@@ -208,7 +208,9 @@ def test_ci_and_release_workflow_smoke_both_wheels_on_every_python() -> None:
     ci = _workflow("ci.yml")["jobs"]
     release = _workflow("release.yml")["jobs"]
     assert {"3.11", "3.14"} <= set(ci["check"]["strategy"]["matrix"]["python-version"])
-    assert _step(ci["check"], "Tests")["run"] == ".venv/bin/pytest -p no:cacheprovider"
+    assert _step(ci["check"], "Tests")["run"] == (
+        ".venv/bin/python -B -m research.custody.registered --suite"
+    )
     for job in (ci["wheel-smoke"], release["smoke"]):
         assert {"3.11", "3.14"} <= set(job["strategy"]["matrix"]["python-version"])
         smoke = _step(job, "Smoke-test the built wheel from an empty directory")

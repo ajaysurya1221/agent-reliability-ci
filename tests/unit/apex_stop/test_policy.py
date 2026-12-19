@@ -246,7 +246,7 @@ def test_tampered_lock_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         doc = json.loads(raw)
         expected = tamper(doc, change)
         path = tmp_path / f"{change}.json"
-        path.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n", newline="\n")
         assert path.read_bytes() != raw
         # The fingerprint alone refuses every change.
         with pytest.raises(ValueError, match="unrecognized candidate lock"):

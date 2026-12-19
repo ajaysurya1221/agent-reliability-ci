@@ -32,12 +32,14 @@ Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For r
 
 Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
 
-### Audit saved runs (unreleased)
+### Audit saved runs
 
-PyPI 3.10.0 does not include `arci audit`. From a checkout containing the [audit recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md), with the project dependencies installed, try this synthetic example in a POSIX shell.
+Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
 
 ```sh
-PYTHONPATH=src python -m arci audit examples/audit/attempt-drift.csv --margin 1/10
+python -m pip install agent-reliability-ci==3.11.0
+curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/audit/attempt-drift.csv
+arci audit attempt-drift.csv --margin 1/10
 ```
 
 Inspect the six missing grades, the changed task checksum and how the verifier graded timeouts. The audit cannot clear a change. The [Terminal-Bench study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) explains what five attempts can tell you.
@@ -86,7 +88,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.
 
 The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit.
 
-To reproduce the [3.10.0 release](https://pypi.org/project/agent-reliability-ci/3.10.0/), use `python -m pip install agent-reliability-ci==3.10.0` for the install step. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
+To reproduce the [3.11.0 release](https://pypi.org/project/agent-reliability-ci/3.11.0/), use `python -m pip install agent-reliability-ci==3.11.0` for the install step. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -161,7 +163,7 @@ Start with the [GitHub Actions quickstart and its offline fixture](https://githu
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.10.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.11.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -251,9 +253,9 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 
 ## Low-disagreement research
 
-What if two agents usually agree and a two- or three-point drop matters? The `main` branch includes an [opt-in shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for 100 or 200 tasks. It runs the deterministic Bellman policy with `check-change --rule low-disagreement`, an enrolled ledger and `--provenance`.
+What if two agents usually agree and a two- or three-point drop matters? Version 3.11.0 includes an [opt-in shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for 100 or 200 tasks. It runs the deterministic Bellman policy with `check-change --rule low-disagreement`, an enrolled ledger and `--provenance`.
 
-**Powered confirmation and independent real-agent qualification are pending.** The shadow is absent from PyPI 3.10.0. The default CI rule is unchanged. Use synthetic data for rehearsal. Live use and release decisions remain unauthorized.
+**Powered confirmation and independent real-agent qualification are pending.** The default CI rule is unchanged. Use synthetic data for rehearsal. Live use and release decisions remain unauthorized.
 
 The [historical selection screen](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/v4/SELECTION.md) counted correct decisions across all simulated campaigns in the dedicated panel, including inconclusive campaigns in the denominator.
 

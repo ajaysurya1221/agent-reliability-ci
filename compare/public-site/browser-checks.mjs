@@ -97,6 +97,19 @@ async function checkAudit(page) {
   assert.deepEqual(await replay(),[counts(results.pairs.reverse_replays["2pt"].adversarial),
     counts(results.aa.interleaved["2pt"].adversarial)]);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#replay .warning").length),2);
+  await page.click("#methods details summary");
+  assert(await page.evaluate(() => {
+    const example = document.querySelector("#methods details");
+    const command = example.querySelector("pre");
+    const version = command.textContent.match(/agent-reliability-ci==([0-9.]+)/)?.[1];
+    const names = ["forge-opus-4.6.jsonl","forge-gpt-5.4.jsonl"];
+    return example.open && command.offsetHeight > 0 && version &&
+      command.textContent.includes("arci audit --baseline " + names[0] + " --candidate " + names[1]) &&
+      names.every(name => [...example.querySelectorAll("a")].some(link =>
+        link.href === "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v" +
+          version + "/examples/terminal_bench/" + name));
+  }), "Expected the released CLI command and matching input files");
+  await page.click("#methods details summary");
 }
 
 // Same pinned driver and disposable Chrome profile as compare/browser-checks.mjs.

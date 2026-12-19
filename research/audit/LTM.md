@@ -33,3 +33,5 @@
 **Local checks** On `c71ee2a7` a single-branch, depth-one clone lacked `9b4f9a0`. The custody launcher verified 967 Gate-2 and 32 Note-0 blobs. Its grid test passed, and its numerical validator passed both checks. Direct historical readers still need their pinned Git objects. The 114 focused tests, 88 JavaScript tests, all 99 frozen checksums and the 11-route browser run passed locally. Use the draft PR for CI on the final head.
 
 **Next gate** Review the exact paper and preview, confirm attribution and wording, then decide on merge and a separate sanctioned release. 3.11.0 is a proposal. The version pins and frozen files remain unchanged.
+
+**Release authorization** After review, the owner explicitly approved merging PR 102, the v3.11.0 release and site publication. GitHub shows #101 and #102 incorporated at `70321063`. The reviewed PR head `5616d202` passed all 28 hosted jobs across six workflows. The version commit requires fresh CI and package verification. See [record 0040](../../docs/design/0040-v3.11.0-release.md). The owner kept the live study on hold. Independent human review is still outstanding and disclosed in the paper.

@@ -157,6 +157,10 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## 3.11.0
+
+[Release record 0040](design/0040-v3.11.0-release.md) adds [local audit diagnostics](recipes/audit.md). The existing check-change defaults, error limits and exit meanings are unchanged. The [experimental launch ledger](recipes/launch-ledger.md) and [research shadow](recipes/low-disagreement-shadow.md) require explicit opt-in. The shadow cannot qualify or promote a change.
+
 ## 3.10.0
 
 Release record: [0039](design/0039-v3.10.0-release.md).

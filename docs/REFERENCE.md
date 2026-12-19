@@ -1,5 +1,7 @@
 # ARCI reference
 
+For saved trials, the [audit command](recipes/audit.md) reports timing, repeat disagreement, missing grades and timeouts. A completed audit exits 0 even when it finds issues. It never issues a verdict.
+
 Everything that was on the README until 30 Nov 2026, kept here unchanged. The short README is the [front page](../README.md).
 
 ARCI runs your own test command on the old and the new version, pairs fresh results on the same tasks, and gives PASS, BLOCK or INCONCLUSIVE against the loss you agreed to tolerate before either was scored.
@@ -722,15 +724,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.10.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.10.0`). See
+This example pins `v3.11.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.11.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.10.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.11.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -887,9 +889,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.10.0 is the current release. Install `agent-reliability-ci==3.10.0` from PyPI
-(`agent-reliability-ci[langchain]==3.10.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.10.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.11.0 is the current release. Install `agent-reliability-ci==3.11.0` from PyPI
+(`agent-reliability-ci[langchain]==3.11.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.11.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main

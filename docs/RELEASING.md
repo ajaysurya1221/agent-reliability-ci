@@ -77,6 +77,10 @@ updates. Workflows install uv from `.github/requirements/uv.txt` with required h
 where checkout is available first. Inspect these checks along with CI and release smoke
 results; a successful local check does not establish a successful hosted run.
 
+### Historical study checks
+
+Since 3.11.0 use `python -B -m research.custody.registered --suite` for the full source suite. A future version bump also needs an explicit change to the accepted version literal and tests in the [historical replay runner](../research/custody/registered.py). Keep the original initializer hash and all historical registrations intact. Follow [the custody guide](../research/custody/README.md) and verify both the real release wheel and the historical replays before tagging.
+
 ## 2. Tag
 
 ```sh

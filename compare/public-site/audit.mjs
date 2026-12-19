@@ -7,6 +7,7 @@ export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2
 export const subtitle = "Repeatability, missing grades and regression detection across 72 submissions";
 const site = "https://arcievals.com";
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
+const examples = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench";
 const read = file => readFileSync(new URL(file,import.meta.url),"utf8").replaceAll("\r\n","\n");
 const icon = readFileSync(new URL("templates/favicon.png",import.meta.url)).toString("base64");
 const origin = site+route;
@@ -155,12 +156,14 @@ ${views.histogram()}
 <p class="fine">This page and its downloads name submissions for score comparisons. They show timing checks and self-comparisons in aggregate. The GitHub research archive retains submission-level results for reproduction.</p>
 <p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
-<p>From the repository root with the research checkout installed, run this command using the two bundled ForgeCode files. This example follows the case study’s order, Opus then GPT. The audit command is a source preview, unavailable in PyPI 3.10.0.</p>
-<pre>arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --html audit.html</pre>
-<p>Open <code>audit.html</code> locally. <a href="${repo}/blob/main/docs/recipes/audit.md">Audit instructions</a></p></details>
+<p>Save the two <a href="${repo}/tree/v3.11.0/examples/terminal_bench">ForgeCode examples from v3.11.0</a> in an empty folder. Download <a href="${examples}/forge-opus-4.6.jsonl">forge-opus-4.6.jsonl</a> and <a href="${examples}/forge-gpt-5.4.jsonl">forge-gpt-5.4.jsonl</a> with those names.</p>
+<p>From that folder, use a Python 3.11 or newer virtual environment. This example compares Opus with GPT in the same order as the case study.</p>
+<pre>python -m pip install agent-reliability-ci==3.11.0
+arci audit --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --margin 1/20 --html audit.html</pre>
+<p>Open <code>audit.html</code> locally. You should see 24 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit instructions</a></p></details>
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
-<p class="fine"><a href="${repo}/tree/main/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
+<p class="fine"><a href="${repo}/tree/v3.11.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main><footer><a href="/">ARCI</a> · Working paper</footer>
 <script>${script}</script></body></html>`;
 }

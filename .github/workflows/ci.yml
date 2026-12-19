@@ -114,7 +114,7 @@ jobs:
         env:
           PYTEST_ADDOPTS: >-
             --basetemp="${{ runner.temp }}/pytest" -o tmp_path_retention_policy=failed
-        run: .venv/bin/pytest -p no:cacheprovider
+        run: .venv/bin/python -B -m research.custody.registered --suite
 
       - name: Verify research isolation and native paired execution without skips
         timeout-minutes: 15
@@ -331,8 +331,12 @@ jobs:
         run: |
           uv sync --frozen
           .venv/Scripts/python -m pytest -p no:cacheprovider tests/unit/centered_review \
-            tests/unit/night_selection tests/unit/next_choice \
+            tests/unit/night_selection \
             tests/unit/change/test_v8_integration.py::test_v8_replay_path_keeps_separators_and_escapes_controls
+          python_exe="$PWD/.venv/Scripts/python"
+          "$python_exe" -B -m research.custody.registered --stage "$RUNNER_TEMP/registered"
+          cd "$RUNNER_TEMP/registered"
+          PYTHONPATH=src "$python_exe" -B -m pytest -p no:cacheprovider tests/unit/next_choice
 
   action-fixture:
     name: action fixture / A vs B must BLOCK
