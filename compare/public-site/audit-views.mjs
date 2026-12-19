@@ -5,7 +5,7 @@ export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
   const label = s => esc(s.name.replaceAll("__"," · ").replaceAll("_"," "));
   const digits = n => n.toLocaleString("en-US");
   const pct = (n,d) => (100*n/d).toFixed(1) + "%";
-  const pp = x => (x > 0 ? "+" : "") + x.toFixed(2).replace("-","−");
+  const pp = x => (x > 0 ? "+" : "") + x.toFixed(x !== 0 && Math.abs(x) < .005 ? 4 : 2).replace("-","−");
   const margin = i => ["10pt","5pt","2pt"][Math.floor(i/2)];
   const treatment = i => i%2 ? "adversarial" : "default_tolerance";
   const gap = r => byID.get(r[0]).passes - byID.get(r[1]).passes;
@@ -18,7 +18,7 @@ export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
     const row = pairs[i], d = gap(row);
     if (k==="adjacent") return order.indexOf(byID.get(row[1]))===order.indexOf(byID.get(row[0]))+1;
     if (k==="ties") return d===0;
-    if (k==="under") return d>0 && d*100<445*2;
+    if (k==="under") return d*100<445*2;
     if (k==="large") return d*100>=445*10;
     if (k==="errors") return row.slice(0,2).some(id => byID.get(id).errors>0);
     return true;
@@ -37,7 +37,7 @@ export function auditViews({submissions,tasks,tests,pairs,verdicts}) {
     const limit = Math.ceil(Math.max(1,...x.map(Math.abs))*1.09);
     const left = n => Math.max(0,Math.min(100,50+50*n/limit));
     return `<div class="ranges">
-      ${["Fixed tasks","Resampled tasks","Missing grades"].map((name,i) => {
+      ${["Fixed tasks","Sampled tasks","Missing grades"].map((name,i) => {
         const lo = x[2*i], hi = x[2*i+1];
         return `<div class="range"><span>${name}</span><span class="track" aria-hidden="true"><i style="left:${left(lo)}%;width:${left(hi)-left(lo)}%"></i><b style="left:${left(diff)}%"></b></span><strong>${pp(lo)} to ${pp(hi)}</strong></div>`;
       }).join("")}

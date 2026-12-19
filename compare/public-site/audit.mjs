@@ -62,7 +62,7 @@ export function auditPage(data) {
 <div class="lead">
 <div><div class="eyebrow">ARCI Research &nbsp; / &nbsp; Working paper</div>
 <h1>${headline}</h1>
-<p>Small gaps are hard to interpret. Across <strong>180 pairs less than two points apart</strong>, both approximate 95% intervals for the gap included zero every time. Explore all 72 submissions from Terminal-Bench 2.0.</p>
+<p>Small gaps are hard to interpret. Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero every time. Explore all 72 submissions from Terminal-Bench 2.0.</p>
 <p class="fine">Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for that selection or for multiple comparisons. Including zero does not establish a tie.</p>
 <div class="actions"><a class="primary" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
@@ -84,7 +84,7 @@ ${views.histogram()}
 <div class="sheet">
 <div data-controls hidden>
 <div class="browse"><label>Browse <select id="gapFilter">
-<option value="all">All pairs</option><option value="adjacent">Neighboring entries</option><option value="ties">Exact ties</option><option value="under">Under 2 points, excluding ties</option><option value="large">10 points or more</option><option value="errors">Pairs with missing grades</option>
+<option value="all">All pairs</option><option value="adjacent">Neighboring entries</option><option value="ties">Exact ties</option><option value="under">Under 2 points, including ties</option><option value="large">10 points or more</option><option value="errors">Pairs with missing grades</option>
 </select></label><div><button id="prevPair" aria-label="Previous pair">←</button><span role="status" id="pairStatus"></span><button id="nextPair" aria-label="Next pair">→</button></div>
 <button class="link" id="resetPair">Reset to ForgeCode</button></div>
 <div class="two choicesRow"><label>First submission<select id="first">${views.options(start[0])}</select></label>
@@ -92,7 +92,7 @@ ${views.histogram()}
 <div id="comparison" role="status">${views.compare(start)}</div>
 <details><summary>What do the three ranges mean?</summary>
 <p><strong>Fixed tasks.</strong> An approximate 95% interval for repeating the same 89 tasks with independent attempts, using the variation within each task.</p>
-<p><strong>Resampled tasks.</strong> An approximate 95% interval treating the 89 task-level differences as independent draws from a larger task population.</p>
+<p><strong>Sampled tasks.</strong> An approximate 95% interval treating the 89 task-level differences as independent draws from a larger task population.</p>
 <p><strong>Missing grades.</strong> The possible gap if missing grades on either side could have gone either way. This range excludes sampling variation.</p>
 <p>The first two intervals use normal approximations and count missing grades as nonpasses. Looking at many pairs or choosing the higher-scoring side after seeing the results can distort coverage. These intervals carry no protection for that selection.</p></details>
 </div>
@@ -110,7 +110,7 @@ ${views.histogram()}
 
 <section id="rounds" class="section">
 <div class="eyebrow">03 &nbsp; / &nbsp; Timing and infrastructure</div><h2>Do results change together?</h2>
-<p>Among ${n(source.selected_trials)} selected attempts, ${n(selected.error)} had no grade. A timeout can still have a grade. The archive records ${n(source.selected_timeouts.pass)} passes with an agent timeout. Treating every timeout as a failure changes the question.</p>
+<p>Among ${n(source.selected_trials)} selected attempts, ${n(selected.error)} had no grade. A timeout can still have a grade. These attempts include ${n(source.selected_timeouts.pass)} passes with an agent timeout. Treating every timeout as a failure changes the question.</p>
 <div class="sheet">
 <div class="two choicesRow" data-controls hidden>
 <label>Explore one submission<select id="submission">${views.options(first.id)}</select></label>
@@ -154,7 +154,7 @@ ${views.histogram()}
 <p>From the repository root with the research checkout installed, run this command using the two bundled ForgeCode files. This example follows the case study’s order, Opus then GPT. The audit command is a source preview, unavailable in PyPI 3.10.0.</p>
 <pre>arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --html audit.html</pre>
 <p>Open <code>audit.html</code> locally. <a href="${repo}/blob/main/docs/recipes/audit.md">Audit instructions</a></p></details>
-<p>The <a href="${link}">Terminal-Bench 2.0 archive</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
+<p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p class="fine"><a href="${repo}/tree/main/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main><footer><a href="/">ARCI</a> · ARCI Research</footer>
 <script>${script}</script></body></html>`;

@@ -1,0 +1,154 @@
+"""Optional authoring script. Run with ReportLab 4.4.9, no ARCI package imports."""
+import json
+import os
+import re
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+from reportlab.lib.colors import HexColor
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import Paragraph
+
+ROOT = Path(__file__).parent
+pages = (ROOT / 'PAPER.md').read_text('utf8').strip().split('\n---\n')
+d = json.loads((ROOT / 'results.json').read_bytes())
+os.environ["SOURCE_DATE_EPOCH"] = "1797638400"  # Working paper date, UTC
+c = Canvas(str(ROOT / 'paper.pdf'), pagesize=(612,792), invariant=True, pageCompression=1)
+c.setTitle("Can We Trust AI Agent Evaluations?")
+c.setCreator("ARCI Research")
+c.setAuthor("ARCI Research")
+c.setSubject("A trial-level audit of repeatability, drift and regression detection")
+navy = '#122947'
+muted = '#415873'
+blue = '#174ECB'
+teal = '#057671'
+gold = '#A24619'
+pale = '#F1F5FA'
+hair = '#D2DEED'
+L = 47
+W = 518
+
+def box(x, y, w, h, color):
+    c.setFillColor(HexColor(color))
+    c.rect(x,792-y-h,w,h,stroke=0,fill=1)
+
+def text(x,y,t,size=10,color=navy,bold=False,align=False,font='Helvetica'):
+    c.setFillColor(HexColor(color))
+    c.setFont(font+('-Bold' if bold else ''),size)
+    fn = c.drawRightString if align else c.drawString
+    fn(x,792-y,t)
+
+def fig(key,y):
+    if key=='distribution':
+        box(L,y,W,140,pale)
+        text(L+16,y+21,'HOW OFTEN DID A TASK PASS?',9,blue,True)
+        text(L+W-16,y+21,'6,408 submission and task combinations',9,muted,False,True)
+        for i,n in enumerate(d['structure']['pass_count_histogram']):
+            x=L+18+i*82
+            box(x,y+105-n/51,66,n/51,blue if i in [0,5] else teal)
+            text(x+33,y+100-n/51,f'{n:,}',10,navy,True,True)
+            text(x,y+123,f'{i} of 5',9,muted)
+        return y+151
+    if key=='forge':
+        box(L,y,W,139,pale)
+        text(L+16,y+20,'OBSERVED VS. RANDOM SPLITS',9,blue,True)
+        text(L+W-16,y+20,'Each row uses the same count scale',9,muted,False,True)
+        for j,(field,label) in enumerate([('differ','Changed task scores'),('l1','Total absolute difference')]):
+            v=d['forge'][field]
+            t=y+34+j*50
+            text(L+16,t+13,label,10,navy,True)
+            for i,(f,color) in enumerate([('observed',blue),('mean',teal)]):
+                q=v[f]
+                box(L+161,t+16*i,q*5.1,11,color)
+                text(L+W-14,t+10+16*i,('Observed  '+str(q) if i==0 else f'Expected  {q:.2f}'),9,color,True,True)
+        return y+149
+    if key=='errors':
+        box(L,y,W,110,pale)
+        text(L+16,y+21,'MISSING REWARDS BY ATTEMPT RANK',9,blue,True)
+        text(L+W-16,y+21,'6,408 observations per rank',9,muted,False,True)
+        for i,q in enumerate(d['structure']['errors_by_round']):
+            x=L+20+i*98
+            box(x,y+81-q*.153,82,q*.153,gold)
+            text(x,y+77-q*.153,str(q),10,navy,True)
+            text(x,y+98,f'Rank {i+1}',9,muted)
+        return y+119
+    if key=='replay':
+        box(L,y,W,91,pale)
+        text(L+16,y+19,'ERROR STOPS AT TEN POINTS',9,blue,True)
+        for j,(field,label) in enumerate([('replays','Higher score first'),('reverse_replays','Lower score first')]):
+            a=d['pairs'][field]['10pt']['default_tolerance']['ERROR']
+            pos=y+31+25*j
+            text(L+16,pos+12,label,10,navy,True)
+            box(L+140,pos,300,15,hair)
+            box(L+140,pos,300*a/2556,15,gold)
+            text(L+W-16,pos+12,f'{a/2556:.1%}',10,gold,True,True)
+        return y+100
+    raise ValueError(key)
+
+def table(b,y):
+    rows=[[v.strip() for v in s.strip('|').split('|')] for s in b.splitlines()]
+    rows.pop(1)
+    n=len(rows[0])
+    first = 195 if n==5 else 170 if n==4 else 244
+    for i,row in enumerate(rows):
+        box(L,y,W,23,navy if not i else pale if i%2 else '#FFFFFF')
+        for j,cell in enumerate(row):
+            w=first if not j else (W-first)/(n-1)
+            size=9 if not i else 9.8
+            while c.stringWidth(cell,'Helvetica-Bold',size)>w-14:
+                size-=.2
+            text(L+(10 if not j else first+j*w-9),y+15,cell,size,'#FFFFFF' if not i else navy,not i or not j,j>0)
+        y+=23
+    box(L,y,W,.75,hair)
+    return y+13
+
+def para(b,y,size=11.4,lead=15.7,color=navy):
+    aside=b.startswith('**')
+    b=escape(b)
+    b=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',b)
+    b=re.sub(r'\[([^]]+)\]\(([^)]+)\)',r'<a href="\2" color="#174ECB"><u>\1</u></a>',b)
+    style=ParagraphStyle('p',fontName='Helvetica',fontSize=size,leading=lead,textColor=HexColor(color))
+    p=Paragraph(b,style)
+    _,h=p.wrap(W-25 if aside else W,760)
+    if aside:
+        box(L,y,2.6,h+13,teal)
+        box(L+3,y,W-3,h+13,'#EDF7F6')
+    p.drawOn(c,L+12 if aside else L,792-y-h-(6 if aside else 0))
+    return y+h+(24 if aside else 11)
+
+for index,page in enumerate(pages,1):
+    c.bookmarkPage(str(index))
+    topic=page.strip().split('\n')[0].lstrip('# ')
+    c.addOutlineEntry(topic,str(index))
+    box(L,30,8,8,blue)
+    text(L+15,38,'ARCI   /   RESEARCH',9,navy,True)
+    text(L+W,38,'EVALUATION METHODS     /     WORKING PAPER     01',8.7,muted,True,True)
+    box(L,49,W,.85,hair)
+    box(L,746,W,.85,hair)
+    text(L,764,'19 DEC 2026     /     OBSERVATIONAL STUDY',8.6,muted,True)
+    text(L+W,764,f'{index:02d}    /    {len(pages):02d}',9,blue,True,True)
+    y=66
+    for k,b in enumerate(page.strip().split('\n\n')):
+        if b.startswith('# '):
+            text(L,y+32,"Can We Trust AI",36,navy,True)
+            text(L,y+70,"Agent Evaluations?",36,blue,True)
+            y+=84
+        elif index==1 and k in [1,2]:
+            y=para(b,y,13 if k==1 else 9,15 if k==1 else 11,muted)
+        elif b.startswith('## '):
+            text(L,y+25,b[3:],21 if index==1 else 25,navy,True)
+            y+=38
+        elif b.startswith('### '):
+            text(L,y+16,b[4:],14,blue,True)
+            y+=24
+        elif b.startswith('|'):
+            y=table(b,y)
+        elif b.startswith('<!--'):
+            y=fig(b.split(':')[1].split()[0],y)
+        else:
+            y=para(b,y,10.7 if index in [1,5] else 11.35,14.7 if index in [1,5] else 15.7)
+    print('Page', index,'ends at',round(y-11))
+    assert y-11 <= 736
+    c.showPage()
+c.save()

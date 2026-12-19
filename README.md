@@ -22,7 +22,7 @@ In two public [Terminal-Bench runs](https://arcievals.com/case-studies/terminal-
 
 [Compare all 89 tasks](https://arcievals.com/) or [download the scores as CSV](https://arcievals.com/case-studies/terminal-bench/task-scores.csv). The runs took place on different days. The scores alone cannot tell you what caused the differences.
 
-**Testing a prompt, model or tool change?** ARCI gives the old version and the new version the same tasks, several times each, and tells you in one word whether to ship. Choose how far the average pass rate may fall before you run the test. ARCI returns **PASS**, **BLOCK** or **INCONCLUSIVE** and lists the tasks that got worse. A single task can fail every time and the suite can still PASS.
+**Testing a prompt, model or tool change?** ARCI gives the old version and the new version the same tasks, several times each, and tells you in one word whether to ship. Set the largest tolerable loss before testing. ARCI returns **PASS**, **BLOCK** or **INCONCLUSIVE** and reports task warnings. With the default ten-point margin, PASS can still mean a smaller regression. A single task can fail every time and the suite can still PASS.
 
 ## Compare saved results
 
@@ -31,6 +31,8 @@ Open [ARCI Compare](https://arcievals.com/) and select **Compare your eval resul
 Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For repeated trials, include a `round` number starting at 1. Use the same task IDs and round order on both sides.
 
 Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
+
+[Audit saved runs locally](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) with `arci audit` in this source tree (unreleased). Check repeat disagreement, missing trials, timeout grades and changes across rounds. The audit cannot clear a change. See the [observational study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) for the limits of these checks.
 
 **What should you check next?** In the demo, three tasks that passed at least once now have zero passes. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
 
@@ -260,6 +262,8 @@ A [separate development study](https://arcievals.com/evidence/low-disagreement/#
 |---|---:|---:|
 | All 24 settings | 42.38% | 38.82% |
 | Loss at 0.75× the margin | 29.93% | 22.10% |
+
+The [fixed ten-pair bound](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/CHALLENGE.md) puts the 24-setting average at 39.65% or less for the specified error limits and simulated laws. The 43.32% historical Bellman estimate used variable horizons and credit across laws. Raw K10 led Bellman on homogeneous streams by about two points. These comparisons do not establish general superiority.
 
 The fitted rule exceeded the target in 11 of 24 false PASS checks and 12 of 24 false BLOCK checks. These estimates establish no anytime guarantee.
 

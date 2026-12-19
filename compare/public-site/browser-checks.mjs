@@ -57,6 +57,11 @@ async function checkAudit(page) {
     document.activeElement.getAttribute("aria-label")===document.querySelector("#taskReadout").textContent));
   await set("taskFilter","errors");
   assert.equal(await count(),0);
+  await set("gapFilter","under");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 180");
+  await set("first","s35");
+  await set("second","s08");
+  assert(await page.evaluate(() => document.querySelector("#comparison").textContent.includes("0.0006")));
   await set("gapFilter","adjacent");
   assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 71");
   await set("gapFilter","ties");
