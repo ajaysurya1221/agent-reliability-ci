@@ -1,0 +1,23 @@
+{
+  "revision": "572b2614be2c0cb2527e14f5b1e4026f1072e6c1",
+  "inventory": {
+    "metadata.yaml": 73,
+    "config.json": 245,
+    "result.json": 32803
+  },
+  "csv_fields": 18,
+  "uncompressed_sha256": "20e8080df1b9e50fad2c80fc305ef5d2f9d8163bb4d174abf090365f1fbe52f1",
+  "grade_and_timeout_matches": 32803,
+  "cost_fields": {
+    "raw": {
+      "nonzero": 4759,
+      "zero_exported_as_blank": 197,
+      "absent": 27847
+    },
+    "selected": {
+      "nonzero": 4646,
+      "zero_exported_as_blank": 197,
+      "absent": 27197
+    }
+  }
+}

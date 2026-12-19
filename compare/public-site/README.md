@@ -7,7 +7,7 @@ node compare/public-site/build.mjs "$OUTPUT"
 node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
-The first command emits the complete static site. The second serves the ten pages
+The first command emits the complete static site. The second serves the eleven pages
 on loopback, blocks external requests and tests three viewport widths with a
 disposable Chrome profile. The browser driver comes from the same pinned Git
 history as the Compare tests. The Linux CI job runs both commands.
@@ -39,10 +39,39 @@ The selected report and round can be shared with a URL such as
 `/research/?run=v1-v3&round=10`. No private files or future draws are read. The site retains the original Google verification tag.
 There are no analytics scripts or remote fonts.
 
+## Leaderboard audit
+
+The working paper at `/research/agent-evaluation-audit/` requires
+`research/audit/PAPER.md`, `paper.pdf`, `results.json`, `upstream.json` and `pairs.csv`.
+The [loader](audit-data.mjs) verifies the reviewed results digest, source CSV
+archive, upstream receipt and pair export. It reconciles the individual submissions, replay
+totals in both directions and A/A counts. Reproduce the tables with
+`python -B -m research.audit` from an installed research checkout before
+reviewing an intentional change to that digest. Keep the release flags false.
+
+The page and the downloadable `arci-audit-public/1` JSON share a public projection.
+Submission names accompany task scores, missing-grade counts and pair comparisons.
+The page shows timing checks and self-comparisons in aggregate. The full research
+receipt, permutation counts and individual timing records stay out of the site.
+The [publication checks](audit-checks.mjs) verify the fields in both outputs
+and compare them against the reviewed results. Never copy the research directory
+directly to the site.
+
+The initial comparison, timing tables and replay counts work without JavaScript.
+The browser checks also exercise pair selection, keyboard task inspection,
+all three multiplicity settings, missing grades, margins and replay truncation.
+To review offline, keep all seven files in the generated
+`research/agent-evaluation-audit/` directory together and open `index.html`.
+The final browser check repeats the controls and checks download paths from
+that local file. The working paper and preview require separate approval
+for publication.
+
 To regenerate the chart images after an intentional content change, run
 `node compare/public-site/card.mjs --write terminal-bench`, then run it for
 `selection` and `research`. Review all three 1200 × 630
-images against the source data. Font rasterization varies by platform.
+images against the source data. For the audit card, use
+`node compare/public-site/card.mjs --write audit` and check the 89 task
+symbols against the same two fixtures. Font rasterization varies by platform.
 
 ## Deploy and verify
 

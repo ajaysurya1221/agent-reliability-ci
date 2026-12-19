@@ -1,0 +1,17 @@
+D/100/2/2 rounds=10: independent-Q oracle 0.6554, certificate upper 0.6223, consistent=True
+D/100/2/2 rounds=20: independent-Q oracle 0.9304, certificate upper 0.9074, consistent=True
+D/100/2/3 rounds=10: independent-Q oracle 0.1868, certificate upper 0.1768, consistent=True
+D/100/2/3 rounds=20: independent-Q oracle 0.3436, certificate upper 0.3186, consistent=True
+D/100/3/2 rounds=10: independent-Q oracle 0.8581, certificate upper 0.8390, consistent=True
+D/100/3/2 rounds=20: independent-Q oracle 0.9923, certificate upper 0.9890, consistent=True
+D/100/3/3 rounds=10: independent-Q oracle 0.2770, certificate upper 0.2651, consistent=True
+D/100/3/3 rounds=20: independent-Q oracle 0.5061, certificate upper 0.4821, consistent=True
+D/200/2/2 rounds=10: independent-Q oracle 0.8853, certificate upper 0.8562, consistent=True
+D/200/2/2 rounds=20: independent-Q oracle 0.9966, certificate upper 0.9937, consistent=True
+D/200/2/3 rounds=10: independent-Q oracle 0.2550, certificate upper 0.2358, consistent=True
+D/200/2/3 rounds=20: independent-Q oracle 0.5089, certificate upper 0.4698, consistent=True
+D/200/3/2 rounds=10: independent-Q oracle 0.9846, certificate upper 0.9787, consistent=True
+D/200/3/2 rounds=20: independent-Q oracle 1.0000, certificate upper 0.9999, consistent=True
+D/200/3/3 rounds=10: independent-Q oracle 0.4070, certificate upper 0.3842, consistent=True
+D/200/3/3 rounds=20: independent-Q oracle 0.7326, certificate upper 0.7018, consistent=True
+all consistent: True

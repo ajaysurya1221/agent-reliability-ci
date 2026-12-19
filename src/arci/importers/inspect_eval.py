@@ -19,7 +19,7 @@ import struct
 import zlib
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -102,6 +102,8 @@ class InspectResult:
     errored: int
     unscored: int
     absent: int
+    # Integer and string sample ids normalize to the same text in exported rows.
+    id_types: tuple[tuple[str, str], ...] = field(default=(), repr=False, compare=False)
 
     @property
     def selection(self) -> str:
@@ -590,6 +592,7 @@ def _result(
         errored=counts["error"],
         unscored=counts["unscored"],
         absent=counts["absent"],
+        id_types=parsed.id_types,
     )
 
 

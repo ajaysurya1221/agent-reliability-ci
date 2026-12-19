@@ -4,6 +4,8 @@ import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {csv, feature, researchPage} from "./research.mjs";
+import {auditData} from "./audit-data.mjs";
+import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
 import {fixture} from "../build.mjs";
 import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
@@ -18,6 +20,7 @@ const research = "/evidence/low-disagreement/";
 const study = "/case-studies/terminal-bench/";
 const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
+const paperMaintainer = {"@type":"Person", name:maintainer.name};
 const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
 const bytes = path => readFileSync(new URL(path, import.meta.url));
 const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
@@ -99,7 +102,8 @@ function attempts(tasks, caption) {
 }
 const examples = ["install-windows-3.11","chess-best-move"].map(id => tails.find(t => t.id === id));
 const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five attempts per model"));
-const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>`;
+const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>
+<li><a href="${audit}" target="_blank" rel="noopener noreferrer">Explore 72 Terminal-Bench submissions and 2,556 score comparisons</a></li>`;
 function related(html) {
   return change(html, "</ul></section>", link + "</ul></section>");
 }
@@ -170,6 +174,16 @@ explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarc
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
 pages.set(research, explorer);
 pages.set(lab, researchPage());
+const publication = auditData(root);
+pages.set(audit, auditPage(publication.data));
+files.set(audit + "paper.pdf", publication.paper);
+files.set(audit + "methods.md", publication.methods);
+files.set(audit + "upstream.json", publication.upstream);
+files.set(audit + "results.json", publication.json);
+files.set(audit + "pairs.csv", publication.csv);
+const auditCard = bytes("audit.png");
+assert.deepEqual([auditCard.readUInt32BE(16),auditCard.readUInt32BE(20)],[1200,630]);
+files.set(audit + "audit.png", auditCard);
 files.set(lab + "plugin-rounds.csv", csv);
 const reportCard = bytes("research.png");
 assert.deepEqual([reportCard.readUInt32BE(16), reportCard.readUInt32BE(20)], [1200, 630]);
@@ -203,7 +217,7 @@ for (const [path, originalPage] of pages) {
   const url = origin + path;
   const title = originalPage.match(/<title>([^<]+)<\/title>/)[1];
   const description = originalPage.match(/<meta name="description" content="([^"]+)"/)[1];
-  const article = path === study || path.startsWith("/guides/") || path === research || path === lab;
+  const article = path === study || path.startsWith("/guides/") || path === research || path === lab || path === audit;
   const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
   const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
   assert.deepEqual(canonical.map(m => m[1]), [url]);
@@ -218,6 +232,16 @@ for (const [path, originalPage] of pages) {
     assert(name);
     page.headline = name;
     page.image = path === lab ? url + "research.png" : path === research ? url + "selection.png" : origin + "/social-card.png";
+  }
+  if (path === audit) {
+    page.isPartOf.maintainer = paperMaintainer;
+    Object.assign(page, {
+      "@type":"ScholarlyArticle", name:paperTitle, alternativeHeadline:subtitle,
+      maintainer:paperMaintainer,
+      image:url+"audit.png", creativeWorkStatus:"Working paper",
+      encoding:{"@type":"MediaObject",encodingFormat:"application/pdf",contentUrl:url+"paper.pdf"},
+      isBasedOn:"https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+publication.data.source.revision
+    });
   }
   let extra = '<meta name="robots" content="max-image-preview:large">\n';
   if (path === research) extra += `<meta property="og:title" content="${title}">
@@ -243,8 +267,9 @@ for (const [path, originalPage] of pages) {
     const external = article ? "" : ' target="_blank" rel="noopener noreferrer"';
     html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
   }
-  if (article) html = change(html, "</footer>", ` \u00b7 ${credit}</footer>`);
-  assert(html.includes(credit));
+  const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
+  if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
+  assert(html.includes(byline));
   checkPage(html);
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));
@@ -255,7 +280,7 @@ for (const [path, originalPage] of pages) {
   if (path === "/") assert(html.includes('name="google-site-verification"'));
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 10);
+assert.equal(pages.size, 11);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);

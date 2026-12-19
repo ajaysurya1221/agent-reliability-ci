@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Local `arci audit` for saved results. Report repeat disagreement, round and time
+  patterns, errors, alignment sensitivity and recorded timeout grading in text, JSON
+  or HTML. The [example](docs/recipes/audit.md) shows how to investigate a
+  change in missing grades and task versions. Findings are descriptive. The
+  command never issues a verdict. PyPI 3.10.0 does not include this command.
+
 - Experimental launch accounting for `arci check-change --ledger PATH --campaign-id ID`.
   On one trusted, persistent POSIX runner with a serialized scheduler and one
   never-restored ledger, ARCI limits outer command attempts to 20K + 60 across

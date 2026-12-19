@@ -1,0 +1,1950 @@
+{
+ "unchanged": [
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "rate": 0.3325842696629214,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.999157655443872,
+     "block": 4.78851111818094e-13,
+     "inconclusive": 0.0008423445556490745,
+     "expected_pairs": 170.5794853053913
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9963025548113904,
+     "block": 6.460003757421724e-11,
+     "inconclusive": 0.0036974451240095883,
+     "expected_pairs": 193.36377043841566
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999999967074295,
+     "block": 4.788511118221016e-13,
+     "inconclusive": 3.292091686328264e-09,
+     "expected_pairs": 170.66301731073384
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999999633579081,
+     "block": 6.46000375742173e-11,
+     "inconclusive": 3.657749192762762e-08,
+     "expected_pairs": 193.74696142473599
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "rate": 0.4247191011235955,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9792342736916521,
+     "block": 8.36637578872948e-09,
+     "inconclusive": 0.020765717941972163,
+     "expected_pairs": 217.71311775659896
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9429092803533129,
+     "block": 7.394940061803984e-08,
+     "inconclusive": 0.05709064569728651,
+     "expected_pairs": 258.917002529847
+    },
+    "fixed_z_independent": {
+     "pass": 0.99895,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999780010664628,
+     "block": 8.366375795484328e-09,
+     "inconclusive": 2.1990567161398058e-05,
+     "expected_pairs": 220.23538529626282
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.999918356723893,
+     "block": 7.394940061824532e-08,
+     "inconclusive": 8.156932670643136e-05,
+     "expected_pairs": 266.24263452519426
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "rate": 0.5865168539325842,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9584362434140485,
+     "block": 5.281778887844527e-08,
+     "inconclusive": 0.04156370376816258,
+     "expected_pairs": 236.82378947013046
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.89994776105663,
+     "block": 2.080375207448929e-07,
+     "inconclusive": 0.10005203090584922,
+     "expected_pairs": 283.38130394734816
+    },
+    "fixed_z_independent": {
+     "pass": 0.9969,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9998355755368359,
+     "block": 5.281778903790643e-08,
+     "inconclusive": 0.00016437164537507057,
+     "expected_pairs": 242.41191777775822
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9995375735717713,
+     "block": 2.080375207508725e-07,
+     "inconclusive": 0.00046221839070796996,
+     "expected_pairs": 297.42241686454986
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "rate": 0.647191011235955,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.996170153328385,
+     "block": 7.745012364910126e-11,
+     "inconclusive": 0.003829846594164834,
+     "expected_pairs": 187.12896340879897
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9855088408137934,
+     "block": 2.8261653435115247e-09,
+     "inconclusive": 0.014491156360041281,
+     "expected_pairs": 217.87224672703738
+    },
+    "fixed_z_independent": {
+     "pass": 0.99995,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999997935573077,
+     "block": 7.745012365391033e-11,
+     "inconclusive": 2.063652421371715e-07,
+     "expected_pairs": 187.53472735379256
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999985700335876,
+     "block": 2.8261653435115896e-09,
+     "inconclusive": 1.4271402470143352e-06,
+     "expected_pairs": 219.48260334292883
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "rate": 0.6808988764044944,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9993890804798716,
+     "block": 3.6709617436353464e-14,
+     "inconclusive": 0.0006109195200916905,
+     "expected_pairs": 168.17455990374597
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.997218740413315,
+     "block": 1.2124248752222393e-11,
+     "inconclusive": 0.002781259574560687,
+     "expected_pairs": 189.62182782783432
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999999986221166,
+     "block": 3.67096174369171e-14,
+     "inconclusive": 1.3778467062149429e-09,
+     "expected_pairs": 168.23456294740225
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.999999983020674,
+     "block": 1.21242487522224e-11,
+     "inconclusive": 1.6967201646228203e-08,
+     "expected_pairs": 189.90671468042973
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "rate": 0.7235955056179775,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9997400265185592,
+     "block": 1.9875238661741375e-15,
+     "inconclusive": 0.0002599734814388313,
+     "expected_pairs": 162.28421077020707
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9986709572826046,
+     "block": 1.4268527142895736e-12,
+     "inconclusive": 0.0013290427159685615,
+     "expected_pairs": 179.859497805749
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.999999999847359,
+     "block": 1.9875238661845252e-15,
+     "inconclusive": 1.5263907747359433e-10,
+     "expected_pairs": 162.30922526280133
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999999975446151,
+     "block": 1.4268527142895736e-12,
+     "inconclusive": 2.4539580151790242e-09,
+     "expected_pairs": 179.99179774640072
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "rate": 0.7573033707865169,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9999436541213365,
+     "block": 1.1036841684350447e-18,
+     "inconclusive": 5.634587866357303e-05,
+     "expected_pairs": 154.56216668488167
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9996336529275262,
+     "block": 3.2651465578163763e-15,
+     "inconclusive": 0.0003663470724705638,
+     "expected_pairs": 166.51303314663306
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999999999971457,
+     "block": 1.1036841684382512e-18,
+     "inconclusive": 2.8542308377103665e-12,
+     "expected_pairs": 154.5674336795598
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999999999265105,
+     "block": 3.2651465578163763e-15,
+     "inconclusive": 7.348626195546722e-11,
+     "expected_pairs": 166.54810790363615
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "rate": 0.802247191011236,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9974552513252962,
+     "block": 1.2553262381632678e-11,
+     "inconclusive": 0.0025447486621505127,
+     "expected_pairs": 181.92602768845177
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9898628164715924,
+     "block": 8.004747557467788e-10,
+     "inconclusive": 0.010137182727932847,
+     "expected_pairs": 210.5918803849774
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999999364285773,
+     "block": 1.2553262382259059e-11,
+     "inconclusive": 6.355886943815058e-08,
+     "expected_pairs": 182.18950249797746
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999994804405686,
+     "block": 8.00474755746786e-10,
+     "inconclusive": 5.187589566510879e-07,
+     "expected_pairs": 211.69140147195083
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "rate": 0.8247191011235955,
+   "delta": "1/10",
+   "R5": {
+    "independent": {
+     "pass": 0.9999999999998624,
+     "block": 0.0,
+     "inconclusive": 1.3757991804530178e-13,
+     "expected_pairs": 130.53066779291848
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 0.9999999999785475,
+     "block": 0.0,
+     "inconclusive": 2.1452543619236533e-11,
+     "expected_pairs": 118.87070886535673
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 3.3480811200602037e-35,
+     "expected_pairs": 130.53066779293073
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 89.0
+    },
+    "stakes8": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 8.96775175239142e-31,
+     "expected_pairs": 118.87070886726654
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "ClaudeCode__GLM-4.7",
+   "rate": 0.3325842696629214,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.6076130352489721,
+     "block": 2.2278785212542193e-07,
+     "inconclusive": 0.39238674196317574,
+     "expected_pairs": 355.9186740478408
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.430436418285657,
+     "block": 3.745134403893644e-06,
+     "inconclusive": 0.5695598365799391,
+     "expected_pairs": 387.4722263085976
+    },
+    "fixed_z_independent": {
+     "pass": 0.8812,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.940353374427197,
+     "block": 2.2285338580254827e-07,
+     "inconclusive": 0.05964640271941713,
+     "expected_pairs": 455.67783207042004
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.8654957729379779,
+     "block": 3.7451385776319992e-06,
+     "inconclusive": 0.13450048192344452,
+     "expected_pairs": 552.0890713216617
+    },
+    "fixed_z_independent": {
+     "pass": 0.99395,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "grok-cli__grok-4.20-0309-reasoning",
+   "rate": 0.4247191011235955,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.3717830640371842,
+     "block": 1.2599613403188929e-05,
+     "inconclusive": 0.6282043363494126,
+     "expected_pairs": 391.4397529921917
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.220920495437679,
+     "block": 2.672527316444373e-05,
+     "inconclusive": 0.7790527792891565,
+     "expected_pairs": 416.73513402887335
+    },
+    "fixed_z_independent": {
+     "pass": 0.70905,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.7606048373748104,
+     "block": 1.2603437526049913e-05,
+     "inconclusive": 0.23938255918766346,
+     "expected_pairs": 592.9602542473768
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.6316866629357073,
+     "block": 2.6725641156691482e-05,
+     "inconclusive": 0.36828661142313607,
+     "expected_pairs": 689.9706376516436
+    },
+    "fixed_z_independent": {
+     "pass": 0.9455,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "rate": 0.5865168539325842,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.31552200258036145,
+     "block": 2.826900308418484e-05,
+     "inconclusive": 0.6844497284165544,
+     "expected_pairs": 400.20957514653594
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.17530412400726775,
+     "block": 3.137251207185208e-05,
+     "inconclusive": 0.8246645034806604,
+     "expected_pairs": 422.66328996821505
+    },
+    "fixed_z_independent": {
+     "pass": 0.64885,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.6776491535770038,
+     "block": 2.8280318421382557e-05,
+     "inconclusive": 0.32232256610457477,
+     "expected_pairs": 633.5725040354029
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.5475947742342777,
+     "block": 3.137361902026652e-05,
+     "inconclusive": 0.452373852146702,
+     "expected_pairs": 723.7498594309502
+    },
+    "fixed_z_independent": {
+     "pass": 0.90765,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Ante__Gemini-3-Pro-Preview",
+   "rate": 0.647191011235955,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.49764726359983835,
+     "block": 1.6204617596162102e-06,
+     "inconclusive": 0.5023511159384021,
+     "expected_pairs": 372.0932795563248
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.3322734658290798,
+     "block": 1.1872479465680836e-05,
+     "inconclusive": 0.6677146616914545,
+     "expected_pairs": 401.4076772273872
+    },
+    "fixed_z_independent": {
+     "pass": 0.81675,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.8836772508146642,
+     "block": 1.6208765816951092e-06,
+     "inconclusive": 0.11632112830875406,
+     "expected_pairs": 513.5112709554323
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.7782988806534737,
+     "block": 1.1872513383842917e-05,
+     "inconclusive": 0.22168924683314242,
+     "expected_pairs": 614.5759664130072
+    },
+    "fixed_z_independent": {
+     "pass": 0.9828,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "WozCode__Claude-Opus-4.6",
+   "rate": 0.6808988764044944,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.6264114971563345,
+     "block": 1.3475360667054327e-07,
+     "inconclusive": 0.37358836809005885,
+     "expected_pairs": 353.0946684463532
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.44887036048260454,
+     "block": 2.6831489500400914e-06,
+     "inconclusive": 0.5511269563684454,
+     "expected_pairs": 384.8381950089269
+    },
+    "fixed_z_independent": {
+     "pass": 0.893,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9478128061528152,
+     "block": 1.3479755493563536e-07,
+     "inconclusive": 0.052187059049629884,
+     "expected_pairs": 446.2305628747039
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.8780454879693438,
+     "block": 2.6831516782620426e-06,
+     "inconclusive": 0.12195182887897799,
+     "expected_pairs": 541.0651201174279
+    },
+    "fixed_z_independent": {
+     "pass": 0.99525,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "rate": 0.7235955056179775,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.6743452143629466,
+     "block": 4.846110747482694e-08,
+     "inconclusive": 0.3256547371759459,
+     "expected_pairs": 345.21020971698886
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.5012662756330702,
+     "block": 1.2556929525440232e-06,
+     "inconclusive": 0.49873246867397714,
+     "expected_pairs": 376.6438968887474
+    },
+    "fixed_z_independent": {
+     "pass": 0.9183,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9642800604323465,
+     "block": 4.847676644706536e-08,
+     "inconclusive": 0.03571989109088707,
+     "expected_pairs": 421.9088783334855
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.908349176828397,
+     "block": 1.2556938374515428e-06,
+     "inconclusive": 0.09164956747776552,
+     "expected_pairs": 510.67870939925905
+    },
+    "fixed_z_independent": {
+     "pass": 0.9972,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "rate": 0.7573033707865169,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.7430465369002406,
+     "block": 7.348435887914818e-09,
+     "inconclusive": 0.25695345575132356,
+     "expected_pairs": 332.3700469505344
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.5827631187767398,
+     "block": 2.60873322867008e-07,
+     "inconclusive": 0.41723662034993736,
+     "expected_pairs": 362.66052342906687
+    },
+    "fixed_z_independent": {
+     "pass": 0.94665,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9816805437747638,
+     "block": 7.350763347489951e-09,
+     "inconclusive": 0.018319448874472937,
+     "expected_pairs": 387.21818050261277
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.9466012689854664,
+     "block": 2.6087345343231133e-07,
+     "inconclusive": 0.053398470141080234,
+     "expected_pairs": 464.6968272966202
+    },
+    "fixed_z_independent": {
+     "pass": 0.99915,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "Judy__Gemini-3.1-Pro-Preview",
+   "rate": 0.802247191011236,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.5274518495047823,
+     "block": 8.94019008007997e-07,
+     "inconclusive": 0.4725472564762097,
+     "expected_pairs": 367.674650657038
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.35781098717399534,
+     "block": 8.895693879445694e-06,
+     "inconclusive": 0.6421801171321252,
+     "expected_pairs": 397.8229397451709
+    },
+    "fixed_z_independent": {
+     "pass": 0.84235,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9024783827178415,
+     "block": 8.942746171839375e-07,
+     "inconclusive": 0.09752072300754133,
+     "expected_pairs": 496.9962253120408
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.8051106077899902,
+     "block": 8.895712870981597e-06,
+     "inconclusive": 0.19488049649713884,
+     "expected_pairs": 597.6779955284
+    },
+    "fixed_z_independent": {
+     "pass": 0.9874,
+     "block": 0.0
+    }
+   }
+  },
+  {
+   "baseline": "OB-1_GPT-5.4-GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "rate": 0.8247191011235955,
+   "delta": "1/20",
+   "R5": {
+    "independent": {
+     "pass": 0.9909441007430619,
+     "block": 9.25460544552766e-27,
+     "inconclusive": 0.009055899256938114,
+     "expected_pairs": 255.51415672176208
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.9632892713351959,
+     "block": 8.810096853636914e-25,
+     "inconclusive": 0.03671072866480403,
+     "expected_pairs": 244.99824304361266
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 0.9999987772672608,
+     "block": 1.0250231625258249e-26,
+     "inconclusive": 1.2227327391290351e-06,
+     "expected_pairs": 256.51709979932536
+    },
+    "coupled": {
+     "pass": 1.0,
+     "block": 0.0,
+     "inconclusive": 0.0,
+     "expected_pairs": 178.0
+    },
+    "stakes8": {
+     "pass": 0.9999857976227979,
+     "block": 8.81038419907166e-25,
+     "inconclusive": 1.4202377202012059e-05,
+     "expected_pairs": 249.3023210765072
+    },
+    "fixed_z_independent": {
+     "pass": 1.0,
+     "block": 0.0
+    }
+   }
+  }
+ ],
+ "regression": [
+  {
+   "baseline": "Ante__Gemini-3.1-Pro-Preview",
+   "candidate": "IndusAGICodingAgent__gpt-5.3-codex",
+   "gap": 0.15056179775280898,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 9.555315347067396e-07,
+     "block": 0.15381737718501498,
+     "inconclusive": 0.8461816672834503,
+     "expected_pairs": 427.8512479009243
+    },
+    "coupled": {
+     "pass": 2.037128889610637e-08,
+     "block": 0.23462948754026514,
+     "inconclusive": 0.765370492088446,
+     "expected_pairs": 421.15250233085885
+    },
+    "stakes8": {
+     "pass": 6.194022347671497e-08,
+     "block": 0.05971134247532512,
+     "inconclusive": 0.9402885955844514,
+     "expected_pairs": 439.0263944888745
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.73285
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 9.555489740253942e-07,
+     "block": 0.5033135297896656,
+     "inconclusive": 0.4966855146613604,
+     "expected_pairs": 741.7272370985603
+    },
+    "coupled": {
+     "pass": 2.037130755719706e-08,
+     "block": 0.7179993214178049,
+     "inconclusive": 0.28200065821088754,
+     "expected_pairs": 672.9154630323862
+    },
+    "stakes8": {
+     "pass": 6.194131724417131e-08,
+     "block": 0.33952310919106604,
+     "inconclusive": 0.6604768288676167,
+     "expected_pairs": 815.1479517380401
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9513
+    }
+   }
+  },
+  {
+   "baseline": "IndusAGICodingAgent__gpt-5.3-codex",
+   "candidate": "MAYA__Claude-4.5-sonnet",
+   "gap": 0.1595505617977528,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 1.1922053093933095e-12,
+     "block": 0.012731529896069113,
+     "inconclusive": 0.9872684701027387,
+     "expected_pairs": 444.5646559263722
+    },
+    "coupled": {
+     "pass": 1.1922053093933095e-12,
+     "block": 0.012731529896069113,
+     "inconclusive": 0.9872684701027387,
+     "expected_pairs": 444.5646559263722
+    },
+    "stakes8": {
+     "pass": 3.5433457721363007e-15,
+     "block": 0.0012310875154260253,
+     "inconclusive": 0.9987689124845704,
+     "expected_pairs": 444.9812208016122
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.96965
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 1.192205309393742e-12,
+     "block": 0.14352628986145366,
+     "inconclusive": 0.8564737101373541,
+     "expected_pairs": 864.7664778116538
+    },
+    "coupled": {
+     "pass": 1.192205309393742e-12,
+     "block": 0.14352628986145366,
+     "inconclusive": 0.8564737101373541,
+     "expected_pairs": 864.7664778116538
+    },
+    "stakes8": {
+     "pass": 3.5433457721464746e-15,
+     "block": 0.08386600336192664,
+     "inconclusive": 0.9161339966380698,
+     "expected_pairs": 881.222438623022
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9998
+    }
+   }
+  },
+  {
+   "baseline": "Wecode__GPT-5.5",
+   "candidate": "Junie_CLI__Gemini-3-Flash-Preview-Gemini-3.1-Pro-Preview-Claude-Opus-4.6-GPT-5.3-Codex",
+   "gap": 0.17078651685393254,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 8.165730071395914e-10,
+     "block": 0.7881588976806106,
+     "inconclusive": 0.2118411015028164,
+     "expected_pairs": 335.1309880821785
+    },
+    "coupled": {
+     "pass": 4.2208816896697566e-11,
+     "block": 0.8727462773800413,
+     "inconclusive": 0.1272537225777499,
+     "expected_pairs": 318.25308025337597
+    },
+    "stakes8": {
+     "pass": 2.3418651450297217e-10,
+     "block": 0.5866597915791131,
+     "inconclusive": 0.4133402081867004,
+     "expected_pairs": 378.83080721936835
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.99615
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 8.165730072227984e-10,
+     "block": 0.9963925253242744,
+     "inconclusive": 0.0036074738591526556,
+     "expected_pairs": 371.48252081927046
+    },
+    "coupled": {
+     "pass": 4.220881689682859e-11,
+     "block": 0.999323830395415,
+     "inconclusive": 0.0006761695623762647,
+     "expected_pairs": 337.0605247898669
+    },
+    "stakes8": {
+     "pass": 2.3418651450340003e-10,
+     "block": 0.9833593092854961,
+     "inconclusive": 0.01664069048031737,
+     "expected_pairs": 462.6398133048882
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "0error-Ledger__Claude-Opus-4.7",
+   "candidate": "spoox-o-m__GPT-5-Nano",
+   "gap": 0.1797752808988764,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 3.950676966742808e-07,
+     "block": 0.4945352600686296,
+     "inconclusive": 0.5054643448636738,
+     "expected_pairs": 382.86067067006434
+    },
+    "coupled": {
+     "pass": 2.7170936226859652e-09,
+     "block": 0.7904861293587461,
+     "inconclusive": 0.2095138679241603,
+     "expected_pairs": 332.0751229927221
+    },
+    "stakes8": {
+     "pass": 2.106488321346173e-08,
+     "block": 0.2965409561660194,
+     "inconclusive": 0.7034590227690974,
+     "expected_pairs": 416.04879433120715
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.93225
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 3.9506772181176434e-07,
+     "block": 0.9010754979135612,
+     "inconclusive": 0.09892410701871698,
+     "expected_pairs": 515.7409321501832
+    },
+    "coupled": {
+     "pass": 2.717093622783247e-09,
+     "block": 0.9970490834816543,
+     "inconclusive": 0.0029509138012520195,
+     "expected_pairs": 366.8691721522663
+    },
+    "stakes8": {
+     "pass": 2.106488585195228e-08,
+     "block": 0.8352771170691425,
+     "inconclusive": 0.1647228618659716,
+     "expected_pairs": 616.5020474973188
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9986
+    }
+   }
+  },
+  {
+   "baseline": "NexAU-AHE__gpt-5.5",
+   "candidate": "Deep-Agents__GPT-5.2-Codex",
+   "gap": 0.18651685393258433,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 4.761305043421091e-10,
+     "block": 0.9187885948006942,
+     "inconclusive": 0.0812114047231753,
+     "expected_pairs": 287.87925452085705
+    },
+    "coupled": {
+     "pass": 1.8095159095673045e-11,
+     "block": 0.978832380328312,
+     "inconclusive": 0.021167619653592845,
+     "expected_pairs": 258.8740394154778
+    },
+    "stakes8": {
+     "pass": 1.1059941755391539e-10,
+     "block": 0.7935629305017776,
+     "inconclusive": 0.20643706938762293,
+     "expected_pairs": 336.3760842009676
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.99955
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 4.761305043424432e-10,
+     "block": 0.9998076674474602,
+     "inconclusive": 0.00019233207640934866,
+     "expected_pairs": 298.97492713665355
+    },
+    "coupled": {
+     "pass": 1.8095159095673058e-11,
+     "block": 0.9999966226428315,
+     "inconclusive": 3.3773390732966407e-06,
+     "expected_pairs": 261.28234902922713
+    },
+    "stakes8": {
+     "pass": 1.1059941755391748e-10,
+     "block": 0.9988344916634324,
+     "inconclusive": 0.0011655082259681674,
+     "expected_pairs": 368.4654853442303
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "LemonCode__GPT-5.3-Codex",
+   "candidate": "IndusAGICodingAgent__gpt-5.3-codex",
+   "gap": 0.19775280898876413,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 1.5558201031797651e-09,
+     "block": 0.836979698534361,
+     "inconclusive": 0.1630202999098188,
+     "expected_pairs": 314.95064074974573
+    },
+    "coupled": {
+     "pass": 9.81275054711622e-12,
+     "block": 0.9476109785450656,
+     "inconclusive": 0.05238902144512163,
+     "expected_pairs": 274.07297826809236
+    },
+    "stakes8": {
+     "pass": 2.6631140082643442e-11,
+     "block": 0.6649488096908139,
+     "inconclusive": 0.33505119028255487,
+     "expected_pairs": 366.90029053103734
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.99705
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 1.5558201031893799e-09,
+     "block": 0.9977929157733793,
+     "inconclusive": 0.002207082670800669,
+     "expected_pairs": 340.68132827900996
+    },
+    "coupled": {
+     "pass": 9.812750547116272e-12,
+     "block": 0.999962713037973,
+     "inconclusive": 3.7286952214256584e-05,
+     "expected_pairs": 280.49305770968215
+    },
+    "stakes8": {
+     "pass": 2.6631140082951237e-11,
+     "block": 0.9936781293706648,
+     "inconclusive": 0.006321870602704096,
+     "expected_pairs": 424.95419859740576
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "Forge__Opus-4.6",
+   "candidate": "copilot-cli__claude-opus-4.6",
+   "gap": 0.2134831460674157,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 5.577161993383872e-39,
+     "block": 0.9997799973377801,
+     "inconclusive": 0.00022000266221992181,
+     "expected_pairs": 203.56822934868592
+    },
+    "coupled": {
+     "pass": 0.0,
+     "block": 0.9999835557607764,
+     "inconclusive": 1.6444239223663218e-05,
+     "expected_pairs": 195.2013514432694
+    },
+    "stakes8": {
+     "pass": 2.2626875461070854e-49,
+     "block": 0.9971793813954213,
+     "inconclusive": 0.0028206186045786896,
+     "expected_pairs": 240.4193765433679
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 5.5771619933850956e-39,
+     "block": 0.9999999999991235,
+     "inconclusive": 8.764880926740845e-13,
+     "expected_pairs": 203.58853466803487
+    },
+    "coupled": {
+     "pass": 3.0346246511169533e-93,
+     "block": 0.9999999999999998,
+     "inconclusive": 2.1996192577204508e-16,
+     "expected_pairs": 195.20283456756763
+    },
+    "stakes8": {
+     "pass": 2.2626875762416586e-49,
+     "block": 0.9999999999433671,
+     "inconclusive": 5.6632872017839035e-11,
+     "expected_pairs": 240.68728864896914
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "logos-latest__claude-opus-4.7",
+   "candidate": "hookele__gpt5.1-codex-mini",
+   "gap": 0.2247191011235955,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 3.1521571491278635e-28,
+     "block": 0.9995460955187044,
+     "inconclusive": 0.00045390448129550896,
+     "expected_pairs": 204.45536056347777
+    },
+    "coupled": {
+     "pass": 6.461610785518272e-38,
+     "block": 0.9998611210166803,
+     "inconclusive": 0.00013887898331960225,
+     "expected_pairs": 197.94904460086565
+    },
+    "stakes8": {
+     "pass": 5.980063679017819e-34,
+     "block": 0.9953520745237995,
+     "inconclusive": 0.004647925476200509,
+     "expected_pairs": 249.30945382757437
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 3.1521571491278635e-28,
+     "block": 0.9999999999875768,
+     "inconclusive": 1.2423148262985827e-11,
+     "expected_pairs": 204.49741945405611
+    },
+    "coupled": {
+     "pass": 6.461610785518272e-38,
+     "block": 0.9999999999997673,
+     "inconclusive": 2.3270025638065047e-13,
+     "expected_pairs": 197.96171477367596
+    },
+    "stakes8": {
+     "pass": 5.980063679017819e-34,
+     "block": 0.9999999996926388,
+     "inconclusive": 3.0736129804970644e-10,
+     "expected_pairs": 249.75195935111248
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "NexAU-AHE__gpt-5.5",
+   "candidate": "hookele__gpt5.1-codex-mini",
+   "gap": 0.23370786516853936,
+   "delta": "1/10",
+   "eligible_pairs": 501,
+   "R5": {
+    "independent": {
+     "pass": 6.783978039106182e-40,
+     "block": 0.999999730429362,
+     "inconclusive": 2.695706380310797e-07,
+     "expected_pairs": 163.93015480709192
+    },
+    "coupled": {
+     "pass": 4.571506107271681e-52,
+     "block": 0.9999999805598837,
+     "inconclusive": 1.9440116288778266e-08,
+     "expected_pairs": 161.75356620335018
+    },
+    "stakes8": {
+     "pass": 7.013292131951316e-46,
+     "block": 0.9999909560670857,
+     "inconclusive": 9.04393291434355e-06,
+     "expected_pairs": 179.6336838929938
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 6.783978039106182e-40,
+     "block": 1.0,
+     "inconclusive": 4.191274661997508e-20,
+     "expected_pairs": 163.93017892469123
+    },
+    "coupled": {
+     "pass": 4.57150610727203e-52,
+     "block": 1.0,
+     "inconclusive": 3.064579650596777e-23,
+     "expected_pairs": 161.75356793757845
+    },
+    "stakes8": {
+     "pass": 7.013292131951316e-46,
+     "block": 1.0,
+     "inconclusive": 7.985042412298235e-18,
+     "expected_pairs": 179.63449710737677
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  },
+  {
+   "baseline": "Ante__Gemini-3.1-Pro-Preview",
+   "candidate": "clnkr__GPT-5.5",
+   "gap": 0.07640449438202246,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 2.4503776254324073e-06,
+     "block": 0.009741803769422783,
+     "inconclusive": 0.9902557458529517,
+     "expected_pairs": 443.83804231235547
+    },
+    "coupled": {
+     "pass": 2.585712779856448e-07,
+     "block": 0.007601952409445472,
+     "inconclusive": 0.9923977890192766,
+     "expected_pairs": 444.2322905588853
+    },
+    "stakes8": {
+     "pass": 3.03021446503124e-07,
+     "block": 0.0017169624916520585,
+     "inconclusive": 0.9982827344869014,
+     "expected_pairs": 444.79136322872085
+    },
+    "fixed_z_independent": {
+     "pass": 0.00015,
+     "block": 0.33865
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 2.4548617749279606e-06,
+     "block": 0.04180728759713337,
+     "inconclusive": 0.9581902575410917,
+     "expected_pairs": 879.5208792756551
+    },
+    "coupled": {
+     "pass": 2.586858058785805e-07,
+     "block": 0.0440623363548161,
+     "inconclusive": 0.9559374049593781,
+     "expected_pairs": 880.776911496067
+    },
+    "stakes8": {
+     "pass": 3.0325953056627574e-07,
+     "block": 0.013366947930417681,
+     "inconclusive": 0.9866327488100518,
+     "expected_pairs": 887.5897606045719
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.5886
+    }
+   }
+  },
+  {
+   "baseline": "Mux__GPT-5.3-Codex",
+   "candidate": "Mux__Claude-Opus-4.6",
+   "gap": 0.08089887640449434,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 2.9889529510691456e-06,
+     "block": 0.05089754768093956,
+     "inconclusive": 0.9490994633661094,
+     "expected_pairs": 439.16152623434994
+    },
+    "coupled": {
+     "pass": 9.261056635152298e-08,
+     "block": 0.06423692818895217,
+     "inconclusive": 0.9357629792004815,
+     "expected_pairs": 439.093843300349
+    },
+    "stakes8": {
+     "pass": 1.3550287972089127e-06,
+     "block": 0.015537511927029096,
+     "inconclusive": 0.9844611330441737,
+     "expected_pairs": 443.0918416294437
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.4779
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 2.991864689601886e-06,
+     "block": 0.189930075279866,
+     "inconclusive": 0.8100669328554444,
+     "expected_pairs": 840.3507027197022
+    },
+    "coupled": {
+     "pass": 9.263897181328123e-08,
+     "block": 0.26486972604538817,
+     "inconclusive": 0.73513018131564,
+     "expected_pairs": 825.2629814330282
+    },
+    "stakes8": {
+     "pass": 1.3551499331971934e-06,
+     "block": 0.08164053439074279,
+     "inconclusive": 0.918358110459324,
+     "expected_pairs": 872.540945325759
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.7664
+    }
+   }
+  },
+  {
+   "baseline": "Capy__GPT-5.5",
+   "candidate": "Mux__GPT-5.3-Codex",
+   "gap": 0.08539325842696632,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 3.3233649492481493e-07,
+     "block": 0.07130309134772911,
+     "inconclusive": 0.928696576315776,
+     "expected_pairs": 437.8716352837266
+    },
+    "coupled": {
+     "pass": 8.520722030362425e-09,
+     "block": 0.08865036125631272,
+     "inconclusive": 0.9113496302229652,
+     "expected_pairs": 437.85748105474096
+    },
+    "stakes8": {
+     "pass": 1.7752290991121063e-07,
+     "block": 0.02002396920362137,
+     "inconclusive": 0.9799758532734687,
+     "expected_pairs": 443.1507118414868
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.6548
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 3.323658798582203e-07,
+     "block": 0.30131958989810903,
+     "inconclusive": 0.6986800777360112,
+     "expected_pairs": 816.2032604652853
+    },
+    "coupled": {
+     "pass": 8.520863845936329e-09,
+     "block": 0.4061289551591479,
+     "inconclusive": 0.5938710363199883,
+     "expected_pairs": 794.6599527065302
+    },
+    "stakes8": {
+     "pass": 1.7752356208743616e-07,
+     "block": 0.140551468007627,
+     "inconclusive": 0.859448354468811,
+     "expected_pairs": 863.8422235996667
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9154
+    }
+   }
+  },
+  {
+   "baseline": "CodeBrain-1.5__GPT-5.3-Codex",
+   "candidate": "OB-1_GPT-5.3-Codex-Claude-Opus-4.5-Claude-Opus-4.6",
+   "gap": 0.08988764044943831,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 2.3567655475789816e-10,
+     "block": 0.045056324040181644,
+     "inconclusive": 0.9549436757241418,
+     "expected_pairs": 440.8416067354456
+    },
+    "coupled": {
+     "pass": 4.103770495787987e-13,
+     "block": 0.04665665211897694,
+     "inconclusive": 0.9533433478806127,
+     "expected_pairs": 441.1394466722503
+    },
+    "stakes8": {
+     "pass": 3.106095310007282e-13,
+     "block": 0.010016508153090065,
+     "inconclusive": 0.9899834918465993,
+     "expected_pairs": 444.1576389778501
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.7576
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 2.3568303026729164e-10,
+     "block": 0.2548509900165896,
+     "inconclusive": 0.7451490097477274,
+     "expected_pairs": 833.7645597483704
+    },
+    "coupled": {
+     "pass": 4.103843472695405e-13,
+     "block": 0.30507018680178427,
+     "inconclusive": 0.6949298131978053,
+     "expected_pairs": 827.3825588833491
+    },
+    "stakes8": {
+     "pass": 3.106553652065224e-13,
+     "block": 0.11935121418607841,
+     "inconclusive": 0.880648785813611,
+     "expected_pairs": 871.6685291486208
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.96455
+    }
+   }
+  },
+  {
+   "baseline": "Terminus2__Kimi-k2.5",
+   "candidate": "Terminus2__GLM-4.7",
+   "gap": 0.09438202247191013,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 1.4282798895801402e-06,
+     "block": 0.14540384219690747,
+     "inconclusive": 0.8545947295232029,
+     "expected_pairs": 427.9643817863934
+    },
+    "coupled": {
+     "pass": 9.863933307897537e-09,
+     "block": 0.26440425094031045,
+     "inconclusive": 0.7355957391957563,
+     "expected_pairs": 418.8527224474927
+    },
+    "stakes8": {
+     "pass": 3.023932529931635e-07,
+     "block": 0.05718699749056939,
+     "inconclusive": 0.9428127001161776,
+     "expected_pairs": 438.77758714479666
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.68865
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 1.4283655541763202e-06,
+     "block": 0.47032861139832743,
+     "inconclusive": 0.5296699602361183,
+     "expected_pairs": 751.7423918123496
+    },
+    "coupled": {
+     "pass": 9.86394822740322e-09,
+     "block": 0.7400042373646151,
+     "inconclusive": 0.2599957527714367,
+     "expected_pairs": 658.7106842735758
+    },
+    "stakes8": {
+     "pass": 3.023969302657212e-07,
+     "block": 0.3014930932596747,
+     "inconclusive": 0.698506604343395,
+     "expected_pairs": 822.5339295658493
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.93295
+    }
+   }
+  },
+  {
+   "baseline": "Codelia__GPT-5.3-Codex",
+   "candidate": "Deep-Agents__GPT-5.2-Codex",
+   "gap": 0.09887640449438206,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 3.8300096260542847e-07,
+     "block": 0.29704071060289255,
+     "inconclusive": 0.7029589063961449,
+     "expected_pairs": 410.83344816974216
+    },
+    "coupled": {
+     "pass": 6.191094872388621e-09,
+     "block": 0.4600015680303547,
+     "inconclusive": 0.5399984257785505,
+     "expected_pairs": 396.51744208102303
+    },
+    "stakes8": {
+     "pass": 3.964434279557407e-07,
+     "block": 0.14289384387681192,
+     "inconclusive": 0.8571057596797601,
+     "expected_pairs": 430.5326093410976
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.84275
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 3.830035580772521e-07,
+     "block": 0.7508613930386852,
+     "inconclusive": 0.24913822395775675,
+     "expected_pairs": 637.9337112099848
+    },
+    "coupled": {
+     "pass": 6.191098901764763e-09,
+     "block": 0.9124313444196234,
+     "inconclusive": 0.08756864938927768,
+     "expected_pairs": 538.781179460314
+    },
+    "stakes8": {
+     "pass": 3.9644349489489136e-07,
+     "block": 0.5682286845658892,
+     "inconclusive": 0.4317709189906159,
+     "expected_pairs": 742.5573864754333
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.98935
+    }
+   }
+  },
+  {
+   "baseline": "Forge__Gemini-3.1-Pro-Preview",
+   "candidate": "WozCode__Claude-Opus-4.6",
+   "gap": 0.10337078651685394,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 2.1722839387237127e-13,
+     "block": 0.1919268885256715,
+     "inconclusive": 0.8080731114741113,
+     "expected_pairs": 429.59465469778223
+    },
+    "coupled": {
+     "pass": 1.3295080966802916e-16,
+     "block": 0.21898280479499485,
+     "inconclusive": 0.781017195205005,
+     "expected_pairs": 428.7149175943703
+    },
+    "stakes8": {
+     "pass": 4.896181452586909e-17,
+     "block": 0.05820022986034541,
+     "inconclusive": 0.9417997701396545,
+     "expected_pairs": 441.4959053150677
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.97295
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 2.1722840244051555e-13,
+     "block": 0.7595327357514534,
+     "inconclusive": 0.24046726424832934,
+     "expected_pairs": 681.6126438405607
+    },
+    "coupled": {
+     "pass": 1.3295081426370866e-16,
+     "block": 0.8359444189073081,
+     "inconclusive": 0.16405558109269178,
+     "expected_pairs": 654.8260346770511
+    },
+    "stakes8": {
+     "pass": 4.8961824643163345e-17,
+     "block": 0.5579442214236731,
+     "inconclusive": 0.44205577857632694,
+     "expected_pairs": 786.706542903974
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.99965
+    }
+   }
+  },
+  {
+   "baseline": "spoox-o-m__GPT-5.3-Codex",
+   "candidate": "copilot-cli__claude-opus-4.6",
+   "gap": 0.11011235955056176,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 4.0775693495811193e-10,
+     "block": 0.27161208344753385,
+     "inconclusive": 0.7283879161447092,
+     "expected_pairs": 420.33399414390465
+    },
+    "coupled": {
+     "pass": 2.7108647729506834e-13,
+     "block": 0.34448519798931493,
+     "inconclusive": 0.655514802010414,
+     "expected_pairs": 416.3280699368815
+    },
+    "stakes8": {
+     "pass": 1.3561707754105388e-11,
+     "block": 0.10158641378852452,
+     "inconclusive": 0.8984135861979138,
+     "expected_pairs": 438.1981095344158
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9679
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 4.077569363812839e-10,
+     "block": 0.8201221029363925,
+     "inconclusive": 0.17987789665585052,
+     "expected_pairs": 631.6691428177077
+    },
+    "coupled": {
+     "pass": 2.7108647732074643e-13,
+     "block": 0.9270855916543448,
+     "inconclusive": 0.07291440834538411,
+     "expected_pairs": 577.5437213049834
+    },
+    "stakes8": {
+     "pass": 1.3561707761990615e-11,
+     "block": 0.6725655225633205,
+     "inconclusive": 0.3274344774231178,
+     "expected_pairs": 741.7237826304566
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.9998
+    }
+   }
+  },
+  {
+   "baseline": "Wecode__GPT-5.5",
+   "candidate": "Meta-Harness__Claude-Opus-4.6",
+   "gap": 0.11685393258426968,
+   "delta": "1/20",
+   "eligible_pairs": 357,
+   "R5": {
+    "independent": {
+     "pass": 4.0237203798595785e-13,
+     "block": 0.7626002983898185,
+     "inconclusive": 0.23739970160977913,
+     "expected_pairs": 344.4698541636575
+    },
+    "coupled": {
+     "pass": 1.0693812902722072e-18,
+     "block": 0.9054960557749863,
+     "inconclusive": 0.09450394422501376,
+     "expected_pairs": 316.3577570615844
+    },
+    "stakes8": {
+     "pass": 8.716006448259343e-15,
+     "block": 0.532845719336283,
+     "inconclusive": 0.46715428066370834,
+     "expected_pairs": 392.2207556680848
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 0.99815
+    }
+   },
+   "R10": {
+    "independent": {
+     "pass": 4.023720380239406e-13,
+     "block": 0.9964939232259956,
+     "inconclusive": 0.0035060767736020465,
+     "expected_pairs": 385.3975423367849
+    },
+    "coupled": {
+     "pass": 1.069381290274412e-18,
+     "block": 0.9998833440757585,
+     "inconclusive": 0.00011665592424153312,
+     "expected_pairs": 328.90035353194133
+    },
+    "stakes8": {
+     "pass": 8.716006448304857e-15,
+     "block": 0.982471277470347,
+     "inconclusive": 0.01752872252964424,
+     "expected_pairs": 487.7239155503646
+    },
+    "fixed_z_independent": {
+     "pass": 0.0,
+     "block": 1.0
+    }
+   }
+  }
+ ]
+}

@@ -6,16 +6,98 @@ import {once} from "node:events";
 import {readFileSync} from "node:fs";
 import {createServer} from "node:http";
 import {join} from "node:path";
+import {pathToFileURL} from "node:url";
+import {checkPublication} from "./audit-checks.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
 const inventory = JSON.parse(readFileSync(new URL("../preview-v4/baseline-v1.json", import.meta.url)));
 const lab = "/research/";
+const audit = lab + "agent-evaluation-audit/";
 const evidence = "/evidence/low-disagreement/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 const icon = readFileSync(join(root, "favicon.png"));
+const results = checkPublication(join(root,audit));
+const article = html.get(audit).toString("utf8").split("<script>")[0];
+assert(article.includes("180 pairs less than two points apart") && article.includes("Pairs share submissions."));
+assert.equal([...article.matchAll(/data-task="/g)].length,89,"Missing initial no-JavaScript task scores");
+assert(article.includes("25 / 72") && article.includes("1,277 / 2,556"),"Missing no-JavaScript replay counts");
+assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("\n").length,2557);
+assert(article.includes("27,197 selected attempts") && article.includes('href="upstream.json"'));
+assert.equal(JSON.parse(readFileSync(join(root,audit,"upstream.json"))).grade_and_timeout_matches,32803);
+assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
+assert(readFileSync(join(root,"sitemap.xml"),"utf8").includes("https://arcievals.com"+audit));
+
+async function checkAudit(page) {
+  const set = (id,value) => page.evaluate((id,value) => {
+    const field = document.getElementById(id);
+    field.value = value;
+    field.dispatchEvent(new Event(id==="budget" ? "input" : "change",{bubbles:true}));
+  },id,value);
+  const count = () => page.evaluate(() => document.querySelectorAll("[data-task]").length);
+  const replay = () => page.evaluate(() => [...document.querySelectorAll("#replay .counts")].map(group =>
+    [...group.querySelectorAll("div span:first-of-type")].map(x => Number(x.textContent.split(" / ")[0].replaceAll(",","")))));
+  const counts = d => [d.PASS,d.BLOCK,d.INCONCLUSIVE,d.ERROR];
+  assert(await page.evaluate(() => {
+    const info = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    return info["@type"]==="ScholarlyArticle" && info.encoding.contentUrl===document.querySelector('meta[name="citation_pdf_url"]').content &&
+      document.querySelectorAll(".distribution rect").length===72 &&
+      document.querySelectorAll("#first option").length===72 &&
+      document.querySelector("#comparison").textContent.includes("24 of 89") &&
+      !document.querySelector("#submission") &&
+      document.querySelector("#signals").textContent.includes("6 / 72");
+  }));
+  assert.deepEqual(await replay(),[counts(results.pairs.replays["10pt"].default_tolerance),
+    counts(results.aa.sequential["10pt"].default_tolerance)]);
+  assert.equal(await count(),89);
+  await set("taskFilter","changed");
+  assert.equal(await count(),24);
+  await page.evaluate(() => document.querySelector("[data-task]").focus());
+  await page.key("ArrowRight");
+  assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
+    document.activeElement.getAttribute("aria-pressed")==="true" &&
+    document.activeElement.getAttribute("aria-label")===document.querySelector("#taskReadout").textContent));
+  await set("taskFilter","errors");
+  assert.equal(await count(),0);
+  await set("gapFilter","under");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 180");
+  await set("first","s35");
+  await set("second","s08");
+  assert(await page.evaluate(() => document.querySelector("#comparison").textContent.includes("0.0006")));
+  await set("gapFilter","adjacent");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 71");
+  await set("gapFilter","ties");
+  await page.click("#nextPair");
+  assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"2 of 17");
+  await set("second","s01");
+  assert(await page.evaluate(() => document.querySelector("#gapFilter").value==="all" &&
+    [...document.querySelectorAll("#first,#second")].some(el => el.value==="s01")));
+  await page.click("#resetPair");
+  const timing = () => page.evaluate(() => [...document.querySelectorAll("#signals td")].map(c => c.textContent));
+  for (const [adjustment,expected] of [
+    ["nominal",["12 / 72","10 / 72","8 / 71","4 / 67"]],
+    ["holm",["6 / 72","3 / 72","5 / 71","0 / 67"]],
+    ["global_holm",["6 / 72","3 / 72","4 / 71","0 / 67"]]
+  ]) {
+    await set("adjustment",adjustment);
+    assert.deepEqual(await timing(),expected);
+  }
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".rounds tbody tr")].map(r =>
+    [r.cells[1].textContent.trim(),r.cells[2].textContent])),results.structure.errors_by_round.map((n,j) =>
+      [String(n),(100*results.structure.mean_graded_rates[j]).toFixed(1)+"%"]));
+  await set("budget","1");
+  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/INCONCLUSIVE\s+through round 1/);
+  await set("budget","5");
+  await set("direction","reverse");
+  await set("split","interleaved");
+  await set("margin","2");
+  await set("tolerance","1");
+  assert.deepEqual(await replay(),[counts(results.pairs.reverse_replays["2pt"].adversarial),
+    counts(results.aa.interleaved["2pt"].adversarial)]);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#replay .warning").length),2);
+}
 
 // Same pinned driver and disposable Chrome profile as compare/browser-checks.mjs.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -203,7 +285,8 @@ try {
       assert(await page.evaluate(() => document.querySelector("h1") &&
         !!document.querySelector('meta[http-equiv="Content-Security-Policy"]')), route);
       await check(route, width);
-      assert(await page.evaluate(() => {
+      assert(await page.evaluate(isAudit => {
+        if (isAudit) return document.querySelector("footer").textContent.includes("Maintained by Ajay Surya Senthilrajan");
         const link = document.querySelector('footer a[href="https://github.com/ajaysurya1221"]');
         return link?.textContent === "Ajay Surya Senthilrajan" && link.getClientRects().length > 0 &&
           link.target === "_blank" && link.relList.contains("noreferrer") &&
@@ -212,7 +295,7 @@ try {
             const person = (data.isPartOf ?? data).maintainer;
             return person?.url === link.href && person.name === link.textContent;
           });
-      }), "Missing visible maintainer credit or matching website data on " + route);
+      },route === audit), "Missing visible maintainer credit or matching website data on " + route);
       assert(await page.evaluate(() => !document.querySelector(
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
@@ -229,8 +312,13 @@ try {
         assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
       }
       if (route === lab) {
+        assert(await page.evaluate(() => !!document.querySelector('main a[href="/research/agent-evaluation-audit/"]')));
         await recorded(page, origin);
         await check(route, width);
+      }
+      if (route === audit) {
+        await checkAudit(page);
+        await check(route,width);
       }
       direct.set(route, await metadata(page));
       if (route === "/" || route === evidence) {
@@ -249,6 +337,16 @@ try {
     }
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
+  // A downloaded review bundle resolves paper and data links locally, with no server.
+  const offline = pathToFileURL(join(root,audit,"index.html")).href;
+  await page.goto(offline);
+  assert.equal(await page.evaluate(() => location.href),offline);
+  await checkAudit(page);
+  await check("offline audit",320);
+  const links = await page.evaluate(() => [...document.querySelectorAll("#methods a[download]")].map(a => a.href));
+  const files = ["paper.pdf","methods.md","results.json","pairs.csv","index.html","upstream.json"];
+  assert.deepEqual(links.sort(),files.map(file => new URL(file,offline).href).sort());
+  console.log("Verified offline audit controls and sibling downloads.");
 } finally {
   server.close();
   await browser?.close();

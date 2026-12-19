@@ -9,10 +9,11 @@ import {fixture} from "../build.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
+import {paperTitle} from "./audit.mjs";
 
 const card = process.argv[3] ?? "terminal-bench";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research]");
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit]");
 const file = path => new URL(path, import.meta.url);
 const font = readFileSync(file("../inter.css"), "utf8");
 const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
@@ -184,7 +185,28 @@ ${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row 
 <aside>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</aside></footer>`;
 }
 
-const html = card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
+function auditCard() {
+  return `${header("Research / Working paper")}
+<style>
+body {background:#fcfcfa}
+main {gap:28px}
+h1 {font-size:65px;margin-bottom:28px}
+h1 span {color:#00685e}
+.ledger {width:385px;flex:none;background:#10253f;color:white;padding:23px 24px;border-radius:22px}
+.ledger strong {font-size:28px}
+.ledger small {font-size:21px;color:#d6e5f5}
+.grid {grid-template-columns:repeat(10,1fr);gap:5px;margin:17px 0}
+.grid i {width:29px;height:20px;border-radius:4px}
+.d-1 {background:#ffbf83}.d1 {background:#79dcca}.d0 {background:#4a6687}
+.grid svg {stroke:#162641}.d0 svg {stroke:white}
+</style>
+<main><section><h1>What Five Attempts<br>Can Tell Us About<span>Terminal-Bench 2.0</span></h1>
+32,040 attempts across 89 tasks</section>
+<div class="ledger"><strong>Two runs tied at ${score}%</strong>
+<div class="grid">${tiles.map(tile).join("")}</div><small>${lower+higher} of ${c.taskCount} task scores differed</small></div></main>
+<footer><strong>Repeatability and missing grades</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
+}
+const html = card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -210,6 +232,8 @@ try {
     if (document.querySelector("h1").offsetHeight > 225) throw Error("Unexpected headline wrap");
   });
   await page.frames(2);
+  if (card === "audit") assert.equal(await page.evaluate(() =>
+    document.querySelector("h1").innerText.replace(/\s+/g," ")),paperTitle);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();
