@@ -19,6 +19,10 @@ ACTIONS_SHA256 = "51269aad45a4e5de9e57154dddfa9ff2ea80b9efb2bce9c71aa8d337141c31
 VARIANT = control.Variant(100, True, True, True)
 
 
+class ExactnessVeto(ArithmeticError):
+    """A specific disagreement between independent implementations."""
+
+
 def check_policy() -> None:
     """Read actual files too, even if the validator has warm caches. Never refit."""
     if (
@@ -56,7 +60,7 @@ def check() -> int:
                     )
                     executed = (int(last[0][noise, i]), int(last[1][noise, 320 - i]), int(score[i]))
                     if (a, b, value) != executed:
-                        raise ArithmeticError(f"terminal dispatch {n}/{m}/{cap}/{noise}/{i}")
+                        raise ExactnessVeto(f"terminal dispatch {n}/{m}/{cap}/{noise}/{i}")
                     scalar.validate_bet(n, m, 0, a, True)
                     scalar.validate_bet(n, m, 1, b, True)
                     cases += 1

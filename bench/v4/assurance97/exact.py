@@ -91,7 +91,7 @@ def _settlement(outcome: Outcome, cap: int, where: str) -> None:
     opening = max(0, 1 + 2 * cap - 20)
     after = min(opening if outcome.code == ERROR else 60, opening + 20 - outcome.launches)
     if not 3 <= outcome.launches <= 1 + 2 * cap or outcome.settle(opening) != after:
-        raise ArithmeticError(f"ledger mismatch {where} cap {cap}")
+        raise terminal.ExactnessVeto(f"ledger mismatch {where} cap {cap}")
 
 
 def check_row(d: Design, rows: Sequence[scalar.Row], record: bytes, where: str) -> int:
@@ -99,19 +99,19 @@ def check_row(d: Design, rows: Sequence[scalar.Row], record: bytes, where: str) 
     require(len(rows) == 20 and len(record) == 70, "malformed audit row")
     natural = ledger_policy.prefix(d, rows, balance=60)
     if natural != (record[0], record[1]):
-        raise ArithmeticError(f"legacy Apex mismatch {where}")
+        raise terminal.ExactnessVeto(f"legacy Apex mismatch {where}")
     stop = natural.launches // 2
     missing = sum(x is None for row in rows[:stop] for pair in row for x in pair)
     failed = missing * v21.ERROR_DENOMINATOR > 2 * d.tasks * stop
     bit = online.observable(d, rows[:2])
     stable = bit and all(a == b for (a, _), (b, _) in zip(rows[0], rows[1], strict=True))
     if record[69] != int(bit) + 2 * int(failed) + 4 * int(stable):
-        raise ArithmeticError(f"history or missingness bit mismatch {where}")
+        raise terminal.ExactnessVeto(f"history or missingness bit mismatch {where}")
     # Legacy Apex can report BLOCK on the same pair as excessive missingness.
     # The candidate must give ERROR priority at that stop, never before it.
     prior = scalar.run(d, rows, 20, "prior", terminal.VARIANT)
     if prior != (natural.launches, ERROR if failed else natural.code):
-        raise ArithmeticError(f"prior mismatch {where}")
+        raise terminal.ExactnessVeto(f"prior mismatch {where}")
     comparisons = 0
     for cap in DEADLINES:
         clipped = Outcome(1 + 2 * cap, INC) if stop > cap else prior
@@ -120,7 +120,7 @@ def check_row(d: Design, rows: Sequence[scalar.Row], record: bytes, where: str) 
             answer = scalar.run(d, rows, cap, route, terminal.VARIANT)
             rounds, code = divmod(record[start + cap - 9], 5)
             if answer != (1 + 2 * rounds, code):
-                raise ArithmeticError(
+                raise terminal.ExactnessVeto(
                     f"{where} {route} cap {cap} expected {answer}, tape {(1 + 2 * rounds, code)}"
                 )
             _settlement(answer, cap, where)

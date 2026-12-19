@@ -198,3 +198,51 @@ jobs:
           python -m bench.low_study run --stage trial --root "$RUNNER_TEMP/low" --workers 2
           python -m bench.low_study summarize --stage trial --root "$RUNNER_TEMP/low"
           python -m bench.low_study verify --stage trial --root "$RUNNER_TEMP/low"
+
+  internal-rehearsal:
+    name: Offline custody and agent fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      GIT_NO_LAZY_FETCH: "1"
+      GIT_NO_REPLACE_OBJECTS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - name: Install the locked research environment
+        run: |
+          sha256sum --quiet -c FROZEN.sha256
+          python -m pip install --only-binary=:all: --require-hashes -r bench/frontier/validator-requirements.txt
+      - name: Rehearse recovery, size the six cohorts and replay the two surrogate panels
+        env:
+          PYTHONPATH: "src:."
+        run: |
+          python -B -m bench.v4.internal_rehearsal.confirmation
+          python -B -m bench.v4.internal_rehearsal.capacity
+          python -B -m bench.v4.internal_rehearsal.history
+          python -B -m bench.v4.internal_rehearsal.external
+      - name: Check out the reviewed shadow implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 9b8d8a171d2443a5e9a6580860353de78e7f44a6
+          path: .runtime
+          persist-credentials: false
+      - name: Install the runtime wheel into a separate interpreter
+        run: |
+          python -m venv "$RUNNER_TEMP/runtime"
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" ./.runtime
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --only-binary=:all: pydantic==2.14.4 pyyaml==6.0.5 "$RUNNER_TEMP"/wheels/*.whl
+      - name: Reconcile the 64 and 80 campaign checkpoints from genesis
+        env:
+          PYTHONPATH: "src:."
+        run: |
+          python -B -m bench.v4.internal_rehearsal.generated --wheel-python "$RUNNER_TEMP/runtime/bin/python" --wheel "$RUNNER_TEMP"/wheels/*.whl
