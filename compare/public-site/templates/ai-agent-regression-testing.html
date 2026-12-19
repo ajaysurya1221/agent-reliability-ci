@@ -121,7 +121,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <p class="label">ARCI &nbsp; / &nbsp; Guide</p>
 <h1>How to regression test an AI agent in CI</h1><p class="lede">Run an offline example, compare two prompts with pytest and interpret an ARCI verdict before adding the check to GitHub Actions.</p>
 <h2>Check that CI catches a known failure</h2>
-<p>Before paying for a single model call, try a prompt change with a known outcome. Use Python 3.11 or newer on macOS or Linux. In an active virtual environment, install the release used in this example and run its offline check.</p>
+<p>Start with a prompt change that has a known outcome. Use Python 3.11 or newer on macOS or Linux. In an active virtual environment, install the release used in this example and run its offline check.</p>
 <pre><code>python -m pip install agent-reliability-ci==3.10.0
 arci check-change --example</code></pre>
 <p>Expect <strong>BLOCK</strong> and exit code 1. The old version passes 18 of 20 tasks and the new version passes 4. A CI job running this example should turn red. The example uses simulated outcomes and needs no API key.</p>

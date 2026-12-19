@@ -19,7 +19,10 @@ const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https
 const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
 const bytes = path => readFileSync(new URL(path, import.meta.url));
 const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
-const pins = JSON.parse(read("../preview-v4/baseline-v1.json"));
+const pins = {
+  ...JSON.parse(read("../preview-v4/baseline-v1.json")),
+  ...JSON.parse(read("template-pins.json"))
+};
 const files = new Map();
 const pages = new Map();
 
@@ -34,7 +37,7 @@ function change(html, key, replacement) {
 }
 
 // The three analysis routes use the same executable and local data handling.
-// Restore the other two pages from one copy, then check all three original digests.
+// Restore the other two pages from one copy, then check all three template digests.
 const base = pinned("index.html", read("templates/compare.html"));
 const routes = JSON.parse(base.match(/const publicRoutes = (.*);/)[1]);
 function original(key) {
@@ -89,7 +92,7 @@ for (const [key, route] of Object.entries(routes)) {
   html = change(html, 'Did changing your AI model or prompt <span>make your agent worse?</span>',
     'Both runs scored 81.8%. <span>24 task scores changed.</span>');
   html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
-    '<p id="intro">Compare AI agent evals task by task. See where two ForgeCode runs diverged on Terminal-Bench 2.0, or open your own files. They stay in this tab.</p>');
+    '<p id="intro">Compare AI agent evals task by task. Inspect two public ForgeCode runs on Terminal-Bench 2.0 or open your own results.</p>');
   html = change(html, '<section class="reading"', story + '\n<section class="reading"');
   const local = "<span>Local analysis \u00b7 No uploads</span>";
   html = change(html, local, local + `<span>${credit}</span>`);
@@ -120,7 +123,7 @@ for (const [name, section] of Object.entries(articles)) {
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
 }
 let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
-calc = change(calc, '</p>\n</div>\n<ul class="foot-links"', `</p>\n<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
+calc = change(calc, '</div>\n<ul class="foot-links"', `<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
 pages.set("/plan/calculator/", change(calc, '<ul class="foot-links" aria-label="Project links">',
   '<ul class="foot-links" aria-label="Project links">\n<li><a href="/guides/ai-agent-regression-testing/">CI guide</a></li>\n' + link));
 
@@ -210,7 +213,9 @@ for (const [path, originalPage] of pages) {
 assert.equal(pages.size, 9);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
+  assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
   const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
+  assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);
   for (const [,href] of markup.matchAll(/<(?:a|link)\s[^>]*?\bhref="([^"]+)"/g)) {
     const target = new URL(href, origin + file.replace(/index\.html$/, ""));
     if (target.origin === origin) assert(files.has(target.pathname) || pages.has(target.pathname),

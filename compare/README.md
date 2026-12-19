@@ -2,7 +2,7 @@
 
 For the complete arcievals.com deployment, use the [public site builder](public-site/README.md). The staging instructions below cover the standalone tools.
 
-[Compare](https://arci-switch.pages.dev/) · [Switch](https://arci-switch.pages.dev/switch/) · [Plan](https://arci-switch.pages.dev/plan/)
+[Compare](https://arcievals.com/) · [Switch](https://arcievals.com/switch/) · [Plan](https://arcievals.com/plan/)
 
 Both ForgeCode runs passed 364 of 445 Terminal-Bench trials. **24 of 89 task scores changed.** Inspect those tasks, put a price on failures, then plan a fresh test. Use the navigation in the same tab to keep your inputs. Reloading starts a new session.
 
@@ -52,7 +52,7 @@ Under the standard ten-point rule, the maximum falls from 979 to 807 task execut
 - **Prepare a CI step.** After checking a cap for one workflow, select it to generate an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands for that group. Check the task list and run mandatory tests separately. Live evaluations may cost money.
 - **Review the decision.** In Switch, read the brief before downloading Markdown or printing to PDF. It includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
 
-The first ten qualifying teams can [request a free written review](https://arci-switch.pages.dev/#written). You need a decision within 30 days and graded results for both versions. Google Forms stores your reply address and selections. ARCI never attaches your results. [Read the scope](../docs/compare/review.md).
+[Review a model change](../docs/compare/review.md) with the [worked example](https://arcievals.com/#memo). The calculation runs locally. You can inspect it without sharing your results.
 
 ## Local input and exports
 
@@ -121,6 +121,6 @@ Choose a new or empty directory outside the repository. The staging script uses 
 ### Publish a verified build
 
 1. Run the repository’s [POSIX checks](../.github/workflows/ci.yml). Retain `SHA256SUMS`, the previous release and the `offline/` download separately from the website.
-2. Deploy the contents of `site/` to Cloudflare Pages. Check the root comparison, `/switch/`, `/plan/`, `/plan/calculator/`, social preview, sample, review link and local exports on the public host.
+2. Use the [public site build and checks](public-site/README.md) for arcievals.com. Keep the standalone staging tree separate. Its historical review links now open the worked example.
 3. Publish `space/` to the static Hugging Face Space. Verify the embedded app, downloads and clipboard behavior.
 4. After the Cloudflare routes work, copy the two HTML files from `redirects/` to the matching `index.html` and `compare/index.html` paths on the existing `gh-pages` branch. Preserve its history and `dev/` checks. Verify old calculator bookmarks and Compare shortcuts. Keep `pages/` for tests, since publishing it would restore the former site.

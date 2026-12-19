@@ -15,11 +15,13 @@ history as the Compare tests. The Linux CI job runs both commands.
 ## Sources
 
 The previous deployment was a direct upload. Its public HTML is the source
-for the templates here. Each original page is checked against the
-[16-file public inventory](../preview-v4/baseline-v1.json) before transformation.
-Compare, Switch and Plan share one copy of their application. The executable
-scripts are unchanged. Editing a template requires a deliberate update to the
-source checks. Keep the historical preview pins intact.
+for the templates here. The build checks unchanged inputs against the
+[original inventory](../preview-v4/baseline-v1.json). The [updated hashes](template-pins.json)
+cover the public pages edited since that capture. Keep the historical pins intact.
+Compare, Switch and Plan share one application. It opens the worked example for
+old review links and contains no enquiry form. When editing the application,
+review the script diff, update its CSP hash and verify all three generated pages
+before updating their template hashes. Run the browser checks on the output.
 
 The CSV and Terminal-Bench counts come from the two repository fixtures. The
 explorer recomputes the reviewed aggregate from the frozen selection inputs and

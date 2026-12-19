@@ -37,6 +37,11 @@ function metadata(page) {
 
 async function compare(page, visited) {
   assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
+  assert(await page.evaluate(() => {
+    const primary = document.querySelector("#overview .comparison .actions button");
+    return primary?.id === "explore" && primary.classList.contains("primary") &&
+      primary.textContent.includes("24 changed tasks") && !document.querySelector("dialog[open]");
+  }), "The public example should open directly without a prompt");
   await page.click("#explore");
   assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 3);
@@ -135,6 +140,9 @@ try {
             return person?.url === link.href && person.name === link.textContent;
           });
       }), "Missing visible maintainer credit or matching website data on " + route);
+      assert(await page.evaluate(() => !document.querySelector(
+        'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
+      )), "Unexpected registration or review request on " + route);
       direct.set(route, await metadata(page));
       if (route === "/" || route === evidence) {
         if (route === "/") await compare(page, visited);
@@ -143,6 +151,13 @@ try {
       }
     }
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
+    for (const fragment of ["written", "review", "memo"]) {
+      await page.goto(origin + "/#" + fragment);
+      await check(fragment, width);
+      assert(await page.evaluate(() => document.getElementById("paper").offsetHeight > 0 &&
+        document.getElementById("sample").offsetWidth > 0 && !document.querySelector("dialog[open]")),
+        "Expected the public worked example for #" + fragment);
+    }
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
 } finally {
