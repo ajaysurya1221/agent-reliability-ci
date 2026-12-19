@@ -39,7 +39,8 @@ async function compare(page, visited) {
   assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
   assert(await page.evaluate(() => {
     const primary = document.querySelector("#overview .comparison .actions button");
-    return primary?.id === "explore" && primary.classList.contains("primary") &&
+    const source = document.querySelectorAll('header a[href="https://github.com/ajaysurya1221/agent-reliability-ci"]');
+    return source.length === 1 && primary?.id === "explore" && primary.classList.contains("primary") &&
       primary.textContent.includes("24 changed tasks") && !document.querySelector("dialog[open]");
   }), "The public example should open directly without a prompt");
   await page.click("#explore");
