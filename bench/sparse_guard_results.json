@@ -1,0 +1,409 @@
+{
+  "bellman_regression": {
+    "all_statistical_outputs_match": true,
+    "paired_draws": 560000,
+    "policy_tables": {
+      "100:2": "465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+      "100:3": "959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+      "200:2": "c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+      "200:3": "c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90"
+    },
+    "primary": {
+      "boundary_costs_excluded": true,
+      "gain": {
+        "BLOCK": 0.0558875,
+        "PASS": 0.0734875
+      },
+      "lower95": {
+        "BLOCK": 0.04628427208680079,
+        "PASS": 0.0638842720868008
+      },
+      "maximum_launches": 41,
+      "mean_launch_limit_met": true,
+      "power": {
+        "BLOCK": {
+          "agentstats": 0.45476249999999996,
+          "bellman": 0.51065
+        },
+        "PASS": {
+          "agentstats": 0.5054625,
+          "bellman": 0.57895
+        }
+      },
+      "status": "met",
+      "worst_cell_guard_met": true,
+      "worst_gain": 0.04175
+    },
+    "source_sha256": "783c10aa1c2b5ea67d8d85c0bd90f3aaea410576f7f1e1634069c6e008965055"
+  },
+  "chronology": {
+    "arms": [
+      "base-1",
+      "base-2"
+    ],
+    "historical_commit": "9b4f9a02660aadc02500aa3897efb6c45c7c1663",
+    "input_inventory_sha256": "f0a5187a3328f9362ec8fb8bb16afd7054a121c4628e547761ccb0fc2044bd2b",
+    "labels": [
+      "round-01",
+      "round-02",
+      "round-03",
+      "round-04",
+      "round-05",
+      "round-06",
+      "round-07",
+      "round-08",
+      "round-09",
+      "round-10",
+      "round-11",
+      "round-12",
+      "round-13",
+      "round-14",
+      "round-15",
+      "round-16",
+      "round-24",
+      "round-25",
+      "round-26",
+      "round-27"
+    ],
+    "scenarios": {
+      "an-tool-n100-m2": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "sparse": "PASS",
+        "sparse_launches": 9
+      },
+      "an-tool-n100-m3": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "sparse": "PASS",
+        "sparse_launches": 7
+      },
+      "an-tool-n200-m2": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "sparse": "PASS",
+        "sparse_launches": 7
+      },
+      "an-tool-n200-m3": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "sparse": "PASS",
+        "sparse_launches": 5
+      },
+      "oa-tool-n100-m2": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "sparse": "PASS",
+        "sparse_launches": 21
+      },
+      "oa-tool-n100-m3": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "sparse": "PASS",
+        "sparse_launches": 13
+      },
+      "oa-tool-n200-m2": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "sparse": "PASS",
+        "sparse_launches": 17
+      },
+      "oa-tool-n200-m3": {
+        "agentstats": "PASS",
+        "agentstats_launches": 20,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "sparse": "PASS",
+        "sparse_launches": 11
+      }
+    },
+    "scope": "Overlapping subsets of the same original rounds. Descriptive only.",
+    "sparse_mean_launches": 11.25
+  },
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "numpy": "2.5.5",
+  "policy_tables": {
+    "100:2": "600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+    "100:3": "5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+    "200:2": "9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+    "200:3": "643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d"
+  },
+  "sparse_boundary": {
+    "campaigns": 160000,
+    "categories": [
+      "loss",
+      "gain",
+      "both_pass",
+      "both_fail"
+    ],
+    "rng": "PCG64 multinomial, SHA-256 big-endian seed, uint8 count tensor [draw,round,category]",
+    "scenarios": {
+      "n100-m2-d1": {
+        "counts_per_200": [
+          5,
+          1,
+          155,
+          39
+        ],
+        "crossings": {
+          "BLOCK": 189,
+          "PASS": 279
+        },
+        "draw_sha256": "e88ed03ea454293ce4660576ff9f0e629481e081712abee629d960a3c3c30935",
+        "max_launches": 41,
+        "mean_launches": 18.6997,
+        "n": 20000,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "raw_error": {
+          "BLOCK": 0.00945,
+          "PASS": 0.01395
+        },
+        "raw_upper95": {
+          "BLOCK": 0.011512596630211674,
+          "PASS": 0.016406140507720993
+        },
+        "seed_sha256": "bd80c564318005b29f3073cdb5500886191b589e144f5f0d633b46985752be01",
+        "verdicts": {
+          "BLOCK": 189,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19532,
+          "PASS": 279
+        }
+      },
+      "n100-m2-d6": {
+        "counts_per_200": [
+          10,
+          6,
+          150,
+          34
+        ],
+        "crossings": {
+          "BLOCK": 353,
+          "PASS": 349
+        },
+        "draw_sha256": "e270fc91814fb14883464103223c92c0bad7c15fcc03ac5f4e651496ce33829b",
+        "max_launches": 41,
+        "mean_launches": 15.2946,
+        "n": 20000,
+        "policy": "sparse/1:600cdefc098a9032a606951d1205e1d0975a3b5a83fbdfa6042979be3affd1b2",
+        "raw_error": {
+          "BLOCK": 0.01765,
+          "PASS": 0.01745
+        },
+        "raw_upper95": {
+          "BLOCK": 0.020382088680831457,
+          "PASS": 0.02016799908435805
+        },
+        "seed_sha256": "2cb642c822905300e6ea26bc088070903ed25cb5dc7f0c700933beb0835c919f",
+        "verdicts": {
+          "BLOCK": 353,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19298,
+          "PASS": 349
+        }
+      },
+      "n100-m3-d1": {
+        "counts_per_200": [
+          7,
+          1,
+          153,
+          39
+        ],
+        "crossings": {
+          "BLOCK": 230,
+          "PASS": 150
+        },
+        "draw_sha256": "1923689d87e49c0526799da940d1f8f49793de35e6c8c8d26d7c311b443f1551",
+        "max_launches": 41,
+        "mean_launches": 17.2133,
+        "n": 20000,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "raw_error": {
+          "BLOCK": 0.0115,
+          "PASS": 0.0075
+        },
+        "raw_upper95": {
+          "BLOCK": 0.013751716303779863,
+          "PASS": 0.009362020085715328
+        },
+        "seed_sha256": "9c47d37d1c75a27fce0c189b4859ac059641dbe50f348b5e7f96674372dffeb6",
+        "verdicts": {
+          "BLOCK": 230,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19620,
+          "PASS": 150
+        }
+      },
+      "n100-m3-d6": {
+        "counts_per_200": [
+          12,
+          6,
+          148,
+          34
+        ],
+        "crossings": {
+          "BLOCK": 289,
+          "PASS": 325
+        },
+        "draw_sha256": "03796f1988b65ad97140851fcfe3763b4e1a7455b9899fb6aadea06abe8653d9",
+        "max_launches": 41,
+        "mean_launches": 19.7396,
+        "n": 20000,
+        "policy": "sparse/1:5c65a938c923ff53ca40fde830d01abf0e38223abf35649191f9ec524a784220",
+        "raw_error": {
+          "BLOCK": 0.01445,
+          "PASS": 0.01625
+        },
+        "raw_upper95": {
+          "BLOCK": 0.016945503143480988,
+          "PASS": 0.01888161508335719
+        },
+        "seed_sha256": "a160d36af8a72496068075951caba83c227c6e6c3983529e2e1838e4ce46d795",
+        "verdicts": {
+          "BLOCK": 289,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19386,
+          "PASS": 325
+        }
+      },
+      "n200-m2-d1": {
+        "counts_per_200": [
+          5,
+          1,
+          155,
+          39
+        ],
+        "crossings": {
+          "BLOCK": 177,
+          "PASS": 72
+        },
+        "draw_sha256": "536c3f1db3e976acefd8570c12211448965c6a3523396a8184fb799b4698437e",
+        "max_launches": 41,
+        "mean_launches": 16.4833,
+        "n": 20000,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "raw_error": {
+          "BLOCK": 0.00885,
+          "PASS": 0.0036
+        },
+        "raw_upper95": {
+          "BLOCK": 0.01085333734030542,
+          "PASS": 0.004958058965830017
+        },
+        "seed_sha256": "e2e91a53b99399c9a3e99170094f02122fa7b1373cb4cff3a7b77aec72fec078",
+        "verdicts": {
+          "BLOCK": 177,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19751,
+          "PASS": 72
+        }
+      },
+      "n200-m2-d6": {
+        "counts_per_200": [
+          10,
+          6,
+          150,
+          34
+        ],
+        "crossings": {
+          "BLOCK": 228,
+          "PASS": 178
+        },
+        "draw_sha256": "850c14c49e4290a40d48db37b625e34a7f6266447f4026ab6c31fa399ec7cc89",
+        "max_launches": 41,
+        "mean_launches": 19.7091,
+        "n": 20000,
+        "policy": "sparse/1:9ad903b1276f5a7c50e4a4b9d40fe5deedadaecc9c170bde254c3af454be03a2",
+        "raw_error": {
+          "BLOCK": 0.0114,
+          "PASS": 0.0089
+        },
+        "raw_upper95": {
+          "BLOCK": 0.013642914693759674,
+          "PASS": 0.01090835248870227
+        },
+        "seed_sha256": "663e2bfd09d1b6ff5424a6c842ca0e2bd981130fded4700894c75620d3dd31b4",
+        "verdicts": {
+          "BLOCK": 228,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19594,
+          "PASS": 178
+        }
+      },
+      "n200-m3-d1": {
+        "counts_per_200": [
+          7,
+          1,
+          153,
+          39
+        ],
+        "crossings": {
+          "BLOCK": 223,
+          "PASS": 162
+        },
+        "draw_sha256": "24066667ad9e8cd650ea34b4ffccc1849c6f1dff92eec557a9e089ad49b58dce",
+        "max_launches": 41,
+        "mean_launches": 14.9593,
+        "n": 20000,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "raw_error": {
+          "BLOCK": 0.01115,
+          "PASS": 0.0081
+        },
+        "raw_upper95": {
+          "BLOCK": 0.013370734944124807,
+          "PASS": 0.01002630167383614
+        },
+        "seed_sha256": "8a9c34195f6537403465e73b4c7f4d2be990ea941c94a036089c657c8a56e0b5",
+        "verdicts": {
+          "BLOCK": 223,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19615,
+          "PASS": 162
+        }
+      },
+      "n200-m3-d6": {
+        "counts_per_200": [
+          12,
+          6,
+          148,
+          34
+        ],
+        "crossings": {
+          "BLOCK": 221,
+          "PASS": 141
+        },
+        "draw_sha256": "3291a81e4fb82dcd3443679cbbd7802716a8e8db00964615da7ba3d6e248ccc5",
+        "max_launches": 41,
+        "mean_launches": 17.5393,
+        "n": 20000,
+        "policy": "sparse/1:643e55b4d188859f7833c77fc00232aa526c3dc6da1a98e53df68378f0444a6d",
+        "raw_error": {
+          "BLOCK": 0.01105,
+          "PASS": 0.00705
+        },
+        "raw_upper95": {
+          "BLOCK": 0.013261791365605187,
+          "PASS": 0.008862078152596112
+        },
+        "seed_sha256": "ca9f179b01efbab2131a958e9a4b5a8a96ee1804e469d5215be228376135b249",
+        "verdicts": {
+          "BLOCK": 221,
+          "ERROR": 0,
+          "INCONCLUSIVE": 19638,
+          "PASS": 141
+        }
+      }
+    },
+    "scope": "Independent task pairs and rounds. Baseline rate .80, loss exactly margin.",
+    "status": "met",
+    "upper95_bonferroni_wilson_max": 0.020382088680831457
+  },
+  "version": "arci-sparse-guard-1"
+}

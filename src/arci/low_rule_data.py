@@ -1,4 +1,4 @@
-"""Frozen Bellman and Apex data. Rebuild with bench/low_rule_compare.py."""
+"""Frozen Bellman and Apex data. Rebuild with bench/wheel_compare.py."""
 
 TABLES_SHA256 = "eb59579b54debcf9381e6b360c8915f333f7d74095838456ddb87f3f31eccafb"
 PACKED = b"""

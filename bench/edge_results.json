@@ -1,0 +1,354 @@
+{
+  "draws": 24950000,
+  "eligible_for_ci": false,
+  "groups": {
+    "challenge": {
+      "accuracy": {
+        "K10": 0.7187127777777778,
+        "Tango": 0.6333288888888889,
+        "Tango10": 0.4159411111111111,
+        "edge_predict": 0.7815652777777777,
+        "next_best": 0.7508522222222223,
+        "v7": 0.6802027777777778,
+        "v7_20": 0.6802027777777778
+      },
+      "gap": 0.0628525,
+      "lower": 0.06186141141885399,
+      "mean": 17.347173333333334
+    },
+    "challenge/endpoint/swap50": {
+      "accuracy": {
+        "K10": 0.7174216666666666,
+        "Tango": 0.7198783333333333,
+        "Tango10": 0.5679333333333333,
+        "edge_predict": 0.7544266666666667,
+        "next_best": 0.747675,
+        "v7": 0.6639183333333334,
+        "v7_20": 0.6639183333333334
+      },
+      "gap": 0.037005,
+      "lower": 0.034594825719566506,
+      "mean": 18.425706666666667
+    },
+    "challenge/endpoint/swap95": {
+      "accuracy": {
+        "K10": 0.7143966666666667,
+        "Tango": 0.5596183333333333,
+        "Tango10": 0.292145,
+        "edge_predict": 0.7881816666666667,
+        "next_best": 0.728335,
+        "v7": 0.6815166666666667,
+        "v7_20": 0.6815166666666667
+      },
+      "gap": 0.073785,
+      "lower": 0.07132335606951057,
+      "mean": 17.021283333333333
+    },
+    "challenge/intermittent": {
+      "accuracy": {
+        "K10": 0.7080904166666667,
+        "Tango": 0.6203358333333333,
+        "Tango10": 0.4065504166666667,
+        "edge_predict": 0.7688845833333333,
+        "next_best": 0.7303320833333333,
+        "v7": 0.6236670833333333,
+        "v7_20": 0.6236670833333333
+      },
+      "gap": 0.06079416666666667,
+      "lower": 0.05956967984818395,
+      "mean": 17.751413333333332
+    },
+    "primary": {
+      "accuracy": {
+        "K10": 0.7533108333333334,
+        "Tango": 0.7401966666666666,
+        "Tango10": 0.5908091666666667,
+        "edge_predict": 0.8010920833333334,
+        "next_best": 0.7883233333333334,
+        "v7": 0.7928154166666667,
+        "v7_20": 0.7928154166666667
+      },
+      "gap": 0.04778125,
+      "lower": 0.04662533813804268,
+      "mean": 16.76055
+    },
+    "synthetic": {
+      "accuracy": {
+        "K10": 0.0099275,
+        "Tango": 0.423635,
+        "Tango10": 0.336079,
+        "edge_predict": 0.352989,
+        "next_best": 0.36641,
+        "v7": 0.42383125,
+        "v7_20": 0.42383125
+      },
+      "gap": 0.3430615,
+      "lower": 0.3415421582841445,
+      "mean": 17.0926405
+    },
+    "transfer": {
+      "accuracy": {
+        "K10": 0.7326426666666667,
+        "Tango": 0.7031473333333333,
+        "Tango10": 0.5542971666666666,
+        "edge_predict": 0.7970085,
+        "next_best": 0.7645768333333334,
+        "v7": 0.7878735,
+        "v7_20": 0.7878735
+      },
+      "gap": 0.06436583333333333,
+      "lower": 0.06354449180222695,
+      "mean": 17.687859333333332
+    },
+    "transfer/endpoint/identical": {
+      "accuracy": {
+        "K10": 0.8592713333333334,
+        "Tango": 0.879264,
+        "Tango10": 0.790098,
+        "edge_predict": 0.8757393333333333,
+        "next_best": 0.8753973333333334,
+        "v7": 0.8930693333333334,
+        "v7_20": 0.8930693333333334
+      },
+      "gap": 0.016468,
+      "lower": 0.015261838380857007,
+      "mean": 16.572638666666666
+    }
+  },
+  "overview": {
+    "cost_upper_over20": 0,
+    "max_launches": 41,
+    "max_mean": 19.471,
+    "max_upper": 19.7202077887987,
+    "mean_over20": 0,
+    "panel_noninferiority_misses": {
+      "K10": 0,
+      "Tango": 9,
+      "Tango10": 0,
+      "next_best": 1,
+      "v7": 12,
+      "v7_20": 12
+    },
+    "supported_overruns": 0,
+    "wrong_upper_failures": 0
+  },
+  "panel_guards": {
+    "K10": {
+      "misses": [],
+      "observed_below_guard": 0,
+      "passed": 40
+    },
+    "v7": {
+      "misses": [
+        {
+          "cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+          "gap": -0.016316666666666667,
+          "lower": -0.019023541420902054
+        },
+        {
+          "cell": "primary/oa-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.030503333333333334,
+          "lower": -0.03342210457335229
+        },
+        {
+          "cell": "challenge/oa-tool/100/2/mixed2/whole_round_bootstrap",
+          "gap": -0.01792,
+          "lower": -0.02106740788203074
+        },
+        {
+          "cell": "primary/an-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.028353333333333335,
+          "lower": -0.0303896980741448
+        },
+        {
+          "cell": "transfer/clinc/100/2/identical/whole_round_bootstrap",
+          "gap": -0.020716666666666668,
+          "lower": -0.023541857053741982
+        },
+        {
+          "cell": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05339666666666667,
+          "lower": -0.05651321022590191
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+          "gap": -0.015273333333333333,
+          "lower": -0.017977170346668205
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.027816666666666667,
+          "lower": -0.030702218081063215
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/identical/whole_round_bootstrap",
+          "gap": -0.044836666666666664,
+          "lower": -0.047345686136276134
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07329,
+          "lower": -0.07642698286339793
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05085,
+          "lower": -0.05347008334236415
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07579666666666666,
+          "lower": -0.07884994907903228
+        }
+      ],
+      "observed_below_guard": 12,
+      "passed": 28
+    },
+    "v7_20": {
+      "misses": [
+        {
+          "cell": "primary/oa-tool/100/2/identical/whole_round_bootstrap",
+          "gap": -0.016316666666666667,
+          "lower": -0.019023541420902054
+        },
+        {
+          "cell": "primary/oa-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.030503333333333334,
+          "lower": -0.03342210457335229
+        },
+        {
+          "cell": "challenge/oa-tool/100/2/mixed2/whole_round_bootstrap",
+          "gap": -0.01792,
+          "lower": -0.02106740788203074
+        },
+        {
+          "cell": "primary/an-tool/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.028353333333333335,
+          "lower": -0.0303896980741448
+        },
+        {
+          "cell": "transfer/clinc/100/2/identical/whole_round_bootstrap",
+          "gap": -0.020716666666666668,
+          "lower": -0.023541857053741982
+        },
+        {
+          "cell": "transfer/clinc/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05339666666666667,
+          "lower": -0.05651321022590191
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap",
+          "gap": -0.015273333333333333,
+          "lower": -0.017977170346668205
+        },
+        {
+          "cell": "transfer/oa-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.027816666666666667,
+          "lower": -0.030702218081063215
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/identical/whole_round_bootstrap",
+          "gap": -0.044836666666666664,
+          "lower": -0.047345686136276134
+        },
+        {
+          "cell": "transfer/oa-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07329,
+          "lower": -0.07642698286339793
+        },
+        {
+          "cell": "transfer/an-tool-from201/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.05085,
+          "lower": -0.05347008334236415
+        },
+        {
+          "cell": "transfer/an-tool-from401/100/2/uniform_2m/whole_round_bootstrap",
+          "gap": -0.07579666666666666,
+          "lower": -0.07884994907903228
+        }
+      ],
+      "observed_below_guard": 12,
+      "passed": 28
+    }
+  },
+  "registration": "abd29786b39cd0f31a4cb89878e2f12ab21a55d15cf69f4a6a0404b4018ae722",
+  "report": "cc689aa6d20c0b305fb4f052b7c9f84e22450a8f09f9f382f1e0900485c001ec",
+  "scope": "Exploratory 100/2 comparison on reused panels. No field or release claim.",
+  "selection": {
+    "eligible_for_ci": false,
+    "pick": "edge_predict",
+    "policies": {
+      "edge_predict": "20b7d69faef50a6baf6f82b3ee293afe51b06458861831def7617d1439cf07b2",
+      "edge_stop": "0787bd4031df70829482868710893465abd8e763a54880db9fde697001a4c195",
+      "next_best": "a63bcf52ff858a02e5e1b3dc05f525191507055d9215a9100ee975951594c7f5"
+    },
+    "ranking": [
+      {
+        "bottom_six": 0.0014666666666666667,
+        "grouped": {
+          "challenge": 0.06282916666666667,
+          "primary": 0.04685625,
+          "transfer": 0.06401
+        },
+        "mean": 0.060225,
+        "name": "edge_predict",
+        "peak": 19.4886,
+        "rank": [
+          false,
+          0,
+          0,
+          -0.0170875,
+          19.4886,
+          "edge_predict"
+        ],
+        "utility": 0.0170875,
+        "worst": -0.00355
+      },
+      {
+        "bottom_six": 0.0025833333333333333,
+        "grouped": {
+          "challenge": 0.05143333333333333,
+          "primary": 0.04485625,
+          "transfer": 0.05948
+        },
+        "mean": 0.05414125,
+        "name": "edge_stop",
+        "peak": 19.4087,
+        "rank": [
+          false,
+          0,
+          0,
+          -0.017017375,
+          19.4087,
+          "edge_stop"
+        ],
+        "utility": 0.017017375,
+        "worst": 0.0
+      },
+      {
+        "bottom_six": -0.01055,
+        "grouped": {
+          "challenge": 0.03220833333333333,
+          "primary": 0.0345125,
+          "transfer": 0.031075
+        },
+        "mean": 0.0321025,
+        "name": "next_best",
+        "peak": 19.2545,
+        "rank": [
+          false,
+          0,
+          0,
+          0.00317425,
+          19.2545,
+          "next_best"
+        ],
+        "utility": -0.00317425,
+        "worst": -0.0241
+      }
+    ],
+    "registration": "ec357b7082fa2e345ad50964233bd4e3b3dfda323271f842836dd0aa2fbba6a0",
+    "report": "e73aca27e2ea2f197dbbfaa84411fa8c46d2cf9a890b7ef1107388af3c7e548e",
+    "seed": "b7dae9588cc9360f3d8dba3f9bb9e0e6c9e01a8fc2267b575ab038fc4cb0888b"
+  }
+}

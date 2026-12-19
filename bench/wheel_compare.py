@@ -6,7 +6,7 @@ regenerate the data module, then inspect its diff. Existing files never change.
 
 POSIX wheel rehearsal, with the reviewed wheel installed in a clean environment:
 
-    .venv/bin/python -IB bench/low_rule_compare.py /checkout/pr97 \
+    .venv/bin/python -IB bench/wheel_compare.py /checkout/pr97 \
       --reference-python /checkout/pr97/.venv/bin/python \
       --shadow-smoke --wheel /release/artifact.whl
 
@@ -119,7 +119,7 @@ def export(raw: bytes, target: Path) -> None:
     encoded = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
     with target.open("x", encoding="utf8", newline="\n") as handle:
         handle.write(
-            '"""Frozen Bellman and Apex data. Rebuild with bench/low_rule_compare.py."""\n'
+            '"""Frozen Bellman and Apex data. Rebuild with bench/wheel_compare.py."""\n'
         )
         handle.write(f'\nTABLES_SHA256 = "{hashlib.sha256(raw).hexdigest()}"\n')
         handle.write('PACKED = b"""\n')

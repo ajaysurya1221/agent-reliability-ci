@@ -1,0 +1,717 @@
+{
+  "designs": {
+    "100:2": {
+      "pick": "night_stake",
+      "ranking": [
+        {
+          "downside": 0.016841413335139076,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.7413020833333334,
+              "cost": 17.471958333333333,
+              "gain": 0.020572916666666666
+            },
+            "independent": {
+              "accuracy": 0.6871875000000001,
+              "cost": 17.2288,
+              "gain": 0.657125
+            },
+            "intermittent": {
+              "accuracy": 0.72725,
+              "cost": 17.82684375,
+              "gain": 0.016187499999999987
+            },
+            "primary": {
+              "accuracy": 0.773109375,
+              "cost": 16.82459375,
+              "gain": 0.01979687499999999
+            },
+            "transfer": {
+              "accuracy": 0.75494375,
+              "cost": 17.631475000000002,
+              "gain": 0.02425625
+            },
+            "unchanged": {
+              "accuracy": 0.8504249999999999,
+              "cost": 16.6536,
+              "gain": -0.009550000000000036
+            }
+          },
+          "name": "night_stake",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.07237435949936798,
+            19.3055,
+            "night_stake"
+          ],
+          "stress_peak": 18.462,
+          "stress_supported": 0,
+          "utility": 0.07237435949936798,
+          "weighted_gain": 0.07826885416666665,
+          "worst_mean": 19.3055
+        },
+        {
+          "downside": 0.029825887979237097,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.7183333333333333,
+              "cost": 18.474375,
+              "gain": -0.002395833333333338
+            },
+            "independent": {
+              "accuracy": 0.6900625,
+              "cost": 16.596125,
+              "gain": 0.66
+            },
+            "intermittent": {
+              "accuracy": 0.69059375,
+              "cost": 18.63775,
+              "gain": -0.020468750000000008
+            },
+            "primary": {
+              "accuracy": 0.7886562500000001,
+              "cost": 17.1274375,
+              "gain": 0.03534374999999999
+            },
+            "transfer": {
+              "accuracy": 0.76001875,
+              "cost": 17.7583,
+              "gain": 0.02933125000000001
+            },
+            "unchanged": {
+              "accuracy": 0.8529,
+              "cost": 16.234199999999998,
+              "gain": -0.007075000000000031
+            }
+          },
+          "name": "night_stop",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.06832885587393367,
+            19.29675,
+            "night_stop"
+          ],
+          "stress_peak": 18.1845,
+          "stress_supported": 0,
+          "utility": 0.06832885587393367,
+          "weighted_gain": 0.07876791666666666,
+          "worst_mean": 19.29675
+        },
+        {
+          "downside": 0.04944818152621996,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.7299479166666667,
+              "cost": 17.819541666666666,
+              "gain": 0.009218749999999993
+            },
+            "independent": {
+              "accuracy": 0.6257375,
+              "cost": 16.73195,
+              "gain": 0.5956750000000001
+            },
+            "intermittent": {
+              "accuracy": 0.70771875,
+              "cost": 17.8950625,
+              "gain": -0.0033437499999999995
+            },
+            "primary": {
+              "accuracy": 0.74134375,
+              "cost": 17.02371875,
+              "gain": -0.011968750000000007
+            },
+            "transfer": {
+              "accuracy": 0.702,
+              "cost": 17.130875,
+              "gain": -0.028687500000000005
+            },
+            "unchanged": {
+              "accuracy": 0.768975,
+              "cost": 15.835999999999999,
+              "gain": -0.09100000000000004
+            }
+          },
+          "name": "night_shrink",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.01532001146582301,
+            18.57775,
+            "night_shrink"
+          ],
+          "stress_peak": 18.3185,
+          "stress_supported": 0,
+          "utility": 0.01532001146582301,
+          "weighted_gain": 0.03262687499999999,
+          "worst_mean": 18.57775
+        }
+      ],
+      "screening_cost_clear": true
+    },
+    "100:3": {
+      "pick": "night_stop",
+      "ranking": [
+        {
+          "downside": 0.008142960917258536,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9514895833333333,
+              "cost": 16.263145833333333,
+              "gain": 0.031281250000000003
+            },
+            "independent": {
+              "accuracy": 0.8908375,
+              "cost": 14.372975,
+              "gain": 0.6541125
+            },
+            "intermittent": {
+              "accuracy": 0.930828125,
+              "cost": 16.56821875,
+              "gain": 0.02134375000000001
+            },
+            "primary": {
+              "accuracy": 0.970015625,
+              "cost": 14.8660625,
+              "gain": 0.036468749999999994
+            },
+            "transfer": {
+              "accuracy": 0.96935625,
+              "cost": 15.292962499999998,
+              "gain": 0.029643749999999996
+            },
+            "unchanged": {
+              "accuracy": 0.9962250000000001,
+              "cost": 13.546100000000001,
+              "gain": 0.00737500000000002
+            }
+          },
+          "name": "night_stop",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.08616808867895952,
+            18.9775,
+            "night_stop"
+          ],
+          "stress_peak": 18.3815,
+          "stress_supported": 0,
+          "utility": 0.08616808867895952,
+          "weighted_gain": 0.089018125,
+          "worst_mean": 18.9775
+        },
+        {
+          "downside": 0.010316552234152648,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9512291666666667,
+              "cost": 15.329666666666666,
+              "gain": 0.03102083333333332
+            },
+            "independent": {
+              "accuracy": 0.8887124999999999,
+              "cost": 14.494775,
+              "gain": 0.6519874999999999
+            },
+            "intermittent": {
+              "accuracy": 0.9311875,
+              "cost": 15.87353125,
+              "gain": 0.02170312499999999
+            },
+            "primary": {
+              "accuracy": 0.96771875,
+              "cost": 14.35696875,
+              "gain": 0.03417187499999998
+            },
+            "transfer": {
+              "accuracy": 0.97026875,
+              "cost": 14.576325,
+              "gain": 0.030556250000000014
+            },
+            "unchanged": {
+              "accuracy": 0.990975,
+              "cost": 12.46985,
+              "gain": 0.0021250000000000435
+            }
+          },
+          "name": "night_stake",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.08364816505137991,
+            19.445,
+            "night_stake"
+          ],
+          "stress_peak": 19.173,
+          "stress_supported": 0,
+          "utility": 0.08364816505137991,
+          "weighted_gain": 0.08725895833333333,
+          "worst_mean": 19.445
+        },
+        {
+          "downside": 0.022382619163650176,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9399687499999999,
+              "cost": 15.348791666666665,
+              "gain": 0.01976041666666666
+            },
+            "independent": {
+              "accuracy": 0.8807750000000001,
+              "cost": 14.51325,
+              "gain": 0.64405
+            },
+            "intermittent": {
+              "accuracy": 0.9291874999999999,
+              "cost": 15.777968750000001,
+              "gain": 0.019703124999999988
+            },
+            "primary": {
+              "accuracy": 0.935046875,
+              "cost": 14.17553125,
+              "gain": 0.0014999999999999875
+            },
+            "transfer": {
+              "accuracy": 0.928475,
+              "cost": 14.3445,
+              "gain": -0.011237499999999994
+            },
+            "unchanged": {
+              "accuracy": 0.955675,
+              "cost": 12.12555,
+              "gain": -0.033174999999999975
+            }
+          },
+          "name": "night_shrink",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.05208493745938911,
+            18.896,
+            "night_shrink"
+          ],
+          "stress_peak": 19.022,
+          "stress_supported": 0,
+          "utility": 0.05208493745938911,
+          "weighted_gain": 0.05991885416666667,
+          "worst_mean": 18.896
+        }
+      ],
+      "screening_cost_clear": true
+    },
+    "200:2": {
+      "pick": "night_stake",
+      "ranking": [
+        {
+          "downside": 0.0065768444418657125,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9644270833333333,
+              "cost": 15.811708333333334,
+              "gain": 0.02903124999999999
+            },
+            "independent": {
+              "accuracy": 0.8668250000000001,
+              "cost": 15.4699,
+              "gain": 0.6950625
+            },
+            "intermittent": {
+              "accuracy": 0.95021875,
+              "cost": 16.4934375,
+              "gain": 0.022609374999999987
+            },
+            "primary": {
+              "accuracy": 0.971078125,
+              "cost": 15.13709375,
+              "gain": 0.029109374999999993
+            },
+            "transfer": {
+              "accuracy": 0.9667395833333333,
+              "cost": 15.9943125,
+              "gain": 0.023770833333333335
+            },
+            "unchanged": {
+              "accuracy": 0.985,
+              "cost": 14.599499999999999,
+              "gain": 0.0012500000000000104
+            }
+          },
+          "name": "night_stake",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.08610539611201366,
+            19.642,
+            "night_stake"
+          ],
+          "stress_peak": 19.7245,
+          "stress_supported": 0,
+          "utility": 0.08610539611201366,
+          "weighted_gain": 0.08840729166666667,
+          "worst_mean": 19.642
+        },
+        {
+          "downside": 0.008600650638541832,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9606145833333333,
+              "cost": 15.641854166666667,
+              "gain": 0.02521875
+            },
+            "independent": {
+              "accuracy": 0.8731249999999999,
+              "cost": 14.72215,
+              "gain": 0.7013625
+            },
+            "intermittent": {
+              "accuracy": 0.942671875,
+              "cost": 16.16078125,
+              "gain": 0.015062500000000006
+            },
+            "primary": {
+              "accuracy": 0.965015625,
+              "cost": 14.17284375,
+              "gain": 0.023046875000000022
+            },
+            "transfer": {
+              "accuracy": 0.96084375,
+              "cost": 15.434583333333334,
+              "gain": 0.017874999999999985
+            },
+            "unchanged": {
+              "accuracy": 0.985,
+              "cost": 14.184916666666666,
+              "gain": 0.0012499999999999734
+            }
+          },
+          "name": "night_stop",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.08189320977651035,
+            18.9655,
+            "night_stop"
+          ],
+          "stress_peak": 18.5175,
+          "stress_supported": 0,
+          "utility": 0.08189320977651035,
+          "weighted_gain": 0.0849034375,
+          "worst_mean": 18.9655
+        },
+        {
+          "downside": 0.025789203318685516,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9330833333333333,
+              "cost": 14.2984375,
+              "gain": -0.0023125000000000042
+            },
+            "independent": {
+              "accuracy": 0.8666125000000001,
+              "cost": 14.98655,
+              "gain": 0.69485
+            },
+            "intermittent": {
+              "accuracy": 0.924515625,
+              "cost": 15.03240625,
+              "gain": -0.0030937500000000062
+            },
+            "primary": {
+              "accuracy": 0.926828125,
+              "cost": 13.2991875,
+              "gain": -0.015140625000000005
+            },
+            "transfer": {
+              "accuracy": 0.9163854166666666,
+              "cost": 14.26525,
+              "gain": -0.02658333333333333
+            },
+            "unchanged": {
+              "accuracy": 0.9482083333333334,
+              "cost": 13.143333333333333,
+              "gain": -0.03554166666666666
+            }
+          },
+          "name": "night_shrink",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.04295096633846007,
+            18.488,
+            "night_shrink"
+          ],
+          "stress_peak": 18.631,
+          "stress_supported": 0,
+          "utility": 0.04295096633846007,
+          "weighted_gain": 0.0519771875,
+          "worst_mean": 18.488
+        }
+      ],
+      "screening_cost_clear": true
+    },
+    "200:3": {
+      "pick": "night_shrink",
+      "ranking": [
+        {
+          "downside": 0.002317140613989587,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9948541666666667,
+              "cost": 10.312770833333333,
+              "gain": -0.0019583333333333397
+            },
+            "independent": {
+              "accuracy": 0.9854499999999999,
+              "cost": 10.692225,
+              "gain": 0.2247875
+            },
+            "intermittent": {
+              "accuracy": 0.9929375,
+              "cost": 10.93434375,
+              "gain": -0.0027500000000000163
+            },
+            "primary": {
+              "accuracy": 0.9965468749999999,
+              "cost": 9.56515625,
+              "gain": 0.00010937499999999489
+            },
+            "transfer": {
+              "accuracy": 0.9965520833333333,
+              "cost": 10.051333333333334,
+              "gain": -0.00035416666666668317
+            },
+            "unchanged": {
+              "accuracy": 0.9998333333333332,
+              "cost": 8.927666666666667,
+              "gain": -8.333333333336117e-05
+            }
+          },
+          "name": "night_shrink",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.0211422299517703,
+            18.614,
+            "night_shrink"
+          ],
+          "stress_peak": 18.8855,
+          "stress_supported": 0,
+          "utility": 0.0211422299517703,
+          "weighted_gain": 0.021953229166666654,
+          "worst_mean": 18.614
+        },
+        {
+          "downside": 0.000477522087185509,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9968958333333333,
+              "cost": 11.416854166666667,
+              "gain": 8.333333333333341e-05
+            },
+            "independent": {
+              "accuracy": 0.9638,
+              "cost": 12.164225,
+              "gain": 0.20313749999999997
+            },
+            "intermittent": {
+              "accuracy": 0.99553125,
+              "cost": 12.1030625,
+              "gain": -0.00015625000000001055
+            },
+            "primary": {
+              "accuracy": 0.9975,
+              "cost": 10.93075,
+              "gain": 0.001062499999999994
+            },
+            "transfer": {
+              "accuracy": 0.9975312500000001,
+              "cost": 11.470125000000001,
+              "gain": 0.0006249999999999959
+            },
+            "unchanged": {
+              "accuracy": 0.9998333333333335,
+              "cost": 10.194083333333333,
+              "gain": -8.333333333332416e-05
+            }
+          },
+          "name": "night_stake",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.020566408936151734,
+            19.4785,
+            "night_stake"
+          ],
+          "stress_peak": 19.2055,
+          "stress_supported": 0,
+          "utility": 0.020566408936151734,
+          "weighted_gain": 0.02073354166666666,
+          "worst_mean": 19.4785
+        },
+        {
+          "downside": 0.006840360176463666,
+          "groups": {
+            "challenge": {
+              "accuracy": 0.9913020833333333,
+              "cost": 10.5291875,
+              "gain": -0.005510416666666675
+            },
+            "independent": {
+              "accuracy": 0.973625,
+              "cost": 9.831675,
+              "gain": 0.2129625
+            },
+            "intermittent": {
+              "accuracy": 0.987328125,
+              "cost": 11.327125,
+              "gain": -0.008359375000000016
+            },
+            "primary": {
+              "accuracy": 0.9959375,
+              "cost": 8.932375,
+              "gain": -0.0005000000000000143
+            },
+            "transfer": {
+              "accuracy": 0.9964895833333333,
+              "cost": 9.597041666666668,
+              "gain": -0.000416666666666667
+            },
+            "unchanged": {
+              "accuracy": 0.9999166666666667,
+              "cost": 7.9645,
+              "gain": 0.0
+            }
+          },
+          "name": "night_stop",
+          "overruns": 0,
+          "rank": [
+            false,
+            0,
+            -0.01728181143823771,
+            17.9855,
+            "night_stop"
+          ],
+          "stress_peak": 18.016,
+          "stress_supported": 0,
+          "utility": 0.01728181143823771,
+          "weighted_gain": 0.019675937499999994,
+          "worst_mean": 17.9855
+        }
+      ],
+      "screening_cost_clear": true
+    }
+  },
+  "eligible_for_ci": false,
+  "main_registration": "d2a7ce970ac4e1879c27a5c10fd90ac1c03ca9d0b2d3a2f9c3863a146d449686",
+  "main_report": "d3f59eedf901cf61fa0baa3ace1e73f35212045a2aa7cb906faa717cf9d26d70",
+  "policies": {
+    "night_shrink": {
+      "100:2": "7d180d6878f2ab2a479469d733356f5a4bfe25a4db46559e26c106e502f5d1df",
+      "100:3": "63ba52853f2766b96b9c91fd85aac4235f8be5b299328525ee1bf7f8792a9da0",
+      "200:2": "f4c74cdde2d5d4a07fe01de34cab2eb53d36bcb7a8d93f7d06dab3ec2ab0eeeb",
+      "200:3": "902c85c68dae546ac3b0020958332413148f6945f060f89ee21bb6c430c61690"
+    },
+    "night_stake": {
+      "100:2": "72e49435e58fa05622e4b235b16109081071d0c9ec75766386976e5719f9c7ea",
+      "100:3": "8003291a95148e03d09150ba988e4fd3e451694837cd139eaef371c502755f84",
+      "200:2": "a0bacdc6b0bbdfd2e93f3bd9cbbe610c45209fa41ab071d813ad258a47b5b542",
+      "200:3": "51c02bc085936a6b27c61fa77c0e72b063f5d6837f29d4954478017475adaad4"
+    },
+    "night_stop": {
+      "100:2": "61701ec21ed0d218451286c3020631a290f72173d69cbacdc30f364bd9252871",
+      "100:3": "8c47dfeaa59e2559e60bb181af4a980a6d57a461edafdc16614f2ee1e906c06a",
+      "200:2": "5c262cda001edb981e14bd7dfd2bf3678da5df3adf0e37b5b4cb3e67e9e9463a",
+      "200:3": "dd8877964ebf3ba78fac75197792323e934c2ed9bf2bf8b9349ead221f623345"
+    },
+    "v21": {
+      "100:2": "d503741dcd443e45bd7a2941e4ac0b1be2eb2b05c6895fa041b47eb98c3919d2",
+      "100:3": "e68beb365e5929040a6af9d6a83b3a469dc5a01cd66fb192be06f0e982d0987c",
+      "200:2": "1cd04bbf7b7f7c66f31d3e8bb35c61cdbd78c0908fa07859c30884a216b88033",
+      "200:3": "97e72fefdb01d0fe03d7b9192e6ecbfc8189dba0b09c0c0ed9d2106faafb63d9"
+    }
+  },
+  "seed": "1fd5eade9a5d958774be9a4ab8d4aaf563514f061a44fdb2295c139fc2641f5d",
+  "sources": {
+    "bench/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bench/centered_compare.py": "6672187778b0009639a706d37966c179747a9580df0c091c533521b21ed4f0e4",
+    "bench/centered_confirmation.py": "bdb246e10b4b467d7590bd81183f9abbce57f3d76e77376e8daa07037e45876a",
+    "bench/centered_dev.py": "e1b5c5f7ff59aba91423da6f3998108979c693d3b84fb7c2e472e3046d16745c",
+    "bench/centered_environment.json": "49e6dff2ba674e2be1a464632e1ca04805c778e6c7ba0e38b2ae256201ea33db",
+    "bench/centered_lock.json": "c812165a41917f1b65cee8e7907e9dbbdf8b36b37b36680b6c76d4259c1bc3eb",
+    "bench/centered_paths.py": "fc060b3023175caff293ee6cad5f5ffce31ee106ac03e7c06afd74f9e7b35ae9",
+    "bench/centered_rebuild.py": "5def69103251e7b3ee7322acd6dd6af5ba322b83a085187fc204af33b6615e78",
+    "bench/centered_round.py": "0c334f56ecafd69c86f89be86ac7fa0e1342ae645a26f8b5dde23fd83e7b9cce",
+    "bench/centered_worlds.py": "363a3fd1ae0b61533cc252b82bef710556b4dcd130347905a800e9ab8a42f715",
+    "bench/night_eval.py": "1c44088bf4fdaf9d0bda60cedb20f1c04ef0bf5a3b71f55d527268cebb9d5223",
+    "bench/night_eval_cells.py": "40d5e81acf0831efe016597249ef3003624167babebb46c9b7d2c1c6b5e286eb",
+    "bench/night_eval_stats.py": "201df7e1be1c03c5d8690eacba745f4eea7182700dd2710a346ae95690717032",
+    "bench/night_k10.py": "f04f3f7647d576b23ab38b588fbd7af2f530e978cdb830385a59fde2bcdc32cc",
+    "bench/night_shrink.py": "3ddc5815eba141442c530d48864752a7428b39e61f05a033e690fc23efceedde",
+    "bench/night_shrink_paths.py": "9e4006682d3a88158186d661c1ba12cfb87f6adf659a5ee0693c6a964d161d9f",
+    "bench/night_stake.py": "28f836b938f25269af7125a4296b0e0237606e368ea271217d5187454770b05a",
+    "bench/night_stake_lock.json": "b5d67aa6b3a1449a39cb285f4563c0afd60484c8363526eb90005d80f41eec73",
+    "bench/night_stake_paths.py": "991e33458c47c766807a75d1107422d91e5a5b3f0d0c43dbd7163c9ff45e2535",
+    "bench/night_stop.py": "a97e502db4e4700787878b5402df24ed5e1e3e75bd4985c792b5aad7c2d9dfc6",
+    "bench/night_stop_lock.json": "7f352360fc07984b7772dc14609b5e7ea2c06d13e97280ef8e619481bbbb2d2a",
+    "bench/night_stop_model.py": "21d0e6c4ff18e57d79d7c8ac26ba19bb1641de5d131ee3561c7f928ba5c8924a",
+    "bench/night_stop_paths.py": "ac4944e1a2863487c8b6e606a71625c4cbb3430fc2cc39a8554ce91520c160fb",
+    "bench/sparse_arrays.py": "c98d8c99a5a9402827f00efe1c0736274f9b4cd46312bffe7e3baa9c9c5ac213",
+    "bench/sparse_clinc_panel.json": "a31e5ab15f78df8a22f1411d3de7f510806fd390c7746031504784e809ac586a",
+    "bench/tuned/__init__.py": "9551a1a63a183177e20e1113a155fdc595b18605f2ee3c834596175aa15a1f92",
+    "bench/tuned/analysis.py": "a4c37b54aa933d3ec0fd4d4668715da937b1a713f23c43d2312793eb0e8f708d",
+    "bench/tuned/archive.py": "b5c121176628fa084597701f1ee7d82d64b623c7610f2f2eca5bb8d05f9702cf",
+    "bench/tuned/competitor.py": "fa6e82853c57ef89e2e19caae00278eb925f9d08c09485e28644b617ff6d0e2b",
+    "bench/tuned/fast_validator.py": "9d8055e6d2343862d8fa4d2c4b924d7d41e51214fb419e46ba04426c006cad21",
+    "bench/tuned/policies.py": "7d1c173af0b7f2d87f5fabb3508e628ea345a57bfcff3f0de1b4e2fec06c3824",
+    "bench/tuned/worlds.py": "3489f402c719267e9de6e5c1ead3451d20365da5f3262eb115f7773d55de0cae",
+    "bench/tuned_history.py": "17af5246181e1678bbef24a2eebbf47af0e99f95ca1a7cca8ef954638ca55b11",
+    "bench/tuned_policy.py": "adc6c3fcda51625631d05e12b70cb3267795a19131ccfbcb47d6e188e2de14d4",
+    "bench/v21.py": "0ef4cf2d018327b13de451678744254e9800f8d9e1cf54b7b7a61306d1bd26be",
+    "bench/v21_compare.py": "94f9a1ac096462f537264bf8faa3c00f147f2bd853e25264a0fdd2b8ddc9f41b",
+    "bench/v21_paths.py": "9a27e41576035aca5643a0243b35747691743b54e8f96290487ca30438a0809f",
+    "bench/v21_worlds.py": "ce334df048de3efb1d25793a0e135046d40f0150136e448595e507b9ee39157f",
+    "bench/v8_calibration.json": "24715da722ffb494397aa3dd98eb929abcda7099ad6b6fddc8d0be79610c2d67",
+    "bench/v8_calibration.py": "9285e4c59929def102d41c30fb437cec292fde7b7ee57ffb44dce667c09fc3af",
+    "bench/v8_comparators.py": "7570d51c5dc8427fbf10b3599fe449c4ab2852338cd42bc30288e8962dc55b52",
+    "bench/v8_compare.py": "bd6e40e8333bf8041fcd50e8c17855bacf68c4b0e55d5b2d8492888fcc5d16ec",
+    "bench/v8_lock.json": "004056dc5a95b03678581cfc4ff075c2bba95b71651332419ce63dc2bf896577",
+    "bench/v8_paths.py": "b26ef9465d7e057798ef382647dbc1f79603d528ddba8fae80c2897b3e706324",
+    "bench/v8_release.py": "2b8414f68382ad4adce576bbfa1c89f3dc749f04bded09451d0b72c98608d5af",
+    "src/arci/__init__.py": "f543f84a05a2b6c8d5efbd2c79c2231b5792b1d8caceb82c7efc1a394f09b9e9",
+    "src/arci/_v8_tables.py": "11ba9b659623f64ebe0565680e86b482e9c6cc029825afe36a4badb399a41552",
+    "src/arci/bellman.py": "3687c1efadd1819381ac8b4962e25f2624239fc53471d06ea287349f89d95842",
+    "src/arci/centered.py": "cbdb5b95d61e53ab58856b50e62dd5a06856026cb4b0d88d3e4cc694981f8603",
+    "src/arci/centered_v2.py": "4971edbed99e591d9eb45553a7872af971a54743c1695e31cc6ed18a92ef50f6",
+    "src/arci/change_interval.py": "b229d39c0b9f067f74be1f1dbe55a19b05cb90c292f4798b8143d182f7d39fb3",
+    "src/arci/change_rule.py": "f5ea1a63f93817ad42f9e726d11be416eef6879a4173f011396285c4c1fafdb8",
+    "src/arci/change_tuned.py": "950c1fa94b474e288780901b8c2e4aa52cbb90a997eae476c7a2495cb7e22301",
+    "src/arci/hashing.py": "230d847e80c1be05c90e06921e2c0222016390a523565e69c1da832e1a62cfb3",
+    "src/arci/outcome_report.py": "a15118b08d74caed36b1407bad5d76ff5b56d8210bfddd1a975baeacb2057426",
+    "src/arci/outcome_schema.py": "70f7deda58675f0f767f455ebf2ca56a61857488ea8c3aea1ce5d4a7b9f870ec",
+    "src/arci/outcomes.py": "b31bd91893e7d0a5998922d864f19e7f37b118062b54b8a35e85ebac9e230ad6",
+    "src/arci/per_task.py": "86ecd829386eb4975bc3b6bfcdd18720ab8b302a26d3434bae0d331668d15c6c",
+    "src/arci/plan_change_interval.py": "8a3c5c1826fbdc276e2739333c60a2872d7d37ecbdaa659de4ed6b80404d0f3e",
+    "src/arci/schedule.py": "4bdb13af11ffb3b33f5e354b43cc1ee87c84ace76948ed154b7737f80c89b2fc",
+    "src/arci/schema.py": "d7008ccc518a2e81af8d24776886fd6a03eabb615e0c27553a1fff7bc63d5756",
+    "src/arci/sparse.py": "6f0347e2f8fecaec8d1e11f237956e9221c4aef263cc9c181f9745fe44da7b14",
+    "src/arci/suite_gate.py": "919cb1a53d185d5dcefc6b9db7aabc1a603f4da9f62390f13f0d4ca158c752cb",
+    "src/arci/suite_schedule.py": "ae6d310a264b4f0b7924611792dafdc4105065543dbf4a6e36363ddd329ab493",
+    "src/arci/suite_schema.py": "b84dc2245074544a26df7a6ca38027bf739a561efea5487e1412ce7be47557b0",
+    "src/arci/suite_stats.py": "038073b754d06e9b3bdb26c473265f0e70daede0ad2f08887ef7613391f8407c"
+  },
+  "stress_registration": "4dfbff488e4404c258194983a9c794dfd63f32fee6a12da8f15db134e052cd8b",
+  "stress_report": "3c6eb0755f3dc47e1d6f40c985685d879d2010a2635d60473d09ceb8190a331b",
+  "version": "night-selection/1"
+}

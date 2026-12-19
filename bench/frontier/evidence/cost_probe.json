@@ -1,0 +1,122 @@
+{
+  "draws": 24000,
+  "qualified": false,
+  "sections": {
+    "historical": {
+      "cells": {
+        "86": {
+          "expected_upper": 19.65869047907623,
+          "natural": 19.23225,
+          "quiet": 186,
+          "room": 4034,
+          "squares": 10183800,
+          "total": 461574
+        }
+      },
+      "compatible": 17469,
+      "hot_upper": 6.309494958344509e-06,
+      "local_upper": 0.04430940039255627,
+      "prefixes": 115200,
+      "stable": 1859
+    },
+    "other": {
+      "cells": {
+        "244": {
+          "expected_upper": 19.328170077619056,
+          "natural": 18.909416666666665,
+          "quiet": 0,
+          "room": 0,
+          "squares": 10088224,
+          "total": 453826
+        },
+        "357": {
+          "expected_upper": 19.204836744285725,
+          "natural": 18.786083333333334,
+          "quiet": 0,
+          "room": 0,
+          "squares": 10459104,
+          "total": 450866
+        }
+      },
+      "compatible": 28441,
+      "hot_upper": 9.589488405774628e-09,
+      "local_upper": 0.00420634003058251,
+      "prefixes": 406400,
+      "stable": 2666
+    },
+    "stress": {
+      "cells": {
+        "136": {
+          "expected_upper": 19.446355062683534,
+          "natural": 19.024583333333332,
+          "quiet": 0,
+          "room": 0,
+          "squares": 11135864,
+          "total": 456590
+        },
+        "154": {
+          "expected_upper": 19.4975217293502,
+          "natural": 19.07575,
+          "quiet": 0,
+          "room": 0,
+          "squares": 9946160,
+          "total": 457818
+        },
+        "231": {
+          "expected_upper": 19.655688396016867,
+          "natural": 19.233916666666666,
+          "quiet": 0,
+          "room": 0,
+          "squares": 11632752,
+          "total": 461614
+        },
+        "317": {
+          "expected_upper": 19.77068839601687,
+          "natural": 19.348916666666668,
+          "quiet": 0,
+          "room": 0,
+          "squares": 11110096,
+          "total": 464374
+        },
+        "333": {
+          "expected_upper": 19.6812717293502,
+          "natural": 19.2595,
+          "quiet": 0,
+          "room": 0,
+          "squares": 10386368,
+          "total": 462228
+        },
+        "364": {
+          "expected_upper": 19.953331486129702,
+          "natural": 18.88675,
+          "quiet": 23885,
+          "room": 527984,
+          "squares": 10569192,
+          "total": 453282
+        },
+        "405": {
+          "expected_upper": 19.611771729350203,
+          "natural": 19.19,
+          "quiet": 0,
+          "room": 0,
+          "squares": 10658224,
+          "total": 460560
+        },
+        "45": {
+          "expected_upper": 19.3812717293502,
+          "natural": 18.9595,
+          "quiet": 0,
+          "room": 0,
+          "squares": 10975840,
+          "total": 455028
+        }
+      },
+      "compatible": 85968,
+      "hot_upper": 7.943902100971106e-05,
+      "local_upper": 0.029310422593692393,
+      "prefixes": 345600,
+      "stable": 8146
+    }
+  },
+  "tail": 0.0029411764705882353
+}

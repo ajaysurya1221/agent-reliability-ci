@@ -1,0 +1,750 @@
+{
+  "corrected_synthetic": {
+    "0.005": {
+      "boundary": {
+        "mean_launches": 18.1496,
+        "n": 10000,
+        "n_block": 80,
+        "n_pass": 147,
+        "p95": 37
+      },
+      "loss_2m": {
+        "mean_launches": 18.1504,
+        "n": 10000,
+        "n_block": 9630,
+        "n_pass": 0,
+        "p95": 31
+      },
+      "unchanged": {
+        "mean_launches": 10.453,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 10000,
+        "p95": 13
+      }
+    },
+    "0.01": {
+      "boundary": {
+        "mean_launches": 18.9588,
+        "n": 10000,
+        "n_block": 100,
+        "n_pass": 130,
+        "p95": 39
+      },
+      "loss_2m": {
+        "mean_launches": 18.5614,
+        "n": 10000,
+        "n_block": 9390,
+        "n_pass": 0,
+        "p95": 33
+      },
+      "unchanged": {
+        "mean_launches": 11.3218,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 9999,
+        "p95": 17
+      }
+    },
+    "0.015": {
+      "boundary": {
+        "mean_launches": 19.146,
+        "n": 10000,
+        "n_block": 132,
+        "n_pass": 152,
+        "p95": 39
+      },
+      "loss_2m": {
+        "mean_launches": 19.0184,
+        "n": 10000,
+        "n_block": 9021,
+        "n_pass": 0,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 12.4832,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 9991,
+        "p95": 21
+      }
+    },
+    "0.02": {
+      "boundary": {
+        "mean_launches": 19.2172,
+        "n": 10000,
+        "n_block": 134,
+        "n_pass": 131,
+        "p95": 39
+      },
+      "loss_2m": {
+        "mean_launches": 18.8612,
+        "n": 10000,
+        "n_block": 8503,
+        "n_pass": 0,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 14.0084,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 9967,
+        "p95": 25
+      }
+    },
+    "0.03": {
+      "boundary": {
+        "mean_launches": 17.943,
+        "n": 10000,
+        "n_block": 161,
+        "n_pass": 164,
+        "p95": 35
+      },
+      "loss_2m": {
+        "mean_launches": 18.116,
+        "n": 10000,
+        "n_block": 7375,
+        "n_pass": 0,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 17.3098,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 9818,
+        "p95": 31
+      }
+    },
+    "0.04": {
+      "boundary": {
+        "mean_launches": 15.7212,
+        "n": 10000,
+        "n_block": 126,
+        "n_pass": 173,
+        "p95": 31
+      },
+      "loss_2m": {
+        "mean_launches": 17.622,
+        "n": 10000,
+        "n_block": 6433,
+        "n_pass": 1,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 18.5788,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 9383,
+        "p95": 35
+      }
+    },
+    "0.05": {
+      "boundary": {
+        "mean_launches": 14.5372,
+        "n": 10000,
+        "n_block": 170,
+        "n_pass": 180,
+        "p95": 29
+      },
+      "loss_2m": {
+        "mean_launches": 16.9144,
+        "n": 10000,
+        "n_block": 5686,
+        "n_pass": 1,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 18.963,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 8532,
+        "p95": 35
+      }
+    },
+    "0.06": {
+      "boundary": {
+        "mean_launches": 13.4748,
+        "n": 10000,
+        "n_block": 139,
+        "n_pass": 185,
+        "p95": 29
+      },
+      "loss_2m": {
+        "mean_launches": 16.4952,
+        "n": 10000,
+        "n_block": 4988,
+        "n_pass": 0,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 18.6278,
+        "n": 10000,
+        "n_block": 1,
+        "n_pass": 7521,
+        "p95": 35
+      }
+    },
+    "0.08": {
+      "boundary": {
+        "mean_launches": 12.391,
+        "n": 10000,
+        "n_block": 177,
+        "n_pass": 176,
+        "p95": 29
+      },
+      "loss_2m": {
+        "mean_launches": 15.8378,
+        "n": 10000,
+        "n_block": 4233,
+        "n_pass": 0,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 17.6218,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 5948,
+        "p95": 35
+      }
+    },
+    "0.1": {
+      "boundary": {
+        "mean_launches": 11.8774,
+        "n": 10000,
+        "n_block": 178,
+        "n_pass": 174,
+        "p95": 29
+      },
+      "loss_2m": {
+        "mean_launches": 15.1888,
+        "n": 10000,
+        "n_block": 3682,
+        "n_pass": 3,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 15.9798,
+        "n": 10000,
+        "n_block": 0,
+        "n_pass": 4693,
+        "p95": 35
+      }
+    },
+    "0.12": {
+      "boundary": {
+        "mean_launches": 11.4808,
+        "n": 10000,
+        "n_block": 165,
+        "n_pass": 179,
+        "p95": 27
+      },
+      "loss_2m": {
+        "mean_launches": 14.7728,
+        "n": 10000,
+        "n_block": 3156,
+        "n_pass": 2,
+        "p95": 35
+      },
+      "unchanged": {
+        "mean_launches": 15.1126,
+        "n": 10000,
+        "n_block": 2,
+        "n_pass": 3910,
+        "p95": 35
+      }
+    }
+  },
+  "matched_cells": 63,
+  "max_mean": 19.692,
+  "original": {
+    "historical": {
+      "an-tool-rank1": {
+        "boundary": {
+          "mean_launches": 18.493,
+          "n": 4000,
+          "n_block": 33,
+          "n_pass": 57,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.5985,
+          "n": 4000,
+          "n_block": 3816,
+          "n_pass": 0,
+          "p95": 33
+        },
+        "unchanged": {
+          "mean_launches": 10.9005,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 4000,
+          "p95": 15
+        }
+      },
+      "an-tool-rank101": {
+        "boundary": {
+          "mean_launches": 19.037,
+          "n": 4000,
+          "n_block": 47,
+          "n_pass": 61,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.719,
+          "n": 4000,
+          "n_block": 3767,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 11.419,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 4000,
+          "p95": 17
+        }
+      },
+      "an-tool-rank201": {
+        "boundary": {
+          "mean_launches": 19.283,
+          "n": 4000,
+          "n_block": 54,
+          "n_pass": 61,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.8635,
+          "n": 4000,
+          "n_block": 3569,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 12.524,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3996,
+          "p95": 21
+        }
+      },
+      "an-tool-rank301": {
+        "boundary": {
+          "mean_launches": 19.5535,
+          "n": 4000,
+          "n_block": 78,
+          "n_pass": 75,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.6405,
+          "n": 4000,
+          "n_block": 3438,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 13.263,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3993,
+          "p95": 23
+        }
+      },
+      "an-tool-rank401": {
+        "boundary": {
+          "mean_launches": 18.9745,
+          "n": 4000,
+          "n_block": 49,
+          "n_pass": 59,
+          "p95": 37
+        },
+        "loss_2m": {
+          "mean_launches": 18.8725,
+          "n": 4000,
+          "n_block": 3320,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 15.0115,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3983,
+          "p95": 27
+        }
+      },
+      "oa-tool-rank1": {
+        "boundary": {
+          "mean_launches": 13.091,
+          "n": 4000,
+          "n_block": 57,
+          "n_pass": 35,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 16.7,
+          "n": 4000,
+          "n_block": 1895,
+          "n_pass": 0,
+          "p95": 37
+        },
+        "unchanged": {
+          "mean_launches": 19.4715,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 2934,
+          "p95": 37
+        }
+      },
+      "oa-tool-rank101": {
+        "boundary": {
+          "mean_launches": 16.9315,
+          "n": 4000,
+          "n_block": 174,
+          "n_pass": 177,
+          "p95": 33
+        },
+        "loss_2m": {
+          "mean_launches": 15.9045,
+          "n": 4000,
+          "n_block": 2535,
+          "n_pass": 1,
+          "p95": 33
+        },
+        "unchanged": {
+          "mean_launches": 17.0635,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3633,
+          "p95": 33
+        }
+      },
+      "oa-tool-rank201": {
+        "boundary": {
+          "mean_launches": 13.1195,
+          "n": 4000,
+          "n_block": 42,
+          "n_pass": 47,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 16.8485,
+          "n": 4000,
+          "n_block": 1940,
+          "n_pass": 1,
+          "p95": 37
+        },
+        "unchanged": {
+          "mean_launches": 19.163,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3000,
+          "p95": 37
+        }
+      },
+      "oa-tool-rank301": {
+        "boundary": {
+          "mean_launches": 14.406,
+          "n": 4000,
+          "n_block": 42,
+          "n_pass": 62,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 17.3285,
+          "n": 4000,
+          "n_block": 2221,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 19.285,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3431,
+          "p95": 35
+        }
+      },
+      "oa-tool-rank401": {
+        "boundary": {
+          "mean_launches": 14.324,
+          "n": 4000,
+          "n_block": 30,
+          "n_pass": 38,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 17.818,
+          "n": 4000,
+          "n_block": 2347,
+          "n_pass": 1,
+          "p95": 37
+        },
+        "unchanged": {
+          "mean_launches": 19.692,
+          "n": 4000,
+          "n_block": 0,
+          "n_pass": 3651,
+          "p95": 37
+        }
+      }
+    },
+    "synthetic": {
+      "0.005": {
+        "boundary": {
+          "mean_launches": 18.1376,
+          "n": 10000,
+          "n_block": 74,
+          "n_pass": 156,
+          "p95": 37
+        },
+        "loss_2m": {
+          "mean_launches": 18.2476,
+          "n": 10000,
+          "n_block": 9607,
+          "n_pass": 0,
+          "p95": 33
+        },
+        "unchanged": {
+          "mean_launches": 10.453,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 10000,
+          "p95": 13
+        }
+      },
+      "0.01": {
+        "boundary": {
+          "mean_launches": 18.9688,
+          "n": 10000,
+          "n_block": 103,
+          "n_pass": 123,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.3802,
+          "n": 10000,
+          "n_block": 9419,
+          "n_pass": 0,
+          "p95": 33
+        },
+        "unchanged": {
+          "mean_launches": 11.3218,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 9999,
+          "p95": 17
+        }
+      },
+      "0.015": {
+        "boundary": {
+          "mean_launches": 19.1462,
+          "n": 10000,
+          "n_block": 136,
+          "n_pass": 151,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.9772,
+          "n": 10000,
+          "n_block": 9040,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 12.4832,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 9991,
+          "p95": 21
+        }
+      },
+      "0.02": {
+        "boundary": {
+          "mean_launches": 19.2202,
+          "n": 10000,
+          "n_block": 133,
+          "n_pass": 132,
+          "p95": 39
+        },
+        "loss_2m": {
+          "mean_launches": 18.9108,
+          "n": 10000,
+          "n_block": 8486,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 14.0084,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 9967,
+          "p95": 25
+        }
+      },
+      "0.03": {
+        "boundary": {
+          "mean_launches": 17.9352,
+          "n": 10000,
+          "n_block": 168,
+          "n_pass": 161,
+          "p95": 35
+        },
+        "loss_2m": {
+          "mean_launches": 18.0794,
+          "n": 10000,
+          "n_block": 7411,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 17.3098,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 9818,
+          "p95": 31
+        }
+      },
+      "0.04": {
+        "boundary": {
+          "mean_launches": 15.7292,
+          "n": 10000,
+          "n_block": 123,
+          "n_pass": 179,
+          "p95": 31
+        },
+        "loss_2m": {
+          "mean_launches": 17.6634,
+          "n": 10000,
+          "n_block": 6356,
+          "n_pass": 1,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 18.5788,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 9383,
+          "p95": 35
+        }
+      },
+      "0.05": {
+        "boundary": {
+          "mean_launches": 14.532,
+          "n": 10000,
+          "n_block": 171,
+          "n_pass": 180,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 16.9128,
+          "n": 10000,
+          "n_block": 5701,
+          "n_pass": 1,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 18.963,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 8532,
+          "p95": 35
+        }
+      },
+      "0.06": {
+        "boundary": {
+          "mean_launches": 13.4712,
+          "n": 10000,
+          "n_block": 142,
+          "n_pass": 179,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 16.4788,
+          "n": 10000,
+          "n_block": 5081,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 18.6278,
+          "n": 10000,
+          "n_block": 1,
+          "n_pass": 7521,
+          "p95": 35
+        }
+      },
+      "0.08": {
+        "boundary": {
+          "mean_launches": 12.38,
+          "n": 10000,
+          "n_block": 180,
+          "n_pass": 175,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 15.8702,
+          "n": 10000,
+          "n_block": 4279,
+          "n_pass": 0,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 17.6218,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 5948,
+          "p95": 35
+        }
+      },
+      "0.1": {
+        "boundary": {
+          "mean_launches": 11.874,
+          "n": 10000,
+          "n_block": 178,
+          "n_pass": 173,
+          "p95": 29
+        },
+        "loss_2m": {
+          "mean_launches": 15.1836,
+          "n": 10000,
+          "n_block": 3698,
+          "n_pass": 3,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 15.9798,
+          "n": 10000,
+          "n_block": 0,
+          "n_pass": 4693,
+          "p95": 35
+        }
+      },
+      "0.12": {
+        "boundary": {
+          "mean_launches": 11.4792,
+          "n": 10000,
+          "n_block": 165,
+          "n_pass": 180,
+          "p95": 27
+        },
+        "loss_2m": {
+          "mean_launches": 14.7744,
+          "n": 10000,
+          "n_block": 3154,
+          "n_pass": 2,
+          "p95": 35
+        },
+        "unchanged": {
+          "mean_launches": 15.1126,
+          "n": 10000,
+          "n_block": 2,
+          "n_pass": 3910,
+          "p95": 35
+        }
+      }
+    }
+  },
+  "power_means_over_20": 0,
+  "reference": "607f74e5e9626f4b57406b82e6b4ebc83dc1710d3adf97882a480f59f695a9c5"
+}

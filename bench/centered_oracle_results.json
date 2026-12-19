@@ -1,0 +1,26 @@
+{
+  "boundary_laws": 39984,
+  "campaigns": 512,
+  "completed_rounds": 3497,
+  "eligible_for_ci": false,
+  "rounds_and_shifts": {
+    "100:2": [
+      1145,
+      575
+    ],
+    "100:3": [
+      867,
+      361
+    ],
+    "200:2": [
+      937,
+      482
+    ],
+    "200:3": [
+      548,
+      398
+    ]
+  },
+  "seed": 15122026,
+  "shifted_directions": 1816
+}

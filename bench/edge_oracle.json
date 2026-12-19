@@ -1,0 +1,28 @@
+{
+  "edge_predict": {
+    "minimum_factor": "1/16",
+    "partial": 1630,
+    "paths": 512,
+    "policy": "20b7d69faef50a6baf6f82b3ee293afe51b06458861831def7617d1439cf07b2",
+    "updates": 3403,
+    "verdicts": {
+      "BLOCK": 222,
+      "ERROR": 16,
+      "INCONCLUSIVE": 223,
+      "PASS": 51
+    }
+  },
+  "edge_stop": {
+    "minimum_factor": "1/2",
+    "partial": 1584,
+    "paths": 512,
+    "policy": "0787bd4031df70829482868710893465abd8e763a54880db9fde697001a4c195",
+    "updates": 3458,
+    "verdicts": {
+      "BLOCK": 227,
+      "ERROR": 16,
+      "INCONCLUSIVE": 217,
+      "PASS": 52
+    }
+  }
+}

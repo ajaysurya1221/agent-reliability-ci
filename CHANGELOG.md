@@ -11,6 +11,13 @@
   `arci ledger receipt` retrieves a settled debit after a failed publication.
   Keep an independent receipt archive. The hosted Action and default CLI
   behavior are unchanged. [Operating guide and rollout checks](docs/recipes/launch-ledger.md)
+- Added offline research tools for replaying experimental comparisons, auditing
+  Centered v2 and evaluating a successor. The historical rules remain outside the public CLI. See the [research review](bench/CENTERED_REVIEW.md)
+  for transfer results, dependence assumptions and unresolved release gates.
+- Added the opt-in [low-disagreement shadow](docs/recipes/low-disagreement-shadow.md)
+  for enrolled research streams. Bellman passed a synthetic selection screen.
+  Confirmation and independent real-agent qualification remain open. The default
+  check and the published 3.10.0 distribution are unchanged.
 
 ## v3.10.0 (2026-12-13)
 

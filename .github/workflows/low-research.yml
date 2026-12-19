@@ -1,0 +1,200 @@
+name: Low-disagreement research validator
+
+on:
+  pull_request:
+    branches: [codex/launch-ledger-study, codex/low-disagreement, codex/v4-research]
+  push:
+    branches: [codex/low-disagreement, codex/low-frontier, codex/v4-research]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: low-research-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      PYTHONPATH: "src:."
+      GIT_NO_LAZY_FETCH: "1"
+      GIT_NO_REPLACE_OBJECTS: "1"
+    steps:
+      - name: Check out all history including study/gate-2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the frozen files and pinned Gate 2 data
+        run: |
+          gate=9b4f9a02660aadc02500aa3897efb6c45c7c1663
+          git cat-file -e "$gate^{commit}"
+          git cat-file -e "$gate:plan/exec/v2/study/gate-2/HASHES.sha256"
+          sha256sum --quiet -c FROZEN.sha256
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - name: Install the isolated numerical validator and locked lint tools
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: \
+            --require-hashes -r bench/frontier/validator-requirements.txt
+      - name: Check formatting, lint and strict types
+        run: |
+          files=(bench/low_*.py tests/unit/low bench/frontier tests/unit/frontier bench/v4 tests/unit/v4)
+          ruff format --check "${files[@]}"
+          ruff check "${files[@]}"
+          basedpyright "${files[@]}"
+      - name: Witness the first Bellman publication and check the evidence chain
+        run: |
+          date -u +%FT%TZ | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m bench.v4.publication | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Node for an existing Bellman result
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+      - name: Reproduce the public selection on an isolated runner
+        if: hashFiles('bench/v4/evidence/result.json') != ''
+        run: |
+          export BLS_VALIDATOR="$RUNNER_TEMP/arci-bls"
+          python - <<'PY'
+          import base64, hashlib, io, os, pathlib, tarfile, urllib.request
+          packages = [
+              ("curves", "1.9.7", "gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw=="),
+              ("hashes", "1.8.0", "jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="),
+          ]
+          dest = pathlib.Path(os.environ["BLS_VALIDATOR"]) / "node_modules/@noble"
+          dest.mkdir(parents=True)
+          for name, version, expected in packages:
+              url = f"https://registry.npmjs.org/@noble/{name}/-/{name}-{version}.tgz"
+              with urllib.request.urlopen(url, timeout=45) as reply:
+                  raw = reply.read(5000000)
+              if hashlib.sha512(raw).digest() != base64.b64decode(expected):
+                  raise ValueError("changed external verifier package")
+              with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as archive:
+                  archive.extractall(dest, filter="data")
+              (dest / "package").rename(dest / name)
+          PY
+          status=0
+          python -m bench.v4.screen audit --validator "$BLS_VALIDATOR" --workers 3 | tee -a "$RUNNER_TEMP/bellman.log" "$GITHUB_STEP_SUMMARY" || status=$?
+          if [[ "$status" -eq 4 ]]; then
+            echo "::warning::Registered Bellman proposal missed a gate. Retain the incumbent."
+          elif [[ "$status" -ne 0 ]]; then
+            exit "$status"
+          fi
+          if [[ -f bench/v4/SELECTION.md ]]; then
+            digest=$(tail -n 1 "$RUNNER_TEMP/bellman.log" | awk '{print $NF}')
+            python -m bench.v4.reports.selection --digest "$digest" --out "$RUNNER_TEMP/selection.md"
+            cmp "$RUNNER_TEMP/selection.md" bench/v4/SELECTION.md
+          fi
+      - name: Verify the registered validator, panel digest and finite bounds
+        run: |
+          python -c 'from bench.ledger_study import identity; print(identity(False)[0]["registration"])'
+          python -m bench.low_limits --check bench/low_limits.json
+          python -m bench.frontier.payoff
+          python -m bench.frontier.tables
+          python -m bench.frontier.bounds --check bench/frontier/bounds.json
+          python -m bench.frontier.bounds_k10 --check bench/frontier/bounds_k10.json
+          python -m bench.frontier.report bench/frontier/evidence/f_*.json
+      - name: Verify screen integrity and record eligibility separately
+        run: |
+          python -m bench.frontier.beacon.publication | tee -a "$GITHUB_STEP_SUMMARY"
+          # The gate CLI deliberately distinguishes a miss from malformed data.
+          status=0
+          python -m bench.frontier.selection audit || status=$?
+          if [[ "$status" -eq 4 ]]; then
+            echo "::warning::Selection missed a registered constraint. Do not promote."
+          else
+            echo "::error::The frozen rejection must replay with status 4 (got $status)"
+            exit 1
+          fi
+      - name: Audit the fixed development rehearsal
+        run: |
+          python -m bench.v4.rehearsal audit
+          python -m bench.v4.planning --check bench/v4/planning.json
+          python -m bench.v4.confirmation
+          python -m bench.v4.assurance97.gate preflight > "$RUNNER_TEMP/first.json"
+          python -m bench.v4.assurance97.gate preflight > "$RUNNER_TEMP/second.json"
+          cmp "$RUNNER_TEMP/first.json" "$RUNNER_TEMP/second.json"
+          cat "$RUNNER_TEMP/first.json"
+          python -m bench.v4.scoreboard --out "$RUNNER_TEMP/scoreboard.md"
+          cmp "$RUNNER_TEMP/scoreboard.md" bench/v4/SCOREBOARD.md
+      - name: Run the research tests with the installed comparator
+        run: |
+          python -m pytest -q -rs -o addopts= -p no:cacheprovider tests/unit/low tests/unit/frontier tests/unit/v4 | tee "$RUNNER_TEMP/low-tests.log"
+          if grep -q '^SKIPPED ' "$RUNNER_TEMP/low-tests.log"; then
+            echo "::error::The research validator skipped tests"
+            exit 1
+          fi
+      - name: Verify historical scorecards and late signals on the registered Python
+        run: |
+          python -m pytest -q -o addopts= -p no:cacheprovider \
+            tests/unit/planning/test_plan_change.py::test_fx3_late_signal \
+            tests/unit/slack_eval/test_slack_study.py::test_complete_grid_and_multiplicity_without_numerical_extras \
+            tests/unit/centered_bench/test_centered_study.py::test_receipts_account_for_every_draw \
+            tests/unit/centered_review/test_readiness.py::test_research_cannot_promote_itself \
+            tests/unit/next_choice/test_evidence.py::test_reconcile_both_studies_and_tie_breaks \
+            tests/unit/night_shrink/test_archive.py::test_comparison_is_paired_and_disjoint_from_reference \
+            tests/unit/v21/test_comparison.py::test_development_inventory_and_costs \
+            tests/unit/v8_bench/test_scorecard.py::test_published_receipts \
+            tests/unit/v8_validation/test_validation.py::test_reproduce_release
+      - name: Verify each published registration and beacon against current inputs
+        run: |
+          python - <<'PY'
+          from bench import ledger_study as ledger
+          from bench import low_study as study
+
+          # A registration may precede its public beacon. Never accept a
+          # later artifact when a prerequisite is missing or redirected.
+          chain = [
+              study.HERE / name for name in (
+                  "low_selection_registration.json", "low_selection_beacon.json",
+                  "low_selection.json.gz", "low_registration.json",
+                  "low_beacon.json", "low_results.json.gz",
+              )
+          ]
+          present = [path.is_file() for path in chain]
+          if any(p.is_symlink() or p.exists() and not p.is_file() for p in chain):
+              raise ValueError("invalid study artifact")
+          if present != sorted(present, reverse=True):
+              raise ValueError("missing prerequisite for a published study artifact")
+          # Confirmation registration itself checks the full selection summary,
+          # recomputes its winner and binds the two stages to distinct rounds.
+          if present[2] and not present[3]:
+              first = study._read(chain[0])["protocol"]["round"]
+              # Only exercise the ordering guard. No new round is registered.
+              study._selection(first + 1)
+          for stage, i in (("selection", 0), ("confirmation", 3)):
+              if present[i + 1]:
+                  study.identity(stage)
+              elif present[i]:
+                  saved = study._read(chain[i])
+                  rebuilt = study.register(saved["protocol"]["round"], stage)
+                  if ledger.encode(saved) != ledger.encode(rebuilt):
+                      raise ValueError(f"changed {stage} registration")
+          print("Verified published artifacts through", chain[sum(present)-1].name if any(present) else "development")
+          PY
+      - name: Audit the recorded confirmation when published
+        run: |
+          if [[ -f bench/low_results.json.gz ]]; then
+            python -m bench.low_audit bench/low_results.json.gz
+          else
+            echo "Confirmation results pending. No qualification claim."
+          fi
+      - name: Replay only the independent smoke trial
+        run: |
+          python -m bench.low_study run --stage trial --root "$RUNNER_TEMP/low" --workers 2
+          python -m bench.low_study summarize --stage trial --root "$RUNNER_TEMP/low"
+          python -m bench.low_study verify --stage trial --root "$RUNNER_TEMP/low"

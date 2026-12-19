@@ -1,0 +1,101 @@
+export const meta = {
+  name: 'apex-candidates-float',
+  description: 'Float prototypes of two reshaped ARCI candidates (robust size-free, and in-family refit), each adversarially verified',
+  phases: [
+    { title: 'Prototype', detail: 'robust size-free candidate and in-family retirement refit' },
+    { title: 'Verify', detail: 'one adversarial verifier per prototype' },
+  ],
+}
+
+const REPO = '/home/user/agent-reliability-ci'
+const SCR = '/tmp/claude-0/s/647859284058/scratchpad/apex'
+
+const COMMON = [
+  'You are working on ARCI (Agent Reliability CI), repository ' + REPO + ', branch claude/sleepy-pascal-eef9zg. Read AGENTS.md and obey it: no git commands that change state, no network, no new dependencies. In this task you write NOTHING inside the repository: all your files go in the scratch directory named below.',
+  '',
+  'BACKGROUND. ARCI decides PASS / BLOCK / INCONCLUSIVE for a candidate agent version against a baseline using paired rounds over n = 100 or 200 tasks with noninferiority margin m = 2 or 3 points. Per round and direction s (+1 PASS tests "mean loss >= m", -1 BLOCK tests "mean loss <= m") wealth is multiplied by prod_i [1 + s*(a/64)*(D_i + m - u_i)/(1 - s*m)] with D_i = candidate - baseline in {-1,0,1}, one common integer stake a per direction fixed before the round, zero-sum predictable per-task shifts u_i (bench/next_predict.py:project), per-task factor floor 1/64. A verdict needs wealth >= 40. Initial wealth is 1 at 100 tasks and 5/9 (PASS), 4/5 (BLOCK) at 200 tasks, so the bounds are 1/40 per direction at 100 tasks and 1/72 (PASS), 1/50 (BLOCK) at 200 tasks. Validity holds for ANY stake and zero-sum shifts that are fixed before the round from completed rounds only, given conditional independence across tasks and the conditional null at every reached round. Cost = 1 discovery launch + 2 per paired round, at most 20 rounds (41 launches), and the MEAN must be <= 20 launches per workload. The benchmark has 1,084 settings (144 historical whole-round-bootstrap cells, 364 independent synthetic cells, 576 stress cells = 24 panel-designs x 8 shapes x 3 layouts; 432 stress cells are near-margin alternatives at loss 0.5m / 0.75m / 1.25m with and without deterministic balanced swaps of size k = 2mn/100, 144 are exact-margin boundary cells). The comparator K10 is the agentstats 0.14.0 fixed-sample gate with 10 runs per arm and one look.',
+  'The current policy is bench/slack_stop.py (state: bench/slack_stop_state.py, formulas: bench/slack_stop_model.py, fast path: bench/slack_stop_paths.py, description: bench/slack_stop.md, calibration: bench/slack_stop_calibrate.py). Scored result on 99.6M fresh draws: 24.09% vs 20.61% correct on the 432 alternatives; -2.99 points without swaps (-5.02 at 0.75m); one historical cell (transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap) missed the -1 point guard (true gap about -0.82, cost 19.3 launches). The program protocol is bench/APEX_PROTOCOL.md (read it, including the selection rule and the frozen out-of-family suite apex-oof/1).',
+  '',
+  'WHAT IS ALREADY KNOWN (read these reports first; they are the verified state of knowledge): ' + REPO + '/bench/apex_notes/reports/ contains work-prototype.md and verify-prototype.md (a first joint stake-and-stop controller: do NOT repeat it), work-limits-kernel.md, verify-limits-kernel.md, work-review-design-eng.md, verify-review-design-eng.md, work-review-numbers.md, verify-review-numbers.md. Key facts:',
+  '- Table stakes are not a lever under the budget; slack\'s distance-to-go stake formula is about as good. The mixture kernel and round-sum variance are null or negative. Lightening slack\'s variance prior loses power.',
+  '- All measured gain came from stopping and launch allocation. A (theta, v) price table cannot tell workload types apart: the reshaped controller R4 gained +0.85 without swaps but lost 1.1 on historical cells (25 of 144 lose more than 3 points against slack, worst -8.2), and its budget margin was thin. Variant A at matched cost hinted at about +2 points without swaps.',
+  '- slack_stop is co-adapted to the benchmark: about 6,200 fitted integers per design, the swap size k = 2mn/100 is hard-coded in its forecaster (bench/slack_stop_model.py), and its retirement bins baseline pass rate finely enough to name panels. OUTSIDE the benchmark family it breaks the launch budget on ordinary laws: concentrated loss with no swap costs 23.2 launches (an-tool 100:2), a k/2 swap 25.3, one swap pair 25.7, flips 30.0 (oa-tool 200:3); and it trails K10 by up to 31.7 points (an-tool 200:3, k/2 gains).',
+  '- The scratch directory ' + SCR + '/proto/ holds the first prototype (fast-path copy apex_paths.py with exact agreement to bench.slack_stop.score, evaluation scripts apex_eval.py / apex_wide.py over all 1,084 settings with slack and K10 on the same draws, surrogate tables). ' + SCR + '/verify-prototype/ holds an exact sequential replay (v_exact.py) and ' + SCR + '/verify-review-design-eng/ holds outside-family law generators (vsim.py, extra.py). You may copy and adapt any of it into your own directory; do not modify those directories.',
+  '',
+  'ENVIRONMENT.',
+  '- cd ' + REPO + ' && export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src:. && .venv/validator/bin/python -B ...   (Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, agentstats 0.14.0). Do not call uv.',
+  '- Old-study functions that call bench.night_eval.runtime() refuse to run on Linux because of the zlib build string only; patch as in ' + SCR + '/verify_slack.py BEFORE importing other bench modules. Never edit any existing file in the repository.',
+  '- Useful APIs: bench.v21_compare.sources(), bench.night_stress.grid/draw/panel/law, bench.next_eval.grid, bench.night_eval_cells.cells/simulate, bench.sparse_arrays.Design, bench.slack_stop.score and .state, bench.night_k10.score, bench.margin_information.',
+  '- The machine has 4 cores shared with one other agent doing similar work: use at most 2 processes at a time, and keep any one job under about 20 CPU-minutes. The slack fast path does about 11,000 campaigns per second per core.',
+  '- Random streams: every seed is SHA-256 of a domain string that starts with the domain given in your task. Never use the domains "apex/1/development", "apex/1/scored" or "apex-oof/1", and never the seeds of earlier studies. Everything you measure is tuning-stream output, not evidence.',
+  '- Integrity: never tune on bench/slack_scored.json.gz. Compare candidates ONLY at their measured cost on ALL 1,084 settings (a 50-cell comparison misled the first prototype); always report the worst mean launches and the historical cells. Report unfavourable results as plainly as favourable ones.',
+  '- Validity: every stake, shift and stop decision for round t must be a function of completed rounds 1..t-1 and of the discovery information only. Prove it for your prototype with an exact sequential replay on a sample of campaigns (see v_exact.py), and state the result.',
+  '- Time: aim to finish in about 3 hours. Prioritise an honest full-benchmark measurement of your best configuration over exploring many variants.',
+  '',
+  'FINAL MESSAGE: a dense technical report (Markdown): the design in enough detail to re-implement exactly (formulas, every constant, how each constant was chosen and from which data), the number of fitted parameters, the exact commands to reproduce, the key tables, every failure and limitation, and a clear recommendation. No long logs.',
+].join('\n')
+
+const WORK = [
+  {
+    key: 'robust',
+    own: SCR + '/proto-robust/',
+    domain: 'apex-tuning/2/robust',
+    task: [
+      'YOUR TASK: design and measure a ROBUST, SIZE-FREE candidate ("apex_b") on the unchanged proven kernel. The aim is a policy with few parameters, none of them keyed to the benchmark, that holds the 20-launch mean on a wide family of laws and keeps as much of slack_stop\'s benchmark performance as possible. It has three parts.',
+      '',
+      'PART 1 - a size-free forecaster of persistent per-task differences. slack\'s forecaster hard-codes the swap size k = 2mn/100 and panel-like features. Replace it with a rule that learns from completed rounds only, for example an empirical-Bayes shrinkage estimate of each task\'s mean difference E[D_i] from its loss and gain counts, with the amount of shrinkage set from the across-task overdispersion observed so far (strong shrinkage, hence near-zero shifts, when losses look diffuse; weak shrinkage when a few tasks differ persistently). Shifts are then made zero-sum and admissible with bench.next_predict.project. You may use the baseline stability information that slack already uses, but no constant may depend on k, on a panel identity or on a benchmark-specific pass rate. Why this matters: with correct shifts a persistent concentrated change is detected at the likelihood-ratio rate (for one always-failing task in 100 at margin 2, about 1.0 log-wealth units per round at a high stake instead of about 0.3 without shifts), which is both the source of ARCI\'s lead on swap cells and the cure for its budget failures outside the benchmark. Check that reasoning yourself.',
+      'PART 2 - stakes. Keep the form of slack\'s distance-to-go stake (it was shown to be near-optimal under the budget) but make it consistent with your forecaster (the relevant variance is that of the shifted differences). Opening stakes must be cautious when persistent changes are still unknown.',
+      'PART 3 - a low-dimensional retirement rule with the budget held by design. Requirement: mean launches <= 19.6 on every benchmark setting AND on every law of a wide tuning family that you define and FREEZE IN A FILE before measuring your candidate on it. The family ("tuning-wide/1") must be generated from a hyper-prior over laws, not copied from the benchmark or from the apex-oof/1 suite: random panel and design, mean loss anywhere in 0..2m, diffuse or concentrated on a random number of tasks, deterministic or intermittent, with balanced or unbalanced task swaps of random size, random flips, and missing arms; at least 150 laws. The rule should depend on a handful of predictable quantities (round, distance per side, observed growth of log-wealth and its variability, launches spent) and have at most a few dozen parameters per design, set on tuning-wide/1 and simple surrogates, NOT fitted cell by cell to benchmark laws. Note the structural fact to handle: under a nearly deterministic law nobody retires early, so late crossings cannot be paid for by early retirements; the rule must recognise low-variability steady growth and decide by projected rounds to cross.',
+      '',
+      'MEASURE (same draws for apex_b, slack_stop and K10):',
+      '1. All 1,084 benchmark settings x 2,000 campaigns: the group table used in work-prototype.md section 1 (stress no swap, with swap, all 432, no swap at 0.75m, by design, historical, synthetic), mean and worst launches, number of settings over 19.75, historical settings more than 1 point below K10 (re-draw suspects at 20,000), and boundary error rates on exact-margin settings.',
+      '2. tuning-wide/1: worst and mean launches, share of laws over 20 launches, and correct-decision rates against slack and K10 by law type, with K10 at its fixed 20 launches.',
+      '3. Ablations that show where the difference to slack comes from: slack with only the forecaster replaced; slack with only the retirement replaced; both.',
+      '4. The known failing guard cell transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap at 100,000 campaigns.',
+      'State plainly if apex_b loses benchmark points against slack, how many, and what the wide family gains in return. If a part does not work, say so and deliver the best honest configuration.',
+    ].join('\n'),
+  },
+  {
+    key: 'family',
+    own: SCR + '/proto-family/',
+    domain: 'apex-tuning/2/family',
+    task: [
+      'YOUR TASK: find the best policy ON THE BENCHMARK ITSELF under the frozen selection rule of bench/APEX_PROTOCOL.md, by improving slack_stop\'s stopping only ("slack_plus"). Keep slack\'s stakes, opening stakes and forecaster exactly as locked. The targets, in the rule\'s priority order: (1) peak mean cost <= 19.6 launches on every one of the 1,084 settings at 20,000 draws; (2) every historical setting within the guard, with NO historical setting more than 0.2 points worse than slack and the known failing cell transfer/oa-tool-from201/100/2/identical/whole_round_bootstrap improved from a true gap of about -0.82 to -0.60 or better against K10; (3) the gap on all 432 alternatives not below slack\'s; (4) then the largest gain on the 216 no-swap alternatives (slack is -2.99 against K10; the first prototype reached +0.85 over slack but broke the historical cells).',
+      '',
+      'IDEAS TO TEST, in the order you judge most promising:',
+      'a. Diagnose the failing guard cell first: it is the most expensive workload (19.3 mean launches). Find which campaigns K10 gets right and slack does not, what slack\'s retirement does there, and the cheapest change that recovers 0.25 points without costing launches elsewhere.',
+      'b. Add the continuation value of a small surrogate program (G_PASS + G_BLOCK - price; tables exist in ' + SCR + '/proto/, or build a simpler posterior-predictive probability of crossing within the remaining budget) as ONE additional input to slack\'s existing fitted retirement, rather than as the whole rule, so that slack\'s features keep separating workload types.',
+      'c. Give the fit an explicit historical-guard term and a launch-budget term over all 1,084 settings (bench/slack_stop_calibrate.py shows how slack was fitted; copy and extend it in your directory).',
+      'd. Use launches that slack leaves unspent on near-margin no-swap workloads (16.3 mean launches at 0.75m; about half of campaigns retire by round 5) without raising the cost of the workloads that bind the budget.',
+      'Fitting uses your tuning domain only, split into a fitting stream and a separate check stream ("apex-tuning/2/family/fit" and ".../check"); report results on the check stream.',
+      '',
+      'MEASURE (same draws for slack_plus, slack_stop and K10) on the check stream:',
+      '1. All 1,084 settings x 4,000 campaigns: the group table used in work-prototype.md section 1, by design and by loss, mean and worst launches, settings over 19.75 (re-draw the 30 most expensive at 20,000), boundary error rates on exact-margin settings.',
+      '2. Every historical setting: slack_plus - slack and slack_plus - K10; re-draw at 20,000 every setting within 0.6 of the -1 guard or more than 0.2 below slack; the failing cell at 200,000.',
+      '3. The number of fitted parameters added, and an honest statement of how much of the gain you expect to survive on fresh draws.',
+      'If no change clears target (2), say so and report the best configuration that leaves the historical cells unharmed.',
+    ].join('\n'),
+  },
+]
+
+const VERDICT = {
+  type: 'object',
+  properties: {
+    overall: { type: 'string', description: 'Markdown: verdict, what holds, what does not, key numbers mine against theirs, commands to reproduce' },
+    findings: { type: 'array', items: { type: 'object', properties: { claim: { type: 'string' }, verdict: { type: 'string', enum: ['confirmed', 'corrected', 'refuted', 'unverified'] }, detail: { type: 'string' } }, required: ['claim', 'verdict', 'detail'] } },
+    defects: { type: 'string' },
+    missed: { type: 'string' },
+    recommendation: { type: 'string', description: 'Should an exact integer implementation of this candidate be built? What must change first?' },
+  },
+  required: ['overall', 'findings', 'defects', 'missed', 'recommendation'],
+}
+
+const results = await pipeline(
+  WORK,
+  w => agent(COMMON + '\n\nYOUR SCRATCH DIRECTORY (create it): ' + w.own + '\nYOUR RANDOM-STREAM DOMAIN: ' + w.domain + '\n\n' + w.task, { label: 'proto:' + w.key, phase: 'Prototype' }),
+  (report, w) => agent(
+    COMMON + '\n\nYOU ARE AN ADVERSARIAL VERIFIER. Another agent did the work described below and reported the results that follow. Try hard to REFUTE its key claims and find defects, by reading its code and running your own independent checks (your scripts go only under ' + SCR + '/verify-' + w.key + '2/ ; do not edit the first agent\'s files). Your random-stream domain is apex-review/2/verify-' + w.key + '. Check in particular: (1) validity: write or adapt an exact sequential replay and confirm that no stake, shift or stop decision uses current-round data, and that the 200-task capitals are right; (2) the headline tables on fresh seeds over ALL 1,084 settings (at least 2,000 campaigns each), including worst mean launches and the historical cells, with suspects re-drawn at 20,000; (3) for the robust candidate: that no constant depends on the swap size, a panel identity or a benchmark pass rate, that the tuning-wide family was frozen before use and does not copy apex-oof/1, and the budget on laws of YOUR OWN that the first agent did not use; for the in-family candidate: that results are reported on the check stream, how much of the gain survives on your fresh seeds, and that boundary error rates stay inside the bounds; (4) whether unfavourable results were reported; (5) whether the stated commands run. Default to "unverified" when you could not check.\n\nTHE WORK ITEM:\n' + w.task + '\n\nITS DIRECTORY: ' + w.own + '\n\nITS REPORT:\n' + (typeof report === 'string' ? report : JSON.stringify(report)),
+    { label: 'verify:' + w.key, phase: 'Verify', schema: VERDICT }
+  ).then(v => ({ key: w.key, report, verdict: v }), e => ({ key: w.key, report, verdict: null, error: String(e && e.message) }))
+)
+return results

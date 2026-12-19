@@ -1,0 +1,446 @@
+{
+  "counts": {
+    "early_retirements": 595,
+    "error_flags": 256,
+    "held_crossings": 176,
+    "missing_arms": 21065,
+    "partial_rounds": 5673,
+    "rounds": 10404,
+    "shift_flags": 112,
+    "shifted_bets": 14749,
+    "strict_completions": 7678
+  },
+  "eligible_for_ci": false,
+  "minimum_factor": "1/64",
+  "oracle_sources": {
+    "night_oracle.py": "c9937173d718e122cc7024f9a34194f3c2b99d04c23f66d3f4e58e6da0d80afd",
+    "slack_oracle.py": "dd2c014025b743a8d45437b9d59630913b9fe761008341f716257b61d204a9a3"
+  },
+  "registration": "836bb45c47520039bde4b24596e0da72e0059cdbea5e960211769a0abed5d471",
+  "rows": [
+    {
+      "counts": {
+        "early_retirements": 39,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 893,
+        "partial_rounds": 309,
+        "rounds": 686,
+        "shift_flags": 8,
+        "shifted_bets": 1066,
+        "strict_completions": 383
+      },
+      "digest": "20b7d69faef50a6baf6f82b3ee293afe51b06458861831def7617d1439cf07b2",
+      "floor": "1/16",
+      "m": 2,
+      "method": "combined_policy",
+      "minimum_factor": "1/16",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 51,
+        "ERROR": 8,
+        "INCONCLUSIVE": 52,
+        "PASS": 17
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 45,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1008,
+        "partial_rounds": 319,
+        "rounds": 634,
+        "shift_flags": 8,
+        "shifted_bets": 968,
+        "strict_completions": 410
+      },
+      "digest": "24b7a90625c8d8b85fce4a9d728b5455e2aa4d0a90e3a21faee3e1bef58bc5a0",
+      "floor": "1/8",
+      "m": 3,
+      "method": "combined_policy",
+      "minimum_factor": "1/8",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 37,
+        "ERROR": 8,
+        "INCONCLUSIVE": 59,
+        "PASS": 24
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 30,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1470,
+        "partial_rounds": 333,
+        "rounds": 570,
+        "shift_flags": 8,
+        "shifted_bets": 556,
+        "strict_completions": 453
+      },
+      "digest": "2cc3de046d5b6adac24c2dca9b67ba7e66d8585c51d6618c1f8680665ff21b71",
+      "floor": "1/2",
+      "m": 2,
+      "method": "combined_policy",
+      "minimum_factor": "1/2",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 59,
+        "ERROR": 8,
+        "INCONCLUSIVE": 43,
+        "PASS": 18
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 39,
+        "error_flags": 16,
+        "held_crossings": 4,
+        "missing_arms": 1981,
+        "partial_rounds": 484,
+        "rounds": 726,
+        "shift_flags": 0,
+        "shifted_bets": 1161,
+        "strict_completions": 719
+      },
+      "digest": "d47b25955c7d04eceb64661637adf53efa74180a789bf395d295f458da910e1b",
+      "floor": "1/4",
+      "m": 3,
+      "method": "combined_policy",
+      "minimum_factor": "1/4",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 47,
+        "ERROR": 8,
+        "INCONCLUSIVE": 44,
+        "PASS": 29
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 40,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 892,
+        "partial_rounds": 308,
+        "rounds": 678,
+        "shift_flags": 8,
+        "shifted_bets": 1050,
+        "strict_completions": 379
+      },
+      "digest": "2f7f2dbd92021d3a4298ddef5143674b7f5c1824ea3dcb25e5267f36769a56c7",
+      "floor": "1/32",
+      "m": 2,
+      "method": "slack_predict",
+      "minimum_factor": "1/32",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 51,
+        "ERROR": 8,
+        "INCONCLUSIVE": 52,
+        "PASS": 17
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 43,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 937,
+        "partial_rounds": 302,
+        "rounds": 642,
+        "shift_flags": 8,
+        "shifted_bets": 984,
+        "strict_completions": 389
+      },
+      "digest": "90371b24d3d9044d271bddfbf60328cc4604ce5ef9d804a5d4e0a71d0766e186",
+      "floor": "1/32",
+      "m": 3,
+      "method": "slack_predict",
+      "minimum_factor": "1/32",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 39,
+        "ERROR": 8,
+        "INCONCLUSIVE": 56,
+        "PASS": 25
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 24,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1701,
+        "partial_rounds": 417,
+        "rounds": 686,
+        "shift_flags": 8,
+        "shifted_bets": 1072,
+        "strict_completions": 566
+      },
+      "digest": "f1394c7bbe3b30f09999120093560e3f4ec1988b516107c8e99f053eeb4fcbcc",
+      "floor": "1/32",
+      "m": 2,
+      "method": "slack_predict",
+      "minimum_factor": "1/32",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 61,
+        "ERROR": 8,
+        "INCONCLUSIVE": 38,
+        "PASS": 21
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 32,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1803,
+        "partial_rounds": 434,
+        "rounds": 682,
+        "shift_flags": 8,
+        "shifted_bets": 1074,
+        "strict_completions": 631
+      },
+      "digest": "d8084f7d51b403b6d269b8e54195efed0b8844fefe30d411eb7d0ebaa071af4c",
+      "floor": "1/32",
+      "m": 3,
+      "method": "slack_predict",
+      "minimum_factor": "1/32",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 47,
+        "ERROR": 8,
+        "INCONCLUSIVE": 45,
+        "PASS": 28
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 42,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 820,
+        "partial_rounds": 277,
+        "rounds": 631,
+        "shift_flags": 8,
+        "shifted_bets": 956,
+        "strict_completions": 336
+      },
+      "digest": "f716b2721b891f4acbc310a25b8a25cd0051429f7f07ac0ad6c9b8d29a901f5e",
+      "floor": "1/64",
+      "m": 2,
+      "method": "slack_stop",
+      "minimum_factor": "1/64",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 50,
+        "ERROR": 8,
+        "INCONCLUSIVE": 54,
+        "PASS": 16
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 55,
+        "error_flags": 16,
+        "held_crossings": 4,
+        "missing_arms": 823,
+        "partial_rounds": 239,
+        "rounds": 518,
+        "shift_flags": 0,
+        "shifted_bets": 736,
+        "strict_completions": 311
+      },
+      "digest": "3ff6d48563e8dab1356824ff9c6b2f7d9c1545903856303ccaeb27be33cd50ea",
+      "floor": "1/64",
+      "m": 3,
+      "method": "slack_stop",
+      "minimum_factor": "1/64",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 37,
+        "ERROR": 8,
+        "INCONCLUSIVE": 59,
+        "PASS": 24
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 33,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1483,
+        "partial_rounds": 329,
+        "rounds": 570,
+        "shift_flags": 8,
+        "shifted_bets": 850,
+        "strict_completions": 447
+      },
+      "digest": "6f28edc21e053b0469882be0cd4870b42ab93383058395223780d23e05f3c05e",
+      "floor": "1/64",
+      "m": 2,
+      "method": "slack_stop",
+      "minimum_factor": "1/64",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 61,
+        "ERROR": 8,
+        "INCONCLUSIVE": 45,
+        "PASS": 14
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 35,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1563,
+        "partial_rounds": 354,
+        "rounds": 591,
+        "shift_flags": 8,
+        "shifted_bets": 892,
+        "strict_completions": 506
+      },
+      "digest": "22504a1c9f0b2ab4f97f612600a245f69453b528296513cce2539607806b9a47",
+      "floor": "1/64",
+      "m": 3,
+      "method": "slack_stop",
+      "minimum_factor": "1/64",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 47,
+        "ERROR": 8,
+        "INCONCLUSIVE": 48,
+        "PASS": 25
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 39,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 857,
+        "partial_rounds": 300,
+        "rounds": 675,
+        "shift_flags": 8,
+        "shifted_bets": 832,
+        "strict_completions": 370
+      },
+      "digest": "3f04db951d44751e87f9c9556feb27d28e385012e4097a913bfc6b82c2b10b02",
+      "floor": "3/64",
+      "m": 2,
+      "method": "slack_stake",
+      "minimum_factor": "3/64",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 52,
+        "ERROR": 8,
+        "INCONCLUSIVE": 51,
+        "PASS": 17
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 43,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 989,
+        "partial_rounds": 320,
+        "rounds": 662,
+        "shift_flags": 8,
+        "shifted_bets": 706,
+        "strict_completions": 416
+      },
+      "digest": "7f9101b74d6920fb2e524899e42b2a3544ad0856e47301c64d082db2453a8e24",
+      "floor": "3/64",
+      "m": 3,
+      "method": "slack_stake",
+      "minimum_factor": "3/64",
+      "n": 100,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 38,
+        "ERROR": 8,
+        "INCONCLUSIVE": 57,
+        "PASS": 25
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 24,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 1781,
+        "partial_rounds": 439,
+        "rounds": 700,
+        "shift_flags": 8,
+        "shifted_bets": 938,
+        "strict_completions": 603
+      },
+      "digest": "8548599bf0eb1e2816100f4521bab1016b4f3cb70fa9235251c8167212cb9aa9",
+      "floor": "3/64",
+      "m": 2,
+      "method": "slack_stake",
+      "minimum_factor": "83/1568",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 61,
+        "ERROR": 8,
+        "INCONCLUSIVE": 39,
+        "PASS": 20
+      }
+    },
+    {
+      "counts": {
+        "early_retirements": 32,
+        "error_flags": 16,
+        "held_crossings": 12,
+        "missing_arms": 2064,
+        "partial_rounds": 509,
+        "rounds": 753,
+        "shift_flags": 8,
+        "shifted_bets": 908,
+        "strict_completions": 759
+      },
+      "digest": "81681ff6ad64ae3f8266f7db9084998c69066a4b5c48b097b75c751415a5ed9d",
+      "floor": "3/64",
+      "m": 3,
+      "method": "slack_stake",
+      "minimum_factor": "1/16",
+      "n": 200,
+      "runs": 128,
+      "verdicts": {
+        "BLOCK": 48,
+        "ERROR": 8,
+        "INCONCLUSIVE": 44,
+        "PASS": 28
+      }
+    }
+  ],
+  "runs": 2048,
+  "seed": 11278090,
+  "verdicts": {
+    "BLOCK": 786,
+    "ERROR": 128,
+    "INCONCLUSIVE": 786,
+    "PASS": 348
+  }
+}

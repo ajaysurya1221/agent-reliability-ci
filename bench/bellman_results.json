@@ -1,0 +1,923 @@
+{
+  "calibration": {
+    "agentstats": {
+      "status": "review",
+      "upper95_wilson": {
+        "primary-n100-m2-l4-f0-c0-e0": {
+          "BLOCK": 0.025341315218152125,
+          "PASS": 0.023804023369355443
+        },
+        "primary-n100-m3-l6-f0-c0-e0": {
+          "BLOCK": 0.024419095297892032,
+          "PASS": 0.025955880813599307
+        },
+        "primary-n200-m2-l4-f0-c0-e0": {
+          "BLOCK": 0.023691236964217797,
+          "PASS": 0.024326847974476772
+        },
+        "primary-n200-m3-l6-f0-c0-e0": {
+          "BLOCK": 0.02349640680599945,
+          "PASS": 0.02418334276565592
+        }
+      }
+    },
+    "bellman": {
+      "status": "met",
+      "upper95_wilson": {
+        "primary-n100-m2-l4-f0-c0-e0": {
+          "BLOCK": 0.020221769344532074,
+          "PASS": 0.018278035495309174
+        },
+        "primary-n100-m3-l6-f0-c0-e0": {
+          "BLOCK": 0.01872052444549799,
+          "PASS": 0.019697557954031816
+        },
+        "primary-n200-m2-l4-f0-c0-e0": {
+          "BLOCK": 0.018607345031327962,
+          "PASS": 0.019358252026664774
+        },
+        "primary-n200-m3-l6-f0-c0-e0": {
+          "BLOCK": 0.018411828415754762,
+          "PASS": 0.01816481428483128
+        }
+      }
+    }
+  },
+  "comparator": "agentstats/0.14.0 curated no_regression",
+  "lock_sha256": "b9eae4238396534a5557a7bcb2e64b108107250fdc25b78baf79f27daf0dc5c0",
+  "paired_draws": 560000,
+  "policy_tables": {
+    "100:2": "465e8cbffebd36be8a642d36cf597a064abf66c7cc633b8a6fc74f7e54fc6e26",
+    "100:3": "959abdda83568d146487777ff3da24cf5fa59999ab6e6d84e9eb8ababf7f4d1f",
+    "200:2": "c46315f82f73e3b42dbd3c45a3785fb991ebc1d092b5c2b5b49f456c3e1d72c7",
+    "200:3": "c8945415d78e85424802092fca98e2b4a8a22905f9f5b702e905d782415f3c90"
+  },
+  "primary": {
+    "boundary_costs_excluded": true,
+    "gain": {
+      "BLOCK": 0.0558875,
+      "PASS": 0.0734875
+    },
+    "lower95": {
+      "BLOCK": 0.04628427208680079,
+      "PASS": 0.0638842720868008
+    },
+    "maximum_launches": 41,
+    "mean_launch_limit_met": true,
+    "power": {
+      "BLOCK": {
+        "agentstats": 0.45476249999999996,
+        "bellman": 0.51065
+      },
+      "PASS": {
+        "agentstats": 0.5054625,
+        "bellman": 0.57895
+      }
+    },
+    "status": "met",
+    "worst_cell_guard_met": true,
+    "worst_gain": 0.04175
+  },
+  "scenarios": {
+    "primary-n100-m2-l0-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 1979,
+        "paired_wins": 1144,
+        "verdicts": {
+          "BLOCK": 4,
+          "ERROR": 0,
+          "INCONCLUSIVE": 14874,
+          "PASS": 5122
+        },
+        "wrong_block": 0.0002,
+        "wrong_pass": null
+      },
+      "bellman": {
+        "launches": {
+          "3": 2,
+          "5": 5,
+          "7": 605,
+          "9": 3389,
+          "11": 2461,
+          "13": 1707,
+          "15": 1334,
+          "17": 1079,
+          "19": 1096,
+          "21": 950,
+          "23": 939,
+          "25": 844,
+          "27": 848,
+          "29": 806,
+          "31": 782,
+          "33": 739,
+          "35": 653,
+          "37": 544,
+          "39": 470,
+          "41": 747
+        },
+        "max_launches": 41,
+        "mean_launches": 19.6346,
+        "n": 20000,
+        "p95_launches": 39,
+        "paired_losses": 1144,
+        "paired_wins": 1979,
+        "raw_crossings": {
+          "BLOCK": 3,
+          "PASS": 5957
+        },
+        "stop_reasons": {
+          "cap": 597,
+          "crossing": 5960,
+          "futility": 13443
+        },
+        "verdicts": {
+          "BLOCK": 3,
+          "ERROR": 0,
+          "INCONCLUSIVE": 14040,
+          "PASS": 5957
+        },
+        "wrong_block": 0.00015,
+        "wrong_pass": null
+      },
+      "endpoint": "PASS",
+      "gain": 0.04175,
+      "mean_launch_limit_met": true
+    },
+    "primary-n100-m2-l4-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 100000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 100000,
+        "p95_launches": 20,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "verdicts": {
+          "BLOCK": 2410,
+          "ERROR": 0,
+          "INCONCLUSIVE": 95330,
+          "PASS": 2260
+        },
+        "wrong_block": 0.0241,
+        "wrong_pass": 0.0226
+      },
+      "bellman": {
+        "launches": {
+          "5": 5,
+          "7": 5714,
+          "9": 22133,
+          "11": 16488,
+          "13": 11618,
+          "15": 8381,
+          "17": 6545,
+          "19": 5287,
+          "21": 4233,
+          "23": 3558,
+          "25": 2982,
+          "27": 2524,
+          "29": 2178,
+          "31": 1894,
+          "33": 1586,
+          "35": 1383,
+          "37": 1160,
+          "39": 982,
+          "41": 1349
+        },
+        "max_launches": 41,
+        "mean_launches": 15.81626,
+        "n": 100000,
+        "p95_launches": 33,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "raw_crossings": {
+          "BLOCK": 1911,
+          "PASS": 1722
+        },
+        "stop_reasons": {
+          "cap": 1208,
+          "crossing": 3633,
+          "futility": 95159
+        },
+        "verdicts": {
+          "BLOCK": 1911,
+          "ERROR": 0,
+          "INCONCLUSIVE": 96367,
+          "PASS": 1722
+        },
+        "wrong_block": 0.01911,
+        "wrong_pass": 0.01722
+      }
+    },
+    "primary-n100-m2-l8-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 1843,
+        "paired_wins": 959,
+        "verdicts": {
+          "BLOCK": 4679,
+          "ERROR": 0,
+          "INCONCLUSIVE": 15310,
+          "PASS": 11
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.00055
+      },
+      "bellman": {
+        "launches": {
+          "5": 1,
+          "7": 1244,
+          "9": 3303,
+          "11": 2283,
+          "13": 1587,
+          "15": 1292,
+          "17": 1083,
+          "19": 1031,
+          "21": 961,
+          "23": 860,
+          "25": 838,
+          "27": 817,
+          "29": 816,
+          "31": 728,
+          "33": 694,
+          "35": 674,
+          "37": 568,
+          "39": 488,
+          "41": 732
+        },
+        "max_launches": 41,
+        "mean_launches": 19.3659,
+        "n": 20000,
+        "p95_launches": 39,
+        "paired_losses": 959,
+        "paired_wins": 1843,
+        "raw_crossings": {
+          "BLOCK": 5563,
+          "PASS": 3
+        },
+        "stop_reasons": {
+          "cap": 578,
+          "crossing": 5566,
+          "futility": 13856
+        },
+        "verdicts": {
+          "BLOCK": 5563,
+          "ERROR": 0,
+          "INCONCLUSIVE": 14434,
+          "PASS": 3
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.00015
+      },
+      "endpoint": "BLOCK",
+      "gain": 0.0442,
+      "mean_launch_limit_met": true
+    },
+    "primary-n100-m3-l0-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2550,
+        "paired_wins": 1231,
+        "verdicts": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 9859,
+          "PASS": 10141
+        },
+        "wrong_block": 0.0,
+        "wrong_pass": null
+      },
+      "bellman": {
+        "launches": {
+          "3": 3,
+          "5": 34,
+          "7": 654,
+          "9": 2646,
+          "11": 2082,
+          "13": 1713,
+          "15": 1524,
+          "17": 1495,
+          "19": 1406,
+          "21": 1214,
+          "23": 1112,
+          "25": 1067,
+          "27": 920,
+          "29": 845,
+          "31": 733,
+          "33": 671,
+          "35": 565,
+          "37": 451,
+          "39": 371,
+          "41": 494
+        },
+        "max_launches": 41,
+        "mean_launches": 19.5936,
+        "n": 20000,
+        "p95_launches": 37,
+        "paired_losses": 1231,
+        "paired_wins": 2550,
+        "raw_crossings": {
+          "BLOCK": 0,
+          "PASS": 11460
+        },
+        "stop_reasons": {
+          "cap": 329,
+          "crossing": 11460,
+          "futility": 8211
+        },
+        "verdicts": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 8540,
+          "PASS": 11460
+        },
+        "wrong_block": 0.0,
+        "wrong_pass": null
+      },
+      "endpoint": "PASS",
+      "gain": 0.06595,
+      "mean_launch_limit_met": true
+    },
+    "primary-n100-m3-l12-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2493,
+        "paired_wins": 1353,
+        "verdicts": {
+          "BLOCK": 8760,
+          "ERROR": 0,
+          "INCONCLUSIVE": 11238,
+          "PASS": 2
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.0001
+      },
+      "bellman": {
+        "launches": {
+          "3": 1,
+          "5": 33,
+          "7": 1591,
+          "9": 2861,
+          "11": 1913,
+          "13": 1559,
+          "15": 1404,
+          "17": 1265,
+          "19": 1160,
+          "21": 1150,
+          "23": 1040,
+          "25": 987,
+          "27": 900,
+          "29": 811,
+          "31": 714,
+          "33": 634,
+          "35": 582,
+          "37": 429,
+          "39": 409,
+          "41": 557
+        },
+        "max_launches": 41,
+        "mean_launches": 19.081,
+        "n": 20000,
+        "p95_launches": 37,
+        "paired_losses": 1353,
+        "paired_wins": 2493,
+        "raw_crossings": {
+          "BLOCK": 9900,
+          "PASS": 3
+        },
+        "stop_reasons": {
+          "cap": 397,
+          "crossing": 9903,
+          "futility": 9700
+        },
+        "verdicts": {
+          "BLOCK": 9900,
+          "ERROR": 0,
+          "INCONCLUSIVE": 10097,
+          "PASS": 3
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.00015
+      },
+      "endpoint": "BLOCK",
+      "gain": 0.057,
+      "mean_launch_limit_met": true
+    },
+    "primary-n100-m3-l6-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 100000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 100000,
+        "p95_launches": 20,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "verdicts": {
+          "BLOCK": 2320,
+          "ERROR": 0,
+          "INCONCLUSIVE": 95210,
+          "PASS": 2470
+        },
+        "wrong_block": 0.0232,
+        "wrong_pass": 0.0247
+      },
+      "bellman": {
+        "launches": {
+          "3": 1,
+          "5": 29,
+          "7": 7889,
+          "9": 22898,
+          "11": 16232,
+          "13": 11620,
+          "15": 8386,
+          "17": 6525,
+          "19": 5253,
+          "21": 4199,
+          "23": 3338,
+          "25": 2933,
+          "27": 2350,
+          "29": 1987,
+          "31": 1618,
+          "33": 1253,
+          "35": 1067,
+          "37": 860,
+          "39": 736,
+          "41": 826
+        },
+        "max_launches": 41,
+        "mean_launches": 15.1018,
+        "n": 100000,
+        "p95_launches": 31,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "raw_crossings": {
+          "BLOCK": 1765,
+          "PASS": 1860
+        },
+        "stop_reasons": {
+          "cap": 736,
+          "crossing": 3625,
+          "futility": 95639
+        },
+        "verdicts": {
+          "BLOCK": 1765,
+          "ERROR": 0,
+          "INCONCLUSIVE": 96375,
+          "PASS": 1860
+        },
+        "wrong_block": 0.01765,
+        "wrong_pass": 0.0186
+      }
+    },
+    "primary-n200-m2-l0-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2546,
+        "paired_wins": 1289,
+        "verdicts": {
+          "BLOCK": 2,
+          "ERROR": 0,
+          "INCONCLUSIVE": 10797,
+          "PASS": 9201
+        },
+        "wrong_block": 0.0001,
+        "wrong_pass": null
+      },
+      "bellman": {
+        "launches": {
+          "3": 2,
+          "5": 20,
+          "7": 712,
+          "9": 2822,
+          "11": 2075,
+          "13": 1682,
+          "15": 1512,
+          "17": 1394,
+          "19": 1277,
+          "21": 1191,
+          "23": 1115,
+          "25": 1000,
+          "27": 954,
+          "29": 853,
+          "31": 771,
+          "33": 629,
+          "35": 559,
+          "37": 481,
+          "39": 403,
+          "41": 548
+        },
+        "max_launches": 41,
+        "mean_launches": 19.6088,
+        "n": 20000,
+        "p95_launches": 37,
+        "paired_losses": 1289,
+        "paired_wins": 2546,
+        "raw_crossings": {
+          "BLOCK": 1,
+          "PASS": 10458
+        },
+        "stop_reasons": {
+          "cap": 407,
+          "crossing": 10459,
+          "futility": 9134
+        },
+        "verdicts": {
+          "BLOCK": 1,
+          "ERROR": 0,
+          "INCONCLUSIVE": 9541,
+          "PASS": 10458
+        },
+        "wrong_block": 5e-05,
+        "wrong_pass": null
+      },
+      "endpoint": "PASS",
+      "gain": 0.06285,
+      "mean_launch_limit_met": true
+    },
+    "primary-n200-m2-l4-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 100000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 100000,
+        "p95_launches": 20,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "verdicts": {
+          "BLOCK": 2249,
+          "ERROR": 0,
+          "INCONCLUSIVE": 95440,
+          "PASS": 2311
+        },
+        "wrong_block": 0.02249,
+        "wrong_pass": 0.02311
+      },
+      "bellman": {
+        "launches": {
+          "3": 1,
+          "5": 19,
+          "7": 7146,
+          "9": 23101,
+          "11": 16154,
+          "13": 11731,
+          "15": 8683,
+          "17": 6728,
+          "19": 5314,
+          "21": 4136,
+          "23": 3471,
+          "25": 2826,
+          "27": 2339,
+          "29": 1911,
+          "31": 1618,
+          "33": 1265,
+          "35": 1035,
+          "37": 890,
+          "39": 742,
+          "41": 890
+        },
+        "max_launches": 41,
+        "mean_launches": 15.1621,
+        "n": 100000,
+        "p95_launches": 31,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "raw_crossings": {
+          "BLOCK": 1754,
+          "PASS": 1827
+        },
+        "stop_reasons": {
+          "cap": 810,
+          "crossing": 3581,
+          "futility": 95609
+        },
+        "verdicts": {
+          "BLOCK": 1754,
+          "ERROR": 0,
+          "INCONCLUSIVE": 96419,
+          "PASS": 1827
+        },
+        "wrong_block": 0.01754,
+        "wrong_pass": 0.01827
+      }
+    },
+    "primary-n200-m2-l8-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2418,
+        "paired_wins": 1246,
+        "verdicts": {
+          "BLOCK": 8378,
+          "ERROR": 0,
+          "INCONCLUSIVE": 11620,
+          "PASS": 2
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.0001
+      },
+      "bellman": {
+        "launches": {
+          "3": 2,
+          "5": 22,
+          "7": 1315,
+          "9": 2826,
+          "11": 1914,
+          "13": 1528,
+          "15": 1389,
+          "17": 1255,
+          "19": 1268,
+          "21": 1139,
+          "23": 1074,
+          "25": 1083,
+          "27": 917,
+          "29": 808,
+          "31": 780,
+          "33": 648,
+          "35": 614,
+          "37": 461,
+          "39": 395,
+          "41": 562
+        },
+        "max_launches": 41,
+        "mean_launches": 19.419,
+        "n": 20000,
+        "p95_launches": 37,
+        "paired_losses": 1246,
+        "paired_wins": 2418,
+        "raw_crossings": {
+          "BLOCK": 9550,
+          "PASS": 0
+        },
+        "stop_reasons": {
+          "cap": 407,
+          "crossing": 9550,
+          "futility": 10043
+        },
+        "verdicts": {
+          "BLOCK": 9550,
+          "ERROR": 0,
+          "INCONCLUSIVE": 10450,
+          "PASS": 0
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.0
+      },
+      "endpoint": "BLOCK",
+      "gain": 0.0586,
+      "mean_launch_limit_met": true
+    },
+    "primary-n200-m3-l0-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2595,
+        "paired_wins": 127,
+        "verdicts": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 4027,
+          "PASS": 15973
+        },
+        "wrong_block": 0.0,
+        "wrong_pass": null
+      },
+      "bellman": {
+        "launches": {
+          "3": 5,
+          "5": 217,
+          "7": 893,
+          "9": 1463,
+          "11": 1852,
+          "13": 1940,
+          "15": 1834,
+          "17": 1773,
+          "19": 1529,
+          "21": 1878,
+          "23": 1209,
+          "25": 1000,
+          "27": 951,
+          "29": 758,
+          "31": 605,
+          "33": 552,
+          "35": 451,
+          "37": 395,
+          "39": 304,
+          "41": 391
+        },
+        "max_launches": 41,
+        "mean_launches": 19.3987,
+        "n": 20000,
+        "p95_launches": 37,
+        "paired_losses": 127,
+        "paired_wins": 2595,
+        "raw_crossings": {
+          "BLOCK": 0,
+          "PASS": 18441
+        },
+        "stop_reasons": {
+          "cap": 252,
+          "crossing": 18441,
+          "futility": 1307
+        },
+        "verdicts": {
+          "BLOCK": 0,
+          "ERROR": 0,
+          "INCONCLUSIVE": 1559,
+          "PASS": 18441
+        },
+        "wrong_block": 0.0,
+        "wrong_pass": null
+      },
+      "endpoint": "PASS",
+      "gain": 0.1234,
+      "mean_launch_limit_met": true
+    },
+    "primary-n200-m3-l12-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 20000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 20000,
+        "p95_launches": 20,
+        "paired_losses": 2111,
+        "paired_wins": 836,
+        "verdicts": {
+          "BLOCK": 14564,
+          "ERROR": 0,
+          "INCONCLUSIVE": 5436,
+          "PASS": 0
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.0
+      },
+      "bellman": {
+        "launches": {
+          "3": 3,
+          "5": 174,
+          "7": 733,
+          "9": 1281,
+          "11": 1546,
+          "13": 1733,
+          "15": 1652,
+          "17": 1526,
+          "19": 1380,
+          "21": 4443,
+          "23": 1132,
+          "25": 891,
+          "27": 797,
+          "29": 647,
+          "31": 565,
+          "33": 418,
+          "35": 351,
+          "37": 273,
+          "39": 202,
+          "41": 253
+        },
+        "max_launches": 41,
+        "mean_launches": 19.3929,
+        "n": 20000,
+        "p95_launches": 35,
+        "paired_losses": 836,
+        "paired_wins": 2111,
+        "raw_crossings": {
+          "BLOCK": 15839,
+          "PASS": 0
+        },
+        "stop_reasons": {
+          "cap": 164,
+          "crossing": 15839,
+          "futility": 3997
+        },
+        "verdicts": {
+          "BLOCK": 15839,
+          "ERROR": 0,
+          "INCONCLUSIVE": 4161,
+          "PASS": 0
+        },
+        "wrong_block": null,
+        "wrong_pass": 0.0
+      },
+      "endpoint": "BLOCK",
+      "gain": 0.06375,
+      "mean_launch_limit_met": true
+    },
+    "primary-n200-m3-l6-f0-c0-e0": {
+      "agentstats": {
+        "launches": {
+          "20": 100000
+        },
+        "max_launches": 20,
+        "mean_launches": 20.0,
+        "n": 100000,
+        "p95_launches": 20,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "verdicts": {
+          "BLOCK": 2230,
+          "ERROR": 0,
+          "INCONCLUSIVE": 95473,
+          "PASS": 2297
+        },
+        "wrong_block": 0.0223,
+        "wrong_pass": 0.02297
+      },
+      "bellman": {
+        "launches": {
+          "3": 2,
+          "5": 42,
+          "7": 147,
+          "9": 212,
+          "11": 264,
+          "13": 298,
+          "15": 326,
+          "17": 294,
+          "19": 244,
+          "21": 72064,
+          "23": 6468,
+          "25": 5111,
+          "27": 3834,
+          "29": 2998,
+          "31": 2305,
+          "33": 1824,
+          "35": 1280,
+          "37": 957,
+          "39": 660,
+          "41": 670
+        },
+        "max_launches": 41,
+        "mean_launches": 22.69864,
+        "n": 100000,
+        "p95_launches": 33,
+        "paired_losses": 0,
+        "paired_wins": 0,
+        "raw_crossings": {
+          "BLOCK": 1735,
+          "PASS": 1711
+        },
+        "stop_reasons": {
+          "cap": 604,
+          "crossing": 3446,
+          "futility": 95950
+        },
+        "verdicts": {
+          "BLOCK": 1735,
+          "ERROR": 0,
+          "INCONCLUSIVE": 96554,
+          "PASS": 1711
+        },
+        "wrong_block": 0.01735,
+        "wrong_pass": 0.01711
+      }
+    }
+  },
+  "source_sha256": "783c10aa1c2b5ea67d8d85c0bd90f3aaea410576f7f1e1634069c6e008965055",
+  "stage": "confirm"
+}

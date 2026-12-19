@@ -103,7 +103,7 @@ Use the production wheel in a clean environment and the separately pinned PR 97
 checkout with its own Python interpreter. This test requires a real POSIX host.
 
 ```sh
-.venv/bin/python -IB bench/low_rule_compare.py "$RESEARCH_CHECKOUT" \
+.venv/bin/python -IB bench/wheel_compare.py "$RESEARCH_CHECKOUT" \
   --reference-python "$RESEARCH_PYTHON" --shadow-smoke --wheel "$WHEEL"
 ```
 

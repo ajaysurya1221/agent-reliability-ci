@@ -1,0 +1,109 @@
+{
+  "by_cell_misses": {
+    "confirm-an-tool-n100-m2-conc_det_2m": 28,
+    "confirm-an-tool-n100-m2-identical": 36,
+    "confirm-an-tool-n100-m2-swap_zero": 50,
+    "confirm-an-tool-n100-m2-uniform_2m": 2452,
+    "confirm-an-tool-n100-m3-conc_det_2m": 0,
+    "confirm-an-tool-n100-m3-identical": 0,
+    "confirm-an-tool-n100-m3-swap_zero": 0,
+    "confirm-an-tool-n100-m3-uniform_2m": 63,
+    "confirm-an-tool-n200-m2-conc_det_2m": 0,
+    "confirm-an-tool-n200-m2-identical": 0,
+    "confirm-an-tool-n200-m2-swap_zero": 0,
+    "confirm-an-tool-n200-m2-uniform_2m": 14,
+    "confirm-an-tool-n200-m3-conc_det_2m": 0,
+    "confirm-an-tool-n200-m3-identical": 0,
+    "confirm-an-tool-n200-m3-swap_zero": 0,
+    "confirm-an-tool-n200-m3-uniform_2m": 1,
+    "confirm-oa-tool-n100-m2-conc_det_2m": 39493,
+    "confirm-oa-tool-n100-m2-identical": 31078,
+    "confirm-oa-tool-n100-m2-swap_zero": 42496,
+    "confirm-oa-tool-n100-m2-uniform_2m": 48644,
+    "confirm-oa-tool-n100-m3-conc_det_2m": 853,
+    "confirm-oa-tool-n100-m3-identical": 287,
+    "confirm-oa-tool-n100-m3-swap_zero": 647,
+    "confirm-oa-tool-n100-m3-uniform_2m": 10740,
+    "confirm-oa-tool-n200-m2-conc_det_2m": 1059,
+    "confirm-oa-tool-n200-m2-identical": 524,
+    "confirm-oa-tool-n200-m2-swap_zero": 1076,
+    "confirm-oa-tool-n200-m2-uniform_2m": 6389,
+    "confirm-oa-tool-n200-m3-conc_det_2m": 19,
+    "confirm-oa-tool-n200-m3-identical": 20,
+    "confirm-oa-tool-n200-m3-swap_zero": 44,
+    "confirm-oa-tool-n200-m3-uniform_2m": 282
+  },
+  "inputs": {
+    "v8_boundary": "b596b42c61ce8b1b275fc8c1d9c7822907dd5bff884accbc3a27e02d004d9619",
+    "v8_calibration": "d45b94e4eb69e194edb8bdbd14cfe211940b3dcfbf7786f43c7a67f24320451c",
+    "v8_confirm": "0c4261e2af2375cd903cd17cfd3ada579dc57bda1a9cac6a635ee763d56a5749",
+    "v8_lock": "1ed02e6c72d45d5bca74dfc933b9ee565e273a124daa95f0a164a143f06b3821",
+    "v8_protocol": "f04d9433575b766cf52a2e1ab437f4473699db7056eef06e1916bb89c6e57a83",
+    "v8_transfer": "971d45ec0ae199fe40e43f2850ad06cf436e9d06df1d82feaab1eac64bde0454"
+  },
+  "leadership": false,
+  "operational_status": "No native POSIX integration receipt for this build. The paid pilot remains gated separately.",
+  "preview_scorecard": true,
+  "primary_above20": 510252,
+  "primary_cell_comparisons": {
+    "K10": {
+      "losses": {
+        "confirm-an-tool-n100-m2-identical": -36
+      },
+      "ties": 9,
+      "wins": 22
+    },
+    "Tango": {
+      "losses": {
+        "confirm-an-tool-n100-m2-identical": -35,
+        "confirm-an-tool-n100-m3-uniform_2m": -41,
+        "confirm-an-tool-n200-m3-uniform_2m": -1,
+        "confirm-oa-tool-n100-m2-identical": -5276,
+        "confirm-oa-tool-n100-m2-uniform_2m": -6350,
+        "confirm-oa-tool-n100-m3-identical": -21,
+        "confirm-oa-tool-n100-m3-uniform_2m": -5115,
+        "confirm-oa-tool-n200-m2-uniform_2m": -621,
+        "confirm-oa-tool-n200-m3-conc_det_2m": -17,
+        "confirm-oa-tool-n200-m3-identical": -20,
+        "confirm-oa-tool-n200-m3-uniform_2m": -242
+      },
+      "ties": 9,
+      "wins": 12
+    },
+    "v7": {
+      "losses": {
+        "confirm-an-tool-n100-m2-identical": -36,
+        "confirm-oa-tool-n100-m2-identical": -4332,
+        "confirm-oa-tool-n100-m2-uniform_2m": -3410
+      },
+      "ties": 9,
+      "wins": 20
+    }
+  },
+  "primary_misses": 186295,
+  "release": "research only",
+  "runtime_preview": false,
+  "scope": "Cell differences count outcomes per 100000 draws. The preregistered pooled comparisons decide the statistical gates.",
+  "stretch": {
+    "cost": false,
+    "power": false
+  },
+  "studies": {
+    "boundary": 800000,
+    "confirm": 3200000,
+    "transfer": 6400000
+  },
+  "tests": {
+    "K10": true,
+    "budget": true,
+    "v7": true,
+    "v7_tolerance": true
+  },
+  "version": "v8-research/1",
+  "worst_cost": {
+    "cell": "transfer-oa-tool-from201-n200-m2-uniform_2m",
+    "maximum": 41,
+    "mean": 19.51562,
+    "upper": 19.759727155980933
+  }
+}

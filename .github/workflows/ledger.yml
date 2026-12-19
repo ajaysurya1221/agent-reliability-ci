@@ -7,7 +7,7 @@ on:
       - ".github/workflows/ledger.yml"
       - "src/arci/launch_*.py"
       - "src/arci/low_*.py"
-      - "bench/low_rule_compare.py"
+      - "bench/wheel_compare.py"
       - "tests/unit/change/test_low_rule.py"
       - "src/arci/change*.py"
       - "src/arci/cli.py"
@@ -53,5 +53,5 @@ jobs:
           persist-credentials: false
       - name: Compare installed wheel and replay ten synthetic POSIX campaigns
         run: |
-          python -IB bench/low_rule_compare.py "$PWD/.bellman-reference" \
+          python -IB bench/wheel_compare.py "$PWD/.bellman-reference" \
             --shadow-smoke --wheel "$RUNNER_TEMP"/wheels/*.whl

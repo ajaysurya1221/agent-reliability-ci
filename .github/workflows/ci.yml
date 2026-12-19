@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - codex/v4-research
   workflow_dispatch:
 
 permissions:
@@ -61,15 +62,16 @@ jobs:
     runs-on: ubuntu-latest
     # The whole suite took up to 39 minutes on Python 3.14 before the 3.0.0 tests were added;
     # this limit only stops a hung run, so it leaves room for the suite to grow.
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.14"]
     steps:
-      - name: Check out source
+      - name: Check out source and the pinned Gate 2 study for archive replay
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -109,6 +111,16 @@ jobs:
           PYTEST_ADDOPTS: >-
             --basetemp="${{ runner.temp }}/pytest" -o tmp_path_retention_policy=failed
         run: .venv/bin/pytest -p no:cacheprovider
+
+      - name: Verify research isolation and native paired execution without skips
+        timeout-minutes: 15
+        run: .venv/bin/python -m bench.v8_native --out "$RUNNER_TEMP/centered-native.json"
+      - name: Archive native integration evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: centered-native-${{ matrix.python-version }}
+          path: ${{ runner.temp }}/centered-native.json
+          if-no-files-found: error
 
       - name: Upload failed pytest stores
         if: failure()
@@ -278,7 +290,7 @@ jobs:
         run: bash .github/scripts/wheel_smoke.sh dist/*.whl dist-realornoise/*.whl
 
   windows-smoke:
-    name: windows / Python 3.12 / install/--help only; execution unsupported
+    name: windows / Python 3.12 / install, help and offline replay
     runs-on: windows-latest
     timeout-minutes: 15
     defaults:
@@ -311,6 +323,12 @@ jobs:
           venv="$PWD/.smoke-venv"
           cd "$(mktemp -d)"
           "$venv/Scripts/arci" --help
+      - name: Check portable research replay and Windows path handling
+        run: |
+          uv sync --frozen
+          .venv/Scripts/python -m pytest -p no:cacheprovider tests/unit/centered_review \
+            tests/unit/night_selection tests/unit/next_choice \
+            tests/unit/change/test_v8_integration.py::test_v8_replay_path_keeps_separators_and_escapes_controls
 
   action-fixture:
     name: action fixture / A vs B must BLOCK
