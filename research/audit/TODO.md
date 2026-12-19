@@ -19,7 +19,7 @@
 - [x] M2 and M3. Name the dataset and five attempts, disclose the AI contributions and conflict, credit the maintainer, omit unconfirmed author metadata and rebuild the paper and card.
 - [x] M4 and M5. Document both sample-size estimators. Add a corrections notice to the original report and independently recheck all timing calculations.
 - [x] S1 through S4. Show actionable input errors, readable measures and reachability. Exercise the synthetic drift example. Keep release 3.10.0 distinct from this preview.
-- [ ] S5. Confirm the unchanged historical test and validator in a depth-one clone missing the source commit. Record the exact SHA and results on the PR.
+- [x] S5. Run the unchanged Slack grid test and two-phase validator from a depth-one clone missing the source commit. Both archive-backed commands passed at `c71ee2a7`. Use [the custody launcher](../custody/README.md) in a shallow checkout.
 - [x] Rehearse the proposed server experiment on synthetic events and test record validation and interruption. Freeze neither a live schedule nor an allocation.
 
 ## Before any public release
@@ -31,7 +31,6 @@
 - [ ] Proposed release 3.11.0. Owner approves the exact release diff and sanctions any frozen version metadata. Use [the release procedure](../../docs/RELEASING.md), check both distributions in clean environments and retain attestations. C9 attribution requires separate sanction.
 - [ ] After approval publish the diagnostic CLI, paper and site together. Verify the live CLI, static assets, paper and data digests, mobile controls, canonical links, social preview, discoverability and rollback target. No sign-up or visitor-file uploads.
 - [ ] Keep statistical qualification, server research and the older 133M confirmation off the release path. No use of an unregistered holdout.
-
 - [ ] After explicit merge approval, integrate #102, verify #101 is incorporated and reconcile open review threads before closing it. Check the tested main tree again before any tag.
 - [ ] For an approved release, retain the previous site deployment and previous package pin. On a mismatch restore the site, stop promotion and follow the release guide for an immutable package. Never overwrite a published version.
 

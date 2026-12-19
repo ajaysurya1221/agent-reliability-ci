@@ -30,4 +30,6 @@
 
 **Research decision** Prioritize [run integrity](INTEGRITY.md) over additional synthetic rule tuning. Only deterministic synthetic records were generated. The [server study](SERVER_STUDY.md) requires a separately approved operator, licensed inputs, compute, witnessed preregistration and physical verification. The hosted-worker illustration asks a different question. No contact, enrollment, paid calls or access to an unregistered holdout. No change to qualifications, defaults or the ledger.
 
+**Local checks** On `c71ee2a7` a single-branch, depth-one clone lacked `9b4f9a0`. The custody launcher verified 967 Gate-2 and 32 Note-0 blobs. Its grid test passed, and its numerical validator passed both checks. Direct historical readers still need their pinned Git objects. The 114 focused tests, 88 JavaScript tests, all 99 frozen checksums and the 11-route browser run passed locally. Use the draft PR for CI on the final head.
+
 **Next gate** Review the exact paper and preview, confirm attribution and wording, then decide on merge and a separate sanctioned release. 3.11.0 is a proposal. The version pins and frozen files remain unchanged.
