@@ -2,6 +2,8 @@
 
 This is an exploratory reanalysis of existing public records. It does not qualify a rule, run an agent, or authorize live calls. All submission pairings and error treatments are retrospective. See the [paper](PAPER.md) and [corrections](CORRECTIONS.md) for the scope of the findings.
 
+The [numerical challenge](CHALLENGE.md) separately checks the synthetic selection results, the fixed-round limits and the plug-in power comparisons.
+
 ## Reproduce offline
 
 From the root of this checkout with Python 3.11+ and the project installed in the active environment, run
@@ -9,6 +11,7 @@ From the root of this checkout with Python 3.11+ and the project installed in th
 ```sh
 python -B -m research.audit
 python -B -m research.audit.recount
+python -B -m research.audit.challenge
 python -B -m pytest -p no:cacheprovider tests/unit/audit_research
 ```
 
