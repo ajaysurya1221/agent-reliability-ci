@@ -17,7 +17,7 @@ export const imageAlt = "An audit of 32,803 public Terminal-Bench trials. The tw
 
 export function auditPage(data) {
   const views = auditViews(data);
-  const {source,tests,pairs,submissions} = data;
+  const {receipt,source,tests,pairs,submissions} = data;
   const start = pairs[views.initial];
   const first = submissions.find(s => s.id===start[0]);
   const raw = JSON.stringify(data).replaceAll("<","\\u003c").replaceAll(">","\\u003e").replaceAll("&","\\u0026");
@@ -155,6 +155,7 @@ ${views.histogram()}
 <pre>arci audit --baseline examples/terminal_bench/forge-opus-4.6.jsonl --candidate examples/terminal_bench/forge-gpt-5.4.jsonl --html audit.html</pre>
 <p>Open <code>audit.html</code> locally. <a href="${repo}/blob/main/docs/recipes/audit.md">Audit instructions</a></p></details>
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
+<p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
 <p class="fine"><a href="${repo}/tree/main/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main><footer><a href="/">ARCI</a> · ARCI Research</footer>
 <script>${script}</script></body></html>`;

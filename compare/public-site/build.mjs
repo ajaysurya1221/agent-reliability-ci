@@ -177,6 +177,7 @@ const publication = auditData(root);
 pages.set(audit, auditPage(publication.data));
 files.set(audit + "paper.pdf", publication.paper);
 files.set(audit + "methods.md", publication.methods);
+files.set(audit + "upstream.json", publication.upstream);
 files.set(audit + "results.json", publication.json);
 files.set(audit + "pairs.csv", publication.csv);
 const auditCard = bytes("audit.png");

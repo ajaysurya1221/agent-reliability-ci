@@ -22,7 +22,7 @@ We reanalysed public records for 89 tasks. The pairs reuse submissions, and the 
 
 ## Which trials count?
 
-We began with the 32,803 rows in the review's compressed extraction from the public Terminal-Bench 2.0 leaderboard. We checked the file digest and reconstructed the analysis from that point. We did not independently collect the leaderboard or verify unrecorded retries.
+We began with the 32,803 rows in the review's compressed extraction from the public Terminal-Bench 2.0 leaderboard. We rebuilt the 18-column CSV from the pinned Git snapshot and matched every byte before compression. ARCI's Harbor reader agreed on all 32,803 grades and timeout indicators. We cannot verify unpublished retries or the conditions in which the original agents ran.
 
 | Stage | Submissions | Trials |
 |---|---:|---:|
@@ -35,7 +35,7 @@ We began with the 32,803 rows in the review's compressed extraction from the pub
 
 We normalized the task prefix and one alternate spelling of install-windows-3.11. We selected the first five starts for each submission and task, breaking ties by trial and job. We treated timestamps without offsets as UTC. A rank is the attempt number within a task. Two attempts with the same rank may have run hours apart. Twenty-six submissions span multiple jobs.
 
-We recorded 20,092 passes, 11,050 failures and 898 missing rewards. Among the 32,040 selected attempts, 4,306 had an agent timeout. Of those, 3,523 failed, 688 passed and 95 lacked a reward. A timeout can occur after a useful action. Its grade needs context from the verifier. Only 4,646 selected rows had a populated cost field, so the snapshot cannot support a total-cost comparison.
+We recorded 20,092 passes, 11,050 failures and 898 missing rewards. Among the 32,040 selected attempts, 4,306 had an agent timeout. Of those, 3,523 failed, 688 passed and 95 lacked a reward. A timeout can occur after a useful action. Its grade needs context from the verifier. The CSV records 4,646 nonzero costs. The source also contains 197 explicit zeros exported as blanks. The remaining 27,197 selected trials lack costs, so the snapshot cannot support a total-cost comparison.
 
 ### How often did repeats disagree?
 
@@ -126,7 +126,7 @@ These normal approximations can misbehave at extreme rates. They omit dependence
 
 ### Reproduction record
 
-Run python -B -m research.audit from a checkout containing this study to rebuild the tables in memory and check their bytes. Run python -B -m research.audit.recount to repeat the extraction from the CSV and verify verdicts and stopping rounds using independent integer arithmetic. The two implementations share the same input. The second also checks the conditional ForgeCode calculation. The permutation tables use one implementation and a separate small reference test.
+Run python -B -m research.audit from a checkout containing this study to rebuild the tables in memory and check their bytes. Run python -B -m research.audit.recount to repeat the extraction from the CSV and verify verdicts and stopping rounds using independent integer arithmetic. Both analyses use the same CSV. The separate upstream verifier checks its extraction against 33,121 Git blobs. The second also checks the conditional ForgeCode calculation. The permutation tables use one implementation and a separate small reference test.
 
 [Leaderboard dataset and revision](https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1) · [Review and extracted CSV](https://github.com/ajaysurya1221/agent-reliability-ci/tree/654d88320c2f52255b103f4a6569a09f184bf1b1/research/independent-review-2026-12) · [ARCI source](https://github.com/ajaysurya1221/agent-reliability-ci)
 

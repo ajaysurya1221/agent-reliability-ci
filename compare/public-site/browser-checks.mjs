@@ -23,6 +23,8 @@ assert(article.includes("180 pairs less than two points apart") && article.inclu
 assert.equal([...article.matchAll(/data-task="/g)].length,89,"Missing initial no-JavaScript task scores");
 assert(article.includes("25 / 72") && article.includes("1,277 / 2,556"),"Missing no-JavaScript replay counts");
 assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("\n").length,2557);
+assert(article.includes("27,197 selected attempts") && article.includes('href="upstream.json"'));
+assert.equal(JSON.parse(readFileSync(join(root,audit,"upstream.json"))).grade_and_timeout_matches,32803);
 assert.match(readFileSync(join(root,audit,"methods.md"),"utf8"),/Can We Trust AI Agent Evaluations/);
 assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
 assert(readFileSync(join(root,"sitemap.xml"),"utf8").includes("https://arcievals.com"+audit));

@@ -17,6 +17,18 @@ export function auditData(root) {
   const json = text("results.json");
   const csv = text("pairs.csv");
   const result = JSON.parse(json);
+  const upstream = text("upstream.json");
+  const receipt = JSON.parse(upstream);
+  assert.equal(receipt.revision,result.source.revision);
+  assert.equal(receipt.uncompressed_sha256,"20e8080df1b9e50fad2c80fc305ef5d2f9d8163bb4d174abf090365f1fbe52f1");
+  assert.equal(receipt.csv_fields,18);
+  assert.equal(receipt.grade_and_timeout_matches,result.source.raw_trials);
+  for (const panel of ["raw","selected"]) {
+    const c = receipt.cost_fields[panel];
+    assert.equal(c.nonzero,result.source[panel+"_cost"].reported);
+    assert.equal(c.zero_exported_as_blank,197);
+    assert.equal(c.nonzero+c.zero_exported_as_blank+c.absent,result.source[panel+"_trials"]);
+  }
   assert.equal(createHash("sha256").update(json).digest("hex"),
     "b9afbce07e04aa095854d127fa91df008be5b060722cddafc220988a72cfb844","Review the regenerated audit before changing this digest");
   const {source,submissions,tasks,pairs,tests} = result;
@@ -115,6 +127,6 @@ export function auditData(root) {
   assert.equal(ids.get("s17").name,"Forge__GPT-5.4");
   assert.equal(ids.get("s19").name,"Forge__Opus-4.6");
   assert.deepEqual([ids.get("s17").passes,ids.get("s19").passes,result.forge.differ.observed],[364,364,24]);
-  return {json,csv,paper,methods,data:{source,submissions,tasks,tests,pairs:values,verdicts,forge:result.forge,
+  return {json,csv,paper,methods,upstream,data:{receipt,source,submissions,tasks,tests,pairs:values,verdicts,forge:result.forge,
     adjacent:pairs.adjacent_counts,medianGap:pairs.median_adjacent_points}};
 }

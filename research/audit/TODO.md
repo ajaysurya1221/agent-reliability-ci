@@ -15,7 +15,8 @@
 
 ## Before any public release
 
-- [ ] Owner reviews the [paper](PAPER.md), [corrections](CORRECTIONS.md), [scoreboard](../../bench/audit_exact/PAIRED.md) and local site. Approve sharing a draft PR before public GitHub CI. The review branch would expose the paper.
+- [x] Share a public draft with the owner's permission for review and CI. [PR 102](https://github.com/ajaysurya1221/agent-reliability-ci/pull/102) includes the upstream [extraction receipt](upstream.json).
+- [ ] Obtain owner review of the [paper](PAPER.md), [corrections](CORRECTIONS.md), [scoreboard](../../bench/audit_exact/PAIRED.md) and site before release.
 - [ ] Obtain external replication starting at the upstream extraction or document the exact boundary of replication. Ask a reviewer distinct from the builder to sign off the analysis, privacy and supported wording. Resolve all material discrepancies in a dated addendum.
 - [ ] Reconcile with the current main revision. Run the complete Linux matrix, Windows subset, browser checks and shallow-history checks against the exact integration SHA. Stop on regressions. Confirm launch ledger and shadow isolation. Never publish an ignored or red job as a pass.
 - [ ] Owner approves the exact release diff and sanctions any frozen version metadata. Use [the release procedure](../../docs/RELEASING.md), check both distributions in clean environments and retain attestations. C9 attribution requires separate sanction.

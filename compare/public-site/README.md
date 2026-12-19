@@ -42,9 +42,9 @@ There are no analytics scripts or remote fonts.
 ## Leaderboard audit
 
 The working paper at `/research/agent-evaluation-audit/` requires
-`research/audit/PAPER.md`, `paper.pdf`, `results.json` and `pairs.csv`.
+`research/audit/PAPER.md`, `paper.pdf`, `results.json`, `upstream.json` and `pairs.csv`.
 The [loader](audit-data.mjs) verifies the reviewed results digest, source CSV
-archive and pair export. It reconciles the individual submissions, replay
+archive, upstream receipt and pair export. It reconciles the individual submissions, replay
 totals in both directions and A/A counts. Reproduce the tables with
 `python -B -m research.audit` from an installed research checkout before
 reviewing an intentional change to that digest. Keep the release flags false.
