@@ -8,9 +8,42 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. The second serves the eleven pages
-on loopback, blocks external requests and tests three viewport widths with a
+on loopback, blocks external requests and tests six viewport widths from 320 to 1440 px with a
 disposable Chrome profile. The browser driver comes from the same pinned Git
 history as the Compare tests. The Linux CI job runs both commands.
+
+## Illustrated release check
+
+The opening is a replay of the two historical plugin reports. The first
+click reveals the recorded BLOCK at round 11. The second edit ran all
+20 rounds and was inconclusive. The replay does not score uploaded files.
+The separate Terminal-Bench comparison is descriptive. The paper preview
+uses the 32,040 attempts in the analysis sample, from the same checked
+projection as the downloadable results.
+
+[The build](build.mjs) inserts a static introduction, printed evidence,
+a decision guide and the study preview. It updates the route description
+and task accessibility text with exact replacements after checking the
+source template. It checks the old script hash before pinning the new one.
+[The enhancement](press.js) switches between the recorded views without
+reading files, writing history or running a statistical test. Private
+imports and other tool views hide the public illustration and research.
+Check keyboard controls, reduced motion, the no-script fallback, imported
+files, offline audit downloads and old review links with the browser suite.
+
+The robot, typewriter, monitor and notebook are original AI-generated
+illustrations packaged as local WebP images. The press mechanism and charts
+use SVG. The small images are for low-density and narrow displays. The
+site uses embedded Newsreader subsets from Fontsource 5.3.1 under the
+[SIL Open Font License](art/Newsreader-LICENSE.txt). Both Latin subsets
+cover printable ASCII and punctuation used in the story. The upright font
+retains variable weight and the italic is set to weight 460. No font or
+image service runs at build time or on visitors’ devices.
+
+Regenerate the link preview with
+`node compare/public-site/card.mjs --write journal`. Inspect the 1200 × 630
+result for legibility and overlap before committing it. Keep the existing
+case-study preview for direct links to the Terminal-Bench article.
 
 ## Sources
 

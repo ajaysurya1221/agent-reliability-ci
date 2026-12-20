@@ -1,9 +1,12 @@
 // Recreate the public tools from verified HTML. Only the explicit outputs below are deployed.
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {csv, feature, researchPage} from "./research.mjs";
+import {csv, researchPage} from "./research.mjs";
+import {opening, compareBand, proof, displayFaces} from "./journal.mjs";
+import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
 import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
 import {fixture} from "../build.mjs";
@@ -29,6 +32,21 @@ const pins = {
   ...JSON.parse(read("template-pins.json"))
 };
 const files = new Map();
+const hash = value => createHash("sha256").update(value).digest("base64");
+const theme = read("journal.css");
+function stylePage(html) {
+  // The evidence page pins styles individually. Preserve its original policy.
+  if (html.includes("style-src 'sha256-")) {
+    html = change(html, "style-src 'sha256-", "style-src 'sha256-" + hash(theme) + "' 'sha256-");
+  }
+  return change(html, "</head>", "<style>" + theme + "</style>\n</head>");
+}
+for (const name of ["typewriter", "robot", "monitor", "typewriter-small", "robot-small", "monitor-small", "field-notes"]) {
+  const image = bytes("art/" + name + ".webp");
+  assert.equal(image.toString("ascii",8,12), "WEBP");
+  files.set((name === "field-notes" ? lab : "/art/") + name + ".webp", image);
+}
+files.set("/art/Newsreader-LICENSE.txt", bytes("art/Newsreader-LICENSE.txt"));
 const pages = new Map();
 
 function pinned(path, data) {
@@ -110,20 +128,46 @@ function related(html) {
 const websiteTag = base.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
 const website = JSON.stringify({...JSON.parse(websiteTag[1]), maintainer});
 const identity = '<script type="application/ld+json">' + website + '</script>';
+const publication = auditData(root);
+const faces = displayFaces(bytes);
+const program = read("press.js");
+const summary = "ARCI tests AI agents for regressions. Replay a real prompt change, compare two saved evaluations locally and plan a test you can check after each round.";
+// Change the route description in both the head and the in-tab navigation table.
+// Keep the visible text of each task as its accessible name, with extra detail
+// available separately. Never calculate a hash for unverified template code.
+function updateTools(html) {
+  const executable = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const row = 'row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");';
+  const updated = change(change(executable, routes.overview.description, summary), row,
+    'row.setAttribute("aria-description", note(t) + ". Inspect trials");');
+  html = change(html, "sha256-" + hash(executable), "sha256-" + hash(updated));
+  html = change(html, executable, updated);
+  html = html.replaceAll(routes.overview.description, summary);
+  return change(html, 'property="og:image" content="https://arcievals.com/social-card.png"',
+    'property="og:image" content="https://arcievals.com/art/journal.png"');
+}
+const journal = opening(read("press.html")) + compareBand(comparison);
+const tools = Object.values(routes).map(r => r.path);
 for (const [key, route] of Object.entries(routes)) {
-  let html = original(key).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
+  let html = updateTools(original(key)).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
     '<link rel="icon" href="/favicon.png">');
   html = change(html, "</head>", style + "</head>");
-  html = change(html, 'Did changing your AI model or prompt <span>make your agent worse?</span>',
-    'Both runs scored 81.8%. <span>24 task scores changed.</span>');
+  html = change(html, base.match(/<h1 id="headline">.*?<\/h1>/)[0],
+    '<h2 id="headline">Both runs scored 81.8%. <span>24 task scores changed.</span></h2>');
+  html = change(html, '#overview>:not(.comparison)', '#overview>:not(.comparison):not(.journal-home)');
+  // Direct entries into the other tools do not need the story art until Compare opens.
+  const spread = key === "overview" ? journal : journal.replaceAll("<img ", '<img loading="lazy" ').replace(' fetchpriority="high"', "");
+  html = change(html, '  <div class="comparison">', spread + '\n  <div class="comparison">');
+  html = change(html, "script-src 'sha256-", "script-src 'sha256-" + hash(program) + "' 'sha256-");
+  html = change(html, "</body>", "<script>" + program + "</script>\n</body>");
   html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
-    '<p id="intro">ARCI tests AI agents for regressions in CI. Compare these two ForgeCode runs task by task or inspect your own results.</p>');
+    '<p id="intro">Each square is a task. Choose one to see how often each model passed in five tries.</p>');
   html = change(html, '<section class="reading"', story + '\n<section class="reading"');
   const local = "<span>Local analysis \u00b7 No uploads</span>";
   html = change(html, local, local + `<span>${credit}</span>`);
   html = key === "overview" ? change(html, websiteTag[0], identity) :
     change(html, "</head>", identity + "\n</head>");
-  html = change(html, '<section id="investigation"', feature() + '\n  <section id="investigation"');
+  html = change(html, '<section id="investigation"', proof(JSON.parse(publication.json)) + '\n  <section id="investigation"');
   pages.set(route.path, related(html));
 }
 
@@ -174,7 +218,6 @@ explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarc
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
 pages.set(research, explorer);
 pages.set(lab, researchPage());
-const publication = auditData(root);
 pages.set(audit, auditPage(publication.data));
 files.set(audit + "paper.pdf", publication.paper);
 files.set(audit + "methods.md", publication.methods);
@@ -197,12 +240,17 @@ files.set(lab + "plugin-run.gif", animation);
 const card = bytes("terminal-bench.png");
 assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
 files.set("/social-card.png", card);
+const journalCard = bytes("art/journal.png");
+assert.deepEqual([journalCard.readUInt32BE(16),journalCard.readUInt32BE(20)],[1200,630]);
+files.set("/art/journal.png", journalCard);
 const diagnostic = bytes("selection.png");
 assert.deepEqual([diagnostic.readUInt32BE(16), diagnostic.readUInt32BE(20)], [1200, 630]);
 files.set(research + "selection.png", diagnostic);
 files.set("/plan/calculator/social-card.png", pinned("plan/calculator/social-card.png", bytes("templates/social-card.png")));
 files.set("/favicon.png", pinned("favicon.png", bytes("templates/favicon.png")));
-files.set("/404.html", pinned("404", read("templates/404.html")));
+const missing = pinned("404", read("templates/404.html"));
+files.set("/404.html", stylePage(missing.replace("</nav>", '<a href="/research/">Research</a></nav>')
+  .replace("</footer>", " · " + credit + "</footer>")));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
 files.set("/_redirects", "/compare / 301\n/compare/ / 301\n");
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
@@ -265,7 +313,9 @@ for (const [path, originalPage] of pages) {
 <meta name="twitter:card" content="summary_large_image">
 `;
   if (!originalPage.includes('property="og:image:alt"')) {
-    extra += path === research ?
+    extra += tools.includes(path) ?
+      '<meta property="og:image:alt" content="A robot pulls one instruction from a stack of paper. Would you ship the change? ARCI tests AI agents for regressions.">\n' :
+      path === research ?
       '<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">\n' :
       '<meta property="og:image:alt" content="ForgeCode on Terminal-Bench 2.0. Both scored 81.8% but 24 of 89 task scores differed.">\n';
   }
@@ -274,12 +324,16 @@ for (const [path, originalPage] of pages) {
   if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
   let html = change(originalPage, "</head>", extra + "</head>");
   if (path !== lab) {
-    const external = article ? "" : ' target="_blank" rel="noopener noreferrer"';
+    const external = path === audit || path === research ? ' aria-current="location"' : article ? "" : ' target="_blank" rel="noopener noreferrer"';
     html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
   }
   const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
   if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
   assert(html.includes(byline));
+  html = stylePage(themeFixes(html, path));
+  if (tools.includes(path)) {
+    html = change(html, "</head>", "<style>" + faces + read("press.css") + "</style>\n</head>");
+  }
   checkPage(html);
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));

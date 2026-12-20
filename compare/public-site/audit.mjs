@@ -52,36 +52,40 @@ export function auditPage(data) {
 <meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <style>${read("../inter.css")}\n${read("research.css")}\n${read("audit.css")}</style>
-</head><body>
+</head><body class="audit">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="brand" href="/"><img src="data:image/png;base64,${icon}" width="32" height="32" alt="">ARCI</a>
 <nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a></nav>
 <a href="${repo}">GitHub ↗</a></div></header>
 <main id="main" class="wrap">
 <div class="lead">
-<div><div class="eyebrow">ARCI &nbsp; / &nbsp; Working paper</div>
+<div><div class="eyebrow"><a href="/research/">Research</a> &nbsp; / &nbsp; Working paper</div>
 <h1>${paperTitle}</h1>
-<p>Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
-<p class="fine">How many attempts might separate neighbors on the leaderboard? A <a href="#planning">rough planning estimate</a> gives a median of <strong>${Math.round(planning.median_positive)} per task per side</strong> for the ${planning.positive_adjacent} pairs with different scores. Each side supplied five.</p>
+<p>What changes when an agent tries the same task again? Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
 <div class="actions"><a class="primary" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
-<p>Each square represents one submission.</p>
+<p>Each square represents one submission on 89 tasks.</p>
 ${views.histogram()}
-<small>The <b>80% to under 85%</b> group includes two ForgeCode runs tied at 364 of 445 passes.</small></figure></div>
+<div class="scoreControl" data-controls hidden>
+<label for="scoreBand">Pass rate</label><output for="scoreBand" id="bandReadout">${views.bandLabel(16)}</output>
+<input id="scoreBand" type="range" min="0" max="19" step="1" value="16">
+</div>
+<small>Two ForgeCode runs in the <b>80% to under 85%</b> group tied at 364 passes out of 445. Their task scores differed on 24 tasks.</small></figure></div>
 <div class="numbers">
 <div><strong>${n(source.raw_trials)}</strong> public attempts audited</div>
 <div><strong>${n(pairs.length)}</strong> pairs · ${views.filter("ties").length} exact ties</div>
 <div><strong>${(100*structure.median_graded_discordance).toFixed(2)}%</strong> median disagreement on graded attempts</div>
 </div>
-<p class="fine">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
-<div class="jump" aria-label="Sections"><a href="#compare">01 Compare</a><a href="#tasks">02 Tasks</a><a href="#rounds">03 Timing</a><a href="#replays">04 Replay</a><a href="#methods">05 Data &amp; paper</a></div>
+<p class="fine sample">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
+<div class="contents" role="navigation" aria-label="Sections">
+<a href="#compare"><span>01</span> Compare scores</a><a href="#tasks"><span>02</span> Inspect tasks</a>
+<a href="#rounds"><span>03</span> Check timing</a><a href="#replays"><span>04</span> Replay decisions</a>
+<a href="#methods"><span>05</span> Data &amp; paper</a>
+</div>
 <noscript>The opening example and tables work offline. Enable JavaScript to switch submissions and explore the replays.</noscript>
 <section id="compare" class="section">
 <div class="eyebrow">01 &nbsp; / &nbsp; Submissions</div><h2>Would a different run change the ranking?</h2>
-<p>For the ${data.adjacent.n} neighboring entries in score order, the median gap was <strong>${data.medianGap.toFixed(2)} percentage points</strong>. The approximate fixed-task interval excluded zero for ${data.adjacent.fixed_z} of those pairs. When we accounted for variation across tasks, that count fell to ${data.adjacent.task_z}.</p>
-<p id="planning" class="note"><strong>How many repeats?</strong> A one-look normal approximation uses each observed gap and a plug-in estimate of variance from five attempts. For ${planning.positive_adjacent} positive neighboring gaps the median is ${Math.round(planning.median_positive)} attempts per task per side. Including the 15 neighboring ties as requiring infinitely many attempts gives ${Math.round(planning.median_with_ties)}. Using sample variance instead gives ${Math.round(planning.median_positive_sample_variance)} and ${Math.round(planning.median_with_ties_sample_variance)}, respectively. These are planning estimates from noisy observations.</p>
-<p class="fine">Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero. Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for selection or multiple comparisons. Including zero does not establish a tie.</p>
-<p>Choose any two submissions or browse pairs by score gap. A has the higher observed total. Ties use ID order and share a rank. These are ranks in this snapshot. The runs can differ in model, tools, dates and task versions.</p>
+<p><span data-controls hidden>Choose two submissions or browse pairs by score gap. </span>We label the higher score A. Ties share a rank in this snapshot and appear in ID order. The runs can differ in model, tools, dates and task versions.</p>
 <div class="sheet">
 <div data-controls hidden>
 <div class="browse"><label>Browse <select id="gapFilter">
@@ -97,15 +101,20 @@ ${views.histogram()}
 <p><strong>Missing grades.</strong> The possible gap if missing grades on either side could have gone either way. This range excludes sampling variation.</p>
 <p>The first two intervals use normal approximations and count missing grades as nonpasses. Looking at many pairs or choosing the higher-scoring side after seeing the results can distort coverage. These intervals carry no protection for that selection.</p></details>
 </div>
+<p class="pairLinks"><a href="#tasks">See the 89 tasks ↓</a> <a href="#replays">Replay this pair ↓</a></p>
+<h3>How close were neighboring scores?</h3>
+<p>For the ${data.adjacent.n} neighboring entries in score order, the median gap was <strong>${data.medianGap.toFixed(2)} percentage points</strong>. The approximate fixed-task interval excluded zero for ${data.adjacent.fixed_z} of those pairs. When we accounted for variation across tasks, that count fell to ${data.adjacent.task_z}.</p>
+<p id="planning" class="note"><strong>How many repeats?</strong> A one-look normal approximation uses each observed gap and a plug-in estimate of variance from five attempts. For ${planning.positive_adjacent} positive neighboring gaps the median is ${Math.round(planning.median_positive)} attempts per task per side. Including the 15 neighboring ties as requiring infinitely many attempts gives ${Math.round(planning.median_with_ties)}. Using sample variance instead gives ${Math.round(planning.median_positive_sample_variance)} and ${Math.round(planning.median_with_ties_sample_variance)}, respectively. These are planning estimates from noisy observations.</p>
+<p class="fine">Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero. Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for selection or multiple comparisons. Including zero does not establish a tie.</p>
 <p class="fine">In the <a href="/case-studies/terminal-bench/">ForgeCode example</a>, GPT-5.4 scored lower than Opus 4.6 on 13 tasks and higher on 11. Randomly redistributing each task’s ten grades into two groups of five would give at least 24 changed tasks about ${(100*data.forgeChangeTail).toFixed(1)}% of the time. The size of the differences tells a different story. See the paper for both tests.</p>
 </section>
 
 <section id="tasks" class="section">
 <div class="eyebrow">02 &nbsp; / &nbsp; Repeatability</div><h2>Which tasks explain the difference?</h2>
-<p>Each tile shows passes out of five for the <a href="#compare">selected pair</a>. Read A on top and B below. An asterisk marks missing grades. Select a tile or use the arrow keys for details.</p>
+<p>Each tile shows passes out of five for the <a href="#compare">selected pair</a>. Read A on top and B below. An asterisk marks missing grades. <span data-controls hidden>Select a tile or use the arrow keys for details.</span></p>
 <div class="browse legend"><div><span>Passes</span>${[0,1,2,3,4,5].map(x => `<b class="n${x}">${x}</b>`).join("")}</div>
 <label data-controls hidden>Tasks <select id="taskFilter"><option value="all">All 89 tasks</option><option value="changed">Different scores</option><option value="mixed">Both pass and fail within a run</option><option value="errors">Missing grades</option></select></label></div>
-<div id="taskView">${views.tasksView(start,"all",null)}</div>
+<div id="taskView">${views.tasksView(start,"all",null,false)}</div>
 <p class="fine">A task that passed five times can still fail on the next attempt. Another five attempts would help distinguish a persistent difference from ordinary run-to-run variation.</p>
 </section>
 
@@ -130,7 +139,8 @@ ${views.histogram()}
 
 <section id="replays" class="section">
 <div class="eyebrow">04 &nbsp; / &nbsp; Retrospective replay</div><h2>What could a five-round budget decide?</h2>
-<p>Choose the average drop in pass probability you could tolerate. The A → B replay treats the higher score as baseline. For an A/A check, split a submission’s first four attempts per task into two groups of two and compare it with itself.</p>
+<p><span data-controls hidden>Choose how far the pass rate could fall before you would block the change. </span>The A → B replay uses the higher score as its baseline. An A/A check compares a submission with itself by splitting its first four attempts per task into two groups of two.</p>
+<p class="note"><strong>Exploratory only.</strong> We chose the direction from the scores and used archived attempts. Margins and budgets here are retrospective. These decisions have no prospective error guarantee and cannot validate a release.</p>
 <div class="sheet">
 <div class="two choicesRow" data-controls hidden>
 <label>Allowed drop<select id="margin"><option value="0">10 percentage points</option><option value="1">5 percentage points</option><option value="2">2 percentage points</option></select></label>
@@ -144,7 +154,6 @@ ${views.histogram()}
 <p>PASS supports a drop smaller than the margin. BLOCK signals a larger drop. INCONCLUSIVE means neither score crossed. ERROR means too many paired grades were missing. At the default cutoff, six missing pairs in the five-round plan or three in the A/A plan end the check.</p>
 <p>The slider truncates the original replay at a completed round. It keeps the original error cutoff and leaves the A/A split at two rounds. The trial counts exclude discovery. Actual costs depend on your agent.</p>
 </details></div>
-<p class="note"><strong>Exploratory only.</strong> We chose the direction from the scores and used archived attempts. Margins and budgets here are retrospective. These decisions have no prospective error guarantee and cannot validate a release.</p>
 </section>
 
 <section id="methods" class="section">
