@@ -184,6 +184,52 @@ function metadata(page) {
   }));
 }
 
+const researchLink = 'header nav a[href="/research/"]';
+
+async function checkResearchLink(page, protect = false) {
+  assert(await page.evaluate((selector, protect) => {
+    const links = document.querySelectorAll(selector);
+    const [link] = links;
+    return links.length === 1 && link.href === location.origin + "/research/" &&
+      (protect ? link.target === "_blank" && link.relList.contains("noopener") &&
+        link.relList.contains("noreferrer") && link.title.includes("new tab") :
+        !link.target && !link.title);
+  }, researchLink, protect), protect ? "Protect results in the current tab" : "Research should use the current tab");
+}
+
+async function checkManualResults(page, origin) {
+  await page.goto(origin + "/switch/");
+  const source = value => page.evaluate(value => {
+    const field = document.getElementById("sw-source");
+    field.value = value;
+    field.dispatchEvent(new Event("change", {bubbles:true}));
+  }, value);
+  const enter = (name, value) => page.evaluate((name, value) => {
+    const field = document.querySelector("#sw-rows [data-field=" + name + "]");
+    field.value = value;
+    field.dispatchEvent(new Event("input", {bubbles:true}));
+  }, name, value);
+  await source("support");
+  await checkResearchLink(page);
+  await source("blank");
+  await enter("volume","900");
+  await checkResearchLink(page);
+  await enter("oldRate","0");
+  await checkResearchLink(page,true);
+  await source("counts"); // The hidden rate is preserved in the worksheet.
+  await checkResearchLink(page,true);
+  await page.click("#sw-reset");
+  await checkResearchLink(page);
+  await enter("trials","10");
+  await enter("newPass","7");
+  await page.click('nav [data-view="plan"]');
+  await checkResearchLink(page,true);
+  await page.click('nav [data-view="switch"]');
+  await enter("trials","");
+  await enter("newPass","");
+  await checkResearchLink(page);
+}
+
 async function compare(page, visited) {
   assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
   assert(await page.evaluate(() => {
@@ -223,6 +269,7 @@ async function compare(page, visited) {
       document.querySelector('a[href*="/evidence/low-disagreement/"]')?.getAttribute("href")
     ]), [route, view, false, evidence]);
     await checkNoStory(page,"private " + route);
+    await checkResearchLink(page,true);
     visited.set(route, await metadata(page));
   }
   assert(await page.evaluate(() => document.querySelectorAll("#map .tile").length === 1 &&
@@ -230,9 +277,40 @@ async function compare(page, visited) {
     !localStorage.length && !sessionStorage.length), "Private results lost or persisted");
   assert.deepEqual(page.network.slice(before).filter(r => r.method !== "GET" || r.url.includes("qa-private-01")), []);
   await page.click('#local [data-action="demo"]');
+  await checkResearchLink(page);
   assert(await page.evaluate(() => document.getElementById("local").hidden &&
     document.getElementById("journal-next").offsetHeight > 0 &&
     document.querySelectorAll("#map .tile").length === 89), "Clearing an import should restore the example");
+}
+
+// Exercise both native browser behaviors. Open the new tab last so the
+// backgrounded source document does not throttle the rest of the suite.
+async function checkResearchNavigation(page, origin) {
+  await page.goto(origin + "/");
+  await Promise.all([page.waitForEvent("Page.loadEventFired", null, 5000),page.click(researchLink)]);
+  assert.equal(await page.evaluate(() => location.href), origin + lab);
+
+  await page.goto(origin + "/");
+  const decision = JSON.parse(html.get("/").toString().match(/const Demo = (.*);/)[1]).decision;
+  await page.evaluate(async decision => {
+    document.getElementById("journal-import").click();
+    document.getElementById("one").click();
+    const data = new DataTransfer();
+    data.items.add(new File([JSON.stringify(decision)], "decision.json"));
+    const field = document.getElementById("recordFile");
+    field.files = data.files;
+    field.dispatchEvent(new Event("change"));
+    await document.getElementById("openFile").onclick();
+  }, decision);
+  await checkResearchLink(page,true);
+  const [opened] = await Promise.all([
+    page.waitForEvent("Page.windowOpen", null, 5000), page.click(researchLink)
+  ]);
+  assert.equal(opened.url, origin + lab);
+  assert(await page.evaluate(() => !document.getElementById("local").hidden &&
+    !document.getElementById("replay").hidden && !document.querySelector("dialog[open]")),
+    "Opening Research must leave the imported decision available");
+  console.log("Verified same-tab Research navigation and protected local sessions.");
 }
 
 async function recorded(page, origin) {
@@ -405,7 +483,7 @@ try {
       assert(await page.evaluate(() => !document.querySelector(
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
-      assert(await page.evaluate(() => document.querySelectorAll('header nav a[href="/research/"]').length === 1));
+      await checkResearchLink(page);
       if (route === "/" || route === "/case-studies/terminal-bench/") {
         const matrix = await page.evaluate(() => {
           const rows = Array.from(document.querySelectorAll(".attempts tbody tr"));
@@ -438,7 +516,9 @@ try {
       }
     }
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
+    await checkManualResults(page,origin);
     await page.goto(origin + "/#replay");
+    await checkResearchLink(page);
     await check("replay",width);
     await checkNoStory(page,"replay");
     assert(await page.evaluate(() => document.getElementById("replay").offsetHeight > 0 &&
@@ -464,6 +544,7 @@ try {
   const files = ["paper.pdf","methods.md","results.json","pairs.csv","index.html","upstream.json"];
   assert.deepEqual(links.sort(),files.map(file => new URL(file,offline).href).sort());
   console.log("Verified offline audit controls and sibling downloads.");
+  await checkResearchNavigation(page, origin);
 } finally {
   server.close();
   await browser?.close();

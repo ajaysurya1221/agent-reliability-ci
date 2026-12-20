@@ -138,8 +138,26 @@ const summary = "ARCI tests AI agents for regressions. Replay a real prompt chan
 function updateTools(html) {
   const executable = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const row = 'row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");';
-  const updated = change(change(executable, routes.overview.description, summary), row,
+  const accessible = change(change(executable, routes.overview.description, summary), row,
     'row.setAttribute("aria-description", note(t) + ". Inspect trials");');
+  // Leaving the tools clears tab-local results on pagehide. The Switch model
+  // tracks both imports (including decision-only replays) and manual values,
+  // even when another tool or the other input mode hides them.
+  const update = "  function update() {";
+  const updated = change(accessible, update, update + `
+    const resultFields = ["oldRate", "newRate", "trials", "oldPass", "newPass"];
+    const protect = local || (manual && rows.some(row =>
+      resultFields.some(key => String(row[key] ?? "").trim() !== "")));
+    const researchLink = document.querySelector('header nav a[href="/research/"]');
+    if (protect) {
+      researchLink.target = "_blank";
+      researchLink.rel = "noopener noreferrer";
+      researchLink.title = "Opens in a new tab to keep your results here";
+    } else {
+      researchLink.removeAttribute("target");
+      researchLink.removeAttribute("rel");
+      researchLink.removeAttribute("title");
+    }`);
   html = change(html, "sha256-" + hash(executable), "sha256-" + hash(updated));
   html = change(html, executable, updated);
   html = html.replaceAll(routes.overview.description, summary);
@@ -324,8 +342,8 @@ for (const [path, originalPage] of pages) {
   if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
   let html = change(originalPage, "</head>", extra + "</head>");
   if (path !== lab) {
-    const external = path === audit || path === research ? ' aria-current="location"' : article ? "" : ' target="_blank" rel="noopener noreferrer"';
-    html = change(html, "</nav>", `<a href="${lab}"${external}>Research</a></nav>`);
+    const current = path === audit || path === research ? ' aria-current="location"' : "";
+    html = change(html, "</nav>", `<a href="${lab}"${current}>Research</a></nav>`);
   }
   const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
   if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);

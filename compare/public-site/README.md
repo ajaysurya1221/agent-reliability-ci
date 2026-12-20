@@ -52,7 +52,14 @@ for the templates here. The build checks unchanged inputs against the
 [original inventory](../preview-v4/baseline-v1.json). The [updated hashes](template-pins.json)
 cover the public pages edited since that capture. Keep the historical pins intact.
 Compare, Switch and Plan share one application. It opens the worked example for
-old review links and contains no enquiry form. When editing the application,
+old review links and contains no enquiry form. Research opens in the same
+tab by default. While an imported comparison, imported decision or manual
+Switch result is in memory, its navigation link opens a separate tab.
+Leaving the tools clears local results. Exporting a summary keeps the
+session active. Clearing the import or removing all manual results restores
+same-tab navigation.
+
+When editing the application,
 review the script diff, update its CSP hash and verify all three generated pages
 before updating their template hashes. Run the browser checks on the output.
 
