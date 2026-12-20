@@ -23,13 +23,21 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     if (k==="errors") return row.slice(0,2).some(id => byID.get(id).errors>0);
     return true;
   });
+  const counts = Array(20).fill(0);
+  for (const s of submissions) counts[Math.min(19,Math.floor(s.passes*20/445))]++;
+  function bandLabel(i) {
+    const end = i===19 ? "100%" : "under "+(i+1)*5+"%";
+    return i*5+"% to "+end+" · "+counts[i]+" submission"+(counts[i]===1 ? "" : "s");
+  }
   function histogram() {
-    const counts = Array(20).fill(0);
-    for (const s of submissions) counts[Math.min(19,Math.floor(s.passes/445*20))]++;
     const h = Math.max(...counts)*17+26;
     return `<svg viewBox="0 0 418 ${h+32}" role="img" aria-label="Histogram of 72 submissions by pass rate in five-point bins. The tallest bin contains ${Math.max(...counts)} submissions.">
-      ${[0,25,50,75,100].map(p => `<path d="M${19+p*3.8} 8V${h}" stroke="#325070" stroke-dasharray="3 4"/><text x="${19+p*3.8}" y="${h+22}" text-anchor="middle" fill="#d7e4f4">${p}%</text>`).join("")}
-      ${counts.map((n,i) => Array.from({length:n},(_,j) => `<rect width="14" height="14" rx="2.5" x="${21.5+i*19}" y="${h-17*(j+1)}" fill="${i===16 ? "#ffbb73" : "#79dcca"}"/>`).join("")).join("")}
+      ${[0,25,50,75,100].map(p => `<path d="M${19+p*3.8} 8V${h}" stroke="#577665" stroke-dasharray="3 4"/><text x="${19+p*3.8}" y="${h+22}" text-anchor="middle" fill="#fff6e6">${p}%</text>`).join("")}
+      ${counts.map((n,i) => `<g data-band="${i}" class="${i===16 ? "current" : ""}" transform="translate(${19+i*19} 0)">
+        <path d="M0 0H19V${h+4}H0Z" fill="transparent"/>
+        ${Array.from({length:n},(_,j) => `<rect width="14" height="14" rx="2" x="2.5" y="${h-17*(j+1)}"/>`).join("")}
+        <path class="pointer" d="M4 ${h-17*n-13}h11l-5.5 8z"/>
+      </g>`).join("")}
     </svg>`;
   }
   function intervals(row) {
@@ -53,15 +61,17 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
         <strong>${pct(s.passes,445)}</strong><small>${s.passes} passes · ${s.errors} errors · rank ${rank(s)}</small></div>`).join("")}
       </div>
       <p class="conclusion"><strong>${d ? (100*d/445).toFixed(2)+" percentage points apart." : "Tied on total passes."}</strong>
-      ${changed} of 89 task scores differ. ${row[2][0]<=0 && row[2][1]>=0 ? "The fixed-task interval includes zero." : "The fixed-task interval excludes zero."}</p>
+      ${changed} of 89 task scores differ. ${row[2][0]<=0 && row[2][1]>=0 ? "The fixed-task interval includes zero. That leaves open the possibility of equal average pass rates." : "The fixed-task interval excludes zero."}</p>
       <h3>How uncertain is the gap?</h3>
       <p class="fine">A minus B in percentage points. The diamond marks the observed gap.</p>
       ${intervals(row)}`;
   }
+  const tileScore = (s,j) => s.n_pass[j] + (s.n_error[j] ? "*" : "");
   function tileName(a,b,j) {
-    return `${tasks[j]} · A ${a.n_pass[j]} of 5, ${a.n_error[j]} errors · B ${b.n_pass[j]} of 5, ${b.n_error[j]} errors`;
+    // Match the two visible values so voice-control users can name a tile.
+    return `${tileScore(a,j)} ${tileScore(b,j)} · ${tasks[j]} · A ${a.n_pass[j]} of 5, ${a.n_error[j]} errors · B ${b.n_pass[j]} of 5, ${b.n_error[j]} errors`;
   }
-  function tasksView(row,mode,focus) {
+  function tasksView(row,mode,focus,selectable=true) {
     const [a,b] = row.slice(0,2).map(id => byID.get(id));
     const ids = tasks.map((_,j) => j).filter(j => {
       if (mode==="changed") return a.n_pass[j]!==b.n_pass[j];
@@ -71,9 +81,9 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     });
     const first = ids.includes(focus) ? focus : ids[0];
     const strip = j => [a,b].map(s =>
-      `<span class="n${s.n_pass[j]}">${s.n_pass[j]}${s.n_error[j] ? "*" : ""}</span>`).join("");
+      `<span class="n${s.n_pass[j]}">${tileScore(s,j)}</span>`).join(" ");
     const squares = ids.map(j => `<button type="button" data-task="${j}" aria-label="${esc(tileName(a,b,j))}"
-      aria-pressed="${first===j}" tabindex="${first===j ? 0 : -1}">${strip(j)}</button>`).join("");
+      aria-pressed="${first===j}" tabindex="${first===j ? 0 : -1}"${selectable ? "" : " disabled"}>${strip(j)}</button>`).join("");
     return `<div class="matrix" role="group" aria-label="Paired scores. Use arrow keys to inspect tasks.">${squares}</div>
       <div id="taskReadout" role="status">${first==null ? "No tasks match this filter." : esc(tileName(a,b,first))}</div>
       <details><summary>View ${ids.length} tasks in a table</summary>
@@ -117,5 +127,5 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
       ${i%2 ? '<p class="warning">Sensitivity only. The error cutoff is disabled. Missing outcomes still count against each decision. The CLI would refuse these plans.</p>' : ""}
       ${i>=4 ? '<p class="warning">The two-round A/A replay at a two-point margin uses the statistical kernel alone. The CLI would refuse this plan.</p>' : ""}`;
   }
-  return {esc,label,options,order,initial,filter,histogram,compare,tasksView,rounds,diagnostics,replay};
+  return {esc,label,options,order,initial,filter,histogram,bandLabel,compare,tasksView,rounds,diagnostics,replay};
 }

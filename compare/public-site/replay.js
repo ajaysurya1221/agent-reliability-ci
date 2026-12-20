@@ -51,9 +51,10 @@ function draw(number, update = false) {
   byId("step").textContent = round;
   byId("counter").textContent = "Round " + round + " of 20";
   byId("verdict").textContent = final ? row.verdict : "CONTINUE";
+  byId("verdict").dataset.state = byId("verdict").textContent;
   byId("why").textContent = !final ? "Both scores are below 40. The next round is still needed." :
-    row.verdict === "BLOCK" ? "The score rose from 35.98 to 57.37, crossing 40. Nine rounds went unused." :
-    "Neither score reached 40 in the 20 rounds allowed. The result is unresolved.";
+    row.verdict === "BLOCK" ? "The edit showed evidence of a drop beyond 10 points. The BLOCK score rose from 35.98 to 57.37, crossing 40 with nine rounds left." :
+    "Neither score reached 40 in 20 rounds. The test ran out of rounds before it could settle the question.";
   for (const key of ["pairs","minus","zero","plus"]) byId(key).textContent = row[key];
   if (update) {
     const url = new URL(location.href);
@@ -112,3 +113,7 @@ window.addEventListener("pagehide",pause);
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 document.querySelector(".choices").hidden = false;
 document.querySelector(".scrub").hidden = false;
+byId("replayHint").hidden = false;
+if (!location.hash && new URLSearchParams(location.search).get("run") === runs[selected].id) {
+  byId("recording").scrollIntoView({block:"start"});
+}

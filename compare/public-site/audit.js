@@ -5,6 +5,24 @@ let row = data.pairs[ui.initial], indexes = ui.filter("all");
 const current = () => indexes.indexOf(data.pairs.indexOf(row));
 const count = n => n.toLocaleString("en-US");
 
+const band = el("scoreBand");
+function showBand() {
+  const label = ui.bandLabel(+band.value);
+  el("bandReadout").textContent = label;
+  band.setAttribute("aria-valuetext",label);
+  for (const column of document.querySelectorAll("[data-band]")) {
+    column.classList.toggle("current",column.dataset.band===band.value);
+  }
+}
+band.addEventListener("input",showBand);
+document.querySelector(".distribution svg").addEventListener("click",event => {
+  const column = event.target.closest("[data-band]");
+  if (!column) return;
+  band.value = column.dataset.band;
+  showBand();
+});
+showBand();
+
 function updateTasks() {
   el("taskView").innerHTML = ui.tasksView(row,el("taskFilter").value,null);
 }

@@ -9,11 +9,12 @@ import {fixture} from "../build.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
+import {displayFaces, opening} from "./journal.mjs";
 import {paperTitle} from "./audit.mjs";
 
 const card = process.argv[3] ?? "terminal-bench";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit]");
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit", "journal"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit|journal]");
 const file = path => new URL(path, import.meta.url);
 const font = readFileSync(file("../inter.css"), "utf8");
 const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
@@ -206,7 +207,33 @@ h1 span {color:#00685e}
 <div class="grid">${tiles.map(tile).join("")}</div><small>${lower+higher} of ${c.taskCount} task scores differed</small></div></main>
 <footer><strong>Repeatability and missing grades</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
 }
-const html = card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
+function journalCard() {
+  const bytes = path => readFileSync(file(path));
+  const art = bytes("press.html").toString("utf8")
+    .replace(/ srcset="[^"]+" sizes="[^"]+"/g, "")
+    .replace(/src="\/(art\/[a-z]+\.webp)"/g, (_, path) =>
+      'src="data:image/webp;base64,' + bytes(path).toString("base64") + '"');
+  const headline = opening(art).match(/<h1 [^>]+>.*?<\/h1>/)[0];
+  return header("AI agent regression testing") + `<style>${displayFaces(bytes)}${bytes("press.css")}
+    :root {--forest:#082e21;--paper:#fff6e6;--sans:Inter,sans-serif}
+    body {margin:0;padding:30px 52px;width:1200px;height:630px;background:var(--paper);color:var(--forest)}
+    header {border-bottom:1px solid;padding:0 0 22px;height:78px}
+    header b, header span {color:var(--forest)}
+    #journal-opening {width:100%;display:block;left:0;transform:none;container-type:inline-size}
+    .journal-lead {width:100%;height:408px;display:grid;grid-template-columns:44% 56%;padding:0;align-items:center}
+    #journal-title {margin:0;line-height:1}
+    .press svg {stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+    footer {height:72px;padding-top:18px;border-top:1px solid var(--forest);color:var(--forest);
+      font:500 27px/1.25 Inter,sans-serif;justify-content:space-between;background:none;border-radius:0}
+    footer b {color:#b3370f;font-size:26px}
+  </style>
+  <main id="journal-opening" class="journal-home" data-scene="ready">
+    <div class="journal-lead">${headline}${art}</div>
+  </main>
+  <footer>How do you tell a bad change from a bad run?<b>Replay a real test →</b></footer>`;
+}
+
+const html = card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -223,7 +250,7 @@ try {
   await page.send("Network.setBlockedURLs", {urls:["http://*", "https://*"]});
   await page.goto("data:text/html;base64," + Buffer.from(html).toString("base64"));
   await page.evaluate(async () => {
-    await Promise.all([document.fonts.ready, document.images[0].decode()]);
+    await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())]);
     if (![...document.fonts].some(f => f.family === "Inter" && f.status === "loaded")) throw Error("Missing Inter");
     for (const element of document.querySelectorAll("body *")) {
       const box = element.getBoundingClientRect();
@@ -232,13 +259,16 @@ try {
     if (document.querySelector("h1").offsetHeight > 225) throw Error("Unexpected headline wrap");
   });
   await page.frames(2);
+  if (card === "journal") assert(await page.evaluate(() =>
+    document.querySelector(".press").getBoundingClientRect().left >
+    document.querySelector("#journal-title").getBoundingClientRect().right), "Art overlaps headline");
   if (card === "audit") assert.equal(await page.evaluate(() =>
     document.querySelector("h1").innerText.replace(/\s+/g," ")),paperTitle);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
-  writeFileSync(file(card + ".png"), png);
+  writeFileSync(file((card === "journal" ? "art/" : "") + card + ".png"), png);
   console.log("Generated", card + ".png · 1200×630 ·", png.length, "bytes");
 } finally {
   await browser.close();

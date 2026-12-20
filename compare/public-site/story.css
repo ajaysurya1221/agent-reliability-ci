@@ -55,20 +55,3 @@
 }
 @media (max-width:380px) {.split figcaption {font-size:12px}}
 @media print {.feature {display:none}}
-
-/* Keep the published plugin run distinct from an imported comparison. */
-.studyLead {background:#0f2039;color:#f8fbff;border-radius:15px;margin:34px 0 0;
-  padding:30px 4%;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:5%;align-items:center}
-#main:has(#local:not([hidden])) .studyLead {display:none}
-.studyLead h2 {color:#fff;font-size:clamp(25px,2.4vw,33px);letter-spacing:-.044em;line-height:1.15;margin:10px 0}
-.studyLead small {font:680 12px/1.5 Inter,system-ui,sans-serif;color:#9fc6ff;letter-spacing:.09em}
-.studyLead p {font-size:16px;line-height:1.55;max-width:56ch;color:#d6e3f7;margin:0 0 12px}
-.studyLead a {font-size:15px;color:white;font-weight:610;text-decoration:underline;text-underline-offset:4px}
-.studyLead a:focus-visible {outline-color:#bcd6ff}
-.studyLead svg {width:100%;max-width:375px;justify-self:end;font-variant-numeric:tabular-nums}
-@media(max-width:760px) {
-  .studyLead {grid-template-columns:minmax(0,1fr);gap:16px;padding:23px;margin-top:22px}
-  .studyLead small {font-size:10px}
-  .studyLead svg {justify-self:center}
-}
-@media print {.studyLead {display:none}}

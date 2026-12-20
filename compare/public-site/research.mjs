@@ -2,7 +2,7 @@
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {pluginRuns} from "./plugin-runs.mjs";
-import {paperTitle} from "./audit.mjs";
+import {paperTitle,route as audit} from "./audit.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const runs = pluginRuns();
@@ -23,30 +23,6 @@ function trend(rounds, key, horizon, width, height) {
     ((1-r[key]/60)*height).toFixed(2)].join(",")).join(" ");
 }
 
-export function feature() {
-  const {rounds} = runs[0];
-  const points = trend(rounds, "block", rounds.length, 284, 96);
-  return `<aside class="studyLead" aria-label="Recorded plugin comparison">
-  <div><small>RESEARCH &nbsp; / &nbsp; CLAUDE CODE PLUGIN</small>
-  <h2>Why did ARCI stop at round 11?</h2>
-  <p>One instruction was removed. Two tasks went from 11 passes each to zero. Follow the evidence that blocked the change.</p>
-  <a href="/research/" target="_blank" rel="noopener noreferrer">Replay both recorded runs <span aria-hidden="true">→</span></a></div>
-  <svg viewBox="0 0 346 132" role="img" aria-label="BLOCK score rose from 1.49 to 57.37 over 11 rounds, crossing 40 in the last round.">
-    <g transform="translate(5 10)">
-      <path d="M0 96H284M0 64H284M0 0H284" stroke="#304561" fill="none"/>
-      <path d="M0 32H284" stroke="#c1d3ec" stroke-dasharray="5 4"/>
-      <defs><linearGradient id="rise" x2="0" y2="1"><stop stop-color="#ffa466" stop-opacity=".32"/><stop offset="1" stop-color="#ffa466" stop-opacity=".03"/></linearGradient></defs>
-      <polygon points="0,96 ${points} 284,96" fill="url(#rise)"/>
-      <polyline points="${points}" stroke="#ffa466" fill="none" stroke-width="3" stroke-linejoin="round"/>
-      ${points.split(" ").map(pt => {
-        const [x,y] = pt.split(",");
-        return `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffa466" stroke="#10213c"/>`;
-      }).join("")}
-      <g fill="#cddef3" font-size="13"><text y="116">Round 1</text><text x="284" y="116" text-anchor="end">11</text>
-      <text x="294" y="37">40</text><text x="294" y="10" font-weight="700" fill="#ffb07a">57.37</text>
-      <text x="0" y="20">BLOCK score</text></g></g></svg></aside>`;
-}
-
 function rows({id, rounds}, index) {
   return `<details><summary>${names[index]} · ${rounds.length} rounds</summary>
     <div class="raw" role="region" aria-label="${names[index]} data" tabindex="0">
@@ -58,7 +34,7 @@ function rows({id, rounds}, index) {
 
 export function researchPage() {
   const title = "AI agent regression testing research and recorded runs | ARCI";
-  const description = "Follow two real Claude Code plugin comparisons, inspect the stopping rule round by round and check ARCI’s studies, code and limitations.";
+  const description = "Explore 72 Terminal-Bench submissions, replay two Claude Code edits round by round and examine the evidence behind ARCI’s release checks.";
   const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js");
   const hash = createHash("sha256").update(script).digest("base64");
   const first = runs[0].rounds;
@@ -83,22 +59,41 @@ export function researchPage() {
 <meta property="og:image:alt" content="The BLOCK score crossed 40 in round 11 of a recorded six-task Claude Code plugin comparison.">
 <meta name="twitter:card" content="summary_large_image">
 <style>${read("../inter.css")}\n${read("research.css")}</style>
-</head><body>
+</head><body class="research">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
 <a class="brand" href="/"><img src="/favicon.png" width="32" height="32" alt="">ARCI</a>
 <nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a><a href="/research/" aria-current="page">Research</a></nav>
 <a href="${repo}">GitHub ↗</a></div></header>
 <main id="main" class="wrap">
-<div class="intro">
-<div class="eyebrow">ARCI Research &nbsp; / &nbsp; Recorded runs</div>
-<h1>How ARCI decides when to stop</h1>
-<p>A maintainer tested two edits to the same Claude Code plugin. With one instruction removed, two tasks failed every round. With a word limit added, the outcome stayed uncertain.</p>
-<p><a href="/research/agent-evaluation-audit/"><strong>Working paper · ${paperTitle}</strong><br>Compare all 72 complete submissions and explore how missing grades vary across attempts →</a></p>
+<div class="research-cover">
+<div>
+<h1>How reliable are <em>AI agent tests?</em></h1>
+<p>Even an unchanged agent can pass a task once and fail it next time. We studied five attempts at each of 89 tasks across 72 public submissions.</p>
+<div class="paper-entry">
+<a href="${audit}">Explore the study <span aria-hidden="true">→</span></a>
+<a href="${audit}paper.pdf">Read the paper (PDF)</a>
 </div>
-<section aria-label="Recorded evidence">
+</div>
+<figure>
+<img src="/research/field-notes.webp" alt="" width="940" height="627" fetchpriority="high">
+<figcaption><a href="${audit}">${paperTitle}</a> · Working paper</figcaption>
+</figure>
+</div>
+<div class="contents" role="navigation" aria-label="Research index">
+<a href="#recording"><span>01</span> Replay a check</a>
+<a href="#method"><span>02</span> The stopping rule</a>
+<a href="#trials"><span>03</span> Registered study</a>
+<a href="#simulations"><span>04</span> Simulations</a>
+<a href="#run-local"><span>05</span> Try it locally</a>
+</div>
+<section id="recording" aria-labelledby="recording-title">
+<div class="recording-head">
+<h2 id="recording-title">When should testing stop?</h2>
+<p>In a separate experiment, a maintainer tested two edits to a Claude Code plugin. Each round put both versions through the same six tasks.<span id="replayHint" hidden> Pick an edit and press Play to follow the evidence.</span></p>
+</div>
 <noscript><p>The chart shows the first run. Both sets of scores are in the tables below.</p></noscript>
-<div class="choices" hidden>
+<div class="choices" role="group" aria-label="Recorded plugin edit" hidden>
 <button data-run="0" aria-pressed="true">Instruction removed</button><button data-run="1" aria-pressed="false">Word limit added</button>
 </div>
 <div class="instrument">
@@ -110,15 +105,15 @@ export function researchPage() {
 <span id="unused">Unused rounds</span>
 <svg viewBox="0 0 760 240" preserveAspectRatio="none" aria-hidden="true">
   <defs>
-    <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffac72" stop-opacity=".32"/><stop offset="1" stop-color="#ffac72" stop-opacity=".02"/></linearGradient>
-    <linearGradient id="cool" x2="0" y2="1"><stop stop-color="#70caff" stop-opacity=".32"/><stop offset="1" stop-color="#70caff" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffad79" stop-opacity=".32"/><stop offset="1" stop-color="#ffad79" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="cool" x2="0" y2="1"><stop stop-color="#99e2d2" stop-opacity=".32"/><stop offset="1" stop-color="#99e2d2" stop-opacity=".02"/></linearGradient>
   </defs>
   <polygon id="blockArea" points="0,240 ${trend(first,"block",20,760,240)} 400,240" fill="url(#warm)"/>
   <polygon id="passArea" points="0,240 ${trend(first,"pass",20,760,240)} 400,240" fill="url(#cool)"/>
-  <path d="M0 0H760M0 160H760M0 240H760" stroke="#384e6a" fill="none"/>
-  <path d="M0 80H760" stroke="#c5d5ed" stroke-dasharray="5 4"/>
-  <polyline id="blockLine" points="${trend(first,"block",20,760,240)}" stroke="#ffac72" />
-  <polyline id="passLine" points="${trend(first,"pass",20,760,240)}" stroke="#70caff" stroke-dasharray="5 4"/>
+  <path d="M0 0H760M0 160H760M0 240H760" stroke="#536d60" fill="none"/>
+  <path d="M0 80H760" stroke="#fff6e6" stroke-dasharray="5 4"/>
+  <polyline id="blockLine" points="${trend(first,"block",20,760,240)}" stroke="#ffad79" />
+  <polyline id="passLine" points="${trend(first,"pass",20,760,240)}" stroke="#99e2d2" stroke-dasharray="5 4"/>
 </svg>
 <span id="marks" aria-hidden="true"></span><i id="cursor"></i><i id="blockDot"></i><i id="passDot"></i>
 ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n}</span>`).join("")}
@@ -133,18 +128,18 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 </div>
 <div class="result" aria-live="polite" aria-atomic="true">
 <span id="counter" class="eyebrow">Round 11 of 20</span>
-<strong id="verdict">BLOCK</strong>
-<p id="why">The score rose from 35.98 to 57.37, crossing 40. Nine rounds went unused.</p>
+<strong id="verdict" data-state="BLOCK">BLOCK</strong>
+<p id="why">The edit showed evidence of a drop beyond 10 points. The BLOCK score rose from 35.98 to 57.37, crossing 40 with nine rounds left.</p>
 <dl><div><dt>Task pairs</dt><dd id="pairs">66</dd></div>
 <div><dt>Candidate losses</dt><dd id="minus">23</dd></div>
 <div><dt>Ties</dt><dd id="zero">41</dd></div>
 <div><dt>Candidate wins</dt><dd id="plus">2</dd></div></dl>
 </div>
 </div>
-<div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><div class="downloads"><a href="plugin-run.gif" download>BLOCK replay (GIF) ↓</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV) ↓</a></div></div>
+<div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><div class="downloads"><a href="#method">Why 40?</a><a href="plugin-run.gif" download>BLOCK replay (GIF) ↓</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV) ↓</a></div></div>
 </section>
 
-<section class="detail">
+<section class="detail" id="edits">
 <div><div class="eyebrow">01 &nbsp; / &nbsp; Field notes</div><h2>What changed?</h2></div>
 <div>
 <h3>One instruction removed</h3>
@@ -156,15 +151,15 @@ ${runs.map(rows).join("")}
 <p><a href="${tag}/docs/recipes/claude-plugin-eval.md#real-runs">Run setup</a> · <a href="${repo}/tree/v3.10.0/tests/unit/integrations/real/claude_plugin_eval/plugins">Plugin versions</a></p>
 </div></section>
 
-<section class="detail">
+<section class="detail" id="method">
 <div><div class="eyebrow">02 &nbsp; / &nbsp; Released method</div><h2>Why 40?</h2></div>
-<div><p>The default paired test starts with two evidence scores of 1. One tests for a drop beyond the allowed limit. The other tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
+<div><p>Before testing, the maintainer chose how much performance could fall on average. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
 <p>At the default settings, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
 <p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh, independent trials with stable task probabilities. The software cannot verify those assumptions.</p>
 <p><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> · <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> · <a href="/plan/calculator/">Plan a test</a></p>
 </div></section>
 
-<section class="detail">
+<section class="detail" id="trials">
 <div><div class="eyebrow">03 &nbsp; / &nbsp; Registered study</div><h2>What did two suites detect?</h2></div>
 <div>
 <p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison the researchers resampled results from two baseline models. How often did the opt-in interval rule detect a planted five-point drop in five rounds?</p>
@@ -174,7 +169,7 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <p><a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2.md">Registration 1</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2-part-2.md">Registration 2</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 results</a> · <a href="${tag}/docs/STUDIES.md">Study archive</a></p>
 </div></section>
 
-<section class="detail">
+<section class="detail" id="simulations">
 <div><div class="eyebrow">04 &nbsp; / &nbsp; Research only</div><h2>When agents rarely disagree</h2></div>
 <div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time versus 42.33% for raw agentstats K10. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
 <p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, fitted K10 missed its error targets. Powered confirmation and independent qualification on real agents are still pending.</p>
@@ -183,7 +178,7 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <p><a href="${repo}/blob/v3.11.0/docs/recipes/launch-ledger.md#what-gets-charged">Launch accounting</a> · <a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
 </section>
 
-<section class="detail">
+<section class="detail" id="run-local">
 <div><div class="eyebrow">05 &nbsp; / &nbsp; Reproduction</div><h2>Run a check locally</h2></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. It deliberately breaks the candidate. Expect BLOCK and exit code 1. No model calls are needed.</p>
 <pre>pip install agent-reliability-ci==3.11.0

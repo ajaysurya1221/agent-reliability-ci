@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {once} from "node:events";
-import {readFileSync} from "node:fs";
+import {readdirSync, readFileSync} from "node:fs";
 import {createServer} from "node:http";
-import {join} from "node:path";
+import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
+import {checkNoStory, checkReveal, checkStatic} from "./journal-checks.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
@@ -18,7 +19,44 @@ const evidence = "/evidence/low-disagreement/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
-const icon = readFileSync(join(root, "favicon.png"));
+html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
+// Only serve reviewed route HTML and packaged assets. Never turn a request path
+// into a filesystem read, or follow symlinks out of the staged directory.
+const mediaTypes = new Map([
+  [".png","image/png"], [".svg","image/svg+xml"], [".webp","image/webp"],
+  [".avif","image/avif"], [".gif","image/gif"], [".jpg","image/jpeg"], [".jpeg","image/jpeg"],
+  [".woff2","font/woff2"], [".woff","font/woff"], [".ttf","font/ttf"], [".otf","font/otf"]
+]);
+const assets = new Map();
+for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
+  const type = mediaTypes.get(extname(file.name).toLowerCase());
+  if (!type || !file.isFile()) continue;
+  const path = join(file.parentPath, file.name);
+  const url = "/" + relative(root,path).split(sep).map(encodeURIComponent).join("/");
+  assets.set(url, {type, bytes:readFileSync(path)});
+}
+for (const [type, paths] of [
+  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt"]],
+  ["application/xml", ["/sitemap.xml"]],
+  ["text/csv", ["/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
+  ["application/json", [evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
+  ["application/pdf", [audit+"paper.pdf"]],
+  ["text/markdown", [audit+"methods.md"]]
+]) {
+  for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
+}
+for (const [,path] of html.get("/").toString().matchAll(/(\/art\/[a-z-]+\.webp)\b/g)) {
+  assert(assets.has(path), "Missing responsive illustration " + path);
+}
+assert(assets.has("/art/journal.png"));
+assert.match(assets.get("/art/Newsreader-LICENSE.txt").bytes.toString(),/SIL OPEN FONT LICENSE/i);
+// Do this outside the browser: outbound connections (even fetch('/robots.txt'))
+// are intentionally blocked by the document's CSP.
+const site = "https://arcievals.com";
+assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\n/).filter(Boolean),
+  ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
+const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
+assert.deepEqual(listed.map(match => match[1]).sort(), routes.map(route => site+route).sort());
 const results = checkPublication(join(root,audit));
 const article = html.get(audit).toString("utf8").split("<script>")[0];
 assert(article.includes("180 pairs less than two points apart") && article.includes("Pairs share submissions."));
@@ -28,7 +66,6 @@ assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("
 assert(article.includes("27,197 selected attempts") && article.includes('href="upstream.json"'));
 assert.equal(JSON.parse(readFileSync(join(root,audit,"upstream.json"))).grade_and_timeout_matches,32803);
 assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
-assert(readFileSync(join(root,"sitemap.xml"),"utf8").includes("https://arcievals.com"+audit));
 
 async function checkAudit(page) {
   const set = (id,value) => page.evaluate((id,value) => {
@@ -51,6 +88,22 @@ async function checkAudit(page) {
   }));
   assert.deepEqual(await replay(),[counts(results.pairs.replays["10pt"].default_tolerance),
     counts(results.aa.sequential["10pt"].default_tolerance)]);
+  const band = (index,label) => page.evaluate((index,label) => {
+    const slider = document.getElementById("scoreBand");
+    const selected = document.querySelectorAll(".distribution [data-band].current");
+    return +slider.value === index && slider.getAttribute("aria-valuetext") === label &&
+      document.getElementById("bandReadout").textContent === label &&
+      selected.length === 1 && +selected[0].dataset.band === index;
+  },index,label);
+  const peak = "80% to under 85% · 13 submissions";
+  assert(await band(16,peak));
+  await page.evaluate(() => document.getElementById("scoreBand").focus());
+  await page.key("Home");
+  assert(await band(0,"0% to under 5% · 0 submissions"));
+  await page.key("End");
+  assert(await band(19,"95% to 100% · 0 submissions"));
+  await page.click('.distribution [data-band="16"] rect');
+  assert(await band(16,peak), "Clicking the histogram should update the slider and readout");
   assert.equal(await count(),89);
   await set("taskFilter","changed");
   assert.equal(await count(),24);
@@ -132,8 +185,7 @@ function metadata(page) {
 }
 
 async function compare(page, visited) {
-  assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0 &&
-    document.querySelector(".studyLead a")?.getAttribute("href") === "/research/"));
+  assert(await page.evaluate(() => document.querySelector(".feature")?.offsetHeight > 0));
   assert(await page.evaluate(() => {
     const primary = document.querySelector("#overview .comparison .actions button");
     const source = document.querySelectorAll('header a[href="https://github.com/ajaysurya1221/agent-reliability-ci"]');
@@ -146,19 +198,20 @@ async function compare(page, visited) {
   await page.click("#invList");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 18);
   // The public case study must not look like a finding about someone's import.
+  const before = page.network.length;
   assert(await page.evaluate(async () => {
-    document.querySelector("#overview [data-action=import]").click();
+    document.querySelector("#overview .comparison [data-action=import]").click();
     for (const [id, outcome] of [["oldFile","pass"], ["newFile","fail"]]) {
       const data = new DataTransfer();
-      data.items.add(new File([JSON.stringify({task_id:"example", outcome})], "sample.jsonl"));
+      data.items.add(new File([JSON.stringify({task_id:"qa-private-01", outcome})], "sample.jsonl"));
       const field = document.getElementById(id);
       field.files = data.files;
       field.dispatchEvent(new Event("change"));
     }
     await document.getElementById("openFile").onclick();
-    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0 &&
-      document.querySelector(".studyLead").offsetHeight === 0;
+    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0;
   }), "Public example should be hidden in a local comparison");
+  await checkNoStory(page,"import");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview","/"]]) {
@@ -169,8 +222,17 @@ async function compare(page, visited) {
       document.getElementById("local").hidden,
       document.querySelector('a[href*="/evidence/low-disagreement/"]')?.getAttribute("href")
     ]), [route, view, false, evidence]);
+    await checkNoStory(page,"private " + route);
     visited.set(route, await metadata(page));
   }
+  assert(await page.evaluate(() => document.querySelectorAll("#map .tile").length === 1 &&
+    document.querySelector("#map .tile").getAttribute("aria-label").startsWith("qa-private-01") &&
+    !localStorage.length && !sessionStorage.length), "Private results lost or persisted");
+  assert.deepEqual(page.network.slice(before).filter(r => r.method !== "GET" || r.url.includes("qa-private-01")), []);
+  await page.click('#local [data-action="demo"]');
+  assert(await page.evaluate(() => document.getElementById("local").hidden &&
+    document.getElementById("journal-next").offsetHeight > 0 &&
+    document.querySelectorAll("#map .tile").length === 89), "Clearing an import should restore the example");
 }
 
 async function recorded(page, origin) {
@@ -237,6 +299,10 @@ async function recorded(page, origin) {
   assert.deepEqual(await state(), ["1","CONTINUE","0.81","1.28","6"]);
   await page.goto(origin + lab + "?run=v1-v3&round=9");
   assert.deepEqual(await state(), ["9","CONTINUE","22.72","0.00891","54"]);
+  await page.goto(origin + lab + "?run=v1-v3&round=10");
+  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  await page.goto(origin + lab + "?run=v1-v2&round=20");
+  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
   await page.goto(origin + lab + "?run=missing&round=22");
   assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
 }
@@ -260,7 +326,8 @@ async function explore(page) {
 
 const server = createServer(({url}, response) => {
   url = url.split("?", 1)[0];
-  if (url === "/favicon.png") return response.writeHead(200, {"Content-Type":"image/png"}).end(icon);
+  const media = assets.get(url);
+  if (media) return response.writeHead(200, {"Content-Type":media.type, "X-Content-Type-Options":"nosniff"}).end(media.bytes);
   if (!html.has(url)) return response.writeHead(404).end();
   response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"}).end(html.get(url));
 });
@@ -289,15 +356,41 @@ try {
     assert.equal(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth)),
       width, route + " overflows or has an incorrect viewport at " + width);
   }
-  for (const width of [1280, 390, 320]) {
+  for (const width of [1280, 1440, 1024, 768, 390, 320]) {
     const direct = new Map(), visited = new Map();
     await page.setViewport({width, height:844, mobile:width < 600});
     for (const route of routes) {
+      if (route === "/" && [1440,390].includes(width)) await page.emulate({reducedMotion:"no-preference"});
       await page.goto(origin + route);
       assert.equal(await page.evaluate(() => location.href), origin + route);
-      assert(await page.evaluate(() => document.querySelector("h1") &&
-        !!document.querySelector('meta[http-equiv="Content-Security-Policy"]')), route);
+      assert(await page.evaluate(expected => {
+        const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
+        const directives = policy.split(";").map(rule => rule.trim());
+        const blocked = directives.find(rule => rule.startsWith("connect-src ")) || "connect-src 'none'";
+        return document.querySelector("h1") && directives.includes("default-src 'none'") &&
+          blocked === "connect-src 'none'" && directives.includes("form-action 'none'") &&
+          document.querySelector('link[rel="canonical"]')?.href === expected;
+      }, site+route), "Missing title, canonical or local-only policy on " + route);
       await check(route, width);
+      if (width === 1280) {
+        assert.deepEqual(await page.evaluate(async () => {
+          await document.fonts.ready;
+          return [
+            ...[...document.fonts].filter(font => font.status === "error").map(font => font.family),
+            ...[...document.images].filter(img => img.loading !== "lazy" && img.currentSrc && !img.naturalWidth)
+              .map(img => img.currentSrc.slice(0,120))
+          ];
+        }), [], "Failed to decode a font or image on " + route);
+        const local = await page.evaluate(site => [...document.querySelectorAll("a[href],link[href],img[src]")]
+          .map(node => new URL(node.href || node.src, document.baseURI))
+          .filter(url => url.origin === location.origin || url.origin === site)
+          .map(url => [url.pathname,url.hash]), site);
+        for (const [path,hash] of local) {
+          assert(html.has(path) || assets.has(path), "Missing " + path + " linked on " + route);
+          if (hash && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)) + '"'),
+            "Missing " + path + hash + " linked on " + route);
+        }
+      }
       assert(await page.evaluate(isAudit => {
         if (isAudit) return document.querySelector("footer").textContent.includes("Maintained by Ajay Surya Senthilrajan");
         const link = document.querySelector('footer a[href="https://github.com/ajaysurya1221"]');
@@ -334,22 +427,33 @@ try {
         await check(route,width);
       }
       direct.set(route, await metadata(page));
+      if (route === "/plan/" || route === "/switch/") await checkNoStory(page,route);
       if (route === "/" || route === evidence) {
-        if (route === "/") await compare(page, visited);
+        if (route === "/") {
+          await checkReveal(page,width,results);
+          await compare(page,visited);
+        }
         else await explore(page);
         await check(route, width);
       }
     }
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
+    await page.goto(origin + "/#replay");
+    await check("replay",width);
+    await checkNoStory(page,"replay");
+    assert(await page.evaluate(() => document.getElementById("replay").offsetHeight > 0 &&
+      document.getElementById("recordTitle").innerText.includes("PASS")), "Missing saved decision at #replay");
     for (const fragment of ["written", "review", "memo"]) {
       await page.goto(origin + "/#" + fragment);
       await check(fragment, width);
+      await checkNoStory(page,fragment);
       assert(await page.evaluate(() => document.getElementById("paper").offsetHeight > 0 &&
         document.getElementById("sample").offsetWidth > 0 && !document.querySelector("dialog[open]")),
         "Expected the public worked example for #" + fragment);
     }
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
+  await checkStatic(page,origin,audit,lab);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;
   await page.goto(offline);
