@@ -7,6 +7,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
 import {promptfooFixture} from "./onboarding.mjs";
+import {plannerCommand, planningRows} from "./public-site/paired-guide.mjs";
 
 const cli = args => execFileSync(".venv/bin/arci", args, {encoding:"utf8", timeout:120000});
 const plan = args => JSON.parse(cli(["plan", "change", ...args, "--format", "json"]));
@@ -22,6 +23,35 @@ for (const n of [1, 3, 89, 200, 400, 800, 100000]) {
 }
 assert.equal(workload(100001), null);
 console.log("PASS standard cap and discovery-inclusive workload match the CLI through 100,000 tasks");
+
+// The planner returns exact fractions, sometimes too large to convert to
+// Number directly. Round once to the precision shown in the comparison guide.
+function displayed(value, percent = false) {
+  const [numerator, denominator = 1n] = value.split("/").map(BigInt);
+  const scaled = numerator * (percent ? 10000n : 100n);
+  const hundredths = (2n * scaled + denominator) / (2n * denominator);
+  return String(Number(hundredths) / 100) + (percent ? "%" : "");
+}
+const [program, command, mode, ...args] = plannerCommand.split(" ");
+assert.deepEqual([program, command, mode], ["arci", "plan", "change"]);
+const guideRows = [[], ["--agreement", ".98"], ["--agreement", "1"]].map(flags => {
+  const {rule, scenarios} = plan([...args, ...flags]);
+  assert.equal(rule.n_tasks, 20);
+  assert.equal(rule.margin, "1/20");
+  assert.equal(rule.alpha, "1/20");
+  const {laws, rows} = scenarios[0];
+  const [row] = rows;
+  assert.equal(row.status, "exact projection");
+  assert.equal(row.max_launches, 19);
+  // Both non-perfect examples have a small positive BLOCK probability (<0.001%).
+  const [block, total = 1n] = row.BLOCK.split("/").map(BigInt);
+  assert.equal(block === 0n, flags[1] === "1");
+  assert(block * 100000n < total);
+  return [displayed(laws[0][1], true), displayed(row.PASS, true),
+    displayed(row.INCONCLUSIVE, true), displayed(row.expected_launches)];
+});
+assert.deepEqual(planningRows, guideRows);
+console.log("PASS guide agreement, verdict projections and launch costs match the CLI");
 
 const refused = [420,421,422,423,424,425];
 const interval = plan(["--rule", "interval", "--tasks", "1", "--max-rounds", [404,...refused].join(","),

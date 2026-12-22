@@ -126,10 +126,41 @@ def test_first_screen_fits_200_words() -> None:
     assert count_words(screen) <= 200
     assert "Compare two saved LLM eval runs" in screen
     assert "locally to find tasks that got worse and spot missing grades" in screen
-    assert "Before testing, choose the largest drop in average pass rate" in screen
-    assert "both versions on the same tasks in fresh paired rounds" in screen
-    assert "**PASS**, **BLOCK** or **INCONCLUSIVE**" in screen
-    assert "suite can PASS even with a smaller regression or a broken task" in screen
+    assert "fresh paired runs" in screen and "loss limit" in screen
+
+
+def test_first_command_and_routes() -> None:
+    text = README.read_text("utf-8")
+    before, example = text.split("```", 1)
+    assert count_words(before) <= 80
+    assert "deliberately" in before and "**BLOCK (exit 1)**" in before
+    assert example.startswith("sh\npip install agent-reliability-ci\narci check-change --example\n")
+    intro = example.split("\n## Compare saved results\n", 1)[0]
+    assert "Before testing, choose the largest drop in average pass rate" in intro
+    assert "both versions on the same tasks in fresh paired rounds" in intro
+    assert "**PASS**, **BLOCK** or **INCONCLUSIVE**" in intro
+    assert "suite can PASS even with a smaller regression or a broken task" in intro
+    assert {
+        "https://arcievals.com/",
+        "https://arcievals.com/guides/compare-deepeval-results/",
+        "#check-every-pull-request",
+    } <= set(urls(intro))
+    recipes = "https://github.com" + REPO + "blob/main/docs/recipes/"
+    assert {
+        recipes + target
+        for target in (
+            "verdict.md#inspect-ai",
+            "verdict.md#pytest-junit-xml",
+            "promptfoo.md",
+        )
+    } <= set(urls(intro))
+
+
+def test_equal_totals_keep_their_limitations() -> None:
+    saved = prose_of(README).split("## Compare saved results\n", 1)[1].split("\n### ", 1)[0]
+    assert "24 of 89 tasks" in saved and "364 of 445" in saved
+    assert "different days with five attempts per task" in saved
+    assert "cannot tell you what caused the differences" in saved
 
 
 def test_saved_results_and_fresh_checks_have_distinct_routes() -> None:

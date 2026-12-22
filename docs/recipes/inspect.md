@@ -1,12 +1,13 @@
 # Check a change to an Inspect AI task
 
 [Inspect AI](https://inspect.aisi.org.uk/) runs a task with `inspect eval` and writes one log
-per run. ARCI reads that log. There are two paths:
+per run. Already have logs? [Compare two saved JSON logs](../../examples/inspect/README.md)
+offline or try the two public samples without cloning ARCI.
 
 | You have | Path | You get |
 | --- | --- | --- |
 | A task you can run again | `arci check-change` runs `inspect eval` once per round and side, through a launcher | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds, with the error bound when its conditions hold |
-| Logs you already wrote | `arci convert --from inspect`, then `arci verdict` | A descriptive verdict. No error bound |
+| Logs you already wrote | [Read JSON directly](verdict.md#inspect-ai) or [convert first](#logs-you-already-have) | A rule written after either run gives a descriptive verdict without an error bound. Keep any [predeclared rule](verdict.md#to-claim-the-error-bound). |
 
 Both paths are in `agent-reliability-ci` 3.8.0 and later (`pip install agent-reliability-ci`).
 
@@ -158,8 +159,11 @@ samples, and a sample that failed for an infrastructure reason is an error, not 
 
 ## Logs you already have
 
-`arci convert --from inspect` reads one log and writes one JSONL file. Two files, one per
-version, give a paired verdict:
+`arci convert --from inspect` reads one log and writes one JSONL file. Run this example
+from the repository root or substitute the [two downloaded logs](../../examples/inspect/README.md).
+To inspect all attempts in [Compare](https://arcievals.com/), open `old.jsonl` and
+`new.jsonl` locally after the first two commands. The final two commands apply a descriptive
+rule and return INCONCLUSIVE (exit 2).
 
 ```sh
 arci convert --from inspect tests/unit/outcomes/real/inspect/baseline.json --score match --out old.jsonl
