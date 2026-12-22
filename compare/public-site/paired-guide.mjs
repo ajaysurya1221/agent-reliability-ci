@@ -49,7 +49,7 @@ export const planningExample = `<h2 id="agreement-example">Both agents pass 95% 
 <div class="scroll">
 <table id="agreement">
 <caption>Projected verdicts under the standard rule</caption>
-<thead><tr><th scope="col">Matches</th><th scope="col">PASS</th><th scope="col">Inconclusive</th><th scope="col">Mean launches</th></tr></thead>
+<thead><tr><th scope="col">Matches</th><th scope="col">PASS</th><th scope="col">Incon&shy;clusive</th><th scope="col">Mean launches</th></tr></thead>
 <tbody>${planningRows.map(([match,pass,inc,launches]) =>
   `<tr><th scope="row">${match}</th><td style="--share:${pass}">${pass}</td><td>${inc}</td><td>${launches}</td></tr>`).join("\n")}</tbody>
 </table>
