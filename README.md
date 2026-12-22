@@ -252,7 +252,7 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 ## What it does not tell you
 
 - It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
-- PASS never means better. One task can break completely inside a suite PASS. Task warnings help you investigate. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
+- PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI can flag the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
 - Small losses need large sets of tasks. In the Gate-2 study, with 96 tasks and five rounds, the opt-in interval rule blocked a planted 5-point loss in 22.5% and 18.5% of campaigns, and a plain paired test in 52.5% and 53.0%. It blocked a planted 10-point loss in 100% and 99.5%. With 500 tasks it blocked the 5-point loss in 392 of 400. [The numbers](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 - The 1-in-40 limit depends on the conditions under How it decides.
