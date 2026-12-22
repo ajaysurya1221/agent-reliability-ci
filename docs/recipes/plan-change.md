@@ -4,6 +4,43 @@ Before the first launch, use your task count and your best estimate of each arm'
 Each launch runs all tasks on one version. Budget for one unscored discovery launch and two
 launches per evaluated round. Early stopping can lower the expected cost.
 
+## How many runs do I need?
+
+First check [repeat noise in saved results](audit.md#compare-two-recorded-evaluations).
+Then choose the loss you can tolerate. For example, suppose you have **25 tasks**,
+both versions pass 95% of the time and the loss limit is five percentage points.
+Can you afford five or nine paired rounds?
+
+```sh
+arci plan change --tasks 25 --baseline-rate .95 --candidate-rate .95 --margin 1/20 --max-rounds 5,9
+```
+
+Now suppose the two versions give the same grade on 98% of pairs.
+
+```sh
+arci plan change --tasks 25 --baseline-rate .95 --candidate-rate .95 --margin 1/20 --max-rounds 5,9 --agreement .98
+```
+
+Both plans refuse five rounds. Even identical grades on every pair need seven
+rounds for PASS. At nine rounds, budget **19 whole-suite launches** including
+discovery. An earlier decision stops the run.
+
+| Assumption at nine rounds | P(PASS) | P(INCONCLUSIVE) |
+|---|---:|---:|
+| Independent arms | 0.337528 | 0.662470 |
+| 98% agreement | 0.781359 | 0.218640 |
+
+These are hypothetical projections for the default paired rule. They assume
+independent pairs across tasks and rounds, the same stable rates for each task,
+and no errors. BLOCK has positive probability below 0.000001 in both scenarios.
+Agreement within a pair matters even when both pass rates stay fixed. A repeat
+disagreement rate for one version cannot supply `--agreement` for two versions.
+
+Try plausible scenarios before spending a launch. If the risk of INCONCLUSIVE
+is too high, budget more rounds or defer the decision. Fix the tasks, grading,
+margin and cap before [running a fresh comparison](check-change.md).
+The projections do not model [critical-task vetoes](check-change.md#when-a-broken-task-can-still-pass).
+
 ## Start from assumed rates
 
 Suppose the baseline passes 90% of the time and the candidate passes 87%. With independent arms,

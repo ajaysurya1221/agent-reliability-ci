@@ -28,6 +28,13 @@ audit never decides whether to release a change.
 
 ## Compare two recorded evaluations
 
+**How often do repeats disagree?** Use the two example files below, or substitute
+your own exports with stable task IDs, unchanged graders and numbered attempts.
+Keep missing and errored grades visible. From an empty directory you can download
+the [baseline](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench/forge-opus-4.6.jsonl)
+and [candidate](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench/forge-gpt-5.4.jsonl)
+and omit `examples/terminal_bench/` from both paths.
+
 ```sh
 arci audit \
   --baseline examples/terminal_bench/forge-opus-4.6.jsonl \
@@ -36,6 +43,17 @@ arci audit \
 ```
 
 On those saved runs, 24 task scores differ (exploratory p = 0.0682). Their total absolute difference is 48 successes (p = 1.54 × 10⁻⁶). The second measure triggers the repeat-noise message. Pairing trials by rank gives 54 discordant pairs out of 445. Reordering attempts within each task can produce any feasible count between 48 and 56 in steps of two. Check that the saved order really encodes the intended pairing. [Read the observational study](../../research/audit/PAPER.md) for why the two runs cannot isolate a model effect.
+
+Here the runs were collected on different days. Within each version, **6.7%**
+and **9.4%** of the 890 twice-graded within-task pairs disagree, respectively.
+Each task contributes ten ways to pair its five attempts. Those pairs share
+attempts. The percentages describe variation within a version and cannot tell
+you how often two different versions will agree in a fresh paired run.
+
+For a same-build check, repeat one unchanged setup under the conditions you plan
+to use. Inspect changes in grading, timing and errors before interpreting a noisy
+score. Then [compare budgets under different agreement assumptions](plan-change.md#how-many-runs-do-i-need).
+Keep the audit separate from the decision on fresh results.
 
 ## Inputs and outputs
 

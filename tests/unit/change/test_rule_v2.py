@@ -143,6 +143,36 @@ def test_cap_and_prior_pass_can_precede_veto() -> None:
     assert not tied.critical["t"].crossed
 
 
+@pytest.mark.parametrize(
+    "n,expected,stop",
+    [
+        (16, Verdict.BLOCK, 13),
+        (20, Verdict.BLOCK, 13),
+        (21, Verdict.PASS, 11),
+        (25, Verdict.PASS, 7),
+        (40, Verdict.PASS, 3),
+        (60, Verdict.PASS, 2),
+    ],
+)
+def test_one_persistent_loss_among_ties(n: int, expected: Verdict, stop: int) -> None:
+    state = RoundState(Design(n, F(1, 10), "none", critical=("t",)))
+    for _ in range(stop - 1):
+        assert state.advance(1, 0, n - 1, 0, {"t": -1}, 0) == Verdict.INCONCLUSIVE
+    assert state.advance(1, 0, n - 1, 0, {"t": -1}, 0) == expected
+    assert state.critical["t"].crossed == (expected == Verdict.BLOCK)
+    assert not state.b.crossed
+    recipe = Path(__file__).resolve().parents[3] / "docs/recipes/check-change.md"
+    assert f"| {n} | {expected.value} | {stop} |" in recipe.read_text("utf-8")
+
+
+def test_thirteen_rounds_alone_do_not_ensure_a_veto() -> None:
+    state = RoundState(Design(16, F(1, 10), "none", critical=("t",)))
+    assert state.advance(0, 0, 16, 0, {"t": 0}, 0) == Verdict.INCONCLUSIVE
+    for _ in range(12):
+        assert state.advance(1, 0, 15, 0, {"t": -1}, 0) == Verdict.INCONCLUSIVE
+    assert not state.critical["t"].crossed
+
+
 def test_pass_components_remember_distinct_rounds() -> None:
     state = RoundState(Design(100, F(1, 10), "none", F(1, 10)))
     assert state.advance(0, 0, 10, 0, {}, 0) == Verdict.INCONCLUSIVE

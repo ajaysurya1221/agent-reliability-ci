@@ -92,6 +92,22 @@ def test_real_runs_show_actual_planner_output(capsys: pytest.CaptureFixture[str]
     assert [m[2] for m in FENCE.finditer(section) if m[1] == "text"] == [capsys.readouterr().out]
 
 
+def test_repeat_budget_examples_match_the_planner(capsys: pytest.CaptureFixture[str]) -> None:
+    recipe = (RECIPES / "plan-change.md").read_text("utf-8")
+    section = recipe.split("## How many runs do I need?\n", 1)[1].split("\n## ", 1)[0]
+    independent, paired = (shlex.split(cmd) for cmd in shell_blocks(section))
+    assert independent[:3] == ["arci", "plan", "change"]
+    assert paired == [*independent, "--agreement", ".98"]
+    for args, label in ((independent, "Independent arms"), (paired, "98% agreement")):
+        assert main(args[1:]) == 0
+        output = capsys.readouterr().out
+        assert "Refused cap 5: budget cannot establish PASS" in output
+        row = next(line for line in output.splitlines() if line.startswith("| 9 |"))
+        columns = [cell.strip() for cell in row.split("|")]
+        assert columns[6] == "19" and columns[9] == "7"
+        assert f"| {label} | {columns[2]} | {columns[4]} |" in section
+
+
 @pytest.mark.parametrize("path", (README, REFERENCE, NEIGHBOURS, PLUGIN, ROOT / "CHANGELOG.md"))
 def test_bounded_claims(path: Path) -> None:
     text = " ".join(path.read_text("utf-8").casefold().split())
