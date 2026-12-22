@@ -1,15 +1,20 @@
-# A verdict from results another tool produced
+# Compare saved evaluation results
 
-`arci verdict` reads pass/fail results that another tool wrote (Inspect AI logs, pytest JUnit
-XML, or plain CSV / JSONL) and gives PASS, BLOCK or INCONCLUSIVE for a candidate against its
-baseline, with ARCI's existing decision rule.
+**Which tasks got worse?** In the [Inspect AI example](#inspect-ai), `task-01` went
+from 3/3 passes to 0/3. Another task also had zero passes, but one grade was missing
+because the infrastructure failed. You can reproduce the comparison locally without
+cloning the repository or running a model.
 
-ARCI does not run anything on this path: no fault injection, no fault accounting, no replay.
-It reads labels another tool wrote, checks the task list and the rounds, and applies one rule
-from one file. The contract is [STATISTICS_OUTCOMES.md](../STATISTICS_OUTCOMES.md); the design
-record is [0015](../design/0015-imported-outcomes.md). Commands below run from a clone's root.
+Start with [Inspect AI](#inspect-ai), [CSV or JSONL](#csv-or-jsonl) or
+[pytest JUnit XML](#pytest-junit-xml). `arci verdict` reads existing grades, checks
+task IDs and rounds, and applies a rule. A rule chosen after either run gives a
+**descriptive** verdict with no error guarantee. For a release decision, see
+[fresh paired runs](check-change.md) or [a rule fixed in advance](#to-claim-the-error-bound).
 
 ## Try it in one command
+
+This separate order-desk example returns **descriptive BLOCK, exit 1**. To follow the
+two saved Inspect logs instead, [start with the downloads](#inspect-ai).
 
 ```sh
 arci verdict --example
@@ -40,15 +45,20 @@ its store: 96 task ids, the candidate worse on 26 of them.
 
 ### Inspect AI
 
-One JSON log per arm; its epochs are the rounds. A `.eval` file is not read directly: run
-`inspect log dump FILE.eval > FILE.json` first. When a log has more than one scorer, name the
-one to read with `--score` when you write the rule. To read a `.eval` file, a score whose
-value is an object, or several one-epoch logs per arm, convert each log first with
-`arci convert --from inspect` (3.8.0 and later): see the [Inspect recipe](inspect.md).
+Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.11.0`.
+In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/baseline.json)
+and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/candidate.json)
+under those names. These public Inspect AI logs use a scripted mock model.
+After setup, both commands run offline. Choose the `match` scorer for both logs.
 
 ```sh
-arci verdict-rule --tasks tests/unit/outcomes/real/inspect/baseline.json --score match --out inspect-rule.yaml
-arci verdict inspect-rule.yaml --baseline tests/unit/outcomes/real/inspect/baseline.json --candidate tests/unit/outcomes/real/inspect/candidate.json
+arci verdict-rule --tasks baseline.json --score match --out inspect-rule.yaml
+```
+
+Compare the runs and save the task table. Expect **descriptive INCONCLUSIVE, exit 2**.
+
+```sh
+arci verdict inspect-rule.yaml --baseline baseline.json --candidate candidate.json --markdown comparison.md
 ```
 
 ```text
@@ -62,12 +72,20 @@ no test crossed
 if every further pair is a non-errored tie, PASS is reached after 30 more complete rounds (270 more pairs)
 ```
 
-Those two logs are test fixtures with 9 samples and 3 epochs, far too few to decide anything.
+Open `comparison.md`. ARCI pairs by sample ID and epoch. Across 9 tasks and 3 epochs,
+15 of the 27 paired attempts went from pass to fail. On `task-03` the candidate failed
+twice and had a simulated infrastructure error in epoch 2. Neither threshold was reached
+in the three rounds. The line about future ties is hypothetical.
+
+See the [complete breakdown and how to use your own logs](../../examples/inspect/README.md).
+For `.eval` archives, object scores or several single-epoch logs per side, follow the
+[Inspect conversion recipe](inspect.md#logs-you-already-have) first.
 
 ### CSV or JSONL
 
 Three fields: `task_id`, `outcome` (`pass`, `fail` or `error`) and optionally `round`. Without
 `round`, give one file per repetition and the order of the files is the order of the rounds.
+Run this example from the repository root.
 
 ```sh
 arci verdict examples/outcomes/order-desk/run-2/rule.yaml --baseline examples/outcomes/order-desk/run-2/baseline.csv --candidate examples/outcomes/order-desk/run-2/candidate.csv
@@ -97,12 +115,15 @@ arci verdict rule.yaml --baseline base-1.xml base-2.xml base-3.xml --candidate c
 
 ## To claim the error bound
 
-1. Write the rule before either arm is run: the task list, the margin, the number of rounds.
-   `arci verdict-rule` can draft it from an earlier result file, but the rule then applies to
-   fresh runs of both arms, not to that file.
-2. Set `fixed_before_runs: true` in the rule file, only if step 1 is true. ARCI cannot check
-   this declaration.
-3. Run both arms for the registered rounds, then run `arci verdict`.
+1. Before either evaluated run, register the task list, margin, round cap, pairing, order
+   and grading protocol. An earlier discovery run can supply IDs but is excluded from scoring.
+2. Preserve the original registration and its timing. `fixed_before_runs: true` records
+   that history. ARCI cannot verify the declaration. Changing it after a run cannot create
+   a guarantee.
+3. Use the original rule with fresh, complete paired rounds. Stop at the first decision or
+   the cap. If you supply later rounds too, ARCI validates them but only reports counts
+   through the stopping round. See the [import contract](../STATISTICS_OUTCOMES.md) and
+   [design record](../design/0015-imported-outcomes.md).
 
 The output then starts with the verdict line and states the bound: a wrong PASS and a wrong
 BLOCK each have probability at most 2.5% at the default alpha, under the assumptions in
@@ -115,7 +136,9 @@ BLOCK each have probability at most 2.5% at the default alpha, under the assumpt
 5. infrastructure failures are labelled `error`, not `fail`;
 6. the protocol was fixed before execution and both arms were graded by the same criterion.
 
-PASS means "not worse by the margin or more". It never means an improvement is real.
+PASS supports a loss in average pass probability below the registered margin (ten percentage
+points by default). A single task can still be broken. BLOCK supports a loss beyond the
+margin. INCONCLUSIVE means insufficient evidence for either decision.
 
 ## How many repetitions
 
@@ -130,8 +153,9 @@ One run of a small suite decides almost nothing. Model projections, not measurem
 | 100 | 1 | 0.263 | 0.138 |
 | 200 | 2 | 0.954 | 0.767 |
 
-INCONCLUSIVE with "k of N registered rounds supplied" means: run more repetitions under the
-same rule and call the command again. A changed rule needs fresh runs of both arms.
+After INCONCLUSIVE, continue only if registered rounds remain. Keep all earlier rounds and
+the same rule. Once the cap is reached, report the uncertainty. A changed rule needs fresh
+runs of both arms. Never restart an unchanged comparison to chase a PASS.
 
 ## Adding rounds later
 

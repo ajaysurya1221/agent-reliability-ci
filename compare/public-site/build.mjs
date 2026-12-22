@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {runInNewContext} from "node:vm";
 import {csv, researchPage} from "./research.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
+import {pairedGuide, planningExample} from "./paired-guide.mjs";
+import {promptfooFixture} from "../onboarding.mjs";
 import {opening, compareBand, proof, displayFaces} from "./journal.mjs";
 import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
@@ -104,18 +107,18 @@ const style = "<style>\n" + read("story.css") + "</style>\n";
 // Use the original attempt order, including failures. No ordering by grade.
 const tails = comparison.tasks.filter(t => Math.abs(t.oldPass - t.newPass) >= 3);
 assert.equal(tails.length, 7);
-function attempts(tasks, caption) {
+function attempts(tasks, caption, rounds = 5, baseline = "Opus 4.6", candidate = "GPT-5.4") {
   const cell = (outcomes, total) => {
-    assert.equal(outcomes.length, 5);
+    assert.equal(outcomes.length, rounds);
     assert(outcomes.every(x => x === "pass" || x === "fail"));
     assert.equal(outcomes.filter(x => x === "pass").length, total);
     const marks = outcomes.map(x => `<i class="${x}">${x === "pass" ? "✓" : "×"}</i>`).join("");
     return `<td><span class="strip" role="img" aria-label="${outcomes.join(", ")}">${marks}</span>
-      <b>${total}/5</b></td>`;
+      <b>${total}/${rounds}</b></td>`;
   };
   return `<table class="attempts">
     <caption><div>${caption} <span><i class="pass">✓</i> Pass <i class="fail">×</i> Fail</span></div></caption>
-    <thead><tr><th scope="col">Task</th><th scope="col">Opus 4.6</th><th scope="col">GPT-5.4</th></tr></thead>
+    <thead><tr><th scope="col">Task</th><th scope="col">${baseline}</th><th scope="col">${candidate}</th></tr></thead>
     <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
   </table>`;
 }
@@ -206,7 +209,8 @@ const articles = {
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="${study}">Terminal-Bench comparison</a>, the totals matched while 24 task scores differed.</p>`,
-  "compare-llm-evals": `<h2>Can I reproduce this with public data?</h2>
+  "compare-llm-evals": `${planningExample}
+<h2>Can I reproduce this with public data?</h2>
 <p>Start with the <a href="${study}task-scores.csv" download>89 task scores (CSV)</a>. Sum each model’s passes to get 364. Then count the rows where the second score is lower. You’ll find 13. Another 11 rows improved. The <a href="${study}">case study</a> shows where those changes matter.</p>`,
   "terminal-bench": `<h2 id="data">Reproduce the comparison</h2>
 <p><a href="task-scores.csv" download>Download all 89 task scores (CSV)</a>. Each row gives the number of passes in five attempts per model. Subtract Opus passes from GPT-5.4 passes and sort the difference to see both tails.</p>
@@ -221,6 +225,20 @@ for (const [name, section] of Object.entries(articles)) {
     const preview = bytes("deepeval.png");
     assert.deepEqual([preview.readUInt32BE(16), preview.readUInt32BE(20)], [1200, 630]);
     files.set(guide + "deepeval.png", preview);
+
+    // Derive the worked example from the two exact downloads, after the
+    // DeepEval article has inherited the unmodified comparison guide shell.
+    const {old, next} = promptfooFixture();
+    files.set(route + "old.jsonl", old);
+    files.set(route + "new.jsonl", next);
+    const parser = runInNewContext(read("../data.js") + "\nArciData");
+    const tasks = parser.compare(old, next).tasks.map(task => {
+      assert.match(task.id, /^[a-z-]+ #[0-9a-f]{16}$/);
+      return {...task, id:task.id.split(" ")[0]};
+    });
+    assert.equal(new Set(tasks.map(t => t.id)).size, 4);
+    const table = attempts(tasks, "Three rounds per task, in order", 3, "Baseline", "Candidate");
+    html = pairedGuide(change(html, "</head>", style + "</head>"), table);
   }
   if (route === study) {
     html = change(html, "</head>", style + "</head>");

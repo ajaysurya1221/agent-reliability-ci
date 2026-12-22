@@ -9,6 +9,8 @@ import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
 import {checkNoStory, checkReveal, checkStatic} from "./journal-checks.mjs";
+import {promptfooFixture} from "../onboarding.mjs";
+import {plannerCommand, planningRows} from "./paired-guide.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
@@ -17,6 +19,7 @@ const lab = "/research/";
 const audit = lab + "agent-evaluation-audit/";
 const evidence = "/evidence/low-disagreement/";
 const deepEval = "/guides/compare-deepeval-results/";
+const paired = "/guides/compare-llm-evals/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit, deepEval);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
@@ -39,6 +42,7 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
 for (const [type, paths] of [
   ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
+  ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
   ["text/csv", ["/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
   ["application/json", [evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
@@ -58,6 +62,13 @@ assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
 assert.deepEqual(listed.map(match => match[1]).sort(), routes.map(route => site+route).sort());
+// Keep the two downloads byte-for-byte reproducible. The excerpt in the
+// guide deliberately shortens names and selects just two of the four tasks.
+const sample = promptfooFixture();
+assert.doesNotMatch(html.get(paired).toString(), /<script(?! type="application\/ld\+json")/);
+for (const [name, text] of [["old.jsonl",sample.old],["new.jsonl",sample.next]]) {
+  assert.equal(assets.get(paired + name).bytes.toString(), text);
+}
 // The public example must be usable without running scripts, a judge or DeepEval.
 const example = html.get(deepEval).toString("utf8");
 assert.doesNotMatch(example, /<script(?! type="application\/ld\+json")/);
@@ -66,7 +77,7 @@ for (const arm of ["baseline","candidate"]) {
   assert.equal(assets.get(deepEval + arm + ".xml").bytes.toString(),readFileSync(fixture,"utf8").replaceAll("\r\n","\n"));
   assert(example.includes('href="' + arm + '.xml" download'));
 }
-for (const path of ["/","/guides/compare-llm-evals/","/guides/ai-agent-regression-testing/"]) {
+for (const path of ["/",paired,"/guides/ai-agent-regression-testing/"]) {
   assert(html.get(path).includes('href="' + deepEval + '"'), "Missing guide link on " + path);
 }
 assert(example.includes("arci verdict-rule --tasks baseline.xml --out rule.yaml"));
@@ -84,6 +95,53 @@ assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("
 assert(article.includes("27,197 selected attempts") && article.includes('href="upstream.json"'));
 assert.equal(JSON.parse(readFileSync(join(root,audit,"upstream.json"))).grade_and_timeout_matches,32803);
 assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
+
+async function checkPairedGuide(page) {
+  const before = page.network.length;
+  assert(await page.evaluate(() => document.querySelector("article").innerText.includes("ignored both prompts")),
+    "Keep the scripted control visible even when the task table is closed");
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".downloads a[download]")]
+    .filter(a => a.offsetHeight).map(a => a.getAttribute("href"))), ["old.jsonl","new.jsonl"]);
+  for (const id of ["paired-attempts", "excerpt", "small-sample"]) {
+    assert(await page.evaluate(id => {
+      const d = document.getElementById(id);
+      d.querySelector("summary").focus();
+      return !d.open && document.activeElement === d.querySelector("summary");
+    }, id));
+    await page.key("Enter");
+    assert(await page.evaluate(id => {
+      const d = document.getElementById(id);
+      return d.open && d.lastElementChild.offsetHeight > 0 &&
+        document.documentElement.scrollWidth <= innerWidth;
+    },id), "Expand " + id);
+    if (id === "paired-attempts") {
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#paired-attempts tbody tr")]
+        .map(row => [row.cells[0].textContent, ...[...row.querySelectorAll("td")].map(cell =>
+          [cell.querySelector("b").textContent,cell.querySelector("[role=img]").getAttribute("aria-label")])])),
+      [["test",["2/3","pass, fail, pass"],["2/3","pass, fail, pass"]],
+       ["word-alpha",["2/3","fail, pass, pass"],["2/3","pass, fail, pass"]],
+       ["word-beta",["3/3","pass, pass, pass"],["2/3","fail, pass, pass"]],
+       ["word-delta",["1/3","pass, fail, fail"],["2/3","pass, pass, fail"]]]);
+      assert(await page.evaluate(() => [...document.querySelectorAll("#paired-attempts td")].every(cell =>
+        cell.querySelectorAll("i").length === 3 && cell.scrollWidth <= cell.clientWidth + 1)));
+    }
+    if (id === "excerpt") {
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#excerpt pre")]
+        .map(pre => [pre.previousElementSibling.textContent,pre.innerText.trim().split("\n").length])),
+      [["Baseline · excerpt-old.jsonl",6],["Candidate · excerpt-new.jsonl",6]]);
+    }
+    await page.key("Space");
+    assert(await page.evaluate(id => !document.getElementById(id).open,id));
+  }
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#agreement tbody tr")]
+    .map(row => [...row.cells].map(cell => cell.textContent))), planningRows);
+  assert(await page.evaluate(() => {
+    const frame = document.querySelector("#agreement").parentElement;
+    return frame.scrollWidth <= frame.clientWidth + 1;
+  }), "All planning columns should fit on a narrow screen");
+  assert.equal(await page.evaluate(() => document.querySelector("#plan-example").textContent),plannerCommand);
+  assert.equal(page.network.length, before, "Opening the examples must stay local");
+}
 
 async function checkAudit(page) {
   const set = (id,value) => page.evaluate((id,value) => {
@@ -512,6 +570,10 @@ try {
             cell.scrollWidth <= cell.clientWidth + 1) ? rows.length : false;
         });
         assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
+      }
+      if (route === paired) {
+        await checkPairedGuide(page);
+        await check(route, width);
       }
       if (route === deepEval) {
         assert(await page.evaluate(url => {
