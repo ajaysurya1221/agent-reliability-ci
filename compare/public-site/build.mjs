@@ -317,8 +317,10 @@ for (const [path, originalPage] of pages) {
   const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
   const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
   assert.deepEqual(canonical.map(m => m[1]), [url]);
-  assert(!titles.has(title) && !descriptions.has(description), "Duplicate search preview");
-  titles.add(title);
+  // A different brand separator alone does not distinguish two search results.
+  const titleWords = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  assert(titleWords && !titles.has(titleWords) && !descriptions.has(description), "Duplicate search preview on " + path);
+  titles.add(titleWords);
   descriptions.add(description);
   const page = {
     "@context":"https://schema.org", "@type":article ? "Article" : "WebPage", url,
