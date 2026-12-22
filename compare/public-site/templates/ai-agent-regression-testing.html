@@ -5,11 +5,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AI Agent Regression Testing in CI — ARCI</title>
-<meta name="description" content="Run an offline example, compare two prompts with pytest and interpret an ARCI verdict before adding the check to GitHub Actions.">
+<meta name="description" content="Test a prompt change in GitHub Actions with pytest. Set a loss limit, run fresh paired evaluations and distinguish a regression from an inconclusive result.">
 <link rel="canonical" href="https://arcievals.com/guides/ai-agent-regression-testing/">
 <meta property="og:url" content="https://arcievals.com/guides/ai-agent-regression-testing/">
 <meta property="og:title" content="AI Agent Regression Testing in CI — ARCI">
-<meta property="og:description" content="Run an offline example, compare two prompts with pytest and interpret an ARCI verdict before adding the check to GitHub Actions.">
+<meta property="og:description" content="Test a prompt change in GitHub Actions with pytest. Set a loss limit, run fresh paired evaluations and distinguish a regression from an inconclusive result.">
 <meta property="og:image" content="https://arcievals.com/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -119,9 +119,10 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub ↗</a></div></header>
 <main id="main" tabindex="-1"><article>
 <p class="label">ARCI &nbsp; / &nbsp; Guide</p>
-<h1>How to regression test an AI agent in CI</h1><p class="lede">Run an offline example, compare two prompts with pytest and interpret an ARCI verdict before adding the check to GitHub Actions.</p>
+<h1>How to regression test an AI agent in CI</h1><p class="lede">Choose how far the average pass rate may fall. Run both prompts on the same tasks in fresh paired rounds. Let the evidence decide when to stop, up to a limit you set in advance.</p>
+<p>Already ran your tests? <a href="/guides/compare-llm-evals/">Inspect saved scores by task</a> or <a href="/guides/compare-deepeval-results/">compare DeepEval reports</a> first. A rule chosen after either run gives a descriptive verdict with no error guarantee.</p>
 <h2>Check that CI catches a known failure</h2>
-<p>Start with a prompt change that has a known outcome. Use Python 3.11 or newer on macOS or Linux. In an active virtual environment, install the release used in this example and run its offline check.</p>
+<p>Use Python 3.11 or newer on macOS or Linux. In an active virtual environment, install the release used in this example and run its offline check.</p>
 <pre><code>python -m pip install agent-reliability-ci==3.11.0
 arci check-change --example</code></pre>
 <p>Expect <strong>BLOCK</strong> and exit code 1. The old version passes 18 of 20 tasks and the new version passes 4. A CI job running this example should turn red. The example uses simulated outcomes and needs no API key.</p>
@@ -133,6 +134,7 @@ arci check-change --example</code></pre>
   <li>Make sure the agent reads the path in <code>AGENT_PROMPT</code>. If it ignores that setting, both commands test the same prompt.</li>
   <li>Reset the test account before every attempt. Use the same test names, model version and grading rules on both sides.</li>
 </ul>
+<p>The default check assumes independent task pairs across tasks and rounds, with stable conditions for each task. Disable response caches. A shared outage can affect many tasks at once. Check that your grader distinguishes errors from wrong answers before collecting results.</p>
 
 <h2>Choose a limit and budget before testing</h2>
 <p>The default rule allows a drop of less than ten percentage points in the average pass probability across tasks. Choose a smaller margin if that loss would be too costly. Use the <a href="/plan/">test planner</a> to check what fits your budget.</p>
@@ -144,9 +146,21 @@ arci check-change --example</code></pre>
 <p>Leave <code>{out}</code> in both commands. ARCI supplies a fresh JUnit XML path on each launch. Choose an output directory that does not already exist.</p>
 
 <h2>Decide what blocks a merge</h2>
-<p>With the default rule, <strong>PASS</strong> supports a loss below your margin. <strong>BLOCK</strong> supports a larger loss. <strong>INCONCLUSIVE</strong> means the rounds ran out before either conclusion had enough evidence. For <strong>ERROR</strong>, inspect the run and its inputs before interpreting scores.</p>
+<p>With the default rule, <strong>PASS (0)</strong> supports an average loss below your margin. <strong>BLOCK (1)</strong> supports a loss above it. <strong>INCONCLUSIVE (2)</strong> means the check ended without enough evidence for either decision. For <strong>ERROR (3)</strong>, inspect the run and its inputs before interpreting scores.</p>
 <aside><strong>Test mandatory behavior separately.</strong> If one of 20 equally weighted tasks goes from always passing to always failing and the others stay unchanged, the average falls just five points. A suite can pass a ten-point limit while the agent doubles every refund.</aside>
-<p>Try the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/action-quickstart.md">GitHub Actions smoke test</a> with both its passing and failing examples. Then replace the commands with your trusted test suite. The Action keeps every verdict except PASS red by default.</p>
+<h2>Run the same pytest check in GitHub Actions</h2>
+<p>Add this step to a Linux job with read access to repository contents. Use one trusted checkout containing both prompts. Set up Python and install your test dependencies first. Never give untrusted pull request code access to credentials.</p>
+<pre><code>- name: Compare the two prompts
+  uses: ajaysurya1221/agent-reliability-ci@v3.11.0
+  with:
+    mode: check-change
+    baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
+    candidate: env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}
+    max-rounds: '20'
+    out-dir: prompt-comparison
+    redact-task-ids: 'true'
+    upload-evidence: 'false'</code></pre>
+<p>Start with an optional check in branch protection. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/action.yml">Action</a> posts a job summary with task IDs redacted here. PASS turns the step green. BLOCK, INCONCLUSIVE and ERROR fail the step even when the check is optional.</p>
 
 <a class="cta" href="/plan/">Plan a regression test →</a>
 </article><section class="reading" aria-label="ARCI guides"><h2>Further reading</h2>

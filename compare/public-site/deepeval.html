@@ -1,0 +1,40 @@
+<h1>How to compare two DeepEval runs</h1>
+<p class="lede">Save a pytest JUnit XML report for each version. ARCI pairs tests by ID so you can see which answers stopped passing, even if the test order changed.</p>
+
+<h2>Try two saved reports</h2>
+<p>In this synthetic example the test asks for a word. For <code>task-w01</code>, the baseline says “the word is w01” and the candidate always says “nope”. All 20 tests go from pass to fail by design.</p>
+<div class="scroll">
+  <table>
+    <caption>Download both files to one empty directory</caption>
+    <thead><tr><th scope="col">JUnit XML</th><th scope="col">Passed</th><th scope="col">Failed</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="baseline.xml" download>baseline.xml</a></th><td>20</td><td>0</td></tr>
+      <tr><th scope="row"><a href="candidate.xml" download>candidate.xml</a></th><td>0</td><td>20</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/tests/unit/integrations/real/deepeval/test_agent.py.txt">word checks</a> ran with DeepEval 4.3.6 and pytest 9.2.0. You only need Python 3.11 or newer and ARCI to read the reports. After installation, the comparison runs locally without a model or API key.</p>
+
+<h2>Compare the files locally</h2>
+<p>In that directory, install ARCI and draft a rule from the baseline task IDs.</p>
+<pre tabindex="0"><code>python -m pip install agent-reliability-ci==3.11.0
+arci verdict-rule --tasks baseline.xml --out rule.yaml</code></pre>
+<p>Run the comparison and save its full record.</p>
+<pre tabindex="0"><code>arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json</code></pre>
+<aside><p><strong>Expect a descriptive BLOCK and exit code 1.</strong> The rule was written after these results existed. The verdict carries no prospective error guarantee. This example checks the wiring of the comparison.</p></aside>
+<p>Check the first two lines of the result.</p>
+<pre tabindex="0"><code>Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.
+VERDICT: BLOCK (exit 1)</code></pre>
+<p>The JSON file contains counts for all 20 tasks. To replay the round summary, open <a href="/">ARCI Compare</a>, select <strong>Compare my results</strong>, then <strong>Decision JSON</strong>. Choose <code>decision.json</code> and select <strong>Inspect decision</strong>. The file stays in this tab. Use the CLI for raw XML.</p>
+
+<h2>What to check in your own reports</h2>
+<ul>
+  <li>Give each input a stable pytest ID. ARCI matches <code>classname::name</code>, for example <code>test_agent::test_agent[task-w01]</code>. Keep inputs and grading criteria identical. Fix missing or duplicate IDs at the source.</li>
+  <li>Save a fresh XML file for each run with <code>deepeval test run test_agent.py --junitxml=baseline.xml</code>. Use a separate filename for the candidate. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
+  <li>Inspect failures before blaming the change. A test-body exception can look like a wrong answer. Setup errors and skips count as errored pairs. Keep them visible and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/docs/recipes/deepeval.md">guard against judge outages</a>.</li>
+</ul>
+
+<h2>When do I need fresh runs?</h2>
+<p>If you chose the rule after either run, use the result to investigate. For a prospective decision, let <code>arci check-change</code> discover the tasks and register the rule before scoring either version. Choose the average loss you can tolerate across that suite. The default is ten percentage points, such as a fall from 90% to 80%.</p>
+<p>Run both versions afresh in complete paired rounds with stable conditions and independent task pairs across tasks and rounds. Stop at the first decision or the round limit. Reusing cached answers or restarting until PASS invalidates the error claim. A PASS can still hide a broken task.</p>
+<a class="cta" href="/guides/ai-agent-regression-testing/">Set up a fresh check in CI →</a>

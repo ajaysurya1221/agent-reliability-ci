@@ -5,11 +5,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>How to Compare LLM Eval Results by Task — ARCI</title>
-<meta name="description" content="Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.">
+<meta name="description" content="Compare two saved LLM eval runs locally. Match tasks and rounds, find lost passes and missing grades, and decide what to rerun.">
 <link rel="canonical" href="https://arcievals.com/guides/compare-llm-evals/">
 <meta property="og:url" content="https://arcievals.com/guides/compare-llm-evals/">
 <meta property="og:title" content="How to Compare LLM Eval Results by Task — ARCI">
-<meta property="og:description" content="Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.">
+<meta property="og:description" content="Compare two saved LLM eval runs locally. Match tasks and rounds, find lost passes and missing grades, and decide what to rerun.">
 <meta property="og:image" content="https://arcievals.com/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -119,7 +119,14 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub ↗</a></div></header>
 <main id="main" tabindex="-1"><article>
 <p class="label">ARCI &nbsp; / &nbsp; Guide</p>
-<h1>How to compare LLM eval results by task</h1><p class="lede">Use two short JSONL files to find changes that cancel out in the average. Inspect repeated attempts and decide what to rerun.</p>
+<h1>How to compare LLM eval results by task</h1><p class="lede">Match each task and attempt across the two runs. Check which passes became failures, which failures became passes and which grades are missing. A tie on average can hide all three.</p>
+<h2>What files can I compare?</h2>
+<ul>
+  <li><strong>Two JSONL files.</strong> Open them directly in <a href="/">Compare</a> using the fields in the example below. Files stay in this tab, up to 8 MiB each.</li>
+  <li><strong>Other exports.</strong> Use the CLI to convert <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/docs/recipes/promptfoo.md">Promptfoo results</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/docs/recipes/inspect.md">Inspect AI logs</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/docs/recipes/harbor.md">Harbor jobs</a> to JSONL before opening them.</li>
+  <li><strong>JUnit XML.</strong> Follow the <a href="/guides/compare-deepeval-results/">DeepEval and pytest guide</a> to create <code>decision.json</code> locally. Choose <strong>Decision JSON</strong> in Compare to inspect the rounds the CLI evaluated.</li>
+</ul>
+<p>Saved scores show what changed. If you chose a decision rule after either run, the verdict is descriptive and carries no error guarantee.</p>
 <h2>Find the change hidden by a tie</h2>
 <p>Two prompts each scored 8 out of 12 on a saved Promptfoo run. One task got worse, one improved and two kept the same score. Would you roll back the new prompt?</p>
 <p>There’s a catch. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/tests/unit/integrations/real/promptfoo/provider.js.txt">scripted provider</a> ignored both prompts and randomly gave wrong answers. Even a real difference in the files can arise by chance. Here’s how to inspect the evidence before investigating a regression.</p>
@@ -143,7 +150,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 
 <h2>Compare the files in your browser</h2>
 <ol>
-  <li>Open <a href="/">ARCI Compare</a> and select <strong>Compare your eval results</strong>. Choose <strong>Two JSONL runs</strong>.</li>
+  <li>Open <a href="/">ARCI Compare</a> and select <strong>Compare my results</strong>. Choose <strong>Two JSONL runs</strong>.</li>
   <li>Put <code>old.jsonl</code> under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>. Select <strong>Compare locally</strong>. ARCI reads the files in this tab without uploading them.</li>
   <li>In <strong>Task breakdown</strong>, select each row to see the attempts. On <code>word-beta</code>, the candidate lost the first round. On <code>word-delta</code>, it gained the second.</li>
 </ol>
@@ -161,10 +168,11 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <p>Change measures the candidate pass rate minus the baseline rate in percentage points. With three attempts, a single grade moves a task by 33.33 points. Check the original response and grader before drawing conclusions from a large-looking swing.</p>
 
 <h2>Apply the same checks to your own evals</h2>
-<p>Use stable task IDs, the same grader and consecutive round numbers starting at 1. Each task should appear once per round in each file. If an attempt could not be graded, mark it <code>error</code>. Missing or errored pairs prevent a complete comparison. Matching round numbers alone cannot establish that two runs used the same inputs or random seeds.</p>
+<p>Use stable task IDs, the same grader and consecutive round numbers starting at 1. Include each task once per round in each file. Matching round numbers alone cannot establish that two runs used the same inputs or random seeds.</p>
+<p>Use <code>pass</code> or <code>fail</code> for graded attempts and <code>error</code> for an attempt that could not be graded. Compare withholds the overall rates when pairs are incomplete. Check missing grades before planning a recheck.</p>
 <p>To investigate a task, open its row and choose <strong>Include in the fresh recheck</strong>. Close the dialog, then choose <strong>Plan a recheck</strong> in the same tab. Fix the task list and acceptable loss before <a href="/guides/ai-agent-regression-testing/">running a fresh regression test</a>. A decision on that subset covers just those tasks.</p>
 
-<a class="cta" href="/">Compare your eval results →</a>
+<a class="cta" href="/">Compare my results →</a>
 </article><section class="reading" aria-label="ARCI guides"><h2>Further reading</h2>
 <ul><li><a href="/guides/ai-agent-regression-testing/" target="_blank" rel="noopener noreferrer">Test an AI agent in CI</a></li>
 <li><a href="/guides/llm-switching-costs/" target="_blank" rel="noopener noreferrer">Calculate the cost of a model switch</a></li>
