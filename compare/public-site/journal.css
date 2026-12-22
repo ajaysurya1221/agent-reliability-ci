@@ -527,10 +527,10 @@
     height:72px;
     pointer-events:none;
     mix-blend-mode:multiply;
-    background:url("/art/typewriter.webp") right center / contain no-repeat;
+    background:url("/art/typewriter-small.webp") right center / contain no-repeat;
   }
   main > article:has(> .split) .label::after,
-  main > article:has(> pre):not(:has(> aside)) .label::after {background-image:url("/art/monitor.webp")}
+  main > article:has(> pre):not(:has(> aside)) .label::after {background-image:url("/art/monitor-small.webp")}
   :is(main,dialog) input:not([type=checkbox],[type=radio]),:is(main,dialog) select {font-size:1rem}
 }
 @media screen and (min-width:360px) and (max-width:760px) {
@@ -540,10 +540,10 @@
     width:min(23vw,145px);
     height:clamp(64px,18vw,105px);
     pointer-events:none;
-    background:url("/art/typewriter.webp") right center / contain no-repeat;
+    background:url("/art/typewriter-small.webp") right center / contain no-repeat;
     mix-blend-mode:multiply;
   }
-  #switch .sw-head > div::before {background-image:url("/art/monitor.webp")}
+  #switch .sw-head > div::before {background-image:url("/art/monitor-small.webp")}
 }
 @media screen and (max-width:370px) {
   body > header :is(.bar,.site-head .nav) nav {gap:0 3.5vw}

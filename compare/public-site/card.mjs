@@ -11,10 +11,11 @@ import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
 import {displayFaces, opening} from "./journal.mjs";
 import {paperTitle} from "./audit.mjs";
+import {reports} from "./deepeval.mjs";
 
 const card = process.argv[3] ?? "terminal-bench";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit", "journal"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit|journal]");
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit", "journal", "deepeval"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit|journal|deepeval]");
 const file = path => new URL(path, import.meta.url);
 const font = readFileSync(file("../inter.css"), "utf8");
 const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
@@ -233,7 +234,45 @@ function journalCard() {
   <footer>How do you tell a bad change from a bad run?<b>Replay a real test →</b></footer>`;
 }
 
-const html = card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
+function deepevalCard() {
+  // One mark per test in the two pinned, intentionally opposite fixture reports.
+  function sheet(arm, failures) {
+    const cases = reports[arm].match(/<testcase /g);
+    assert.equal(cases.length, 20);
+    assert.equal((reports[arm].match(/<failure /g) ?? []).length, failures);
+    const stroke = failures ? "M5 4L19 19M19 4L5 20" : "M3 13L9 19Q14 10 22 4";
+    return `<article class="${arm}">${arm}.xml
+      <div class="marks">${cases.map(() => `<svg viewBox="0 0 24 24"><path d="${stroke}"/></svg>`).join("")}</div>
+      <span><strong>${cases.length - failures}/${cases.length}</strong> passed</span></article>`;
+  }
+  return header("Guide / JUnit XML") + `<style>${displayFaces(path => readFileSync(file(path)))}
+    body {margin:0;padding:30px 52px;background:#fff6e6;color:#082e21}
+    header {border-bottom:1px solid;padding:0 0 22px;height:78px}
+    header b,header span {color:inherit}
+    h1 {font:700 82px/.98 Newsreader;letter-spacing:-.043em;margin:0 0 20px}
+    em {font:italic 460 51px/1 Newsreader;letter-spacing:-.035em}
+    section {padding-top:22px}
+    aside {display:flex;gap:40px;padding-right:14px}
+    article {width:225px;padding:24px 21px 21px;text-align:center;transform:rotate(-5deg);
+      border:2px solid #392b1e;background:#fffcf2;font-size:24px;box-shadow:4px 5px #f4deb9,6px 7px #392b1e}
+    .candidate {transform:translateY(9px) rotate(4deg)}
+    .marks {display:grid;grid-template-columns:repeat(5,1fr);gap:10px;border-block:2px dotted #b6a992;
+      margin:14px 0 16px;padding:16px 0;color:#006755}
+    .candidate .marks,.candidate strong {color:#b3370f}
+    .marks svg {width:100%;stroke-width:3.7}
+    article span {display:block;font-size:21px;white-space:nowrap}
+    article strong {font-size:36px;letter-spacing:-.055em}
+    footer {height:72px;padding-top:18px;border-top:1px solid;font:500 27px/1.25 Inter}
+    footer b {color:#b3370f;font-size:26px}
+  </style>
+  <main>
+    <section><h1>Compare two<br>DeepEval runs</h1><em>Which tests changed?</em></section>
+    <aside>${sheet("baseline", 0)}${sheet("candidate", 20)}</aside>
+  </main>
+  <footer>Synthetic example · The candidate fails by design<b>Try it locally →</b></footer>`;
+}
+
+const html = card === "deepeval" ? deepevalCard() : card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -264,6 +303,9 @@ try {
     document.querySelector("#journal-title").getBoundingClientRect().right), "Art overlaps headline");
   if (card === "audit") assert.equal(await page.evaluate(() =>
     document.querySelector("h1").innerText.replace(/\s+/g," ")),paperTitle);
+  if (card === "deepeval") assert(await page.evaluate(() =>
+    [...document.querySelectorAll("article span")].every(score => score.scrollWidth <= score.clientWidth)),
+    "Score does not fit on report");
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();

@@ -7,7 +7,7 @@
 
 # ARCI · AI agent regression testing for CI
 
-**[Explore the live demo](https://arcievals.com/)** · [Run locally](#try-it-in-one-minute) · [GitHub Actions](#check-every-pull-request) · [Research evidence](https://arcievals.com/research/)
+**[Compare my results](https://arcievals.com/)** · [Try the offline example](#try-it-in-one-minute) · [DeepEval](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/deepeval.md) · [GitHub Actions](#check-every-pull-request) · [Research evidence](https://arcievals.com/research/)
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/agent-reliability-ci/)
@@ -16,21 +16,41 @@
 
 </div>
 
-**Same 81.8% pass rate. Different scores on 24 of 89 tasks.**
+**Did your agent get worse after a prompt, model or tool change?**
 
-In two public [Terminal-Bench runs](https://arcievals.com/case-studies/terminal-bench/), ForgeCode passed 364 of 445 trials with both Claude Opus 4.6 and GPT-5.4. The GPT-5.4 run scored lower on 13 tasks and higher on 11. On `install-windows-3.11`, Opus passed **3 of 5** attempts and GPT-5.4 passed **0 of 5**.
+[Compare two saved LLM eval runs](#compare-saved-results) locally to find tasks that got worse and spot missing grades. Keep your [existing tests and graders](#works-with-what-you-have).
 
-[Compare all 89 tasks](https://arcievals.com/) or [download the scores as CSV](https://arcievals.com/case-studies/terminal-bench/task-scores.csv). The runs took place on different days. The scores alone cannot tell you what caused the differences.
+**The same 81.8% pass rate hid changes on 24 of 89 tasks.** In two public [Terminal-Bench runs](https://arcievals.com/case-studies/terminal-bench/), ForgeCode passed 364 of 445 attempts with both Claude Opus 4.6 and GPT-5.4. GPT-5.4 scored lower on 13 tasks and higher on 11. On `install-windows-3.11`, Opus passed **3 of 5** attempts and GPT-5.4 passed **0 of 5**. The runs took place on different days with five attempts per task. The [scores (CSV)](https://arcievals.com/case-studies/terminal-bench/task-scores.csv) cannot tell you what caused the differences.
 
-**Testing a prompt, model or tool change?** ARCI gives the old version and the new version the same tasks, several times each, and tells you in one word whether to ship. Set the largest tolerable loss before testing. ARCI returns **PASS**, **BLOCK** or **INCONCLUSIVE** and reports task warnings. With the default ten-point margin, PASS can still mean a smaller regression. A single task can fail every time and the suite can still PASS.
+**Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
+
+## Try it in one minute
+
+Use Python 3.11 or newer on macOS or Linux. After installation, this example runs offline with no account or API key. The synthetic regression deliberately triggers **BLOCK (exit 1)**.
+
+```sh
+pip install agent-reliability-ci
+arci check-change --example
+```
+
+```text
+VERDICT: BLOCK (exit 1)
+This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
+...
+Old version passed 18 of 20 task runs. New version passed 4 of 20.
+```
+
+The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit.
+
+To reproduce the [3.11.0 release](https://pypi.org/project/agent-reliability-ci/3.11.0/), use `python -m pip install agent-reliability-ci==3.11.0` for the install step. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Compare saved results
 
-Open [ARCI Compare](https://arcievals.com/) and select **Compare your eval results**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads both JSONL files locally. No signup, uploads or model calls.
+Open [ARCI Compare](https://arcievals.com/) and select **Compare my results**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
 
-Each line needs a `task_id` and an `outcome` of `pass`, `fail` or `error`. For repeated trials, include a `round` number starting at 1. Use the same task IDs and round order on both sides.
+Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
 
-Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound.
+Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
 
 ### Audit saved runs
 
@@ -46,7 +66,7 @@ Inspect the six missing grades, the changed task checksum and how the verifier g
 
 ### Plan a recheck
 
-**What should you check next?** In the demo, three tasks that passed at least once now have zero passes. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
+**What should you check next?** In the Terminal-Bench comparison, GPT-5.4 passed no attempts on three tasks that Opus passed at least once. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
 
 In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
 
@@ -67,28 +87,6 @@ Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the 
 [CSV, JUnit XML and Inspect AI examples](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
 
 </details>
-
-## Try it in one minute
-
-Use Python 3.11 or newer on macOS or Linux. After installation, this example runs offline with no account or API key.
-
-```sh
-pip install agent-reliability-ci
-arci check-change --example
-```
-
-**Expect exit code 1.** The example deliberately introduces a regression so you can see how a failed check looks in CI.
-
-```text
-VERDICT: BLOCK (exit 1)
-This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
-...
-Old version passed 18 of 20 task runs. New version passed 4 of 20.
-```
-
-The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit.
-
-To reproduce the [3.11.0 release](https://pypi.org/project/agent-reliability-ci/3.11.0/), use `python -m pip install agent-reliability-ci==3.11.0` for the install step. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -182,8 +180,12 @@ PASS turns the check green. BLOCK fails it, and so does ERROR, which means the r
 |---|---|
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) |
 | A Claude Code plugin or skill | [Plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) |
-| promptfoo or Inspect AI | [promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) · [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) |
-| Pass and fail results you already saved | [`arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md), with no new runs |
+| DeepEval | [Compare saved DeepEval results](https://arcievals.com/guides/compare-deepeval-results/) or [run fresh checks through pytest JUnit XML](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/deepeval.md) |
+| pytest | [Run the same tests twice per round](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example) or [read saved JUnit XML with the CLI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) |
+| Inspect AI | [Convert each log to JSONL](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) with `arci convert --from inspect` |
+| Promptfoo | [Convert one prompt and provider at a time](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) with `arci convert --from promptfoo` |
+| CSV or JSONL | [Open JSONL in Compare](#compare-saved-results) or [read either format with `arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#csv-or-jsonl) |
+| GitHub Actions | [Run fresh checks on pull requests](#check-every-pull-request) |
 | Two saved benchmark runs | [Example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md): two Terminal-Bench runs that both passed 364 of 445 task runs |
 | An AI model that grades your tasks | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md): does it agree with itself? |
 | Local Claude Code or Codex logs | [`realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md), a separate small tool from this project |

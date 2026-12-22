@@ -58,7 +58,7 @@ export function opening(press) {
       <div class="journal-lead">
         <div class="journal-copy">
           <h1 id="journal-title">One instruction<br>changed. <em>Would you ship it?</em></h1>
-          <p>An AI agent can pass a task one minute and fail it the next. ARCI tests both versions on the same tasks to tell a bad change from a bad run.</p>
+          <p>ARCI tests AI agents for regressions in CI. Compare saved results by task or run both versions again to tell a bad change from a bad run.</p>
         </div>
         ${press}
       </div>

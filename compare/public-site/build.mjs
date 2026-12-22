@@ -5,6 +5,7 @@ import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {csv, researchPage} from "./research.mjs";
+import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {opening, compareBand, proof, displayFaces} from "./journal.mjs";
 import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
@@ -131,20 +132,25 @@ const identity = '<script type="application/ld+json">' + website + '</script>';
 const publication = auditData(root);
 const faces = displayFaces(bytes);
 const program = read("press.js");
-const summary = "ARCI tests AI agents for regressions. Replay a real prompt change, compare two saved evaluations locally and plan a test you can check after each round.";
-// Change the route description in both the head and the in-tab navigation table.
+const homeTitle = "AI Agent Regression Testing in CI | ARCI";
+const summary = "Compare saved LLM evals by task in your browser. Test prompt, model or tool changes in CI with fresh paired runs using the ARCI Python CLI or GitHub Action.";
+// Change the search preview in both the head and the in-tab navigation table.
 // Keep the visible text of each task as its accessible name, with extra detail
 // available separately. Never calculate a hash for unverified template code.
 function updateTools(html) {
   const executable = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const row = 'row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");';
-  const accessible = change(change(executable, routes.overview.description, summary), row,
+  const updatedRoutes = change(change(executable, routes.overview.title, homeTitle), routes.overview.description, summary);
+  const accessible = change(updatedRoutes, row,
     'row.setAttribute("aria-description", note(t) + ". Inspect trials");');
   // Leaving the tools clears tab-local results on pagehide. The Switch model
   // tracks both imports (including decision-only replays) and manual values,
   // even when another tool or the other input mode hides them.
   const update = "  function update() {";
-  const updated = change(accessible, update, update + `
+  // The saved DeepEval example supplies a single round.
+  const labels = change(accessible, '${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied',
+    '${plural(r.taskCount, "task")} · ${plural(r.suppliedRounds, "round")} supplied');
+  const updated = change(labels, update, update + `
     const resultFields = ["oldRate", "newRate", "trials", "oldPass", "newPass"];
     const protect = local || (manual && rows.some(row =>
       resultFields.some(key => String(row[key] ?? "").trim() !== "")));
@@ -160,7 +166,7 @@ function updateTools(html) {
     }`);
   html = change(html, "sha256-" + hash(executable), "sha256-" + hash(updated));
   html = change(html, executable, updated);
-  html = html.replaceAll(routes.overview.description, summary);
+  html = html.replaceAll(routes.overview.title, homeTitle).replaceAll(routes.overview.description, summary);
   return change(html, 'property="og:image" content="https://arcievals.com/social-card.png"',
     'property="og:image" content="https://arcievals.com/art/journal.png"');
 }
@@ -170,6 +176,8 @@ for (const [key, route] of Object.entries(routes)) {
   let html = updateTools(original(key)).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
     '<link rel="icon" href="/favicon.png">');
   html = change(html, "</head>", style + "</head>");
+  html = change(html, "Compare LLM request prices and the cost of failures by workflow.",
+    "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow.");
   html = change(html, base.match(/<h1 id="headline">.*?<\/h1>/)[0],
     '<h2 id="headline">Both runs scored 81.8%. <span>24 task scores changed.</span></h2>');
   html = change(html, '#overview>:not(.comparison)', '#overview>:not(.comparison):not(.journal-home)');
@@ -186,6 +194,9 @@ for (const [key, route] of Object.entries(routes)) {
   html = key === "overview" ? change(html, websiteTag[0], identity) :
     change(html, "</head>", identity + "\n</head>");
   html = change(html, '<section id="investigation"', proof(JSON.parse(publication.json)) + '\n  <section id="investigation"');
+  const compareLink = '<li><a href="/guides/compare-llm-evals/"';
+  html = change(html, compareLink,
+    `<li><a href="${guide}" target="_blank" rel="noopener noreferrer">Compare two DeepEval runs with pytest</a></li>\n` + compareLink);
   pages.set(route.path, related(html));
 }
 
@@ -204,6 +215,13 @@ const articles = {
 for (const [name, section] of Object.entries(articles)) {
   const route = name === "terminal-bench" ? study : "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  if (name === "compare-llm-evals") {
+    pages.set(guide, related(deepEvalGuide(html, origin, read("deepeval.html"))));
+    for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
+    const preview = bytes("deepeval.png");
+    assert.deepEqual([preview.readUInt32BE(16), preview.readUInt32BE(20)], [1200, 630]);
+    files.set(guide + "deepeval.png", preview);
+  }
   if (route === study) {
     html = change(html, "</head>", style + "</head>");
     const originalTable = html.match(/<div class="scroll">\s*<table>[\s\S]*?<\/table>\s*<\/div>/)[0];
@@ -220,6 +238,8 @@ for (const [name, section] of Object.entries(articles)) {
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
 }
 let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
+calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
+  "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
 calc = change(calc, '</div>\n<ul class="foot-links"', `<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
 pages.set("/plan/calculator/", change(calc, '<ul class="foot-links" aria-label="Project links">',
   '<ul class="foot-links" aria-label="Project links">\n<li><a href="/guides/ai-agent-regression-testing/">CI guide</a></li>\n' + link));
@@ -281,7 +301,12 @@ files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns
 // Keep the current install examples synchronized without rewriting historical replay pins.
 const version = read("../../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
 const install = "pip install agent-reliability-ci==" + version;
-for (const route of ["/", "/switch/", "/plan/", lab, audit, "/guides/ai-agent-regression-testing/"]) {
+const ciGuide = "/guides/ai-agent-regression-testing/";
+// Cloudflare can mistake the Action pin for an email address and inject a
+// decoder blocked by the page's CSP. Keep the copied YAML identical.
+const action = "uses: ajaysurya1221/agent-reliability-ci";
+pages.set(ciGuide, change(pages.get(ciGuide), action + "@v" + version, action + "<span>@</span>v" + version));
+for (const route of ["/", "/switch/", "/plan/", lab, audit, guide, ciGuide]) {
   assert(pages.get(route).includes(install), "Stale install pin on " + route);
 }
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
@@ -297,8 +322,10 @@ for (const [path, originalPage] of pages) {
   const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
   const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
   assert.deepEqual(canonical.map(m => m[1]), [url]);
-  assert(!titles.has(title) && !descriptions.has(description), "Duplicate search preview");
-  titles.add(title);
+  // A different brand separator alone does not distinguish two search results.
+  const titleWords = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  assert(titleWords && !titles.has(titleWords) && !descriptions.has(description), "Duplicate search preview on " + path);
+  titles.add(titleWords);
   descriptions.add(description);
   const page = {
     "@context":"https://schema.org", "@type":article ? "Article" : "WebPage", url,
@@ -307,7 +334,8 @@ for (const [path, originalPage] of pages) {
   if (article) {
     assert(name);
     page.headline = name;
-    page.image = path === lab ? url + "research.png" : path === research ? url + "selection.png" : origin + "/social-card.png";
+    page.image = path === research ? url + "selection.png" :
+      originalPage.match(/<meta property="og:image" content="([^"]+)"/)[1];
   }
   if (path === audit) {
     page.isPartOf.maintainer = paperMaintainer;
@@ -362,7 +390,7 @@ for (const [path, originalPage] of pages) {
   if (path === "/") assert(html.includes('name="google-site-verification"'));
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 11);
+assert.equal(pages.size, 12);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);

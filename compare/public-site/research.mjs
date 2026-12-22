@@ -69,7 +69,8 @@ export function researchPage() {
 <div class="research-cover">
 <div>
 <h1>How reliable are <em>AI agent tests?</em></h1>
-<p>Even an unchanged agent can pass a task once and fail it next time. We studied five attempts at each of 89 tasks across 72 public submissions.</p>
+<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was 14.58%.</p>
+<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a href="${audit}">Explore the study <span aria-hidden="true">→</span></a>
 <a href="${audit}paper.pdf">Read the paper (PDF)</a>

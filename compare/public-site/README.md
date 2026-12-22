@@ -7,7 +7,7 @@ node compare/public-site/build.mjs "$OUTPUT"
 node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
-The first command emits the complete static site. The second serves the eleven pages
+The first command emits the complete static site. The second serves the twelve pages
 on loopback, blocks external requests and tests six viewport widths from 320 to 1440 px with a
 disposable Chrome profile. The browser driver comes from the same pinned Git
 history as the Compare tests. The Linux CI job runs both commands.
@@ -44,6 +44,21 @@ Regenerate the link preview with
 `node compare/public-site/card.mjs --write journal`. Inspect the 1200 × 630
 result for legibility and overlap before committing it. Keep the existing
 case-study preview for direct links to the Terminal-Bench article.
+
+## DeepEval guide
+
+The [article](deepeval.html) uses the verified comparison guide layout. The
+[builder](deepeval.mjs) checks both synthetic pytest reports against their
+reviewed digests before including them in the site. Inspect the full XML,
+including failure output, before changing either digest. Never substitute
+a user report. The browser reads the resulting decision JSON. The CLI reads XML.
+
+Run the offline replay with
+`.venv/bin/pytest tests/unit/integrations/test_deepeval_guide.py`.
+The site checks also verify both downloads, the CLI commands and output,
+the descriptive warning, the article metadata and the links from the
+comparison and CI guides. To regenerate the social card, run
+`node compare/public-site/card.mjs --write deepeval` and inspect the result.
 
 ## Sources
 

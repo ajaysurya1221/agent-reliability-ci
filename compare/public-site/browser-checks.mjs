@@ -16,8 +16,9 @@ const inventory = JSON.parse(readFileSync(new URL("../preview-v4/baseline-v1.jso
 const lab = "/research/";
 const audit = lab + "agent-evaluation-audit/";
 const evidence = "/evidence/low-disagreement/";
+const deepEval = "/guides/compare-deepeval-results/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit, deepEval);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 // Only serve reviewed route HTML and packaged assets. Never turn a request path
@@ -37,7 +38,7 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
 }
 for (const [type, paths] of [
   ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt"]],
-  ["application/xml", ["/sitemap.xml"]],
+  ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["text/csv", ["/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
   ["application/json", [evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
@@ -57,6 +58,23 @@ assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
 assert.deepEqual(listed.map(match => match[1]).sort(), routes.map(route => site+route).sort());
+// The public example must be usable without running scripts, a judge or DeepEval.
+const example = html.get(deepEval).toString("utf8");
+assert.doesNotMatch(example, /<script(?! type="application\/ld\+json")/);
+for (const arm of ["baseline","candidate"]) {
+  const fixture = new URL("../../tests/unit/integrations/real/deepeval/e2e-r1-" + arm + ".xml",import.meta.url);
+  assert.equal(assets.get(deepEval + arm + ".xml").bytes.toString(),readFileSync(fixture,"utf8").replaceAll("\r\n","\n"));
+  assert(example.includes('href="' + arm + '.xml" download'));
+}
+for (const path of ["/","/guides/compare-llm-evals/","/guides/ai-agent-regression-testing/"]) {
+  assert(html.get(path).includes('href="' + deepEval + '"'), "Missing guide link on " + path);
+}
+assert(example.includes("arci verdict-rule --tasks baseline.xml --out rule.yaml"));
+assert(example.includes("arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json"));
+assert(example.includes("Descriptive verdict: the rule file declares it was written after outcomes existed. " +
+  "The error bound is not claimed.\nVERDICT: BLOCK (exit 1)"));
+assert(example.includes("Use the CLI for raw XML.") && example.includes("Decision JSON"));
+assert(html.get("/").includes("<title>AI Agent Regression Testing in CI | ARCI</title>"));
 const results = checkPublication(join(root,audit));
 const article = html.get(audit).toString("utf8").split("<script>")[0];
 assert(article.includes("180 pairs less than two points apart") && article.includes("Pairs share submissions."));
@@ -494,6 +512,18 @@ try {
             cell.scrollWidth <= cell.clientWidth + 1) ? rows.length : false;
         });
         assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
+      }
+      if (route === deepEval) {
+        assert(await page.evaluate(url => {
+          const record = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+          const article = document.querySelector("article");
+          return record["@type"] === "Article" && record.url === url &&
+            record.headline === article.querySelector("h1").textContent &&
+            record.image === url + "deepeval.png" &&
+            record.image === document.querySelector('meta[property="og:image"]').content &&
+            [...article.querySelectorAll("a[download]")].filter(link => link.offsetHeight).length === 2 &&
+            article.querySelector(".scroll").scrollWidth <= article.querySelector(".scroll").clientWidth + 1;
+        }, site+route), "Check the guide preview and both XML downloads at " + width);
       }
       if (route === lab) {
         assert(await page.evaluate(() => !!document.querySelector('main a[href="/research/agent-evaluation-audit/"]')));

@@ -123,11 +123,33 @@ def test_reference_relative_links() -> None:
 
 def test_first_screen_fits_200_words() -> None:
     screen = first_screen(README.read_text("utf-8"))
-    assert (
-        "ARCI gives the old version and the new version the same tasks, several times each, "
-        "and tells you in one word whether to ship."
-    ) in screen
     assert count_words(screen) <= 200
+    assert "Compare two saved LLM eval runs" in screen
+    assert "locally to find tasks that got worse and spot missing grades" in screen
+    assert "Before testing, choose the largest drop in average pass rate" in screen
+    assert "both versions on the same tasks in fresh paired rounds" in screen
+    assert "**PASS**, **BLOCK** or **INCONCLUSIVE**" in screen
+    assert "suite can PASS even with a smaller regression or a broken task" in screen
+
+
+def test_saved_results_and_fresh_checks_have_distinct_routes() -> None:
+    prose = prose_of(README)
+    saved = prose.split("## Compare saved results\n", 1)[1].split("\n## ", 1)[0]
+    assert "Compare my results" in saved
+    assert "reads two JSONL files locally" in saved
+    assert "after either run, the verdict is **descriptive** and carries no error bound" in saved
+    routes = prose.split("## Works with what you have\n", 1)[1].split("\n## ", 1)[0]
+    recipes = "https://github.com" + REPO + "blob/main/docs/recipes/"
+    assert {
+        recipes + route
+        for route in (
+            "deepeval.md",
+            "check-change.md#a-pytest-example",
+            "inspect.md",
+            "promptfoo.md",
+            "verdict.md#pytest-junit-xml",
+        )
+    } <= set(urls(routes))
 
 
 def test_no_exclusivity_claims() -> None:
