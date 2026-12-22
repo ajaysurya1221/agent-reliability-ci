@@ -301,7 +301,12 @@ files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns
 // Keep the current install examples synchronized without rewriting historical replay pins.
 const version = read("../../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
 const install = "pip install agent-reliability-ci==" + version;
-for (const route of ["/", "/switch/", "/plan/", lab, audit, guide, "/guides/ai-agent-regression-testing/"]) {
+const ciGuide = "/guides/ai-agent-regression-testing/";
+// Cloudflare can mistake the Action pin for an email address and inject a
+// decoder blocked by the page's CSP. Keep the copied YAML identical.
+const action = "uses: ajaysurya1221/agent-reliability-ci";
+pages.set(ciGuide, change(pages.get(ciGuide), action + "@v" + version, action + "<span>@</span>v" + version));
+for (const route of ["/", "/switch/", "/plan/", lab, audit, guide, ciGuide]) {
   assert(pages.get(route).includes(install), "Stale install pin on " + route);
 }
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
