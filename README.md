@@ -1,10 +1,5 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/wordmark-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/wordmark-light.svg" alt="arci" width="280">
-</picture>
-
 # ARCI · AI agent regression testing for CI
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
@@ -14,11 +9,11 @@
 
 </div>
 
-**[OpenHands resolved 37 more issues](https://arcievals.com/case-studies/evaluation-coverage/). On shared submissions, gains and losses cancelled out.**
+**Know if your AI agent got worse before you ship it.** Changed the model, prompt or code? Set the drop you accept. ARCI runs both versions on the same tasks and says ship, stop or not enough evidence yet.
 
-[Compare two saved LLM eval runs](#compare-saved-results) locally to find tasks that got worse and spot missing grades. For a CI decision, set a loss limit before fresh paired runs.
+[![Replay of two recorded runs. In the first, the bigger model passes all 96 checks. The smaller model passes 70, and 24 of its 26 failures are in one kind of job. ARCI says stop. In the follow-up the bigger model passes all 480 checks and the smaller one 428. ARCI says not enough evidence yet.](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/demo.gif)](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)
 
-[Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+[Website](https://arcievals.com/) · [Study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md) · [Compare](https://arcievals.com/compare/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
 
 ## Try it in one minute
 
@@ -36,71 +31,20 @@ This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
 Old version passed 18 of 20 task runs. New version passed 4 of 20.
 ```
 
-The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit.
+The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit, so the answer is stop.
+
+The recording at the top replays two real runs on one laptop, with made-up orders and tool faults added on purpose. A 12B model was swapped for a 4B one. In the first run a wrong tool argument ended the attempt, which is how 23 of the 4B model's 26 failures happened. ARCI said BLOCK after one round. In the follow-up both models were shown such errors and could try again. The 4B model passed 428 of 480 checks and the 12B model all 480. After five rounds the answer was INCONCLUSIVE.
 
 | I want to… | Start here |
 |---|---|
-| See which tasks changed | [Compare my results](https://arcievals.com/compare/) locally with two JSONL files |
+| See which tasks changed | [Compare my results](https://arcievals.com/compare/) in your browser with two JSONL files |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
-| How many runs do I need? | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
+| Know how many runs I need | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
-To reproduce the [3.11.0 release](https://pypi.org/project/agent-reliability-ci/3.11.0/), use `python -m pip install agent-reliability-ci==3.11.0` for the install step. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
-
-## Compare saved results
-
-Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
-
-Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
-
-Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
-
-**Where did the 37 additional resolutions come from?** On SWE-bench Verified, OpenHands resolved 371 of 500 issues in [April](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and 408 in [June](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json).
-
-- **452 issues had submissions in both runs.** Each run resolved 371. June gained 18 and lost 18.
-- **48 had no April submission.** June resolved 37 of them. The other 11 were unresolved in June.
-
-The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and SDK versions differed. These observations cannot isolate a cause or support a release verdict.
-
-Of the 452 shared submissions, 450 were marked complete in both reports. Empty patches count as submitted and unresolved in this table. [Rebuild the table from the two reports](https://arcievals.com/case-studies/evaluation-coverage/#data) or [cite the study](https://arcievals.com/case-studies/evaluation-coverage/#cite).
-
-### Audit saved runs
-
-Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
-
-```sh
-python -m pip install agent-reliability-ci==3.11.0
-curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/audit/attempt-drift.csv
-arci audit attempt-drift.csv --margin 1/10
-```
-
-Inspect the six missing grades, the changed task checksum and how the verifier graded timeouts. The audit cannot clear a change. The [Terminal-Bench study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) explains what five attempts can tell you.
-
-### Plan a recheck
-
-**Which tasks need a closer look?** In the separate [synthetic support example](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare/fixture/support), both versions passed 388 of 445 attempts. Support B scored lower on 11 tasks and higher on nine. Three tasks lost all their passes, including account recovery. Nine of the 20 differences amount to a single pass each. Inspect the attempts, select tasks and choose **Plan a recheck**.
-
-In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
-
-Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/compare/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
-
-<details>
-<summary>Get a recorded decision from two files with the CLI</summary>
-
-With `agent-reliability-ci` installed, replace the filenames below with your own.
-
-```sh
-arci verdict-rule --tasks old.jsonl new.jsonl --out rule.yaml
-arci verdict rule.yaml --baseline old.jsonl --candidate new.jsonl --json decision.json
-```
-
-Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the [synthetic support record](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/support/decision.json), the rule reached PASS after two rounds (178 pairs) with a ten-point margin. This descriptive PASS does not establish that the new model improved.
-
-[CSV, JUnit XML and Inspect AI examples](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
-
-</details>
+To pin [version 3.11.0](https://pypi.org/project/agent-reliability-ci/3.11.0/), install with `python -m pip install agent-reliability-ci==3.11.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -108,24 +52,22 @@ A **task** is one test case. A **round** runs every task once on the old version
 
 | Answer | What it means |
 |---|---|
-| **PASS** | Enough evidence that the drop is smaller than your limit. |
-| **BLOCK** | Enough evidence that the drop exceeds your limit. |
-| **INCONCLUSIVE** | The run ended without enough evidence for either decision. |
+| **PASS** (ship) | Enough evidence that the average drop is smaller than your limit. A smaller drop or one broken task can still be there. |
+| **BLOCK** (stop) | Enough evidence that the average drop exceeds your limit. |
+| **INCONCLUSIVE** (not enough evidence yet) | The run ended without enough evidence for either decision. |
 
-If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores. A judge that crashes inside a test counts as a wrong answer. After 3.11.0, ARCI [warns about it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break).
+If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores. A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. ARCI 3.11.0 and earlier do not warn you. [Skip the test when the judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break).
 
 <details>
-<summary>Why one test run is not enough</summary>
+<summary>Why a pass-rate threshold is not enough</summary>
 
-Would you ship if at least 80% of the tests pass? In a simulation, a change drops the pass rate from 99% to 82%. That is 17 points worse, yet a single run still cleared the 80% threshold 906 times in 1,000 attempts. In the same example ARCI compared the old and new results task by task and said BLOCK at round 4 of 12. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
+Would you ship if at least 80% of the tests pass? In a simulation, a change drops the pass rate from 99% to 82%. That is 17 points worse, but 82% is still above the bar, so the new version cleared it in 906 of 1,000 simulated runs. More runs would not help, because the threshold never looks at the old version. ARCI compared old and new task by task and, on one fixed seed, said BLOCK at round 4 of 12. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
 
 ARCI adds three things to a comparison of averages.
 
 1. It pairs old and new on the same task in the same round, and it lists the tasks that got worse.
 2. It checks after every round and stops when the answer is clear. Under the [stated conditions](#how-it-decides), the default rule limits the risk of each kind of wrong decision to 1 in 40 across the run.
 3. You set the allowed fall before the run, and ARCI says INCONCLUSIVE when it cannot tell.
-
-Keep promptfoo, Inspect AI and similar tools for scoring your runs. [How ARCI compares with its neighbours](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
 
 </details>
 
@@ -186,9 +128,67 @@ Start with the [GitHub Actions quickstart and its offline fixture](https://githu
 
 PASS turns the check green. BLOCK fails it, and so does ERROR, which means the run could not finish. INCONCLUSIVE fails it too, unless you set `allow-inconclusive: 'true'`. The report goes to the job summary and lists the tasks lost in two or more rounds. For tests that need credentials, see [Forks and secrets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#forks-and-secrets).
 
+## Compare saved results
+
+Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
+
+Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
+
+Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
+
+**Where did the 37 additional resolutions come from?** On SWE-bench Verified, OpenHands resolved 371 of 500 issues in [April](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and 408 in [June](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json).
+
+- **452 issues had submissions in both runs.** Each run resolved 371. June gained 18 and lost 18.
+- **48 had no April submission.** June resolved 37 of them. The other 11 were unresolved in June.
+
+The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and SDK versions differed. These observations cannot isolate a cause or support a release verdict.
+
+Of the 452 shared submissions, 450 were marked complete in both reports. Empty patches count as submitted and unresolved in this table. [Rebuild the table from the two reports](https://arcievals.com/case-studies/evaluation-coverage/#data) or [cite the study](https://arcievals.com/case-studies/evaluation-coverage/#cite).
+
+### Audit saved runs
+
+Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
+
+```sh
+python -m pip install agent-reliability-ci==3.11.0
+curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/audit/attempt-drift.csv
+arci audit attempt-drift.csv --margin 1/10
+```
+
+The report shows six errors with no grade, one task whose checksum changed, and timeouts graded as pass, fail and error. The audit cannot clear a change. The [Terminal-Bench study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/PAPER.md) explains what five attempts can tell you.
+
+<details>
+<summary>Plan a recheck of the tasks that changed</summary>
+
+**Which tasks need a closer look?** In the separate [synthetic support example](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare/fixture/support), both versions passed 388 of 445 attempts. Support B scored lower on 11 tasks and higher on nine. Three tasks lost all their passes, including account recovery. Nine of the 20 differences amount to a single pass each. Inspect the attempts, select tasks and choose **Plan a recheck**.
+
+In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
+
+Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/compare/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
+
+</details>
+
+<details>
+<summary>Get a recorded decision from two files with the CLI</summary>
+
+With `agent-reliability-ci` installed, replace the filenames below with your own.
+
+```sh
+arci verdict-rule --tasks old.jsonl new.jsonl --out rule.yaml
+arci verdict rule.yaml --baseline old.jsonl --candidate new.jsonl --json decision.json
+```
+
+Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the [synthetic support record](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/support/decision.json), the rule reached PASS after two rounds (178 pairs) with a ten-point margin. This descriptive PASS does not establish that the new model improved.
+
+[CSV, JUnit XML and Inspect AI examples](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
+
+</details>
+
 ## Works with what you have
 
-[Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals/) · [Test AI agents for regressions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Estimate LLM switching costs](https://arcievals.com/guides/llm-switching-costs/)
+Keep promptfoo, Inspect AI and similar tools for scoring your runs. ARCI reads the results in the formats below. [How ARCI compares with its neighbours](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
+
+Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals/) · [Test AI agents for regressions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Estimate LLM switching costs](https://arcievals.com/guides/llm-switching-costs/)
 
 | You have | Start here |
 |---|---|
@@ -256,46 +256,22 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 | Study: working note dropped | **BLOCK** at round 1 | 15 of 16 | 0 of 16 |
 | Study: identical copy | **PASS** at round 6 | 15 of 16 each round | 15 of 16 each round |
 
-[Replay both recorded comparisons](https://arcievals.com/research/) or [watch the 11-round BLOCK decision (GIF)](https://arcievals.com/research/plugin-run.gif). The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
+The two BLOCK rows are large losses. No row tests a drop close to the 10-point limit.
+
+[Replay both recorded comparisons](https://arcievals.com/research/) or [watch the 11-round BLOCK decision (GIF)](https://arcievals.com/research/plugin-run.gif). The maintainer ran each plugin comparison once ([plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md#real-runs)). The study rows are from [Note-0](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/plan/exec/v2/study/RESULT-note-0.md), whose plan was published before it ran. It uses one agent built for the study, and the dropped note holds information the tasks need. Its second model failed the warm-up and ran no comparison, so the planned two-model result did not happen. See [all study plans and results](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md).
 
 ## What it does not tell you
 
 - It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
 - PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI can flag the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
-- Small losses need large sets of tasks. In the Gate-2 study, with 96 tasks and five rounds, the opt-in interval rule blocked a planted 5-point loss in 22.5% and 18.5% of campaigns, and a plain paired test in 52.5% and 53.0%. It blocked a planted 10-point loss in 100% and 99.5%. With 500 tasks it blocked the 5-point loss in 392 of 400. [The numbers](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
+- Small losses need large sets of tasks. Under the default 10-point limit, a 5-point loss can PASS. The Gate-2 study tested the opt-in interval rule, which blocks above 2 points, with models from two providers. Each pair of figures is one per provider. With 96 tasks and five rounds, the interval rule blocked a planted 5-point loss in 22.5% and 18.5% of campaigns. A plain paired test, read once at the end, blocked it in 52.5% and 53.0%. The interval rule blocked a planted 10-point loss in 100% and 99.5%. With 500 tasks it blocked the 5-point loss in 392 of 400 campaigns, and the paired test in all 400. [The numbers](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 - The 1-in-40 limit depends on the conditions under How it decides.
 - On Windows the package installs and `arci --help` works, but running `check-change` is unsupported, and the log reader is untested.
 
-## Low-disagreement research
+## Research
 
-What if two agents usually agree and a two- or three-point drop matters? Version 3.11.0 includes an [opt-in shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for 100 or 200 tasks. It runs the deterministic Bellman policy with `check-change --rule low-disagreement`, an enrolled ledger and `--provenance`.
-
-**Powered confirmation and independent real-agent qualification are pending.** The default CI rule is unchanged. Use synthetic data for rehearsal. Live use and release decisions remain unauthorized.
-
-The [historical selection screen](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/v4/SELECTION.md) counted correct decisions across all simulated campaigns in the dedicated panel, including inconclusive campaigns in the denominator.
-
-| Simulated campaigns | Bellman correct | Raw agentstats K10 correct | Mean launches, Bellman / K10 |
-|---|---:|---:|---:|
-| All 24 settings (345,600) | 43.32% | 42.33% | 19.37 / 20 |
-| Loss at 0.75× the margin (115,200) | 27.89% | 30.09% | 20.70 / 20 |
-
-At a two-point margin, a 1.5-point drop should PASS. On 200 tasks with that drop, **Bellman trailed raw K10 by 5.40 and 5.15 percentage points** in populations D and B, respectively.
-
-Bellman averaged over 20 launches in 11 of 24 settings. The experimental [ledger](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/launch-ledger.md) limits any `K` consecutive campaigns to `20K + 60` launches per stream. This requires one trusted, persistent POSIX runner that admits one campaign at a time.
-
-A [separate development study](https://arcievals.com/evidence/low-disagreement/#calibration) fitted K10 to ARCI’s error targets. Both K10 variants took a single look after 20 launches. These draws differ from the selection screen above.
-
-| Development results | Raw K10 correct | Fitted K10 correct |
-|---|---:|---:|
-| All 24 settings | 42.38% | 38.82% |
-| Loss at 0.75× the margin | 29.93% | 22.10% |
-
-The [fixed ten-pair bound](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/research/audit/CHALLENGE.md) puts the 24-setting average at 39.65% or less for the specified error limits and simulated laws. The 43.32% historical Bellman estimate used variable horizons and credit across laws. Raw K10 led Bellman on homogeneous streams by about two points. These comparisons do not establish general superiority.
-
-The fitted rule exceeded the target in 11 of 24 false PASS checks and 12 of 24 false BLOCK checks. These estimates establish no anytime guarantee.
-
-[Explore the full scoreboard](https://arcievals.com/evidence/low-disagreement/) · [Powered confirmation protocol](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/v4/CONFIRMATION.md) · [Independent qualification protocol](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/v4/QUALIFICATION.md)
+Version 3.11.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
 
 ## Advanced options
 
@@ -313,7 +289,7 @@ Stronger gates (3.5 and later):
 Opt-in, and never the default:
 
 - `--rule interval --max-rounds K` (3.8.0 and later) prints a 95% interval for the mean loss and decides with two margins: block above 2 points, pass below 5 by default.
-  In an earlier study it missed the bar fixed for it in advance. In the [Gate-2 study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md), on fresh reruns of hosted models from two providers, 0 of 400 five-round campaigns drawn from the same 32 rounds made a wrong statement about an unchanged agent at 96 tasks, and 0 of 400 at 500 tasks. The bound is 2.5% on each side. A clean count like this does not show much by itself. Nothing is claimed for other models, suites or days. On small suites a 5-point loss mostly ends INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
+  In an earlier study it missed the bar fixed for it in advance. In fresh reruns of four setups, one setup went over the 2.5% bound: its two shares of wrong statements were 4.0% and 2.5%. It was picked out after the count, so this is a hint and not a finding. In the [Gate-2 study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md), on fresh reruns of hosted models from two providers, 0 of 400 five-round campaigns drawn from the same 32 rounds made a wrong statement about an unchanged agent at 96 tasks, and 0 of 400 at 500 tasks. The bound is 2.5% on each side. A clean count like this does not show much by itself. Nothing is claimed for other models, suites or days. On small suites a 5-point loss mostly ends INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
 
 </details>
 
@@ -321,7 +297,7 @@ Opt-in, and never the default:
 
 [Verify the evidence](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/EVIDENCE.md) · Reproduction steps, assumptions, limitations and automated checks.
 
-- [Full reference](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md): everything this page used to hold, including controlled trials with `arci run`, the gate and its GitHub Action, LangChain agents, the log reader's limits, verdicts and exit codes, and development.
+- [Full reference](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md): the details left out here, including controlled trials with `arci run`, the gate and its GitHub Action, LangChain agents, the log reader's limits, verdicts and exit codes, and development.
 - [Recipes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) · [Statistics](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_OUTCOMES.md) · [Studies](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · [Neighbouring tools](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md) · [Changelog](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md)
 - `arci check-attacks` (attack success on a fixed case list) stays available and tested, but it is frozen: no new features or studies. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-attacks.md)
 

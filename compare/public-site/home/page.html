@@ -116,7 +116,7 @@
           <p class="note needs-js" id="note">This plays back the recorded results. The real run took under 18 minutes on a laptop.</p>
           <p id="say"><b>27 fewer passes in 100.</b> The allowed drop was 10.</p>
           <div class="go needs-js" id="acts">
-            <button class="line" id="run2" type="button"><u class="play"></u><span>Run the follow-up</span></button>
+            <button class="line" id="run2" type="button"><u class="play"></u><span>Play the follow-up</span></button>
           </div>
         </div>
       </div>
@@ -139,12 +139,13 @@
 </section>
 
 <section class="on-white test" id="real-test">
-  <div class="hd"><h2>One round was enough to say stop. Five were not enough to be sure.</h2>
+  <div class="hd"><h2>The first test said stop. The follow-up was too close to call.</h2>
   <p>We gave an order support agent 24 tasks, each under 4 conditions such as a tool timing out: 96 checks in a round. The shop is made up. The models and the runs are real. Same tasks, same settings. Only the model changed.</p></div>
 
   <div class="two">
     <div class="g1">
       <h3>First test</h3>
+      <p class="why">One wrong tool call ended the task.</p>
       <div class="r1">
         <ul><li>Refund an order</li><li>Refund and add a note</li><li>Check stock and add a note</li></ul>
         <div>{{first}}<p>Round 1<b>70 of 96</b></p></div>
@@ -153,19 +154,20 @@
       <p>The smaller model passed <b>27 fewer checks in every 100</b>. The allowed drop was 10, so ARCI stopped there.</p></div>
     </div>
     <div class="g5">
-      <h3>Follow-up: both models now get to see their tool errors</h3>
+      <h3>Follow-up</h3>
+      <p class="why">Both models saw the error and could try again.</p>
       <ol>
         {{rounds}}
       </ol>
       <div class="end"><p class="sg ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span>NOT ENOUGH EVIDENCE YET</span></p>
-      <p>The smaller model passed <b>10.8 fewer checks in every 100</b>. The allowed drop was 10. That is too close to call: five rounds could not settle it, and ARCI said so.</p></div>
+      <p>The smaller model passed <b>10.8 fewer checks in every 100</b>. The allowed drop was 10. That is only just over: run it again and it could land just under. Five rounds could not settle it.</p></div>
     </div>
   </div>
 
   <div class="notes">
-    <p>The pictures show the smaller model. The bigger one passed every check in both tests: 96 of 96, then 480 of 480. The smaller one passed 70 of 96, then 428 of 480.</p>
-    <p>The first test took under 18 minutes. Both models ran on one laptop, so there were no API fees.</p>
-    <p>We counted the kinds of job after the test. That shows where it broke, not why, and it is not part of ARCI’s answer. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md">Read the full study</a></p>
+    <p>The pictures show the smaller model: it passed 70 of 96 checks, then 428 of 480. The bigger one passed every check in both tests.</p>
+    <p>The first test took about 18 minutes and the follow-up about 77. Both models ran on one laptop, so there were no API fees.</p>
+    <p>We split the results by kind of task after the test. The split shows where it broke, not why. ARCI’s answer uses all the checks together. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md">Read the full study</a></p>
   </div>
   <details class="table">
     <summary>The same numbers as a table</summary>
@@ -183,7 +185,7 @@
   <h2>The same result, for whoever has to act on it.</h2>
   <div class="ceo">
     <h3>For the CEO</h3>
-    <p class="huge">The smaller model is not ready for order support. Keep the current one.</p>
+    <p class="huge">The smaller model did not pass our tests. Keep the current one.</p>
     <p>The first test said stop. The follow-up could not clear it. Neither gave a green light.</p>
   </div>
   <div class="cto">
@@ -235,7 +237,7 @@
   <div class="pr">
     <div>
       <h3>In a pull request</h3>
-      <p>A GitHub Action runs the test on every pull request and turns the answer into a check. You see a regression, meaning it got worse, before you merge.</p>
+      <p>A GitHub Action runs this regression test on every pull request and turns the answer into a check you see before you merge.</p>
       <p><a href="https://github.com/ajaysurya1221/agent-reliability-ci#check-every-pull-request">Set up the GitHub Action</a></p>
     </div>
     <ul>
@@ -261,13 +263,13 @@
   </div>
   <div class="side">
     <p><b>BLOCK is the word ARCI prints for stop.</b> Here it is the right answer, not a broken install. The example is a made-up set of 20 tasks where the new version is clearly worse.</p>
-    <p>No API key, no account. Needs Python 3.11 or newer on macOS or Linux. On Windows, you can <a href="/compare/">compare results you already have</a> in the browser.</p>
+    <p>No API key, no account. Needs Python 3.11 or newer on macOS or Linux. On Windows, you can <a href="/compare/">compare two JSONL result files</a> in the browser.</p>
     <p>ARCI runs on your own machine. When it tests your agent, the agent still calls the model provider you already use.</p>
   </div>
   <div class="then">
     <h3>Then use it on your own agent</h3>
-    <p>If you test your agent with pytest, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">start with the pytest recipe</a>. ARCI also works with promptfoo, DeepEval, Inspect AI, MLflow, Langfuse, Opik and Harbor results.</p>
-    <p>Already have two result files? <a href="/compare/">Compare them in the browser</a>. The files stay on your computer.</p>
+    <p>If you test your agent with pytest, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">start with the pytest recipe</a>. ARCI also works with <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md">promptfoo, DeepEval, Inspect AI, MLflow, Langfuse, Opik and Harbor results</a>.</p>
+    <p>Already have two result files? <a href="/compare/">Compare them in the browser</a>. It reads JSONL and gives you the command for pytest, promptfoo, Inspect AI or Harbor. The files stay on your computer.</p>
   </div>
 </section>
 
@@ -290,7 +292,7 @@
     <li><b>It only judges the tasks you give it.</b> A job you never test can break without ARCI noticing.</li>
     <li><b>An average can hide one broken task.</b> Give any task that must never fail its own separate test.</li>
     <li><b>It needs repeated runs.</b> 20 tasks and up to 20 rounds can mean 41 runs of your test suite.</li>
-    <li><b>It trusts your judge.</b> If the judge that grades your agent is wrong, ARCI is wrong too.</li>
+    <li><b>It trusts your grading.</b> If your tests or your AI judge grade an answer wrongly, ARCI can be wrong too.</li>
   </ul>
 </section>
 

@@ -23,7 +23,7 @@ const opening = `<div class="band">
     <p>Open the results of the old version and the new version. ARCI matches them task by task and shows what changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open two result files</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
-    <small>The files stay on your computer. No account.</small>
+    <small>Two JSONL files. They stay on your computer. No account.</small>
    </div>
   </div>
   `;
@@ -47,6 +47,13 @@ const words = [
   ['"   →   Candidate "', '"   →   New version "'],
   ["`Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has", "`The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has"],
   ['"No candidate passes"', '"New version never passed"'],
+  ['throw new Error(where + " contains invalid JSON.");',
+    'throw new Error(where + " contains invalid JSON." + (decision ? "" : " If the file came from pytest, promptfoo or another tool, open the help above."));'],
+  ['plural(zero, "previously successful task") + (zero === 1 ? " now has" : " now have") + " zero passes."',
+    'plural(zero, "task") + " passed at least once before and " + (zero === 1 ? "never passes" : "never pass") + " now."'],
+  [' Required tasks come from the current Switch worksheet.', ' “Required” marks a task set to “Must succeed” on the Switch page.'],
+  ['" changed task scores could become ties after a single grade correction on each affected task. " : "") +\n      "These observations do not establish regressions.");',
+    '(sensitive === 1 ? " changes comes" : " changes come") + " down to one pass. One lucky run or one wrong grade could explain each. " : "") +\n      "None of this proves the new version is worse.");'],
   ["`${trials / comparison.roundCount} tasks · ", '`${trials === comparison.roundCount ? "1 task" : trials / comparison.roundCount + " tasks"} · '],
   ['" had a candidate failure."', '" failed with the new version."'],
   ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
@@ -112,6 +119,8 @@ function program(source, routes) {
 }
 
 const markup = [
+  ["Observed changes alone don’t establish a regression.", "A change in saved results can be luck. It does not prove the new version is worse."],
+  ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],
   ['<div class="comparison">', opening + '<div class="comparison">'],
   [/<h1 id="headline">.*?<\/h1>/, '<h2 id="headline">A worked example: <span>equal totals, 20 changed tasks</span></h2>'],
   [/<p id="intro">.*?<\/p>/, '<p id="intro">An invented support agent tried 89 tasks, five times each. Both versions passed 388 of 445 tries. The total hides what broke. Choose a task to see all its tries.</p>'],

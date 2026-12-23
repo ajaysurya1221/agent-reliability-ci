@@ -77,13 +77,13 @@ var NEW2 = ['%NEW2%'];
     title: 'One real test: can a smaller AI model replace a bigger one?',
     by: ['30 of 32', '32 of 32', '8 of 32'], how: 'Each column is one task, tried under four conditions.',
     find: ['It broke here.', '24 of the 26 failures. The total of 70 hides that.'],
-    say: ['27 fewer passes in 100.', 'The allowed drop was 10.'], go: 'Run the follow-up'
+    say: ['27 fewer passes in 100.', 'The allowed drop was 10.'], go: 'Play the follow-up'
   }, {
     note: 'This plays back the recorded results. Each of the five rounds is another 96 checks for each version.',
     title: 'The follow-up: both versions now get to see their tool errors.',
     by: ['159 of 160', '160 of 160', '109 of 160'], how: 'Each box is five tries. Red shows how many failed.',
     find: ['It still slips here.', 'When the lookup came back empty, only 7 of 40 passed.'],
-    say: ['10.8 fewer passes in 100.', 'The allowed drop was 10. Too\u00a0close\u00a0to\u00a0call.'], go: 'Run the first test'
+    say: ['10.8 fewer passes in 100.', 'The allowed drop was 10. Too\u00a0close\u00a0to\u00a0call.'], go: 'Play the first test'
   }];
   function pair(b, p, words) { $(b).textContent = words[0]; $(p).textContent = words[1]; }
   function totals(a, b, tail) { $('n0').textContent = a; $('n1').textContent = b; $('of0').textContent = $('of1').textContent = tail; }

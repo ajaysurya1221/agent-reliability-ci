@@ -119,6 +119,19 @@ the tools and the guides use. The other names are `icon`, `selection`, `research
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
 
+## The recording in the README
+
+`docs/assets/demo.gif` is the home page demo, filmed from the built page:
+
+```sh
+node compare/public-site/clip.mjs SITE/index.html docs/assets/demo.gif demo
+```
+
+`SITE` is the build output. The script moves the page's clock by hand, so a slow machine does not
+change the pace. Two recordings of the same page can still differ in a few pixels. Use `terminal` in
+place of `demo` to film the command example. Look at the first frame, both answers and the last
+frame before committing a new file.
+
 ## Deploy and verify
 
 Upload only the contents of the new output directory, including the 404 page, headers and
