@@ -21,6 +21,7 @@ const evidence = "/evidence/low-disagreement/";
 const deepEval = "/guides/compare-deepeval-results/";
 const paired = "/guides/compare-llm-evals/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
+  .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
   .map(name => "/" + name.replace(/index\.html$/, "")).concat(evidence, lab, audit, deepEval);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
@@ -43,7 +44,7 @@ for (const [type, paths] of [
   ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
-  ["text/csv", ["/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
+  ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
   ["application/json", [evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
   ["text/markdown", [audit+"methods.md"]]
@@ -158,7 +159,8 @@ async function checkAudit(page) {
     return info["@type"]==="ScholarlyArticle" && info.encoding.contentUrl===document.querySelector('meta[name="citation_pdf_url"]').content &&
       document.querySelectorAll(".distribution rect").length===72 &&
       document.querySelectorAll("#first option").length===72 &&
-      document.querySelector("#comparison").textContent.includes("24 of 89") &&
+      document.querySelector("#comparison").textContent.includes("15 of 89") &&
+      document.querySelector("#first").value === "s53" && document.querySelector("#second").value === "s24" &&
       !document.querySelector("#submission") &&
       document.querySelector("#signals").textContent.includes("6 / 72");
   }));
@@ -182,7 +184,7 @@ async function checkAudit(page) {
   assert(await band(16,peak), "Clicking the histogram should update the slider and readout");
   assert.equal(await count(),89);
   await set("taskFilter","changed");
-  assert.equal(await count(),24);
+  assert.equal(await count(),15);
   await page.evaluate(() => document.querySelector("[data-task]").focus());
   await page.key("ArrowRight");
   assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
@@ -190,6 +192,11 @@ async function checkAudit(page) {
     document.activeElement.getAttribute("aria-label")===document.querySelector("#taskReadout").textContent));
   await set("taskFilter","errors");
   assert.equal(await count(),0);
+  // Also exercise the historical paper pair without making it the opening view.
+  await set("first","s17");
+  await set("second","s19");
+  await set("taskFilter","changed");
+  assert.equal(await count(),24);
   await set("gapFilter","under");
   assert.equal(await page.evaluate(() => document.querySelector("#pairStatus").textContent),"1 of 180");
   await set("first","s35");
@@ -231,12 +238,11 @@ async function checkAudit(page) {
     const example = document.querySelector("#methods details");
     const command = example.querySelector("pre");
     const version = command.textContent.match(/agent-reliability-ci==([0-9.]+)/)?.[1];
-    const names = ["forge-opus-4.6.jsonl","forge-gpt-5.4.jsonl"];
+    const names = ["baseline.jsonl","candidate.jsonl"];
     return example.open && command.offsetHeight > 0 && version &&
       command.textContent.includes("arci audit --baseline " + names[0] + " --candidate " + names[1]) &&
       names.every(name => [...example.querySelectorAll("a")].some(link =>
-        link.href === "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v" +
-          version + "/examples/terminal_bench/" + name));
+        link.href === "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/compare/fixture/support/" + name));
   }), "Expected the released CLI command and matching input files");
   await page.click("#methods details summary");
 }
@@ -312,13 +318,13 @@ async function compare(page, visited) {
     const primary = document.querySelector("#overview .comparison .actions button");
     const source = document.querySelectorAll('header a[href="https://github.com/ajaysurya1221/agent-reliability-ci"]');
     return source.length === 1 && primary?.id === "explore" && primary.classList.contains("primary") &&
-      primary.textContent.includes("24 changed tasks") && !document.querySelector("dialog[open]");
+      primary.textContent.includes("20 changed tasks") && !document.querySelector("dialog[open]");
   }), "The public example should open directly without a prompt");
   await page.click("#explore");
   assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 3);
   await page.click("#invList");
-  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 18);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 15);
   // The public case study must not look like a finding about someone's import.
   const before = page.network.length;
   assert(await page.evaluate(async () => {
@@ -331,7 +337,8 @@ async function compare(page, visited) {
       field.dispatchEvent(new Event("change"));
     }
     await document.getElementById("openFile").onclick();
-    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0;
+    return !document.getElementById("local").hidden && document.querySelector(".feature").offsetHeight === 0 &&
+      document.querySelector(".cov").offsetHeight === 0;
   }), "Public example should be hidden in a local comparison");
   await checkNoStory(page,"import");
   // Walk the in-app links with a private session open. Public metadata must
@@ -560,7 +567,12 @@ try {
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
       await checkResearchLink(page);
-      if (route === "/" || route === "/case-studies/terminal-bench/") {
+      if (route === "/case-studies/evaluation-coverage/") {
+        assert(await page.evaluate(() => document.querySelector("article").innerText.includes("353") &&
+          document.querySelector("article").innerText.includes("48 had no April submission") &&
+          !!document.querySelector('a[download][href="coverage.csv"]')));
+      }
+      if (route === "/") {
         const matrix = await page.evaluate(() => {
           const rows = Array.from(document.querySelectorAll(".attempts tbody tr"));
           if (rows.some(row => row.cells.length !== 3)) return false;
@@ -569,7 +581,7 @@ try {
             cell.querySelector("b").textContent === cell.querySelectorAll("i.pass").length + "/5" &&
             cell.scrollWidth <= cell.clientWidth + 1) ? rows.length : false;
         });
-        assert.equal(matrix, route === "/" ? 2 : 7, "Task display at " + width);
+        assert.equal(matrix, 2, "Task display at " + width);
       }
       if (route === paired) {
         await checkPairedGuide(page);

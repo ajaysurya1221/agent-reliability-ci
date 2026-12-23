@@ -25,7 +25,7 @@ const SwitchBrief = (() => {
       case 'terminal':
         return { unit: 'INR', current: '2', candidate: '1', rows: [
           row('Other tasks', 44000, 10),
-          row('Windows install', 1000, 70, '', '', true),
+          row('Account recovery', 1000, 70, '', '', true),
         ] };
       default:
         return { unit: 'INR', current: '', candidate: '', rows: [row('Group 1')] };

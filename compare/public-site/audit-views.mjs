@@ -12,7 +12,9 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
   const order = [...submissions].sort((a,b) => b.passes-a.passes || a.id.localeCompare(b.id));
   const rank = s => order.findIndex(t => t.passes === s.passes)+1;
   const options = id => order.map(s => `<option value="${s.id}"${s.id===id ? " selected" : ""}>${label(s)} · ${pct(s.passes,445)}</option>`).join("");
-  const initial = pairs.findIndex(r => r.includes("s17") && r.includes("s19"));
+  // Start with the two highest scores among submissions without missing grades.
+  const leaders = order.filter(s => !s.errors).slice(0,2);
+  const initial = pairs.findIndex(r => leaders.every(s => r.slice(0,2).includes(s.id)));
   const indexes = pairs.map((_,i) => i).sort((i,j) => gap(pairs[i])-gap(pairs[j]));
   const filter = k => indexes.filter(i => {
     const row = pairs[i], d = gap(row);

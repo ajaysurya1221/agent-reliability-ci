@@ -4,7 +4,7 @@ const ArciShare = (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const url = "https://arci-switch.pages.dev/";
-  const reproduction = "cd examples/terminal_bench\narci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json decision.json";
+  const reproduction = "cd compare/fixture/support\narci verdict rule.yaml --baseline baseline.jsonl --candidate candidate.jsonl --json replay.json";
   const pairs = c => `${c.losses} losses · ${c.wins} gains · ${c.ties} ties · ${c.errors} incomplete`;
   function summary({comparison: c, record: r, local, counts}) {
     if (!c) return {
@@ -19,16 +19,16 @@ const ArciShare = (() => {
       `Baseline missing ${c.oldMissing}, errored ${c.oldErrors}. Candidate missing ${c.newMissing}, errored ${c.newErrors}.`
     ] : ["A loss pairs a baseline success with a candidate failure. A gain reverses those outcomes."];
     if (!local) notes.push(
-      "ForgeCode · Terminal-Bench 2.0 · Claude Opus 4.6 → GPT-5.4. Trial indices determine pairing.",
+      "Synthetic support example · Support A → Support B. Trial indices determine pairing.",
       "The separate descriptive PASS used the first 178 pairs at a 10-point margin. Round two had cumulative totals of 11 losses, 10 gains and 157 ties. The remaining 267 pairs are excluded from that decision.",
       "The rule was written after the runs. No error bound applies."
     );
     return {
-      title: !local ? "Both models scored 81.8%. 24 task scores changed." : c.errors ? "Coverage is incomplete." :
+      title: !local ? "Both passed 388 of 445. 20 task scores changed." : c.errors ? "Coverage is incomplete." :
         `${counts.changed} of ${c.taskCount} task scores changed`,
       score: c.errors ? `${c.pairs - c.errors} of ${c.pairs} pairs complete · Rates withheld` :
-        (local ? "Baseline " : "Claude Opus 4.6  ") + c.oldPass + "/" + c.pairs +
-        (local ? "   →   Candidate " : "   →   GPT-5.4  ") + c.newPass + "/" + c.pairs,
+        (local ? "Baseline " : "Support A  ") + c.oldPass + "/" + c.pairs +
+        (local ? "   →   Candidate " : "   →   Support B  ") + c.newPass + "/" + c.pairs,
       counts: `${counts.worse} lower · ${counts.better} higher · ${counts.same} unchanged` +
         (counts.errors ? " · " + counts.errors + " incomplete" : ""),
       detail: `${c.pairs} pairs · ${pairs(c)}`,
@@ -101,7 +101,7 @@ const ArciShare = (() => {
     g.strokeStyle = "#e0702a"; g.lineWidth = 2.5; g.stroke();
     line("ARCI", 135, 88, 38, 790, ink);
     g.textAlign = "right";
-    line(local ? "LOCAL REPORT" : "FORGECODE  /  TERMINAL-BENCH 2.0", 1136, 83, 22, 650, quiet);
+    line(local ? "LOCAL REPORT" : "SYNTHETIC  /  SUPPORT", 1136, 83, 22, 650, quiet);
     g.textAlign = "left";
     if (local) {
       line(s.title, 62, 215, 66, 750, ink);
@@ -116,7 +116,7 @@ const ArciShare = (() => {
     const tasks = Demo.comparison.tasks;
     const lower = tasks.filter(t => t.newPass < t.oldPass).length;
     const higher = tasks.filter(t => t.newPass > t.oldPass).length;
-    line("Both scored 81.8%.", 61, 220, 71, 770, ink, 675);
+    line("Synthetic support", 61, 220, 71, 770, ink, 675);
     line(`${lower + higher} task scores changed.`, 62, 295, 57, 730, blue, 675);
     line(s.score, 65, 361, 27, 550, quiet, 675);
     line(lower + " lower", 65, 446, 32, 710, orange);

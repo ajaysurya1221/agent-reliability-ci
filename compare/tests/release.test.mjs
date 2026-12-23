@@ -61,7 +61,7 @@ test("quick estimates separate an exact tie from the first whole extra failure t
 
 test("the public report reconciles all 445 pairs and a hypothetical regrade leaves the veto intact", () => {
   const {comparison:c, decision} = fixture();
-  const task = c.tasks.find(t => t.id === "install-windows-3.11");
+  const task = c.tasks.find(t => t.id === "account-restore");
   const groups = [
     {volume:44000, trials:c.pairs-c.roundCount, oldPass:c.oldPass-task.oldPass,
       newPass:c.newPass-task.newPass, failure:10, critical:false},

@@ -33,6 +33,14 @@ export async function checkReveal(page, width, results) {
   const attempts = results.source.selected_trials.toLocaleString("en-US");
   assert(await page.evaluate(attempts => document.getElementById("journal-proof")
     .innerText.includes(attempts + " attempts"), attempts), "Use the analysis sample on the homepage");
+  assert(await page.evaluate(() => document.querySelectorAll(".cov-matrix i").length === 500 &&
+    document.querySelector(".cov-readout .cov-shared").offsetHeight && !document.querySelector(".cov-readout .cov-added").offsetHeight &&
+    document.querySelector('a[href^="mailto:"]').getClientRects().length));
+  await page.click('.cov input[value="added"]');
+  assert(await page.evaluate(() => document.querySelector(".cov-readout .cov-added").offsetHeight &&
+    !document.querySelector(".cov-readout .cov-shared").offsetHeight && document.querySelector(".cov-readout .cov-added").textContent.includes("37 resolved")));
+  await page.key("ArrowLeft");
+  assert(await page.evaluate(() => document.querySelector(".cov-readout .cov-shared").offsetHeight > 0));
   const art = await page.evaluate(async () => {
     const pictures = [...document.querySelectorAll(".press img")];
     await Promise.all(pictures.map(picture => picture.decode()));
@@ -85,7 +93,7 @@ export async function checkReveal(page, width, results) {
     .every(a => a.playState !== "running"));
   await page.emulate({reducedMotion:"reduce"});
   assert.deepEqual(await page.evaluate(() => ["worse","better","same"].map(kind =>
-    document.querySelectorAll("#map .tile."+kind).length)), [13,11,65]);
+    document.querySelectorAll("#map .tile."+kind).length)), [11,9,69]);
   await page.evaluate(() => document.querySelector("#map .tile").focus());
   await page.key("ArrowRight");
   assert(await page.evaluate(() => document.activeElement === document.querySelectorAll("#map .tile")[1]));
@@ -115,7 +123,9 @@ export async function checkStatic(page, origin, audit, lab) {
         .flatMap(n => n.properties.filter(p => p.name === "url").map(p => p.value.value));
       if (route === "/") {
         assert.match(words,/ship/i);
-        assert.match(words,/364/);
+        assert.match(words,/371/);
+        assert.match(words,/408/);
+        assert.match(words,/452/);
         assert(links.some(url => url.startsWith(origin+lab)), "Missing static research link");
         assert(links.some(url => url.startsWith(origin+audit)), "Missing static paper link");
         assert(!nodes.some(n => n.role?.value === "button" && /reveal round/i.test(n.name?.value)),

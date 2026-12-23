@@ -14,12 +14,18 @@ history as the Compare tests. The Linux CI job runs both commands.
 
 ## Illustrated release check
 
-The opening is a replay of the two historical plugin reports. The first
-click reveals the recorded BLOCK at round 11. The second edit ran all
-20 rounds and was inconclusive. The replay does not score uploaded files.
-The separate Terminal-Bench comparison is descriptive. The paper preview
-uses the 32,040 attempts in the analysis sample, from the same checked
-projection as the downloadable results.
+The opening separates 452 shared OpenHands submissions from 48 issues
+without an April submission. The [coverage loader](../coverage.mjs) checks
+the [500-row CSV](../fixture/coverage.csv) against a pinned digest, verifies
+the six outcome groups and reconciles totals with the Compare engine.
+Missing submissions stay ungraded. This is an observation, with no verdict.
+
+The next illustration presents two historical plugin reports. The first
+change reached BLOCK at round 11. The second ran all 20 rounds and was
+inconclusive. Neither replay scores uploaded files. Separate [synthetic
+support grades](../fixture/support/) drive repeated trials, replay and cost
+planning. The paper preview uses the 32,040 attempts in the analysis sample,
+from the same checked projection as the downloadable results.
 
 [The build](build.mjs) inserts a static introduction, printed evidence,
 a decision guide and the study preview. It updates the route description
@@ -42,8 +48,8 @@ image service runs at build time or on visitors’ devices.
 
 Regenerate the link preview with
 `node compare/public-site/card.mjs --write journal`. Inspect the 1200 × 630
-result for legibility and overlap before committing it. Keep the existing
-case-study preview for direct links to the Terminal-Bench article.
+result for legibility and overlap before committing it. The same command
+updates the standalone `compare/social-card.png`.
 
 ## DeepEval guide
 
@@ -78,8 +84,9 @@ When editing the application,
 review the script diff, update its CSP hash and verify all three generated pages
 before updating their template hashes. Run the browser checks on the output.
 
-The CSV and Terminal-Bench counts come from the two repository fixtures. The
-explorer recomputes the reviewed aggregate from the frozen selection inputs and
+The case study at `/case-studies/evaluation-coverage/` serves the reviewed
+`coverage.csv`. Keep the previous task-score download intact for old links.
+The selection explorer recomputes the reviewed aggregate from the frozen selection inputs and
 checks it against the bundled record. The [research page](research.mjs) and its
 CSV read the two published plugin reports through [a checked loader](plugin-runs.mjs).
 The chart uses the printed evidence scores and performs no new statistical test.
@@ -88,8 +95,8 @@ It pauses on manual navigation or when the tab goes into the background.
 The static tables work without JavaScript. The separate GIF is download-only
 so the browser does not fetch or animate it when loading the page.
 Regenerate it with `node compare/public-site/animate.mjs --write` and check
-the crossing at round 11 against the first report. The task tables on the
-homepage and in the case study preserve the original order of all five trials.
+the crossing at round 11 against the first report. The support example
+preserves the recorded order of its five synthetic rounds.
 The selected report and round can be shared with a URL such as
 `/research/?run=v1-v3&round=10`. No private files or future draws are read. The site retains the original Google verification tag.
 There are no analytics scripts or remote fonts.
@@ -121,12 +128,11 @@ The final browser check repeats the controls and checks download paths from
 that local file. The working paper and preview require separate approval
 for publication.
 
-To regenerate the chart images after an intentional content change, run
-`node compare/public-site/card.mjs --write terminal-bench`, then run it for
-`selection` and `research`. Review all three 1200 × 630
-images against the source data. For the audit card, use
-`node compare/public-site/card.mjs --write audit` and check the 89 task
-symbols against the same two fixtures. Font rasterization varies by platform.
+To update the remaining chart images after an intentional content change,
+run `node compare/public-site/card.mjs --write selection`, then repeat for
+`research` and `audit`. Inspect the 1200 × 630 images against the source data.
+Check that the audit card shows all 72 submissions. Font rasterization
+varies by platform.
 
 ## Deploy and verify
 

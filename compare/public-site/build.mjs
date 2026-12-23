@@ -13,7 +13,8 @@ import {opening, compareBand, proof, displayFaces} from "./journal.mjs";
 import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
 import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
-import {fixture} from "../build.mjs";
+import {fixture, sample} from "../build.mjs";
+import {coverage, csv as coverageCsv, contact, inputs} from "../coverage.mjs";
 import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
 import {checkPage} from "../preview-v4/preview.mjs";
@@ -24,7 +25,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const origin = "https://arcievals.com";
 const lab = "/research/";
 const research = "/evidence/low-disagreement/";
-const study = "/case-studies/terminal-bench/";
+const study = "/case-studies/evaluation-coverage/";
+const archive = "/case-studies/terminal-bench/";
 const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
 const paperMaintainer = {"@type":"Person", name:maintainer.name};
@@ -91,23 +93,23 @@ function original(key) {
   return pinned(key + "/index.html", html);
 }
 
+// Keep the historical data URL stable for existing downloads.
+const parser = runInNewContext(read("../data.js") + "\nArciData");
+const archived = parser.compare(...["forge-opus-4.6","forge-gpt-5.4"].map(name =>
+  read("../../examples/terminal_bench/" + name + ".jsonl")));
 const {comparison} = fixture();
+files.set(study + "coverage.csv", coverageCsv);
 const scores = ["task_id,opus_4_6_passes,gpt_5_4_passes,attempts_per_model"];
-for (const task of comparison.tasks) {
+for (const task of archived.tasks) {
   assert.match(task.id, /^[a-z0-9][a-z0-9_.-]*$/i);
-  scores.push([task.id,task.oldPass,task.newPass,comparison.roundCount].join(","));
+  scores.push([task.id,task.oldPass,task.newPass,archived.roundCount].join(","));
 }
 assert.equal(scores.length, 90);
 assert(scores.includes("install-windows-3.11,3,0,5") && scores.includes("chess-best-move,0,5,5"));
-files.set(study + "task-scores.csv", scores.join("\n") + "\n");
-const chart = `<figure class="split" aria-label="Task scores in the GPT-5.4 run relative to Opus 4.6">
-<div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
-<figcaption><b>↓ 13 lower</b><b>65 unchanged</b><b>11 higher ↑</b></figcaption></figure>`;
-const style = "<style>\n" + read("story.css") + "</style>\n";
+files.set(archive + "task-scores.csv", scores.join("\n") + "\n");
+const style = "<style>\n" + read("story.css") + read("../coverage.css") + "</style>\n";
 // Use the original attempt order, including failures. No ordering by grade.
-const tails = comparison.tasks.filter(t => Math.abs(t.oldPass - t.newPass) >= 3);
-assert.equal(tails.length, 7);
-function attempts(tasks, caption, rounds = 5, baseline = "Opus 4.6", candidate = "GPT-5.4") {
+function attempts(tasks, caption, rounds = 5, baseline = "Support A", candidate = "Support B") {
   const cell = (outcomes, total) => {
     assert.equal(outcomes.length, rounds);
     assert(outcomes.every(x => x === "pass" || x === "fail"));
@@ -122,12 +124,15 @@ function attempts(tasks, caption, rounds = 5, baseline = "Opus 4.6", candidate =
     <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
   </table>`;
 }
-const examples = ["install-windows-3.11","chess-best-move"].map(id => tails.find(t => t.id === id));
-const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five attempts per model"));
+const examples = ["account-restore","gift-balance"].map(id => comparison.tasks.find(t => t.id === id));
+const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five synthetic attempts per version"));
 const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>
 <li><a href="${audit}" target="_blank" rel="noopener noreferrer">Explore 72 Terminal-Bench submissions and 2,556 score comparisons</a></li>`;
+function coverageLink(html) {
+  return html.replaceAll(archive, study).replaceAll("Terminal-Bench case study","task coverage example");
+}
 function related(html) {
-  return change(html, "</ul></section>", link + "</ul></section>");
+  return change(coverageLink(html), "</ul></section>", link + "</ul></section>");
 }
 const websiteTag = base.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
 const website = JSON.stringify({...JSON.parse(websiteTag[1]), maintainer});
@@ -136,7 +141,7 @@ const publication = auditData(root);
 const faces = displayFaces(bytes);
 const program = read("press.js");
 const homeTitle = "AI Agent Regression Testing in CI | ARCI";
-const summary = "Compare saved LLM evals by task in your browser. Test prompt, model or tool changes in CI with fresh paired runs using the ARCI Python CLI or GitHub Action.";
+const summary = "OpenHands resolved 37 more issues. What changed? Inspect task coverage, compare saved LLM evaluations privately and check agent regressions in CI.";
 // Change the search preview in both the head and the in-tab navigation table.
 // Keep the visible text of each task as its accessible name, with extra detail
 // available separately. Never calculate a hash for unverified template code.
@@ -151,7 +156,7 @@ function updateTools(html) {
   // even when another tool or the other input mode hides them.
   const update = "  function update() {";
   // The saved DeepEval example supplies a single round.
-  const labels = change(accessible, '${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied',
+  const labels = change(change(accessible, "{{SAMPLE}}", sample()), '${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied',
     '${plural(r.taskCount, "task")} · ${plural(r.suppliedRounds, "round")} supplied');
   const updated = change(labels, update, update + `
     const resultFields = ["oldRate", "newRate", "trials", "oldPass", "newPass"];
@@ -173,7 +178,7 @@ function updateTools(html) {
   return change(html, 'property="og:image" content="https://arcievals.com/social-card.png"',
     'property="og:image" content="https://arcievals.com/art/journal.png"');
 }
-const journal = opening(read("press.html")) + compareBand(comparison);
+const journal = coverage() + opening(read("press.html")) + compareBand(comparison);
 const tools = Object.values(routes).map(r => r.path);
 for (const [key, route] of Object.entries(routes)) {
   let html = updateTools(original(key)).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
@@ -182,15 +187,15 @@ for (const [key, route] of Object.entries(routes)) {
   html = change(html, "Compare LLM request prices and the cost of failures by workflow.",
     "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow.");
   html = change(html, base.match(/<h1 id="headline">.*?<\/h1>/)[0],
-    '<h2 id="headline">Both runs scored 81.8%. <span>24 task scores changed.</span></h2>');
-  html = change(html, '#overview>:not(.comparison)', '#overview>:not(.comparison):not(.journal-home)');
+    '<h2 id="headline">Synthetic support. <span>20 task scores changed.</span></h2>');
+  html = change(html, '#overview>:not(.comparison)', '#overview>:not(.comparison):not(.journal-home):not(.cov)');
   // Direct entries into the other tools do not need the story art until Compare opens.
   const spread = key === "overview" ? journal : journal.replaceAll("<img ", '<img loading="lazy" ').replace(' fetchpriority="high"', "");
   html = change(html, '  <div class="comparison">', spread + '\n  <div class="comparison">');
   html = change(html, "script-src 'sha256-", "script-src 'sha256-" + hash(program) + "' 'sha256-");
   html = change(html, "</body>", "<script>" + program + "</script>\n</body>");
   html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
-    '<p id="intro">Each square is a task. Choose one to see how often each model passed in five tries.</p>');
+    '<p id="intro">These fictional grades illustrate repeated trials. Choose a task to see all five attempts.</p>');
   html = change(html, '<section class="reading"', story + '\n<section class="reading"');
   const local = "<span>Local analysis \u00b7 No uploads</span>";
   html = change(html, local, local + `<span>${credit}</span>`);
@@ -208,17 +213,17 @@ const articles = {
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
-<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="${study}">Terminal-Bench comparison</a>, the totals matched while 24 task scores differed.</p>`,
+<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
-<p>Start with the <a href="${study}task-scores.csv" download>89 task scores (CSV)</a>. Sum each model’s passes to get 364. Then count the rows where the second score is lower. You’ll find 13. Another 11 rows improved. The <a href="${study}">case study</a> shows where those changes matter.</p>`,
+<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`,
   "terminal-bench": `<h2 id="data">Reproduce the comparison</h2>
-<p><a href="task-scores.csv" download>Download all 89 task scores (CSV)</a>. Each row gives the number of passes in five attempts per model. Subtract Opus passes from GPT-5.4 passes and sort the difference to see both tails.</p>
-<p>To inspect all 890 outcomes, open the <a href="${github}/tree/v3.10.0/examples/terminal_bench">source files and replay instructions</a>. The rule was written after these results existed. Its descriptive PASS carries no error guarantee.</p>`
+<p>Open the ${inputs}. Join the union of submitted and incomplete issue IDs. Classify each issue by membership in submitted_ids and resolved_ids. Count an empty patch as submitted and unresolved. Never treat an absent submission as a failed attempt.</p>
+<p><a href="coverage.csv" download>Download all 500 rows (CSV)</a>. This descriptive table includes unsubmitted rows. It is not a graded input for a release decision.</p>`
 };
 for (const [name, section] of Object.entries(articles)) {
   const route = name === "terminal-bench" ? study : "/guides/" + name + "/";
-  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  let html = pinned((route === study ? archive : route).slice(1) + "index.html", read("templates/" + name + ".html"));
   if (name === "compare-llm-evals") {
     pages.set(guide, related(deepEvalGuide(html, origin, read("deepeval.html"))));
     for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
@@ -241,17 +246,19 @@ for (const [name, section] of Object.entries(articles)) {
     html = pairedGuide(change(html, "</head>", style + "</head>"), table);
   }
   if (route === study) {
-    html = change(html, "</head>", style + "</head>");
-    const originalTable = html.match(/<div class="scroll">\s*<table>[\s\S]*?<\/table>\s*<\/div>/)[0];
-    const ordered = Array.from(originalTable.matchAll(/<code>([^<]+)<\/code><\/th><td>(\d)<\/td><td>(\d)<\/td>/g),
-      ([, id, before, after]) => {
-        const task = tails.find(t => t.id === id);
-        assert.deepEqual([task.oldPass,task.newPass], [+before,+after]);
-        return task;
-      });
-    assert.equal(new Set(ordered).size, tails.length);
-    html = change(html, originalTable, attempts(ordered, "All seven tasks with a difference of at least three passes out of five"));
-    html = change(html, "<h2>Which tasks changed most?", chart + "\n<h2>Which tasks changed most?");
+    // Retain the pinned historical shell, with a fresh descriptive article.
+    const title = "How task coverage changes an agent score | ARCI";
+    const description = "Compare OpenHands on SWE-bench Verified. Across 452 shared submissions, 18 issues improved and 18 declined. The other 48 explain the net change.";
+    html = html.replaceAll(html.match(/<title>(.*?)<\/title>/)[1], title)
+      .replaceAll(html.match(/<meta name="description" content="([^"]+)"/)[1], description)
+      .replace(/<h1>[\s\S]*?<\/article>/, `<h1>Why did the score go up?</h1>
+<p class="lede">In two OpenHands runs on SWE-bench Verified, the number of issues resolved rose from 371 to 408 out of 500. The first question is which issues had a submission in each run.</p>
+<h2>452 issues had both submissions</h2>
+<p>353 were resolved both times and 63 remained unresolved. Another 18 were newly resolved and 18 went the other way. Each run resolved 371 in this group. Matching totals conceal different outcomes.</p>
+<h2>48 had no April submission</h2>
+<p>The June run resolved 37 of these and left 11 unresolved. Missing server image errors appear in the April records. We cannot reconstruct a missing attempt or isolate an effect of the SDK. Both runs used Claude Opus 4.7 on different dates.</p>
+<h2>How to check your own results</h2><p>Join on stable task IDs. Report missing grades separately. Inspect both directions of change before choosing a tolerance and running fresh tests. This example supplies no release verdict.</p>
+<a class="cta" href="/">Explore the task groups →</a></article>`);
   }
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
 }
@@ -293,7 +300,7 @@ assert.deepEqual([animation.readUInt16LE(6),animation.readUInt16LE(8)], [960,540
 assert(animation.at(-1) === 0x3b && animation.length < 1500000);
 files.set(lab + "plugin-run.gif", animation);
 
-const card = bytes("terminal-bench.png");
+const card = bytes("../social-card.png");
 assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
 files.set("/social-card.png", card);
 const journalCard = bytes("art/journal.png");
@@ -305,10 +312,10 @@ files.set(research + "selection.png", diagnostic);
 files.set("/plan/calculator/social-card.png", pinned("plan/calculator/social-card.png", bytes("templates/social-card.png")));
 files.set("/favicon.png", pinned("favicon.png", bytes("templates/favicon.png")));
 const missing = pinned("404", read("templates/404.html"));
-files.set("/404.html", stylePage(missing.replace("</nav>", '<a href="/research/">Research</a></nav>')
-  .replace("</footer>", " · " + credit + "</footer>")));
+files.set("/404.html", stylePage(coverageLink(missing).replace("</nav>", '<a href="/research/">Research</a></nav>')
+  .replace("</footer>", " · " + credit + " · " + contact + "</footer>")));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", "/compare / 301\n/compare/ / 301\n");
+files.set("/_redirects", "/compare / 301\n/compare/ / 301\n" + archive + " " + study + " 301\n" + archive.slice(0,-1) + " " + study + " 301\n");
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
 files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
@@ -329,7 +336,7 @@ for (const route of ["/", "/switch/", "/plan/", lab, audit, guide, ciGuide]) {
 }
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
 assert(pages.get(lab).includes("https://pypi.org/project/agent-reliability-ci/" + version + "/"));
-assert(pages.get(audit).includes(github + "/tree/v" + version + "/examples/terminal_bench"));
+assert(pages.get(audit).includes(github + "/tree/main/compare/fixture/support"));
 
 const titles = new Set(), descriptions = new Set();
 for (const [path, originalPage] of pages) {
@@ -378,10 +385,10 @@ for (const [path, originalPage] of pages) {
 `;
   if (!originalPage.includes('property="og:image:alt"')) {
     extra += tools.includes(path) ?
-      '<meta property="og:image:alt" content="A robot pulls one instruction from a stack of paper. Would you ship the change? ARCI tests AI agents for regressions.">\n' :
+      '<meta property="og:image:alt" content="OpenHands resolved 37 more issues. The 452 issues with two submissions had 18 gains and 18 losses.">\n' :
       path === research ?
       '<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">\n' :
-      '<meta property="og:image:alt" content="ForgeCode on Terminal-Bench 2.0. Both scored 81.8% but 24 of 89 task scores differed.">\n';
+      '<meta property="og:image:alt" content="ARCI compares 500 issues, including 48 without an earlier submission.">\n';
   }
   // In-tab navigation between tools keeps private imports. Static WebPage
   // markup there would go stale. Keep their existing WebSite identity instead.
@@ -394,6 +401,8 @@ for (const [path, originalPage] of pages) {
   const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
   if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
   assert(html.includes(byline));
+  if (!tools.includes(path)) html = change(html, "</footer>", " · " + contact + "</footer>");
+  else html = change(html, "</footer>", ' · <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></footer>');
   html = stylePage(themeFixes(html, path));
   if (tools.includes(path)) {
     html = change(html, "</head>", "<style>" + faces + read("press.css") + "</style>\n</head>");

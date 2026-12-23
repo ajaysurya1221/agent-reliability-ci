@@ -5,34 +5,20 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {fixture} from "../build.mjs";
+import {observed} from "../coverage.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
-import {displayFaces, opening} from "./journal.mjs";
+import {displayFaces} from "./journal.mjs";
 import {paperTitle} from "./audit.mjs";
 import {reports} from "./deepeval.mjs";
 
-const card = process.argv[3] ?? "terminal-bench";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["terminal-bench", "selection", "research", "audit", "journal", "deepeval"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [terminal-bench|selection|research|audit|journal|deepeval]");
+const card = process.argv[3] ?? "journal";
+assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["selection", "research", "audit", "journal", "deepeval"].includes(card),
+  "Usage: node compare/public-site/card.mjs --write [selection|research|audit|journal|deepeval]");
 const file = path => new URL(path, import.meta.url);
 const font = readFileSync(file("../inter.css"), "utf8");
 const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
-const {comparison: c} = fixture(); // Checks both public input hashes and the descriptive record.
-const tiles = c.tasks.map(t => Math.sign(t.newPass - t.oldPass));
-const [lower, same, higher] = [-1, 0, 1].map(direction => tiles.filter(d => d === direction).length);
-const score = (100 * c.newPass / c.pairs).toFixed(1);
-assert.equal(c.newPass, c.oldPass);
-assert.deepEqual([lower, same, higher, score], [13, 65, 11, "81.8"]);
-
-// Each square represents one task across all five attempts, in the fixture's original order.
-// Both the symbol and its background encode the direction relative to the baseline.
-function tile(direction) {
-  const path = direction === 0 ? "M6 12h12" : "M12 20V4M5 11l7-7 7 7";
-  return `<i class="d${direction}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></i>`;
-}
-
 const header = title => `<!doctype html><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
 <style>
@@ -68,22 +54,6 @@ footer aside {text-align:right}
 </style>
 <header><img width="56" height="56" src="data:image/svg+xml;base64,${logo}"><strong>ARCI</strong>
 <span>${title}</span><b>arcievals.com</b></header>`;
-
-const terminal = `${header("ForgeCode on Terminal-Bench 2.0")}
-<main>
-<section>
-<h1>Both scored ${score}%.<span>${lower + higher} of ${c.taskCount} task<br>scores differed.</span></h1>
-<div class="legend">
-<span>${tile(-1)}${lower} lower</span><span>${tile(0)}${same} unchanged</span><span>${tile(1)}${higher} higher</span>
-</div>
-</section>
-<div class="grid">${tiles.map(tile).join("")}</div>
-</main>
-<footer>
-<div><strong>GPT-5.4 compared with Claude Opus 4.6</strong>
-<small>Each square shows one task over ${c.roundCount} attempts per model.</small></div>
-<aside><strong>Each passed ${c.newPass} of ${c.pairs} trials</strong><small>Public runs · Descriptive comparison</small></aside>
-</footer>`;
 
 function selectionCard() {
   const data = evidence();
@@ -204,25 +174,27 @@ h1 span {color:#00685e}
 </style>
 <main><section><h1>What Five Attempts<br>Can Tell Us About<span>Terminal-Bench 2.0</span></h1>
 32,040 attempts across 89 tasks</section>
-<div class="ledger"><strong>Two runs tied at ${score}%</strong>
-<div class="grid">${tiles.map(tile).join("")}</div><small>${lower+higher} of ${c.taskCount} task scores differed</small></div></main>
+<div class="ledger"><strong>72 submissions</strong>
+<div class="grid" style="grid-template-columns:repeat(8,1fr)">${"<i class='d1'></i>".repeat(72)}</div><small>Five attempts per task</small></div></main>
 <footer><strong>Repeatability and missing grades</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
 }
 function journalCard() {
   const bytes = path => readFileSync(file(path));
   const art = bytes("press.html").toString("utf8")
+    .replace("Removed<br>instruction","48 added<br>submissions")
     .replace(/ srcset="[^"]+" sizes="[^"]+"/g, "")
     .replace(/src="\/(art\/[a-z]+\.webp)"/g, (_, path) =>
       'src="data:image/webp;base64,' + bytes(path).toString("base64") + '"');
-  const headline = opening(art).match(/<h1 [^>]+>.*?<\/h1>/)[0];
-  return header("AI agent regression testing") + `<style>${displayFaces(bytes)}${bytes("press.css")}
+  const groups = observed();
+  const headline = '<h1 id="journal-title">37 more issues<br>resolved.<br><em>What changed?</em></h1>';
+  return header("OpenHands on SWE-bench Verified") + `<style>${displayFaces(bytes)}${bytes("press.css")}
     :root {--forest:#082e21;--paper:#fff6e6;--sans:Inter,sans-serif}
     body {margin:0;padding:30px 52px;width:1200px;height:630px;background:var(--paper);color:var(--forest)}
     header {border-bottom:1px solid;padding:0 0 22px;height:78px}
     header b, header span {color:var(--forest)}
     #journal-opening {width:100%;display:block;left:0;transform:none;container-type:inline-size}
-    .journal-lead {width:100%;height:408px;display:grid;grid-template-columns:44% 56%;padding:0;align-items:center}
-    #journal-title {margin:0;line-height:1}
+    .journal-lead {width:100%;height:408px;display:grid;grid-template-columns:44% 54%;gap:2%;padding:0;align-items:center}
+    #journal-title {margin:0;line-height:1;font-size:63px;max-width:450px}
     .press svg {stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
     footer {height:72px;padding-top:18px;border-top:1px solid var(--forest);color:var(--forest);
       font:500 27px/1.25 Inter,sans-serif;justify-content:space-between;background:none;border-radius:0}
@@ -231,7 +203,7 @@ function journalCard() {
   <main id="journal-opening" class="journal-home" data-scene="ready">
     <div class="journal-lead">${headline}${art}</div>
   </main>
-  <footer>How do you tell a bad change from a bad run?<b>Replay a real test →</b></footer>`;
+  <footer>452 shared submissions<b>${groups[2].length} gained · ${groups[3].length} lost</b></footer>`;
 }
 
 function deepevalCard() {
@@ -272,7 +244,7 @@ function deepevalCard() {
   <footer>Synthetic example · The candidate fails by design<b>Try it locally →</b></footer>`;
 }
 
-const html = card === "deepeval" ? deepevalCard() : card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : card === "selection" ? selectionCard() : terminal;
+const html = card === "deepeval" ? deepevalCard() : card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : selectionCard();
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -310,6 +282,7 @@ try {
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  if (card === "journal") writeFileSync(file("../social-card.png"), png);
   writeFileSync(file((card === "journal" ? "art/" : "") + card + ".png"), png);
   console.log("Generated", card + ".png · 1200×630 ·", png.length, "bytes");
 } finally {

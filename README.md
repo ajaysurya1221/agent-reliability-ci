@@ -14,13 +14,15 @@
 
 </div>
 
-**Did your AI agent get worse after a prompt, model or tool change?**
+**[OpenHands resolved 37 more issues](https://arcievals.com/case-studies/evaluation-coverage/). On shared submissions, gains and losses cancelled out.**
 
 [Compare two saved LLM eval runs](#compare-saved-results) locally to find tasks that got worse and spot missing grades. For a CI decision, set a loss limit before fresh paired runs.
 
+[Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+
 ## Try it in one minute
 
-Python 3.11+ on macOS or Linux. After installation, this offline example needs no account or key. It deliberately triggers **BLOCK (exit 1)**.
+Python 3.11+ on macOS or Linux. This offline example needs no key and deliberately returns **BLOCK (exit 1)**.
 
 ```sh
 pip install agent-reliability-ci
@@ -55,7 +57,12 @@ Use the same task IDs, grading criteria and round order on both sides. Each line
 
 Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
 
-**The same 81.8% pass rate hid changes on 24 of 89 tasks.** In two public [Terminal-Bench runs](https://arcievals.com/case-studies/terminal-bench/), ForgeCode passed 364 of 445 attempts with both Claude Opus 4.6 and GPT-5.4. GPT-5.4 scored lower on 13 tasks and higher on 11. On `install-windows-3.11`, Opus passed **3 of 5** attempts and GPT-5.4 passed **0 of 5**. The runs took place on different days with five attempts per task. The [scores (CSV)](https://arcievals.com/case-studies/terminal-bench/task-scores.csv) cannot tell you what caused the differences.
+**Where did the 37 additional resolutions come from?** On SWE-bench Verified, OpenHands resolved 371 of 500 issues in [April](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and 408 in [June](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json).
+
+- **452 issues had submissions in both runs.** Each run resolved 371. June gained 18 and lost 18.
+- **48 had no April submission.** June resolved 37 of them. The other 11 remained unresolved.
+
+The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and SDK versions differed. These observations cannot isolate a cause or support a release verdict.
 
 ### Audit saved runs
 
@@ -71,11 +78,11 @@ Inspect the six missing grades, the changed task checksum and how the verifier g
 
 ### Plan a recheck
 
-**What should you check next?** In the Terminal-Bench comparison, GPT-5.4 passed no attempts on three tasks that Opus passed at least once. A single grade correction per task could erase 10 of the 24 observed differences. Inspect the attempts, select tasks and choose **Plan a recheck**.
+**Which tasks need a closer look?** In the separate [synthetic support example](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare/fixture/support), both versions passed 388 of 445 attempts. Support B scored lower on 11 tasks and higher on nine. Three tasks lost all their passes, including account recovery. Nine of the 20 differences amount to a single pass each. Inspect the attempts, select tasks and choose **Plan a recheck**.
 
 In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
 
-Select [Switch](https://arcievals.com/switch/) to estimate the cost of a model change from the same runs. In a separate [fictional support example](https://arcievals.com/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
+Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
 
 <details>
 <summary>Get a recorded decision from two files with the CLI</summary>
@@ -87,7 +94,7 @@ arci verdict-rule --tasks old.jsonl new.jsonl --out rule.yaml
 arci verdict rule.yaml --baseline old.jsonl --candidate new.jsonl --json decision.json
 ```
 
-Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the [Terminal-Bench record](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/decision.json), the rule reached PASS after two rounds (178 pairs) with a ten-point margin. This descriptive PASS does not establish that the new model improved.
+Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the [synthetic support record](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/support/decision.json), the rule reached PASS after two rounds (178 pairs) with a ten-point margin. This descriptive PASS does not establish that the new model improved.
 
 [CSV, JUnit XML and Inspect AI examples](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md)
 
@@ -191,7 +198,7 @@ PASS turns the check green. BLOCK fails it, and so does ERROR, which means the r
 | Promptfoo | [Convert one prompt and provider at a time](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) with `arci convert --from promptfoo` |
 | CSV or JSONL | [Open JSONL in Compare](#compare-saved-results) or [read either format with `arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#csv-or-jsonl) |
 | GitHub Actions | [Run fresh checks on pull requests](#check-every-pull-request) |
-| Two saved benchmark runs | [Example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md): two Terminal-Bench runs that both passed 364 of 445 task runs |
+| Two saved benchmark runs | [Check how task coverage affects the score](https://arcievals.com/case-studies/evaluation-coverage/) with OpenHands on SWE-bench Verified |
 | An AI model that grades your tasks | [`arci check-judge`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md): does it agree with itself? |
 | Local Claude Code or Codex logs | [`realornoise`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/logs.md), a separate small tool from this project |
 

@@ -2,8 +2,7 @@
 
 The output pasted into the example README must be what `arci verdict` prints on the bundled
 files, and the bundled rule must be the default one `arci verdict-rule` writes for them. The
-front page links the example and gives its score. The commands and the walk-through that used
-to be on the front page are on the example page.
+archived walkthrough keeps the original score and reproduction steps on its own page.
 """
 
 from __future__ import annotations
@@ -132,14 +131,14 @@ def test_example_readme_runs_from_a_fresh_clone(capsys: pytest.CaptureFixture[st
     assert "`regex-chess` failed in both of GPT-5.4's first two trials" in prose
 
 
-def test_front_page_links_the_example_with_its_score() -> None:
+def test_archived_example_keeps_its_score() -> None:
     passed = {
         sum(json.loads(line)["outcome"] == "pass" for line in path.read_text("utf-8").splitlines())
         for path in (OLD, NEW)
     }
     (trials,) = {len(path.read_text("utf-8").splitlines()) for path in (OLD, NEW)}
     (score,) = passed
-    front = (ROOT / "README.md").read_text("utf-8")
-    link = "https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/terminal_bench/README.md"
-    (row,) = [line for line in front.splitlines() if f"]({link})" in line]
-    assert f"two Terminal-Bench runs that both passed {score} of {trials} task runs" in row
+    archive = " ".join((EXAMPLE / "README.md").read_text("utf-8").split())
+    assert f"solved {score} of its {trials} trials" in archive
+    for path in (OLD, NEW, RULE):
+        assert f"]({path.name})" in archive

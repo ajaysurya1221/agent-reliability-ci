@@ -6,7 +6,7 @@ Install the command with Python 3.11 or newer.
 python -m pip install agent-reliability-ci==3.11.0
 ```
 
-The examples below use the [v3.11.0 example files](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.11.0/examples). Run them from the root of that checkout or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
+The timing example uses [files shipped with v3.11.0](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.11.0/examples). The two-file example uses newer synthetic data linked below. Run from the repository root or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
 
 ## Try a synthetic timing problem
 
@@ -28,27 +28,20 @@ audit never decides whether to release a change.
 
 ## Compare two recorded evaluations
 
-**How often do repeats disagree?** Use the two example files below, or substitute
-your own exports with stable task IDs, unchanged graders and numbered attempts.
-Keep missing and errored grades visible. From an empty directory you can download
-the [baseline](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench/forge-opus-4.6.jsonl)
-and [candidate](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench/forge-gpt-5.4.jsonl)
-and omit `examples/terminal_bench/` from both paths.
+**How often do repeats disagree?** Use these synthetic support runs or your own exports with stable task IDs, unchanged graders and numbered attempts. Keep missing and errored grades visible. The OpenHands [coverage example](https://arcievals.com/case-studies/evaluation-coverage/) has no repeated attempts for this analysis.
+
+From an empty directory, save the [baseline](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/compare/fixture/support/baseline.jsonl) and [candidate](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/compare/fixture/support/candidate.jsonl) as `baseline.jsonl` and `candidate.jsonl`. From a current checkout, change into [the fixture directory](../../compare/fixture/support/) instead. Use fresh report filenames.
 
 ```sh
-arci audit \
-  --baseline examples/terminal_bench/forge-opus-4.6.jsonl \
-  --candidate examples/terminal_bench/forge-gpt-5.4.jsonl \
+arci audit --baseline baseline.jsonl --candidate candidate.jsonl \
   --margin 1/20 --json audit.json --html audit.html
 ```
 
-On those saved runs, 24 task scores differ (exploratory p = 0.0682). Their total absolute difference is 48 successes (p = 1.54 × 10⁻⁶). The second measure triggers the repeat-noise message. Pairing trials by rank gives 54 discordant pairs out of 445. Reordering attempts within each task can produce any feasible count between 48 and 56 in steps of two. Check that the saved order really encodes the intended pairing. [Read the observational study](../../research/audit/PAPER.md) for why the two runs cannot isolate a model effect.
+Both versions passed 388 of 445 attempts. Still, 20 task scores differ (exploratory p = 0.998). The total absolute difference is 36 successes (p = 0.961). Neither measure provides evidence of a difference beyond the expected repeat noise under the comparison assumptions. This does not establish equivalence.
 
-Here the runs were collected on different days. Within each version, **6.7%**
-and **9.4%** of the 890 twice-graded within-task pairs disagree, respectively.
-Each task contributes ten ways to pair its five attempts. Those pairs share
-attempts. The percentages describe variation within a version and cannot tell
-you how often two different versions will agree in a fresh paired run.
+**Check the pairing.** Matching by recorded round gives 36 discordant pairs out of 445. Reordering attempts within tasks can give between 36 and 96. This sensitivity triggers an alignment flag. Verify how rounds were assigned. Never rearrange attempts to obtain a preferred result.
+
+Within each version, **19.8%** of Support A’s and **17.5%** of Support B’s 890 twice-graded within-task pairs disagree. Each task contributes ten ways to pair five attempts. Those pairs share attempts. These percentages describe variation within a version and cannot predict disagreement between two different versions.
 
 For a same-build check, repeat one unchanged setup under the conditions you plan
 to use. Inspect changes in grading, timing and errors before interpreting a noisy

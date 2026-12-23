@@ -4,19 +4,24 @@ For the complete arcievals.com deployment, use the [public site builder](public-
 
 [Compare](https://arcievals.com/) · [Switch](https://arcievals.com/switch/) · [Plan](https://arcievals.com/plan/)
 
-Both ForgeCode runs passed 364 of 445 Terminal-Bench trials. **24 of 89 task scores changed.** Inspect those tasks, put a price on failures, then plan a fresh test. Use the navigation in the same tab to keep your inputs. Reloading starts a new session.
+**OpenHands resolved 37 more issues on SWE-bench Verified.** On the 452 issues with submissions in both runs, each run resolved 371. Inspect the [coverage breakdown](https://arcievals.com/case-studies/evaluation-coverage/) before drawing conclusions from a score.
+
+Use the separate synthetic support example for repeated trials, cost estimates and replay. Navigate in the same tab to keep your inputs. Reloading starts a new session.
+
+[Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
 
 **Work offline.** Open [index.html](index.html) from a checkout, or save the raw HTML and open the file in a current browser. The standalone release file `offline/ARCI-Switch.html` opens directly on Switch. Both files work without a server, account, API key or package installation.
 
 ## Try the comparison
 
-1. Select **Explore 24 changed tasks** in Compare. Inspect `regex-chess` or `chess-best-move`. Each task shows five attempts per model. **Change** is candidate minus baseline in percentage points.
-2. Select **Replay the decision**. The full comparison covers five rounds. A rule chosen after the runs reached PASS after two rounds, using 178 of the 445 pairs. This retrospective decision carries no error guarantee.
-3. Try **Compare my runs** with the [baseline JSONL](../examples/terminal_bench/forge-opus-4.6.jsonl) and [candidate JSONL](../examples/terminal_bench/forge-gpt-5.4.jsonl). This starts a private comparison without a verdict. Alternatively select **Decision JSON** and inspect the [saved record](fixture/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.
+1. At the top of Compare, switch between **452 shared** and **48 added**. The 18 gains and 18 losses on shared submissions cancel out. June resolved 37 of the 48 issues without an April submission. These records cannot supply a release verdict.
+2. In the separate **synthetic support** example, choose **Explore 20 changed tasks**. Inspect `account-restore`. Support A passed three of five attempts and Support B passed none. **Change** is candidate minus baseline in percentage points.
+3. Choose **Replay the decision**. Both versions passed 388 of 445 attempts across five rounds. The recorded rule used the first two rounds (178 pairs) and returned PASS. The rule was chosen after the grades existed, so the result carries no prospective error guarantee.
+4. Try **Compare my runs** with the synthetic [baseline JSONL](fixture/support/baseline.jsonl) and [candidate JSONL](fixture/support/candidate.jsonl). This starts a private comparison without a verdict. Alternatively select **Decision JSON** and inspect the [saved record](fixture/support/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.
 
 ## ARCI Switch
 
-**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arci-switch.pages.dev/switch/) in a fresh tab, or select **Terminal-Bench comparison** in the offline example. The worksheet uses all five rounds. Traffic, prices, failure penalties and the mandatory Windows installation are fictional. The candidate would save ₹6,000 per month on those assumptions but failed every installation attempt. [Read the one-page memo](https://arci-switch.pages.dev/#memo).
+**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arcievals.com/switch/) and select **Synthetic support example**. The worksheet uses all five rounds. Task grades, traffic, prices and requirements are fictional. The candidate would save ₹6,000 per month under these assumptions but failed every account recovery attempt. [Read the one-page memo](https://arcievals.com/#memo).
 
 **Use your data.** After opening two [normalized JSONL files](#local-input-and-exports), choose **Switch**. A missing or errored pair blocks the estimate. Enter prices in one currency, monthly production volume and the extra cost of handling one failure. Add groups for different costs, then assign tasks by name. Empty groups need tasks or removal. You can also enter rates or success counts manually. Resetting or switching examples discards worksheet edits.
 
@@ -28,8 +33,8 @@ Switch supports 1–20 nonempty groups with up to a billion monthly requests eac
 
 ### Other cost examples
 
-- The [quick calculation](https://arci-switch.pages.dev/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
-- The [₹98,000 routing example](https://arci-switch.pages.dev/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
+- The [quick calculation](https://arcievals.com/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
+- The [₹98,000 routing example](https://arcievals.com/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
 - The **Support inbox** worksheet models a different, full replacement. Both versions resolve 95% of requests. The candidate saves ₹100,000 on inference and ₹4,000 on FAQ failures, but 400 extra billing failures cost ₹200,000. Net monthly cost rises by ₹96,000.
 
 <details>
@@ -41,14 +46,14 @@ One possible joint table for the demo lists successes on both models, only the c
 
 ## Plan a fresh test
 
-In [Plan](https://arci-switch.pages.dev/plan/), choose **All tasks** for the suite, **One workflow** for a group from Switch or **Selected tasks** for an investigation from Compare.
+In [Plan](https://arcievals.com/plan/), choose **All tasks** for the suite, **One workflow** for a group from Switch or **Selected tasks** for an investigation from Compare.
 
 **Try Plan a recheck.** The demo selects three tasks that lost every candidate pass. Private comparisons start with nothing selected. Resolve missing grades and errors first. A one-success difference could disappear after correcting one grade on that task. This sensitivity does not tell you whether a grade is wrong.
 
 Under the standard ten-point rule, the maximum falls from 979 to 807 task executions but rises from 11 to 269 command launches. Enter 3 per execution and 2 per launch for equal costs. Increase overhead to 3 and the selection costs more. Actual runs can stop early. Preview the aggregate Markdown before saving. Filter both commands to exactly your chosen tasks, fix the rule and collect **new** results. Both rules test average loss on the chosen set. A subset cannot clear the suite or guarantee a required workflow.
 
 - **Set limits before testing.** Selected tasks support both the standard rule and the [optional interval rule](../docs/recipes/check-change.md). The other scopes use the interval planner. Its limits use half-point steps. Measure disagreement on independent repeats of the **same version** for the planned tasks. A difference between models cannot supply that rate. A break-even loss under 0.5 points cannot be protected by its PASS limit. Costs alone carry no statistical guarantee.
-- **Check power and budget.** For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Use a conservative cost per attempt. Run the generated `arci plan change` command with ARCI 3.10.0 to check feasibility and power without calling a model. The [advanced calculator](https://arci-switch.pages.dev/plan/calculator/) covers public presets. The 89-task example, custom scenarios, private runs and workflow plans use the exact local command.
+- **Check power and budget.** For a cap of R rounds and N tasks, allow N × (2R + 1) attempts including discovery. Use a conservative cost per attempt. Run the generated `arci plan change` command with ARCI 3.10.0 to check feasibility and power without calling a model. The [advanced calculator](https://arcievals.com/plan/calculator/) covers public presets. The 89-task example, custom scenarios, private runs and workflow plans use the exact local command.
 - **Prepare a CI step.** After checking a cap for one workflow, select it to generate an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands for that group. Check the task list and run mandatory tests separately. Live evaluations may cost money.
 - **Review the decision.** In Switch, read the brief before downloading Markdown or printing to PDF. It includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
 
@@ -80,16 +85,16 @@ For pytest JUnit XML, choose **pytest** in the import guide. Run the two command
 
 ### Reproduce the evidence
 
-The two ForgeCode submissions come from [Terminal-Bench 2.0 leaderboard data](https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1) under Apache-2.0. See [provenance and conversion](../examples/terminal_bench/README.md) and [NOTICE](../NOTICE). ARCI did not run the submissions.
+The [coverage table](fixture/coverage.csv) joins the [April](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and [June](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json) OpenHands reports by issue ID. Start with all submitted and incomplete IDs. For each run, mark an issue absent from `submitted_ids` as unsubmitted. Among submissions, use membership in `resolved_ids` to count resolutions. This counts an empty patch as submitted and unresolved. The dates and SDK versions differed. ARCI did not run the agents. Use the CSV to inspect coverage. The file picker expects JSONL.
 
-With agent-reliability-ci **3.10.0** installed, start from the repository root using the original LF files. Keep paths relative. Choose an unused output file.
+To reproduce the separate support decision, install agent-reliability-ci **3.11.0**. Start from the repository root using the original LF files. Keep paths relative. Choose a new output filename.
 
 ```sh
-cd examples/terminal_bench
-arci verdict rule.yaml --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --json decision.json
+cd compare/fixture/support
+arci verdict rule.yaml --baseline baseline.jsonl --candidate candidate.jsonl --json replay.json
 ```
 
-Compare the resulting record with [fixture/decision.json](fixture/decision.json). The CLI hashes input bytes. A CRLF checkout will produce different input digests. The offline builder normalizes the checked-in sources to LF, checks hashes, and reconciles the supplied counts against each evaluated prefix. It never makes a statistical decision.
+Compare the result with [the recorded decision](fixture/support/decision.json). The CLI hashes input bytes. A CRLF checkout changes the digests. The offline builder normalizes the checked-in sources to LF, checks hashes and reconciles the supplied counts against each evaluated prefix. The browser never makes a statistical decision.
 
 The optional 89-task planning example uses [the original planner JSON](fixture/plan-89.json). Its 10% disagreement is hypothetical. The default field is blank. Only an exact match in the public demo shows the stored projections. Reproduce them from any directory with the released CLI.
 
@@ -107,7 +112,7 @@ node compare/build.mjs --check
 node --test compare/tests/*.test.mjs
 ```
 
-Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, open the rebuilt demo in Chrome, select **Share** and download the public image. Font rasterization can vary across browsers.
+Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, run `node compare/public-site/card.mjs --write journal` and inspect the generated preview. Font rasterization can vary across browsers.
 
 ### Stage an offline release
 

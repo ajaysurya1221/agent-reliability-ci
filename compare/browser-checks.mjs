@@ -32,15 +32,15 @@ async function investigationJourney(page) {
   await page.click("#explore");
   assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
   assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll("#invRows bdi"), b => b.textContent)),
-    ["install-windows-3.11", "dna-insert", "raman-fitting"]);
-  assert.match(await read("invNote"), /10 of 24/);
+    ["account-restore", "billing-receipt", "cancel-order"]);
+  assert.match(await read("invNote"), /9 of 20/);
   assert.match(await read("invRows"), /Required workflow/);
   await page.evaluate(() => document.querySelector("#invRows button").focus());
   await page.key("Enter");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#trialDetail tbody tr").length), 5);
   await page.key("Escape");
   await click("#invList");
-  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length),18);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length),15);
   await click("#invList");
   await click("#contrast > summary");
   assert.match(await read("contrast"), /8\/12/);
@@ -261,9 +261,9 @@ async function sessionJourney(page) {
   await page.goto("about:blank");
   await page.goto(file("site/index.html").href);
   await page.click("#priceDemo");
-  assert.match(await page.evaluate(() => document.querySelector("#sw-advice").textContent), /0\/5.*install-windows-3\.11.*3\/5/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-advice").textContent), /0\/5.*account-restore.*3\/5/);
   await page.click("#sw-inspect");
-  assert.equal(await page.evaluate(() => document.querySelector("#taskName").textContent),"install-windows-3.11");
+  assert.equal(await page.evaluate(() => document.querySelector("#taskName").textContent),"account-restore");
   await page.key("Escape");
   await page.click("[data-story=quick]");
   await page.evaluate(() => { document.querySelector("#q-volume").value = "654321"; });
@@ -428,7 +428,7 @@ async function switchExamples(page) {
   assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹80 per failure/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-sensitivity").innerText), /14,000/);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-range").innerText), /16,500.+28,500.+197,000.+191,000/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-range").innerText), /16,500.+28,500.+173,000.+167,000/);
   await page.evaluate(() => document.querySelector("#sw-assign").open = true);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#sw-mapping select").length),12);
   await page.click("#sw-next");
@@ -560,22 +560,24 @@ try {
   for (const width of [320,390,768,1440]) {
     await page.setViewport({width, height:844});
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-      document.querySelector("#legend").getBoundingClientRect().bottom < innerHeight));
+      document.querySelector("#legend").getBoundingClientRect().bottom -
+        document.querySelector(".comparison").getBoundingClientRect().top < innerHeight &&
+      document.querySelector("#cov-title").getBoundingClientRect().top < innerHeight));
   }
   assert.deepEqual(await page.evaluate(() => ["worse","better","same"].map(k =>
-    document.querySelectorAll(".tile." + k).length)), [13,11,65]);
+    document.querySelectorAll(".tile." + k).length)), [11,9,69]);
   await page.evaluate(() => document.querySelector(".tile").focus());
   await page.key("ArrowRight");
   await page.key("Enter");
   assert.equal(await page.evaluate(() => document.querySelector("#trialDetail tbody").rows.length),5);
   await page.key("Escape");
   await page.evaluate(() => document.querySelector("#explore").click());
-  assert.equal(await page.evaluate(() => document.querySelectorAll("button.taskRow").length),24);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("button.taskRow").length),20);
   await page.click("#replayLink");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /178 pairs.+11 losses.+10 gains.+157 ties/);
   await page.click("#earlier");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /INCONCLUSIVE/);
-  console.log("PASS layouts, keyboard, 89 tasks, 24 changes and both recorded looks");
+  console.log("PASS layouts, keyboard, 89 tasks, 20 changes and both recorded looks");
 
   const params = await page.evaluate(() => {
     document.querySelector("nav [data-view=plan]").click();
