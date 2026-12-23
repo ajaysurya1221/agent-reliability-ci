@@ -72,10 +72,12 @@ from arci.change_tuned import assumptions as tuned_assumptions
 from arci.change_tuned import build_rule as build_tuned
 from arci.change_tuned import rule_line as tuned_line
 from arci.convert import neutral_jsonl, stream_text
+from arci.crashes import UNCHECKED, crash_warning
+from arci.crashes import warning_lines as crash_lines
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, claude_plugin_eval, promptfoo
 from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_terminal
-from arci.outcome_schema import OutcomeDecision, OutcomeRule
+from arci.outcome_schema import OutcomeDecision, OutcomeInput, OutcomeRule
 from arci.outcomes import (
     decide_change,
     decide_interval,
@@ -426,6 +428,10 @@ class Campaign:
     old_passes: int = 0
     new_passes: int = 0
     failure_status: tuple[str, str] | None = None
+    # Fails without an answer in a promptfoo export, which the scored rows do not show (0041).
+    crashes: dict[Arm, dict[int, dict[str, str]]] = field(
+        default_factory=lambda: {"baseline": {}, "candidate": {}}
+    )
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -533,6 +539,27 @@ class Campaign:
     def verify_results(self) -> None:
         for capture in self.captures:
             capture.verify()
+
+    def crash_notes(
+        self, rule: RegisteredRule, decision: RegisteredDecision | None
+    ) -> Sequence[str]:
+        """The printed lines of record 0041. A fault here never changes the campaign's result."""
+        if isinstance(rule, TunedRule) or decision is None or isinstance(decision, TunedDecision):
+            return ()
+
+        def load(item: OutcomeInput) -> bytes:
+            data = Path(item.path).read_bytes()
+            if hash_bytes(data) != item.sha256:
+                raise ValueError("results changed")
+            return data
+
+        try:
+            warning = crash_warning(
+                rule, decision, load, fmt=self.scored_format, recorded=self.crashes
+            )
+        except Exception:
+            return (UNCHECKED,)
+        return crash_lines(warning) if warning else ()
 
     def save_decision(self, number: int, data: bytes) -> None:
         self.verify()
@@ -660,6 +687,8 @@ class Campaign:
                     except ValueError as exc:
                         raise ValueError(f"{label}: {exc}") from exc
                     snapshot_digest = hash_bytes(content)
+                    if number and self.fmt == "promptfoo":
+                        self.crashes[arm][number] = promptfoo.crashes(promptfoo.read(raw))
                 with open(snapshot.name, "xb", opener=new_snapshot) as target:
                     target.write(content)
                 capture = CapturedResult(path, snapshot, snapshot_digest, original_digest)
@@ -1367,6 +1396,7 @@ def _run(
             campaign.tracker,
         )
 
+    crash_notes = campaign.crash_notes(rule, decision)
     campaign.verify()
     campaign.verify_results()
     emit("arci check-change verdict")
@@ -1417,6 +1447,9 @@ def _run(
         )
     else:
         emit(ERROR_SENTENCE)
+    # Record 0041: printed, never sealed, and the verdict stays as it is.
+    for line in crash_notes:
+        emit(line)
     _pass_counts(campaign, emit)
     if isinstance(decision, OutcomeDecision):
         block_text = render_terminal(decision).rstrip("\n")

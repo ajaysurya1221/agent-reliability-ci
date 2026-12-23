@@ -21,8 +21,10 @@ arci check-change --format junit \
 ```
 
 An exception in the test body counts as a failure, just like a wrong answer.
-If the judge is down, the error bound cannot distinguish that fault from a worse
-answer. Put this guard inside each affected test, before calling the judge.
+If the judge is down, the error bound cannot distinguish that fault from a wrong
+answer. On the old side, or on both, that helps the new version. ARCI prints a
+warning when it counted such a failure, and the verdict stays as it is.
+Put this guard inside each affected test, before calling the judge.
 Pytest will emit a skipped row with that task’s ID. ARCI counts the pair as an
 error. Here you supply the `judge_available` and `judge` fixtures. The judge
 returns true when the answer passes.

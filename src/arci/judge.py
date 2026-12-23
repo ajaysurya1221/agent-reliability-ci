@@ -19,7 +19,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal, cast
 
+from arci.crashes import CAVEAT
 from arci.importers import OutcomeError, OutcomeValue
+from arci.importers.pytest_failure import crash_names
 from arci.outcome_report import escape_terminal
 from arci.outcomes import read_outcome_rows
 from arci.schema import EXIT_CODES, Verdict
@@ -43,6 +45,7 @@ SCOPE = (
 class TaskLabels:
     task_id: str
     labels: tuple[OutcomeValue | None, ...]
+    crashes: int = 0  # labels read as fail although no check said no (record 0041)
 
     @property
     def errored(self) -> bool:
@@ -314,7 +317,10 @@ def _format(path: str, fmt: str) -> Literal["csv", "jsonl", "junit"]:
     return formats[suffix]
 
 
-def _read_one(path: str, position: int, fmt: str) -> dict[str, OutcomeValue | None]:
+def _read_one(
+    path: str, position: int, fmt: str
+) -> tuple[dict[str, OutcomeValue | None], frozenset[str]]:
+    """One judge run: the label of each task, and the tasks whose fail is a crash."""
     shown = path
     try:
         source = Path(path).read_text(encoding="utf-8-sig")
@@ -338,7 +344,8 @@ def _read_one(path: str, position: int, fmt: str) -> dict[str, OutcomeValue | No
         raise OutcomeError(
             f"{shown}: holds {len(parsed.rounds)} rounds; give one file per judge run"
         )
-    return {row.task_id: row.outcome for row in parsed.rows}
+    crashed = frozenset(crash_names(source)) if _format(path, fmt) == "junit" else frozenset[str]()
+    return {row.task_id: row.outcome for row in parsed.rows}, crashed
 
 
 def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, ...]:
@@ -351,7 +358,8 @@ def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, .
     resolved = [str(Path(path).resolve()) for path in paths]
     if len(set(resolved)) != len(resolved):
         raise OutcomeError("the same label file is given twice; each judge run needs its own file")
-    by_run = [_read_one(path, position, fmt) for position, path in enumerate(paths, start=1)]
+    runs = [_read_one(path, position, fmt) for position, path in enumerate(paths, start=1)]
+    by_run = [labels for labels, _ in runs]
     first = set(by_run[0])
     for path, labels in zip(paths[1:], by_run[1:], strict=True):
         if set(labels) != first:
@@ -363,8 +371,28 @@ def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, .
                 "frozen outputs"
             )
     return tuple(
-        TaskLabels(task, tuple(labels[task] for labels in by_run)) for task in sorted(first)
+        TaskLabels(
+            task,
+            tuple(labels[task] for labels in by_run),
+            sum(task in crashed for _, crashed in runs),
+        )
+        for task in sorted(first)
     )
+
+
+def _crash_lines(crashed: Sequence[TaskLabels]) -> list[str]:
+    labels = sum(task.crashes for task in crashed)
+    count = (
+        "1 fail label is an exception" if labels == 1 else f"{labels} fail labels are exceptions"
+    )
+    where = "1 task" if len(crashed) == 1 else f"{len(crashed)} tasks"
+    return [
+        f"Warning: {count}, not the judge's answer, on {where}.",
+        "A judge that is down in every run looks stable, and one that is down in some looks "
+        "unstable.",
+        "If the judge broke, make the test skip when that happens and run the judge again.",
+        CAVEAT,
+    ]
 
 
 def render(decision: JudgeDecision, *, shown: int = SHOWN_TASKS) -> str:
@@ -390,6 +418,10 @@ def render(decision: JudgeDecision, *, shown: int = SHOWN_TASKS) -> str:
                 )
             if len(flaky) > shown:
                 lines.append(f"    ... and {len(flaky) - shown} more (--json lists every one)")
+        crashed = [task for task in decision.tasks if task.crashes]
+        if crashed:
+            lines.append("")
+            lines.extend(f"  {line}" for line in _crash_lines(crashed))
         lines.append("")
         lines.extend(f"  {line}" for line in SCOPE)
     return "\n".join(lines) + "\n"

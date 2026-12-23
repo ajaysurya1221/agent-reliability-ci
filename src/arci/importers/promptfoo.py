@@ -5,15 +5,17 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
 from arci.hashing import hash_record
 from arci.importers import OutcomeValue
 
 READER = "promptfoo/1"
 TESTED_VERSIONS = ("0.125.1", "0.126.0")
+CRASHES = ("promptfoo judge error", "promptfoo assertion threw")
 
 
 class PromptfooError(ValueError):
@@ -33,6 +35,8 @@ class PromptfooRow:
     task_id: str
     outcome: OutcomeValue
     round: int | None
+    # Why a "fail" holds no answer from its check (record 0041). It never changes the outcome.
+    crash: str | None = dataclass_field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -166,6 +170,46 @@ def _check_grading_cache(value: object) -> None:
         _check_grading_cache(child)
 
 
+def _failed_checks(grade: dict[str, Any] | None) -> Iterator[dict[str, Any]]:
+    """The assertions behind a failed grade. A group that passed as a whole failed nothing."""
+    if grade is None or grade.get("pass") is True:
+        return
+    children = grade.get("componentResults") or []
+    for child in children:
+        yield from _failed_checks(child)
+    if not children and grade.get("pass") is False:
+        yield grade
+
+
+def _crash(row: dict[str, Any]) -> str | None:
+    """Why no assertion in a failed row answered, or None if at least one said no.
+
+    promptfoo sets metadata.graderError when it could not get a grade from a model judge. For a
+    javascript assertion that threw it leaves only its own sentence in the reason.
+    """
+    found: list[str] = []
+    for check in _failed_checks(row.get("gradingResult")):
+        kind = check.get("assertion")
+        reason = check.get("reason")
+        if (check.get("metadata") or {}).get("graderError") is True:
+            found.append(CRASHES[0])
+        elif (
+            isinstance(kind, dict)
+            and cast("dict[str, Any]", kind).get("type") in ("javascript", "not-javascript")
+            and isinstance(reason, str)
+            and reason.startswith("Custom function threw error: ")
+        ):
+            found.append(CRASHES[1])
+        else:
+            return None
+    return found[0] if found else None
+
+
+def crashes(result: PromptfooResult) -> dict[str, str]:
+    """The fails of one round that hold no answer from their checks, by task id."""
+    return {row.task_id: row.crash for row in result.rows if row.crash is not None}
+
+
 def _read_row(row: dict[str, Any]) -> PromptfooRow:
     response = _optional_object(row.get("response"), "response")
     if response.get("cached") is True:
@@ -179,8 +223,12 @@ def _read_row(row: dict[str, Any]) -> PromptfooRow:
     index = row.get("repeatIndex")
     if index is not None and (type(index) is not int or index < 0):
         raise PromptfooError("repeatIndex must be a non-negative integer or null")
+    outcome = _outcome(row)
     return PromptfooRow(
-        task_id(row.get("testCase")), _outcome(row), None if index is None else index + 1
+        task_id(row.get("testCase")),
+        outcome,
+        None if index is None else index + 1,
+        _crash(row) if outcome == "fail" else None,
     )
 
 

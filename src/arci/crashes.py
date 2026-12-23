@@ -1,0 +1,267 @@
+"""Say when a verdict counted crashes as wrong answers, and whether it depends on them (0041).
+
+pytest writes an exception raised inside a test body as ``<failure>``, the same tag as a failed
+check, and promptfoo writes a judge that could not answer as a failed assertion. ARCI reads both
+as ``fail``. When the old version, or both versions, crashed on a task, that turns an unknown
+result into a win for the new version or a tie, and both favour PASS.
+
+This module changes no outcome, verdict, record or exit status. It counts the crashes in the
+rounds a verdict used, then asks one question of the same rule: had the crashed results of the
+side that matters been right answers, would the verdict be the same? For PASS that side is the
+old version and for BLOCK the new one. Every rule here is monotone in each result, so that
+single replay is the least favourable reading of the crashes for the verdict that was given.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Final
+
+from arci.change_interval import IntervalDecision, IntervalRule, IntervalState
+from arci.change_rule import ChangeDecision, ChangeRule, RoundState
+from arci.importers import OutcomeValue, promptfoo
+from arci.importers.pytest_failure import MAX_NAME, crash_names
+from arci.outcome_report import escape_terminal
+from arci.outcome_schema import OutcomeDecision, OutcomeInput, OutcomeRule
+from arci.outcomes import Arm, TaskCounter, read_inputs, rule_of, validate_rounds
+from arci.schema import Verdict
+from arci.suite_gate import RoundIncrement, walk_rounds
+
+Results = Mapping[int, Mapping[str, OutcomeValue | None]]
+Crashes = Mapping[Arm, Mapping[int, Mapping[str, str]]]
+Rule = OutcomeRule | ChangeRule | IntervalRule
+Decision = OutcomeDecision | ChangeDecision | IntervalDecision
+
+_SHOWN: Final = 3
+ADVICE: Final = (
+    "An exception can be a fair failure, such as an answer the test could not parse. If a judge, "
+    "an API or the test setup broke, make the test skip when that happens and start a new "
+    "comparison."
+)
+PROMPTFOO_ADVICE: Final = (
+    "Repair the judge or the assertion and start a new comparison. If your setup can detect the "
+    "fault, have the command exit 1, which stops the comparison."
+)
+CAVEAT: Final = "This warning does not change the verdict or the exit status."
+UNCHECKED: Final = (
+    "Warning: ARCI could not look for exceptions counted as wrong answers in these files. The "
+    "verdict and the exit status are not affected."
+)
+
+
+@dataclass(frozen=True)
+class CrashWarning:
+    """Crashes counted as wrong answers in the rounds one verdict used."""
+
+    verdict: Verdict
+    rounds: int
+    baseline: int
+    candidate: int
+    names: tuple[tuple[str, int], ...]
+    # Whether PASS or BLOCK survives its least favourable reading; None for INCONCLUSIVE.
+    holds: bool | None
+
+    @property
+    def promptfoo(self) -> bool:
+        return all(name in promptfoo.CRASHES for name, _ in self.names)
+
+    @property
+    def advice(self) -> str:
+        return PROMPTFOO_ADVICE if self.promptfoo else ADVICE
+
+    def headline(self) -> str:
+        total = self.baseline + self.candidate
+        failures = "1 failure" if total == 1 else f"{total} failures"
+        ended = (
+            "got no answer from promptfoo's judge or assertion"
+            if self.promptfoo
+            else "ended in an exception, not in a failed check"
+        )
+        return (
+            f"{failures} in the rounds used {ended}: {self.baseline} in the baseline, "
+            f"{self.candidate} in the candidate."
+        )
+
+    def consequence(self) -> str:
+        """What the replay of crash_warning showed, and no more than that."""
+        alone = self.baseline + self.candidate == 1
+        counted = f"ARCI read {'it' if alone else 'each one'} as a wrong answer."
+        if self.holds is None:
+            return counted
+        side, other = "baseline", "candidate"
+        crashed, others = self.baseline, self.candidate
+        if self.verdict is Verdict.BLOCK:
+            side, other, crashed, others = other, side, others, crashed
+        if not crashed:
+            those = "that answer was" if alone else "those answers were"
+            return f"{counted} The {self.verdict} stands whether {those} right or wrong."
+        if self.holds:
+            which = "the one" if crashed == 1 else f"each of the {crashed}"
+            return (
+                f"{counted} The {self.verdict} stands even if {which} in the {side} hid a right "
+                "answer."
+            )
+        hid = (
+            f"the one in the {side} hid a right answer"
+            if crashed == 1
+            else (f"those in the {side} hid right answers")
+        )
+        did = f" and {'the one' if others == 1 else 'those'} in the {other} did not"
+        return (
+            f"{counted} If {hid}{did if others else ''}, this would not be a {self.verdict} at "
+            f"round {self.rounds}."
+        )
+
+    def kinds(self, label: Callable[[str], str] = escape_terminal) -> str:
+        shown = ", ".join(f"{label(name[:MAX_NAME])} ({n})" for name, n in self.names[:_SHOWN])
+        more = len(self.names) - _SHOWN
+        return f"What broke: {shown}{f' and {more} more kinds' if more > 0 else ''}."
+
+
+def verdict_of(rule: Rule, baseline: Results, candidate: Results, rounds: int) -> Verdict:
+    """The verdict of a registered rule on rounds 1 to rounds, from outcomes already read."""
+    state = (
+        RoundState(rule.design)
+        if isinstance(rule, ChangeRule)
+        else IntervalState(rule)
+        if isinstance(rule, IntervalRule)
+        else None
+    )
+    increments: list[RoundIncrement] = []
+    for number in range(1, rounds + 1):
+        old, new = baseline[number], candidate[number]
+        counts = TaskCounter()
+        for task in rule.tasks:
+            counts.add(old.get(task), new.get(task))
+        if isinstance(state, IntervalState):
+            verdict = state.advance(counts.minus, counts.zero, counts.plus, counts.errored).verdict
+        elif isinstance(state, RoundState) and isinstance(rule, ChangeRule):
+            whole = [
+                task for task in rule.tasks if _graded(old.get(task)) and _graded(new.get(task))
+            ]
+            graded = frozenset(whole)
+            verdict = state.advance(
+                counts.minus,
+                counts.plus,
+                sum(new[task] == "pass" for task in whole),
+                counts.errored,
+                {
+                    task: int(new[task] == "pass") - int(old[task] == "pass")
+                    if task in graded
+                    else 1
+                    for task in state.critical
+                },
+                rule.max_errored_pairs,
+            )
+        else:
+            increments.append(
+                RoundIncrement(counts.minus, counts.zero, counts.plus, counts.errored, 0)
+            )
+            continue
+        if verdict is not Verdict.INCONCLUSIVE:
+            return verdict
+    if isinstance(rule, OutcomeRule):
+        return walk_rounds(rule_of(rule), increments)[-1].verdict
+    return Verdict.INCONCLUSIVE
+
+
+def _graded(outcome: OutcomeValue | None) -> bool:
+    return outcome in ("pass", "fail")
+
+
+def _as_right(results: Results, crashes: Mapping[int, Mapping[str, str]]) -> Results:
+    return {
+        number: {**outcomes, **dict.fromkeys(crashes.get(number, {}), "pass")}
+        for number, outcomes in results.items()
+    }
+
+
+def crash_warning(
+    rule: Rule,
+    decision: Decision,
+    load: Callable[[OutcomeInput], bytes],
+    *,
+    fmt: str = "auto",
+    recorded: Crashes | None = None,
+) -> CrashWarning | None:
+    """The warning for a finished decision, or None when no round it used holds a crash.
+
+    load gives the bytes the decision was made from, one file at a time. JUnit XML shows its own
+    crashes. recorded gives those of a format that was converted before scoring.
+    """
+    last = decision.last_round_evaluated
+    if not last or decision.verdict is Verdict.ERROR:
+        return None
+    seen: dict[Arm, dict[int, dict[str, str]]] = {"baseline": {}, "candidate": {}}
+    files: Counter[str] = Counter()
+    for item in decision.inputs:
+        files[item.arm] += 1
+        if item.format == "junit":
+            seen[item.arm][files[item.arm]] = crash_names(load(item).decode("utf-8-sig"))
+    for arm, rounds in (recorded or {}).items():
+        for number, tasks in rounds.items():
+            seen[arm][number] = dict(tasks)
+    used = {
+        arm: {number: tasks for number, tasks in rounds.items() if tasks and number <= last}
+        for arm, rounds in seen.items()
+    }
+    old, new = used["baseline"], used["candidate"]
+    names = Counter(
+        name for side in (old, new) for tasks in side.values() for name in tasks.values()
+    )
+    if not names:
+        return None
+    paths = {arm: [i.path for i in decision.inputs if i.arm == arm] for arm in seen}
+    order = iter(decision.inputs)  # read_inputs asks for the same files in this order
+    data = read_inputs(
+        paths["baseline"],
+        paths["candidate"],
+        fmt=fmt,
+        tasks=frozenset(rule.tasks),
+        score=rule.score,
+        pass_at_least=rule.pass_at_least,
+        read=lambda _: load(next(order)),
+    )
+    validate_rounds(data, rule)
+    holds = None
+    if decision.verdict is Verdict.PASS:
+        holds = verdict_of(rule, _as_right(data.baseline, old), data.candidate, last) == "PASS"
+    elif decision.verdict is Verdict.BLOCK:
+        holds = verdict_of(rule, data.baseline, _as_right(data.candidate, new), last) == "BLOCK"
+    return CrashWarning(
+        decision.verdict,
+        last,
+        sum(map(len, old.values())),
+        sum(map(len, new.values())),
+        tuple(sorted(names.items(), key=lambda item: (-item[1], item[0]))),
+        holds,
+    )
+
+
+def warning_lines(warning: CrashWarning) -> list[str]:
+    """The warning for a terminal."""
+    return [
+        f"Warning: {warning.headline()}",
+        warning.consequence(),
+        warning.kinds(),
+        warning.advice,
+        CAVEAT,
+    ]
+
+
+def warning_markdown(warning: CrashWarning) -> list[str]:
+    """One Markdown paragraph with counts only: names in a results file can hold private text."""
+    text = " ".join((warning.headline(), warning.consequence(), warning.advice, CAVEAT))
+    return [f"**Warning.** {text}", ""]
+
+
+def below_verdict(report: str, warning: CrashWarning) -> str:
+    """A Markdown report with the warning as its own paragraph under the verdict and its scope."""
+    lines = report.split("\n")
+    at = next(i for i, line in enumerate(lines) if line.startswith("VERDICT: ")) + 1
+    if at < len(lines) and lines[at].startswith("This covers the "):
+        at += 1
+    gap = [""] if at < len(lines) and lines[at] else []
+    return "\n".join([*lines[:at], "", *warning_markdown(warning)[:1], *gap, *lines[at:]])

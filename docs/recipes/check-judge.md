@@ -45,8 +45,9 @@ for run in (1, 2, 3):
 With DeepEval, put the saved answer in `actual_output` of each `LLMTestCase`, keep the metric
 fixed, and run the same test file three times with `--junitxml=judge-run{N}.xml`. pytest records
 an exception inside a test as a failure, which ARCI reads as `fail`, so catch judge-call errors
-and call `pytest.skip(...)`: a skipped test is read as `error`. ARCI's tests do not run this
-DeepEval sketch.
+and call `pytest.skip(...)`: a skipped test is read as `error`. A judge that is down on the same
+tasks in every run still gets PASS. ARCI prints a warning when a fail label came from an
+exception. ARCI's tests do not run this DeepEval sketch.
 
 ## 3 · Ask ARCI
 

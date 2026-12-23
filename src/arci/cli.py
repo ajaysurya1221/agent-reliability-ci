@@ -1652,6 +1652,15 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     )
     from arci.change_interval import render_replay as render_interval_replay
     from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
+    from arci.convert import stream_text
+    from arci.crashes import (
+        UNCHECKED,
+        CrashWarning,
+        below_verdict,
+        crash_warning,
+        warning_lines,
+    )
+    from arci.hashing import hash_bytes
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
     from arci.outcomes import (
@@ -1664,6 +1673,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     )
 
     rule = cast(str | None, values["rule"])
+    crashes: CrashWarning | None = None
+    notes: list[str] = []
     if values["example"]:
         from contextlib import ExitStack
         from importlib.resources import as_file, files
@@ -1708,18 +1719,39 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 cast(list[str], values["candidate"]),
             )
             fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
+            taken: dict[str, bytes] = {}
+
+            def read(path: Path) -> bytes:
+                data = path.read_bytes()
+                taken[hash_bytes(data)] = data
+                return data
+
             if isinstance(registered, IntervalRule):
                 decision = decide_interval(
-                    registered, baseline, candidate, fmt=fmt, previous=previous
+                    registered, baseline, candidate, fmt=fmt, previous=previous, read=read
                 )
             elif isinstance(registered, ChangeRule):
                 decision = decide_change(
-                    registered, baseline, candidate, fmt=fmt, previous=previous
+                    registered, baseline, candidate, fmt=fmt, previous=previous, read=read
                 )
             else:
                 decision = decide_outcomes(
-                    rule, baseline, candidate, fmt=fmt, previous=previous, registered=registered
+                    rule,
+                    baseline,
+                    candidate,
+                    fmt=fmt,
+                    previous=previous,
+                    registered=registered,
+                    read=read,
                 )
+            # Record 0041: a fault in the warning never changes the verdict or the exit status.
+            try:
+                crashes = crash_warning(
+                    registered, decision, lambda item: taken[item.sha256], fmt=fmt
+                )
+                notes = warning_lines(crashes) if crashes else []
+            except Exception:
+                notes = [UNCHECKED]
     # The order is part of the contract: a later failure leaves earlier bytes intact.
     for key in ("json", "markdown"):
         path = cast(str | None, values[key])
@@ -1733,6 +1765,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     content = render_replay(decision, markdown=True) + "\n"
                 else:
                     content = render_markdown(decision)
+                if crashes and key == "markdown":
+                    content = below_verdict(content, crashes)
                 _write(path, content)
             except Exception:
                 raise OutcomeError(text("E19", path=path)) from None
@@ -1746,6 +1780,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             if isinstance(decision, ChangeDecision)
             else render_terminal(decision)
         )
+    if notes:
+        _print(stream_text("\n".join(("", *notes)), sys.stdout))
     return decision.exit_code
 
 
