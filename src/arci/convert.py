@@ -132,6 +132,13 @@ def summary(
         f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
         f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
     ]
+    crashes = sum(row.crash is not None for row in result.rows)
+    if crashes:
+        noun = "1 fail has" if crashes == 1 else f"{crashes} fails have"
+        lines.append(
+            f"Notice: {noun} no answer from promptfoo's judge or assertion, which broke. The rows "
+            "do not show it, so arci verdict reads a wrong answer and cannot warn about it."
+        )
     if versions is not None and result.tool_version not in versions:
         lines.append(f"Notice: {reader} was not tested with {tool} version {version}.")
     lines.extend(escape_terminal(notice) for notice in notices)

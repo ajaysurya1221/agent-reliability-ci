@@ -157,6 +157,20 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## Unreleased
+
+This change adds printed output and changes no rule, stored record or exit status. See
+[record 0041](design/0041-crash-warning.md).
+
+When a round that a verdict used holds failures that ended in an exception instead of a failed
+check, ARCI prints a warning of five lines. It appears after the report of `arci verdict`, on
+`arci check-change` stdout and in `verdict.txt`, as a paragraph in the Markdown of `arci verdict`
+and `arci change-report`, and in its own form in `arci check-judge`. A promptfoo judge that gave no
+grade counts too. Only `arci check-judge` prints it for ERROR. `arci convert --from promptfoo` can
+print one more notice, and the rows it writes keep their bytes. Without such a failure every
+output is as in 3.11.0. A JUnit `<failure>` is still `fail`. Campaigns made by 3.11.0 and earlier
+still verify with the same exit status and JSON report.
+
 ## 3.11.0
 
 [Release record 0040](design/0040-v3.11.0-release.md) adds [local audit diagnostics](recipes/audit.md). The existing check-change defaults, error limits and exit meanings are unchanged. The [experimental launch ledger](recipes/launch-ledger.md) and [research shadow](recipes/low-disagreement-shadow.md) require explicit opt-in. The shadow cannot qualify or promote a change.

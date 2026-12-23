@@ -134,7 +134,9 @@ when assessing a round and before reporting the verdict. A mismatch ends the cam
 The reader loads one results file into memory at a time to hash and parse it.
 
 The default format is pytest JUnit XML. Assertion failures
-count as failures. Skipped tests and setup errors count as errors. Use `--format csv` or
+count as failures. Skipped tests and setup errors count as errors. An exception inside a test,
+such as a judge that is down, counts as a failure too, and ARCI prints a warning when that
+happened ([how to record it as an error](verdict.md#if-the-judge-can-break)). Use `--format csv` or
 `--format jsonl` for rows with `task_id` and `outcome` (`pass`, `fail` or `error`). An optional
 `round` field must agree with the assigned round, including round 0.
 
@@ -215,8 +217,9 @@ not printed for ERROR or when no round was evaluated. It is printed, not sealed,
 ARCI reads the released rule at each complete round end and stops on a decision. Look in
 `discovery/` and `round-NNN/` for each child's result, stdout, stderr and exit status.
 Each complete evaluated round has a sealed decision. `verdict.txt` contains the printed plan,
-verdict, the line that says which tasks it covers, launch record, absolute passes, repeated
-losses, the [per-task warning](#tasks-that-got-worse-on-their-own), conditions and file index.
+verdict, the [warning about exceptions](verdict.md#if-the-judge-can-break) when there is one, the
+line that says which tasks it covers, launch record, absolute passes, repeated losses, the
+[per-task warning](#tasks-that-got-worse-on-their-own), conditions and file index.
 The imported-verdict block describes the result reader. The separate launch record shows
 which commands check-change started. If the terminal table is shortened, the next line after
 the verdict block gives the path to the sealed decision with the full table.

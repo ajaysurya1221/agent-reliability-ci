@@ -113,6 +113,35 @@ arci verdict-rule --tasks base-1.xml --out rule.yaml
 arci verdict rule.yaml --baseline base-1.xml base-2.xml base-3.xml --candidate cand-1.xml cand-2.xml cand-3.xml
 ```
 
+#### If the judge can break
+
+pytest records an exception inside a test as a failure, so ARCI reads a judge that is down as a
+wrong answer. That can hide a worse agent: down for both versions looks like a tie, and down for
+the old version alone looks like a win for the new one. Skip the test when the judge fails, and
+do the check after the `except` block:
+
+```python
+def test_refund(task):
+    answer = agent(task)
+    try:
+        grade = judge(answer)
+    except Exception as error:  # the judge broke, so there is no grade
+        pytest.skip(f"no grade: {error}")
+    assert grade.passed
+```
+
+ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
+100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
+
+If a failure still ended in an exception, ARCI prints a warning with the verdict and says whether a
+PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
+only the exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
+
+ARCI cannot see a judge client that turns an error into `False`, or into `None` when the test only
+does `assert grade`. It also cannot see a test that records a score and asserts nothing: pytest
+calls that test passed, whatever the score. Assert on every grade. See
+[record 0041](../design/0041-crash-warning.md).
+
 ## To claim the error bound
 
 1. Before either evaluated run, register the task list, margin, round cap, pairing, order

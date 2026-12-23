@@ -45,6 +45,9 @@ arci verdict-rule --tasks old.jsonl --out rule.yaml
 arci verdict rule.yaml --baseline old.jsonl --candidate new.jsonl
 ```
 
+If promptfoo's judge gave no grade, the row is still a fail. `arci convert` prints how
+many there are. The converted rows do not show it, so `arci verdict` cannot warn about it.
+
 This is a descriptive verdict. The rule was written after the results existed,
 so the statistical error bound does not apply. ARCI refuses exports that report
 cache hits. If the cache was on and the file shows no hits, conversion succeeds
@@ -83,9 +86,13 @@ ARCI accepts promptfoo exit statuses 0 and 100 and still checks the file.
 Exit status 1 stops the comparison with ERROR. ARCI also refuses a file
 reporting an HTTP status from 400 to 599, since promptfoo can save a partial
 run after a server error. An assertion that throws counts as a failure.
-If the judge breaks inside an assertion, the verdict counts that as a worse
-answer. If your setup can detect that fault, have the command exit 1 to stop
-the comparison.
+If the judge breaks inside an assertion, the verdict counts that as a wrong
+answer. On the old side, or on both, that helps the new version. ARCI prints a
+warning when it counted a model judge that gave no grade or a javascript
+assertion that threw. It does not recognise a Python or other assertion that
+threw ([the limits](../design/0041-crash-warning.md#what-it-cannot-see)). The
+verdict stays as it is. If your setup can detect that fault, have the command
+exit 1 to stop the comparison.
 
 With repeats, promptfoo's `results.repeatStability` reports per-test pass-rate
 ranges. MLflow also has a paired comparison, `mlflow.genai.compare_evaluations`.

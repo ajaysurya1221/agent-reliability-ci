@@ -1,0 +1,132 @@
+# 0041: say when a verdict counted exceptions as wrong answers
+
+Record of 2026-12-23. The maintainer asked for this step after a test found that ARCI 3.11.0
+approves a worse agent when a run breaks in one common way. It changes no verdict, no rule, no
+stored record and no exit status. This record sets no version and authorizes no release.
+
+## The problem
+
+pytest writes an exception raised inside a test body as `<failure>`, the same tag as a failed
+check. ARCI reads `<failure>` as `fail` and never looked at what was raised (record 0015). A judge
+that is down is then a wrong answer.
+
+- If it is down for both versions, the pair is a tie.
+- If it is down only for the old version, a task that the new version passes is a win for it.
+
+Both favour PASS. In the recorded case the old agent is right on 85 of 100 tasks and the new one on
+66. The judge raises on 31 tasks for both, and those are tasks the new agent gets wrong. ARCI read
+54 against 66, printed `VERDICT: PASS (exit 0)` and `errored pairs through round 1: 0`. The case is
+rebuilt in `tests/unit/outcomes/test_crashes.py`.
+
+How often this happens depends on where the outage falls. In simulations of the default rule with a
+new version that loses 19 points and 31 tasks down in each of four rounds, 99.3% of runs passed when
+only the old version was down, and 0.03% when both were down on tasks chosen at random. The
+scripts are not kept in this repository.
+
+ARCI misreads promptfoo exports in the same way. A model judge that returns an error, an empty
+reply or no verdict is a failed assertion there. promptfoo marks it with `metadata.graderError`,
+and ARCI ignored the mark. `arci check-judge` had the gap too: a judge that is down on the same
+tasks in every run looks stable.
+
+The statistics document lists this as condition (e), which ARCI cannot check in general:
+infrastructure failures must be labelled `error`. For these files ARCI can see the evidence and
+said nothing.
+
+## The decision
+
+1. In this record a **crash** is a `fail` for which the file shows that something was raised and no
+   check said no.
+   - JUnit XML as pytest writes it: the message starts with the name of an exception other than
+     `AssertionError` and pytest's own `Failed`, the traceback prints the same exception, and no
+     failed check is printed earlier in the chain, in the group or in the same test. pytest's texts
+     for an async test that did not run, for a pytest-timeout and for a fixture called directly are
+     crashes too. So is a DeepEval metric that reports `score: None` with an error, unless another
+     metric in the same failure has a score.
+   - promptfoo: the row failed and every assertion behind the failure is a `graderError`, or a
+     javascript assertion that threw.
+   - A `<failure>` with a `type` attribute, which pytest never writes, is not a crash. Neither is
+     anything unclear.
+2. `arci verdict` and `arci check-change` print a warning when the rounds they used hold a crash:
+
+   ```text
+   Warning: 62 failures in the rounds used ended in an exception, not in a failed check: 31 in the baseline, 31 in the candidate.
+   ARCI read each one as a wrong answer. If those in the baseline hid right answers and those in the candidate did not, this would not be a PASS at round 1.
+   What broke: stub.GraderCrash (62).
+   An exception can be a fair failure, such as an answer the test could not parse. If a judge, an API or the test setup broke, make the test skip when that happens and start a new comparison.
+   This warning does not change the verdict or the exit status.
+   ```
+
+   For promptfoo the first line says that a failure got no answer from the judge or the assertion,
+   and the fourth says how to stop a comparison when that happens.
+
+3. The second line answers one question with the registered rule itself. For PASS, ARCI replays the
+   used rounds with every crash of the old version as a pass and every crash of the new one as a
+   fail. For BLOCK it is the other way round. The line says what that replay gave, for the crashes
+   ARCI can see, and no more.
+4. `arci verdict` prints the warning after its report, and under the `VERDICT:` line and the scope
+   line of record 0036 in its Markdown. `arci check-change` prints it on stdout and in
+   `verdict.txt` after the verdict's explanation. The Markdown of `arci change-report` has it under
+   the explanation, so that a shortened pull request comment keeps it. These three print nothing
+   for ERROR. `arci check-judge` prints its own form for every verdict. None of the four prints
+   anything without a crash.
+5. For promptfoo, `check-change` and `change-report` read the original export beside the scored
+   rows. The report uses the exports only if each one converts to its verified rows byte for byte. If
+   one is missing or differs, it prints no warning. `arci convert` prints how many fails have no answer. Its rows stay byte for byte as record
+   0020 fixes them, so `arci verdict` on converted rows cannot warn.
+6. Both Markdown forms give counts only. What was raised comes from the user's files, and those
+   reports are posted in public places. The terminal prints at most three names, 80 characters
+   each. A DeepEval error gets a fixed label, because its text is free text.
+7. The warning is computed apart from the decision, from the bytes the decision read. If that
+   fails, `arci verdict` and `check-change` say so in one line, and the verdict, the files and the
+   exit status stay as they are. `change-report` then leaves the warning out.
+
+## Why the one replay is enough
+
+PASS, in every released rule, is monotone: if a result of the old version turns from fail to pass,
+no wealth, floor or limit moves towards PASS. A new version's crash is already a fail, its worst
+value. So the replay is the least favourable of all hidden results, and PASS survives every one of
+them exactly when it survives the replay. BLOCK is the mirror image. The tests check this against
+all combinations of hidden results on small designs, for each kind of rule.
+
+The replay is a statement about these files. It is not a new test, carries no error bound and is
+never used to decide.
+
+## What it cannot see
+
+- Whose fault it was. A judge that answers in prose and an agent that answers in prose can leave
+  the same `JSONDecodeError`. This is why the warning does not relabel anything. A suite whose
+  check is a parser or a validator gets the warning for fair failures as well.
+- An exception that the suite turned into something else: a judge client that returns `False`, or
+  `None` where the test only does `assert grade`; `pytest.fail` or an assertion in an `except`
+  block or inside the client; an exporter that writes `fail`.
+- The base class of an exception. An `AssertionError` subclass with another name is reported, and
+  so is `raise ... from None` after a failed check.
+- A failed check after the 15th member of an exception group. Python prints only the first 15.
+- A few unusual tracebacks, such as an exception whose own text begins with a blank line.
+- A test that records a score and asserts nothing. pytest calls it passed.
+- promptfoo assertions other than model judges and javascript. The `graderError` mark was seen in
+  promptfoo 0.128.0. Earlier versions were not checked for it.
+- The pytest-timeout text was written from memory and not checked against a real file.
+- Files of other tools. `arci convert --from harbor` keeps its own notice about exceptions that
+  Harbor grades. The low-disagreement shadow and the research rules print no warning.
+
+## What this record supersedes
+
+Earlier records are not edited. Read these sentences as amended:
+
+- 0015 and 0038: `arci verdict` on `arci-outcomes/1` rules prints the same text as before. It now
+  also prints item 2 when a used round holds a crash. The outcomes, the digests and the sealed
+  decision stay as recorded there: `<failure>` is still `fail`.
+- 0020, "Faults count as failures in two routes, and the pages say so": they still do, and the
+  output now says so as well.
+- 0019, 0025, 0026, 0030 and 0036, on the bytes of stdout, `verdict.txt` and the report Markdown:
+  unchanged without a crash, and with item 2 added where one was counted.
+
+Campaigns made by 3.11.0 and earlier still verify with `arci change-report` with the same exit
+status and JSON report. Their Markdown gains the warning when their files show a crash.
+
+## What is left open
+
+The warning does not stop a pipeline: the exit status is still 0. Whether ARCI should withhold a
+PASS that depends on crashes is a separate decision, because it reinterprets a documented exit
+status and also stops some good agents whose tests raise on a bad answer.

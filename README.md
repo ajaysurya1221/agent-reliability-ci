@@ -112,7 +112,7 @@ A **task** is one test case. A **round** runs every task once on the old version
 | **BLOCK** | Enough evidence that the drop exceeds your limit. |
 | **INCONCLUSIVE** | The run ended without enough evidence for either decision. |
 
-If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores.
+If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores. A judge that crashes inside a test counts as a wrong answer. After 3.11.0, ARCI [warns about it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break).
 
 <details>
 <summary>Why one test run is not enough</summary>

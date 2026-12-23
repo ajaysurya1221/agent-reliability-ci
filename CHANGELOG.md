@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Say when a verdict counted exceptions as wrong answers. pytest writes an exception inside a
+  test, such as a judge that is down, as a failure. ARCI read it as a wrong answer without a word,
+  so a worse version could get PASS when the judge was down for both versions or only for the old
+  one. `arci verdict` and `arci check-change` now count these failures, name what broke and say
+  whether the PASS or BLOCK depends on them. The change report and the Markdown of `arci verdict`
+  carry the same warning without the names. `check-change` also recognises promptfoo's own mark
+  for a judge that gave no grade, `arci convert` prints how many fails have none, and
+  `arci check-judge` warns about a judge that was down instead of only calling it stable. No
+  verdict, exit code, stored record or rule changes, so a pipeline that reads only the exit code
+  still passes. [Recipe](docs/recipes/verdict.md#if-the-judge-can-break),
+  [design record 0041](docs/design/0041-crash-warning.md)
+
 ## v3.11.0 (2026-12-20)
 
 - Local `arci audit` for saved results. Report repeat disagreement, round and time
