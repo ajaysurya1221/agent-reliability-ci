@@ -9,6 +9,7 @@
 .cov-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:25px 0 14px}
 .cov a,.cov summary {color:inherit;text-underline-offset:4px}
 .cov a {text-decoration:underline}
+#overview .cov .cov-study {font-size:15px;margin:0 0 10px}
 .cov small {font-size:14px;line-height:1.7}
 .cov-chart {margin:0;padding:20px clamp(16px,2vw,32px) 22px;min-width:0;border:1px solid currentColor;
   border-radius:14px;background:var(--sheet,var(--panel));color:inherit}

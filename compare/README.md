@@ -14,7 +14,7 @@ Use the separate synthetic support example for repeated trials, cost estimates a
 
 ## Try the comparison
 
-1. At the top of Compare, switch between **452 shared** and **48 added**. The 18 gains and 18 losses on shared submissions cancel out. June resolved 37 of the 48 issues without an April submission. These records cannot supply a release verdict.
+1. At the top of Compare, switch between **452 shared** and **48 June-only submissions**. The 18 gains and 18 losses on shared submissions cancel out. June resolved 37 of the 48 issues without an April submission. These records cannot supply a release verdict.
 2. In the separate **synthetic support** example, choose **Explore 20 changed tasks**. Inspect `account-restore`. Support A passed three of five attempts and Support B passed none. **Change** is candidate minus baseline in percentage points.
 3. Choose **Replay the decision**. Both versions passed 388 of 445 attempts across five rounds. The recorded rule used the first two rounds (178 pairs) and returned PASS. The rule was chosen after the grades existed, so the result carries no prospective error guarantee.
 4. Try **Compare my runs** with the synthetic [baseline JSONL](fixture/support/baseline.jsonl) and [candidate JSONL](fixture/support/candidate.jsonl). This starts a private comparison without a verdict. Alternatively select **Decision JSON** and inspect the [saved record](fixture/support/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.

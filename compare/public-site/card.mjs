@@ -181,7 +181,7 @@ h1 span {color:#00685e}
 function journalCard() {
   const bytes = path => readFileSync(file(path));
   const art = bytes("press.html").toString("utf8")
-    .replace("Removed<br>instruction","48 added<br>submissions")
+    .replace("Removed<br>instruction","48 June-only<br>submissions")
     .replace(/ srcset="[^"]+" sizes="[^"]+"/g, "")
     .replace(/src="\/(art\/[a-z]+\.webp)"/g, (_, path) =>
       'src="data:image/webp;base64,' + bytes(path).toString("base64") + '"');

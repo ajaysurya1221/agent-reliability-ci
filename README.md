@@ -60,9 +60,11 @@ Compare shows observed changes and can display a decision recorded by the CLI. I
 **Where did the 37 additional resolutions come from?** On SWE-bench Verified, OpenHands resolved 371 of 500 issues in [April](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/24583721908/output.report.json) and 408 in [June](https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/26818006424/output.report.json).
 
 - **452 issues had submissions in both runs.** Each run resolved 371. June gained 18 and lost 18.
-- **48 had no April submission.** June resolved 37 of them. The other 11 remained unresolved.
+- **48 had no April submission.** June resolved 37 of them. The other 11 were unresolved in June.
 
 The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and SDK versions differed. These observations cannot isolate a cause or support a release verdict.
+
+Of the 452 shared submissions, 450 were marked complete in both reports. Empty patches count as submitted and unresolved in this table. [Rebuild the table from the two reports](https://arcievals.com/case-studies/evaluation-coverage/#data) or [cite the study](https://arcievals.com/case-studies/evaluation-coverage/#cite).
 
 ### Audit saved runs
 
@@ -316,6 +318,8 @@ Opt-in, and never the default:
 </details>
 
 ## Learn more
+
+[Verify the evidence](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/EVIDENCE.md) · Reproduction steps, assumptions, limitations and automated checks.
 
 - [Full reference](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/REFERENCE.md): everything this page used to hold, including controlled trials with `arci run`, the gate and its GitHub Action, LangChain agents, the log reader's limits, verdicts and exit codes, and development.
 - [Recipes](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) · [Statistics](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_OUTCOMES.md) · [Studies](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md) · [Neighbouring tools](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md) · [Changelog](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md)

@@ -19,6 +19,7 @@ const lab = "/research/";
 const audit = lab + "agent-evaluation-audit/";
 const evidence = "/evidence/low-disagreement/";
 const deepEval = "/guides/compare-deepeval-results/";
+const study = "/case-studies/evaluation-coverage/";
 const paired = "/guides/compare-llm-evals/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
@@ -41,11 +42,11 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
   assets.set(url, {type, bytes:readFileSync(path)});
 }
 for (const [type, paths] of [
-  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt"]],
+  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE","/art/Newsreader-LICENSE.txt","/robots.txt",study+"recount.py",study+"citation.bib"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
-  ["application/json", [evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
+  ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
   ["text/markdown", [audit+"methods.md"]]
 ]) {
@@ -59,6 +60,15 @@ assert.match(assets.get("/art/Newsreader-LICENSE.txt").bytes.toString(),/SIL OPE
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
 // are intentionally blocked by the document's CSP.
 const site = "https://arcievals.com";
+const sources = JSON.parse(assets.get(study+"manifest.json").bytes);
+assert.equal(sources.url, site+study);
+assert.deepEqual(Object.keys(sources.files).sort(), ["citation.bib","coverage.csv","recount.py"]);
+for (const [name,sha] of Object.entries(sources.files)) {
+  assert.equal(createHash("sha256").update(assets.get(study+name).bytes).digest("hex"),sha);
+}
+assert.equal(assets.get(study+"recount.py").bytes.toString(),
+  readFileSync(new URL("../fixture/recount.py",import.meta.url),"utf8").replaceAll("\r\n","\n"));
+assert.doesNotMatch(html.get(study).toString(), /<script(?! type="application\/ld\+json")/);
 assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\n/).filter(Boolean),
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
@@ -567,10 +577,26 @@ try {
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
       await checkResearchLink(page);
-      if (route === "/case-studies/evaluation-coverage/") {
-        assert(await page.evaluate(() => document.querySelector("article").innerText.includes("353") &&
-          document.querySelector("article").innerText.includes("48 had no April submission") &&
-          !!document.querySelector('a[download][href="coverage.csv"]')));
+      if (route === study) {
+        assert(await page.evaluate(source => {
+          const article = document.querySelector("article");
+          const record = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+          const text = article.textContent;
+          return record["@type"] === "Article" && record.url === source.url &&
+            record.headline === source.title && record.headline === article.querySelector("h1").textContent &&
+            record.author.name === source.author && record.author.url === article.querySelector('[rel="author"]').href &&
+            record.datePublished === article.querySelector("time").dateTime && record.datePublished === source.first_published &&
+            source.reports.every(r => [r.record,r.url].every(url => record.isBasedOn.includes(url) &&
+              [...article.querySelectorAll("a")].some(a => a.href === url))) &&
+            record.isBasedOn.includes(source.optional_april_archive.url) &&
+            ["353","452","450","48 had no April submission","cannot isolate a cause",source.command].every(s => text.includes(s)) &&
+            article.querySelectorAll(".study-table tbody tr").length === 5 &&
+            ["coverage.csv","recount.py","manifest.json","citation.bib"].every(file =>
+              article.querySelector('a[download][href="' + file + '"]')?.offsetHeight);
+        },sources), "Verify the public study, provenance and reproduction links at " + width);
+        await page.click(".study-errors summary");
+        assert(await page.evaluate(() => document.querySelector(".study-errors").innerText.includes("144 records")));
+        await check(route, width);
       }
       if (route === "/") {
         const matrix = await page.evaluate(() => {

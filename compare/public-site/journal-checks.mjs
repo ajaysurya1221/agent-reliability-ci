@@ -34,6 +34,8 @@ export async function checkReveal(page, width, results) {
   assert(await page.evaluate(attempts => document.getElementById("journal-proof")
     .innerText.includes(attempts + " attempts"), attempts), "Use the analysis sample on the homepage");
   assert(await page.evaluate(() => document.querySelectorAll(".cov-matrix i").length === 500 &&
+    document.querySelector('.cov input[value="added"]').labels[0].textContent.trim() === "48 June-only submissions" &&
+    document.querySelector('.cov-study a[href="/case-studies/evaluation-coverage/"]').offsetHeight &&
     document.querySelector(".cov-readout .cov-shared").offsetHeight && !document.querySelector(".cov-readout .cov-added").offsetHeight &&
     document.querySelector('a[href^="mailto:"]').getClientRects().length));
   await page.click('.cov input[value="added"]');

@@ -8,7 +8,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replac
 export const contact = '<!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email Ajay</a><!--/email_off-->' +
   ' · <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>';
 export const results = "https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/";
-export const inputs = ["24583721908", "26818006424"].map((id,i) =>
+export const runIds = ["24583721908", "26818006424"];
+export const inputs = runIds.map((id,i) =>
   `<a href="${results}${id}/output.report.json" target="_blank" rel="noopener noreferrer">${i ? "June" : "April"} report</a>`).join(" · ");
 export const csv = read("fixture/coverage.csv");
 export function observed(text = csv) {
@@ -22,11 +23,14 @@ export function observed(text = csv) {
     assert(["resolved","unresolved","unsubmitted"].includes(a) && ["resolved","unresolved"].includes(b));
     return {id,a,b};
   });
-  const grades = {resolved:"pass",unresolved:"fail",unsubmitted:"error"};
+  // The CSV retains the full roster. Only actual submissions have grade rows.
+  const grades = {resolved:"pass",unresolved:"fail"};
   const parser = runInNewContext(read("data.js") + "\nArciData");
-  const c = parser.compare(...["a","b"].map(k => rows.map(r =>
+  const c = parser.compare(...["a","b"].map(k => rows.filter(r => r[k] !== "unsubmitted").map(r =>
     JSON.stringify({task_id:r.id,outcome:grades[r[k]]})).join("\n")));
   assert.deepEqual([c.taskCount,c.oldPass,c.newPass,c.wins,c.losses,c.ties,c.errors], [500,371,408,18,18,416,48]);
+  assert.deepEqual([c.oldMissing,c.newMissing,c.oldErrors,c.newErrors], [48,0,0,0]);
+  assert.deepEqual([c.oldRate,c.newRate,c.loss], [null,null,null]);
   const group = ({a,b}) => a === "unsubmitted" ? (b === "resolved" ? 4 : 5) :
     a === b ? (a === "resolved" ? 0 : 1) : (b === "resolved" ? 2 : 3);
   const sets = Array.from({length:6}, (_,i) => rows.filter(r => group(r) === i).map(r => r.id));
@@ -35,7 +39,7 @@ export function observed(text = csv) {
   return sets;
 }
 
-export function coverage() {
+export function coverage(study = "https://arcievals.com/case-studies/evaluation-coverage/") {
   const groups = observed();
   const labels = ["Resolved both times","Unresolved both times","Gained","Lost","Newly resolved","Unresolved in June"];
   const list = i => `<details><summary>${groups[i].length} · ${labels[i]}</summary><ul>${groups[i].map(id =>
@@ -49,12 +53,13 @@ export function coverage() {
       <p>ARCI compares saved evaluations task by task. See where a score moved, then test your next change in CI.</p>
       <div class="cov-actions"><button class="btn primary" data-action="import">Compare my results</button>
         <a href="#cov-detail">Inspect the evidence ↓</a></div>
+      <p class="cov-study"><a href="${study}"${study.startsWith("https://") ? ' target="_blank" rel="noopener noreferrer"' : ""}>Read the OpenHands study and reproduce the count</a></p>
       <small>Files stay in this tab. &nbsp; ${contact}</small>
     </div>
     <fieldset class="cov-chart">
       <legend>One square per issue</legend>
       <label><input type="radio" name="cov-view" value="shared" checked>452 shared</label>
-      <label><input type="radio" name="cov-view" value="added">48 added</label>
+      <label><input type="radio" name="cov-view" value="added">48 June-only submissions</label>
       <div class="cov-matrix" aria-hidden="true">${dots}</div>
       <div class="cov-key" aria-hidden="true"><span>Resolved</span><span>Unresolved</span><span><span class="cov-shared">Gained</span><span class="cov-added">Resolved in June</span></span><span>Lost</span></div>
       <div class="cov-readout" aria-live="polite">

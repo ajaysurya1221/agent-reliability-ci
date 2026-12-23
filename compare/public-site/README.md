@@ -85,7 +85,12 @@ review the script diff, update its CSP hash and verify all three generated pages
 before updating their template hashes. Run the browser checks on the output.
 
 The case study at `/case-studies/evaluation-coverage/` serves the reviewed
-`coverage.csv`. Keep the previous task-score download intact for old links.
+`coverage.csv`, a standalone [recount script](../fixture/recount.py),
+`manifest.json` and `citation.bib`. The [article builder](coverage-study.mjs)
+checks the table against the verifier's digest. No build step fetches a report.
+To verify the source, follow the [offline reproduction steps](../../docs/EVIDENCE.md)
+with local copies of both reports. The optional archive checks the error records
+separately. Keep the previous task-score download intact for old links.
 The selection explorer recomputes the reviewed aggregate from the frozen selection inputs and
 checks it against the bundled record. The [research page](research.mjs) and its
 CSV read the two published plugin reports through [a checked loader](plugin-runs.mjs).

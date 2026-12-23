@@ -14,7 +14,8 @@ import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
 import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
 import {fixture, sample} from "../build.mjs";
-import {coverage, csv as coverageCsv, contact, inputs} from "../coverage.mjs";
+import {coverage, contact} from "../coverage.mjs";
+import * as studyPage from "./coverage-study.mjs";
 import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
 import {checkPage} from "../preview-v4/preview.mjs";
@@ -98,7 +99,9 @@ const parser = runInNewContext(read("../data.js") + "\nArciData");
 const archived = parser.compare(...["forge-opus-4.6","forge-gpt-5.4"].map(name =>
   read("../../examples/terminal_bench/" + name + ".jsonl")));
 const {comparison} = fixture();
-files.set(study + "coverage.csv", coverageCsv);
+for (const [file, data] of Object.entries(studyPage.studyFiles(origin + study, maintainer))) {
+  files.set(study + file, data);
+}
 const scores = ["task_id,opus_4_6_passes,gpt_5_4_passes,attempts_per_model"];
 for (const task of archived.tasks) {
   assert.match(task.id, /^[a-z0-9][a-z0-9_.-]*$/i);
@@ -178,7 +181,7 @@ function updateTools(html) {
   return change(html, 'property="og:image" content="https://arcievals.com/social-card.png"',
     'property="og:image" content="https://arcievals.com/art/journal.png"');
 }
-const journal = coverage() + opening(read("press.html")) + compareBand(comparison);
+const journal = coverage(study) + opening(read("press.html")) + compareBand(comparison);
 const tools = Object.values(routes).map(r => r.path);
 for (const [key, route] of Object.entries(routes)) {
   let html = updateTools(original(key)).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
@@ -209,7 +212,9 @@ for (const [key, route] of Object.entries(routes)) {
 }
 
 const articles = {
-  "ai-agent-regression-testing": `<h2>Can I look after each round?</h2>
+  "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
+<p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, all 37 extra resolutions came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
+<h2>Can I look after each round?</h2>
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
@@ -217,9 +222,7 @@ const articles = {
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
 <p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`,
-  "terminal-bench": `<h2 id="data">Reproduce the comparison</h2>
-<p>Open the ${inputs}. Join the union of submitted and incomplete issue IDs. Classify each issue by membership in submitted_ids and resolved_ids. Count an empty patch as submitted and unresolved. Never treat an absent submission as a failed attempt.</p>
-<p><a href="coverage.csv" download>Download all 500 rows (CSV)</a>. This descriptive table includes unsubmitted rows. It is not a graded input for a release decision.</p>`
+  "terminal-bench": ""
 };
 for (const [name, section] of Object.entries(articles)) {
   const route = name === "terminal-bench" ? study : "/guides/" + name + "/";
@@ -246,19 +249,13 @@ for (const [name, section] of Object.entries(articles)) {
     html = pairedGuide(change(html, "</head>", style + "</head>"), table);
   }
   if (route === study) {
-    // Retain the pinned historical shell, with a fresh descriptive article.
-    const title = "How task coverage changes an agent score | ARCI";
-    const description = "Compare OpenHands on SWE-bench Verified. Across 452 shared submissions, 18 issues improved and 18 declined. The other 48 explain the net change.";
-    html = html.replaceAll(html.match(/<title>(.*?)<\/title>/)[1], title)
-      .replaceAll(html.match(/<meta name="description" content="([^"]+)"/)[1], description)
-      .replace(/<h1>[\s\S]*?<\/article>/, `<h1>Why did the score go up?</h1>
-<p class="lede">In two OpenHands runs on SWE-bench Verified, the number of issues resolved rose from 371 to 408 out of 500. The first question is which issues had a submission in each run.</p>
-<h2>452 issues had both submissions</h2>
-<p>353 were resolved both times and 63 remained unresolved. Another 18 were newly resolved and 18 went the other way. Each run resolved 371 in this group. Matching totals conceal different outcomes.</p>
-<h2>48 had no April submission</h2>
-<p>The June run resolved 37 of these and left 11 unresolved. Missing server image errors appear in the April records. We cannot reconstruct a missing attempt or isolate an effect of the SDK. Both runs used Claude Opus 4.7 on different dates.</p>
-<h2>How to check your own results</h2><p>Join on stable task IDs. Report missing grades separately. Inspect both directions of change before choosing a tolerance and running fresh tests. This example supplies no release verdict.</p>
-<a class="cta" href="/">Explore the task groups →</a></article>`);
+    // Keep the pinned historical layout. Only the study receives the new article.
+    html = html.replaceAll(html.match(/<title>(.*?)<\/title>/)[1], studyPage.title)
+      .replaceAll(html.match(/<meta name="description" content="([^"]+)"/)[1], studyPage.description)
+      .replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
+    html = change(html, "</head>", "<style>" + read("coverage-study.css") + "</style>\n</head>");
+    pages.set(route, related(html));
+    continue;
   }
   pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
 }
@@ -362,6 +359,9 @@ for (const [path, originalPage] of pages) {
     page.image = path === research ? url + "selection.png" :
       originalPage.match(/<meta property="og:image" content="([^"]+)"/)[1];
   }
+  if (path === study) {
+    Object.assign(page, {author:maintainer, datePublished:studyPage.date, isBasedOn:studyPage.basedOn});
+  }
   if (path === audit) {
     page.isPartOf.maintainer = paperMaintainer;
     Object.assign(page, {
@@ -384,7 +384,7 @@ for (const [path, originalPage] of pages) {
 <meta name="twitter:card" content="summary_large_image">
 `;
   if (!originalPage.includes('property="og:image:alt"')) {
-    extra += tools.includes(path) ?
+    extra += tools.includes(path) || path === study ?
       '<meta property="og:image:alt" content="OpenHands resolved 37 more issues. The 452 issues with two submissions had 18 gains and 18 losses.">\n' :
       path === research ?
       '<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">\n' :

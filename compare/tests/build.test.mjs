@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import test from "node:test";
+import {studyFiles} from "../public-site/coverage-study.mjs";
 import {csv, observed} from "../coverage.mjs";
 import {build, fixture, canonical} from "../build.mjs";
 
@@ -60,10 +61,36 @@ test("Space identifies the source dataset and social image is 1200 by 630", () =
   assert.match(read("space.md"), /SWE-bench Verified/);
 });
 
+test("the study can be cited and reproduced from two fixed sources offline", () => {
+  const url = "https://arcievals.com/case-studies/evaluation-coverage/";
+  const files = studyFiles(url, {name:"Author"});
+  assert.deepEqual(files, studyFiles(url, {name:"Author"}));
+  const m = JSON.parse(files["manifest.json"]);
+  assert.deepEqual(m.reports.map(r => r.run),["24583721908","26818006424"]);
+  for (const r of m.reports) {
+    assert.match(r.record,/\/blob\/[a-f0-9]{40}\//);
+    assert.match(r.sha256,/^[0-9a-f]{64}$/);
+    assert.ok(r.url.endsWith("/"+r.run+"/output.report.json"));
+  }
+  assert.deepEqual([m.shared_submissions,m.shared_completions],[452,450]);
+  assert.deepEqual(Object.values(m.outcomes),observed().map(ids => ids.length));
+  assert.equal(files["coverage.csv"],csv);
+  assert.equal(files["recount.py"],read("fixture/recount.py"));
+  assert.ok(files["citation.bib"].includes(url));
+  assert.ok(files["citation.bib"].replace(/[{}]/g,"").includes(m.title));
+  for (const [name, digest] of Object.entries(m.files)) {
+    assert.equal(createHash("sha256").update(files[name]).digest("hex"), digest);
+  }
+});
+
 test("coverage keeps absent submissions separate from failed patches", () => {
   const groups = observed();
   assert.deepEqual(groups.map(ids => ids.length),[353,63,18,18,37,11]);
   assert.equal(new Set(groups.flat()).size,500);
+  assert(groups[3].includes("django__django-11265"));
+  assert(groups[2].includes("django__django-10097"));
+  assert(groups[4].includes("django__django-7530"));
+  assert.throws(() => observed(csv.replace(",unsubmitted,",",error,")));
   assert.throws(() => observed(csv.replace(",unsubmitted,",",unresolved,")));
   assert.throws(() => observed(csv + csv.split("\n")[1] + "\n"));
   const page = build();
