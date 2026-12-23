@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {auditViews} from "./audit-views.mjs";
+import {footer, header, theme} from "./shell.mjs";
 
 export const route = "/research/agent-evaluation-audit/";
 export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2.0";
@@ -9,12 +10,12 @@ const site = "https://arcievals.com";
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
 const examples = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/compare/fixture/support";
 const read = file => readFileSync(new URL(file,import.meta.url),"utf8").replaceAll("\r\n","\n");
-const icon = readFileSync(new URL("templates/favicon.png",import.meta.url)).toString("base64");
 const origin = site+route;
 const description = "Compare 72 Terminal-Bench 2.0 submissions across 89 tasks. Explore repeatability, missing grades and what five attempts can reveal about regressions.";
 export const imageAlt = "What five attempts reveal on Terminal-Bench 2.0. Explore 72 submissions, task coverage and disagreement.";
 
 export function auditPage(data) {
+  const icon = readFileSync(new URL("home/favicon.png",import.meta.url)).toString("base64");
   const views = auditViews(data);
   const {receipt,source,tests,pairs,submissions,tasks,aa,structure,verdicts,planning} = data;
   const start = pairs[views.initial];
@@ -51,18 +52,17 @@ export function auditPage(data) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
-<style>${read("../inter.css")}\n${read("research.css")}\n${read("audit.css")}</style>
+<style>
+${theme}${read("prose.css")}${read("research.css")}${read("audit.css")}</style>
 </head><body class="audit">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a class="brand" href="/"><img src="data:image/png;base64,${icon}" width="32" height="32" alt="">ARCI</a>
-<nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a></nav>
-<a href="${repo}">GitHub ↗</a></div></header>
-<main id="main" class="wrap">
-<div class="lead">
-<div><div class="eyebrow"><a href="/research/">Research</a> &nbsp; / &nbsp; Working paper</div>
+${header(route)}
+<main id="main">
+<div class="band">
+<div><p class="kind"><a href="/research/">Research</a> · Working paper</p>
 <h1>${paperTitle}</h1>
 <p>What changes when an agent tries the same task again? Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
-<div class="actions"><a class="primary" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
+<div class="actions"><a class="btn" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
 <p>Each square represents one submission on 89 tasks.</p>
 ${views.histogram()}
@@ -78,13 +78,13 @@ ${views.histogram()}
 </div>
 <p class="fine sample">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
 <div class="contents" role="navigation" aria-label="Sections">
-<a href="#compare"><span>01</span> Compare scores</a><a href="#tasks"><span>02</span> Inspect tasks</a>
-<a href="#rounds"><span>03</span> Check timing</a><a href="#replays"><span>04</span> Replay decisions</a>
-<a href="#methods"><span>05</span> Data &amp; paper</a>
+<a href="#compare">Compare scores</a><a href="#tasks">Inspect tasks</a>
+<a href="#rounds">Check timing</a><a href="#replays">Replay decisions</a>
+<a href="#methods">Data &amp; paper</a>
 </div>
 <noscript>The opening example and tables work offline. Enable JavaScript to switch submissions and explore the replays.</noscript>
 <section id="compare" class="section">
-<div class="eyebrow">01 &nbsp; / &nbsp; Submissions</div><h2>Would a different run change the ranking?</h2>
+<h2>Would a different run change the ranking?</h2><p class="kind">Submissions</p>
 <p><span data-controls hidden>Choose two submissions or browse pairs by score gap. </span>We label the higher score A. Ties share a rank in this snapshot and appear in ID order. The runs can differ in model, tools, dates and task versions.</p>
 <div class="sheet">
 <div data-controls hidden>
@@ -110,7 +110,7 @@ ${views.histogram()}
 </section>
 
 <section id="tasks" class="section">
-<div class="eyebrow">02 &nbsp; / &nbsp; Repeatability</div><h2>Which tasks explain the difference?</h2>
+<h2>Which tasks explain the difference?</h2><p class="kind">Repeatability</p>
 <p>Each tile shows passes out of five for the <a href="#compare">selected pair</a>. Read A on top and B below. An asterisk marks missing grades. <span data-controls hidden>Select a tile or use the arrow keys for details.</span></p>
 <div class="browse legend"><div><span>Passes</span>${[0,1,2,3,4,5].map(x => `<b class="n${x}">${x}</b>`).join("")}</div>
 <label data-controls hidden>Tasks <select id="taskFilter"><option value="all">All 89 tasks</option><option value="changed">Different scores</option><option value="mixed">Both pass and fail within a run</option><option value="errors">Missing grades</option></select></label></div>
@@ -119,7 +119,7 @@ ${views.histogram()}
 </section>
 
 <section id="rounds" class="section">
-<div class="eyebrow">03 &nbsp; / &nbsp; Timing and infrastructure</div><h2>What changed across attempts?</h2>
+<h2>What changed across attempts?</h2><p class="kind">Timing and infrastructure</p>
 <p>Missing grades rose from ${missing[0]} on the first attempt to ${missing[3]} on the fourth, then fell to ${missing[4]} on the fifth. The mean pass rate on graded attempts stayed between <strong>${rate(Math.min(...graded))} and ${rate(Math.max(...graded))}</strong>. Those averages can hide differences across submissions.</p>
 <div class="sheet timing two">
 <div><h3>Missing grades by attempt</h3>
@@ -138,7 +138,7 @@ ${views.histogram()}
 </section>
 
 <section id="replays" class="section">
-<div class="eyebrow">04 &nbsp; / &nbsp; Retrospective replay</div><h2>What could a five-round budget decide?</h2>
+<h2>What could a five-round budget decide?</h2><p class="kind">Retrospective replay</p>
 <p><span data-controls hidden>Choose how far the pass rate could fall before you would block the change. </span>The A → B replay uses the higher score as its baseline. An A/A check compares a submission with itself by splitting its first four attempts per task into two groups of two.</p>
 <p class="note"><strong>Exploratory only.</strong> We chose the direction from the scores and used archived attempts. Margins and budgets here are retrospective. These decisions have no prospective error guarantee and cannot validate a release.</p>
 <div class="sheet">
@@ -157,11 +157,11 @@ ${views.histogram()}
 </section>
 
 <section id="methods" class="section">
-<div class="eyebrow">05 &nbsp; / &nbsp; Reproduction</div><h2>${paperTitle}</h2>
+<h2>${paperTitle}</h2><p class="kind">Reproduction</p>
 <p>${subtitle}.</p>
 <p class="note"><strong>Working paper · Maintained by Ajay Surya Senthilrajan.</strong> AI agents performed the analysis, wrote the code, drafted the paper and reviewed the work. The AI reviewer also wrote the earlier report this study corrects. Independent human review is pending. <a href="${issues}">Corrections are welcome</a>.</p>
 <p>This retrospective study cannot isolate model effects or estimate a failure rate for the industry.</p>
-<div class="actions"><a class="primary" href="paper.pdf" download>Download PDF ↓</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
+<div class="actions"><a class="btn" href="paper.pdf" download>Download PDF ↓</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
 <p class="fine">This page and its downloads name submissions for score comparisons. They show timing checks and self-comparisons in aggregate. The GitHub research archive retains submission-level results for reproduction.</p>
 <p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
@@ -173,6 +173,6 @@ arci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 -
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
 <p class="fine"><a href="${repo}/tree/v3.11.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
-</section></main><footer><a href="/">ARCI</a> · Working paper</footer>
+</section></main>${footer(route)}
 <script>${script}</script></body></html>`;
 }

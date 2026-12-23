@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {readFileSync, writeFileSync} from "node:fs";
+import {writeFileSync} from "node:fs";
 import {pluginRuns} from "./plugin-runs.mjs";
+import {theme} from "./shell.mjs";
 
 assert.deepEqual(process.argv.slice(2), ["--write"]);
 const [{id, rounds}] = pluginRuns();
@@ -19,12 +20,9 @@ async function render(rounds, threshold) {
   const canvas = document.querySelector("canvas");
   const {width, height} = canvas;
   const ctx = canvas.getContext("2d", {alpha:false, willReadFrequently:true});
-  const logo = document.images[0];
-  await logo.decode();
-  if (!(await document.fonts.load("700 48px Inter")).length) throw Error("Missing Inter");
-  const paper = "#fbfaf5", ink = "#10213c", blue = "#135ad5", muted = "#405470";
-  const navy = "#0c203b", grid = "#304966", pale = "#c2d4eb", white = "#ffffff";
-  const mint = "#63e5df", gold = "#ffce72", shade = "#174762";
+  if (!(await document.fonts.load("700 48px 'Libre Franklin'")).length) throw Error("Missing Libre Franklin");
+  // The colours of theme.css. BLOCK is the hot line here, as in the chart on the page.
+  const paper = "#BFE3FF", ink = "#1B1DA8", hot = "#E8360A", warm = "#FFC9B0", panel = "#ffffff", grid = "#B4B5E2";
   const palette = [];
   function ramp(start, end, steps) {
     const rgb = hex => hex.slice(1).match(/../g).map(x => parseInt(x, 16));
@@ -33,10 +31,9 @@ async function render(rounds, threshold) {
       palette.push(a.map((v,i) => Math.round(v + (b[i] - v) * step / steps)));
     }
   }
-  for (const color of [ink, blue, muted]) ramp(paper, color, 22);
-  for (const color of [white, pale, mint, gold, grid, shade]) ramp(navy, color, 20);
-  for (const color of [gold, mint]) ramp(shade, color, 12);
-  for (const color of ["#4493f8","#e0702a"]) ramp("#0d1117", color, 9);
+  ramp(paper, ink, 40);
+  for (const [color, steps] of [[ink, 48], [hot, 40], [warm, 12], [grid, 8]]) ramp(panel, color, steps);
+  for (const color of [hot, ink]) ramp(warm, color, 32);
 
   const indices = new Map();
   function index(r, g, b) {
@@ -75,8 +72,8 @@ async function render(rounds, threshold) {
   }
 
   function text(label, x, y, size, color, weight = 620, align = "left") {
-    ctx.font = weight + " " + size + "px Inter";
-    ctx.letterSpacing = (-size * .035) + "px";
+    ctx.font = weight + " " + size + "px 'Libre Franklin'";
+    ctx.letterSpacing = (-size * (size > 40 ? .042 : .02)) + "px";
     ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.fillText(String(label), x, y);
@@ -93,39 +90,38 @@ async function render(rounds, threshold) {
   const base = () => {
     ctx.fillStyle = paper;
     ctx.fillRect(0,0,width,height);
-    ctx.drawImage(logo, 36, 25, 44, 44);
-    text("ARCI", 91, 59, 32, ink, 820);
-    text("Research", 199, 57, 23, muted);
-    ctx.fillStyle = pale;
-    ctx.fillRect(179, 33, 2, 28);
-    text("arcievals.com/research/", 924, 55, 23, blue, 680, "right");
-    text("Why ARCI blocked a plugin change", 34, 125, 52, ink, 765);
-    ctx.fillStyle = navy;
-    ctx.beginPath();
-    ctx.roundRect(34, 154, 892, 314, 22);
-    ctx.fill();
-    ctx.fillStyle = grid;
-    ctx.fillRect(277, 184, 2, 234);
-    text("Claude Code plugin · v1 vs v3", 36, 511, 23, ink, 680);
-    text("One recorded run · " + tasks + " tasks", 924, 511, 22, muted, 570, "right");
+    text("ARCI", 34, 57, 42, ink, 900);
+    text("Research", 146, 57, 23, ink, 600);
+    text("arcievals.com/research/", 926, 57, 23, ink, 700, "right");
+    text("Why ARCI blocked a plugin change", 33, 126, 53, ink, 800);
+    ctx.fillStyle = panel;
+    ctx.fillRect(34, 154, 892, 314);
+    ctx.fillStyle = ink;
+    ctx.fillRect(257, 178, 2, 266);
+    text("Claude Code plugin · v1 vs v3", 34, 511, 23, ink, 700);
+    text("One recorded run · " + tasks + " tasks", 926, 511, 22, ink, 500, "right");
     for (const tick of [0,20,threshold,60]) {
-      ctx.fillStyle = grid;
-      if (tick !== threshold) ctx.fillRect(343,y(tick),553,1.5);
-      text(tick,330,y(tick)+7,20,pale,570,"right");
+      ctx.fillStyle = tick ? grid : ink;
+      if (tick !== threshold) ctx.fillRect(343,Math.round(y(tick)),553,2);
+      text(tick,330,y(tick)+7,20,ink,600,"right");
     }
-    text("Round", 331, 446, 18, pale, 570, "right");
+    text("Round", 331, 446, 18, ink, 600, "right");
   };
   base();
   const background = ctx.getImageData(0,0,width,height);
   function draw(i, progress, pulse = 0) {
     ctx.putImageData(background,0,0);
     const row = rounds[i];
-    const color = row.block >= threshold ? gold : mint;
-    text("Round " + row.round, 62, 218, 32, white, 690);
-    text(row.pairs + " pairs", 63, 249, 21, pale, 530);
-    text("BLOCK score", 63, 310, 21, pale);
-    text(row.block.toFixed(2), 60, 368, 59, color, 715);
-    text(i === rounds.length - 1 ? row.verdict : "CONTINUE", 63, 432, 23, color, 735);
+    const crossed = row.block >= threshold;
+    text("Round " + row.round, 62, 215, 34, ink, 800);
+    text(row.pairs + " pairs", 63, 246, 21, ink, 500);
+    text("BLOCK score", 63, 304, 21, ink, 600);
+    text(row.block.toFixed(2), 60, 361, 62, ink, 900);
+    if (crossed) {
+      ctx.fillStyle = hot;
+      ctx.fillRect(62, 386, 162, 52);
+      text(row.verdict, 74, 426, 39, panel, 900);
+    } else text("CONTINUE", 63, 424, 25, ink, 800);
     const line = new Path2D();
     for (let j = 0; j <= i; j++) line.lineTo(x(j), y(rounds[j].block));
     // Reveal a connecting line only. Scores, verdicts and marked observations
@@ -138,32 +134,34 @@ async function render(rounds, threshold) {
     const area = new Path2D(line);
     area.lineTo(end,y(0));
     area.lineTo(x(0),y(0));
-    const fill = ctx.createLinearGradient(0,y(60),0,y(0));
-    fill.addColorStop(0,shade); fill.addColorStop(1,navy);
-    ctx.fillStyle = fill;
+    ctx.fillStyle = warm;
     ctx.fill(area);
-    ctx.fillStyle = gold;
-    for (let left = 343; left < 890; left += 16) ctx.fillRect(left,y(threshold)-1,9,2);
-    text("Threshold " + threshold, 351, y(threshold)-13, 21, gold, 680);
-    ctx.strokeStyle = mint;
-    ctx.lineWidth = 5;
+    ctx.fillStyle = ink;
+    for (let left = 343; left < 890; left += 12) ctx.fillRect(left,y(threshold)-2,4,4);
+    text("Stop at " + threshold, 351, y(threshold)-14, 23, ink, 800);
+    ctx.strokeStyle = hot;
+    ctx.lineWidth = 6;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke(line);
     rounds.forEach((r,j) => {
-      text(r.round, x(j), 446, 19, j === i ? color : pale, j === i ? 780 : 520, "center");
+      text(r.round, x(j), 446, 19, ink, j === i ? 900 : 500, "center");
       if (j > i) return;
       const radius = j === i ? 10 : 5;
       if (j === i && pulse > 0) {
         ctx.globalAlpha = pulse * .32;
-        point(x(j), y(r.block), 22 - 7 * pulse, color);
+        point(x(j), y(r.block), 22 - 7 * pulse, hot);
         ctx.globalAlpha = 1;
       }
-      point(x(j), y(r.block), radius+2, navy);
-      point(x(j), y(r.block), radius, j === i ? color : mint);
+      point(x(j), y(r.block), radius+3, panel);
+      point(x(j), y(r.block), radius, hot);
     });
-    if (i >= 9) text(rounds[9].block.toFixed(2), x(9)+17, y(rounds[9].block)+43, 22, white, 650, "center");
-    if (i === 10) text(row.block.toFixed(2), x(i)-18, y(row.block)+14, 24, gold, 720, "right");
+    if (i >= 9) text(rounds[9].block.toFixed(2), x(9)+17, y(rounds[9].block)+43, 22, ink, 700, "center");
+    if (i === 10) {
+      ctx.fillStyle = panel; // keeps the grid line out of the number
+      ctx.fillRect(x(i)-100, y(row.block)-12, 82, 24);
+      text(row.block.toFixed(2), x(i)-18, y(row.block)+10, 28, ink, 900, "right");
+    }
   }
   rounds.forEach((_,i) => {
     if (i) {
@@ -243,10 +241,7 @@ const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND
 try {
   const page = await browser.newPage();
   await page.send("Network.setBlockedURLs",{urls:["http://*","https://*"]});
-  const font = readFileSync(file("../inter.css"),"utf8");
-  const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
-  const html = `<!doctype html><meta charset="utf-8"><style>${font}</style>
-  <img src="data:image/svg+xml;base64,${logo}"><canvas width="960" height="540"></canvas>`;
+  const html = `<!doctype html><meta charset="utf-8"><style>${theme}</style><canvas width="960" height="540"></canvas>`;
   await page.goto("data:text/html;base64,"+Buffer.from(html).toString("base64"));
   const animation = await page.evaluate(render,rounds,threshold);
   assert.deepEqual(page.consoleErrors(),[]);

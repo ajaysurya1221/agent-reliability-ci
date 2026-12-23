@@ -23,9 +23,9 @@ arci verdict-rule --tasks baseline.xml --out rule.yaml</code></pre>
 <pre tabindex="0"><code>arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json</code></pre>
 <aside><p><strong>Expect a descriptive BLOCK and exit code 1.</strong> The rule was written after these results existed. The verdict carries no prospective error guarantee. This example checks the wiring of the comparison.</p></aside>
 <p>Check the first two lines of the result.</p>
-<pre tabindex="0"><code>Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.
+<pre class="wrap"><code>Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.
 VERDICT: BLOCK (exit 1)</code></pre>
-<p>The JSON file contains counts for all 20 tasks. To replay the round summary, open <a href="/">ARCI Compare</a>, select <strong>Compare my results</strong>, then <strong>Decision JSON</strong>. Choose <code>decision.json</code> and select <strong>Inspect decision</strong>. The file stays in this tab. Use the CLI for raw XML.</p>
+<p>The JSON file contains counts for all 20 tasks. To replay the round summary, open <a href="/">ARCI Compare</a>, choose <strong>Open two result files</strong>, then <strong>Decision JSON</strong>. Choose <code>decision.json</code> and select <strong>Inspect decision</strong>. The file stays in this tab. Use the CLI for raw XML.</p>
 
 <h2>What to check in your own reports</h2>
 <ul>

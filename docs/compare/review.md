@@ -1,6 +1,6 @@
 # Review a model change
 
-Open the [sample decision](https://arcievals.com/#memo) or read its
+Open the [sample decision](https://arcievals.com/compare/#memo) or read its
 [inputs and calculations](sample.md). The example uses synthetic support
 tasks and fictional prices. You can reproduce it without sharing your logs.
 

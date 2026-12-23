@@ -1,10 +1,9 @@
 // All plotted values and downloadable rows come from the two checked reports.
-import {createHash} from "node:crypto";
-import {readFileSync} from "node:fs";
 import {pluginRuns} from "./plugin-runs.mjs";
 import {paperTitle,route as audit} from "./audit.mjs";
+import {auditViews} from "./audit-views.mjs";
+import {footer, hash as digest, header, read, theme} from "./shell.mjs";
 
-const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const runs = pluginRuns();
 const names = ["Instruction removed", "Word limit added"];
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
@@ -32,11 +31,11 @@ function rows({id, rounds}, index) {
     </table></div><a href="${report(index)}">Original report on GitHub ↗</a></details>`;
 }
 
-export function researchPage() {
+export function researchPage(submissions) {
   const title = "AI agent regression testing research and recorded runs | ARCI";
   const description = "Explore 72 Terminal-Bench submissions, replay two Claude Code edits round by round and examine the evidence behind ARCI’s release checks.";
   const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js");
-  const hash = createHash("sha256").update(script).digest("base64");
+  const hash = digest(script);
   const first = runs[0].rounds;
   return `<!doctype html>
 <html lang="en"><head>
@@ -58,35 +57,34 @@ export function researchPage() {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The BLOCK score crossed 40 in round 11 of a recorded six-task Claude Code plugin comparison.">
 <meta name="twitter:card" content="summary_large_image">
-<style>${read("../inter.css")}\n${read("research.css")}</style>
+<style>
+${theme}${read("prose.css")}${read("research.css")}</style>
 </head><body class="research">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar">
-<a class="brand" href="/"><img src="/favicon.png" width="32" height="32" alt="">ARCI</a>
-<nav aria-label="Analysis"><a href="/">Compare</a><a href="/switch/">Switch</a><a href="/plan/">Plan</a><a href="/research/" aria-current="page">Research</a></nav>
-<a href="${repo}">GitHub ↗</a></div></header>
-<main id="main" class="wrap">
-<div class="research-cover">
+${header("/research/")}
+<main id="main">
+<div class="band">
 <div>
-<h1>How reliable are <em>AI agent tests?</em></h1>
+<h1>How reliable are AI agent tests?</h1>
 <p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was 14.58%.</p>
 <p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
-<a href="${audit}">Explore the study <span aria-hidden="true">→</span></a>
+<a class="btn" href="${audit}">Explore the study</a>
 <a href="${audit}paper.pdf">Read the paper (PDF)</a>
 </div>
 </div>
 <figure>
-<img src="/research/field-notes.webp" alt="" width="940" height="627" fetchpriority="high">
-<figcaption><a href="${audit}">${paperTitle}</a> · Working paper</figcaption>
+<figcaption>Pass rates across 72 submissions</figcaption>
+${auditViews(submissions).histogram()}
+<p>Each square is one submission on 89 tasks. From <a href="${audit}">${paperTitle}</a>, a working paper.</p>
 </figure>
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
-<a href="#recording"><span>01</span> Replay a check</a>
-<a href="#method"><span>02</span> The stopping rule</a>
-<a href="#trials"><span>03</span> Registered study</a>
-<a href="#simulations"><span>04</span> Simulations</a>
-<a href="#run-local"><span>05</span> Try it locally</a>
+<a href="#recording">Replay a check</a>
+<a href="#method">The stopping rule</a>
+<a href="#trials">Registered study</a>
+<a href="#simulations">Simulations</a>
+<a href="#run-local">Try it locally</a>
 </div>
 <section id="recording" aria-labelledby="recording-title">
 <div class="recording-head">
@@ -105,16 +103,12 @@ export function researchPage() {
 <span class="threshold">Decision threshold</span>
 <span id="unused">Unused rounds</span>
 <svg viewBox="0 0 760 240" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffad79" stop-opacity=".32"/><stop offset="1" stop-color="#ffad79" stop-opacity=".02"/></linearGradient>
-    <linearGradient id="cool" x2="0" y2="1"><stop stop-color="#99e2d2" stop-opacity=".32"/><stop offset="1" stop-color="#99e2d2" stop-opacity=".02"/></linearGradient>
-  </defs>
-  <polygon id="blockArea" points="0,240 ${trend(first,"block",20,760,240)} 400,240" fill="url(#warm)"/>
-  <polygon id="passArea" points="0,240 ${trend(first,"pass",20,760,240)} 400,240" fill="url(#cool)"/>
-  <path d="M0 0H760M0 160H760M0 240H760" stroke="#536d60" fill="none"/>
-  <path d="M0 80H760" stroke="#fff6e6" stroke-dasharray="5 4"/>
-  <polyline id="blockLine" points="${trend(first,"block",20,760,240)}" stroke="#ffad79" />
-  <polyline id="passLine" points="${trend(first,"pass",20,760,240)}" stroke="#99e2d2" stroke-dasharray="5 4"/>
+  <polygon id="blockArea" points="0,240 ${trend(first,"block",20,760,240)} 400,240"/>
+  <polygon id="passArea" points="0,240 ${trend(first,"pass",20,760,240)} 400,240"/>
+  <path d="M0 0H760M0 160H760M0 240H760"/>
+  <path class="limit" d="M0 80H760"/>
+  <polyline id="blockLine" points="${trend(first,"block",20,760,240)}"/>
+  <polyline id="passLine" points="${trend(first,"pass",20,760,240)}"/>
 </svg>
 <span id="marks" aria-hidden="true"></span><i id="cursor"></i><i id="blockDot"></i><i id="passDot"></i>
 ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n}</span>`).join("")}
@@ -128,7 +122,7 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 </div>
 </div>
 <div class="result" aria-live="polite" aria-atomic="true">
-<span id="counter" class="eyebrow">Round 11 of 20</span>
+<span id="counter">Round 11 of 20</span>
 <strong id="verdict" data-state="BLOCK">BLOCK</strong>
 <p id="why">The edit showed evidence of a drop beyond 10 points. The BLOCK score rose from 35.98 to 57.37, crossing 40 with nine rounds left.</p>
 <dl><div><dt>Task pairs</dt><dd id="pairs">66</dd></div>
@@ -141,7 +135,7 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 </section>
 
 <section class="detail" id="edits">
-<div><div class="eyebrow">01 &nbsp; / &nbsp; Field notes</div><h2>What changed?</h2></div>
+<div><h2>What changed?</h2><p class="kind">Field notes</p></div>
 <div>
 <h3>Submission coverage</h3>
 <p>OpenHands resolved 37 more issues on SWE-bench Verified. Each run resolved 371 on the shared set. <a href="/case-studies/evaluation-coverage/">Reproduce the comparison from the two reports</a>.</p>
@@ -155,7 +149,7 @@ ${runs.map(rows).join("")}
 </div></section>
 
 <section class="detail" id="method">
-<div><div class="eyebrow">02 &nbsp; / &nbsp; Released method</div><h2>Why 40?</h2></div>
+<div><h2>Why 40?</h2><p class="kind">Released method</p></div>
 <div><p>Before testing, the maintainer chose how much performance could fall on average. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
 <p>At the default settings, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
 <p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh, independent trials with stable task probabilities. The software cannot verify those assumptions.</p>
@@ -163,7 +157,7 @@ ${runs.map(rows).join("")}
 </div></section>
 
 <section class="detail" id="trials">
-<div><div class="eyebrow">03 &nbsp; / &nbsp; Registered study</div><h2>What did two suites detect?</h2></div>
+<div><h2>What did two suites detect?</h2><p class="kind">Registered study</p></div>
 <div>
 <p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison the researchers resampled results from two baseline models. How often did the opt-in interval rule detect a planted five-point drop in five rounds?</p>
 <div class="bars" aria-label="BLOCK decisions out of 400 draws for each suite size">
@@ -173,7 +167,7 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 </div></section>
 
 <section class="detail" id="simulations">
-<div><div class="eyebrow">04 &nbsp; / &nbsp; Research only</div><h2>When agents rarely disagree</h2></div>
+<div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
 <div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time versus 42.33% for raw agentstats K10. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
 <p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, fitted K10 missed its error targets. Powered confirmation and independent qualification on real agents are still pending.</p>
 <p>Bellman averaged over 20 launches in 11 settings. A separate experimental ledger caps any <em>K</em> consecutive admitted campaigns at <strong>20K + 60</strong> outer command launches on one trusted, persistent POSIX runner with serialized campaigns. It counts failed attempts. It cannot cap model calls or dollars inside a command.</p>
@@ -182,12 +176,12 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 </section>
 
 <section class="detail" id="run-local">
-<div><div class="eyebrow">05 &nbsp; / &nbsp; Reproduction</div><h2>Run a check locally</h2></div>
+<div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. It deliberately breaks the candidate. Expect BLOCK and exit code 1. No model calls are needed.</p>
 <pre>pip install agent-reliability-ci==3.11.0
 arci check-change --example</pre>
 <p><a href="https://pypi.org/project/agent-reliability-ci/3.11.0/">Python package</a> · <a href="${repo}/tree/v3.11.0">Release source</a> · <a href="${repo}/blob/v3.11.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>
-</main><footer><a href="/">ARCI</a> · Agent Reliability CI</footer>
+</main>${footer("/research/")}
 <script>${script}</script></body></html>`;
 }

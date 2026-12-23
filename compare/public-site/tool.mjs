@@ -1,0 +1,173 @@
+// Compare, Switch and Plan are one application with three addresses. It comes from a pinned
+// template. The changes below are exact: each one must match once, or the build stops.
+import assert from "node:assert/strict";
+import {sample} from "../build.mjs";
+import {footer, hash, header, read, theme} from "./shell.mjs";
+import {identity} from "./home/home.mjs";
+
+export function change(html, key, replacement) {
+  assert.equal(html.split(key).length, 2, "Expected a single insertion point: " + key.slice(0, 72));
+  return html.replace(key, () => replacement);
+}
+const swap = (text, pairs) => pairs.reduce((out, [from, to]) => change(out, from, to), text);
+
+const study = "/case-studies/evaluation-coverage/";
+const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
+const title = "Compare two AI agent test runs in your browser | ARCI";
+const description = "Open the results of your old and new version side by side. See which tasks got better or worse and which grades are missing. The files stay on your computer.";
+
+// The page opens on the tool. The worked example comes second.
+const opening = `<div class="band">
+   <h1>See which tasks got better or worse</h1>
+   <div class="deck">
+    <p>Open the results of the old version and the new version. ARCI matches them task by task and shows what changed.</p>
+    <div class="go"><button class="btn primary" data-action="import">Open two result files</button>
+    <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
+    <small>The files stay on your computer. No account.</small>
+   </div>
+  </div>
+  `;
+const after = `<section class="after" aria-label="After the comparison">
+   <div><h2>Then test the change itself</h2>
+    <p>Saved results show what changed. They do not show whether a drop is real or an unlucky run. ARCI can run both versions again on the same tasks and answer: ship, stop, or not enough evidence yet.</p>
+    <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
+   <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
+    <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved, and all 37 extra solves came from tasks the earlier run never handed in.</p>
+    <p><a href="${study}" data-leaves>Read the case study</a></p></div>
+  </section>`;
+
+// The result screens use plain names for the two sides.
+const words = [
+  ['readRows(oldText, "Baseline")', 'readRows(oldText, "Old version")'],
+  ['readRows(newText, "Candidate")', 'readRows(newText, "New version")'],
+  ['local ? ["Baseline", "Candidate"]', 'local ? ["Old version", "New version"]'],
+  ["`Baseline missing ${c.oldMissing}, errored ${c.oldErrors}. Candidate missing", "`Old version missing ${c.oldMissing}, errored ${c.oldErrors}. New version missing"],
+  ["A loss pairs a baseline success with a candidate failure.", "A loss is a pair where the old version passed and the new one failed."],
+  ['local ? "Baseline " :', 'local ? "Old version " :'],
+  ['"   →   Candidate "', '"   →   New version "'],
+  ["`Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has", "`The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has"],
+  ['"No candidate passes"', '"New version never passed"'],
+  ["`${trials / comparison.roundCount} tasks · ", '`${trials === comparison.roundCount ? "1 task" : trials / comparison.roundCount + " tasks"} · '],
+  ['" had a candidate failure."', '" failed with the new version."'],
+  ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
+];
+// The picture people download from the share dialog follows the site's colours.
+const picture = [
+  ['"px Inter, sans-serif"', `"px 'Libre Franklin', sans-serif"`],
+  ["g.roundRect(x, y, w, h, radius)", "g.rect(x, y, w, h)"],
+  ['const blue = "#135ad5", ink = "#101b33", quiet = "#475569", orange = "#b23e0b";', 'const blue = "#1B1DA8", ink = blue, quiet = blue, orange = "#E8360A";'],
+  ['g.fillStyle = "#f6f9ff";', 'g.fillStyle = "#BFE3FF";'],
+  ['line("ARCI", 135, 88, 38, 790, ink);', 'line("ARCI", 62, 88, 44, 900, ink);'],
+  ['rect(64, 321, 1072, 91, "#e3edff");', 'rect(64, 321, 1072, 91, "#ffffff");'],
+  ['orange : change > 0 ? blue : "#dde5f0", 6)', 'orange : change > 0 ? blue : "#ffffff")'],
+  ['change ? "#ffffff" : "#64748b"', 'change ? "#ffffff" : ink'],
+  ['rect(64, 507, 1072, 2, "#d8e1ef", 1);', 'rect(64, 507, 1072, 3, ink);']
+];
+
+function program(source, routes) {
+  const logo = source.match(/ {4}\/\/ Use the geometry from docs\/assets\/mark\.svg[\s\S]*?g\.stroke\(\);\n/)[0];
+  return swap(source, [
+    // The tool moved from the front page to its own address.
+    ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
+    [routes.overview.title, title], [routes.overview.description, description],
+    ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
+      'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
+    ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
+    ["  const url = siteRoot;\n", '  const url = siteRoot + "compare/";\n'],
+    ['  $("home").onclick = event => navigate(event, "overview");\n', ""],
+    // Keep the visible text of each task as its accessible name, with extra detail separate.
+    ['row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");',
+      'row.setAttribute("aria-description", note(t) + ". Inspect trials");'],
+    // The saved DeepEval example supplies a single round.
+    ["${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied", '${plural(r.taskCount, "task")} · ${plural(r.suppliedRounds, "round")} supplied'],
+    // Leaving the tools clears tab-local results on pagehide. The Switch model tracks both imports
+    // (including decision-only replays) and manual values, even when another view hides them.
+    ["  function update() {", `  function update() {
+    const resultFields = ["oldRate", "newRate", "trials", "oldPass", "newPass"];
+    const protect = local || (manual && rows.some(row =>
+      resultFields.some(key => String(row[key] ?? "").trim() !== "")));
+    for (const link of document.querySelectorAll("[data-leaves]")) {
+      if (protect) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = "Opens in a new tab to keep your results here";
+      } else for (const name of ["target", "rel", "title"]) link.removeAttribute(name);
+    }`],
+    // Each option of a command stays in one piece when the line wraps.
+    ["  function command(text) {", `  function pieces(text) {
+    return text.split(/( (?=--)|\\n)/).map(part => {
+      if (part === " " || part === "\\n") return part;
+      const piece = document.createElement("span");
+      piece.textContent = part;
+      return piece;
+    });
+  }
+  function command(text) {`],
+    ["    code.textContent = text;", "    code.replaceChildren(...pieces(text));"],
+    ["  return {command, download, prepare};", "  return {command, download, pieces, prepare};"],
+    ["    get('command').textContent = result.command || '';", "    get('command').replaceChildren(...ArciShare.pieces(result.command || ''));"],
+    [logo, ""], ...picture, ...words,
+    ["{{SAMPLE}}", sample()]
+  ]);
+}
+
+const markup = [
+  ['<div class="comparison">', opening + '<div class="comparison">'],
+  [/<h1 id="headline">.*?<\/h1>/, '<h2 id="headline">A worked example: <span>equal totals, 20 changed tasks</span></h2>'],
+  [/<p id="intro">.*?<\/p>/, '<p id="intro">An invented support agent tried 89 tasks, five times each. Both versions passed 388 of 445 tries. The total hides what broke. Choose a task to see all its tries.</p>'],
+  ["<small>Baseline</small>", "<small>Old version</small>"], ["<small>Candidate</small>", "<small>New version</small>"],
+  [/<button class="btn" data-action="import">(?:(?!<\/button>).)*Compare your eval results<\/button>/, '<button class="btn demo-only" data-action="share">Share this example</button>'],
+  ['  <p class="privacy">Files are read locally in this tab.</p>\n', ""],
+  ["then open them in <strong>Compare your eval results</strong>", "then choose <strong>Open two result files</strong>"],
+  ["Baseline · old.jsonl ↓", "Old version · old.jsonl ↓"], ["Candidate · new.jsonl ↓", "New version · new.jsonl ↓"],
+  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The tries of this invented example are paired by their order in the files. Another order could change the pair counts, not the task scores.</p>'],
+  ["Change is candidate minus baseline in percentage points (pp).", "Change is the new version minus the old one, in percentage points (pp)."],
+  ["<label>Baseline<input", "<label>Old version<input"], ["<label>Candidate<input", "<label>New version<input"],
+  ['<button class="btn" data-action="import">Open another file</button></div>', '<button class="btn" data-action="import">Open another file</button><button class="btn demo-only" data-action="share">Share this example</button></div>'],
+  // Each view gets the same page heading: a claim on the left, what to do on the right.
+  ['<div class="sw-head">\n  <div><h1>Estimate model <span>switching costs</span></h1>\n  <p>', '<div class="sw-head band">\n  <h1>Estimate model switching costs</h1>\n  <div class="deck"><p>'],
+  ["Compare LLM request prices and the cost of failures by workflow. Your inputs stay in this browser.</p></div>",
+    "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow. Your inputs stay in this browser.</p>"],
+  ["Use my saved runs</button>\n</div>", "Use my saved runs</button></div>\n</div>"],
+  [/<h1>Plan an AI agent <span>regression test<\/span><\/h1>\s*<p class="pl-intro">(.*?)<\/p>/, (_, text) => `<div class="band"><h1>Plan an AI agent regression test</h1><div class="deck"><p class="pl-intro">Find out how many test runs you need before you start. Enter your number of tasks and the drop you want to catch. ${text}</p></div></div>`],
+  // Both alternative panels need their own level-two heading below the Plan title.
+  ["<h3>What drop should the test catch?</h3>", "<h2>What drop should the test catch?</h2>"],
+  ["<h3>Test one group from Switch</h3>", "<h2>Test one group from Switch</h2>"],
+  // The private session strip also holds the export button.
+  ['Clear &amp; return to demo</button></div>', 'Clear &amp; return to demo</button><button class="txt" data-action="share"><span id="shareLabel">Share</span></button></div>'],
+  ['href="https://arcievals.com/#memo"', 'href="https://arcievals.com/compare/#memo"'], [">arcievals.com/#memo<", ">arcievals.com/compare/#memo<"],
+  ['01 &nbsp; / &nbsp; Your numbers', 'Your numbers'], ['02 &nbsp; / &nbsp; Sample report', 'Sample report'],
+  // Without JavaScript only the headings and the way to the guides stay.
+  ["#overview>:not(.comparison),.comparison>:not(.hero)", ".band button,#overview>:not(.band,.after)"],
+  ["#switch>:not(.sw-head),.sw-head button,#plan>:not(h1,.pl-intro)", "#switch>:not(.sw-head),#plan>:not(.band)"],
+  ["  .comparison{display:block}\n", ""]
+];
+const offline = {
+  overview:'This tool reads your files with JavaScript, on your own computer. Turn JavaScript on to use it, or <a href="/guides/compare-llm-evals/">read how to compare two runs</a>.',
+  switch:"Turn JavaScript on to use this tool. By hand: subtract the extra cost of handling failures from the monthly savings on model requests.",
+  plan:"Turn JavaScript on to use this tool. By hand: for N tasks and R rounds, budget N × (2R + 1) task attempts including discovery."
+};
+
+export function toolPage(template, key, routes) {
+  const path = paths[key];
+  const source = template.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = program(source, routes);
+  let html = change(template, "sha256-" + hash(source), "sha256-" + hash(script));
+  html = change(html, source, script);
+  for (const [from, to] of markup) {
+    const found = typeof from === "string" ? html.split(from).length - 1 : [...html.matchAll(new RegExp(from, "g"))].length;
+    assert.equal(found, 1, "Expected one match: " + from);
+    html = html.replace(from, typeof to === "string" ? () => to : to);
+  }
+  const [head, body] = html.split("</head>");
+  return head.replaceAll(routes.overview.title, title).replaceAll(routes.overview.description, description)
+    .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
+    .replaceAll('"https://arcievals.com/"', '"https://arcievals.com' + path + '"')
+    .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + identity + "</script>")
+    .replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + read("tool.css") + "</style>") + "</head>" + body
+    .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
+    .replace(/<section class="reading"[\s\S]*?<\/section>\n(?=<\/main>)/, () => after + "\n")
+    .replace(/<footer class="wrap">[\s\S]*?<\/footer>/, () => footer(path))
+    .replace(/<noscript>Enable JavaScript[\s\S]*?<\/noscript>/, () => "<noscript><p>" + offline[key] + "</p></noscript>")
+    .replace('<main class="wrap"', "<main");
+}

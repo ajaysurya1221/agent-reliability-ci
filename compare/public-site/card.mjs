@@ -1,59 +1,65 @@
-// Regenerate with Node 22+, local Chrome and the same Git history as browser-checks.mjs.
+// Draws the link previews and the site icon with local Chrome, in the look of the site.
 // PNG encoding and rasterization vary by platform. The checked-in files are deployment inputs.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {observed} from "../coverage.mjs";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
-import {displayFaces} from "./journal.mjs";
 import {paperTitle} from "./audit.mjs";
 import {reports} from "./deepeval.mjs";
+import {homePage} from "./home/home.mjs";
+import {read, theme} from "./shell.mjs";
 
-const card = process.argv[3] ?? "journal";
-assert(process.argv[2] === "--write" && process.argv.length <= 4 && ["selection", "research", "audit", "journal", "deepeval"].includes(card),
-  "Usage: node compare/public-site/card.mjs --write [selection|research|audit|journal|deepeval]");
 const file = path => new URL(path, import.meta.url);
-const font = readFileSync(file("../inter.css"), "utf8");
-const logo = readFileSync(file("../../docs/assets/mark.svg")).toString("base64");
-const header = title => `<!doctype html><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
-<style>
-${font}
-* {box-sizing:border-box}
-body {
-  margin:0; padding:42px 56px; width:1200px; height:630px;
-  color:#10213c; font:560 24px Inter; letter-spacing:-.035em;
-  background:radial-gradient(ellipse at 93% 28%,#e7f0ff,transparent 55%),#fbfcff;
+const cards = {
+  home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
+  research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
+  calculator:["calculator.png", calculatorCard]
+};
+const name = process.argv[3];
+assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
+  "Usage: node compare/public-site/card.mjs --write " + Object.keys(cards).join("|"));
+
+const frame = (subject, body, css = "") => `<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'">
+<style>${theme}
+body {width:1200px; height:630px; padding:40px 56px 44px; background:var(--paper); font-size:27px; line-height:1.3; display:flex; flex-direction:column; justify-content:space-between; font-variant-numeric:tabular-nums}
+header, footer, .row {display:flex; align-items:center; justify-content:space-between}
+header b {font-weight:900; font-size:52px; letter-spacing:-.045em; line-height:1}
+header span {margin:0 auto 0 26px; padding-top:9px; font-weight:600} header i {font-style:normal; font-weight:700; padding-top:9px}
+h1 {font-size:76px; line-height:.95; letter-spacing:-.042em}
+.stop {background:var(--hot); color:#fff; font-weight:900; letter-spacing:-.045em; line-height:1; padding:.14em .24em}
+${css}</style><header><b>ARCI</b><span>${subject}</span><i>arcievals.com</i></header>${body}`;
+
+// The picture on the first screen of the site: two versions, the same checks, one answer.
+function homeCard() {
+  const page = homePage();
+  const boards = [...page.matchAll(/<div class="k k\d (?:old|new)" data-v="\d">([\s\S]*?)<\/div>/g)].map(m => m[1]);
+  assert.equal(boards.length, 6);
+  assert.equal(boards.join("").split('class="x"').length - 1, 26);
+  const row = (name, total, list) => `<section><p><strong>${total}</strong><span>of 96<br>passed</span></p><h2>${name}</h2><div>${list.map(b => `<figure>${b}</figure>`).join("")}</div></section>`;
+  return frame("", `<h1>Know if your AI agent got worse before you ship it.</h1>
+<main><div>${row("Old version", 96, boards.slice(0, 3))}${row("New version", 70, boards.slice(3))}</div><b class="sign">STOP</b></main>`, `
+body {padding:34px 56px 40px}
+h1 {font-size:80px; max-width:1050px}
+main {display:flex; justify-content:space-between; align-items:end}
+section {display:grid; grid-template-columns:196px auto; column-gap:12px} section + section {margin-top:20px}
+section p {display:flex; align-items:end; gap:7px; font-weight:700; font-size:21px; line-height:1.02}
+section h2 {grid-column:1; font-size:24px; letter-spacing:-.02em; margin-top:4px} section div {grid-column:2; grid-row:1 / 3; display:flex; gap:20px}
+strong {font-weight:900; font-size:80px; line-height:.8; letter-spacing:-.05em}
+figure {display:flex; gap:3px; margin:0} .t i {display:block; width:21px; height:21px; margin-bottom:3px; background:var(--ink)}
+.t i.x {background:var(--hot); clip-path:polygon(22% 0,50% 28%,78% 0,100% 22%,72% 50%,100% 78%,78% 100%,50% 72%,22% 100%,0 78%,28% 50%,0 22%)}
+.sign {width:240px; height:240px; margin-bottom:-6px; display:grid; place-items:center; background:var(--hot); color:#fff; font-weight:900; font-size:76px; letter-spacing:-.045em;
+  clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}`);
 }
-header,footer,main,.legend,.legend span {display:flex; align-items:center}
-header {height:60px; font-size:26px; font-weight:620}
-header strong {margin:0 26px 0 13px; font-size:39px; letter-spacing:-.055em; font-weight:820}
-header span {padding-left:25px; border-left:2px solid #cbd7e7; color:#3c506c}
-header b {margin-left:auto; color:#135ad5; font-weight:680}
-main {height:408px; justify-content:space-between}
-h1 {font-size:71px; letter-spacing:-.053em; line-height:1.05; margin:0 0 38px; font-weight:755}
-h1 span {display:block; color:#1057d5}
-.grid {display:grid; grid-template-columns:repeat(10, 34px); gap:6px}
-i {width:34px; height:34px; display:grid; place-items:center; border-radius:8px; color:white}
-svg {width:72%; fill:none; stroke:currentColor; stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round}
-.d-1 {background:#c34420}
-.d-1 svg {transform:rotate(180deg)}
-.d0 {background:#d8e2f1; color:#74869f}
-.d1 {background:#135ad5}
-.legend {gap:28px; font-size:26px; font-weight:685}
-.legend span {gap:9px}
-.legend i {width:30px; height:30px; border-radius:7px}
-footer {padding-top:20px; border-top:2px solid #d2dff0; justify-content:space-between; line-height:1.25}
-footer small {display:block; margin-top:5px; font-size:21px; color:#465976}
-footer strong {font-weight:695; font-size:26px}
-footer aside {text-align:right}
-</style>
-<header><img width="56" height="56" src="data:image/svg+xml;base64,${logo}"><strong>ARCI</strong>
-<span>${title}</span><b>arcievals.com</b></header>`;
+
+// Three checks that passed and one that did not.
+function icon() {
+  return `<!doctype html><style>body {margin:0} svg {display:block; width:96px; height:96px}</style><svg viewBox="0 0 64 64"><path fill="#BFE3FF" d="M0 0h64v64H0z"/><path fill="#1B1DA8" d="M8 8h22v22H8zM34 8h22v22H34zM8 34h22v22H8z"/><path fill="#E8360A" d="M39 34l6 6 6-6 5 5-6 6 6 6-5 5-6-6-6 6-5-5 6-6-6-6z"/></svg>`;
+}
 
 function selectionCard() {
   const data = evidence();
@@ -66,8 +72,7 @@ function selectionCard() {
   function summary(rows) {
     const n = rows.reduce((sum, row) => sum + row.scored, 0);
     const mean = (policy, key) => rows.reduce((sum, row) => sum + row.decisions[policy][key], 0) / n;
-    const bellman = 100 * mean("hybrid", "correct");
-    const raw = 100 * mean("K10", "correct");
+    const bellman = 100 * mean("hybrid", "correct"), raw = 100 * mean("K10", "correct");
     assert.equal(mean("K10", "launches"), 20);
     return {n, bellman, raw, delta:bellman - raw, launches:mean("hybrid", "launches").toFixed(2)};
   }
@@ -77,133 +82,50 @@ function selectionCard() {
     // Both bars use a shared zero and the same ±2.5 percentage point scale.
     const width = Math.abs(delta) * 20;
     assert(width <= 50);
-    return `<div class="row ${delta < 0 ? "negative" : "positive"}">
-      <span>${label}</span><b>${bellman.toFixed(2)}%</b><b>${raw.toFixed(2)}%</b>
-      <div class="axis"><div style="width:${width}%"></div></div>
-      <strong>${delta < 0 ? "−" : "+"}${Math.abs(delta).toFixed(2)}</strong></div>`;
+    return `<div class="line ${delta < 0 ? "negative" : ""}"><span>${label}</span><b>${bellman.toFixed(2)}%</b><b>${raw.toFixed(2)}%</b>
+      <div class="axis"><div style="width:${width}%"></div></div><b>${delta < 0 ? "−" : "+"}${Math.abs(delta).toFixed(2)}</b></div>`;
   }
-  return `${header("Low-disagreement research")}
-<style>
-main {display:block; padding-top:29px; font-variant-numeric:tabular-nums}
-h1 {font-size:66px; margin:0 0 10px}
-p {margin:0 0 30px; font-size:28px; color:#3c506c}
-.row {display:grid; grid-template-columns:305px 195px 185px 265px 138px; align-items:center;
-  height:81px; text-align:right; white-space:nowrap; font-size:41px; letter-spacing:-.045em}
-.row span {text-align:left; font-size:30px; font-weight:640; letter-spacing:-.04em}
-.labels {height:46px; color:#465976; font-size:24px; font-weight:625; letter-spacing:-.02em;
-  border-bottom:2px solid #d2dff0}
-.labels span {font-size:24px}
-.labels div:last-child {grid-column:4/6}
-.positive {--tone:#135ad5}
-.negative {--tone:#b43a1a}
-.row strong {color:var(--tone)}
-.axis {margin-left:35px; height:100%; position:relative}
-.axis:before {content:""; position:absolute; left:50%; top:0; height:100%; width:2px; background:#a1b4cc}
-.axis div {position:absolute; top:calc(50% - 14px); left:50%; height:28px; background:var(--tone); border-radius:4px}
-.negative .axis div {left:auto; right:50%}
-</style>
-<main>
-<h1>Bellman vs. raw agentstats K10</h1>
+  return frame("Simulation study", `<h1>Bellman vs. raw agentstats K10</h1>
 <p>Correct decisions in ${all.n.toLocaleString("en-US")} simulated campaigns on the dedicated panel</p>
-<div class="row labels"><span>Simulated loss</span><div>Bellman</div><div>Raw K10</div><div>Bellman minus K10 (points)</div></div>
-${row("All 24 settings", all)}
-${row("0.75× the margin", subset)}
-</main>
-<footer>
-<div><strong>Selection study</strong><small>Confirmation and qualification pending</small></div>
-<aside><strong>Mean launches per campaign</strong>
-<small>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</small></aside>
-</footer>`;
+<main><div class="line labels"><span>Simulated loss</span><span>Bellman</span><span>Raw K10</span><span>Bellman minus K10 (points)</span></div>
+${row("All 24 settings", all)}${row("0.75× the margin", subset)}</main>
+<footer><div><strong>Selection study</strong><br>Confirmation and qualification pending</div>
+<div><strong>Mean launches per campaign</strong><br>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</div></footer>`, `
+h1 {font-size:70px}
+.line {display:grid; grid-template-columns:300px 190px 190px 250px 158px; align-items:center; height:78px; text-align:right; border-top:2px solid; background:#fff} .line b {font-weight:900; font-size:42px; letter-spacing:-.045em}
+.line > :last-child {padding-right:16px} .line > :first-child {text-align:left; font-weight:700; padding-left:16px}
+.labels {height:52px; background:none; border:0; font-size:23px; font-weight:600} .labels span:last-child {grid-column:4 / 6}
+.axis {position:relative; height:100%; margin-left:35px} .axis::before {content:""; position:absolute; left:50%; height:100%; border-left:2px solid}
+.axis div {position:absolute; top:calc(50% - 15px); left:50%; height:30px; background:var(--ink)} .negative .axis div {left:auto; right:50%; background:#fff; border:4px solid}
+footer {font-size:22px} footer div + div {text-align:right}`);
 }
 
 function researchCard() {
   const [{id, rounds}] = pluginRuns();
-  const last = rounds.at(-1);
-  const threshold = 40;
+  const last = rounds.at(-1), threshold = 40;
   assert.deepEqual([id, last.round, last.verdict], ["v1-v3", 11, "BLOCK"]);
   assert.equal(rounds.find(row => row.block >= threshold), last);
   // Plot the report's printed scores on a linear scale at completed rounds only.
-  const x = round => 120 + (round - 1) * 89;
-  const y = score => 248 - score * 3.5;
+  const x = round => 90 + (round - 1) * 82, y = score => 262 - score * 4;
   const line = rounds.map(row => x(row.round) + "," + y(row.block)).join(" ");
-  return `${header("Research")}
-<style>
-body {background:#fbfaf5}
-h1 {font-size:66px; margin:26px 0 28px}
-svg {width:100%; display:block; background:#0c203b; border-radius:24px; stroke:none;
-  fill:#c2d4eb; font-size:23px; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
-.accent {fill:#ffce72; font-weight:730}
-footer {padding-top:23px; border:none; font-size:26px; color:#364b65}
-</style>
-<h1>Why ARCI blocked a plugin change</h1>
-<svg viewBox="0 0 1088 316">
-<defs><linearGradient id="wash" x2="0" y2="1">
-  <stop stop-color="#47dcd5" stop-opacity=".38"/><stop offset="1" stop-color="#47dcd5" stop-opacity=".03"/>
-</linearGradient></defs>
-${[0,20,40,60].map(score => `<text x="75" y="${y(score) + 8}" text-anchor="end">${score}</text>
-<path d="M105 ${y(score)}H${score === 60 ? 854 : 1032}" ${score === threshold ? 'stroke="#ffce72" stroke-dasharray="10 10"' :
-  'stroke="#284360" stroke-width="1.5"'}/>`).join("")}
-<polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}" fill="url(#wash)"/>
-<polyline points="${line}" stroke="#63e5df" stroke-width="6" fill="none"/>
-${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 12 : 7}"
-  fill="${row === last ? "#ffce72" : "#63e5df"}" stroke="#0c203b" stroke-width="3"/>
-<text x="${x(row.round)}" y="290" text-anchor="middle" class="${row === last ? "accent" : ""}">${row.round}</text>`).join("")}
-<text x="85" y="290" text-anchor="end">Round</text>
-<text x="119" y="78" fill="#ffffff" font-size="28" font-weight="680">BLOCK score</text>
-<text x="119" y="${y(threshold) + 34}" class="accent">Threshold ${threshold}</text>
-<text x="${x(last.round) - 26}" y="${y(last.block) + 11}" text-anchor="end" class="accent" font-size="36">${last.block.toFixed(2)}</text>
+  return frame("Research", `<h1>Why ARCI blocked a plugin change</h1>
+<svg viewBox="0 0 1088 310">${[0,20,40,60].map(score => `<text x="66" y="${y(score) + 8}" text-anchor="end">${score}</text>
+<path d="M90 ${y(score)}H1000" ${score === threshold ? 'stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"' : ""}/>`).join("")}
+<polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}"/><polyline points="${line}"/>
+${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 14 : 8}"/><text x="${x(row.round)}" y="300" text-anchor="middle">${row.round}</text>`).join("")}
+<text x="100" y="${y(threshold) - 14}" class="big">Stop at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
 </svg>
-<footer><strong>One recorded Claude Code comparison</strong>
-<aside>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</aside></footer>`;
+<footer><strong>One recorded Claude Code comparison</strong><span>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</span></footer>`, `
+h1 {font-size:66px} svg {width:1088px} svg text {fill:var(--ink); font:600 24px var(--sans)} svg .big {font-weight:900; font-size:38px; letter-spacing:-.03em; paint-order:stroke; stroke:var(--paper); stroke-width:12px}
+svg path {stroke:var(--ink); stroke-width:1.5} polygon {fill:var(--warm)} polyline {fill:none; stroke:var(--hot); stroke-width:8} circle {fill:var(--hot); stroke:var(--paper); stroke-width:3}`);
 }
 
 function auditCard() {
-  return `${header("Research / Working paper")}
-<style>
-body {background:#fcfcfa}
-main {gap:28px}
-h1 {font-size:65px;margin-bottom:28px}
-h1 span {color:#00685e}
-.ledger {width:385px;flex:none;background:#10253f;color:white;padding:23px 24px;border-radius:22px}
-.ledger strong {font-size:28px}
-.ledger small {font-size:21px;color:#d6e5f5}
-.grid {grid-template-columns:repeat(10,1fr);gap:5px;margin:17px 0}
-.grid i {width:29px;height:20px;border-radius:4px}
-.d-1 {background:#ffbf83}.d1 {background:#79dcca}.d0 {background:#4a6687}
-.grid svg {stroke:#162641}.d0 svg {stroke:white}
-</style>
-<main><section><h1>What Five Attempts<br>Can Tell Us About<span>Terminal-Bench 2.0</span></h1>
-32,040 attempts across 89 tasks</section>
-<div class="ledger"><strong>72 submissions</strong>
-<div class="grid" style="grid-template-columns:repeat(8,1fr)">${"<i class='d1'></i>".repeat(72)}</div><small>Five attempts per task</small></div></main>
-<footer><strong>Repeatability and missing grades</strong><aside>72 submissions · 2,556 comparisons</aside></footer>`;
-}
-function journalCard() {
-  const bytes = path => readFileSync(file(path));
-  const art = bytes("press.html").toString("utf8")
-    .replace("Removed<br>instruction","48 June-only<br>submissions")
-    .replace(/ srcset="[^"]+" sizes="[^"]+"/g, "")
-    .replace(/src="\/(art\/[a-z]+\.webp)"/g, (_, path) =>
-      'src="data:image/webp;base64,' + bytes(path).toString("base64") + '"');
-  const groups = observed();
-  const headline = '<h1 id="journal-title">37 more issues<br>resolved.<br><em>What changed?</em></h1>';
-  return header("OpenHands on SWE-bench Verified") + `<style>${displayFaces(bytes)}${bytes("press.css")}
-    :root {--forest:#082e21;--paper:#fff6e6;--sans:Inter,sans-serif}
-    body {margin:0;padding:30px 52px;width:1200px;height:630px;background:var(--paper);color:var(--forest)}
-    header {border-bottom:1px solid;padding:0 0 22px;height:78px}
-    header b, header span {color:var(--forest)}
-    #journal-opening {width:100%;display:block;left:0;transform:none;container-type:inline-size}
-    .journal-lead {width:100%;height:408px;display:grid;grid-template-columns:44% 54%;gap:2%;padding:0;align-items:center}
-    #journal-title {margin:0;line-height:1;font-size:63px;max-width:450px}
-    .press svg {stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
-    footer {height:72px;padding-top:18px;border-top:1px solid var(--forest);color:var(--forest);
-      font:500 27px/1.25 Inter,sans-serif;justify-content:space-between;background:none;border-radius:0}
-    footer b {color:#b3370f;font-size:26px}
-  </style>
-  <main id="journal-opening" class="journal-home" data-scene="ready">
-    <div class="journal-lead">${headline}${art}</div>
-  </main>
-  <footer>452 shared submissions<b>${groups[2].length} gained · ${groups[3].length} lost</b></footer>`;
+  return frame("Working paper", `<main class="row"><h1>${paperTitle.replace("Terminal-Bench 2.0", '<span style="white-space:nowrap">Terminal-Bench 2.0</span>')}</h1>
+<div><strong>72 submissions</strong><div class="grid">${"<i></i>".repeat(72)}</div>five attempts per task</div></main>
+<footer><span>32,040 attempts across 89 tasks</span><span>2,556 comparisons</span></footer>`, `
+h1 {width:660px; font-size:70px} main > div {width:350px; font-size:24px} strong {font-size:38px; font-weight:900; letter-spacing:-.035em}
+.grid {display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; margin:12px 0 10px} .grid i {aspect-ratio:1; background:var(--ink)} footer {font-weight:600}`);
 }
 
 function deepevalCard() {
@@ -212,39 +134,29 @@ function deepevalCard() {
     const cases = reports[arm].match(/<testcase /g);
     assert.equal(cases.length, 20);
     assert.equal((reports[arm].match(/<failure /g) ?? []).length, failures);
-    const stroke = failures ? "M5 4L19 19M19 4L5 20" : "M3 13L9 19Q14 10 22 4";
-    return `<article class="${arm}">${arm}.xml
-      <div class="marks">${cases.map(() => `<svg viewBox="0 0 24 24"><path d="${stroke}"/></svg>`).join("")}</div>
-      <span><strong>${cases.length - failures}/${cases.length}</strong> passed</span></article>`;
+    return `<article><p>${arm}.xml</p><div class="grid ${failures ? "bad" : ""}">${"<i></i>".repeat(20)}</div><strong>${cases.length - failures}</strong> of ${cases.length} passed</article>`;
   }
-  return header("Guide / JUnit XML") + `<style>${displayFaces(path => readFileSync(file(path)))}
-    body {margin:0;padding:30px 52px;background:#fff6e6;color:#082e21}
-    header {border-bottom:1px solid;padding:0 0 22px;height:78px}
-    header b,header span {color:inherit}
-    h1 {font:700 82px/.98 Newsreader;letter-spacing:-.043em;margin:0 0 20px}
-    em {font:italic 460 51px/1 Newsreader;letter-spacing:-.035em}
-    section {padding-top:22px}
-    aside {display:flex;gap:40px;padding-right:14px}
-    article {width:225px;padding:24px 21px 21px;text-align:center;transform:rotate(-5deg);
-      border:2px solid #392b1e;background:#fffcf2;font-size:24px;box-shadow:4px 5px #f4deb9,6px 7px #392b1e}
-    .candidate {transform:translateY(9px) rotate(4deg)}
-    .marks {display:grid;grid-template-columns:repeat(5,1fr);gap:10px;border-block:2px dotted #b6a992;
-      margin:14px 0 16px;padding:16px 0;color:#006755}
-    .candidate .marks,.candidate strong {color:#b3370f}
-    .marks svg {width:100%;stroke-width:3.7}
-    article span {display:block;font-size:21px;white-space:nowrap}
-    article strong {font-size:36px;letter-spacing:-.055em}
-    footer {height:72px;padding-top:18px;border-top:1px solid;font:500 27px/1.25 Inter}
-    footer b {color:#b3370f;font-size:26px}
-  </style>
-  <main>
-    <section><h1>Compare two<br>DeepEval runs</h1><em>Which tests changed?</em></section>
-    <aside>${sheet("baseline", 0)}${sheet("candidate", 20)}</aside>
-  </main>
-  <footer>Synthetic example · The candidate fails by design<b>Try it locally →</b></footer>`;
+  return frame("Guide", `<main class="row"><div><h1>Compare two DeepEval runs</h1><p>Which tests changed?</p></div>${sheet("baseline", 0)}${sheet("candidate", 20)}</main>
+<footer><span>A made-up example. The second file fails by design.</span></footer>`, `
+main > div {flex:none; width:520px} h1 {font-size:80px} main > div p {margin-top:20px; font-size:34px} article {width:246px; font-weight:600; font-size:24px; white-space:nowrap} article strong {font-weight:900; font-size:66px; letter-spacing:-.05em; line-height:1}
+.grid {display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin:12px 0} .grid i {aspect-ratio:1; background:var(--ink)}
+.bad i {background:var(--hot); clip-path:polygon(22% 0,50% 28%,78% 0,100% 22%,72% 50%,100% 78%,78% 100%,50% 72%,22% 100%,0 78%,28% 50%,0 22%)}`);
 }
 
-const html = card === "deepeval" ? deepevalCard() : card === "journal" ? journalCard() : card === "audit" ? auditCard() : card === "research" ? researchCard() : selectionCard();
+function calculatorCard() {
+  // The example the page opens with. Its text is checked against the pinned page.
+  const page = read("templates/calculator.html");
+  for (const text of ["with 96 tasks, 10% same-version disagreement and up to 30 rounds, a real 5-point drop is projected to be caught about 94 times in 100",
+    "if nothing changed, CI goes red in 0 of 20,000 simulated campaigns"]) assert(page.includes(text), text);
+  return frame("Test size calculator", `<main class="row"><h1>How many runs do I need to catch a drop?</h1>
+<div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>Projected to catch the drop about 94 times in 100</p></div></main>
+<footer><span>If nothing changed: CI red in 0 of 20,000 simulated campaigns</span></footer>`, `
+h1 {width:600px; font-size:86px} main > div {width:430px; background:#fff; padding:28px; font-size:25px} .n {margin-top:14px} strong {font-weight:900; font-size:120px; letter-spacing:-.055em; line-height:.9}
+.bar {height:30px; border:3px solid; margin:16px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--hot)}`);
+}
+
+const [target, draw] = cards[name];
+const [width, height] = name === "icon" ? [96, 96] : [1200, 630];
 
 // Reuse the pinned local headless driver. No checkout, download or HTTP server.
 const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
@@ -257,34 +169,24 @@ const {launchChrome} = await import("data:text/javascript;base64," + driver.toSt
 const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
 try {
   const page = await browser.newPage();
-  await page.setViewport({width:1200, height:630, dpr:1});
+  await page.setViewport({width, height, dpr:1});
   await page.send("Network.setBlockedURLs", {urls:["http://*", "https://*"]});
-  await page.goto("data:text/html;base64," + Buffer.from(html).toString("base64"));
-  await page.evaluate(async () => {
-    await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())]);
-    if (![...document.fonts].some(f => f.family === "Inter" && f.status === "loaded")) throw Error("Missing Inter");
+  await page.goto("data:text/html;base64," + Buffer.from(draw()).toString("base64"));
+  await page.evaluate(async icon => {
+    await document.fonts.ready;
+    if (!icon && ![...document.fonts].some(f => f.family.includes("Libre Franklin") && f.status === "loaded")) throw Error("Missing font");
     for (const element of document.querySelectorAll("body *")) {
       const box = element.getBoundingClientRect();
-      if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName);
+      if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName + " " + element.textContent.slice(0, 40));
     }
-    if (document.querySelector("h1").offsetHeight > 225) throw Error("Unexpected headline wrap");
-  });
+  }, name === "icon");
   await page.frames(2);
-  if (card === "journal") assert(await page.evaluate(() =>
-    document.querySelector(".press").getBoundingClientRect().left >
-    document.querySelector("#journal-title").getBoundingClientRect().right), "Art overlaps headline");
-  if (card === "audit") assert.equal(await page.evaluate(() =>
-    document.querySelector("h1").innerText.replace(/\s+/g," ")),paperTitle);
-  if (card === "deepeval") assert(await page.evaluate(() =>
-    [...document.querySelectorAll("article span")].every(score => score.scrollWidth <= score.clientWidth)),
-    "Score does not fit on report");
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
   const png = await page.screenshot();
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
-  if (card === "journal") writeFileSync(file("../social-card.png"), png);
-  writeFileSync(file((card === "journal" ? "art/" : "") + card + ".png"), png);
-  console.log("Generated", card + ".png · 1200×630 ·", png.length, "bytes");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
+  writeFileSync(file(target), png);
+  console.log("Generated", target, "·", width + "×" + height, "·", png.length, "bytes");
 } finally {
   await browser.close();
 }

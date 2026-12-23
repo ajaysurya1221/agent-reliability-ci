@@ -1,8 +1,8 @@
 # ARCI
 
-For the complete arcievals.com deployment, use the [public site builder](public-site/README.md). The staging instructions below cover the standalone tools.
+For the complete arcievals.com deployment, use the [public site builder](public-site/README.md). It publishes this tool at `/compare/`, `/switch/` and `/plan/`. The staging instructions below cover the standalone tools.
 
-[Compare](https://arcievals.com/) · [Switch](https://arcievals.com/switch/) · [Plan](https://arcievals.com/plan/)
+[Compare](https://arcievals.com/compare/) · [Switch](https://arcievals.com/switch/) · [Plan](https://arcievals.com/plan/)
 
 **OpenHands resolved 37 more issues on SWE-bench Verified.** On the 452 issues with submissions in both runs, each run resolved 371. Inspect the [coverage breakdown](https://arcievals.com/case-studies/evaluation-coverage/) before drawing conclusions from a score.
 
@@ -14,14 +14,14 @@ Use the separate synthetic support example for repeated trials, cost estimates a
 
 ## Try the comparison
 
-1. At the top of Compare, switch between **452 shared** and **48 June-only submissions**. The 18 gains and 18 losses on shared submissions cancel out. June resolved 37 of the 48 issues without an April submission. These records cannot supply a release verdict.
+1. At the top of the standalone page, or in the [case study](https://arcievals.com/case-studies/evaluation-coverage/) on the site, switch between **452 shared** and **48 June-only submissions**. The 18 gains and 18 losses on shared submissions cancel out. June resolved 37 of the 48 issues without an April submission. These records cannot supply a release verdict.
 2. In the separate **synthetic support** example, choose **Explore 20 changed tasks**. Inspect `account-restore`. Support A passed three of five attempts and Support B passed none. **Change** is candidate minus baseline in percentage points.
 3. Choose **Replay the decision**. Both versions passed 388 of 445 attempts across five rounds. The recorded rule used the first two rounds (178 pairs) and returned PASS. The rule was chosen after the grades existed, so the result carries no prospective error guarantee.
-4. Try **Compare my runs** with the synthetic [baseline JSONL](fixture/support/baseline.jsonl) and [candidate JSONL](fixture/support/candidate.jsonl). This starts a private comparison without a verdict. Alternatively select **Decision JSON** and inspect the [saved record](fixture/support/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.
+4. Choose **Compare my results** (on the site: **Open two result files**) and open the synthetic [baseline JSONL](fixture/support/baseline.jsonl) and [candidate JSONL](fixture/support/candidate.jsonl). This starts a private comparison without a verdict. The site calls the two sides old version and new version. The standalone page calls them baseline and candidate. Alternatively select **Decision JSON** and inspect the [saved record](fixture/support/decision.json). A decision alone cannot supply the full pair of runs for estimating costs.
 
 ## ARCI Switch
 
-**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arcievals.com/switch/) and select **Synthetic support example**. The worksheet uses all five rounds. Task grades, traffic, prices and requirements are fictional. The candidate would save ₹6,000 per month under these assumptions but failed every account recovery attempt. [Read the one-page memo](https://arcievals.com/#memo).
+**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arcievals.com/switch/) and select **Synthetic support example**. The worksheet uses all five rounds. Task grades, traffic, prices and requirements are fictional. The candidate would save ₹6,000 per month under these assumptions but failed every account recovery attempt. [Read the one-page memo](https://arcievals.com/compare/#memo).
 
 **Use your data.** After opening two [normalized JSONL files](#local-input-and-exports), choose **Switch**. A missing or errored pair blocks the estimate. Enter prices in one currency, monthly production volume and the extra cost of handling one failure. Add groups for different costs, then assign tasks by name. Empty groups need tasks or removal. You can also enter rates or success counts manually. Resetting or switching examples discards worksheet edits.
 
@@ -33,8 +33,8 @@ Switch supports 1–20 nonempty groups with up to a billion monthly requests eac
 
 ### Other cost examples
 
-- The [quick calculation](https://arcievals.com/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
-- The [₹98,000 routing example](https://arcievals.com/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
+- The [quick calculation](https://arcievals.com/compare/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
+- The [₹98,000 routing example](https://arcievals.com/compare/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
 - The **Support inbox** worksheet models a different, full replacement. Both versions resolve 95% of requests. The candidate saves ₹100,000 on inference and ₹4,000 on FAQ failures, but 400 extra billing failures cost ₹200,000. Net monthly cost rises by ₹96,000.
 
 <details>
@@ -57,7 +57,7 @@ Under the standard ten-point rule, the maximum falls from 979 to 807 task execut
 - **Prepare a CI step.** After checking a cap for one workflow, select it to generate an optional GitHub Actions step. Replace both placeholders with trusted JUnit commands for that group. Check the task list and run mandatory tests separately. Live evaluations may cost money.
 - **Review the decision.** In Switch, read the brief before downloading Markdown or printing to PDF. It includes financial assumptions and anonymized groups in input order. Disable print headers if your path is sensitive.
 
-[Review a model change](../docs/compare/review.md) with the [worked example](https://arcievals.com/#memo). The calculation runs locally. You can inspect it without sharing your results.
+[Review a model change](../docs/compare/review.md) with the [worked example](https://arcievals.com/compare/#memo). The calculation runs locally. You can inspect it without sharing your results.
 
 ## Local input and exports
 
@@ -112,7 +112,7 @@ node compare/build.mjs --check
 node --test compare/tests/*.test.mjs
 ```
 
-Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, run `node compare/public-site/card.mjs --write journal` and inspect the generated preview. Font rasterization can vary across browsers.
+Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, run `node compare/public-site/card.mjs --write home` and inspect the generated preview. Font rasterization can vary across browsers.
 
 ### Stage an offline release
 

@@ -1,0 +1,56 @@
+// The home page and the shared parts of arcievals.com, without a browser.
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import test from "node:test";
+import {homePage, title} from "../public-site/home/home.mjs";
+import {footer, header, theme} from "../public-site/shell.mjs";
+
+const html = homePage();
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+
+test("the home page pins both scripts, asks no server for anything and stays small", () => {
+  const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.equal(scripts.length, 2);
+  for (const script of scripts) assert(policy.includes("'sha256-" + createHash("sha256").update(script).digest("base64") + "'"));
+  for (const rule of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "font-src data:"]) assert(policy.includes(rule), rule);
+  assert.doesNotMatch(policy, /https?:|\*/);
+  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet|@import|url\((?!data:)|<iframe|<img/i);
+  assert.doesNotMatch(html.replace(/<!--\/?email_off-->/g, ""), /<!--/, "No notes to the owner on the public page");
+  assert(Buffer.byteLength(html) < 220_000);
+  assert(html.includes("<title>" + title + "</title>") && title === "AI agent regression testing | ARCI");
+});
+
+test("old links to the tool leave the home page before it is drawn and its own links stay", () => {
+  function open(fragment, redirectCount = 0) {
+    const root = {}, location = {hash:fragment && "#" + fragment, replace(url) { this.url = url; }};
+    runInNewContext(scripts[0], {location, addEventListener() {}, matchMedia:() => ({matches:false}), document:{documentElement:root},
+      performance:{getEntriesByType:() => [{redirectCount}]}});
+    return location.url ?? root.className;
+  }
+  for (const name of ["memo","review","written","replay","quick","experiment","landing","cov-detail"]) assert.equal(open(name), "/compare/?#" + name);
+  for (const [name, url] of [["overview","/compare/?"], ["compare","/compare/?"], ["switch","/switch/"], ["switch-example","/switch/"], ["plan","/plan/"]]) assert.equal(open(name), url);
+  assert.equal(open(""), "js arm");
+  assert.equal(open("run"), "js arm");
+  // A browser that remembers the old redirect from /compare/ lands here. It wanted the tool.
+  assert.equal(open("", 1), "/compare/?");
+  assert.equal(open("memo", 1), "/compare/?#memo");
+  assert.equal(open("how", 1), "js");
+  for (const name of ["how","real-test","guides","try","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
+});
+
+test("every page can reach every other page, and tools protect the links that leave them", () => {
+  const paths = ["/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
+    "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/","/evidence/low-disagreement/"];
+  for (const path of paths) {
+    for (const target of paths) assert(footer(path).includes(`href="${target}"`), path + " → " + target);
+    const names = [...header(path).matchAll(/<li><a [^>]*>([^<]+)</g)].map(match => match[1]);
+    assert.deepEqual(names, ["Compare","Switch","Plan","Research","GitHub"]);
+    const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:/.test(link));
+    const tool = ["/compare/","/switch/","/plan/"].includes(path);
+    for (const link of links) assert.equal(/data-view=|data-leaves/.test(link), tool, link);
+  }
+  assert(theme.includes("font/woff2;base64,") && !/https?:/.test(theme));
+  assert.match(readFileSync(new URL("../public-site/art/LibreFranklin-LICENSE.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/);
+});
