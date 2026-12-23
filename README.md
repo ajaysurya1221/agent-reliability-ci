@@ -40,7 +40,7 @@ The example is a made-up set of 20 tasks. The old version passed 18 and the new 
 
 | I want to… | Start here |
 |---|---|
-| See which tasks changed | [Compare my results](https://arcievals.com/) locally with two JSONL files |
+| See which tasks changed | [Compare my results](https://arcievals.com/compare/) locally with two JSONL files |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
 | How many runs do I need? | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
@@ -51,7 +51,7 @@ To reproduce the [3.11.0 release](https://pypi.org/project/agent-reliability-ci/
 
 ## Compare saved results
 
-Open [ARCI Compare](https://arcievals.com/) and select **Compare my results**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
+Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
 
 Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
 
@@ -84,7 +84,7 @@ Inspect the six missing grades, the changed task checksum and how the verifier g
 
 In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
 
-Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
+Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/compare/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by ₹98,000.
 
 <details>
 <summary>Get a recorded decision from two files with the CLI</summary>

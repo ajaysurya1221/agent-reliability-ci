@@ -34,10 +34,10 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
   function histogram() {
     const h = Math.max(...counts)*17+26;
     return `<svg viewBox="0 0 418 ${h+32}" role="img" aria-label="Histogram of 72 submissions by pass rate in five-point bins. The tallest bin contains ${Math.max(...counts)} submissions.">
-      ${[0,25,50,75,100].map(p => `<path d="M${19+p*3.8} 8V${h}" stroke="#577665" stroke-dasharray="3 4"/><text x="${19+p*3.8}" y="${h+22}" text-anchor="middle" fill="#fff6e6">${p}%</text>`).join("")}
+      ${[0,25,50,75,100].map(p => `<path d="M${19+p*3.8} 8V${h}"/><text x="${19+p*3.8}" y="${h+22}" text-anchor="middle">${p}%</text>`).join("")}
       ${counts.map((n,i) => `<g data-band="${i}" class="${i===16 ? "current" : ""}" transform="translate(${19+i*19} 0)">
         <path d="M0 0H19V${h+4}H0Z" fill="transparent"/>
-        ${Array.from({length:n},(_,j) => `<rect width="14" height="14" rx="2" x="2.5" y="${h-17*(j+1)}"/>`).join("")}
+        ${Array.from({length:n},(_,j) => `<rect width="15" height="15" x="2" y="${h-17*(j+1)}"/>`).join("")}
         <path class="pointer" d="M4 ${h-17*n-13}h11l-5.5 8z"/>
       </g>`).join("")}
     </svg>`;

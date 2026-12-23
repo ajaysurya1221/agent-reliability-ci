@@ -151,7 +151,7 @@ def test_first_command_and_routes() -> None:
     assert "**PASS**, **BLOCK** or **INCONCLUSIVE**" in intro
     assert "suite can PASS even with a smaller regression or a broken task" in intro
     assert {
-        "https://arcievals.com/",
+        "https://arcievals.com/compare/",
         "https://arcievals.com/guides/compare-deepeval-results/",
         "#check-every-pull-request",
     } <= set(urls(intro))
@@ -199,7 +199,7 @@ def test_coverage_example_keeps_its_denominators_and_limitations() -> None:
 def test_saved_results_and_fresh_checks_have_distinct_routes() -> None:
     prose = prose_of(README)
     saved = prose.split("## Compare saved results\n", 1)[1].split("\n## ", 1)[0]
-    assert "Compare my results" in saved
+    assert "Open two result files" in saved
     assert "reads two JSONL files locally" in saved
     assert "after either run, the verdict is **descriptive** and carries no error bound" in saved
     routes = prose.split("## Works with what you have\n", 1)[1].split("\n## ", 1)[0]

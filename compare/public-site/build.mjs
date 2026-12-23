@@ -1,20 +1,18 @@
-// Recreate the public tools from verified HTML. Only the explicit outputs below are deployed.
-import {createHash} from "node:crypto";
+// Build arcievals.com from verified sources. Only the explicit outputs below are deployed.
 import assert from "node:assert/strict";
-import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
+import {writeFileSync, mkdirSync, readFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
+import {footer, github, hash, header, maintainer, origin, read, theme} from "./shell.mjs";
+import {cardAlt, homePage} from "./home/home.mjs";
+import {change, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
-import {opening, compareBand, proof, displayFaces} from "./journal.mjs";
-import {themeFixes} from "./theme-fixes.mjs";
 import {auditData} from "./audit-data.mjs";
 import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
-import {fixture, sample} from "../build.mjs";
-import {coverage, contact} from "../coverage.mjs";
 import * as studyPage from "./coverage-study.mjs";
 import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
@@ -23,48 +21,29 @@ import {evidence, render} from "../preview-v4/evidence.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/build.mjs <empty external directory>");
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const origin = "https://arcievals.com";
 const lab = "/research/";
 const research = "/evidence/low-disagreement/";
 const study = "/case-studies/evaluation-coverage/";
 const archive = "/case-studies/terminal-bench/";
-const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
-const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
-const paperMaintainer = {"@type":"Person", name:maintainer.name};
-const credit = `Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer"><u>${maintainer.name}</u></a>`;
+const ciGuide = "/guides/ai-agent-regression-testing/";
 const bytes = path => readFileSync(new URL(path, import.meta.url));
-const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
 const pins = {
   ...JSON.parse(read("../preview-v4/baseline-v1.json")),
   ...JSON.parse(read("template-pins.json"))
 };
-const files = new Map();
-const hash = value => createHash("sha256").update(value).digest("base64");
-const theme = read("journal.css");
-function stylePage(html) {
-  // The evidence page pins styles individually. Preserve its original policy.
-  if (html.includes("style-src 'sha256-")) {
-    html = change(html, "style-src 'sha256-", "style-src 'sha256-" + hash(theme) + "' 'sha256-");
-  }
-  return change(html, "</head>", "<style>" + theme + "</style>\n</head>");
-}
-for (const name of ["typewriter", "robot", "monitor", "typewriter-small", "robot-small", "monitor-small", "field-notes"]) {
-  const image = bytes("art/" + name + ".webp");
-  assert.equal(image.toString("ascii",8,12), "WEBP");
-  files.set((name === "field-notes" ? lab : "/art/") + name + ".webp", image);
-}
-files.set("/art/Newsreader-LICENSE.txt", bytes("art/Newsreader-LICENSE.txt"));
-const pages = new Map();
-
+const files = new Map(), pages = new Map();
 function pinned(path, data) {
   assert.equal(digest(data), pins[path], "Public source changed: " + path);
   return data;
 }
-
-function change(html, key, replacement) {
-  assert.equal(html.split(key).length, 2, "Expected a single insertion point: " + key.slice(0, 72));
-  return html.replace(key, () => replacement);
+function picture(path, file, size = [1200, 630]) {
+  const png = bytes(file);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, file);
+  files.set(path, png);
 }
+const styled = (html, ...sheets) => html.replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + sheets.map(read).join("") + "</style>");
+
+pages.set("/", homePage());
 
 // The three analysis routes use the same executable and local data handling.
 // Restore the other two pages from one copy, then check all three template digests.
@@ -93,26 +72,24 @@ function original(key) {
     html.replace('<section id="plan" hidden>', '<section id="plan">');
   return pinned(key + "/index.html", html);
 }
+const tools = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
+for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(original(key), key, routes));
 
-// Keep the historical data URL stable for existing downloads.
-const parser = runInNewContext(read("../data.js") + "\nArciData");
-const archived = parser.compare(...["forge-opus-4.6","forge-gpt-5.4"].map(name =>
-  read("../../examples/terminal_bench/" + name + ".jsonl")));
-const {comparison} = fixture();
-for (const [file, data] of Object.entries(studyPage.studyFiles(origin + study, maintainer))) {
-  files.set(study + file, data);
+// Guides and the case study: keep the reviewed article, replace what is around it.
+// In these templates "/" was the address of the Compare tool.
+function article(html, path) {
+  return change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
+    .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
+    .replace(/href="\/(?=["#])/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
+    .replace(/<p class="label">.*?<\/p>\n?/, "")
+    .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>/, top => '<div class="band">' + top + "</div>")
+    .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
+    .replace(/<section class="reading"[\s\S]*?<\/section>/, "")
+    .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
+    .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(path));
 }
-const scores = ["task_id,opus_4_6_passes,gpt_5_4_passes,attempts_per_model"];
-for (const task of archived.tasks) {
-  assert.match(task.id, /^[a-z0-9][a-z0-9_.-]*$/i);
-  scores.push([task.id,task.oldPass,task.newPass,archived.roundCount].join(","));
-}
-assert.equal(scores.length, 90);
-assert(scores.includes("install-windows-3.11,3,0,5") && scores.includes("chess-best-move,0,5,5"));
-files.set(archive + "task-scores.csv", scores.join("\n") + "\n");
-const style = "<style>\n" + read("story.css") + read("../coverage.css") + "</style>\n";
 // Use the original attempt order, including failures. No ordering by grade.
-function attempts(tasks, caption, rounds = 5, baseline = "Support A", candidate = "Support B") {
+function attempts(tasks, caption, rounds) {
   const cell = (outcomes, total) => {
     assert.equal(outcomes.length, rounds);
     assert(outcomes.every(x => x === "pass" || x === "fail"));
@@ -123,116 +100,31 @@ function attempts(tasks, caption, rounds = 5, baseline = "Support A", candidate 
   };
   return `<table class="attempts">
     <caption><div>${caption} <span><i class="pass">✓</i> Pass <i class="fail">×</i> Fail</span></div></caption>
-    <thead><tr><th scope="col">Task</th><th scope="col">${baseline}</th><th scope="col">${candidate}</th></tr></thead>
+    <thead><tr><th scope="col">Task</th><th scope="col">Old version</th><th scope="col">New version</th></tr></thead>
     <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
   </table>`;
 }
-const examples = ["account-restore","gift-balance"].map(id => comparison.tasks.find(t => t.id === id));
-const story = change(read("story.html"), "{{ATTEMPTS}}", attempts(examples, "Five synthetic attempts per version"));
-const link = `<li><a href="${research}" target="_blank" rel="noopener noreferrer">Compare ARCI and agentstats K10 in simulations</a></li>
-<li><a href="${audit}" target="_blank" rel="noopener noreferrer">Explore 72 Terminal-Bench submissions and 2,556 score comparisons</a></li>`;
-function coverageLink(html) {
-  return html.replaceAll(archive, study).replaceAll("Terminal-Bench case study","task coverage example");
-}
-function related(html) {
-  return change(coverageLink(html), "</ul></section>", link + "</ul></section>");
-}
-const websiteTag = base.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
-const website = JSON.stringify({...JSON.parse(websiteTag[1]), maintainer});
-const identity = '<script type="application/ld+json">' + website + '</script>';
-const publication = auditData(root);
-const faces = displayFaces(bytes);
-const program = read("press.js");
-const homeTitle = "AI Agent Regression Testing in CI | ARCI";
-const summary = "OpenHands resolved 37 more issues. What changed? Inspect task coverage, compare saved LLM evaluations privately and check agent regressions in CI.";
-// Change the search preview in both the head and the in-tab navigation table.
-// Keep the visible text of each task as its accessible name, with extra detail
-// available separately. Never calculate a hash for unverified template code.
-function updateTools(html) {
-  const executable = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const row = 'row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");';
-  const updatedRoutes = change(change(executable, routes.overview.title, homeTitle), routes.overview.description, summary);
-  const accessible = change(updatedRoutes, row,
-    'row.setAttribute("aria-description", note(t) + ". Inspect trials");');
-  // Leaving the tools clears tab-local results on pagehide. The Switch model
-  // tracks both imports (including decision-only replays) and manual values,
-  // even when another tool or the other input mode hides them.
-  const update = "  function update() {";
-  // The saved DeepEval example supplies a single round.
-  const labels = change(change(accessible, "{{SAMPLE}}", sample()), '${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied',
-    '${plural(r.taskCount, "task")} · ${plural(r.suppliedRounds, "round")} supplied');
-  const updated = change(labels, update, update + `
-    const resultFields = ["oldRate", "newRate", "trials", "oldPass", "newPass"];
-    const protect = local || (manual && rows.some(row =>
-      resultFields.some(key => String(row[key] ?? "").trim() !== "")));
-    const researchLink = document.querySelector('header nav a[href="/research/"]');
-    if (protect) {
-      researchLink.target = "_blank";
-      researchLink.rel = "noopener noreferrer";
-      researchLink.title = "Opens in a new tab to keep your results here";
-    } else {
-      researchLink.removeAttribute("target");
-      researchLink.removeAttribute("rel");
-      researchLink.removeAttribute("title");
-    }`);
-  html = change(html, "sha256-" + hash(executable), "sha256-" + hash(updated));
-  html = change(html, executable, updated);
-  html = html.replaceAll(routes.overview.title, homeTitle).replaceAll(routes.overview.description, summary);
-  return change(html, 'property="og:image" content="https://arcievals.com/social-card.png"',
-    'property="og:image" content="https://arcievals.com/art/journal.png"');
-}
-const journal = coverage(study) + opening(read("press.html")) + compareBand(comparison);
-const tools = Object.values(routes).map(r => r.path);
-for (const [key, route] of Object.entries(routes)) {
-  let html = updateTools(original(key)).replace(/<link rel="icon" href="(?:\.\.\/)?favicon.png">/,
-    '<link rel="icon" href="/favicon.png">');
-  html = change(html, "</head>", style + "</head>");
-  html = change(html, "Compare LLM request prices and the cost of failures by workflow.",
-    "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow.");
-  html = change(html, base.match(/<h1 id="headline">.*?<\/h1>/)[0],
-    '<h2 id="headline">Synthetic support. <span>20 task scores changed.</span></h2>');
-  html = change(html, '#overview>:not(.comparison)', '#overview>:not(.comparison):not(.journal-home):not(.cov)');
-  // Direct entries into the other tools do not need the story art until Compare opens.
-  const spread = key === "overview" ? journal : journal.replaceAll("<img ", '<img loading="lazy" ').replace(' fetchpriority="high"', "");
-  html = change(html, '  <div class="comparison">', spread + '\n  <div class="comparison">');
-  html = change(html, "script-src 'sha256-", "script-src 'sha256-" + hash(program) + "' 'sha256-");
-  html = change(html, "</body>", "<script>" + program + "</script>\n</body>");
-  html = change(html, base.match(/<p id="intro">.*?<\/p>/)[0],
-    '<p id="intro">These fictional grades illustrate repeated trials. Choose a task to see all five attempts.</p>');
-  html = change(html, '<section class="reading"', story + '\n<section class="reading"');
-  const local = "<span>Local analysis \u00b7 No uploads</span>";
-  html = change(html, local, local + `<span>${credit}</span>`);
-  html = key === "overview" ? change(html, websiteTag[0], identity) :
-    change(html, "</head>", identity + "\n</head>");
-  html = change(html, '<section id="investigation"', proof(JSON.parse(publication.json)) + '\n  <section id="investigation"');
-  const compareLink = '<li><a href="/guides/compare-llm-evals/"';
-  html = change(html, compareLink,
-    `<li><a href="${guide}" target="_blank" rel="noopener noreferrer">Compare two DeepEval runs with pytest</a></li>\n` + compareLink);
-  pages.set(route.path, related(html));
-}
-
-const articles = {
+const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
+const extra = {
   "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
 <p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, all 37 extra resolutions came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Can I look after each round?</h2>
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
-<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
+<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
-<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`,
-  "terminal-bench": ""
+<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`
 };
-for (const [name, section] of Object.entries(articles)) {
-  const route = name === "terminal-bench" ? study : "/guides/" + name + "/";
-  let html = pinned((route === study ? archive : route).slice(1) + "index.html", read("templates/" + name + ".html"));
+for (const [name, section] of Object.entries(extra)) {
+  const route = "/guides/" + name + "/";
+  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
-    pages.set(guide, related(deepEvalGuide(html, origin, read("deepeval.html"))));
+    pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
     for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
-    const preview = bytes("deepeval.png");
-    assert.deepEqual([preview.readUInt32BE(16), preview.readUInt32BE(20)], [1200, 630]);
-    files.set(guide + "deepeval.png", preview);
+    picture(guide + "deepeval.png", "deepeval.png");
 
     // Derive the worked example from the two exact downloads, after the
     // DeepEval article has inherited the unmodified comparison guide shell.
@@ -245,135 +137,134 @@ for (const [name, section] of Object.entries(articles)) {
       return {...task, id:task.id.split(" ")[0]};
     });
     assert.equal(new Set(tasks.map(t => t.id)).size, 4);
-    const table = attempts(tasks, "Three rounds per task, in order", 3, "Baseline", "Candidate");
-    html = pairedGuide(change(html, "</head>", style + "</head>"), table);
+    html = lede(html, "Put the two runs side by side, task by task and attempt by attempt. See what used to pass and now fails, what now passes, and which grades are missing. Two equal averages can hide all three.");
+    html = change(html, "select <strong>Compare my results</strong>", "choose <strong>Open two result files</strong>");
+    html = change(html, "under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>", "under <strong>Old version</strong> and <code>new.jsonl</code> under <strong>New version</strong>");
+    // One exercise, one pair of names: the buttons, the import dialog and the text agree.
+    html = change(html, "the candidate lost the first round", "the new version lost the first round");
+    html = change(html, '">baseline</a> and <a', '">old</a> and <a');
+    html = change(html, '">candidate</a> files', '">new</a> files');
+    html = change(html, '<th scope="col">Baseline</th><th scope="col">Candidate</th><th scope="col">Change</th>', '<th scope="col">Old version</th><th scope="col">New version</th><th scope="col">Change</th>');
+    html = change(html, "Change measures the candidate pass rate minus the baseline rate", "Change is the pass rate of the new version minus the rate of the old one");
+    html = pairedGuide(html, attempts(tasks, "Three rounds per task, in order", 3));
   }
-  if (route === study) {
-    // Keep the pinned historical layout. Only the study receives the new article.
-    html = html.replaceAll(html.match(/<title>(.*?)<\/title>/)[1], studyPage.title)
-      .replaceAll(html.match(/<meta name="description" content="([^"]+)"/)[1], studyPage.description)
-      .replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
-    html = change(html, "</head>", "<style>" + read("coverage-study.css") + "</style>\n</head>");
-    pages.set(route, related(html));
-    continue;
-  }
-  pages.set(route, related(change(html, '<a class="cta"', section + '\n<a class="cta"')));
+  pages.set(route, article(change(html, '<a class="cta"', section + '\n<a class="cta"'), route));
 }
+// Keep the pinned historical layout. Only the study receives the new article.
+let paper = pinned(archive.slice(1) + "index.html", read("templates/terminal-bench.html"));
+paper = paper.replaceAll(paper.match(/<title>(.*?)<\/title>/)[1], studyPage.title)
+  .replaceAll(paper.match(/<meta name="description" content="([^"]+)"/)[1], studyPage.description)
+  .replaceAll(archive, study).replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
+pages.set(study, article(paper, study));
+for (const [file, data] of Object.entries(studyPage.studyFiles(origin + study, maintainer))) files.set(study + file, data);
+
+// Keep the historical data URL stable for existing downloads.
+const parser = runInNewContext(read("../data.js") + "\nArciData");
+const archived = parser.compare(...["forge-opus-4.6","forge-gpt-5.4"].map(name =>
+  read("../../examples/terminal_bench/" + name + ".jsonl")));
+const scores = ["task_id,opus_4_6_passes,gpt_5_4_passes,attempts_per_model"];
+for (const task of archived.tasks) {
+  assert.match(task.id, /^[a-z0-9][a-z0-9_.-]*$/i);
+  scores.push([task.id,task.oldPass,task.newPass,archived.roundCount].join(","));
+}
+assert.equal(scores.length, 90);
+assert(scores.includes("install-windows-3.11,3,0,5") && scores.includes("chess-best-move,0,5,5"));
+files.set(archive + "task-scores.csv", scores.join("\n") + "\n");
+
+// The calculator keeps its reviewed script and layout. Only its font, colours and frame change.
+const calculator = "/plan/calculator/";
 let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
 calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
   "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
-calc = change(calc, '</div>\n<ul class="foot-links"', `<p>${credit}</p>\n</div>\n<ul class="foot-links"`);
-pages.set("/plan/calculator/", change(calc, '<ul class="foot-links" aria-label="Project links">',
-  '<ul class="foot-links" aria-label="Project links">\n<li><a href="/guides/ai-agent-regression-testing/">CI guide</a></li>\n' + link));
+calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
+calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
+  .replace("</style>", () => theme + read("calculator.css") + "</style>")
+  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#BFE3FF">')
+  .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
+  .replace(/<header class="site-head">[\s\S]*?<\/header>/, () => header(calculator))
+  .replace(/<footer class="site-foot">[\s\S]*?<\/footer>/, () => footer(calculator));
+pages.set(calculator, calc);
+picture(calculator + "social-card.png", "calculator.png");
 
-const data = selection(root);
-assert.deepEqual(data, evidence(), "Reviewed aggregate differs from research inputs");
-files.set(research + "selection-v1.json", JSON.stringify(data) + "\n");
-let explorer = render(data).replaceAll("../../index.html", "/").replaceAll("../../switch/index.html", "/switch/")
-  .replaceAll("../../plan/index.html", "/plan/");
-explorer = change(explorer, "Private research preview", "Simulation study");
-explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "ARCI vs agentstats K10 on low-disagreement AI agent evals");
-explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">',
-  `<link rel="canonical" href="${origin}${research}">`);
-explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
-pages.set(research, explorer);
-pages.set(lab, researchPage());
-pages.set(audit, auditPage(publication.data));
-files.set(audit + "paper.pdf", publication.paper);
-files.set(audit + "methods.md", publication.methods);
-files.set(audit + "upstream.json", publication.upstream);
-files.set(audit + "results.json", publication.json);
-files.set(audit + "pairs.csv", publication.csv);
-const auditCard = bytes("audit.png");
-assert.deepEqual([auditCard.readUInt32BE(16),auditCard.readUInt32BE(20)],[1200,630]);
-files.set(audit + "audit.png", auditCard);
+const publication = auditData(root);
+pages.set(lab, researchPage(publication.data));
+picture(lab + "research.png", "research.png");
 files.set(lab + "plugin-rounds.csv", csv);
-const reportCard = bytes("research.png");
-assert.deepEqual([reportCard.readUInt32BE(16), reportCard.readUInt32BE(20)], [1200, 630]);
-files.set(lab + "research.png", reportCard);
 const animation = bytes("plugin-run.gif");
 assert.equal(animation.toString("ascii",0,6), "GIF89a");
 assert.deepEqual([animation.readUInt16LE(6),animation.readUInt16LE(8)], [960,540]);
 assert(animation.at(-1) === 0x3b && animation.length < 1500000);
 files.set(lab + "plugin-run.gif", animation);
 
-const card = bytes("../social-card.png");
-assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
-files.set("/social-card.png", card);
-const journalCard = bytes("art/journal.png");
-assert.deepEqual([journalCard.readUInt32BE(16),journalCard.readUInt32BE(20)],[1200,630]);
-files.set("/art/journal.png", journalCard);
-const diagnostic = bytes("selection.png");
-assert.deepEqual([diagnostic.readUInt32BE(16), diagnostic.readUInt32BE(20)], [1200, 630]);
-files.set(research + "selection.png", diagnostic);
-files.set("/plan/calculator/social-card.png", pinned("plan/calculator/social-card.png", bytes("templates/social-card.png")));
-files.set("/favicon.png", pinned("favicon.png", bytes("templates/favicon.png")));
-const missing = pinned("404", read("templates/404.html"));
-files.set("/404.html", stylePage(coverageLink(missing).replace("</nav>", '<a href="/research/">Research</a></nav>')
-  .replace("</footer>", " · " + credit + " · " + contact + "</footer>")));
+pages.set(audit, auditPage(publication.data));
+files.set(audit + "paper.pdf", publication.paper);
+files.set(audit + "methods.md", publication.methods);
+files.set(audit + "upstream.json", publication.upstream);
+files.set(audit + "results.json", publication.json);
+files.set(audit + "pairs.csv", publication.csv);
+picture(audit + "audit.png", "audit.png");
+
+const data = selection(root);
+assert.deepEqual(data, evidence(), "Reviewed aggregate differs from research inputs");
+files.set(research + "selection-v1.json", JSON.stringify(data) + "\n");
+picture(research + "selection.png", "selection.png");
+// This page pins its one stylesheet by hash. Keep that stricter policy.
+let explorer = render(data);
+const sheet = explorer.match(/<style>([\s\S]*?)<\/style>/)[1], newSheet = "\n" + theme + read("prose.css") + read("evidence.css");
+explorer = change(explorer, "style-src 'sha256-" + hash(sheet) + "'", "style-src 'sha256-" + hash(newSheet) + "'; font-src data:");
+explorer = change(explorer, "<style>" + sheet, "<style>" + newSheet);
+explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "ARCI vs agentstats K10 on low-disagreement AI agent evals");
+explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">', `<link rel="canonical" href="${origin}${research}">`);
+explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
+explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study</p>');
+explorer = change(explorer, '<div class="intro">', '<div class="intro band">').replaceAll('class="cta"', 'class="btn"')
+  .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
+  .replace(/<header>[\s\S]*?<\/header>/, () => header(research))
+  .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(research));
+pages.set(research, explorer);
+
+picture("/social-card.png", "../social-card.png");
+picture("/favicon.png", "home/favicon.png", [96, 96]);
+files.set("/art/LibreFranklin-LICENSE.txt", read("art/LibreFranklin-LICENSE.txt"));
+files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
+  .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
+  .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", "/compare / 301\n/compare/ / 301\n" + archive + " " + study + " 301\n" + archive.slice(0,-1) + " " + study + " 301\n");
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"]]
+  .map(([from, to]) => from + " " + to + " 301\n").join(""));
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
 files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
-const urls = [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc></url>");
 files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.join("\n") + "\n</urlset>\n");
+  [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc></url>").join("\n") + "\n</urlset>\n");
 
 // Keep the current install examples synchronized without rewriting historical replay pins.
 const version = read("../../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
 const install = "pip install agent-reliability-ci==" + version;
-const ciGuide = "/guides/ai-agent-regression-testing/";
 // Cloudflare can mistake the Action pin for an email address and inject a
 // decoder blocked by the page's CSP. Keep the copied YAML identical.
 const action = "uses: ajaysurya1221/agent-reliability-ci";
 pages.set(ciGuide, change(pages.get(ciGuide), action + "@v" + version, action + "<span>@</span>v" + version));
-for (const route of ["/", "/switch/", "/plan/", lab, audit, guide, ciGuide]) {
-  assert(pages.get(route).includes(install), "Stale install pin on " + route);
-}
+for (const route of [lab, audit, guide, ciGuide]) assert(pages.get(route).includes(install), "Stale install pin on " + route);
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
 assert(pages.get(lab).includes("https://pypi.org/project/agent-reliability-ci/" + version + "/"));
 assert(pages.get(audit).includes(github + "/tree/main/compare/fixture/support"));
 
 const titles = new Set(), descriptions = new Set();
-for (const [path, originalPage] of pages) {
+for (const [path, source] of pages) {
   const url = origin + path;
-  const title = originalPage.match(/<title>([^<]+)<\/title>/)[1];
-  const description = originalPage.match(/<meta name="description" content="([^"]+)"/)[1];
-  const article = path === study || path.startsWith("/guides/") || path === research || path === lab || path === audit;
-  const name = originalPage.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
-  const canonical = [...originalPage.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
+  const title = source.match(/<title>([^<]+)<\/title>/)[1];
+  const description = source.match(/<meta name="description" content="([^"]+)"/)[1];
+  const canonical = [...source.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
   assert.deepEqual(canonical.map(m => m[1]), [url]);
   // A different brand separator alone does not distinguish two search results.
   const titleWords = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   assert(titleWords && !titles.has(titleWords) && !descriptions.has(description), "Duplicate search preview on " + path);
   titles.add(titleWords);
   descriptions.add(description);
-  const page = {
-    "@context":"https://schema.org", "@type":article ? "Article" : "WebPage", url,
-    name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
-  };
-  if (article) {
-    assert(name);
-    page.headline = name;
-    page.image = path === research ? url + "selection.png" :
-      originalPage.match(/<meta property="og:image" content="([^"]+)"/)[1];
-  }
-  if (path === study) {
-    Object.assign(page, {author:maintainer, datePublished:studyPage.date, isBasedOn:studyPage.basedOn});
-  }
-  if (path === audit) {
-    page.isPartOf.maintainer = paperMaintainer;
-    Object.assign(page, {
-      "@type":"ScholarlyArticle", name:paperTitle, alternativeHeadline:subtitle,
-      maintainer:paperMaintainer,
-      image:url+"audit.png", creativeWorkStatus:"Working paper",
-      encoding:{"@type":"MediaObject",encodingFormat:"application/pdf",contentUrl:url+"paper.pdf"},
-      isBasedOn:"https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+publication.data.source.revision
-    });
-  }
-  let extra = '<meta name="robots" content="max-image-preview:large">\n';
-  if (path === research) extra += `<meta property="og:title" content="${title}">
+
+  let meta = path === "/" ? "" : '<meta name="robots" content="max-image-preview:large">\n';
+  if (path === research) meta += `<meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="article">
@@ -381,32 +272,37 @@ for (const [path, originalPage] of pages) {
 <meta property="og:image" content="${url}selection.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">
 <meta name="twitter:card" content="summary_large_image">
 `;
-  if (!originalPage.includes('property="og:image:alt"')) {
-    extra += tools.includes(path) || path === study ?
-      '<meta property="og:image:alt" content="OpenHands resolved 37 more issues. The 452 issues with two submissions had 18 gains and 18 losses.">\n' :
-      path === research ?
-      '<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">\n' :
-      '<meta property="og:image:alt" content="ARCI compares 500 issues, including 48 without an earlier submission.">\n';
+  const social = source.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? url + "selection.png";
+  if (social === origin + "/social-card.png" && path !== "/") meta += `<meta property="og:image:alt" content="${cardAlt}">\n`;
+  // The home page and the tools already name the site. In-tab navigation between
+  // tools would leave page data stale. The other pages describe themselves.
+  if (path !== "/" && !Object.values(tools).includes(path)) {
+    const page = {
+      "@context":"https://schema.org", "@type":path === calculator ? "WebPage" : "Article", url,
+      name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
+    };
+    if (path !== calculator) {
+      page.headline = source.match(/<h1[^>]*>(.*?)<\/h1>/)[1].replace(/<[^>]*>/g, "");
+      page.image = social;
+      assert(page.headline);
+    }
+    if (path === study) Object.assign(page, {author:maintainer, datePublished:studyPage.date, isBasedOn:studyPage.basedOn});
+    if (path === audit) {
+      const {name} = maintainer;
+      page.isPartOf.maintainer = {"@type":"Person", name};
+      Object.assign(page, {
+        "@type":"ScholarlyArticle", name:paperTitle, alternativeHeadline:subtitle,
+        maintainer:{"@type":"Person", name}, creativeWorkStatus:"Working paper",
+        encoding:{"@type":"MediaObject",encodingFormat:"application/pdf",contentUrl:url+"paper.pdf"},
+        isBasedOn:"https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/"+publication.data.source.revision
+      });
+    }
+    meta += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
   }
-  // In-tab navigation between tools keeps private imports. Static WebPage
-  // markup there would go stale. Keep their existing WebSite identity instead.
-  if (article || path === "/plan/calculator/") extra += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
-  let html = change(originalPage, "</head>", extra + "</head>");
-  if (path !== lab) {
-    const current = path === audit || path === research ? ' aria-current="location"' : "";
-    html = change(html, "</nav>", `<a href="${lab}"${current}>Research</a></nav>`);
-  }
-  const byline = path === audit ? "Maintained by "+paperMaintainer.name : credit;
-  if (article) html = change(html, "</footer>", ` \u00b7 ${byline}</footer>`);
-  assert(html.includes(byline));
-  if (!tools.includes(path)) html = change(html, "</footer>", " · " + contact + "</footer>");
-  else html = change(html, "</footer>", ' · <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></footer>');
-  html = stylePage(themeFixes(html, path));
-  if (tools.includes(path)) {
-    html = change(html, "</head>", "<style>" + faces + read("press.css") + "</style>\n</head>");
-  }
+  const html = change(source, "</head>", meta + "</head>");
   checkPage(html);
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));
@@ -414,13 +310,14 @@ for (const [path, originalPage] of pages) {
   const image = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)[1]);
   assert(image.origin === origin && files.has(image.pathname));
   for (const [,json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
-  if (path === "/") assert(html.includes('name="google-site-verification"'));
+  assert.equal(html.includes('name="google-site-verification"'), path === "/");
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 12);
+assert.equal(pages.size, 13);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
+  assert(!/font-family:Inter\b|Newsreader|\/art\/[a-z-]+\.webp/.test(contents), "The old look is still in " + file);
   const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
   assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);
   for (const [,href] of markup.matchAll(/<(?:a|link)\s[^>]*?\bhref="([^"]+)"/g)) {
@@ -430,10 +327,10 @@ for (const [file, contents] of files) {
   }
 }
 const out = prepare(process.argv[2]);
-for (const [path, data] of files) {
+for (const [path, contents] of files) {
   assert.match(path, /^\/[a-zA-Z0-9_/-]+(?:\.[a-z]+)?$/);
   const file = join(out, path);
   mkdirSync(dirname(file), {recursive:true});
-  writeFileSync(file, data, {flag:"wx"});
+  writeFileSync(file, contents, {flag:"wx"});
 }
 console.log("Verified and staged", pages.size, "indexable routes and", files.size, "files including hosting rules.");

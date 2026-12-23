@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {csv, observed, results, runIds} from "../coverage.mjs";
+import {csv, observed, picture, results, runIds} from "../coverage.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url),"utf8").replaceAll("\r\n","\n");
 const digest = data => createHash("sha256").update(data).digest("hex");
@@ -58,6 +58,7 @@ export function studyFiles(url, author) {
 export function article(author) {
   const [april,june] = reports;
   const groups = observed();
+  const {chart, sources} = picture();
   const examples = ["django__django-11265","django__django-10097","django__django-7530"];
   examples.forEach((id,i) => assert(groups[[3,2,4][i]].includes(id)));
   return `<h1>${headline}</h1>
@@ -75,8 +76,10 @@ export function article(author) {
 <h2>452 issues had both submissions</h2>
 <p>Both runs resolved 353 of the same issues and left 63 unresolved. June gained 18 and lost 18. That leaves each run with <strong>371 resolutions on the shared set</strong>, even though the identities changed.</p>
 <p>Try two IDs in the CSV. April alone resolved <code>${examples[0]}</code>. June alone resolved <code>${examples[1]}</code>. Both issues had a submission in each run.</p>
+${chart}
 <h2>48 had no April submission</h2>
 <p>June resolved 37 of these issues, including <code>${examples[2]}</code>. The other 11 were unresolved in June. We do not know how April would have performed on those 48 issues.</p>
+${sources}
 <table class="study-table">
 <caption>OpenHands runs on SWE-bench Verified, 2026</caption>
 <thead><tr><th scope="col">Issues</th><th scope="col"><a href="${april.record}">April</a></th><th scope="col"><a href="${june.record}">June</a></th></tr></thead>
@@ -94,16 +97,16 @@ export function article(author) {
 <li>Save the <a href="${april.url}">April report</a> as <code>april.json</code> and the <a href="${june.url}">June report</a> as <code>june.json</code>. The two downloads have the same original filename.</li>
 <li>Download <a href="recount.py" download>recount.py</a> into the same folder. Review the script, then run it with Python 3.11 or newer. It works offline with the standard library.</li>
 </ol>
-<pre><code>python recount.py april.json june.json <span>--out</span> rebuilt.csv</code></pre>
+<pre><code>python recount.py april.json june.json --out rebuilt.csv</code></pre>
 <p>The script checks the file hashes, verifies both ID sets and counts outcomes by issue ID. It prints a summary and writes a new file. Its SHA-256 must match <code>coverage.csv</code> in the <a href="manifest.json" download>source manifest</a>. Omit <code>--out rebuilt.csv</code> to print only the summary.</p>
 <details class="study-errors"><summary>Optional check · What did the April error log show?</summary>
 <p>The two reports show zero explicit errors. The separate <a href="${archive.url}">April archive (365 MB)</a> contains <code>output_errors.jsonl</code>. Its 144 records cover the same 48 issue IDs. Each record reports a missing agent server image and an empty history. Repeated records do not establish separate attempts.</p>
-<pre><code>python recount.py april.json june.json <span>--archive</span> results.tar.gz</code></pre>
+<pre><code>python recount.py april.json june.json --archive results.tar.gz</code></pre>
 <p>The script checks the archive and member hashes, then reads the records without unpacking them to disk. Without the archive, the summary shows <code>archive</code> as <code>null</code>.</p></details>
 <h2>What to check in your own evaluations</h2>
 <p>Keep the full task list. Compare submission and completion counts, then inspect gains and losses on shared tasks. Report all three alongside the headline score. A missing result and a failed attempt answer different questions.</p>
 <p>For a release decision, <a href="/guides/ai-agent-regression-testing/">register the rule before fresh paired runs</a>. The CSV above is a descriptive table, unsuitable as a graded release input.</p>
 <h2 id="cite">Cite this study</h2>
 <p>${author.name} (2026). <cite>${headline}</cite> ARCI. <a href="citation.bib" download>Download BibTeX</a>.</p>
-<a class="cta" href="/">Explore the task groups →</a></article>`;
+<a class="cta" href="/">Compare my results →</a></article>`;
 }

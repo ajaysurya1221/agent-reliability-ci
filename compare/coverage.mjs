@@ -39,12 +39,36 @@ export function observed(text = csv) {
   return sets;
 }
 
-export function coverage(study = "https://arcievals.com/case-studies/evaluation-coverage/") {
+// One square for each of the 500 issues, and the lists and reports behind it. No script.
+export function picture() {
   const groups = observed();
   const labels = ["Resolved both times","Unresolved both times","Gained","Lost","Newly resolved","Unresolved in June"];
   const list = i => `<details><summary>${groups[i].length} · ${labels[i]}</summary><ul>${groups[i].map(id =>
     `<li>${id}</li>`).join("")}</ul></details>`;
   const dots = groups.map((ids,i) => `<span class="cov-type-${i}">${"<i></i>".repeat(ids.length)}</span>`).join("");
+  return {
+    chart: `<fieldset class="cov-chart">
+      <legend>One square per issue</legend>
+      <label><input type="radio" name="cov-view" value="shared" checked>452 shared</label>
+      <label><input type="radio" name="cov-view" value="added">48 June-only submissions</label>
+      <div class="cov-matrix" aria-hidden="true">${dots}</div>
+      <div class="cov-key" aria-hidden="true"><span>Resolved</span><span>Unresolved</span><span><span class="cov-shared">Gained</span><span class="cov-added">Resolved in June</span></span><span>Lost</span></div>
+      <div class="cov-readout" aria-live="polite">
+        <p class="cov-shared"><strong>18 gained · 18 lost</strong>On the 452 shared issues, both runs resolved 371.</p>
+        <p class="cov-added"><strong>37 resolved · 11 unresolved</strong>No April submission exists for these 48 issues.</p>
+      </div>
+    </fieldset>`,
+    sources: `<details><summary>See the task IDs and source reports</summary>
+        <p>Both runs used Claude Opus 4.7. The dates and SDK versions differ. We matched issue IDs and counted empty patches as submitted but unresolved. The 48 absent April submissions have missing server image errors in the <a href="${results}24583721908/results.tar.gz" target="_blank" rel="noopener noreferrer">April archive (365 MB)</a>. We cannot tell how the agent would have performed on those tasks in April.</p>
+        <div class="cov-columns"><div><b>Submitted in both</b>${[2,3,0,1].map(list).join("")}</div>
+        <div><b>No April submission</b>${[4,5].map(list).join("")}</div></div>
+        <p>${inputs} · <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/coverage.csv" target="_blank" rel="noopener noreferrer">All 500 rows</a></p>
+      </details>`
+  };
+}
+
+export function coverage(study = "https://arcievals.com/case-studies/evaluation-coverage/") {
+  const {chart, sources} = picture();
   return `<section class="cov" id="coverage-study" aria-labelledby="cov-title">
     <div class="cov-lead">
       <div class="cov-kicker">OpenHands &nbsp; / &nbsp; SWE-bench Verified</div>
@@ -56,24 +80,9 @@ export function coverage(study = "https://arcievals.com/case-studies/evaluation-
       <p class="cov-study"><a href="${study}"${study.startsWith("https://") ? ' target="_blank" rel="noopener noreferrer"' : ""}>Read the OpenHands study and reproduce the count</a></p>
       <small>Files stay in this tab. &nbsp; ${contact}</small>
     </div>
-    <fieldset class="cov-chart">
-      <legend>One square per issue</legend>
-      <label><input type="radio" name="cov-view" value="shared" checked>452 shared</label>
-      <label><input type="radio" name="cov-view" value="added">48 June-only submissions</label>
-      <div class="cov-matrix" aria-hidden="true">${dots}</div>
-      <div class="cov-key" aria-hidden="true"><span>Resolved</span><span>Unresolved</span><span><span class="cov-shared">Gained</span><span class="cov-added">Resolved in June</span></span><span>Lost</span></div>
-      <div class="cov-readout" aria-live="polite">
-        <p class="cov-shared"><strong>18 gained · 18 lost</strong>On the 452 shared issues, both runs resolved 371.</p>
-        <p class="cov-added"><strong>37 resolved · 11 unresolved</strong>No April submission exists for these 48 issues.</p>
-      </div>
-    </fieldset>
+    ${chart}
     <div id="cov-detail">
-      <details><summary>See the task IDs and source reports</summary>
-        <p>Both runs used Claude Opus 4.7. The dates and SDK versions differ. We matched issue IDs and counted empty patches as submitted but unresolved. The 48 absent April submissions have missing server image errors in the <a href="${results}24583721908/results.tar.gz" target="_blank" rel="noopener noreferrer">April archive (365 MB)</a>. We cannot tell how the agent would have performed on those tasks in April.</p>
-        <div class="cov-columns"><div><b>Submitted in both</b>${[2,3,0,1].map(list).join("")}</div>
-        <div><b>No April submission</b>${[4,5].map(list).join("")}</div></div>
-        <p>${inputs} · <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/fixture/coverage.csv" target="_blank" rel="noopener noreferrer">All 500 rows</a></p>
-      </details>
+      ${sources}
       <p>Different dates and SDK versions limit what we can conclude. These saved runs cannot establish a regression.</p>
     </div>
   </section>`;

@@ -161,7 +161,7 @@ samples, and a sample that failed for an infrastructure reason is an error, not 
 
 `arci convert --from inspect` reads one log and writes one JSONL file. Run this example
 from the repository root or substitute the [two downloaded logs](../../examples/inspect/README.md).
-To inspect all attempts in [Compare](https://arcievals.com/), open `old.jsonl` and
+To inspect all attempts in [Compare](https://arcievals.com/compare/), open `old.jsonl` and
 `new.jsonl` locally after the first two commands. The final two commands apply a descriptive
 rule and return INCONCLUSIVE (exit 2).
 

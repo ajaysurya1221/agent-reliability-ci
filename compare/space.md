@@ -26,6 +26,6 @@ Try the captured Promptfoo example to see how random results can change two task
 
 Use two local ARCI JSONL files for an observed comparison or open an `arci-outcomes/1` record. The page has no upload or tracking endpoint. For sensitive data, download the standalone `index.html` and open it offline in a trusted browser, outside any host frame.
 
-[Open ARCI](https://arcievals.com/) · [Read the sample report](https://arcievals.com/#memo) · [Advanced calculator](https://arcievals.com/plan/calculator/) · [Source and instructions](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare) · [Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+[Open ARCI](https://arcievals.com/) · [Read the sample report](https://arcievals.com/compare/#memo) · [Advanced calculator](https://arcievals.com/plan/calculator/) · [Source and instructions](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare) · [Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
 
 See LICENSE and NOTICE for source credits. The embedded Inter font retains its SIL Open Font License in the HTML.

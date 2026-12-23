@@ -1,0 +1,43 @@
+/* The simulation study: wide tables, one small chart. */
+.intro.band { grid-template-columns: 1fr minmax(0, 46%); align-items: center; }
+.intro h1 { font-size: clamp(38px, 5vw, 80px); } .intro .lede { margin-top: 20px; }
+.intro figure { background: #fff; padding: clamp(16px, 2.4vw, 32px); }
+.axis, .row { display: grid; grid-template-columns: 4.4rem 1fr 1fr 4.4rem; align-items: center; }
+.axis { margin-top: 18px; font-size: 16px; font-weight: 600; }
+.axis span:is(:nth-child(2), :nth-child(3)) { text-align: center; }
+.axis span:last-child, .row strong { text-align: right; }
+.row { border-top: 1px solid var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.row svg { grid-column: 2 / 4; width: 100%; height: 58px; }
+.row path { stroke: var(--ink); stroke-width: 2; }
+/* a lead is filled, a deficit is open and carries a minus sign */
+.row rect { rx: 0; ry: 0; fill: var(--ink); } .loss rect { fill: var(--ground); stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+td:is(.gain, .loss) { font-weight: 700; }
+main > aside { margin-top: 48px; }
+section { margin-top: clamp(44px, 5vw, 80px); border-top: 4px solid; padding-top: 22px; }
+:is(h2, h3)[id] { scroll-margin-top: 16px; }
+caption, th, td { white-space: nowrap; } th small { font-size: inherit; }
+thead tr:first-child th:first-child { text-align: left; }
+#diagnostic th[scope=colgroup] { text-align: center; }
+#diagnostic :is(th[scope=colgroup], td:nth-child(even), thead tr:nth-child(2) th:nth-child(odd)) { border-left: 1px solid; }
+#diagnostic thead tr:nth-child(2) th:first-child { text-align: right; }
+#breakdown .group th { background: #EDF7FF; font-weight: 800; font-size: 18px; padding-top: 18px; }
+#filters { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; align-items: end; margin-top: 22px; }
+#filters select { display: block; width: 100%; margin-top: 6px; }
+.summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 30px; }
+#metric-choice select, #panel-choice select { margin-left: 10px; }
+#panel-choice { display: block; margin-top: 10px; }
+main ul { list-style: none; padding: 0; }
+@media (max-width: 1023px) {
+  .intro.band { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+  th, td { padding-inline: 9px; }
+  .wide::before { content: "Scroll the table sideways for more columns"; display: block; position: sticky; left: 0; padding: 0 0 10px; }
+  thead tr:first-child th:first-child { position: sticky; left: 0; background: var(--paper); border-right: 1px solid; }
+  tbody th { position: sticky; left: 0; background: #fff; border-right: 1px solid; }
+}
+@media (max-width: 699px) {
+  .axis, .row { grid-template-columns: 3.4rem 1fr 1fr 3.4rem; }
+  #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } #filters button { grid-column: 1 / -1; }
+  #metric-choice, #panel-choice { display: grid; gap: 6px; width: 100%; } #metric-choice select, #panel-choice select { margin: 0; }
+  :is(#laws thead th:first-child, #laws tbody th, #diagnostic tbody th) { white-space: normal; min-width: 7rem; max-width: 7.4rem; }
+}
+@media print { #filters, #metric-choice { display: none; } .scroll { overflow: visible; } .wide::before { display: none; } table { font-size: 8pt; } th, td { padding: 3pt; } }
