@@ -760,20 +760,17 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
 
 
 def verified_report(
-    campaign: Path, *, redact_task_ids: bool = False
+    campaign: Path, *, redact_task_ids: bool = False, crashes: list[CrashWarning] | None = None
 ) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
     """The verified report and the per-task counts of its warning (record 0038).
 
     The counts hold (label, losses, wins) for every registered task through the evaluated
-    rounds. The Markdown prints the warning from them; the JSON report never holds them.
+    rounds. The Markdown prints the warning from them; the JSON report never holds them. A caller
+    that passes crashes gets the warning of record 0041 appended to it, when there is one.
     """
-    return _verified_report(campaign, redact_task_ids=redact_task_ids, research=False)
-
-
-def _verified_report(
-    campaign: Path, *, redact_task_ids: bool, research: bool
-) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
-    return _verified_campaign(campaign, redact_task_ids=redact_task_ids, research=research)[:2]
+    return _verified_report(
+        campaign, redact_task_ids=redact_task_ids, research=False, crashes=crashes
+    )
 
 
 def _crash_warning(
@@ -809,9 +806,13 @@ def _crash_warning(
         return None
 
 
-def _verified_campaign(
-    campaign: Path, *, redact_task_ids: bool, research: bool
-) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...], CrashWarning | None]:
+def _verified_report(
+    campaign: Path,
+    *,
+    redact_task_ids: bool,
+    research: bool,
+    crashes: list[CrashWarning] | None = None,
+) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
@@ -907,7 +908,7 @@ def _verified_campaign(
             provenance=provenance,
             replay="Run `arci change-report .` to verify the discovery failure.",
         )
-        return report, (), None
+        return report, ()
     plan = _object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
@@ -918,10 +919,9 @@ def _verified_campaign(
             raise ValueError("low-disagreement requires sealed provenance")
         from arci.low_campaign import report as low_report
 
-        shadow, counts = low_report(
+        return low_report(
             manifest, plan, lines, paths, completed, failure, coverage, provenance, redact_task_ids
         )
-        return shadow, counts, None
     rule, decision, original, history = _replay(
         root, plan, completed, read, redact_task_ids=redact_task_ids, research=research
     )
@@ -971,7 +971,9 @@ def _verified_campaign(
     elif stop == "cap" and rounds != rule.max_rounds:
         raise ValueError("unconfirmed early stop")
     tasks = decision.tasks if decision else ()
-    crashes = None if failure else _crash_warning(plan, rule, decision, read)
+    if crashes is not None and not failure:
+        warning = _crash_warning(plan, rule, decision, read)
+        crashes.extend([warning] if warning else [])
     if isinstance(rule, IntervalRule):
         if (
             not manifest
@@ -1038,7 +1040,7 @@ def _verified_campaign(
             else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
             "in round order. Exclude discovery.",
         )
-        return interval_report, _task_counts(tasks, labels), crashes
+        return interval_report, _task_counts(tasks, labels)
     if isinstance(rule, TunedRule):
         if (
             not manifest
@@ -1113,7 +1115,7 @@ def _verified_campaign(
             provenance=provenance,
             replay="Run `python -m bench.research change-report .` to verify the campaign.",
         )
-        return tuned_report, _task_counts(tasks, labels), None
+        return tuned_report, _task_counts(tasks, labels)
     explanation = {
         Verdict.ERROR: (
             f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
@@ -1182,7 +1184,7 @@ def _verified_campaign(
         else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
     )
-    return report, _task_counts(tasks, labels), crashes
+    return report, _task_counts(tasks, labels)
 
 
 def _task_counts(
@@ -1431,12 +1433,11 @@ def change_report(
         if markdown_path and json_path and _same_destination(markdown_path, json_path):
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
-        report, tasks, crashes = _verified_campaign(
-            campaign, redact_task_ids=redact_task_ids, research=False
-        )
+        crashes: list[CrashWarning] = []
+        report, tasks = verified_report(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
         for path in paths:
             content = (
-                markdown(report, tasks, crashes)
+                markdown(report, tasks, *crashes)
                 if path == markdown_path
                 else json.dumps(asdict(report), indent=2)
                 .replace("&", "\\u0026")
@@ -1456,7 +1457,7 @@ def change_report(
                 finally:
                     tmp.unlink(missing_ok=True)
         if not paths:
-            sys.stdout.write(markdown(report, tasks, crashes))
+            sys.stdout.write(markdown(report, tasks, *crashes))
             sys.stdout.flush()
         return report.exit_code
     except BrokenPipeError:

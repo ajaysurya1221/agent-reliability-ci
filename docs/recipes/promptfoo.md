@@ -90,9 +90,9 @@ If the judge breaks inside an assertion, the verdict counts that as a wrong
 answer. On the old side, or on both, that helps the new version. ARCI prints a
 warning when it counted a model judge that gave no grade or a javascript
 assertion that threw. It does not recognise a Python or other assertion that
-threw. promptfoo's mark for a judge without a grade was seen in 0.128.0, and
-earlier versions were not checked for it. The verdict stays as it is. If your
-setup can detect that fault, have the command exit 1 to stop the comparison.
+threw ([the limits](../design/0041-crash-warning.md#what-it-cannot-see)). The
+verdict stays as it is. If your setup can detect that fault, have the command
+exit 1 to stop the comparison.
 
 With repeats, promptfoo's `results.repeatStability` reports per-test pass-rate
 ranges. MLflow also has a paired comparison, `mlflow.genai.compare_evaluations`.

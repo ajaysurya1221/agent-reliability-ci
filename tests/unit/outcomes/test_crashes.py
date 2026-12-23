@@ -176,15 +176,20 @@ def real_cases(
     """The names that ARCI reads from a file the installed pytest has just written."""
     folder = tmp_path_factory.mktemp("suite")
     (folder / "test_suite.py").write_text(SUITE, encoding="utf-8")
-    subprocess.run(
+    # Options of the outer run, such as its --basetemp, must not reach this one.
+    clean = {name: value for name, value in os.environ.items() if not name.startswith("PYTEST_")}
+    done = subprocess.run(
         [
             *(sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-p", "no:asyncio"),
             *("--rootdir", str(folder), f"--tb={request.param}", "--junitxml=out.xml", "."),
+            f"--basetemp={folder / 'tmp'}",
         ],
         cwd=folder,
         capture_output=True,
+        env={**clean, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
         timeout=120,
     )
+    assert done.returncode == 1, done.stdout + done.stderr
     root = ElementTree.parse(folder / "out.xml").getroot()
     names = {str(case.get("name")): crash_name(case) for case in root.iter("testcase")}
     assert len(names) == SUITE.count("def test_")
