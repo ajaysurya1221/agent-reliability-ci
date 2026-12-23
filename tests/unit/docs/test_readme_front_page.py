@@ -152,6 +152,8 @@ def test_first_command_and_routes() -> None:
             "verdict.md#inspect-ai",
             "verdict.md#pytest-junit-xml",
             "promptfoo.md",
+            "audit.md#compare-two-recorded-evaluations",
+            "plan-change.md#how-many-runs-do-i-need",
         )
     } <= set(urls(intro))
 

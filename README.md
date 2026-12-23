@@ -41,6 +41,7 @@ The example is a made-up set of 20 tasks. The old version passed 18 and the new 
 | See which tasks changed | [Compare my results](https://arcievals.com/) locally with two JSONL files |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
+| How many runs do I need? | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
@@ -251,7 +252,7 @@ When the maintainer deleted one instruction from a Claude Code plugin, two of it
 ## What it does not tell you
 
 - It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
-- PASS never means better. It is about the average, so one task can break completely inside a PASS. Read the list of tasks, which now also warns about the tasks that got worse on their own when a run is long enough to show them, or protect a task with `--critical`.
+- PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI can flag the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
 - Small losses need large sets of tasks. In the Gate-2 study, with 96 tasks and five rounds, the opt-in interval rule blocked a planted 5-point loss in 22.5% and 18.5% of campaigns, and a plain paired test in 52.5% and 53.0%. It blocked a planted 10-point loss in 100% and 99.5%. With 500 tasks it blocked the 5-point loss in 392 of 400. [The numbers](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule)
 - The 1-in-40 limit depends on the conditions under How it decides.
@@ -295,7 +296,7 @@ The fitted rule exceeded the target in 11 of 24 false PASS checks and 12 of 24 f
 Stronger gates (3.5 and later):
 
 - `--floor 0.8` makes PASS require evidence that the new version’s mean pass rate exceeds 80% as well as meeting the loss margin.
-- `--critical TASK_ID` lets evidence of a loss on that task veto a suite PASS.
+- `--critical TASK_ID` adds a statistical veto. With one critical task, zero critical margin and no floor, even a loss every round needs 13 rounds to trigger that veto. The suite can PASS sooner.
 - `--cluster round` allows tasks in the same round to fail together, at the price of 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
 - `--judge-check RUN1 RUN2 RUN3` (3.7.0 and later) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
 - `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)

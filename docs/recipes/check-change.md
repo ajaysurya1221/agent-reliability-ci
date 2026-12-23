@@ -392,6 +392,36 @@ pair mode. Round mode needs 79 rounds regardless of the number of tasks. Both mo
 independent rounds. An incident spanning rounds can invalidate the error bound even in round
 mode. [Statistical contract](../STATISTICS_CHANGE.md)
 
+### When a broken task can still PASS
+
+Suppose the baseline passes every task. The candidate fails the same critical task
+every round and passes all the others. Use pair mode, a ten-point suite margin,
+one critical task with zero critical margin, no floor, no errors and a cap of 20
+rounds. Here is the first decision for each suite size.
+
+| Tasks | Verdict | Round |
+|---:|---|---:|
+| 16 | BLOCK | 13 |
+| 20 | BLOCK | 13 |
+| 21 | PASS | 11 |
+| 25 | PASS | 7 |
+| 40 | PASS | 3 |
+| 60 | PASS | 2 |
+
+At 25 tasks the loss is four percentage points on average. The suite can establish
+its ten-point limit before the task's BLOCK score reaches 80. The table describes
+this exact sequence. Changing the margin, other grades or number of critical tasks
+can change the ordering.
+
+Reaching round 13 takes 27 launches including discovery. A new
+[launch ledger](launch-ledger.md) allows 19, enough for nine rounds.
+Even 13 rounds need not trigger the veto if the first round ties and the next
+12 are losses. A larger cap never forces a campaign past an earlier decision.
+
+Use the task warnings to investigate. Register `--critical` before evaluation
+if you want a statistical veto. If a particular failure must always stop a
+release, enforce that requirement with a separate CI assertion, even on PASS.
+
 ## Check the judge before the run (3.7.0)
 
 If a model judge grades your tasks, it can give the same answer a different label on a second
