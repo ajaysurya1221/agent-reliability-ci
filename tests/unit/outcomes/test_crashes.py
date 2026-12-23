@@ -365,6 +365,13 @@ def test_promptfoo_rows_without_an_answer_from_their_checks() -> None:
     assert b"crash" not in neutral_jsonl(result, "0" * 64)
 
 
+def test_a_row_with_two_faults_names_the_same_one_as_before() -> None:
+    export = json.loads(promptfoo_export([(True, [])]))
+    export["results"]["results"][0].update(testCase=None, success="yes")
+    with pytest.raises(promptfoo.PromptfooError, match="testCase must be a JSON object"):
+        promptfoo.read(json.dumps(export))
+
+
 def test_convert_says_how_many_fails_are_crashes(tmp_path: Path, capsys: Capture) -> None:
     dead = check("llm-rubric", False, metadata=DEAD)
     source = tmp_path / "export.json"
@@ -722,6 +729,25 @@ def test_the_verdict_reads_every_path_itself(
     code = main(["verdict", str(rule), "--baseline", str(pipe), "--candidate", str(pipe)])
     assert code == 1 and not streams
     assert "VERDICT: BLOCK (exit 1)" in capsys.readouterr().out
+
+
+def test_the_report_and_the_warning_are_one_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A second write fails when grep -q has closed the pipe, and would change the status."""
+    old, new = junit(tmp_path / "old.xml", 54, 31), junit(tmp_path / "new.xml", 66, 31)
+    rule = tmp_path / "rule.yaml"
+    assert main(["verdict-rule", "--tasks", str(old), "--out", str(rule)]) == 0
+    writes: list[str] = []
+
+    def write(text: str) -> int:
+        writes.append(text)
+        return len(text)
+
+    monkeypatch.setattr(sys.stdout, "write", write)
+    assert main(["verdict", str(rule), "--baseline", str(old), "--candidate", str(new)]) == 0
+    (report,) = [text for text in writes if text]
+    assert "VERDICT: PASS (exit 0)" in report and report.endswith(CAVEAT + "\n")
 
 
 def test_a_fault_in_the_warning_never_changes_the_result(

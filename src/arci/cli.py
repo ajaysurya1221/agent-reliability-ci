@@ -1772,16 +1772,18 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 raise OutcomeError(text("E19", path=path)) from None
     if decision.last_round_evaluated == 0:
         _outcome_error(decision.reasons[0], values)
-    elif isinstance(decision, IntervalDecision):
-        _print(render_interval_replay(decision))
+        return decision.exit_code
+    if isinstance(decision, IntervalDecision):
+        report = render_interval_replay(decision)
+    elif isinstance(decision, ChangeDecision):
+        report = render_replay(decision)
     else:
-        _print(
-            render_replay(decision)
-            if isinstance(decision, ChangeDecision)
-            else render_terminal(decision)
-        )
+        report = render_terminal(decision)
     if notes:
-        _print(stream_text("\n".join(("", *notes)), sys.stdout))
+        # One write: a reader that stops early, such as grep -q, must not change the exit status.
+        warning = stream_text("\n".join(("", *notes, "")), sys.stdout)
+        report = report.removesuffix("\n") + "\n" + warning
+    _print(report)
     return decision.exit_code
 
 

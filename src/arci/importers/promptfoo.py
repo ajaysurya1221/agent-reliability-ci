@@ -223,9 +223,9 @@ def _read_row(row: dict[str, Any]) -> PromptfooRow:
     index = row.get("repeatIndex")
     if index is not None and (type(index) is not int or index < 0):
         raise PromptfooError("repeatIndex must be a non-negative integer or null")
-    outcome = _outcome(row)
+    task, outcome = task_id(row.get("testCase")), _outcome(row)
     return PromptfooRow(
-        task_id(row.get("testCase")),
+        task,
         outcome,
         None if index is None else index + 1,
         _crash(row) if outcome == "fail" else None,
