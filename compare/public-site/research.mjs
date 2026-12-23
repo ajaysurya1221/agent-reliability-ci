@@ -143,6 +143,8 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 <section class="detail" id="edits">
 <div><div class="eyebrow">01 &nbsp; / &nbsp; Field notes</div><h2>What changed?</h2></div>
 <div>
+<h3>Submission coverage</h3>
+<p>OpenHands resolved 37 more issues on SWE-bench Verified. Each run resolved 371 on the shared set. <a href="/case-studies/evaluation-coverage/">Reproduce the comparison from the two reports</a>.</p>
 <h3>One instruction removed</h3>
 <p>The plugin explains CI verdicts. The edit removed the instruction for explaining INCONCLUSIVE. On each of the two affected tasks the original passed 11 times and the edit passed zero. Across the six tasks, passes fell from 64 of 66 to 43 of 66.</p>
 <h3>A word limit added</h3>

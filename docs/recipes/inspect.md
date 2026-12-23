@@ -255,6 +255,11 @@ By default Inspect stops a run when a sample raises an error. The log's status i
 `error`, and the whole log is refused. To finish the run and get an `error` row for each such
 sample, add Inspect's `--no-fail-on-error` to both commands.
 
+A missing sample and an unsuccessful attempt answer different questions. In the
+[OpenHands coverage study](https://arcievals.com/case-studies/evaluation-coverage/),
+the net increase came from issues with no earlier submission. Check the task IDs
+and epochs before interpreting a change in an Inspect score.
+
 ## What is refused
 
 Convert and the launcher refuse, and write no rows, when:

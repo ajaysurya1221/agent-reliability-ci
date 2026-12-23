@@ -15,11 +15,11 @@ test("the descriptive count uses all five rounds while a correction can erase ex
   const original = JSON.stringify(c);
   for (const t of c.tasks) Object.freeze(t);
   Object.freeze(c.tasks);
-  assert.deepEqual({...counts(c)}, {lower:13, higher:11, zero:3, sensitive:10});
+  assert.deepEqual({...counts(c)}, {lower:11, higher:9, zero:3, sensitive:9});
   const suggestions = rank(c);
   assert.equal(suggestions.filter(s => s.drop === 1).length, 5);
-  assert.equal(suggestions.filter(s => s.drop > 1).length, 8);
-  const urgent = ["install-windows-3.11", "dna-insert", "raman-fitting"];
+  assert.equal(suggestions.filter(s => s.drop > 1).length, 6);
+  const urgent = ["account-restore", "billing-receipt", "cancel-order"];
   assert.deepEqual(ids(suggestions).slice(0,3), urgent);
   assert.deepEqual([...selection(c, true).snapshot()].sort(), urgent.sort());
   assert.equal(selection(c, false).size, 0);

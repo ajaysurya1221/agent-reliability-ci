@@ -57,7 +57,7 @@ export function opening(press) {
     <div class="journal-frame">
       <div class="journal-lead">
         <div class="journal-copy">
-          <h1 id="journal-title">One instruction<br>changed. <em>Would you ship it?</em></h1>
+          <h2 id="journal-title">One instruction<br>changed. <em>Would you ship it?</em></h2>
           <p>ARCI tests AI agents for regressions in CI. Compare saved results by task or run both versions again to tell a bad change from a bad run.</p>
         </div>
         ${press}
@@ -65,10 +65,10 @@ export function opening(press) {
       <div class="journal-console">
         <div class="journal-prompt">
           <div class="journal-label">Recorded test <span>·</span> 6 tasks per round</div>
-          <p>Ten rounds in, there’s still no verdict.</p>
+          <p>BLOCK at round 11. What crossed the limit?</p>
           <ol class="journal-track" aria-label="Completed rounds">${rounds}<li aria-label="Next round">?</li></ol>
           <div class="journal-actions" hidden>
-            <button id="journal-next" class="journal-button" aria-controls="journal-result">Reveal round 11 <span aria-hidden="true">→</span></button>
+            <button id="journal-next" class="journal-button" aria-controls="journal-result">Replay round 11 <span aria-hidden="true">→</span></button>
             <button id="journal-import" data-action="import" class="journal-text">Compare my results</button>
           </div>
         </div>
@@ -97,11 +97,11 @@ export function opening(press) {
           <a href="/research/">Both experiments</a>
         </div>
       </section>
-      <template id="journal-block"><h1 id="journal-title">Hold this<br>change.</h1>
+      <template id="journal-block"><h2 id="journal-title">Hold this<br>change.</h2>
         <p>ARCI returned <strong>BLOCK</strong>. The original passed ${removed.old} of 66 tests. The edit passed ${removed.next}. On two tasks, the edited agent failed every time.</p>
         <details><summary>See the removed instruction</summary><p>The agent explains test results. We removed the instruction to explain an inconclusive result and help plan more rounds.</p><a href="/research/#edits">Read the original edits</a></details>
       </template>
-      <template id="journal-limit"><h1 id="journal-title">Still too<br>close to call.</h1>
+      <template id="journal-limit"><h2 id="journal-title">Still too<br>close to call.</h2>
         <p>A different edit limited replies to fewer than 15 words. The original passed ${limited.old} of 120 tests. The edit passed ${limited.next}. ARCI returned <strong>INCONCLUSIVE</strong>.</p>
       </template>
     </div>
@@ -111,13 +111,13 @@ export function opening(press) {
 export function compareBand(comparison) {
   const marks = comparison.tasks.map(t => Math.sign(t.newPass-t.oldPass));
   const counts = [-1,1,0].map(v => marks.filter(x=>x===v).length);
-  assert.deepEqual(counts,[13,11,65]);
+  assert.deepEqual(counts,[11,9,69]);
   return `<section id="journal-compare" class="journal-home journal-band">
     <div class="journal-frame">
       <div>
-        <h2>How much can one score hide?</h2>
-        <p>One run solved a chess puzzle more often and installed Windows less often. The overall score stayed the same.</p>
-        <button id="journal-breakdown" class="journal-text" hidden>Unfold the scores ↓</button>
+        <h2>Can a tie hide a broken workflow?</h2>
+        <p>In this separate synthetic example, a support agent improves on gift cards and stops restoring accounts. Both versions pass 388 of 445 checks.</p>
+        <button id="journal-breakdown" class="journal-text" hidden>Explore the synthetic grades ↓</button>
       </div>
       <div class="journal-dots" aria-hidden="true">${marks.map(v=>`<i data-sign="${v}"></i>`).join("")}</div>
     </div>

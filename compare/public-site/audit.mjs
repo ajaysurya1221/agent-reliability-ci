@@ -7,12 +7,12 @@ export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2
 export const subtitle = "Repeatability, missing grades and regression detection across 72 submissions";
 const site = "https://arcievals.com";
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
-const examples = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/terminal_bench";
+const examples = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/compare/fixture/support";
 const read = file => readFileSync(new URL(file,import.meta.url),"utf8").replaceAll("\r\n","\n");
 const icon = readFileSync(new URL("templates/favicon.png",import.meta.url)).toString("base64");
 const origin = site+route;
 const description = "Compare 72 Terminal-Bench 2.0 submissions across 89 tasks. Explore repeatability, missing grades and what five attempts can reveal about regressions.";
-export const imageAlt = "What five attempts reveal on Terminal-Bench 2.0. Two ForgeCode runs tied at 81.8% but differed on 24 of 89 task scores.";
+export const imageAlt = "What five attempts reveal on Terminal-Bench 2.0. Explore 72 submissions, task coverage and disagreement.";
 
 export function auditPage(data) {
   const views = auditViews(data);
@@ -70,7 +70,7 @@ ${views.histogram()}
 <label for="scoreBand">Pass rate</label><output for="scoreBand" id="bandReadout">${views.bandLabel(16)}</output>
 <input id="scoreBand" type="range" min="0" max="19" step="1" value="16">
 </div>
-<small>Two ForgeCode runs in the <b>80% to under 85%</b> group tied at 364 passes out of 445. Their task scores differed on 24 tasks.</small></figure></div>
+<small>The bars count submissions. Inspect the two highest-scoring submissions with complete grades below.</small></figure></div>
 <div class="numbers">
 <div><strong>${n(source.raw_trials)}</strong> public attempts audited</div>
 <div><strong>${n(pairs.length)}</strong> pairs · ${views.filter("ties").length} exact ties</div>
@@ -91,7 +91,7 @@ ${views.histogram()}
 <div class="browse"><label>Browse <select id="gapFilter">
 <option value="all">All pairs</option><option value="adjacent">Neighboring entries</option><option value="ties">Exact ties</option><option value="under">Under 2 points, including ties</option><option value="large">10 points or more</option><option value="errors">Pairs with missing grades</option>
 </select></label><div><button id="prevPair" aria-label="Previous pair">←</button><span role="status" id="pairStatus"></span><button id="nextPair" aria-label="Next pair">→</button></div>
-<button class="link" id="resetPair">Reset to ForgeCode</button></div>
+<button class="link" id="resetPair">Reset to opening pair</button></div>
 <div class="two choicesRow"><label>First submission<select id="first">${views.options(start[0])}</select></label>
 <label>Second submission<select id="second">${views.options(start[1])}</select></label></div></div>
 <div id="comparison" role="status">${views.compare(start)}</div>
@@ -106,7 +106,7 @@ ${views.histogram()}
 <p>For the ${data.adjacent.n} neighboring entries in score order, the median gap was <strong>${data.medianGap.toFixed(2)} percentage points</strong>. The approximate fixed-task interval excluded zero for ${data.adjacent.fixed_z} of those pairs. When we accounted for variation across tasks, that count fell to ${data.adjacent.task_z}.</p>
 <p id="planning" class="note"><strong>How many repeats?</strong> A one-look normal approximation uses each observed gap and a plug-in estimate of variance from five attempts. For ${planning.positive_adjacent} positive neighboring gaps the median is ${Math.round(planning.median_positive)} attempts per task per side. Including the 15 neighboring ties as requiring infinitely many attempts gives ${Math.round(planning.median_with_ties)}. Using sample variance instead gives ${Math.round(planning.median_positive_sample_variance)} and ${Math.round(planning.median_with_ties_sample_variance)}, respectively. These are planning estimates from noisy observations.</p>
 <p class="fine">Across <strong>180 pairs less than two points apart</strong>, including 17 exact ties, both approximate 95% intervals for the gap included zero. Pairs share submissions. We selected them by observed scores, and the intervals do not adjust for selection or multiple comparisons. Including zero does not establish a tie.</p>
-<p class="fine">In the <a href="/case-studies/terminal-bench/">ForgeCode example</a>, GPT-5.4 scored lower than Opus 4.6 on 13 tasks and higher on 11. Randomly redistributing each task’s ten grades into two groups of five would give at least 24 changed tasks about ${(100*data.forgeChangeTail).toFixed(1)}% of the time. The size of the differences tells a different story. See the paper for both tests.</p>
+<p class="fine">Task coverage can also move a score. In a separate <a href="/case-studies/evaluation-coverage/">OpenHands comparison</a>, 37 additional resolutions came from issues without an earlier submission. Here we inspect repeated grades on the same task list.</p>
 </section>
 
 <section id="tasks" class="section">
@@ -165,11 +165,11 @@ ${views.histogram()}
 <p class="fine">This page and its downloads name submissions for score comparisons. They show timing checks and self-comparisons in aggregate. The GitHub research archive retains submission-level results for reproduction.</p>
 <p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
-<p>Save the two <a href="${repo}/tree/v3.11.0/examples/terminal_bench">ForgeCode examples from v3.11.0</a> in an empty folder. Download <a href="${examples}/forge-opus-4.6.jsonl">forge-opus-4.6.jsonl</a> and <a href="${examples}/forge-gpt-5.4.jsonl">forge-gpt-5.4.jsonl</a> with those names.</p>
+<p>Save the two <a href="${repo}/tree/main/compare/fixture/support">synthetic support files</a> in an empty folder. Download <a href="${examples}/baseline.jsonl">baseline.jsonl</a> and <a href="${examples}/candidate.jsonl">candidate.jsonl</a> with those names.</p>
 <p>From that folder, use a Python 3.11 or newer virtual environment. This example compares Opus with GPT in the same order as the case study.</p>
 <pre>python -m pip install agent-reliability-ci==3.11.0
-arci audit --baseline forge-opus-4.6.jsonl --candidate forge-gpt-5.4.jsonl --margin 1/20 --html audit.html</pre>
-<p>Open <code>audit.html</code> locally. You should see 24 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit instructions</a></p></details>
+arci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 --html audit.html</pre>
+<p>Open <code>audit.html</code> locally. This separate exercise has 20 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit instructions</a></p></details>
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
 <p class="fine"><a href="${repo}/tree/v3.11.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>

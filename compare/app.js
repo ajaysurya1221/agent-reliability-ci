@@ -312,10 +312,10 @@
     counts = {worse: 0, better: 0, same: 0, errors: 0, all: c.taskCount};
     for (const t of c.tasks) counts[group(t)]++;
     counts.changed = counts.worse + counts.better;
-    set("source", local ? "Local files · Descriptive comparison" : "Terminal-Bench 2.0   /   ForgeCode");
-    const title = !local ? "Both models scored 81.8%." : c.errors ? "Coverage is incomplete." :
+    set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
+    const title = !local ? "Both passed 388 of 445." : c.errors ? "Coverage is incomplete." :
       percent(c.oldRate) + " → " + percent(c.newRate);
-    const message = !local ? "24 task scores changed." : counts.errors === c.taskCount ?
+    const message = !local ? "20 task scores changed." : counts.errors === c.taskCount ?
       "No fully observed tasks." : plural(counts.changed, "task score") + " changed.";
     $("headline").replaceChildren(title, make("br"), make("span", message));
     $("intro").hidden = local;
@@ -368,8 +368,8 @@
     showRound(r.history.length - 1);
     const paragraphs = local ? r.limitations : [
       "The PASS score rose from 8.61 to 162.201, crossing 40 at round two. The BLOCK score stayed below 40. The last three rounds affect the full task comparison, never this verdict.",
-      "The rule permits a loss below 10 percentage points averaged across tasks. Even a task that fails every time can coexist with PASS. For example, regex-chess fell from 2/2 to 0/2 in these two rounds.",
-      "Even all five supplied rounds fall short of the eight needed for any per-task statistical warning. The 24 observed changes are descriptive.",
+      "The rule permits a loss below 10 percentage points averaged across tasks. Even a task that fails every time can coexist with PASS. For example, account-restore fell from 2/2 to 0/2 in these two rounds.",
+      "Even all five supplied rounds fall short of the eight needed for any per-task statistical warning. The 20 observed changes are descriptive.",
       "The rule was written after the runs. This example has no prospective error guarantee. For a release decision, freeze the rule and task list first, then run fresh paired trials."
     ];
     $("explanation").replaceChildren(...paragraphs.map(line => make("p", line)));
@@ -400,7 +400,7 @@
     }
     if (site) $("landing").hidden = !story;
     for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
-    set("shareLabel", local ? "Export" : "Share");
+    set("shareLabel", local ? "Export" : "Share demo");
     $("shareLabel").closest("button").hidden = story || key === "plan";
     $("shareLabel").closest("button").disabled = false;
     if (key === "switch") ArciSwitch.enableBrief();
@@ -445,14 +445,14 @@
     }
     $("contrast").hidden = local;
     $("contrast").open = false;
-    names = local ? ["Baseline", "Candidate"] : ["Claude Opus 4.6", "GPT-5.4"];
+    names = local ? ["Baseline", "Candidate"] : ["Support A", "Support B"];
     $("local").hidden = !local;
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
     if (site) {
       $("reprice").hidden = local;
       $("worksheet").hidden = !c;
     }
-    set("shareLabel", local ? "Export" : "Share");
+    set("shareLabel", local ? "Export" : "Share demo");
     for (const button of document.querySelectorAll("[data-view]")) {
       button.hidden = (button.dataset.view === "switch" && !c && !button.closest("nav")) ||
         (button.dataset.view === "replay" && !r);

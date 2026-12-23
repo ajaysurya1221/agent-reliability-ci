@@ -5,23 +5,24 @@ import {readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {runInNewContext, Script} from "node:vm";
+import {coverage} from "./coverage.mjs";
 import {siteRoot} from "./hosting.mjs";
 import {promptfooFixture} from "./onboarding.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const hash = (s, encoding = "hex") => createHash("sha256").update(s).digest(encoding);
-const source = "../examples/terminal_bench/";
+const source = "fixture/support/";
 export const canonical = siteRoot;
 const repo = "https://github.com/ajaysurya1221/agent-reliability-ci";
 export function fixture() {
   const parser = runInNewContext(read("data.js") + "\nArciData");
-  const record = read("fixture/decision.json");
-  assert.equal(hash(record), "f60b7ccf85b93065827bcfaf6705a723923ce5dd3b0bf41419da666dd6eeac42");
+  const record = read(source+"decision.json");
+  assert.equal(hash(record), "1566653ca08cbbc798f4074e21be1bd3d86dc20df0d2fd5a69324e1ab942adc6");
   const decision = JSON.parse(record);
   const view = parser.inspect(record);
-  assert.equal(view.seal, "c97d5daa0354a974af70010900f9d797737ebd8181393664fed91af1e1be6869");
-  assert.equal(hash(read(source + "rule.yaml")), "360a2208a955ab745ad250536556babed5c3a724b393fb2e7101b2d0079b94d3");
-  const inputs = ["forge-opus-4.6.jsonl", "forge-gpt-5.4.jsonl"].map((name, i) => {
+  assert.equal(view.seal, "23b25f1a6bc9a78caaaa96f2b63e743809e504fce18bf179974f040a2293cfa6");
+  assert.equal(hash(read(source + "rule.yaml")), "fa57fef64dd48558d95c80b59217df180caa297f47444c2f9b5d0ea02623ca1f");
+  const inputs = ["baseline.jsonl", "candidate.jsonl"].map((name, i) => {
     const rows = read(source + name);
     assert.equal(decision.inputs[i].path, name);
     assert.equal(hash(rows), decision.inputs[i].sha256);
@@ -29,8 +30,8 @@ export function fixture() {
   });
   const c = parser.compare(...inputs);
   assert.deepEqual([c.taskCount,c.roundCount,c.pairs,c.oldPass,c.newPass,c.losses,c.wins,c.ties,c.errors],
-    [89,5,445,364,364,27,27,391,0]);
-  assert.deepEqual([-1,1,0].map(d => c.tasks.filter(t => Math.sign(t.newPass-t.oldPass) === d).length), [13,11,65]);
+    [89,5,445,388,388,18,18,409,0]);
+  assert.deepEqual([-1,1,0].map(d => c.tasks.filter(t => Math.sign(t.newPass-t.oldPass) === d).length), [11,9,69]);
   assert.deepEqual([view.verdict,view.descriptive,view.roundCount,view.pairs,view.losses,view.wins,view.ties],
     ["PASS",true,2,178,11,10,157]);
   // Compare each saved look to its own prefix, never to the five-round totals.
@@ -65,6 +66,11 @@ function exampleRows() {
 
 const enquiry = "https://docs.google.com/forms/d/e/1FAIpQLScvMa1pUpetPHQLHjpcLDeRJHcqGMyqvU_cTZfsxWBq-FqlZA/viewform";
 
+export function sample() {
+  const review = read("../docs/compare/sample.md").replace("](review.md)", "](" + repo + "/blob/main/docs/compare/review.md)");
+  return JSON.stringify({...fixture(), review, promptfoo: promptfooFixture()}).replaceAll("<", "\\u003c");
+}
+
 export function build(start = "compare") {
   assert(["compare", "switch", "site", "site-switch", "site-plan"].includes(start));
   const site = start.startsWith("site");
@@ -74,10 +80,7 @@ export function build(start = "compare") {
     ? ["ARCI Switch · Will switching models save money?", "Estimate the cost of failures, check a proposed model change and see which assumption could reverse your decision."]
     : ["ARCI Plan · How many agent evaluations do I need?", "Plan a fresh comparison for your suite, one workflow or selected tasks. Check the budget and generate a local planning command."];
   const mark = "data:image/svg+xml;base64," + Buffer.from(read("../docs/assets/mark.svg")).toString("base64");
-  // Make the public sample's repository links usable from a downloaded report.
-  const review = read("../docs/compare/sample.md").replace(/\]\(([^:)]+\.md(?:#[^)]+)?|[^:)]+\.yaml)\)/g, (_, path) =>
-    "](" + new URL(path, repo + "/blob/main/docs/compare/").href + ")");
-  const demo = JSON.stringify({...fixture(), review, promptfoo: promptfooFixture()}).replaceAll("<", "\\u003c");
+  const demo = sample();
   const modules = ["data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
     "switch-brief.js", "switch.js", "investigation.js", "recheck.js", "onboarding.js",
     ...(site ? ["site.js"] : []), "app.js"];
@@ -85,7 +88,8 @@ export function build(start = "compare") {
   assert(!/<\/script/i.test(script));
   new Script(script);
   const values = {
-    SCRIPT: script, STYLE: ["inter.css", "style.css", "planner.css", "switch.css",
+    COVERAGE: coverage(),
+    SCRIPT: script, STYLE: ["inter.css", "style.css", "coverage.css", "planner.css", "switch.css",
       ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css"].map(read).join("\n"),
     ONBOARDING: read("onboarding.html"),
     CONTRAST: read("contrast.html"),
@@ -116,5 +120,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const page = build();
   if (process.argv.includes("--check")) assert.equal(read("index.html"), page, "Rebuild with node compare/build.mjs");
   else writeFileSync(new URL("index.html", import.meta.url), page);
-  console.log("ARCI Compare · 89 tasks · 445 pairs · 178 evaluated · sha256 " + hash(page));
+  console.log("ARCI Compare · 500 issues · synthetic 89 tasks · 445 pairs · 178 evaluated · sha256 " + hash(page));
 }

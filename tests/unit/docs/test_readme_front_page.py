@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import re
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -14,6 +16,8 @@ README = ROOT / "README.md"
 REFERENCE = ROOT / "docs/REFERENCE.md"
 ASSETS = ROOT / "docs/assets"
 REPO = "/ajaysurya1221/agent-reliability-ci/"
+CONTACT = "mailto:ajaysuryasenthilrajan@gmail.com"
+COVERAGE = "https://arcievals.com/case-studies/evaluation-coverage/"
 MAIN_PATHS = {"github.com": REPO + "blob/main/", "raw.githubusercontent.com": REPO + "main/"}
 
 
@@ -105,6 +109,8 @@ def test_front_page_links_and_images() -> None:
         if url.startswith("#"):
             assert len(url) > 1
             check_destination(README, url)
+        elif url == CONTACT:
+            assert url in urls(first_screen(prose_of(README)))
         else:
             assert url.startswith("https://") and urlsplit(url).hostname, url
             target = main_target(url)
@@ -124,6 +130,10 @@ def test_reference_relative_links() -> None:
 def test_first_screen_fits_200_words() -> None:
     screen = first_screen(README.read_text("utf-8"))
     assert count_words(screen) <= 200
+    assert "OpenHands resolved 37 more issues" in screen
+    assert {CONTACT, "https://www.linkedin.com/in/ajay-surya-senthilrajan/", COVERAGE} <= set(
+        urls(screen)
+    )
     assert "Compare two saved LLM eval runs" in screen
     assert "locally to find tasks that got worse and spot missing grades" in screen
     assert "fresh paired runs" in screen and "loss limit" in screen
@@ -158,11 +168,32 @@ def test_first_command_and_routes() -> None:
     } <= set(urls(intro))
 
 
-def test_equal_totals_keep_their_limitations() -> None:
+def test_coverage_example_keeps_its_denominators_and_limitations() -> None:
     saved = prose_of(README).split("## Compare saved results\n", 1)[1].split("\n### ", 1)[0]
-    assert "24 of 89 tasks" in saved and "364 of 445" in saved
-    assert "different days with five attempts per task" in saved
-    assert "cannot tell you what caused the differences" in saved
+    assert "371 of 500 issues" in saved and "408 in" in saved
+    assert "452 issues had submissions in both runs" in saved
+    assert "Each run resolved 371" in saved and "gained 18 and lost 18" in saved
+    assert "48 had no April submission" in saved and "resolved 37 of them" in saved
+    assert "dates and SDK versions differed" in saved
+    assert "cannot isolate a cause or support a release verdict" in saved
+    prefix = "https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/"
+    assert {
+        COVERAGE + "coverage.csv",
+        prefix + "24583721908/output.report.json",
+        prefix + "26818006424/output.report.json",
+    } <= set(urls(saved))
+
+    with (ROOT / "compare/fixture/coverage.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len({row["task_id"] for row in rows}) == len(rows) == 500
+    assert Counter((row["april"], row["june"]) for row in rows) == {
+        ("resolved", "resolved"): 353,
+        ("unresolved", "unresolved"): 63,
+        ("resolved", "unresolved"): 18,
+        ("unresolved", "resolved"): 18,
+        ("unsubmitted", "resolved"): 37,
+        ("unsubmitted", "unresolved"): 11,
+    }
 
 
 def test_saved_results_and_fresh_checks_have_distinct_routes() -> None:

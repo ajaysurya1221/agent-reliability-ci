@@ -301,7 +301,7 @@ const ArciSwitch = (() => {
 
   function describeSource() {
     manual = counts() || el('source').value === 'blank';
-    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Claude Opus 4.6 → GPT-5.4 · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds` :
+    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Support A → Support B · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds` :
       counts() ? 'Manual counts · local only' : manual ? 'Manual rates · local only' : 'Illustrative assumptions · editable');
     id('priceDemo').textContent = fromRuns() ? 'Estimate switch costs →' : 'Resume separate worksheet →';
     text('help', fromRuns() ? 'Success counts come from all supplied pairs. Enter the expected monthly volume for each group.' :
@@ -324,7 +324,7 @@ const ArciSwitch = (() => {
     el('assign').open = el('costs').open = false;
     totals = null;
     assignment = fromRuns() ? comparison.tasks.map(task =>
-      terminal && task.id === 'install-windows-3.11' ? 1 : 0) : [];
+      terminal && task.id === 'account-restore' ? 1 : 0) : [];
     describeSource();
     rebuild();
   }
@@ -339,7 +339,7 @@ const ArciSwitch = (() => {
     comparison = data;
     local = privateMode;
     const runs = el('source').querySelector('[value=runs]');
-    runs.textContent = local ? 'My saved runs' : 'Terminal-Bench comparison';
+    runs.textContent = local ? 'My saved runs' : 'Synthetic support example';
     runs.disabled = !data;
     const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
     el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';

@@ -36,18 +36,19 @@
 </header>
 <main class="wrap" id="main" tabindex="-1">
  <div id="local" hidden><b>Private session</b><span>Files stay in this tab.</span><button class="txt" data-action="import">Open files</button><button class="txt" data-action="demo">Clear &amp; return to demo</button></div>
- <noscript>Enable JavaScript for local comparison. The two ForgeCode submissions each solved 364 of 445 trials. GPT-5.4 scored lower on 13 tasks, higher on 11 and the same on 65.</noscript>
+ <noscript>Enable JavaScript for local comparison. The OpenHands table and both sources are available below.</noscript>
  <section id="overview" aria-label="Task comparison">
+  {{COVERAGE}}
   <div class="comparison">
   <div class="hero">
-   <div class="eyebrow"><svg class="ico"><use href="#layers"/></svg><span id="source">Terminal-Bench 2.0 &nbsp; / &nbsp; ForgeCode</span></div>
-   <h1 id="headline">Both models scored 81.8%.<br><span>24 task scores changed.</span></h1>
-   <p id="intro">Would you ship the swap? See which tasks changed and what those changes could cost.</p>
+   <div class="eyebrow"><svg class="ico"><use href="#layers"/></svg><span id="source">Synthetic example &nbsp; / &nbsp; Support</span></div>
+   <h2 id="headline">Both passed 388 of 445.<br><span>20 task scores changed.</span></h2>
+   <p id="intro">Five invented attempts per task. Use this example to explore costs and replay a recorded decision.</p>
    <p id="coverage" hidden></p>
    <div id="models">
-    <div><small>Baseline</small><span id="baseName">Claude Opus 4.6</span><strong id="baseScore">364 <em>/ 445</em></strong></div>
+    <div><small>Baseline</small><span id="baseName">Support A</span><strong id="baseScore">388 <em>/ 445</em></strong></div>
     <span id="relation" aria-hidden="true">=</span>
-    <div><small>Candidate</small><span id="nextName">GPT-5.4</span><strong id="nextScore">364 <em>/ 445</em></strong></div>
+    <div><small>Candidate</small><span id="nextName">Support B</span><strong id="nextScore">388 <em>/ 445</em></strong></div>
    </div>
   </div>
   <div class="mapPanel">
@@ -58,7 +59,7 @@
    <div id="mapHint">Select a tile to inspect a task</div>
   </div>
   <div class="actions">
-   <button class="btn primary" id="explore"><span>Explore 24 changed tasks</span><svg class="ico"><use href="#arrow"/></svg></button>
+   <button class="btn primary" id="explore"><span>Explore 20 changed tasks</span><svg class="ico"><use href="#arrow"/></svg></button>
    <button class="btn" data-action="import"><svg class="ico"><use href="#upload"/></svg>Compare my runs</button>
   </div>
   <p class="privacy">Free and open source · Files stay in this tab</p>
@@ -129,8 +130,8 @@
 <footer class="wrap">
  <div><strong>ARCI</strong><span>Local analysis · No uploads</span></div>
  <div>
-  <a href="{{REPO}}/tree/v3.10.0/examples/terminal_bench" target="_blank" rel="noopener noreferrer">Example &amp; attribution ↗</a>
-  <a href="https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard" target="_blank" rel="noopener noreferrer">Terminal-Bench data ↗</a>
+  <a href="{{REPO}}/tree/main/compare/fixture/support" target="_blank" rel="noopener noreferrer">Synthetic data ↗</a>
+  <!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email Ajay</a><!--/email_off-->
   <a href="{{REPO}}/blob/v3.10.0/README.md#check-every-pull-request" target="_blank" rel="noopener noreferrer">GitHub Action ↗</a>
  </div>
 </footer>
@@ -143,9 +144,9 @@
  <p>One review at a time. Your place needs written confirmation. Delivery is within 48 hours of the agreed start once redacted inputs are ready. Feedback is optional. Sharing your story requires separate permission.</p>
  <details id="reviewExample">
   <summary>Read a sample recommendation</summary>
-  <p>Fictional release using the public ForgeCode results</p>
+  <p>Synthetic support grades and fictional pricing</p>
   <h3>Hold despite ₹6,000 in projected monthly savings.</h3>
-  <p>Windows installation is mandatory. The candidate failed all five attempts at <code>install-windows-3.11</code>. The baseline passed only three. Verify the Windows 3.11 desktop, VNC and scripted keyboard input in a clean QEMU instance. Neither option clears the requirement.</p>
+  <p>Account recovery is mandatory. The candidate failed all five attempts at <code>account-restore</code>. The baseline passed only three. Verify that a user can sign in with a reset password. Neither option clears the requirement.</p>
   <button id="sample" class="btn">Download the worked assessment · Markdown</button>
  </details>
 {{INTAKE}}
@@ -195,7 +196,7 @@
  <h2 id="exportTitle">Share the comparison</h2>
  <p id="exportNote"></p>
  <div class="stack"><button id="image" class="btn">Download image · 1200 × 630</button><button class="btn" id="print">Print one-page report</button><button id="markdown" class="btn">Download Markdown</button></div>
- <div id="publicTools"><h3>Public demo link</h3><div id="linkBox"></div><h3>Reproduce from the repository root</h3><p>Use agent-reliability-ci 3.10.0 with the original LF files.</p><div id="reproBox"></div><button id="getRecord" class="txt">Download decision JSON</button></div>
+ <div id="publicTools"><h3>Public demo link</h3><div id="linkBox"></div><h3>Reproduce from the repository root</h3><p>Use agent-reliability-ci 3.11.0 with the original LF files.</p><div id="reproBox"></div><button id="getRecord" class="txt">Download decision JSON</button></div>
  <p role="status" id="exportStatus"></p>
 </dialog>
 <div id="printout"></div>
