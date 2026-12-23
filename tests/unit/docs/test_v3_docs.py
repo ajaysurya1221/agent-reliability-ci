@@ -131,16 +131,13 @@ def test_change_banner(mode: str) -> None:
     assert {"PASS", "BLOCK", "INCONCLUSIVE"} <= set(labels)
     assert len(" ".join(labels).split()) <= 11
 
-    # The short front page opens with the wordmark. Its accessible name matches
-    # both the visible lettering and the SVG title in either colour scheme.
+    # The README pages of earlier releases on PyPI still load the wordmark. Its
+    # accessible name matches the visible lettering in either colour scheme.
     name = f"wordmark-{mode}.svg"
     wordmark = ET.parse(ROOT / "docs/assets" / name).getroot()
     assert wordmark.tag == "{http://www.w3.org/2000/svg}svg"
     assert [node.text for node in wordmark.findall(".//{*}text")] == ["arci"]
     assert wordmark.findtext("{*}title") == "arci"
-    screen = README.read_text("utf-8").split("\n## ", 1)[0]
-    assert f"/main/docs/assets/{name}" in screen
-    assert f'alt="{wordmark.findtext("{*}title")}"' in screen
 
 
 def shown_in_order(shown: str, printed: str) -> None:

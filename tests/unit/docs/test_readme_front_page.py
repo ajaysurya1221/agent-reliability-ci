@@ -18,6 +18,7 @@ ASSETS = ROOT / "docs/assets"
 REPO = "/ajaysurya1221/agent-reliability-ci/"
 CONTACT = "mailto:ajaysuryasenthilrajan@gmail.com"
 COVERAGE = "https://arcievals.com/case-studies/evaluation-coverage/"
+STUDY = "https://github.com" + REPO + "blob/main/docs/results/order-desk-study.md"
 MAIN_PATHS = {"github.com": REPO + "blob/main/", "raw.githubusercontent.com": REPO + "main/"}
 
 
@@ -130,13 +131,34 @@ def test_reference_relative_links() -> None:
 def test_first_screen_fits_200_words() -> None:
     screen = first_screen(README.read_text("utf-8"))
     assert count_words(screen) <= 200
-    assert "OpenHands resolved 37 more issues" in screen
-    assert {CONTACT, "https://www.linkedin.com/in/ajay-surya-senthilrajan/", COVERAGE} <= set(
-        urls(screen)
-    )
-    assert "Compare two saved LLM eval runs" in screen
-    assert "locally to find tasks that got worse and spot missing grades" in screen
-    assert "fresh paired runs" in screen and "loss limit" in screen
+    assert "Know if your AI agent got worse before you ship it" in screen
+    assert "both versions on the same tasks" in screen
+    assert "ship, stop or not enough evidence yet" in screen
+    assert {
+        CONTACT,
+        "https://www.linkedin.com/in/ajay-surya-senthilrajan/",
+        "https://arcievals.com/compare/",
+        STUDY,
+        "https://raw.githubusercontent.com" + REPO + "main/docs/assets/demo.gif",
+    } <= set(urls(screen))
+
+
+def test_the_recording_says_what_the_saved_runs_say() -> None:
+    folder = ROOT / "examples/outcomes/order-desk"
+    passed: list[int] = []
+    for run, checks in (("run-1", 96), ("run-2", 480)):
+        for name in ("baseline.csv", "candidate.csv"):
+            with (folder / run / name).open(encoding="utf-8", newline="") as f:
+                outcomes = [row["outcome"] for row in csv.DictReader(f)]
+            assert len(outcomes) == checks
+            passed.append(outcomes.count("pass"))
+    assert passed == [96, 70, 480, 428]
+    front = README.read_text("utf-8")
+    (alt,) = re.findall(r"!\[([^\]]+)\]\([^)]+demo\.gif\)", front)
+    assert f"passes all {passed[0]} checks" in alt and f"passes {passed[1]}" in alt
+    assert f"all {passed[2]} checks and the smaller one {passed[3]}" in alt
+    assert "ARCI says stop" in alt and "ARCI says not enough evidence yet" in alt
+    assert "made-up orders" in front and "the answer was INCONCLUSIVE" in front
 
 
 def test_first_command_and_routes() -> None:
@@ -145,7 +167,7 @@ def test_first_command_and_routes() -> None:
     assert count_words(before) <= 80
     assert "deliberately" in before and "**BLOCK (exit 1)**" in before
     assert example.startswith("sh\npip install agent-reliability-ci\narci check-change --example\n")
-    intro = example.split("\n## Compare saved results\n", 1)[0]
+    intro = example.split("\n## Three possible answers\n", 1)[0]
     assert "Before testing, choose the largest drop in average pass rate" in intro
     assert "both versions on the same tasks in fresh paired rounds" in intro
     assert "**PASS**, **BLOCK** or **INCONCLUSIVE**" in intro

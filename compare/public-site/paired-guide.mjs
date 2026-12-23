@@ -37,8 +37,8 @@ ${caveat}
 <div class="downloads"><a href="old.jsonl" download>↓ Old version (old.jsonl)</a><a href="new.jsonl" download>↓ New version (new.jsonl)</a></div>
 ${html.slice(instructions, scores)}
 <details id="excerpt" open>
-<summary>Inspect just the two tasks whose scores changed</summary>
-<p>Open these two excerpts together in Compare. Keep them separate from the full downloads above.</p>
+<summary>What the files look like: a short excerpt</summary>
+<p>Each line is one result: the task, the round and the outcome. These are the two tasks whose scores changed in the example above. Open the two excerpts together in Compare, not with the full downloads.</p>
 ${shortFiles}
 ${html.slice(scores, end)}
 </details>\n`;
