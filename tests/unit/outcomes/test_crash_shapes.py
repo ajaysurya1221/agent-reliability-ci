@@ -39,6 +39,7 @@ TEXTS = [
     "Traceback (most recent call last):", "x (2 sub-exceptions)", "E   assert 0",
     "\\nafter a blank", CHAINED, f"a\\n\\n{CHAINED}\\n\\nb", "+---------------- 2 ----------------",
     "two\\nlines", "... (max_group_depth is 10)", "(score: None, error: x)",
+    "Timeout >5.0s\\nthe answer was slow", "wrong\\nE   details",
 ]
 CRASHES = [JudgeDown, InvalidAssertionError, RuntimeError, KeyError, OSError, "code", "json"]
 CHECKS = [AssertionError, "assert", "fail"]
@@ -105,15 +106,10 @@ def has_check(error):
 
 
 def names(error):
-    """What may be named: the exception, or for a group what its members show."""
+    """What may be named: the exception, or for a group what its members are."""
     if not isinstance(error, BaseExceptionGroup):
         return {type(error).__name__}
-    found = set()
-    for member in error.exceptions:
-        while member is not None:
-            found |= names(member)
-            member = before(member)
-    return found
+    return set().union(*map(names, error.exceptions))
 
 
 @pytest.mark.parametrize("seed", range(CASES))

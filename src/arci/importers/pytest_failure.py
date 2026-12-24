@@ -2,8 +2,8 @@
 
 pytest writes both as ``<failure>`` with no ``type``. The message starts with ``assert ...`` or
 with the name of what was raised: bare for a builtin and for ``pytest.fail`` ("Failed"), else with
-its module. The body prints every exception of a chain or a group. Only the first line that each
-one prints is read, so text quoted inside a message never counts as a check.
+its module. The body prints every exception of a chain or a group. Only the first line of each
+message says what it is, so text quoted further down never counts as a check.
 
 The file says what was raised, never whose fault it was: a judge that is down, an agent that
 crashed and a test that trips over the agent's bad answer look the same. When the file is not
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import builtins
 import re
-from collections.abc import Iterator
 from xml.etree import ElementTree
 
 MAX_NAME = 80
@@ -40,14 +39,13 @@ _HIDDEN = re.compile(r"^ *(?:\+-+ \.\.\. -+|\| \.\.\. \(max_group_depth is \d+\)
 # The repr that pytest prints for a group's only member. It names a class without its module, so
 # only a builtin can be told from any other text.
 _ALONE = re.compile(r"(\w+)\(")
-TIMEOUT = "pytest-timeout"
 # pytest.fail texts by which pytest or pytest-timeout says that the test never reached its check.
 _NEVER_CHECKED = (
     (re.compile(r"async def functions are not natively supported\."), "async test did not run"),
     # pytest-timeout up to 2.3.1 prints the first form and 2.4.0 the second.
     (
-        re.compile(r"Timeout (?:>\d+(?:\.\d+)?s|\(>\d+(?:\.\d+)?s\) from pytest-timeout\.)$"),
-        TIMEOUT,
+        re.compile(r"Timeout (?:>\d+(?:\.\d+)?s|\(>\d+(?:\.\d+)?s\) from pytest-timeout\.)\Z"),
+        "pytest-timeout",
     ),
     (re.compile(r'Fixture ".*" called directly\.'), "fixture called directly"),
 )
@@ -64,44 +62,70 @@ def _never_checked(text: str) -> str | None:
     return next((label for shape, label in _NEVER_CHECKED if shape.match(text)), None)
 
 
-def _said_no(line: str) -> bool:
-    """Whether the first line of an exception is a check that said no."""
-    if line.startswith("assert "):
+def _said_no(message: str) -> bool:
+    """Whether the message of an exception is that of a check that said no."""
+    first = message.split("\n", 1)[0].strip()
+    if first.startswith("assert "):
         return True
-    head = _RAISED.match(line)
+    head = _RAISED.match(first)
     if head is None:
         return False
     if head["name"] == "Failed":
-        return _never_checked(head["text"] or "") is None
+        return _never_checked(message.partition(":")[2].strip()) is None
     return head["name"].rsplit(".", 1)[-1] == "AssertionError"
 
 
 def _printed(link: str) -> str:
-    """The first line of the exception that one traceback prints at its end, or ""."""
-    for line in link.split("\n"):
-        if line[:1] == "E" and line[1:2] in (" ", "\t"):
-            text = line[1:].strip()
-            if text and not text.startswith("= "):  # "E = 4" shows a variable called E
-                return text
-    header = _HEADER.search(link)
-    lines = link[header.end() :].split("\n") if header else []
-    return next((line.strip() for line in lines if line and not line[0].isspace()), "")
+    """The message of the exception that one traceback prints at its end, or ""."""
+    lines: list[str] = []
+    header = _HEADER.match(link.lstrip())
+    if header is None:  # pytest marks a message with an E, on every line or only on the first
+        for line in link.split("\n"):
+            marked = line[:1] == "E" and line[1:2] in (" ", "\t")
+            text = line[marked:].strip()
+            if lines and not line:
+                break
+            if lines or (marked and text and not text.startswith("= ")):  # "E = 4" is a variable
+                lines.append(text)
+    else:
+        for line in link.lstrip()[header.end() :].split("\n"):
+            if lines or (line and not line[0].isspace()):
+                lines.append(line.strip())
+    return "\n".join(lines).strip()
 
 
-def _members(body: str) -> Iterator[str]:
-    """The first line of every exception inside a group's traceback, without nested groups."""
-    waiting, found = False, ""
+def _members(body: str) -> list[tuple[str, bool]]:
+    """The message of every exception in a group's traceback, and whether a member ended with it.
+
+    One that was followed by another exception is only what came before. A nested group is left out,
+    because its own members stand for it.
+    """
+    found: list[tuple[str, bool]] = []
+    begins: dict[int, int] = {}  # where in found the member that is open at a column begins
+    lines: list[str] = []
+    waiting = False
     for line in body.split("\n"):
-        text = line.lstrip(" ").removeprefix("| ")
+        column = len(line) - len(line.lstrip(" "))
+        text = line[column:].removeprefix("| ")
         member = _MEMBER.match(line)
-        if member or _CHAIN.match(text):
-            if found and not (member and member["opens"]):  # else it was a group, and this opens it
-                yield found
-            waiting, found = True, ""
+        chained = _CHAIN.match(text)
+        if member and member["opens"]:  # the last message was that of a group, and this opens it
+            lines, column = [], column + 2
+        if member or chained:
+            if lines:
+                found.append(("\n".join(lines), True))
+            if chained:
+                begin = begins.get(column, 0)
+                found[begin:] = [(message, False) for message, _ in found[begin:]]
+            begins[column] = len(found)
+            lines, waiting = [], True
         elif waiting and text and not text[0].isspace() and not _HEADER.match(text):
-            waiting, found = False, text.strip()
-    if found:
-        yield found
+            lines, waiting = [text.strip()], False
+        elif lines and line[column : column + 1] == "|":
+            lines.append(text.strip())
+    if lines:
+        found.append(("\n".join(lines), True))
+    return found
 
 
 def _class_name(line: str) -> str | None:
@@ -122,9 +146,9 @@ def _class_name(line: str) -> str | None:
 def _may_have_said_no(link: str) -> bool:
     """Whether one traceback shows a failed check, or a group that shows one or hides a member."""
     if _GROUP.match(link):
-        return _HIDDEN.search(link) is not None or any(map(_said_no, _members(link)))
+        return bool(_HIDDEN.search(link)) or any(_said_no(text) for text, _ in _members(link))
     # A cause that was never raised has no traceback, only its own text.
-    return _said_no(_printed(link) or link.strip().split("\n", 1)[0])
+    return _said_no(_printed(link) or link.strip())
 
 
 def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
@@ -139,9 +163,7 @@ def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
         return True, None
     head = _RAISED.match(first)
     if head and head["name"] == "Failed":
-        label = _never_checked(head["text"] or "")
-        if label == TIMEOUT and first != message:  # its text has one line
-            label = None
+        label = _never_checked(message.partition(":")[2].strip())
         return label is None, label
     if _said_no(first):
         text = f"{message}\n{body}"
@@ -155,7 +177,8 @@ def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
     if _GROUP.match(last):
         if _may_have_said_no(last):
             return True, None
-        return False, next(filter(None, map(_class_name, _members(last))), None)
+        ends = (text.split("\n", 1)[0] for text, ended in _members(last) if ended)
+        return False, next(filter(None, map(_class_name, ends)), None)
     if "[single exception in " in message:  # a group whose traceback shows no members
         alone = _ALONE.match(message)
         if alone and _said_no(alone[1]):
@@ -168,7 +191,7 @@ def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
 
 def _shown(first: str, link: str) -> bool:
     """Whether the traceback prints the same exception, so this is not just any text."""
-    return _printed(link).split(":", 1)[0] == first.split(":", 1)[0]
+    return _printed(link).split("\n", 1)[0].split(":", 1)[0] == first.split(":", 1)[0]
 
 
 def _placed(message: str, link: str) -> str | None:

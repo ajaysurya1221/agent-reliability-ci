@@ -159,7 +159,8 @@ The third review's points:
 - A failed check that comes before the last exception of a traceback now always settles the test, also
   inside an exception group. So does a group's member whose text ends like the first line of a
   traceback, and a group with members that Python did not print.
-- After an earlier group, the last exception is named and not a member of that group.
+- The exception that is named is the one that ended the test. It is not a member of an earlier group,
+  and not the cause of a group's member.
 - Only the first `error:` of a DeepEval metric is its error. The same word in its reason is free text.
 - `pytest.fail` with a text that only resembles pytest-timeout's is a failed check.
 - A promptfoo group of assertions that does not say whether it passed settles nothing either.
@@ -176,6 +177,6 @@ Each point has a test in `tests/unit/outcomes/test_crashes.py` or
 `tests/unit/outcomes/test_crash_shapes.py` is new. It lets the installed pytest report random chains
 and groups of exceptions and checks two rules. A test with a failed check anywhere in what it raised
 is never called a crash. The name of a crash is that of what ended the test, or of a member of the
-group that ended it. The code of pull request 114 broke them on 874 of 12,000 such reports, 94 times
-by calling a failed check a crash. The corrected code broke neither on those reports nor on 20,000
-new ones.
+group that ended it. The code of pull request 114 broke them on 1,475 of 20,000 such reports, 163
+times by calling a failed check a crash. The corrected code broke neither on those reports nor on
+32,000 new ones.
