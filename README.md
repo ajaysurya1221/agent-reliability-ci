@@ -1,21 +1,23 @@
-# ARCI: AI agent regression testing for CI
+<div align="center">
 
-**Know if your AI agent got worse before you ship it.** Changed the model, prompt or code? ARCI runs both versions on the same tasks and says ship, stop or not enough evidence yet.
-
-[![Replay of two recorded runs. In the first, the bigger model passes all 96 checks. The smaller model passes 70, and 24 of its 26 failures are in one kind of job. ARCI says stop. In the follow-up the bigger model passes all 480 checks and the smaller one 428. ARCI says not enough evidence yet.](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/demo.gif)](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)
-
-Real runs, made-up orders, deliberate tool faults. [Details](#a-smaller-model-in-place-of-a-bigger-one)
-
-**[Website](https://arcievals.com/)** · **[Study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)** · **[Compare](https://arcievals.com/compare/)** · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+# ARCI · AI agent regression testing for CI
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=pypi)](https://pypi.org/project/agent-reliability-ci/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/agent-reliability-ci/)
 [![CI](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/LICENSE)
 
+</div>
+
+**Know if your AI agent got worse before you ship it.** Changed the model, prompt or code? Set the drop you accept. ARCI runs both versions on the same tasks and says ship, stop or not enough evidence yet.
+
+[![Replay of two recorded runs. In the first, the bigger model passes all 96 checks. The smaller model passes 70, and 24 of its 26 failures are in one kind of job. ARCI says stop. In the follow-up the bigger model passes all 480 checks and the smaller one 428. ARCI says not enough evidence yet.](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/demo.gif)](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)
+
+[Website](https://arcievals.com/) · [Study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md) · [Compare](https://arcievals.com/compare/) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+
 ## Try it in one minute
 
-Python 3.11+ on macOS or Linux. This offline example deliberately returns **BLOCK (exit 1)**.
+Python 3.11+ on macOS or Linux. This offline example needs no key and deliberately returns **BLOCK (exit 1)**.
 
 ```sh
 pip install agent-reliability-ci
@@ -29,9 +31,9 @@ This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
 Old version passed 18 of 20 task runs. New version passed 4 of 20.
 ```
 
-The example needs no key. It is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit, so the answer is stop.
+The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit, so the answer is stop.
 
-### Where to start
+The recording at the top replays two real runs on one laptop, with made-up orders and tool faults added on purpose. A 12B model was swapped for a 4B one. In the first run a wrong tool argument ended the attempt, which is how 23 of the 4B model's 26 failures happened. ARCI said BLOCK after one round. In the follow-up both models were shown such errors and could try again. The 4B model passed 428 of 480 checks and the 12B model all 480. After five rounds the answer was INCONCLUSIVE.
 
 | I want to… | Start here |
 |---|---|
@@ -45,11 +47,6 @@ The example needs no key. It is a made-up set of 20 tasks. The old version passe
 To pin [version 3.11.0](https://pypi.org/project/agent-reliability-ci/3.11.0/), install with `python -m pip install agent-reliability-ci==3.11.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/answers-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/answers-light.svg" alt="Three signs. An arrow says ship, and ARCI prints PASS. An open ring says not enough evidence yet, and ARCI prints INCONCLUSIVE. A stop sign says stop, and ARCI prints BLOCK." width="100%">
-</picture>
 
 A **task** is one test case. A **round** runs every task once on the old version and once on the new one. Before running `check-change`, choose how far the average pass rate may fall. The default is 10 percentage points, such as a fall from 90% to 80%.
 
@@ -233,34 +230,24 @@ ARCI checks two one-sided betting scores at the end of each round. By Ville's in
 
 ## Checked on real runs, misses included
 
-### A smaller model in place of a bigger one
-
-The recording at the top replays two real runs on one laptop, with made-up orders and tool faults added on purpose. A 12B model was swapped for a 4B one. In the first run a wrong tool argument ended the attempt, which is how 23 of the 4B model's 26 failures happened. ARCI said BLOCK after one round. In the follow-up both models were shown such errors and could try again. The 4B model passed 428 of 480 checks and the 12B model all 480. After five rounds the answer was INCONCLUSIVE.
-
-### One instruction deleted from a plugin
-
 When the maintainer deleted one instruction from a Claude Code plugin, two of its six tasks failed in every round. ARCI answered BLOCK after 11 of the 20 rounds allowed. The run cost about US$0.27.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/run-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/run-light.svg" alt="Plugin run on 30 Nov 2026. The old version passed 64 of 66 trials and the new one passed 43 of 66. Each column shows the six tasks in one round. The new version did worse on two or three tasks in every round. Squares are sorted in each column, so a row is not one task. The run stopped at round 11 with BLOCK." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/replay-light.svg" alt="Plugin run on 30 Nov 2026. The old version passed 64 of 66 trials and the new one passed 43 of 66. Each column shows the six tasks in one round. The new version did worse on two or three tasks in every round. The run stopped at round 11 with BLOCK." width="100%">
 </picture>
-
-The squares are sorted in each column, so a row is not one task. The outlined rounds were not needed. Run on 30 Nov 2026.
 
 <details>
 <summary>See why ARCI blocked this change at round 11</summary>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/crossing-dark.svg">
-  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/crossing-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-dark.svg">
+  <img src="https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/main/docs/assets/evidence-light.svg" alt="Line chart on a log scale over rounds 1 to 20. The BLOCK score climbs, with one dip, from 1 to 57.4 and crosses the decision bar of 40 at round 11. The PASS score falls from 1 to 0.0035. Rounds 12 to 20 were not needed." width="100%">
 </picture>
 
 [How it decides](#how-it-decides) · [Read the full report](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/plugin-eval-2026-11-30/v1-v3-report.txt)
 
 </details>
-
-### The plugin runs and the Note-0 study
 
 | Change | Verdict | Old passed | New passed |
 |---|---|---:|---:|

@@ -1,6 +1,6 @@
 /* The research pages. In every chart BLOCK is a hot solid line, PASS an ink dashed one. */
 .band:has(figure) { grid-template-columns: 1fr minmax(0, 46%); align-items: center; }
-.band:has(figure) h1 { font-size: clamp(38px, 5vw, 92px); }
+.band:has(figure) h1 { font-size: clamp(38px, 5vw, 80px); }
 .band p { font-size: clamp(17px, 1.3vw, 20px); max-width: 34em; }
 .band figure p { font-size: 16px; margin-top: 4px; max-width: none; }
 .paper-entry, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 26px; }
