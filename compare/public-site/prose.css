@@ -51,7 +51,7 @@ label { font-size: 16px; font-weight: 600; }
   h1, h2, h3, caption { break-after: avoid; }
   :where(main) h2 { font-size: 16pt; }
   aside, pre, figure, tr, .scroll { break-inside: avoid; }
-  pre { background: none; color: inherit; border: 1px solid; font-size: 9pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre { width: calc(100% - 2px); background: none; color: inherit; border: 1px solid; font-size: 9pt; white-space: pre-wrap; overflow-wrap: anywhere; }
   table { font-size: 9pt; } thead, figure { print-color-adjust: exact; }
   main .btn, main button, select { display: none; }
 }

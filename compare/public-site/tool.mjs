@@ -63,6 +63,10 @@ const words = [
 const picture = [
   ['"px Inter, sans-serif"', `"px 'Red Hat Display', sans-serif"`],
   ['const blue = "#135ad5", ink = "#101b33", quiet = "#475569", orange = "#b23e0b";', 'const blue = "#007a66", ink = "#0a2230", quiet = "#4d6270", orange = "#d8323c";'],
+  // Red and green mark lower and higher scores there, never a sentence that says neither.
+  ["task scores changed.`, 62, 295, 57, 730, blue, 675)", "task scores changed.`, 62, 295, 57, 730, ink, 675)"],
+  ["line(s.counts, 85, 380, 39, 700, blue, 1030);", "line(s.counts, 85, 380, 39, 700, ink, 1030);"],
+  ["line(url, 1136, 590, 21, 600, blue, 330);", "line(url, 1136, 590, 21, 600, ink, 330);"],
   ['g.fillStyle = "#f6f9ff";', 'g.fillStyle = "#ffffff";'],
   ['line("ARCI", 135, 88, 38, 790, ink);', 'line("ARCI", 62, 88, 44, 800, ink);'],
   ['rect(64, 321, 1072, 91, "#e3edff");', 'rect(64, 321, 1072, 91, "#f1f6f7", 22);'],

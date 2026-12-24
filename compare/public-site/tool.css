@@ -29,10 +29,11 @@ input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
 label { font-size: 16px; font-weight: 600; min-width: 0; }
 
 /* a private session: say so, and keep the way back in reach */
-#local { padding: 8px 14px 8px 26px; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; }
+#local { position: relative; z-index: 1; padding: 8px 14px 8px 26px; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; }
 #local span:not([id]) { margin-right: auto; }
 #main:has(#local:not([hidden])) :is(.band > :not(h1), .demo-only, .after) { display: none; }
 #main:has(#local:not([hidden])) .band { padding-block: 30px 10px; }
+#main:has(#local:not([hidden])) .band::before { display: none; }
 #main:has(#local:not([hidden])) .band h1 { font-size: clamp(29px, 3.1vw, 50px); max-width: none; }
 #main:has(#overview[hidden]) .after { display: none; }
 .band .deck > .btn { margin-top: 18px; }
@@ -118,7 +119,7 @@ button.taskRow:focus-visible { outline-offset: -3px; }
 #contrast summary { font-size: 20px; letter-spacing: -.015em; }
 #contrast caption { text-align: left; font-weight: 700; padding-bottom: 10px; }
 #contrast th[scope=row] { font-weight: 500; }
-.on-changed { background: var(--pale-stop); } .on-changed td { font-weight: 700; }
+.on-changed { background: var(--wash); } .on-changed td { font-weight: 700; }
 #on-download { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 20px; }
 .after { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(32px, 5vw, 88px); }
 .after h2 { font-size: clamp(24px, 2.4vw, 36px); max-width: 14em; }

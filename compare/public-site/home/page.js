@@ -767,6 +767,8 @@ show(1);
 build(true);
 stills();
 refresh(true);
+// Paper gets the finished answer, not a moment of the animation.
+addEventListener("beforeprint", () => refresh(false));
 let timer;
 addEventListener("resize", () => {
   clearTimeout(timer);

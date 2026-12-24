@@ -1110,3 +1110,151 @@ code {
     display: none;
   }
 }
+@media print {
+  .top {
+    position: static;
+  }
+  .hero {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+  .say {
+    position: static;
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+  h1 {
+    max-width: none;
+    font-size: 30pt;
+  }
+  h2 {
+    font-size: 19pt;
+  }
+  .say > p,
+  .lead {
+    width: auto;
+    max-width: none;
+    font-size: 12pt;
+  }
+  .stage,
+  .go,
+  .key,
+  .pick,
+  #limit,
+  .dots,
+  .step,
+  .share,
+  .pane,
+  .three canvas,
+  .btn {
+    display: none !important;
+  }
+  .dock,
+  .hd,
+  .demo,
+  .make,
+  .look,
+  .three,
+  .lim {
+    display: block;
+    position: static;
+    min-height: 0;
+    margin: 12pt 0 0;
+    box-shadow: none;
+    background: none;
+  }
+  .dock > div,
+  .demo > div,
+  .demo .seen {
+    padding: 6pt 0;
+    background: none;
+    color: inherit;
+  }
+  .dock > div::before {
+    display: none;
+  }
+  section {
+    padding: 22pt 0 0;
+  }
+  .night {
+    background: none;
+    color: inherit;
+    overflow: visible;
+    margin: 0;
+  }
+  .night :is(.lead, .lead code, .cond, .runs h3 span, .runs em, .runs code),
+  #nl li.bad :is(b, em) {
+    color: inherit;
+  }
+  .fork {
+    display: block;
+    margin-top: 12pt;
+  }
+  .fork > svg {
+    display: none;
+  }
+  .runs {
+    display: block;
+    height: auto;
+  }
+  .runs > div {
+    padding-top: 12pt;
+  }
+  .runs h3 {
+    position: static;
+    margin-bottom: 6pt;
+  }
+  .runs ol {
+    display: block;
+  }
+  .runs li,
+  .runs .note {
+    padding: 0 0 8pt;
+    margin: 0;
+  }
+  .runs li::before,
+  .runs li::after {
+    display: none !important;
+  }
+  .cmd {
+    break-inside: avoid;
+    padding: 10pt;
+    border: 1px solid;
+    background: none;
+    color: inherit;
+  }
+  .code {
+    padding: 0;
+    overflow: visible;
+    background: none;
+    font-size: 9pt;
+  }
+  .code div {
+    width: auto;
+    white-space: pre-wrap;
+  }
+  .code input,
+  .must,
+  .must b,
+  .bar p,
+  .bar a {
+    background: none;
+    color: inherit;
+  }
+  .must,
+  .bar {
+    margin: 6pt 0 0;
+    padding: 0;
+  }
+  .three > div,
+  .lim > div {
+    margin-top: 10pt;
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
