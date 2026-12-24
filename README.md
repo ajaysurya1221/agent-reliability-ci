@@ -106,7 +106,7 @@ arci check-change \
   --max-rounds 20 --out-dir prompt-comparison
 ```
 
-- **Does an AI judge grade your tests?** [Skip a test when its judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break). A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you when it sees such a crash. The verdict and the exit code stay the same, so a pipeline that reads only the exit code still goes green.
+- **Does an AI judge grade your tests?** [Skip a test when its judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break). A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you when it sees such a crash. The verdict and the exit code stay the same, so CI still goes green.
 - `--baseline` is the old version and `--candidate` the new one. `{out}` is where your tests write their results. ARCI fills it in.
 - **Cost.** One round runs your whole test set twice, once per version. With `--max-rounds 20` the most it can run is 41 times. ARCI stops at the first round that settles the answer. The [plugin example](#checked-on-real-runs-misses-included) stopped at round 11.
 
