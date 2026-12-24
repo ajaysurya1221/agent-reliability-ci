@@ -46,8 +46,7 @@ function clock() {
     }
   };
 }
-// Narrow enough for the squares and the sign to stay large when GitHub shrinks the picture on a phone.
-const width = 836;
+const width = 1000;
 await send("Page.enable"); await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", {width, height:1000, deviceScaleFactor:1, mobile:false});
 await send("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion", value:"no-preference"}]});
@@ -56,7 +55,7 @@ await send("Page.navigate", {url:page.startsWith("http") ? page : pathToFileURL(
 for (let i = 0; i < 100 && !await run("document.readyState === 'complete' && !!window.step"); i++) await new Promise(r => setTimeout(r, 50));
 await run("document.fonts.ready.then(() => realWait(300))");
 // A picture has no buttons to press.
-await run("document.head.append(Object.assign(document.createElement('style'), {textContent:'#acts, .copy, .deck { visibility: hidden } #again { display: none } .plate { border: 0; padding: 0 } .say { font-size: 24px }'}))");
+await run("document.head.append(Object.assign(document.createElement('style'), {textContent:'#again, #acts, .copy { visibility: hidden }'}))");
 
 // PNG in, palette frames out. The page uses flat colours, so ramps between them cover the smoothed edges.
 function png(bytes) {

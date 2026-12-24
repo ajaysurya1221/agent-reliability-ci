@@ -67,10 +67,6 @@ const runs = `<svg viewBox="0 0 1300 126" role="img" aria-label="41 squares: 1 r
   <text x="26" y="66">list</text><text x="110" y="31">old</text><text x="110" y="95">new</text>
   <path class="hollow" d="${Array.from({length:19}, (_, i) => { const x = (146 + i * 60.9).toFixed(1); return `M${x} 2h48v48h-48zM${x} 66h48v48h-48z`; }).join("")}"/></svg>`;
 
-// Two versions, the same six tasks, four rounds. An illustration, so it shows no result.
-const pairs = `<svg viewBox="0 0 300 150" aria-hidden="true"><path class="f-ink" d="${[0, 82].map(y => Array.from({length:4}, (_, r) =>
-  Array.from({length:6}, (_, i) => `M${r * 78 + (i % 3) * 22} ${y + (i > 2 ? 22 : 0)}h20v20h-20z`).join("")).join("")).join("")}"/></svg>`;
-
 export const title = "AI agent regression testing | ARCI";
 export const description = "Know if your AI agent got worse before you ship it. ARCI runs the old and new versions on the same tasks and answers: ship, stop, or not enough evidence yet. Free and open source.";
 export const cardAlt = "Know if your AI agent got worse before you ship it. One real test: the old version passed 96 of 96 checks, the new version 70 of 96. ARCI’s answer: STOP.";
@@ -110,7 +106,7 @@ export function homePage() {
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'",
     old:rows(old1[0], "old", 0), new:rows(run1, "new", 1), zoom:block(2, run1),
     first:round(run1, 1), rounds:run2.map((r, i) => `<li>${round(r, i + 1)}<p>Round ${i + 1}<b>${sum(r)} of 96</b></p></li>`).join("\n        "),
-    twentysix, runs, pairs
+    twentysix, runs
   };
   const html = read("page.html").replace(/\{\{(\w+)\}\}/g, (_, key) => { assert(Object.hasOwn(fill, key), "No such slot: " + key); return fill[key]; });
   assert(html.includes(`“${tasks[2].input}”`));
