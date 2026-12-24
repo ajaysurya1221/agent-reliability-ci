@@ -58,7 +58,7 @@ from arci.change_tuned import (
 )
 from arci.change_tuned import assumptions as tuned_assumptions
 from arci.convert import neutral_jsonl
-from arci.crashes import CrashWarning, crash_warning
+from arci.crashes import crash_warning
 from arci.crashes import warning_markdown as crash_markdown
 from arci.hashing import hash_bytes, hash_record
 from arci.importers import loads_json, promptfoo
@@ -760,31 +760,31 @@ def build_report(campaign: Path, *, redact_task_ids: bool = False) -> Report | I
 
 
 def verified_report(
-    campaign: Path, *, redact_task_ids: bool = False, crashes: list[CrashWarning] | None = None
+    campaign: Path, *, redact_task_ids: bool = False, crashes: list[str] | None = None
 ) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
     """The verified report and the per-task counts of its warning (record 0038).
 
     The counts hold (label, losses, wins) for every registered task through the evaluated
     rounds. The Markdown prints the warning from them; the JSON report never holds them. A caller
-    that passes crashes gets the warning of record 0041 appended to it, when there is one.
+    that passes crashes gets the Markdown lines of record 0041's warning in it, if there are any.
     """
     return _verified_report(
         campaign, redact_task_ids=redact_task_ids, research=False, crashes=crashes
     )
 
 
-def _crash_warning(
+def _crash_lines(
     plan: Mapping[str, object],
     rule: RegisteredRule,
     decision: RegisteredDecision | None,
     read: Callable[[Path], bytes],
-) -> CrashWarning | None:
-    """The warning of record 0041, from the files the replay has just verified.
+) -> list[str]:
+    """The Markdown warning of record 0041, from the files the replay has just verified.
 
     Nothing depends on it, so a fault here leaves it out and the report stands.
     """
     if isinstance(rule, TunedRule) or decision is None or isinstance(decision, TunedDecision):
-        return None
+        return []
 
     def load(item: OutcomeInput) -> bytes:
         return read(Path(item.path))
@@ -799,11 +799,13 @@ def _crash_warning(
                 export = _read_file(Path(item.path).with_name(f"{item.arm}.json"))
                 result = promptfoo.read(export)
                 if neutral_jsonl(result, hash_bytes(export), promptfoo.READER) != load(item):
-                    return None
+                    return []
                 recorded[item.arm][item.rounds[0]] = promptfoo.crashes(result)
-        return crash_warning(rule, decision, load, fmt=decision.inputs[0].format, recorded=recorded)
+        fmt = decision.inputs[0].format
+        warning = crash_warning(rule, decision, load, fmt=fmt, recorded=recorded)
+        return crash_markdown(warning) if warning else []
     except Exception:
-        return None
+        return []
 
 
 def _verified_report(
@@ -811,7 +813,7 @@ def _verified_report(
     *,
     redact_task_ids: bool,
     research: bool,
-    crashes: list[CrashWarning] | None = None,
+    crashes: list[str] | None = None,
 ) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
@@ -972,8 +974,7 @@ def _verified_report(
         raise ValueError("unconfirmed early stop")
     tasks = decision.tasks if decision else ()
     if crashes is not None and not failure:
-        warning = _crash_warning(plan, rule, decision, read)
-        crashes.extend([warning] if warning else [])
+        crashes.extend(_crash_lines(plan, rule, decision, read))
     if isinstance(rule, IntervalRule):
         if (
             not manifest
@@ -1259,12 +1260,12 @@ def _warning(r: Report | IntervalReport, tasks: Sequence[TaskCounts]) -> list[st
 def markdown(
     r: Report | IntervalReport,
     tasks: Sequence[TaskCounts] = (),
-    crashes: CrashWarning | None = None,
+    crashes: Sequence[str] = (),
 ) -> str:
     """The report as Markdown. tasks, from verified_report, adds the per-task warning.
 
-    crashes adds the warning of record 0041 under the explanation, where a shortened pull
-    request comment still shows it. The JSON report never holds either.
+    crashes, from verified_report too, adds the warning of record 0041 under the explanation, where
+    a shortened pull request comment still shows it. The JSON report never holds either.
     """
     heading = f"## VERDICT: {r.verdict} (exit {r.exit_code})"
     if isinstance(r, TunedReport):
@@ -1283,7 +1284,7 @@ def markdown(
         and any(c.crossed for c in r.history[-1].critical_block.values())
         else r.explanation,
         "",
-        *(crash_markdown(crashes) if crashes else ()),
+        *crashes,
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
         "|---:|---:|---:|---:|---|",
         f"| {r.baseline_passes} | {r.candidate_passes} | {r.pairs} | "
@@ -1433,11 +1434,11 @@ def change_report(
         if markdown_path and json_path and _same_destination(markdown_path, json_path):
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
-        crashes: list[CrashWarning] = []
+        crashes: list[str] = []
         report, tasks = verified_report(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
         for path in paths:
             content = (
-                markdown(report, tasks, *crashes)
+                markdown(report, tasks, crashes)
                 if path == markdown_path
                 else json.dumps(asdict(report), indent=2)
                 .replace("&", "\\u0026")
@@ -1457,7 +1458,7 @@ def change_report(
                 finally:
                     tmp.unlink(missing_ok=True)
         if not paths:
-            sys.stdout.write(markdown(report, tasks, *crashes))
+            sys.stdout.write(markdown(report, tasks, crashes))
             sys.stdout.flush()
         return report.exit_code
     except BrokenPipeError:

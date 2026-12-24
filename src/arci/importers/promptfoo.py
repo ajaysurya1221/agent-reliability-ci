@@ -16,6 +16,7 @@ from arci.importers import OutcomeValue
 READER = "promptfoo/1"
 TESTED_VERSIONS = ("0.125.1", "0.126.0")
 CRASHES = ("promptfoo judge error", "promptfoo assertion threw")
+_UNKNOWN = "unknown"  # looking for a crash failed
 
 
 class PromptfooError(ValueError):
@@ -173,15 +174,16 @@ def _check_grading_cache(value: object) -> None:
 def _failed_checks(grade: dict[str, Any] | None) -> Iterator[dict[str, Any]]:
     """The assertions behind a failed grade. A group that passed as a whole failed nothing.
 
-    An assertion that does not say whether it passed counts as one that may have said no.
+    An assertion or a group that does not say whether it passed may have said no.
     """
     if grade is None or grade.get("pass") is True:
         return
     children = grade.get("componentResults") or []
+    if not children or grade.get("pass") is not False:
+        yield grade
+        return
     for child in children:
         yield from _failed_checks(child)
-    if not children:
-        yield grade
 
 
 def _crash(row: dict[str, Any]) -> str | None:
@@ -191,7 +193,9 @@ def _crash(row: dict[str, Any]) -> str | None:
     javascript assertion that threw it leaves only its own sentence in the reason.
     """
     found: list[str] = []
-    for check in _failed_checks(row.get("gradingResult")):
+    # The row says that it failed, even where its grade as a whole does not.
+    grade = {"pass": False, **(row.get("gradingResult") or {})}
+    for check in _failed_checks(grade):
         kind = check.get("assertion")
         reason = check.get("reason")
         metadata = check.get("metadata")
@@ -214,9 +218,20 @@ def _crash(row: dict[str, Any]) -> str | None:
     return found[0] if found else None
 
 
+def _crash_or_unknown(row: dict[str, Any]) -> str | None:
+    """Record 0041: a fault while looking for a crash never stops the reading of a row."""
+    try:
+        return _crash(row)
+    except Exception:
+        return _UNKNOWN
+
+
 def crashes(result: PromptfooResult) -> dict[str, str]:
     """The fails of one round that hold no answer from their checks, by task id."""
-    return {row.task_id: row.crash for row in result.rows if row.crash is not None}
+    found = {row.task_id: row.crash for row in result.rows if row.crash is not None}
+    if _UNKNOWN in found.values():
+        raise ValueError("a row could not be checked for a crash")
+    return found
 
 
 def _read_row(row: dict[str, Any]) -> PromptfooRow:
@@ -237,7 +252,7 @@ def _read_row(row: dict[str, Any]) -> PromptfooRow:
         task,
         outcome,
         None if index is None else index + 1,
-        _crash(row) if outcome == "fail" else None,
+        _crash_or_unknown(row) if outcome == "fail" else None,
     )
 
 

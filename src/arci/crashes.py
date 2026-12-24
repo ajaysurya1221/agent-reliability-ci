@@ -17,7 +17,8 @@ from __future__ import annotations
 import os
 import stat
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -71,6 +72,11 @@ class Reader:
 
     def read(self, path: Path) -> bytes:
         data = path.read_bytes()
+        with suppress(Exception):  # the verdict needs the bytes, only the warning needs a copy
+            self._keep(data)
+        return data
+
+    def _keep(self, data: bytes) -> None:
         digest = hash_bytes(data)
         if digest not in self._kept:
             if len(data) <= self._room:
@@ -78,7 +84,6 @@ class Reader:
                 self._room -= len(data)
             else:
                 self._sizes[digest] = len(data)
-        return data
 
     def again(self, item: OutcomeInput) -> bytes:
         data = self._kept.get(item.sha256)
@@ -239,8 +244,11 @@ def crash_warning(
     if not last or decision.verdict is Verdict.ERROR:
         return None
     seen: dict[Arm, dict[int, dict[str, str]]] = {"baseline": {}, "candidate": {}}
+    inputs = decision.inputs
+    if all(item.format == "junit" for item in inputs):  # one file a round, so later ones can go
+        inputs = [item for arm in seen for item in [i for i in inputs if i.arm == arm][:last]]
     files: Counter[str] = Counter()
-    for item in decision.inputs:
+    for item in inputs:
         files[item.arm] += 1
         if item.format == "junit":
             seen[item.arm][files[item.arm]] = crash_names(load(item).decode("utf-8-sig"))
@@ -257,8 +265,8 @@ def crash_warning(
     )
     if not names:
         return None
-    paths = {arm: [i.path for i in decision.inputs if i.arm == arm] for arm in seen}
-    order = iter(decision.inputs)  # read_inputs asks for the same files in this order
+    paths = {arm: [i.path for i in inputs if i.arm == arm] for arm in seen}
+    order = iter(inputs)  # read_inputs asks for the same files in this order
     data = read_inputs(
         paths["baseline"],
         paths["candidate"],
@@ -301,11 +309,11 @@ def warning_markdown(warning: CrashWarning) -> list[str]:
     return [f"**Warning.** {text}", ""]
 
 
-def below_verdict(report: str, warning: CrashWarning) -> str:
-    """A Markdown report with the warning as its own paragraph under the verdict and its scope."""
+def below_verdict(report: str, paragraph: Sequence[str]) -> str:
+    """A Markdown report with warning_markdown's paragraph under the verdict and its scope."""
     lines = report.split("\n")
-    at = next(i for i, line in enumerate(lines) if line.startswith("VERDICT: ")) + 1
+    at = next((i for i, line in enumerate(lines, 1) if line.startswith("VERDICT: ")), len(lines))
     if at < len(lines) and lines[at].startswith("This covers the "):
         at += 1
     gap = [""] if at < len(lines) and lines[at] else []
-    return "\n".join([*lines[:at], "", *warning_markdown(warning)[:1], *gap, *lines[at:]])
+    return "\n".join([*lines[:at], "", *paragraph[:1], *gap, *lines[at:]])

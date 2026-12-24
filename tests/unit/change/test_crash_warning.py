@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from arci.change_manifest import verify_manifest
 from arci.change_report import build_report, markdown, verified_report
 from arci.cli import main
 from arci.crashes import ADVICE, CAVEAT, PROMPTFOO_ADVICE, UNCHECKED
+from arci.outcome_schema import OutcomeDecision
+from arci.schema import Verdict
 
 Capture = pytest.CaptureFixture[str]
 RULES = {
@@ -178,13 +181,62 @@ def test_a_fault_in_the_warning_leaves_the_campaign_and_its_report(
     def broken(*_: object, **__: object) -> None:
         raise KeyError(2)
 
-    monkeypatch.setattr(arci.change, "crash_warning", broken)
-    monkeypatch.setattr(arci.change_report, "crash_warning", broken)
+    # Finding the crashes and writing the text can each fail.
+    for number, owners in enumerate(
+        (
+            ((arci.change, "crash_warning"), (arci.change_report, "crash_warning")),
+            ((arci.change, "crash_lines"), (arci.change_report, "crash_markdown")),
+        )
+    ):
+        with monkeypatch.context() as patch:
+            for owner, name in owners:
+                patch.setattr(owner, name, broken)
+            root = tmp_path / f"campaign-{number}"
+            assert campaign(root, "down", "junit") == 0
+            assert UNCHECKED in capsys.readouterr().out
+            code, _, text = report(root, tmp_path / f"report-{number}")
+            assert code == 0 and "**Warning.**" not in text
+
+
+def test_a_pipe_in_place_of_a_snapshot_does_not_block(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import arci.change as change
+
+    original = change.Campaign.crash_notes
+
+    def swapped(self: change.Campaign, *args: object) -> object:
+        target = self.root / "round-001/baseline.snapshot.xml"
+        target.unlink()
+        os.mkfifo(target)
+        notes = original(self, *args)  # pyright: ignore[reportArgumentType]
+        assert notes == (UNCHECKED,)
+        return notes
+
+    monkeypatch.setattr(change.Campaign, "crash_notes", swapped)
     root = tmp_path / "campaign"
-    assert campaign(root, "down", "junit") == 0
-    assert UNCHECKED in capsys.readouterr().out
-    code, _, text = report(root, tmp_path / "report")
-    assert code == 0 and "**Warning.**" not in text
+    assert campaign(root, "down", "junit") == 3
+    assert "VERDICT: ERROR (exit 3)" in (root / "verdict.txt").read_text()
+
+
+def test_an_error_prints_no_warning_even_if_the_check_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import arci.change as change
+
+    original, seen = change.Campaign.crash_notes, list[object]()
+
+    def failed(self: change.Campaign, rule: object, decision: object) -> object:
+        self.unchecked = True
+        assert isinstance(decision, OutcomeDecision)
+        error = decision.model_copy(update={"verdict": Verdict.ERROR})
+        for value in (decision, error):
+            seen.append(original(self, rule, value))  # pyright: ignore[reportArgumentType]
+        return ()
+
+    monkeypatch.setattr(change.Campaign, "crash_notes", failed)
+    assert campaign(tmp_path / "campaign", "down", "junit") == 0
+    assert seen == [(UNCHECKED,), ()]
 
 
 def test_a_missing_export_leaves_the_report_silent(tmp_path: Path) -> None:
