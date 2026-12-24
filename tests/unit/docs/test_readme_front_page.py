@@ -203,7 +203,7 @@ def test_coverage_example_keeps_its_denominators_and_limitations() -> None:
     assert "452 issues had submissions in both runs" in saved
     assert "Each run resolved 371" in saved and "gained 18 and lost 18" in saved
     assert "48 had no April submission" in saved and "resolved 37 of them" in saved
-    assert "dates and SDK versions differed" in saved
+    assert "dates and agent versions differed" in saved
     assert "cannot isolate a cause or support a release verdict" in saved
     prefix = "https://results.eval.all-hands.dev/swebench/litellm_proxy-anthropic-claude-opus-4-7/"
     assert {

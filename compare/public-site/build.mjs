@@ -107,7 +107,7 @@ function attempts(tasks, caption, rounds) {
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
 const extra = {
   "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
-<p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, all 37 extra resolutions came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
+<p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Can I look after each round?</h2>
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
@@ -121,11 +121,12 @@ for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
   if (route === ciGuide) {
-    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: stop above 2 points and ship below 5. Between them either answer is possible.');
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
   }
   if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
+    html = change(html, "jobs</a> to JSONL before opening them.", "jobs</a> to JSONL before opening them. Read the converter’s warnings first: an answer that Promptfoo’s judge never graded becomes a fail.");
     pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
     for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
     picture(guide + "deepeval.png", "deepeval.png");
@@ -158,8 +159,11 @@ for (const [name, section] of Object.entries(extra)) {
 let paper = pinned(archive.slice(1) + "index.html", read("templates/terminal-bench.html"));
 paper = paper.replaceAll(paper.match(/<title>(.*?)<\/title>/)[1], studyPage.title)
   .replaceAll(paper.match(/<meta name="description" content="([^"]+)"/)[1], studyPage.description)
-  .replaceAll(archive, study).replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
+  .replaceAll(archive, study)
+  .replace(/(<meta property="og:image" content=")[^"]+(">)/, (_, a, b) => a + origin + study + "coverage.png" + b + `\n<meta property="og:image:alt" content="${studyPage.imageAlt}">`)
+  .replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
 pages.set(study, article(paper, study));
+picture(study + "coverage.png", "coverage.png");
 for (const [file, data] of Object.entries(studyPage.studyFiles(origin + study, maintainer))) files.set(study + file, data);
 
 // Keep the historical data URL stable for existing downloads.
@@ -181,6 +185,16 @@ let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"
 calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
   "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
 calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
+// Corrections to the reviewed text. The guide says the same: docs/recipes/check-change.md#what-the-evidence-allows
+for (const [before, after] of [
+  ["makes both BLOCK and PASS look likelier than they are.", "can make an answer look likelier than it is."],
+  ["Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE.", "Takeaway: in these draws the interval rule made fewer wrong calls and stayed undecided more often. Weigh both costs when you choose a rule."],
+  ["With the released settings, read the same way, it blocked", "With the fixed settings of ARCI 3.7.0, read the same way, it blocked"],
+  ["The released stakes, read the same way, blocked", "The fixed stakes of ARCI 3.7.0, read the same way, blocked"],
+  ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. No candidate met the first limit there, 1.0% wrong statements, so the limit was moved to 2.5% before the count, with the simulation results known."],
+  ["On fresh reruns of four setups, all 13 wrong", "On fresh reruns of four setups, with four runs per side, all 13 wrong"],
+  ["against a bound of 2.5%. The other three", "against a bound of 2.5%. With two runs per side they were 6.0% and 7.0%. The other three"]
+]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
   .replace("</style>", () => theme + read("calculator.css") + "</style>")
   .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')

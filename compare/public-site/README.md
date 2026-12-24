@@ -131,7 +131,7 @@ download paths from that local file.
 ## Link previews and the icon
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
-the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`,
+the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
 `deepeval` and `calculator`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.

@@ -9,6 +9,7 @@ import {pluginRuns} from "./plugin-runs.mjs";
 import {paperTitle} from "./audit.mjs";
 import {launchChrome} from "./driver.mjs";
 import {reports} from "./deepeval.mjs";
+import {observed} from "../coverage.mjs";
 import {homePage} from "./home/home.mjs";
 import {change} from "./tool.mjs";
 import {logo, read, theme} from "./shell.mjs";
@@ -17,7 +18,7 @@ const file = path => new URL(path, import.meta.url);
 const cards = {
   home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
-  calculator:["calculator.png", calculatorCard]
+  calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard]
 };
 const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
@@ -146,6 +147,20 @@ function calculatorCard() {
 <footer><span>If nothing changed: CI red in 0 of 20,000 simulated campaigns</span></footer>`, `
 h1 {width:590px; font-size:82px} main > div {width:440px; border-radius:28px; background:#fffffff2; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:32px 34px; font-size:24px} .n {margin-top:14px} strong {font-weight:500; font-size:118px; letter-spacing:-.06em; line-height:.95}
 .bar {height:26px; border-radius:9px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line); margin:18px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--red)}`);
+}
+
+function coverageCard() {
+  // Counted from the 500 rows the page offers for download.
+  const [both, , gained, lost, added, missed] = observed().map(ids => ids.length);
+  assert.deepEqual([both + lost, both + gained, added, added + missed], [371, 371, 37, 48]);
+  const row = (month, extra) => `<b>${month}</b><div><i style="width:${371 / 5}%"></i>${extra ? `<i class="new" style="width:${extra / 5}%"></i>` : ""}</div><strong>${371 + extra}</strong>`;
+  return frame("Case study", `<h1>OpenHands resolved 37 more issues. Where did they come from?</h1>
+<main>${row("April", 0)}${row("June", added)}</main>
+<footer><span class="key">Submitted in both runs: 371 each time</span><span class="key new">No April submission: 37 more</span></footer>`, `
+h1 {font-size:70px; max-width:1040px}
+main {display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:20px 28px; font-size:32px} main b {font-weight:600} main strong {font-size:58px; font-weight:500; letter-spacing:-.05em; line-height:1}
+main div {display:flex; height:56px; border-radius:16px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main i {background:var(--ink)} .new {--fill:repeating-linear-gradient(135deg, var(--ship) 0 4px, #a9e4d5 4px 10px)} main .new {background:var(--fill)}
+.key::before {content:""; display:inline-block; width:26px; height:26px; margin-right:12px; border-radius:7px; vertical-align:-5px; background:var(--fill, var(--ink))}`);
 }
 
 const [target, draw] = cards[name];

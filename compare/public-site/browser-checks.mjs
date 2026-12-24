@@ -682,7 +682,6 @@ try {
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
-  await checkPaper(page,origin,routes);
   await checkStatic(page,origin,audit,lab);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;
@@ -695,6 +694,7 @@ try {
   assert.deepEqual(links.sort(),files.map(file => new URL(file,offline).href).sort());
   console.log("Verified offline audit controls and sibling downloads.");
   await checkResearchNavigation(page, origin);
+  await checkPaper(page,origin,routes);
 } finally {
   server.close();
   await browser?.close();

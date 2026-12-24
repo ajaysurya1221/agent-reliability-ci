@@ -185,7 +185,7 @@ function text() {
       ? "Move it and watch the answer. In a real test you choose it before you start. We chose 10."
       : "Moved to show the effect. For the real test we chose 10 before it ran.";
   $("about").textContent = run
-    ? "The same agent and tasks, five rounds. A reader pointed out that one wrong call ended a task, so here both models can retry."
+    ? "A separate test after a reader’s question: the same agent and tasks, new seeds, five rounds. Here both models can try again after a wrong call."
     : "An order desk agent moved from Gemma 12B to Qwen 4B. 24 tasks, each run four ways, three with a planted fault. One wrong tool call ended a task.";
   $("p0").setAttribute("aria-pressed", !run);
   $("p1").setAttribute("aria-pressed", !!run);
@@ -362,7 +362,7 @@ function words([tool, arg, ok, val, forced]) {
 const call = ([tool, arg]) => `${tool}(${arg.map((a) => (typeof a === "string" ? `"${a}"` : a)).join(", ")})`;
 const KIND = [
   ["used the wrong product code", "It used the order number where a product code belongs, and the tool refused."],
-  ["refunded $0", "The lookup came back empty. It refunded $0 instead of looking again."],
+  ["tried to refund $0", "The lookup came back empty. It tried to refund $0 instead of looking again, and the tool refused."],
   ["wrote the letter N", "The lookup came back empty. It wrote the letter N where the number belongs."],
 ];
 const kind = (f) => {
@@ -657,7 +657,7 @@ function build(now) {
   ready();
   const runs = 2 * r + 1;
   $("cost").innerHTML =
-    `<b>What it costs:</b> up to ${(runs * n).toLocaleString("en")} agent runs. That is your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times: once to list them, then twice per round. ARCI is free, but your model provider still charges for each run.`;
+    `<b>What it costs:</b> up to ${(runs * n).toLocaleString("en")} agent runs. That is your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times: once to list them, then twice per round. ARCI is free, but your model provider may charge for each run.`;
   refused = refuse(n, m, r);
   if (refused) {
     good = false;

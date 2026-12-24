@@ -29,10 +29,10 @@ const opening = `<div class="band">
   `;
 const after = `<section class="after" aria-label="After the comparison">
    <div><h2>Then test the change itself</h2>
-    <p>Saved results show what changed. They do not show whether a drop is real or an unlucky run. ARCI can run both versions again on the same tasks and answer: ship, stop, or not enough evidence yet.</p>
+    <p>Saved results show what changed. On their own they do not show whether a drop is real or an unlucky run. ARCI can run both versions again on the same tasks and answer: ship, stop, or not enough evidence yet.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
    <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
-    <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved, and all 37 extra solves came from tasks the earlier run never handed in.</p>
+    <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>
     <p><a href="${study}" data-leaves>Read the case study</a></p></div>
   </section>`;
 
@@ -133,7 +133,7 @@ const markup = [
   ['  <p class="privacy">Files are read locally in this tab.</p>\n', ""],
   ["then open them in <strong>Compare your eval results</strong>", "then choose <strong>Open two result files</strong>"],
   ["Baseline · old.jsonl ↓", "Old version · old.jsonl ↓"], ["Candidate · new.jsonl ↓", "New version · new.jsonl ↓"],
-  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The tries of this invented example are paired by their order in the files. Another order could change the pair counts, not the task scores.</p>'],
+  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The tries of this invented example are paired by round number. Numbering them differently could change the pair counts, not the task scores.</p>'],
   ["Change is candidate minus baseline in percentage points (pp).", "Change is the new version minus the old one, in percentage points (pp)."],
   ["<label>Baseline<input", "<label>Old version<input"], ["<label>Candidate<input", "<label>New version<input"],
   ['<button class="btn" data-action="import">Open another file</button></div>', '<button class="btn" data-action="import">Open another file</button><button class="btn demo-only" data-action="share">Share this example</button></div>'],

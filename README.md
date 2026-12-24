@@ -29,14 +29,14 @@ This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
 Old version passed 18 of 20 task runs. New version passed 4 of 20.
 ```
 
-The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That 70-point drop exceeds the default 10-point limit, so the answer is stop. The picture at the top is a different, real test with 96 checks per version.
+The example is a made-up set of 20 tasks. The old version passed 18 and the new one 4. That is a 70-point drop, far beyond the default 10-point limit, and enough evidence to say stop. The picture at the top is a different, real test with 96 checks per version.
 
 <details>
 <summary>What the picture at the top shows</summary>
 
-It is a real run on one laptop, with made-up orders and tool faults added on purpose. A 12B model was swapped for a 4B one. The 12B model passed all 96 checks and the 4B model 70. A wrong tool argument ended the attempt, which is how 23 of the 26 failures happened. ARCI said BLOCK after one round.
+It is a real run on one laptop, with made-up orders and tool faults added on purpose. A 12B model was swapped for a 4B one. The 12B model passed all 96 checks and the 4B model 70. In 23 of the 26 failures, a wrong product code ended the attempt. ARCI said BLOCK after one round.
 
-In a follow-up both models were shown such errors and could try again. The 4B model passed 428 of 480 checks and the 12B model all 480. After five rounds the answer was INCONCLUSIVE. [Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)
+In a separate follow-up with new seeds, both models could see a wrong call fail and try again. The 4B model passed 428 of 480 checks and the 12B model all 480. After five rounds the answer was INCONCLUSIVE. [Read the study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md)
 
 </details>
 
@@ -72,11 +72,11 @@ Before running `check-change`, choose how far the average pass rate may fall. Th
 <details>
 <summary>Why a pass-rate threshold is not enough</summary>
 
-Would you ship if at least 80% of the tests pass? In a simulation, a change drops the pass rate from 99% to 82%. That is 17 points worse, but 82% is still above the bar, so the new version cleared it in 906 of 1,000 simulated runs. More runs would not help, because the threshold never looks at the old version. ARCI compared old and new task by task and, on one fixed seed, said BLOCK at round 4 of 12. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
+Would you ship if at least 80% of the tests pass? In a simulation, a change drops the pass rate from 99% to 82%. That is 17 points worse, but 82% is still above the bar, so the new version cleared it in 906 of 1,000 simulated runs. More runs would not help, because the threshold never looks at the old version. ARCI compared old and new task by task and, on one fixed seed, said BLOCK at round 4 of 12. The rule was written after that data existed, so this example carries no error bound. [Run that example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/examples/naive_gate/README.md)
 
 ARCI adds three things to a comparison of averages.
 
-1. It pairs old and new on the same task in the same round, and it lists the tasks that got worse.
+1. It pairs old and new on the same task in the same round, and it lists the tasks where the new version did worse.
 2. It checks after every round and stops when the answer is clear. Under the [stated conditions](#how-it-decides), the default rule limits the risk of each kind of wrong decision to 1 in 40 across the run.
 3. You set the allowed fall before the run, and ARCI says INCONCLUSIVE when it cannot tell.
 
@@ -114,8 +114,8 @@ arci check-change \
 <summary>Planning the cost, a tighter limit, two checkouts</summary>
 
 - **Why 41.** Budget at most 41 runs for 20 rounds. One run lists the tasks and the other 40 cover the paired rounds.
-- **Plan first.** `arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --max-rounds 20` projects what a budget can decide. For this case, a harmless change on 20 tasks that pass 95% of the time, it projects a PASS after about 14 runs on average.
-- **Tighter limit.** `--margin 1/20` sets the limit to 5 points. A tighter limit needs more tasks or more rounds.
+- **Plan first.** `arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --max-rounds 20` projects what a budget can decide. For this case, a harmless change on 20 tasks that pass 95% of the time, it projects a PASS almost every time, with about 14 runs on average.
+- **Tighter limit.** `--margin 1/20` sets the limit to 5 points. A PASS then needs more tasks or more rounds.
 - **Two checkouts.** To compare a branch with `main`, wrap each side in a shell and put double quotes outside: `--baseline "sh -c 'cd ../main && python -m pytest tests/agent --junitxml={out}'"`. Use an output folder without spaces in its path.
 
 </details>
@@ -148,7 +148,7 @@ The default `check-change` rule uses a paired, anytime-valid test. You can inspe
 
 1. Before the run, choose how far the pass rate may fall. The default is 10 percentage points.
 2. Each round runs every task once on the old version and once on the new one. ARCI records which tasks got worse, improved or stayed the same.
-3. After every round ARCI updates two scores. One grows when the new version looks worse than your limit allows, the other when it does not. The first score to reach 40 gives the answer and ends the run.
+3. After every round ARCI updates two scores, one for PASS and one for BLOCK. Both can rise or fall. The first to reach 40 gives the answer and ends the run.
 4. If neither score reaches 40 by your maximum number of rounds, the answer is INCONCLUSIVE.
 
 Under the conditions listed in every report, the risk of a wrong PASS is at most 1 in 40 across the run. The same bound applies separately to a wrong BLOCK.
@@ -193,7 +193,7 @@ The two BLOCK rows are large losses. No row tests a drop close to the 10-point l
 - It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
 - PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI can flag the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
-- Small losses need large sets of tasks. Under the default 10-point limit, a 5-point loss can PASS. The study below measures the optional interval rule.
+- A loss close to your limit needs more tasks or more rounds to settle. Under the default 10-point limit, a 5-point loss can PASS. The study below measures the optional interval rule.
 - The 1-in-40 limit depends on the conditions under How it decides.
 - On Windows the package installs and `arci --help` works, but running `check-change` is unsupported, and the log reader is untested.
 
@@ -240,7 +240,7 @@ On SWE-bench Verified, OpenHands resolved 371 of 500 issues in [April](https://r
 - **452 issues had submissions in both runs.** Each run resolved 371. June gained 18 and lost 18.
 - **48 had no April submission.** June resolved 37 of them. The other 11 were unresolved in June.
 
-The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and SDK versions differed. These observations cannot isolate a cause or support a release verdict.
+The [coverage table (CSV)](https://arcievals.com/case-studies/evaluation-coverage/coverage.csv) keeps missing submissions separate from failures. Both runs used Claude Opus 4.7, but the dates and agent versions differed. These observations cannot isolate a cause or support a release verdict.
 
 Of the 452 shared submissions, 450 were marked complete in both reports. Empty patches count as submitted and unresolved in this table. [Rebuild the table from the two reports](https://arcievals.com/case-studies/evaluation-coverage/#data) or [cite the study](https://arcievals.com/case-studies/evaluation-coverage/#cite).
 
@@ -315,7 +315,7 @@ Stronger gates (3.5 and later):
 Opt-in, and never the default:
 
 - `--rule interval --max-rounds K` (3.8.0 and later) prints a 95% interval for the mean loss and decides with two margins: block above 2 points, pass below 5 by default.
-  In an earlier study it missed the bar fixed for it in advance. In fresh reruns of four setups, one setup went over the 2.5% bound: its two shares of wrong statements were 4.0% and 2.5%. It was picked out after the count, so this is a hint and not a finding. In the [Gate-2 study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md), on fresh reruns of hosted models from two providers, 0 of 400 five-round campaigns drawn from the same 32 rounds made a wrong statement about an unchanged agent at 96 tasks, and 0 of 400 at 500 tasks. The bound is 2.5% on each side. A clean count like this does not show much by itself. Nothing is claimed for other models, suites or days. On small suites a 5-point loss mostly ends INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
+  In an earlier study it missed the bar fixed for it in advance. In fresh reruns of four setups, one setup went over the 2.5% bound: its two shares of wrong statements were 4.0% and 2.5% with four runs per side, and 6.0% and 7.0% with two. It was picked out after the count, so this is a hint and not a finding. In the [Gate-2 study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md), on fresh reruns of hosted models from two providers, 0 of 400 five-round campaigns drawn from the same 32 rounds made a wrong statement about an unchanged agent at 96 tasks, and 0 of 400 at 500 tasks. The bound is 2.5% on each side. A clean count like this does not show much by itself. Nothing is claimed for other models, suites or days. On small suites a 5-point loss mostly ends INCONCLUSIVE. [What the evidence allows](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#what-the-evidence-allows)
 
 </details>
 
