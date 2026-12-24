@@ -68,8 +68,8 @@
       <div class="go">
         <a class="btn" href="#try">Try it in one minute</a>
         <a class="txt" href="#real-test">See a real test</a>
+        <small>Free and open source. Runs on your own machine.</small>
       </div>
-      <small>Free and open source. Runs on your own machine.</small>
     </div>
   </div>
 
@@ -78,23 +78,22 @@
     <button class="txt needs-js" id="again" type="button">Play it again</button>
 
     <div class="pic" id="pic">
-      <p class="head c1">Refund an order</p>
-      <p class="head c2">Refund and add a note</p>
-      <p class="head c3">Check stock and add a note</p>
 
       <div class="num n-old"><b>Old version</b><p><strong id="n0">96</strong> <span id="of0">of 96 passed</span></p><span class="model">Bigger model<span>: Gemma&nbsp;4,&nbsp;12B</span></span></div>
-      <ul class="lab l-old"><li>Nothing goes wrong</li><li>A tool times out</li><li>A tool fails once</li><li>Lookup comes back empty</li></ul>
       {{old}}
 
-      <p class="tally c1" id="t0">30 of 32</p>
-      <p class="tally c2" id="t1">32 of 32</p>
-      <p class="tally c3" id="t2">8 of 32</p>
 
       <div class="num n-new"><b>New version</b><p><strong id="n1">70</strong> <span id="of1">of 96 passed</span></p><span class="model">Smaller model<span>: Qwen&nbsp;3.5,&nbsp;4B</span></span></div>
-      <ul class="lab l-new"><li>Nothing goes wrong</li><li>A tool times out</li><li>A tool fails once</li><li>Lookup comes back empty</li></ul>
       {{new}}
 
-      <p class="legend" id="legend"><span><i></i> passed</span> <span><i class="x"></i> failed</span> <em id="how1">Each column is one task, tried under four conditions.</em></p>
+      <p class="head c1">Refund an order</p>
+      <p class="tally c1" id="t0">30 of 32</p>
+      <p class="head c2">Refund and add a note</p>
+      <p class="tally c2" id="t1">32 of 32</p>
+      <p class="head c3">Check stock and add a note</p>
+      <p class="tally c3" id="t2">8 of 32</p>
+
+      <p class="legend" id="legend"><span><i></i> passed</span> <span><i class="x"></i> failed</span> <em id="how1">Each column is one task, tried under four conditions.</em> <span class="rows">Top to bottom: nothing goes wrong, a tool times out, a tool fails once, the lookup comes back empty.</span></p>
 
       <div class="find" id="find">
         <b id="f0">It broke here.</b>
@@ -136,6 +135,83 @@
     <li><b>The order lookup comes back empty</b><span><i></i>Old version passed</span><span><i class="x"></i>New version failed</span></li>
   </ul>
   <p class="needs-js"><button class="txt" id="next" type="button">Read another that broke</button> <span>or pick any column above.</span></p>
+</section>
+
+<section id="answers" class="answers">
+  <div class="hd"><h2>You get one of three answers.</h2>
+  <p>Before the test, you decide how much worse is still acceptable. That is the line. The default is 10 fewer passes in every 100.</p></div>
+  <div class="field">
+    <p class="flag"><b>The drop you allow</b> 10 fewer in 100</p>
+    <p class="zone">Acceptable</p><p class="zone">Too much worse</p>
+    <div class="z-ship"><p class="sg ship"><span>SHIP</span></p></div>
+    <div class="z-ring"><p class="sg ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span>NOT ENOUGH EVIDENCE YET</span></p></div>
+    <div class="z-stop"><p class="sg stop"><span>STOP</span></p></div>
+    <p class="mk m2"><b>Our follow-up</b> 10.8 fewer in 100</p>
+    <p class="mk m1"><b>Our first test</b> 27 fewer in 100</p>
+  </div>
+  <div class="means">
+    <div class="p-ship"><p class="m zl">Acceptable</p><p class="sg ship m"><span>SHIP</span></p><h3>Not worse by more than you allow</h3><p>It can still be a little worse, or break one of your tasks. ARCI prints PASS.</p></div>
+    <div class="p-ring"><p class="sg ring m"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span>NOT ENOUGH EVIDENCE YET</span></p><p class="m fl"><b>The drop you allow</b> 10 fewer in 100</p><p class="m zl">Too much worse</p><h3>It could be on either side</h3><p>Run more, or accept that you do not know. ARCI prints INCONCLUSIVE.</p></div>
+    <div class="p-stop"><p class="sg stop m"><span>STOP</span></p><h3>Worse by more than you allow</h3><p>Fix it, or keep the old version. ARCI prints BLOCK.</p></div>
+  </div>
+  <p class="fine">The stop sign and the ring sit where <a href="#real-test">our two real tests</a> landed, both in a made-up shop. Neither test said ship, so that sign is only an example.</p>
+</section>
+
+<section class="on-white how" id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><svg viewBox="0 0 300 150" aria-hidden="true"><path class="f-sky" d="M0 0h100v150H0z"/><path class="f-warm" d="M100 0h200v150H100z"/><path class="f-ink" d="M97 0h6v150h-6z"/><text x="12" y="25">Acceptable</text><text x="115" y="25">Too much worse</text></svg>
+      <h3>Pick your tasks and the drop you can accept</h3></li>
+    <li>{{pairs}}
+      <h3>ARCI runs both versions on the same tasks, again and again</h3></li>
+    <li><svg viewBox="0 0 300 150" aria-hidden="true"><path class="f-ink" d="M0 45h54l32 30-32 30H0z"/><path class="ringline" d="M133.500 48.300A33 33 0 1 0 166.500 48.300"/><path class="f-hot" d="M235.700 38h30.600L288 59.700v30.600L266.300 112h-30.600L214 90.300V59.700z"/></svg>
+      <h3>It stops as soon as the evidence is clear, or at the limit you set</h3></li>
+  </ol>
+
+  <div class="cost">
+    <h3>What it costs</h3>
+    <p>ARCI is free. You pay for the runs of your own tests: their time and their model calls. One round runs your whole test suite twice, once for each version.</p>
+    <figure>{{runs}}
+      <figcaption><b>First, one run lists your tasks. Then round 1.</b> The outlined rounds run only while the answer is unclear. With 20 tasks and a limit of 20 rounds, that can mean 41 runs of your test suite.</figcaption></figure>
+  </div>
+
+  <div class="pr">
+    <div>
+      <h3>In a pull request</h3>
+      <p>A GitHub Action runs this regression test on every pull request and turns the answer into a check you see before you merge.</p>
+      <p><a href="https://github.com/ajaysurya1221/agent-reliability-ci#check-every-pull-request">Set up the GitHub Action</a></p>
+    </div>
+    <ul>
+      <li><span class="sg ship"></span><b>Ship</b><span>The check passes.</span></li>
+      <li><span class="sg stop"></span><b>Stop</b><span>The check fails.</span></li>
+      <li><span class="sg ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/></svg></span><b>Not enough evidence yet</b><span>The check fails too, unless you choose to let it through.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="on-ink try" id="try">
+  <h2>Try it in one minute.</h2>
+  <div class="clip" id="clip">
+    <div class="term" id="term">
+      <p class="cmd"><code>$ pip install agent-reliability-ci</code><button class="copy needs-js" type="button" data-copy="pip install agent-reliability-ci" aria-label="Copy the install command">Copy</button></p>
+      <p class="cmd"><code>$ arci check-change --example</code><button class="copy needs-js" type="button" data-copy="arci check-change --example" aria-label="Copy the example command">Copy</button></p>
+      <p class="hit"><code>VERDICT: BLOCK (exit 1)</code></p>
+      <p><code>This covers the 20 tasks you gave. Behaviour that no task tests is not covered.</code></p>
+      <p><code>...</code></p>
+      <p><code>Old version passed 18 of 20 task runs. New version passed 4 of 20.</code></p>
+    </div>
+    <button class="txt needs-js" id="replay" type="button"><u class="play"></u>Play it again</button>
+  </div>
+  <div class="side">
+    <p><b>BLOCK is the word ARCI prints for stop.</b> Here it is the right answer, not a broken install. The example is a made-up set of 20 tasks where the new version is clearly worse.</p>
+    <p>No API key, no account. Needs Python 3.11 or newer on macOS or Linux. On Windows, you can <a href="/compare/">compare two JSONL result files</a> in the browser.</p>
+    <p>ARCI runs on your own machine. When it tests your agent, the agent still calls the model provider you already use.</p>
+  </div>
+  <div class="then">
+    <h3>Then use it on your own agent</h3>
+    <p>If you test your agent with pytest, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">start with the pytest recipe</a>. ARCI also works with <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md">promptfoo, DeepEval, Inspect AI, MLflow, Langfuse, Opik and Harbor results</a>.</p>
+    <p>Already have two result files? <a href="/compare/">Compare them in the browser</a>. It reads JSONL and gives you the command for pytest, promptfoo, Inspect AI or Harbor. The files stay on your computer.</p>
+  </div>
 </section>
 
 <section class="on-white test" id="real-test">
@@ -200,76 +276,6 @@
     {{twentysix}}
     <p>In those 21, the model’s first call used the order id as a product code.</p>
     <p><b>Next:</b> make the tool say clearly that it needs a product code and not an order id. Then run the test again.</p>
-  </div>
-</section>
-
-<section id="answers" class="answers">
-  <div class="hd"><h2>You get one of three answers.</h2>
-  <p>Before the test, you decide how much worse is still acceptable. That is the line. The default is 10 fewer passes in every 100.</p></div>
-  <div class="field">
-    <p class="flag"><b>The drop you allow</b> 10 fewer in 100</p>
-    <p class="zone">Acceptable</p><p class="zone">Too much worse</p>
-    <div class="z-ship"><p class="sg ship"><span>SHIP</span></p></div>
-    <div class="z-ring"><p class="sg ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span>NOT ENOUGH EVIDENCE YET</span></p></div>
-    <div class="z-stop"><p class="sg stop"><span>STOP</span></p></div>
-    <p class="mk m2"><b>Our follow-up</b> 10.8 fewer in 100</p>
-    <p class="mk m1"><b>Our first test</b> 27 fewer in 100</p>
-  </div>
-  <div class="means">
-    <div class="p-ship"><p class="m zl">Acceptable</p><p class="sg ship m"><span>SHIP</span></p><h3>Not worse by more than you allow</h3><p>It can still be a little worse, or break one of your tasks. ARCI prints PASS.</p></div>
-    <div class="p-ring"><p class="sg ring m"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span>NOT ENOUGH EVIDENCE YET</span></p><p class="m fl"><b>The drop you allow</b> 10 fewer in 100</p><p class="m zl">Too much worse</p><h3>It could be on either side</h3><p>Run more, or accept that you do not know. ARCI prints INCONCLUSIVE.</p></div>
-    <div class="p-stop"><p class="sg stop m"><span>STOP</span></p><h3>Worse by more than you allow</h3><p>Fix it, or keep the old version. ARCI prints BLOCK.</p></div>
-  </div>
-  <p class="fine">The stop sign and the ring sit where our two real tests landed. Neither test said ship, so that sign is only an example.</p>
-</section>
-
-<section class="on-white how" id="how">
-  <h2>How it works</h2>
-  <p class="big">Pick your tasks and the drop you can accept. ARCI runs both versions on the same tasks, again and again. It stops as soon as the evidence is clear, or at the limit you set.</p>
-
-  <div class="cost">
-    <h3>What it costs</h3>
-    <p>ARCI is free. You pay for the runs of your own tests: their time and their model calls. One round runs your whole test suite twice, once for each version.</p>
-    <figure>{{runs}}
-      <figcaption><b>First, one run lists your tasks. Then round 1.</b> The outlined rounds run only while the answer is unclear. With 20 tasks and a limit of 20 rounds, that can mean 41 runs of your test suite.</figcaption></figure>
-  </div>
-
-  <div class="pr">
-    <div>
-      <h3>In a pull request</h3>
-      <p>A GitHub Action runs this regression test on every pull request and turns the answer into a check you see before you merge.</p>
-      <p><a href="https://github.com/ajaysurya1221/agent-reliability-ci#check-every-pull-request">Set up the GitHub Action</a></p>
-    </div>
-    <ul>
-      <li><span class="sg ship"></span><b>Ship</b><span>The check passes.</span></li>
-      <li><span class="sg stop"></span><b>Stop</b><span>The check fails.</span></li>
-      <li><span class="sg ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/></svg></span><b>Not enough evidence yet</b><span>The check fails too, unless you choose to let it through.</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="on-ink try" id="try">
-  <h2>Try it in one minute.</h2>
-  <div class="clip" id="clip">
-    <div class="term" id="term">
-      <p class="cmd"><code>$ pip install agent-reliability-ci</code><button class="copy needs-js" type="button" data-copy="pip install agent-reliability-ci" aria-label="Copy the install command">Copy</button></p>
-      <p class="cmd"><code>$ arci check-change --example</code><button class="copy needs-js" type="button" data-copy="arci check-change --example" aria-label="Copy the example command">Copy</button></p>
-      <p class="hit"><code>VERDICT: BLOCK (exit 1)</code></p>
-      <p><code>This covers the 20 tasks you gave. Behaviour that no task tests is not covered.</code></p>
-      <p><code>...</code></p>
-      <p><code>Old version passed 18 of 20 task runs. New version passed 4 of 20.</code></p>
-    </div>
-    <button class="txt needs-js" id="replay" type="button"><u class="play"></u>Play it again</button>
-  </div>
-  <div class="side">
-    <p><b>BLOCK is the word ARCI prints for stop.</b> Here it is the right answer, not a broken install. The example is a made-up set of 20 tasks where the new version is clearly worse.</p>
-    <p>No API key, no account. Needs Python 3.11 or newer on macOS or Linux. On Windows, you can <a href="/compare/">compare two JSONL result files</a> in the browser.</p>
-    <p>ARCI runs on your own machine. When it tests your agent, the agent still calls the model provider you already use.</p>
-  </div>
-  <div class="then">
-    <h3>Then use it on your own agent</h3>
-    <p>If you test your agent with pytest, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">start with the pytest recipe</a>. ARCI also works with <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md">promptfoo, DeepEval, Inspect AI, MLflow, Langfuse, Opik and Harbor results</a>.</p>
-    <p>Already have two result files? <a href="/compare/">Compare them in the browser</a>. It reads JSONL and gives you the command for pytest, promptfoo, Inspect AI or Harbor. The files stay on your computer.</p>
   </div>
 </section>
 

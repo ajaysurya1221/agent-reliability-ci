@@ -66,15 +66,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .foot .by { margin-top: 4pt; }
 }
 
-/* Every page but the home page starts with the same flat band: what this is on the left, what to do on the right. */
-.band { display: grid; grid-template-columns: 1fr minmax(0, 37.5%); gap: 18px 40px; align-items: end; background: var(--paper); margin-inline: calc(-1 * var(--edge)); padding: clamp(22px, 4.4vw, 68px) var(--edge) clamp(32px, 4.4vw, 68px); }
-.band h1 { font-size: clamp(38px, 5.6vw, 92px); line-height: .96; letter-spacing: -.042em; max-width: 12em; }
-.band :is(.deck p, .lede) { font-size: clamp(18px, 1.42vw, 22px); line-height: 1.42; }
-.band .go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 20px; }
-.band small { display: block; margin-top: 12px; font-size: 16px; }
+/* Every page but the home page starts with the same flat band: what this is across the page, then why on the left and what to do on the right. */
+.band { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.7vw, 28px) 40px; align-items: end; background: var(--paper); margin-inline: calc(-1 * var(--edge)); padding: clamp(18px, 2.6vw, 44px) var(--edge) clamp(30px, 3.4vw, 56px); }
+.band h1 { font-size: clamp(38px, 5.9vw, 116px); line-height: .96; letter-spacing: -.045em; margin-left: -.03em; }
+.band :is(.deck p, .lede) { font-size: clamp(18px, 1.45vw, 24px); line-height: 1.4; max-width: 42em; }
+.band .deck { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 40px; align-items: center; }
+.band .deck > :is(.go, .btn) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+.band .go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.band small { display: block; font-size: 16px; }
 @media (max-width: 1023px) {
-  .band { grid-template-columns: minmax(0, 1fr); }
-  .band > * { max-width: 40em; }
+  .band .deck { grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: start; } .band .deck > :is(.go, .btn) { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 699px) {
   .top:not(:has(details)) { height: auto; flex-wrap: wrap; padding-top: 10px; padding-bottom: 2px; }
@@ -92,5 +93,6 @@ main:has(.band) { padding: 0 var(--edge) clamp(56px, 7vw, 110px); min-height: ca
   :is(.btn, .btn-primary, .s-button, pre, .command, .cmd, .pill, .next-cmd, #plan-cli, .result, .summary, .s-read) { border: 2px solid; }
   :is(.k, .legend, .slip) i::before, .sg, .b u, .cov-matrix i, .cov-key > span::before, .study-bars i, .study-key span::before, .bars i, .rounds i, .track :is(i, b), .s-track i, .s-key span::before, #marks i, #blockDot, #passDot { forced-color-adjust: none; }
   .ship.sg, .b u { color: Canvas; }
+  .cmd, .cmd .copy, .readers h3 { color: CanvasText !important; }
   .tile, .trial, #legend i, .attempts i, .matrix span, .legend b { border: 1px solid; }
 }
