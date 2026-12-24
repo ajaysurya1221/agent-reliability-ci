@@ -9,6 +9,7 @@ import subprocess
 import sys
 import textwrap
 import time
+import traceback
 from collections.abc import Iterator, Sequence
 from itertools import product
 from pathlib import Path
@@ -21,7 +22,16 @@ from arci.change_interval import build_rule as interval_rule
 from arci.change_rule import from_mapping as change_rule
 from arci.cli import main
 from arci.convert import neutral_jsonl
-from arci.crashes import ADVICE, CAVEAT, UNCHECKED, CrashWarning, Reader, Rule, verdict_of
+from arci.crashes import (
+    ADVICE,
+    CAVEAT,
+    UNCHECKED,
+    CrashWarning,
+    Reader,
+    Rule,
+    below_verdict,
+    verdict_of,
+)
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, promptfoo
 from arci.importers.pytest_failure import DEEPEVAL, crash_name
@@ -164,6 +174,63 @@ def test_TimeoutError_group():
 
 def test_TimeoutError_first_of_a_group():
     raise ExceptionGroup("tasks", [TimeoutError("judge"), OSError("judge")])
+
+
+def test_SyntaxError():
+    compile("x = = 1", "answer.py", "exec")
+
+
+def test_IndentationError():
+    compile("  x = 1", "answer.py", "exec")
+
+
+def test_none_group_with_a_check_that_quotes_a_traceback():
+    quoted = AssertionError("Traceback (most recent call last):")
+    raise ExceptionGroup("g", [quoted, RuntimeError("offline")])
+
+
+def test_none_check_then_a_group_of_one():
+    try:
+        assert 1 == 2
+    finally:
+        raise ExceptionGroup("g", [RuntimeError("offline")])
+
+
+def test_none_group_that_hides_a_check():
+    """Python prints 15 members and hides the rest."""
+    raise ExceptionGroup("batch", [*(TimeoutError("judge") for _ in range(15)), AssertionError()])
+
+
+def test_none_group_with_a_check_then_crash():
+    try:
+        raise ExceptionGroup("batch", [AssertionError("wrong"), OSError("offline")])
+    finally:
+        raise RuntimeError("clean-up failed")
+
+
+def test_none_check_then_a_group():
+    try:
+        assert 1 == 2
+    finally:
+        raise ExceptionGroup("g", [RuntimeError("a"), RuntimeError("b")])
+
+
+def test_none_crash_from_a_group_that_was_never_raised():
+    raise RuntimeError("gave up") from ExceptionGroup("batch", [AssertionError("wrong")])
+
+
+def test_RuntimeError_after_a_group():
+    try:
+        raise ExceptionGroup("batch", [TimeoutError("judge"), OSError("offline")])
+    finally:
+        raise RuntimeError("clean-up failed")
+
+
+def test_TimeoutError_group_after_a_crash():
+    try:
+        raise OSError("offline")
+    finally:
+        raise ExceptionGroup("batch", [TimeoutError("a"), TimeoutError("b")])
 
 
 async def test_async():
@@ -760,12 +827,46 @@ def test_a_fault_in_the_warning_never_changes_the_result(
     def broken(*_: object, **__: object) -> None:
         raise KeyError(2)
 
-    monkeypatch.setattr(arci.crashes, "crash_warning", broken)
     old, new = junit(tmp_path / "old.xml", 54, 31), junit(tmp_path / "new.xml", 66, 31)
     seen, text = tmp_path / "seen.json", tmp_path / "seen.md"
-    assert verdict(tmp_path, [old], [new], "--json", str(seen), "--markdown", str(text)) == 0
-    out = capsys.readouterr().out
-    assert out.endswith("\n" + UNCHECKED + "\n") and seen.exists() and text.exists()
+    # Finding the crashes, keeping a copy of the files, and writing the text can each fail.
+    for owner, name in (
+        (arci.crashes, "crash_warning"),
+        (arci.crashes, "hash_bytes"),
+        (CrashWarning, "headline"),
+    ):
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, name, broken)
+            sides = ["--json", str(seen), "--markdown", str(text)]
+            assert verdict(tmp_path, [old], [new], *sides) == 0, name
+        out = capsys.readouterr().out
+        assert out.endswith("\n" + UNCHECKED + "\n") and seen.exists(), name
+        assert "VERDICT: PASS (exit 0)" in text.read_text() and "Warning" not in text.read_text()
+        seen.unlink()
+        text.unlink()
+
+
+def test_a_report_without_a_verdict_line_keeps_the_warning_at_its_end() -> None:
+    assert below_verdict("one\ntwo", ["W", ""]) == "one\ntwo\n\nW"
+    assert below_verdict("VERDICT: PASS\ntwo", ["W", ""]) == "VERDICT: PASS\n\nW\n\ntwo"
+
+
+def test_a_round_after_the_verdict_is_not_read_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    """A later round that cannot be read twice must not hide the warning."""
+    old = [junit(tmp_path / "a1.xml", 54, 31), junit(tmp_path / "a2.xml", 100, 0)]
+    new = [junit(tmp_path / "b1.xml", 66, 31), junit(tmp_path / "b2.xml", 90, 0)]
+    again, seen = Reader.again, list[str]()
+
+    def watched(self: Reader, item: OutcomeInput) -> bytes:
+        seen.append(Path(item.path).name)
+        return again(self, item)
+
+    monkeypatch.setattr(Reader, "again", watched)
+    assert verdict(tmp_path, old, new) == 0
+    assert "62 failures in the rounds used" in capsys.readouterr().out
+    assert set(seen) == {"a1.xml", "b1.xml"}
 
 
 def test_a_large_failure_text_does_not_delay_the_verdict(tmp_path: Path) -> None:
@@ -821,8 +922,13 @@ def test_a_failed_check_in_a_group_can_end_like_a_group() -> None:
     group = "ExceptionGroup: g (2 sub-exceptions)"
     said_no = body.format("AssertionError: wrong (2 sub-exceptions)")
     assert crash_name(printed(group, said_no)) is None
-    nested = body.format("ExceptionGroup: inner (2 sub-exceptions)")
-    assert crash_name(printed(group, nested)) == "RuntimeError"
+    inner = (
+        "ExceptionGroup: inner (1 sub-exception)\n"
+        "    +-+---------------- 1 ----------------\n"
+        "      | KeyError: 1\n"
+        "      +------------------------------------"
+    )
+    assert crash_name(printed(group, body.format(inner))) == "KeyError"
 
 
 def test_text_that_only_looks_like_a_groups_member_is_not_printed() -> None:
@@ -839,6 +945,67 @@ def test_a_grading_model_can_have_brackets_in_its_name() -> None:
     assert crash_name(failure(text.format("None"))) is None
 
 
+def test_only_the_texts_that_pytest_timeout_prints_are_a_timeout() -> None:
+    """Up to 2.3.1 it printed the first form and 2.4.0 prints the second."""
+    for text in ("Timeout >5.0s", "Timeout (>5.0s) from pytest-timeout.", "Timeout >1s"):
+        assert crash_name(failure(f"Failed: {text}")) == "pytest-timeout"
+    for text in (
+        "Timeout >...s",
+        "Timeout (>5.0s",
+        "Timeout >5.0s)",
+        "Timeout (>5.0s)",
+        "Timeout >5.0s\nthe answer took 6.1s",
+    ):
+        assert crash_name(failure(f"Failed: {text}")) is None
+
+
+def test_a_syntax_error_is_named_only_if_the_file_names_it() -> None:
+    place = 'File "answer.py", line 1'
+    assert crash_name(printed(place, f"E     {place}\nE   IndentationError: unexpected")) is None
+    full = f"{place}\n    x = 1\nIndentationError: unexpected indent"
+    body = f"E     {place}\nE       x = 1\nE   IndentationError: unexpected indent"
+    assert crash_name(printed(full, body)) == "IndentationError"
+    assert crash_name(printed(full, f"E     {place}\nE   SyntaxError: other")) is None
+    assert crash_name(printed(f"{place}\nKeyError: 1", f"E   {place}\nE   KeyError: 1")) is None
+
+
+def test_a_failed_check_before_any_crash_is_still_a_failed_check() -> None:
+    chain = "\n\nDuring handling of the above exception, another exception occurred:\n\n"
+    dead = f"AssertionError: Metrics: {metric('None', 'offline')} failed."
+    alone = "RuntimeError('offline') [single exception in ExceptionGroup]"
+    for late, name in ((dead, DEEPEVAL), (alone, "RuntimeError")):
+        assert crash_name(printed(late, f"E   KeyError: 1{chain}E   {late}")) == name
+        assert crash_name(printed(late, f"E   AssertionError: wrong{chain}E   {late}")) is None
+
+
+def test_an_error_quoted_in_a_reason_is_not_the_metrics_error() -> None:
+    broken = metric("None", "None is not a valid answer of the judge")
+    assert crash_name(failure(f"AssertionError: Metrics: {broken} failed.")) == DEEPEVAL
+    text = "M (score: None, threshold: 0.5, strict: False, error: {}, reason: API error: offline)"
+    said = "AssertionError: Metrics: "
+    assert crash_name(failure(f"{said}{text.format('None')} failed.")) is None
+    assert crash_name(failure(f"{said}{text.format('503')} failed.")) == DEEPEVAL
+    both = f"{said}{text.format('None')}, {text.format('503')} failed."
+    assert crash_name(failure(both)) == DEEPEVAL
+
+
+def nested(error: Exception, depth: int) -> Exception:
+    return ExceptionGroup("g", [nested(error, depth - 1)]) if depth else error
+
+
+def test_a_group_nested_too_deep_to_print_settles_nothing() -> None:
+    for depth, error, name in (
+        (1, KeyError(1), "KeyError"),
+        (3, KeyError(1), "KeyError"),
+        (1, AssertionError("wrong"), None),
+        (12, AssertionError("wrong"), None),
+        (12, KeyError(1), None),
+    ):
+        # Without a traceback of its own, as for a cause that was never raised.
+        body = "".join(traceback.format_exception(nested(error, depth)))
+        assert crash_name(printed("ExceptionGroup: g (1 sub-exception)", body)) == name
+
+
 def test_two_long_names_stay_two_kinds() -> None:
     start = "judge." + "a" * 80
     names = {crash_name(failure(f"{start}{end}: x")) for end in "XY"}
@@ -850,6 +1017,37 @@ def test_a_promptfoo_check_without_an_answer_settles_nothing() -> None:
     unclear = {"assertion": {"type": "equals"}, "reason": "expected A, received B"}
     result = promptfoo.read(promptfoo_export([(False, [down]), (False, [down, unclear])]))
     assert [row.crash is not None for row in result.rows] == [True, False]
+    group = {"assertion": {"type": "assert-set"}, "componentResults": [down]}
+    rows: list[tuple[bool, list[dict[str, Any] | None]]] = [
+        (False, [group]),
+        (False, [{**group, "pass": False}]),
+    ]
+    result = promptfoo.read(promptfoo_export(rows))
+    assert [row.crash is not None for row in result.rows] == [False, True]
+    # The row itself says that it failed. Its grade as a whole does not have to.
+    export = json.loads(promptfoo_export([(False, [down])]))
+    del export["results"]["results"][0]["gradingResult"]["pass"]
+    assert promptfoo.crashes(promptfoo.read(json.dumps(export))) != {}
+
+
+def test_a_fault_while_looking_for_a_crash_never_stops_promptfoo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    def broken(_: object) -> None:
+        raise RecursionError
+
+    source = promptfoo_export([(False, [check("llm-rubric", False, metadata=DEAD)]), (True, [])])
+    before = promptfoo.read(source)
+    monkeypatch.setattr(promptfoo, "_crash", broken)
+    result = promptfoo.read(source)
+    assert neutral_jsonl(result, "0" * 64) == neutral_jsonl(before, "0" * 64)
+    with pytest.raises(ValueError, match="could not be checked"):
+        promptfoo.crashes(result)
+    export, rows = tmp_path / "export.json", tmp_path / "rows.jsonl"
+    export.write_bytes(source)
+    assert main(["convert", "--from", "promptfoo", str(export), "--out", str(rows)]) == 0
+    said = capsys.readouterr().out
+    assert "Notice: ARCI could not look for fails" in said and "which broke" not in said
 
 
 def test_the_reader_keeps_a_bounded_copy(tmp_path: Path) -> None:
@@ -902,10 +1100,21 @@ def test_a_fault_while_looking_for_crashes_never_reaches_check_judge(
     def broken(_: str) -> dict[str, str]:
         raise KeyError(2)
 
-    monkeypatch.setattr(arci.judge, "crash_names", broken)
+    real, calls = arci.judge.crash_names, list[str]()
+
+    def second(text: str) -> dict[str, str]:
+        calls.append(text)
+        return broken(text) if len(calls) == 2 else real(text)
+
     runs = [str(junit(tmp_path / f"r{i}.xml", 69, 31)) for i in range(3)]
+    # With one run unread, a count of the other two would be wrong.
+    for fault in (broken, second):
+        monkeypatch.setattr(arci.judge, "crash_names", fault)
+        assert main(["check-judge", *runs]) == 0
+        assert "Warning" not in capsys.readouterr().out
+    monkeypatch.setattr(arci.judge, "crash_names", real)
     assert main(["check-judge", *runs]) == 0
-    assert "Warning" not in capsys.readouterr().out
+    assert "Warning: 93 fail labels are exceptions" in capsys.readouterr().out
 
 
 def test_a_users_own_crash_key_is_ignored_as_before(tmp_path: Path, capsys: Capture) -> None:

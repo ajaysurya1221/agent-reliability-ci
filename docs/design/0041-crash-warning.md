@@ -101,12 +101,14 @@ never used to decide.
   block or inside the client; an exporter that writes `fail`.
 - The base class of an exception. An `AssertionError` subclass with another name is reported, and
   so is `raise ... from None` after a failed check.
-- A failed check after the 15th member of an exception group. Python prints only the first 15.
+- What a group of more than 15 exceptions holds. Python prints only the first 15, so ARCI does not call
+  such a group a crash.
 - A few unusual tracebacks, such as an exception whose own text begins with a blank line.
 - A test that records a score and asserts nothing. pytest calls it passed.
 - promptfoo assertions other than model judges and javascript. The `graderError` mark was seen in
   promptfoo 0.128.0. Earlier versions were not checked for it.
-- The pytest-timeout text was written from memory and not checked against a real file.
+- The two texts of pytest-timeout come from its source, versions 1.4.2 to 2.4.0. They were not checked
+  against a file it wrote.
 - Files of other tools. `arci convert --from harbor` keeps its own notice about exceptions that
   Harbor grades. The low-disagreement shadow and the research rules print no warning.
 
@@ -133,8 +135,8 @@ status and also stops some good agents whose tests raise on a bad answer.
 
 ## Corrections before the first release (2026-12-24)
 
-A second review found inputs for which the warning was wrong. None of them changes a verdict, and
-each has a test in `tests/unit/outcomes/test_crashes.py`.
+Two more reviews found inputs for which the warning was wrong, or for which a fault in it could reach
+the result. The second review's points:
 
 - A failed check that is followed by a pytest-timeout failure in the same traceback is a failed
   check. So is a failed check inside an exception group whose text ends like a group's own line.
@@ -149,3 +151,31 @@ each has a test in `tests/unit/outcomes/test_crashes.py`.
   read twice. In these cases ARCI says that it could not look for exceptions.
 - A fault while ARCI looks for crashes no longer reaches `arci check-judge` or a promptfoo
   comparison. The comparison says that it could not look. `check-judge` prints no crash warning.
+
+The third review's points:
+
+- An error in code that Python could not read is named as the file names it, such as
+  `IndentationError`, and not always `SyntaxError`.
+- A failed check that comes before the last exception of a traceback now always settles the test, also
+  inside an exception group. So does a group's member whose text ends like the first line of a
+  traceback, and a group with members that Python did not print.
+- After an earlier group, the last exception is named and not a member of that group.
+- Only the first `error:` of a DeepEval metric is its error. The same word in its reason is free text.
+- `pytest.fail` with a text that only resembles pytest-timeout's is a failed check.
+- A promptfoo group of assertions that does not say whether it passed settles nothing either.
+- Reading the results, keeping a copy of them and writing the text of the warning are now separate, so
+  a fault in the last two leaves the verdict, the reports and the exit status as they are.
+- If one run of `check-judge` could not be searched, no count is printed for the others.
+- Rounds after the verdict are not read again when every file is JUnit XML.
+- A pipe put in place of a campaign's snapshot does not block `check-change`, and an ERROR never gets
+  the line that says that ARCI could not look.
+
+Each point has a test in `tests/unit/outcomes/test_crashes.py` or
+`tests/unit/change/test_crash_warning.py`. None of them changes a verdict.
+
+`tests/unit/outcomes/test_crash_shapes.py` is new. It lets the installed pytest report random chains
+and groups of exceptions and checks two rules. A test with a failed check anywhere in what it raised
+is never called a crash. The name of a crash is that of what ended the test, or of a member of the
+group that ended it. The code of pull request 114 broke them on 874 of 12,000 such reports, 94 times
+by calling a failed check a crash. The corrected code broke neither on those reports nor on 20,000
+new ones.
