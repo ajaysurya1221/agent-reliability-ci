@@ -14,13 +14,17 @@ single replay is the least favourable reading of the crashes for the verdict tha
 
 from __future__ import annotations
 
+import os
+import stat
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Final
 
 from arci.change_interval import IntervalDecision, IntervalRule, IntervalState
 from arci.change_rule import ChangeDecision, ChangeRule, RoundState
+from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, promptfoo
 from arci.importers.pytest_failure import MAX_NAME, crash_names
 from arci.outcome_report import escape_terminal
@@ -35,6 +39,7 @@ Rule = OutcomeRule | ChangeRule | IntervalRule
 Decision = OutcomeDecision | ChangeDecision | IntervalDecision
 
 _SHOWN: Final = 3
+KEEP_BYTES: Final = 64 * 2**20
 ADVICE: Final = (
     "An exception can be a fair failure, such as an answer the test could not parse. If a judge, "
     "an API or the test setup broke, make the test skip when that happens and start a new "
@@ -49,6 +54,45 @@ UNCHECKED: Final = (
     "Warning: ARCI could not look for exceptions counted as wrong answers in these files. The "
     "verdict and the exit status are not affected."
 )
+
+
+class Reader:
+    """Read the files of a verdict and give the same bytes again for the warning.
+
+    Copies are kept up to a limit. Above it a regular file is read again, no further than its
+    first length, and it must still have the hash that the decision recorded. Anything else, such
+    as a pipe, is never read twice: that could wait for a writer for ever.
+    """
+
+    def __init__(self, room: int = KEEP_BYTES) -> None:
+        self._room = room
+        self._kept: dict[str, bytes] = {}
+        self._sizes: dict[str, int] = {}
+
+    def read(self, path: Path) -> bytes:
+        data = path.read_bytes()
+        digest = hash_bytes(data)
+        if digest not in self._kept:
+            if len(data) <= self._room:
+                self._kept[digest] = data
+                self._room -= len(data)
+            else:
+                self._sizes[digest] = len(data)
+        return data
+
+    def again(self, item: OutcomeInput) -> bytes:
+        data = self._kept.get(item.sha256)
+        if data is None:
+            size = self._sizes[item.sha256]
+            # Without waiting, and then a look at what was opened: the path may name a pipe by now.
+            flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+            with open(os.open(item.path, flags), "rb") as file:
+                if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
+                    raise ValueError("a results file cannot be read again")
+                data = file.read(size + 1)
+            if hash_bytes(data) != item.sha256:
+                raise ValueError("a results file changed after the verdict")
+        return data
 
 
 @dataclass(frozen=True)

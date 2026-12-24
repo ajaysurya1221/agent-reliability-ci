@@ -130,3 +130,22 @@ status and JSON report. Their Markdown gains the warning when their files show a
 The warning does not stop a pipeline: the exit status is still 0. Whether ARCI should withhold a
 PASS that depends on crashes is a separate decision, because it reinterprets a documented exit
 status and also stops some good agents whose tests raise on a bad answer.
+
+## Corrections before the first release (2026-12-24)
+
+A second review found inputs for which the warning was wrong. None of them changes a verdict, and
+each has a test in `tests/unit/outcomes/test_crashes.py`.
+
+- A failed check that is followed by a pytest-timeout failure in the same traceback is a failed
+  check. So is a failed check inside an exception group whose text ends like a group's own line.
+- The member of a one-member group is named only if it is a builtin exception. pytest prints it
+  without its module, so any other name could be text from the test.
+- A DeepEval grading model can have brackets in its name.
+- An assertion of a promptfoo row that does not say whether it passed settles nothing, so the row
+  is not called a judge error.
+- Two long exception names are counted as two kinds. Only the printed name is cut.
+- `arci verdict` keeps copies of at most 64 MiB of results for the warning. Above that a regular
+  file is read again, up to its first length, and is not used if its hash changed. A pipe is never
+  read twice. In these cases ARCI says that it could not look for exceptions.
+- A fault while ARCI looks for crashes no longer reaches `arci check-judge` or a promptfoo
+  comparison. The comparison says that it could not look. `check-judge` prints no crash warning.
