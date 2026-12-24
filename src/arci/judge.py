@@ -320,8 +320,11 @@ def _format(path: str, fmt: str) -> Literal["csv", "jsonl", "junit"]:
 
 def _read_one(
     path: str, position: int, fmt: str
-) -> tuple[dict[str, OutcomeValue | None], frozenset[str]]:
-    """One judge run: the label of each task, and the tasks whose fail is a crash."""
+) -> tuple[dict[str, OutcomeValue | None], frozenset[str] | None]:
+    """One judge run: the label of each task, and the tasks whose fail is a crash.
+
+    The second is None if looking for them failed.
+    """
     shown = path
     try:
         source = Path(path).read_text(encoding="utf-8-sig")
@@ -345,9 +348,10 @@ def _read_one(
         raise OutcomeError(
             f"{shown}: holds {len(parsed.rounds)} rounds; give one file per judge run"
         )
-    crashed = frozenset[str]()
+    crashed: frozenset[str] | None = frozenset()
     if _format(path, fmt) == "junit":
         # Record 0041: a fault in the warning never changes the answer or the exit status.
+        crashed = None
         with suppress(Exception):
             crashed = frozenset(crash_names(source))
     return {row.task_id: row.outcome for row in parsed.rows}, crashed
@@ -365,6 +369,9 @@ def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, .
         raise OutcomeError("the same label file is given twice; each judge run needs its own file")
     runs = [_read_one(path, position, fmt) for position, path in enumerate(paths, start=1)]
     by_run = [labels for labels, _ in runs]
+    found = [crashed for _, crashed in runs if crashed is not None]
+    if len(found) < len(runs):
+        found = []  # a count of the other runs alone would mislead
     first = set(by_run[0])
     for path, labels in zip(paths[1:], by_run[1:], strict=True):
         if set(labels) != first:
@@ -379,7 +386,7 @@ def load_runs(paths: Sequence[str], *, fmt: str = "auto") -> tuple[TaskLabels, .
         TaskLabels(
             task,
             tuple(labels[task] for labels in by_run),
-            sum(task in crashed for _, crashed in runs),
+            sum(task in crashed for crashed in found),
         )
         for task in sorted(first)
     )

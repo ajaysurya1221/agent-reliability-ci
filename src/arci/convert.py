@@ -132,8 +132,10 @@ def summary(
         f"rows: {len(result.rows)}, rounds: {len({row.round for row in result.rows})}",
         f"pass: {counts['pass']}, fail: {counts['fail']}, error: {counts['error']}",
     ]
-    crashes = sum(row.crash is not None for row in result.rows)
-    if crashes:
+    crashes = sum(row.crash in promptfoo.CRASHES for row in result.rows)
+    if any(row.crash not in (None, *promptfoo.CRASHES) for row in result.rows):
+        lines.append("Notice: ARCI could not look for fails that hold no answer from their check.")
+    elif crashes:
         noun = "1 fail has" if crashes == 1 else f"{crashes} fails have"
         lines.append(
             f"Notice: {noun} no answer from promptfoo's judge or assertion, which broke. The rows "

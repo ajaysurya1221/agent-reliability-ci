@@ -1655,11 +1655,11 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     from arci.convert import stream_text
     from arci.crashes import (
         UNCHECKED,
-        CrashWarning,
         Reader,
         below_verdict,
         crash_warning,
         warning_lines,
+        warning_markdown,
     )
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
@@ -1673,8 +1673,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     )
 
     rule = cast(str | None, values["rule"])
-    crashes: CrashWarning | None = None
     notes: list[str] = []
+    paragraph: list[str] = []
     if values["example"]:
         from contextlib import ExitStack
         from importlib.resources import as_file, files
@@ -1741,7 +1741,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             # Record 0041: a fault in the warning never changes the verdict or the exit status.
             try:
                 crashes = crash_warning(registered, decision, files.again, fmt=fmt)
-                notes = warning_lines(crashes) if crashes else []
+                if crashes:
+                    notes, paragraph = warning_lines(crashes), warning_markdown(crashes)
             except Exception:
                 notes = [UNCHECKED]
     # The order is part of the contract: a later failure leaves earlier bytes intact.
@@ -1757,8 +1758,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     content = render_replay(decision, markdown=True) + "\n"
                 else:
                     content = render_markdown(decision)
-                if crashes and key == "markdown":
-                    content = below_verdict(content, crashes)
+                if paragraph and key == "markdown":
+                    content = below_verdict(content, paragraph)
                 _write(path, content)
             except Exception:
                 raise OutcomeError(text("E19", path=path)) from None

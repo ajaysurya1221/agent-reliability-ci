@@ -547,9 +547,16 @@ class Campaign:
         """The printed lines of record 0041. A fault here never changes the campaign's result."""
         if isinstance(rule, TunedRule) or decision is None or isinstance(decision, TunedDecision):
             return ()
+        if decision.verdict is Verdict.ERROR:
+            return ()
+        if self.unchecked:
+            return (UNCHECKED,)
 
         def load(item: OutcomeInput) -> bytes:
-            data = Path(item.path).read_bytes()
+            # As in _verify_digest: a pipe put in place of a snapshot must not block.
+            path = Path(item.path)
+            with _directory(path.parent) as fd, _regular(fd, path.name) as stream:
+                data = stream.read(os.fstat(stream.fileno()).st_size + 1)
             if hash_bytes(data) != item.sha256:
                 raise ValueError("results changed")
             return data
@@ -558,11 +565,9 @@ class Campaign:
             warning = crash_warning(
                 rule, decision, load, fmt=self.scored_format, recorded=self.crashes
             )
+            return crash_lines(warning) if warning else ()
         except Exception:
             return (UNCHECKED,)
-        if self.unchecked:
-            return (UNCHECKED,)
-        return crash_lines(warning) if warning else ()
 
     def save_decision(self, number: int, data: bytes) -> None:
         self.verify()
