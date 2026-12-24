@@ -171,6 +171,8 @@ try {
   await page.frames(2);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));
+  // The corners outside the icon stay see-through, also on a dark browser tab.
+  if (name === "icon") await page.send("Emulation.setDefaultBackgroundColorOverride", {color:{r:0, g:0, b:0, a:0}});
   const png = await page.screenshot();
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
   writeFileSync(file(target), png);
