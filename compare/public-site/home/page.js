@@ -819,7 +819,10 @@ addEventListener("resize", () => {
   }, 80);
 });
 // Larger text changes the rows without a resize of the window.
-if (window.ResizeObserver) new ResizeObserver(join).observe(document.querySelector(".runs"));
+if (window.ResizeObserver) {
+  const watch = new ResizeObserver(join);
+  for (const e of document.querySelectorAll(".runs, .runs h3")) watch.observe(e);
+}
 document.fonts &&
   document.fonts.ready.then(() => {
     fit();
