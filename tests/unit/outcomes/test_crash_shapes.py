@@ -21,6 +21,7 @@ CASES = 400
 SUITE = '''
 import json
 import random
+import traceback
 
 import pytest
 
@@ -45,6 +46,18 @@ CRASHES = [JudgeDown, InvalidAssertionError, RuntimeError, KeyError, OSError, "c
 CHECKS = [AssertionError, "assert", "fail"]
 
 
+class RemoteTraceback(Exception):
+    """The cause that a process pool gives to an error: the text of its traceback there."""
+
+    def __init__(self, error):
+        self.error = error
+        text = "".join(traceback.format_exception(error))
+        super().__init__(f'\\n"""\\n{text}"""')
+
+    def __str__(self):
+        return self.args[0]
+
+
 def leaf(rng, checks):
     text = rng.choice(TEXTS)
     kind = rng.choice(CRASHES + (CHECKS * 3 if checks else []))
@@ -62,7 +75,7 @@ def leaf(rng, checks):
         return error
 
 
-def tree(rng, depth, checks):
+def tree(rng, depth, checks, raised=False):
     if depth and rng.random() < 0.35:
         size = rng.choice([1, 1, 2, 2, 3, 5, 15, 16])
         rare = 0.5 if size < 4 else 0.12
@@ -70,7 +83,12 @@ def tree(rng, depth, checks):
         error = BaseExceptionGroup(rng.choice(["g", "x (1 sub-exception)", "two\\nlines"]), members)
     else:
         error = leaf(rng, checks)
-    before = tree(rng, depth - 1, checks) if depth and rng.random() < 0.35 else None
+    before = None
+    if depth and rng.random() < 0.35:
+        remote = rng.random() < 0.2  # a worker process quotes only what was raised there
+        before = tree(rng, depth - 1, checks, raised or remote)
+        if remote:
+            before = RemoteTraceback(before)
     try:
         if before is not None and rng.random() < 0.5:
             raise error from before  # a cause that may never have been raised
@@ -79,7 +97,7 @@ def tree(rng, depth, checks):
                 raise before
             finally:
                 raise error
-        if rng.random() < 0.6:
+        if raised or rng.random() < 0.6:
             raise error
     except BaseException as raised:
         return raised
@@ -102,6 +120,8 @@ def has_check(error):
         return False
     if isinstance(error, (AssertionError, pytest.fail.Exception)):
         return True
+    if isinstance(error, RemoteTraceback):
+        return has_check(error.error)
     return has_check(before(error)) or any(map(has_check, getattr(error, "exceptions", ())))
 
 

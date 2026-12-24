@@ -103,6 +103,7 @@ never used to decide.
   so is `raise ... from None` after a failed check.
 - What a group of more than 15 exceptions holds. Python prints only the first 15, so ARCI does not call
   such a group a crash.
+- How a group's member ended if its message quotes a whole traceback. ARCI does not name that member.
 - A few unusual tracebacks, such as an exception whose own text begins with a blank line.
 - A test that records a score and asserts nothing. pytest calls it passed.
 - promptfoo assertions other than model judges and javascript. The `graderError` mark was seen in
@@ -161,6 +162,8 @@ The third review's points:
   traceback, and a group with members that Python did not print.
 - The exception that is named is the one that ended the test. It is not a member of an earlier group,
   and not the cause of a group's member.
+- An error from a process pool quotes the traceback that it had in the worker. A failed check in that
+  quote settles the test.
 - Only the first `error:` of a DeepEval metric is its error. The same word in its reason is free text.
 - `pytest.fail` with a text that only resembles pytest-timeout's is a failed check.
 - A promptfoo group of assertions that does not say whether it passed settles nothing either.
@@ -177,6 +180,7 @@ Each point has a test in `tests/unit/outcomes/test_crashes.py` or
 `tests/unit/outcomes/test_crash_shapes.py` is new. It lets the installed pytest report random chains
 and groups of exceptions and checks two rules. A test with a failed check anywhere in what it raised
 is never called a crash. The name of a crash is that of what ended the test, or of a member of the
-group that ended it. The code of pull request 114 broke them on 1,475 of 20,000 such reports, 163
+group that ended it. The code of pull request 114 broke them on 1,858 of 24,000 such reports, 246
 times by calling a failed check a crash. The corrected code broke neither on those reports nor on
-32,000 new ones.
+32,000 new ones. The reports hold no subclass of `AssertionError` and no `raise ... from None`, which
+ARCI cannot see.
