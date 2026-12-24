@@ -14,6 +14,7 @@ import json
 import math
 import sys
 from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -344,7 +345,11 @@ def _read_one(
         raise OutcomeError(
             f"{shown}: holds {len(parsed.rounds)} rounds; give one file per judge run"
         )
-    crashed = frozenset(crash_names(source)) if _format(path, fmt) == "junit" else frozenset[str]()
+    crashed = frozenset[str]()
+    if _format(path, fmt) == "junit":
+        # Record 0041: a fault in the warning never changes the answer or the exit status.
+        with suppress(Exception):
+            crashed = frozenset(crash_names(source))
     return {row.task_id: row.outcome for row in parsed.rows}, crashed
 
 
@@ -388,7 +393,7 @@ def _crash_lines(crashed: Sequence[TaskLabels]) -> list[str]:
     where = "1 task" if len(crashed) == 1 else f"{len(crashed)} tasks"
     return [
         f"Warning: {count}, not the judge's answer, on {where}.",
-        "A judge that is down in every run looks stable, and one that is down in some looks "
+        "A judge that is down in every run looks stable, and one that is down in some can look "
         "unstable.",
         "If the judge broke, make the test skip when that happens and run the judge again.",
         CAVEAT,
