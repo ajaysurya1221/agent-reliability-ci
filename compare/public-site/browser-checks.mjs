@@ -1,6 +1,5 @@
 // Exercise the exact public HTML on loopback. Never import code from the staged site.
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {once} from "node:events";
 import {readdirSync, readFileSync} from "node:fs";
@@ -8,7 +7,8 @@ import {createServer} from "node:http";
 import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
-import {checkHome, checkOldAddresses, checkStatic} from "./home-checks.mjs";
+import {launchChrome} from "./driver.mjs";
+import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
 
@@ -34,7 +34,7 @@ const mediaTypes = new Map([
   [".avif","image/avif"], [".gif","image/gif"], [".jpg","image/jpeg"], [".jpeg","image/jpeg"],
   [".woff2","font/woff2"], [".woff","font/woff"], [".ttf","font/ttf"], [".otf","font/otf"]
 ]);
-const license = "/art/LibreFranklin-LICENSE.txt";
+const license = "/art/RedHatFont-LICENSE.txt";
 const assets = new Map();
 for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
   const type = mediaTypes.get(extname(file.name).toLowerCase());
@@ -258,15 +258,6 @@ async function checkAudit(page) {
   }), "Expected the released CLI command and matching input files");
   await page.click("#methods details summary");
 }
-
-// Same pinned driver and disposable Chrome profile as compare/browser-checks.mjs.
-const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
-  cwd: new URL("../../", import.meta.url), windowsHide: true,
-  env: {...process.env, GIT_NO_LAZY_FETCH:"1", GIT_NO_REPLACE_OBJECTS:"1"}
-});
-assert.equal(createHash("sha256").update(driver).digest("hex"),
-  "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
-const {launchChrome} = await import("data:text/javascript;base64," + driver.toString("base64"));
 
 function metadata(page) {
   return page.evaluate(() => ({
@@ -571,7 +562,8 @@ try {
         assert.deepEqual(await page.evaluate(async () => {
           await document.fonts.ready;
           return [
-            ...[...document.fonts].filter(font => font.status !== "loaded").map(font => font.family),
+            // The code face loads only where a page shows code.
+            ...[...document.fonts].filter(font => font.status !== "loaded" && !(font.family.includes("Mono") && font.status === "unloaded")).map(font => font.family),
             ...[...document.images].filter(img => img.loading !== "lazy" && img.currentSrc && !img.naturalWidth)
               .map(img => img.currentSrc.slice(0,120))
           ];
@@ -605,8 +597,8 @@ try {
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [route === "/" ? [[], [["Try it in one minute","#try"]]].map(first => [...first, ["How it works","#how"], ["Real test","#real-test"], ["Guides","#guides"], ["Compare my results",tool], ["GitHub",github]]) :
-        [[["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Libre Franklin"']);
+      [route === "/" ? [[["What broke","#broke"], ["Set up a test","#setup"], ["Compare my results",tool], ["GitHub",github]]] :
+        [[["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
       if ([tool,"/switch/","/plan/"].includes(route)) await checkLeaving(page);
       if (route === "/") {
         await checkHome(page, origin, width);
@@ -702,6 +694,7 @@ try {
   assert.deepEqual(links.sort(),files.map(file => new URL(file,offline).href).sort());
   console.log("Verified offline audit controls and sibling downloads.");
   await checkResearchNavigation(page, origin);
+  await checkPaper(page,origin,routes);
 } finally {
   server.close();
   await browser?.close();

@@ -82,7 +82,7 @@ function article(html, path) {
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
     .replace(/href="\/(?=["#])/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
     .replace(/<p class="label">.*?<\/p>\n?/, "")
-    .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>/, top => '<div class="band">' + top + "</div>")
+    .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
     .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
     .replace(/<section class="reading"[\s\S]*?<\/section>/, "")
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
@@ -107,7 +107,7 @@ function attempts(tasks, caption, rounds) {
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
 const extra = {
   "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
-<p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, all 37 extra resolutions came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
+<p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Can I look after each round?</h2>
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
@@ -120,8 +120,13 @@ const extra = {
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  if (route === ciGuide) {
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
+    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
+  }
   if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
+    html = change(html, "jobs</a> to JSONL before opening them.", "jobs</a> to JSONL before opening them. Read the converter’s warnings first: an answer that Promptfoo’s judge never graded becomes a fail.");
     pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
     for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
     picture(guide + "deepeval.png", "deepeval.png");
@@ -154,8 +159,11 @@ for (const [name, section] of Object.entries(extra)) {
 let paper = pinned(archive.slice(1) + "index.html", read("templates/terminal-bench.html"));
 paper = paper.replaceAll(paper.match(/<title>(.*?)<\/title>/)[1], studyPage.title)
   .replaceAll(paper.match(/<meta name="description" content="([^"]+)"/)[1], studyPage.description)
-  .replaceAll(archive, study).replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
+  .replaceAll(archive, study)
+  .replace(/(<meta property="og:image" content=")[^"]+(">)/, (_, a, b) => a + origin + study + "coverage.png" + b + `\n<meta property="og:image:alt" content="${studyPage.imageAlt}">`)
+  .replace(/<h1>[\s\S]*?<\/article>/, () => studyPage.article(maintainer));
 pages.set(study, article(paper, study));
+picture(study + "coverage.png", "coverage.png");
 for (const [file, data] of Object.entries(studyPage.studyFiles(origin + study, maintainer))) files.set(study + file, data);
 
 // Keep the historical data URL stable for existing downloads.
@@ -177,9 +185,19 @@ let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"
 calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
   "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
 calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
+// Corrections to the reviewed text. The guide says the same: docs/recipes/check-change.md#what-the-evidence-allows
+for (const [before, after] of [
+  ["makes both BLOCK and PASS look likelier than they are.", "can make an answer look likelier than it is."],
+  ["Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE.", "Takeaway: in these draws the interval rule made fewer wrong calls and stayed undecided more often. Weigh both costs when you choose a rule."],
+  ["With the released settings, read the same way, it blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
+  ["The released stakes, read the same way, blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
+  ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
+  ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
+  ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
+]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
   .replace("</style>", () => theme + read("calculator.css") + "</style>")
-  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#BFE3FF">')
+  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
   .replace(/<header class="site-head">[\s\S]*?<\/header>/, () => header(calculator))
   .replace(/<footer class="site-foot">[\s\S]*?<\/footer>/, () => footer(calculator));
@@ -225,12 +243,12 @@ pages.set(research, explorer);
 
 picture("/social-card.png", "../social-card.png");
 picture("/favicon.png", "home/favicon.png", [96, 96]);
-files.set("/art/LibreFranklin-LICENSE.txt", read("art/LibreFranklin-LICENSE.txt"));
+files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
 files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"]]
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
@@ -317,7 +335,7 @@ assert.equal(pages.size, 13);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
-  assert(!/font-family:Inter\b|Newsreader|\/art\/[a-z-]+\.webp/.test(contents), "The old look is still in " + file);
+  assert(!/font-family:Inter\b|Newsreader|Libre Franklin|#1B1DA8|#BFE3FF|#E8360A|\/art\/[a-z-]+\.webp/i.test(contents), "The old look is still in " + file);
   const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
   assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);
   for (const [,href] of markup.matchAll(/<(?:a|link)\s[^>]*?\bhref="([^"]+)"/g)) {
