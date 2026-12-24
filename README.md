@@ -106,7 +106,7 @@ arci check-change \
   --max-rounds 20 --out-dir prompt-comparison
 ```
 
-- **Does an AI judge grade your tests?** [Skip a test when its judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break). A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you, but the verdict does not change.
+- **Does an AI judge grade your tests?** [Skip a test when its judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break). A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you when it sees such a crash. The verdict and the exit code stay the same, so a pipeline that reads only the exit code still goes green.
 - `--baseline` is the old version and `--candidate` the new one. `{out}` is where your tests write their results. ARCI fills it in.
 - **Cost.** One round runs your whole test set twice, once per version. With `--max-rounds 20` the most it can run is 41 times. ARCI stops at the first round that settles the answer. The [plugin example](#checked-on-real-runs-misses-included) stopped at round 11.
 
@@ -140,7 +140,7 @@ If an AI judge grades your tests, first [skip a test when its judge breaks](http
     out-dir: prompt-comparison
 ```
 
-PASS turns the check green. BLOCK fails it, and so does ERROR, which means the run could not finish. INCONCLUSIVE fails it too, unless you set `allow-inconclusive: 'true'`. The report goes to the job summary and lists the tasks lost in two or more rounds. For tests that need credentials, see [Forks and secrets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#forks-and-secrets).
+PASS turns the check green. BLOCK fails it, and so does ERROR, which means the run could not finish or too many of its pairs had an error. INCONCLUSIVE fails it too, unless you set `allow-inconclusive: 'true'`. The report goes to the job summary and lists the tasks lost in two or more rounds. For tests that need credentials, see [Forks and secrets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#forks-and-secrets).
 
 ## How it decides
 

@@ -167,10 +167,12 @@ This change adds printed output and changes no rule, stored record or exit statu
 When a round that a verdict used holds failures that ended in an exception instead of a failed
 check, ARCI prints a warning of five lines. It appears after the report of `arci verdict`, on
 `arci check-change` stdout and in `verdict.txt`, as a paragraph in the Markdown of `arci verdict`
-and `arci change-report`, and in its own form in `arci check-judge`. A promptfoo judge that gave no
-grade counts too. Only `arci check-judge` prints it for ERROR. `arci convert --from promptfoo` can
-print one more notice, and the rows it writes keep their bytes. Without such a failure every
-output is as in 3.11.0. A JUnit `<failure>` is still `fail`. Campaigns made by 3.11.0 and earlier
+and `arci change-report`, and in its own form in `arci check-judge`. In a promptfoo comparison
+a judge that gave no grade counts too. Rows made with `arci convert --from promptfoo` do not show it,
+so `arci convert` prints a notice instead and `arci verdict` cannot warn. Those rows keep their bytes.
+Only `arci check-judge` prints the warning for ERROR. If ARCI cannot look for such failures,
+`arci verdict` and `arci check-change` say so in one line. When it finds none, the output is as in
+3.11.0 apart from version numbers. A JUnit `<failure>` is still `fail`. Campaigns made by 3.11.0 and earlier
 still verify with the same exit status and JSON report.
 
 ## 3.11.0

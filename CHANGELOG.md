@@ -17,7 +17,7 @@
   plain words, so the page on PyPI matches the repository and [arcievals.com](https://arcievals.com).
 - The guide of the interval rule adds two less favourable figures of the earlier study: wrong
   statements of 6.0% and 7.0% for one setup with two runs per side, and a selection limit that was
-  moved from 1.0% to 2.5% before the count.
+  moved from 1.0% to 2.5% before the count, after none of the three candidates met 1.0%.
   [What the evidence allows](docs/recipes/check-change.md#what-the-evidence-allows)
 - [Release record](docs/design/0042-v3.12.0-release.md)
 

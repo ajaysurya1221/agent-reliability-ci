@@ -117,8 +117,9 @@ arci verdict rule.yaml --baseline base-1.xml base-2.xml base-3.xml --candidate c
 
 pytest records an exception inside a test as a failure, so ARCI reads a judge that is down as a
 wrong answer. That can hide a worse agent: down for both versions looks like a tie, and down for
-the old version alone looks like a win for the new one. Skip the test when the judge fails, and
-do the check after the `except` block:
+the old version alone looks like a win for the new one wherever the new one passes. Skip the test
+when the judge fails. Keep only the judge call inside `try`, so that an error of your agent is not
+skipped, and do the check after the `except` block:
 
 ```python
 def test_refund(task):
@@ -198,7 +199,8 @@ happened or that the rule came before the data.
 
 ## In CI
 
-Not run here. Exit codes: 0 PASS, 1 BLOCK, 2 INCONCLUSIVE, 3 ERROR (an input was refused).
+Not run here. Exit codes: 0 PASS, 1 BLOCK, 2 INCONCLUSIVE, 3 ERROR (an input was refused, or
+too many pairs had an error).
 
 ```yaml
 - run: |
@@ -243,4 +245,4 @@ Both columns come from the exploratory simulation. No real agents ran. [Stakes 0
 Reading `.eval` directly; more than one Inspect log per arm; promptfoo; a verdict mode in the
 GitHub Action; HTML output; score columns in CSV and JSONL.
 
-Since 2.5.0, promptfoo JSON can be converted to JSONL with `arci convert --from promptfoo` (see the [promptfoo recipe](promptfoo.md)) before `arci verdict-rule` and `arci verdict`.
+Since 2.5.0, promptfoo JSON can be converted to JSONL with `arci convert --from promptfoo` (see the [promptfoo recipe](promptfoo.md)) before `arci verdict-rule` and `arci verdict`. The converted rows do not show that a judge broke, so `arci verdict` cannot warn about it. `arci convert` prints how many such rows there are.
