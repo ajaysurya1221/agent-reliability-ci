@@ -76,5 +76,5 @@ main { font-variant-numeric: tabular-nums; }
 }
 @media (min-width: 371px) { .raw::before { display: none; } }
 @media (max-width: 440px) { .matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); } .counts b { font-size: 15px; } }
-@media print { [data-controls] { display: none; } .matrix, .rounds, .track, .summary { print-color-adjust: exact; } }
+@media print { [data-controls] { display: none; } .matrix, .legend, .rounds, .track, .summary { print-color-adjust: exact; } }
 @media (forced-colors: active) { .matrix span, .legend b { border: 1px solid; } .track :is(i, b), .rounds i { forced-color-adjust: none; } .summary { border: 2px solid; } }

@@ -222,3 +222,45 @@ export async function checkStatic(page, origin, audit, lab) {
   }
   console.log("Verified the finished demo, the tool's notice, evidence and paper links without JavaScript.");
 }
+
+// Browsers drop backgrounds on paper unless a part asks to keep them. No page may leave pale words on white or cut them off.
+export async function checkPaper(page, origin, routes) {
+  await page.setViewport({width:718, height:1000});
+  for (const route of routes) {
+    await page.goto(origin + route);
+    await page.send("Emulation.setEmulatedMedia", {media:"print"});
+    const found = await page.evaluate(async () => {
+      dispatchEvent(new Event("beforeprint"));
+      await new Promise(done => setTimeout(done, 100));
+      const parts = color => { const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number); return [r, g, b, a]; };
+      const light = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      const over = ([r, g, b, a], back) => [r, g, b].map((v, i) => v * a + back[i] * (1 - a));
+      const paper = e => {
+        for (; e; e = e.parentElement) {
+          const style = getComputedStyle(e), color = parts(style.backgroundColor);
+          if (style.printColorAdjust === "exact" && color[3] === 1) return color;
+        }
+        return [255, 255, 255];
+      };
+      const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), bad = [];
+      let seen = 0;
+      for (let node; node = words.nextNode();) {
+        const e = node.parentElement;
+        if (!node.data.trim() || !e.checkVisibility({opacityProperty:true, visibilityProperty:true}) || e.closest("script, style, noscript, svg, option, .sr")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const box = range.getBoundingClientRect();
+        if (box.width < 2) continue;
+        seen++;
+        const back = paper(e), [a, b] = [light(over(parts(getComputedStyle(e).color), back)), light(back)].sort((x, y) => y - x);
+        if ((a + .05) / (b + .05) < 4.4) bad.push("pale: " + node.data.trim().slice(0, 40));
+        if (box.right > innerWidth + 2) bad.push("cut off: " + node.data.trim().slice(0, 40));
+      }
+      return {seen, bad, canvas:[...document.querySelectorAll("canvas")].filter(e => e.checkVisibility()).length, answer:document.getElementById("ans")?.innerText};
+    });
+    assert(found.seen > 5 && !found.bad.length, route + " on paper: " + found.bad.slice(0, 8).join("; "));
+    if (route === "/") assert(!found.canvas && /^Stop\. It is worse/.test(found.answer), "The printed home page should give the finished answer: " + found.answer);
+  }
+  await page.send("Emulation.setEmulatedMedia", {media:""});
+  console.log("Verified " + routes.length + " pages on paper.");
+}

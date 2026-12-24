@@ -8,7 +8,7 @@ import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
 import {launchChrome} from "./driver.mjs";
-import {checkHome, checkOldAddresses, checkStatic} from "./home-checks.mjs";
+import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
 
@@ -682,6 +682,7 @@ try {
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
+  await checkPaper(page,origin,routes);
   await checkStatic(page,origin,audit,lab);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;

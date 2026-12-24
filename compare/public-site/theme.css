@@ -108,6 +108,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
   .foot :is(.brand, .by, a) { color: inherit; }
   .band { display: block; margin: 0; padding: 0 0 12pt; }
   .band h1 { font-size: 24pt; }
+  .band > * + * { margin-top: 8pt; }
 }
 /* With a forced palette the drawings keep their shapes and take the reader's own colours. */
 @media (forced-colors: active) {
