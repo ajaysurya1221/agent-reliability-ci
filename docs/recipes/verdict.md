@@ -138,6 +138,9 @@ If ARCI sees that a failure still ended in an exception, it prints a warning wit
 that is ERROR, and says whether a PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
 only the exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
 
+If your checks raise an exception class of your own, those failures get the warning as well, even if
+the class is based on `AssertionError`: the file does not say what a class is based on.
+
 ARCI cannot see a judge client that turns an error into `False`, or into `None` when the test only
 does `assert grade`. It also cannot see a test that records a score and asserts nothing: pytest
 calls that test passed, whatever the score. Assert on every grade. See
