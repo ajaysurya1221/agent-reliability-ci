@@ -82,6 +82,7 @@ function layout() {
     : word("w1", geo.R * 0.85, B + 4.6, "Ship", "middle") +
       word("w2", geo.R * 0.85, -B - 4.6, "Stop", "middle") +
       word("w3", geo.R - 22, 3.1, "Can’t tell yet", "end");
+  $("stage").dataset.drawn = innerWidth + "x" + innerHeight; // for the tests
   $("fan").removeAttribute("viewBox");
   $("fan").innerHTML =
     o +
@@ -417,6 +418,16 @@ function reserve() {
   const most = Math.max(...ORDER.map((k) => (fill(lists, k), copy.offsetHeight)));
   copy.remove();
   runs.style.setProperty("--room", most + "px");
+  join();
+}
+// Let both curves end where the two lines are.
+function join() {
+  const split = document.querySelector(".split"),
+    box = split.getBoundingClientRect();
+  if (!box.height) return;
+  const [up, down] = [$("ol"), $("nl")].map((ol) => ol.getBoundingClientRect().top + 1 - box.top);
+  split.style.setProperty("--up", up + "px");
+  split.style.setProperty("--down", down - box.height / 2 + "px");
 }
 function show(k) {
   which = k;
@@ -428,6 +439,7 @@ function show(k) {
   $("nt").textContent = finished ? `Finished in ${ns} seconds with a wrong result` : `Failed after ${ns} seconds`;
   $("reason").textContent = KIND[kind(DATA.fails[which])][1];
   fill([$("ol"), $("nl")], which);
+  join();
   for (const b of $("dots").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.k === which);
 }
 $("prev").onclick = () => turn(-1);
@@ -806,6 +818,8 @@ addEventListener("resize", () => {
     refresh(false);
   }, 80);
 });
+// Larger text changes the rows without a resize of the window.
+if (window.ResizeObserver) new ResizeObserver(join).observe(document.querySelector(".runs"));
 document.fonts &&
   document.fonts.ready.then(() => {
     fit();

@@ -244,12 +244,14 @@ pages.set(research, explorer);
 
 picture("/social-card.png", "../social-card.png");
 picture("/favicon.png", "home/favicon.png", [96, 96]);
+// Browsers keep a tab icon for weeks. Its address names the picture, so a changed icon is asked for again.
+const print = createHash("sha256").update(files.get("/favicon.png")).digest("hex").slice(0, 8);
 files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
 files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png"], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png?" + print], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
@@ -333,8 +335,7 @@ for (const [path, source] of pages) {
   files.set(path + "index.html", html);
 }
 assert.equal(pages.size, 13);
-// Browsers keep a tab icon for weeks. Its address names the picture, so a changed icon is asked for again.
-const icon = '<link rel="icon" href="/favicon.png', print = createHash("sha256").update(files.get("/favicon.png")).digest("hex").slice(0, 8);
+const icon = '<link rel="icon" href="/favicon.png';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   if (file === audit + "index.html") assert(contents.includes('<link rel="icon" href="data:image/png;base64,' + files.get("/favicon.png").toString("base64")));

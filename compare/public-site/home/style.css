@@ -404,9 +404,11 @@ section {
   align-items: center;
   margin-top: clamp(30px, 3.4vw, 56px);
 }
-/* Both rows are as high as the higher one, so the lower row's line is always 95px below the middle. */
+/* Both rows are as high as the higher one. A line lies 95px below the top of its row, so the lower one lies
+   95px below the middle. The script measures both again in case a heading needs more room. */
 .split {
-  --line: 95px;
+  --up: 95px;
+  --down: 95px;
   position: relative;
   align-self: stretch;
 }
@@ -419,12 +421,12 @@ section {
   overflow: visible;
 }
 .split svg:first-child {
-  top: var(--line);
-  height: calc(50% - var(--line));
+  top: var(--up);
+  height: calc(50% - var(--up));
 }
 .split svg:last-child {
   top: 50%;
-  height: var(--line);
+  height: var(--down);
 }
 .ask {
   font-size: clamp(26px, 2.35vw, 40px);
@@ -445,16 +447,16 @@ section {
   min-height: var(--room, 0);
 }
 .runs > div {
-  position: relative;
-  padding-top: 94px;
+  padding-top: 26px;
 }
 .runs h3 {
-  position: absolute;
-  top: 26px;
-  left: 0;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   align-items: baseline;
+  align-content: flex-start;
+  min-height: 68px;
+  padding-bottom: 18px;
 }
 .runs h3 span {
   font-weight: 500;
@@ -1002,7 +1004,8 @@ code {
     padding-top: 38px;
   }
   .runs h3 {
-    position: static;
+    min-height: 0;
+    padding-bottom: 0;
     margin-bottom: 26px;
   }
   .runs ol {
@@ -1223,7 +1226,8 @@ code {
     padding-top: 12pt;
   }
   .runs h3 {
-    position: static;
+    min-height: 0;
+    padding-bottom: 0;
     margin-bottom: 6pt;
   }
   .runs ol {

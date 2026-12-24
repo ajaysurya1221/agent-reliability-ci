@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 // 1265 by 551 is what a common 1920 by 1080 laptop leaves for a page at 150% scaling.
 const sizes = [[320,640],[345,700],[390,760],[480,800],[700,900],[820,1100],[1024,768],[1180,800],[1200,700],[1265,551],[1366,650],[1536,730],[1920,960],[2560,1300]];
 
-// Runs in the page and returns what is wrong. The slow part, asking what lies on top, is optional.
-export function wrong(covers) {
+// Runs in the page and returns what is wrong inside one element. The slow part, asking what lies on top, is optional.
+export function wrong(covers, inside = document.body) {
   const problems = new Set(), boxes = [], seen = new Map(), range = document.createRange();
   const shown = e => { if (!seen.has(e)) seen.set(e, e.checkVisibility({opacityProperty:true, visibilityProperty:true})); return seen.get(e); };
   const at = e => { while (e.parentElement && !e.id && !e.classList.length) e = e.parentElement; return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "." + e.classList[0]); };
@@ -17,7 +17,7 @@ export function wrong(covers) {
     }
     return false;
   };
-  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const words = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
   for (let node; node = words.nextNode();) {
     const e = node.parentElement, text = node.data.trim().replace(/\s+/g, " ").slice(0, 36);
     if (!text || !shown(e) || e.closest("script, style, noscript, option, .skip, .sr")) continue;
@@ -46,13 +46,13 @@ export function wrong(covers) {
   boxes.forEach((a, i) => {
     for (let j = i + 1; j < boxes.length && boxes[j].top < a.bottom - 1; j++) {
       const b = boxes[j];
-      if (a.node === b.node || a.scroller !== b.scroller || a.floats !== b.floats) continue;
+      if (a.scroller !== b.scroller || a.floats !== b.floats) continue;
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5) problems.add(`${at(a.e)} and ${at(b.e)} overlap: ${a.text} | ${b.text}`);
     }
   });
   if (covers) {
-    const before = scrollY, checked = new Set();
-    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) {
+    const before = scrollY, checked = new Set(), area = inside.getBoundingClientRect();
+    for (let y = Math.max(0, area.top + before - 20), end = area.bottom + before; y < end; y += innerHeight * .8) {
       scrollTo({top:y, behavior:"instant"});
       for (const box of boxes) {
         const middle = (box.top + box.bottom) / 2 - scrollY;
@@ -74,16 +74,18 @@ export function wrong(covers) {
 // Every recorded failure of the home page fits, its curves meet its lines, and the buttons stay where they are.
 function failures(wrong) {
   const problems = [], step = document.querySelector(".step"), places = new Set(), wide = innerWidth >= 1180;
+  const section = document.getElementById("broke");
   const all = [...document.querySelectorAll("#dots button")];
   for (const button of all) {
     button.click();
     const name = document.getElementById("count").textContent;
-    problems.push(...wrong(false).map(text => name + ": " + text));
+    problems.push(...wrong(true, section).map(text => name + ": " + text));
     if (!wide) continue;
     places.add(Math.round(step.getBoundingClientRect().top + scrollY));
     document.querySelectorAll(".split path").forEach((path, i) => {
-      const curve = path.getBoundingClientRect(), row = document.querySelectorAll(".runs > div")[i].getBoundingClientRect();
-      if (Math.abs((i ? curve.bottom : curve.top) - row.top - 95) > 1.5) problems.push(name + ": curve " + (i + 1) + " misses its line");
+      const curve = path.getBoundingClientRect(), first = document.querySelectorAll(".runs ol")[i].firstElementChild;
+      const mark = getComputedStyle(first, "::before"), middle = first.getBoundingClientRect().top + parseFloat(mark.top) + parseFloat(mark.height) / 2 + parseFloat(mark.borderTopWidth) * (mark.boxSizing === "border-box" ? 0 : 1);
+      if (Math.abs((i ? curve.bottom : curve.top) - middle) > 1.5) problems.push(name + ": curve " + (i + 1) + " misses its line");
     });
   }
   all[0].click();
@@ -105,7 +107,9 @@ export async function checkLayout(browser, origin, routes) {
           await page.evaluate(() => document.fonts.ready.then(() => true));
           first = false;
         }
-        await page.evaluate(() => new Promise(done => setTimeout(done, 160))); // the home page redraws after a resize
+        // The home page redraws a moment after a resize and says for which size.
+        await page.waitFor(() => (document.getElementById("stage")?.dataset.drawn ?? innerWidth + "x" + innerHeight) === innerWidth + "x" + innerHeight);
+        await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))));
         const add = list => problems.push(...list.map(text => `${route} at ${width} by ${height}: ${text}`));
         add(await page.evaluate("0, (" + wrong + ")(true)"));
         views++;
@@ -115,7 +119,7 @@ export async function checkLayout(browser, origin, routes) {
           add(found);
           views += count;
         } else {
-          add(await page.evaluate("0, (() => { const closed = [...document.querySelectorAll('details:not([open])')]; closed.forEach(e => e.open = true); const found = (" + wrong + ")(false); closed.forEach(e => e.open = false); return found; })()"));
+          add(await page.evaluate("0, (() => { const closed = [...document.querySelectorAll('details:not([open])')]; closed.forEach(e => e.open = true); const found = (" + wrong + ")(true); closed.forEach(e => e.open = false); return found; })()"));
           views++;
         }
       }
