@@ -171,13 +171,16 @@ def _check_grading_cache(value: object) -> None:
 
 
 def _failed_checks(grade: dict[str, Any] | None) -> Iterator[dict[str, Any]]:
-    """The assertions behind a failed grade. A group that passed as a whole failed nothing."""
+    """The assertions behind a failed grade. A group that passed as a whole failed nothing.
+
+    An assertion that does not say whether it passed counts as one that may have said no.
+    """
     if grade is None or grade.get("pass") is True:
         return
     children = grade.get("componentResults") or []
     for child in children:
         yield from _failed_checks(child)
-    if not children and grade.get("pass") is False:
+    if not children:
         yield grade
 
 
@@ -191,7 +194,13 @@ def _crash(row: dict[str, Any]) -> str | None:
     for check in _failed_checks(row.get("gradingResult")):
         kind = check.get("assertion")
         reason = check.get("reason")
-        if (check.get("metadata") or {}).get("graderError") is True:
+        metadata = check.get("metadata")
+        if check.get("pass") is not False:
+            return None
+        if (
+            isinstance(metadata, dict)
+            and cast("dict[str, Any]", metadata).get("graderError") is True
+        ):
             found.append(CRASHES[0])
         elif (
             isinstance(kind, dict)

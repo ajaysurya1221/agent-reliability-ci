@@ -242,7 +242,7 @@ def test_own_agent_commands_match_the_recipe(capsys: pytest.CaptureFixture[str])
     )
     projected = dict(zip(header, row, strict=True))
     cost = re.search(r"at most (\d+) runs for (\d+) rounds", section)
-    average = re.search(r"projects a PASS after about (\d+) runs on average", section)
+    average = re.search(r"PASS almost every time, with about (\d+) runs on average", section)
     assert cost is not None and average is not None, "the planner figures in the fold-out"
     assert projected["Cap"] == options["--max-rounds"]
     assert cost.groups() == (projected["Max launches"], projected["Cap"])

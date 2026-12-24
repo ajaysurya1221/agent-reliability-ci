@@ -66,7 +66,7 @@ ${header("/research/")}
 <div class="band">
 <div>
 <h1>How reliable are AI agent tests?</h1>
-<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was 14.58%.</p>
+<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was <strong>14.58%</strong>.</p>
 <p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.12.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
@@ -76,7 +76,7 @@ ${header("/research/")}
 <figure>
 <figcaption>Pass rates across 72 submissions</figcaption>
 ${auditViews(submissions).histogram()}
-<p>Each square is one submission on 89 tasks. From <a href="${audit}">${paperTitle}</a>, a working paper.</p>
+<p>Each square is one submission on 89 tasks. The chart shows overall scores, not how often repeats disagreed. From <a href="${audit}">${paperTitle}</a>, a working paper.</p>
 </figure>
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
@@ -151,15 +151,15 @@ ${runs.map(rows).join("")}
 <section class="detail" id="method">
 <div><h2>Why 40?</h2><p class="kind">Released method</p></div>
 <div><p>Before testing, the maintainer chose how much performance could fall on average. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
-<p>At the default settings, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
-<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh, independent trials with stable task probabilities. The software cannot verify those assumptions.</p>
+<p>At the default settings and under the conditions below, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
+<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
 <p><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> · <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> · <a href="/plan/calculator/">Plan a test</a></p>
 </div></section>
 
 <section class="detail" id="trials">
 <div><h2>What did two suites detect?</h2><p class="kind">Registered study</p></div>
 <div>
-<p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison the researchers resampled results from two baseline models. How often did the opt-in interval rule detect a planted five-point drop in five rounds?</p>
+<p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison the researchers resampled results from two baseline models. With a five-point drop planted, how often did the opt-in interval rule say BLOCK within five rounds? It blocks once the drop is clearly above two points. The draws reuse the same collected rounds, so they are not independent.</p>
 <div class="bars" aria-label="BLOCK decisions out of 400 draws for each suite size">
 ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="width:${count/4}%"></i></span><strong>${count} / 400</strong></div>`).join("")}</div>
 <p>The smaller suite caught the drop in only about one draw in five. The suites differ in content as well as size, so the gap cannot be attributed to size alone.</p>

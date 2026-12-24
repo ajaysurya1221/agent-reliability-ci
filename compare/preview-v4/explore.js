@@ -49,7 +49,8 @@
     const watch = new ResizeObserver(entries => {
       for (const {target} of entries) {
         const region = target.closest(".scroll");
-        region.classList.toggle("wide", region.scrollWidth > region.clientWidth);
+        // one frame later: the hint changes the height that is being observed
+        requestAnimationFrame(() => region.classList.toggle("wide", region.scrollWidth > region.clientWidth));
       }
     });
     for (const element of document.querySelectorAll(".scroll, .scroll table")) watch.observe(element);

@@ -24,19 +24,36 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | Simulation study | [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
 
-The look is flat: white ground, ink `#1B1DA8`, sky `#BFE3FF` for page headers, table heads and
-notes. The orange `#E8360A` marks failures, stops and errors, nothing else. Two series in a chart
-also differ in shape, pattern or position. The one typeface is Libre Franklin, the Latin variable
-upright from Fontsource 5.3.1 under the [SIL Open Font License](art/LibreFranklin-LICENSE.txt).
-It is embedded. No page asks another server for anything, and there are no analytics.
+## The look
+
+White means nothing is decided. The rings are rounds, the dark line is the evidence, and strong colour
+appears where a test reached an answer: `#007A66` for ship, better and passed, `#D8323C` for stop,
+worse and failed. Everything else is ink `#0A2230` on white and quiet grey panels. A symbol, a
+pattern or a position always repeats what colour says. Every page but the home page opens with the
+same faint rings, drawn in CSS (`.band` in [theme.css](theme.css)).
+
+The typefaces are Red Hat Display and Red Hat Mono, the Latin variable uprights from Fontsource 5.3.1
+under the [SIL Open Font License](art/RedHatFont-LICENSE.txt). They are embedded. No page asks another
+server for anything, and there are no analytics.
 
 ## Home page
 
-[home.mjs](home/home.mjs) draws every square from the recorded results in
-[examples/outcomes/order-desk](../../examples/outcomes/order-desk/) and the requests in
-`examples/langchain_quickstart/tasks.jsonl`. It stops if a number in the copy and the recording
-disagree. The demo plays those results back. It runs no test and invents nothing. The page is
-complete without JavaScript and under reduced motion. Keep it below 220 KB.
+[record.mjs](home/record.mjs) reads the recorded tests from
+[examples/outcomes/order-desk](../../examples/outcomes/order-desk/) and the tool calls of the 26 failures
+from [docs/results/order-desk-study](../../docs/results/order-desk-study/). It stops the build if a number
+in the copy and the recording disagree. [rule.js](home/rule.js) is ARCI's default rule in the browser: the
+page draws the line, answers for other limits and forecasts a test of your size with it.
+[scene.js](home/scene.js) paints the light with WebGL and the page falls back to CSS gradients.
+
+The finished first view is part of the page, so it reads the same without JavaScript. After a change to
+the page, its scripts or the recording, write it again:
+
+```sh
+node compare/public-site/home/still.mjs --write
+```
+
+The browser checks compare that file with what the script draws. The page is complete under reduced
+motion. Keep it below 220 KB.
 
 The Compare tool lived at `/` until December 2026. A small script in the head sends its old
 links, such as `/#memo` and `/#replay`, to the new address before anything is drawn. Until then
@@ -114,23 +131,22 @@ download paths from that local file.
 ## Link previews and the icon
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
-the tools and the guides use. The other names are `icon`, `selection`, `research`, `audit`,
+the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
 `deepeval` and `calculator`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
 
-## The recording in the README
+## The pictures in the README
 
-`docs/assets/demo.gif` is the home page demo, filmed from the built page:
+`docs/assets/{front,answers,runs}-{light,dark}.svg` come from the same recordings and the same rule:
 
 ```sh
-node compare/public-site/clip.mjs SITE/index.html docs/assets/demo.gif demo
+node docs/assets/src/front_page.mjs --write
 ```
 
-`SITE` is the build output. The script moves the page's clock by hand, so a slow machine does not
-change the pace. Two recordings of the same page can still differ in a few pixels. Use `terminal` in
-place of `demo` to film the command example. Look at the first frame, both answers and the last
-frame before committing a new file.
+GitHub shows them as pictures, so the lettering is outlines. The picture at the top plays once and
+rests on the answer. With reduced motion it is finished from the start.
+`compare/tests/front-page.test.mjs` fails when a file and the recordings disagree.
 
 ## Deploy and verify
 

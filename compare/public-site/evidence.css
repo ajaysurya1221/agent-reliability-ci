@@ -1,38 +1,38 @@
 /* The simulation study: wide tables, one small chart. */
-.intro.band { grid-template-columns: 1fr minmax(0, 46%); align-items: center; }
-.intro h1 { font-size: clamp(38px, 5vw, 80px); } .intro .lede { margin-top: 20px; }
-.intro figure { background: #fff; padding: clamp(16px, 2.4vw, 32px); }
+.intro.band { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; }
+.intro.band::before { opacity: .55; }
+.intro h1 { font-size: clamp(40px, 4.9vw, 84px); } .intro .lede { margin-top: 24px; }
+.intro figure { border-radius: var(--round); background: #ffffffe0; box-shadow: 0 0 0 1px #0a223012, 0 30px 70px -40px #0a223066; padding: clamp(20px, 2.6vw, 38px); }
 .axis, .row { display: grid; grid-template-columns: 4.4rem 1fr 1fr 4.4rem; align-items: center; }
-.axis { margin-top: 18px; font-size: 16px; font-weight: 600; }
+.axis { margin-top: 18px; font-size: 16px; font-weight: 600; color: var(--soft); }
 .axis span:is(:nth-child(2), :nth-child(3)) { text-align: center; }
 .axis span:last-child, .row strong { text-align: right; }
-.row { border-top: 1px solid var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.row { border-top: 1px solid var(--line); font-weight: 600; font-variant-numeric: tabular-nums; }
 .row svg { grid-column: 2 / 4; width: 100%; height: 58px; }
-.row path { stroke: var(--ink); stroke-width: 2; }
+.row path { stroke: var(--rim); stroke-width: 1.5; }
 /* a lead is filled, a deficit is open and carries a minus sign */
-.row rect { rx: 0; ry: 0; fill: var(--ink); } .loss rect { fill: var(--ground); stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.row rect { rx: 1.2px; ry: 5px; fill: var(--ink); } .loss rect { fill: #fff; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
 td:is(.gain, .loss) { font-weight: 700; }
-main > aside { margin-top: 48px; }
-section { margin-top: clamp(44px, 5vw, 80px); border-top: 4px solid; padding-top: 22px; }
+main > aside { margin-top: 20px; }
+section { margin-top: var(--gap); }
 :is(h2, h3)[id] { scroll-margin-top: 16px; }
 caption, th, td { white-space: nowrap; } th small { font-size: inherit; }
 thead tr:first-child th:first-child { text-align: left; }
 #diagnostic th[scope=colgroup] { text-align: center; }
-#diagnostic :is(th[scope=colgroup], td:nth-child(even), thead tr:nth-child(2) th:nth-child(odd)) { border-left: 1px solid; }
+#diagnostic :is(th[scope=colgroup], td:nth-child(even), thead tr:nth-child(2) th:nth-child(odd)) { border-left: 1px solid var(--line); }
 #diagnostic thead tr:nth-child(2) th:first-child { text-align: right; }
-#breakdown .group th { background: #EDF7FF; font-weight: 800; font-size: 18px; padding-top: 18px; }
-#filters { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; align-items: end; margin-top: 22px; }
-#filters select { display: block; width: 100%; margin-top: 6px; }
-.summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 30px; }
+#breakdown .group th { font-weight: 650; font-size: 18px; padding-top: 30px; border-color: var(--rim); }
+#filters { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; align-items: end; margin-top: 24px; }
+#filters select { display: block; width: 100%; margin-top: 7px; }
+.summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 32px; }
 #metric-choice select, #panel-choice select { margin-left: 10px; }
 #panel-choice { display: block; margin-top: 10px; }
 main ul { list-style: none; padding: 0; }
 @media (max-width: 1023px) {
-  .intro.band { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+  .intro.band { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   th, td { padding-inline: 9px; }
   .wide::before { content: "Scroll the table sideways for more columns"; display: block; position: sticky; left: 0; padding: 0 0 10px; }
-  thead tr:first-child th:first-child { position: sticky; left: 0; background: var(--paper); border-right: 1px solid; }
-  tbody th { position: sticky; left: 0; background: #fff; border-right: 1px solid; }
+  thead tr:first-child th:first-child, tbody th { position: sticky; left: 0; background: #fff; border-right: 1px solid var(--line); }
 }
 @media (max-width: 699px) {
   .axis, .row { grid-template-columns: 3.4rem 1fr 1fr 3.4rem; }

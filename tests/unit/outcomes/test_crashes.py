@@ -21,9 +21,11 @@ from arci.change_interval import build_rule as interval_rule
 from arci.change_rule import from_mapping as change_rule
 from arci.cli import main
 from arci.convert import neutral_jsonl
-from arci.crashes import ADVICE, CAVEAT, UNCHECKED, CrashWarning, Rule, verdict_of
+from arci.crashes import ADVICE, CAVEAT, UNCHECKED, CrashWarning, Reader, Rule, verdict_of
+from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, promptfoo
 from arci.importers.pytest_failure import DEEPEVAL, crash_name
+from arci.outcome_schema import OutcomeInput
 from arci.outcomes import (
     decide_change,
     decide_interval,
@@ -787,6 +789,125 @@ def test_a_long_name_is_cut(tmp_path: Path, capsys: Capture) -> None:
     assert len(tail(capsys.readouterr().out)[2]) < 110
 
 
+# --- the review before 3.12.0 ------------------------------------------------------------
+
+
+def printed(message: str, body: str) -> ElementTree.Element:
+    """One test case with exactly this message and this traceback."""
+    case = ElementTree.Element("testcase")
+    ElementTree.SubElement(case, "failure", {"message": message}).text = body
+    return case
+
+
+def test_a_failed_check_before_a_timeout_is_still_a_failed_check() -> None:
+    late = "Failed: Timeout (>1.0s) from pytest-timeout."
+    chain = "\n\nDuring handling of the above exception, another exception occurred:\n\n"
+    assert crash_name(printed(late, f"E   {late}")) == "pytest-timeout"
+    assert crash_name(printed(late, f"E   KeyError: 1{chain}E   {late}")) == "pytest-timeout"
+    body = f"E   AssertionError: wrong answer{chain}E   {late}"
+    assert crash_name(printed(late, body)) is None
+
+
+def test_a_failed_check_in_a_group_can_end_like_a_group() -> None:
+    body = (
+        "  + Exception Group Traceback (most recent call last):\n"
+        "  | ExceptionGroup: g (2 sub-exceptions)\n"
+        "  +-+---------------- 1 ----------------\n"
+        "    | {}\n"
+        "    +---------------- 2 ----------------\n"
+        "    | RuntimeError: offline\n"
+        "    +------------------------------------\n"
+    )
+    group = "ExceptionGroup: g (2 sub-exceptions)"
+    said_no = body.format("AssertionError: wrong (2 sub-exceptions)")
+    assert crash_name(printed(group, said_no)) is None
+    nested = body.format("ExceptionGroup: inner (2 sub-exceptions)")
+    assert crash_name(printed(group, nested)) == "RuntimeError"
+
+
+def test_text_that_only_looks_like_a_groups_member_is_not_printed() -> None:
+    end = " [single exception in ExceptionGroup]"
+    assert crash_name(failure("RuntimeError('offline')" + end)) == "RuntimeError"
+    assert crash_name(failure("customer.secret_48291()" + end)) is None
+
+
+def test_a_grading_model_can_have_brackets_in_its_name() -> None:
+    text = (
+        "AssertionError: Metrics: M (score: None, evaluation model: GPT (Azure), error: {}) failed."
+    )
+    assert crash_name(failure(text.format("timeout"))) == "DeepEval metric error"
+    assert crash_name(failure(text.format("None"))) is None
+
+
+def test_two_long_names_stay_two_kinds() -> None:
+    start = "judge." + "a" * 80
+    names = {crash_name(failure(f"{start}{end}: x")) for end in "XY"}
+    assert names == {start + "X", start + "Y"}
+
+
+def test_a_promptfoo_check_without_an_answer_settles_nothing() -> None:
+    down = check("llm-rubric", False, metadata={"graderError": True})
+    unclear = {"assertion": {"type": "equals"}, "reason": "expected A, received B"}
+    result = promptfoo.read(promptfoo_export([(False, [down]), (False, [down, unclear])]))
+    assert [row.crash is not None for row in result.rows] == [True, False]
+
+
+def test_the_reader_keeps_a_bounded_copy(tmp_path: Path) -> None:
+    """Large logs are read again, and a file that changed since the verdict is refused."""
+    small, large = tmp_path / "small.xml", tmp_path / "large.xml"
+    small.write_bytes(b"s" * 10)
+    large.write_bytes(b"l" * 100)
+    reader = Reader(room=50)
+    items = {
+        path: OutcomeInput(
+            path=str(path),
+            sha256=hash_bytes(reader.read(path)),
+            arm="baseline",
+            format="junit",
+            rounds=(1,),
+        )
+        for path in (small, large)
+    }
+    small.unlink()  # a pipe can be read once
+    assert reader.again(items[small]) == b"s" * 10
+    assert reader.again(items[large]) == b"l" * 100
+    large.write_bytes(b"l" * 100_000)  # it grew, and no more than the first length is read
+    with pytest.raises(ValueError, match="changed"):
+        reader.again(items[large])
+    large.unlink()
+    with pytest.raises(FileNotFoundError):
+        reader.again(items[large])
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs named pipes")
+def test_the_reader_never_reads_a_pipe_twice(tmp_path: Path) -> None:
+    pipe = tmp_path / "pipe.xml"
+    os.mkfifo(pipe)
+    writer = subprocess.Popen(
+        [sys.executable, "-c", f"open({str(pipe)!r}, 'wb').write(b'p' * 100)"]
+    )
+    reader = Reader(room=50)
+    digest = hash_bytes(reader.read(pipe))
+    assert writer.wait(timeout=30) == 0
+    item = OutcomeInput(path=str(pipe), sha256=digest, arm="baseline", format="junit", rounds=(1,))
+    with pytest.raises(ValueError, match="cannot be read again"):
+        reader.again(item)
+
+
+def test_a_fault_while_looking_for_crashes_never_reaches_check_judge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    import arci.judge
+
+    def broken(_: str) -> dict[str, str]:
+        raise KeyError(2)
+
+    monkeypatch.setattr(arci.judge, "crash_names", broken)
+    runs = [str(junit(tmp_path / f"r{i}.xml", 69, 31)) for i in range(3)]
+    assert main(["check-judge", *runs]) == 0
+    assert "Warning" not in capsys.readouterr().out
+
+
 def test_a_users_own_crash_key_is_ignored_as_before(tmp_path: Path, capsys: Capture) -> None:
     path = tmp_path / "a.jsonl"
     row = {"outcome": "fail", "crash": "POST https://api.example.com/?token=secret"}
@@ -829,14 +950,14 @@ def test_a_judge_that_is_down_every_time_is_not_called_stable_in_silence(
     out = capsys.readouterr().out
     assert textwrap.dedent(out[out.index("  Warning:") :]).splitlines()[:4] == [
         "Warning: 93 fail labels are exceptions, not the judge's answer, on 31 tasks.",
-        "A judge that is down in every run looks stable, and one that is down in some looks "
+        "A judge that is down in every run looks stable, and one that is down in some can look "
         "unstable.",
         "If the judge broke, make the test skip when that happens and run the judge again.",
         CAVEAT,
     ]
     once = [*down[:1], *(str(junit(tmp_path / f"u{i}.xml", 100, 0)) for i in range(2))]
     assert main(["check-judge", *once]) == 1
-    assert "one that is down in some looks unstable." in capsys.readouterr().out
+    assert "one that is down in some can look unstable." in capsys.readouterr().out
     honest = [str(junit(tmp_path / f"h{i}.xml", 69, 0)) for i in range(3)]
     assert main(["check-judge", *honest]) == 0
     assert "Warning" not in capsys.readouterr().out

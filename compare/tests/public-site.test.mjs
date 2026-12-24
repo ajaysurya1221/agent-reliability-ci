@@ -16,7 +16,7 @@ test("the home page pins both scripts, asks no server for anything and stays sma
   for (const script of scripts) assert(policy.includes("'sha256-" + createHash("sha256").update(script).digest("base64") + "'"));
   for (const rule of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "font-src data:"]) assert(policy.includes(rule), rule);
   assert.doesNotMatch(policy, /https?:|\*/);
-  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet|@import|url\((?!data:)|<iframe|<img/i);
+  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet|@import|url\((?!["']?(?:data:|#))|<iframe|<img/i);
   assert.doesNotMatch(html.replace(/<!--\/?email_off-->/g, ""), /<!--/, "No notes to the owner on the public page");
   assert(Buffer.byteLength(html) < 220_000);
   assert(html.includes("<title>" + title + "</title>") && title === "AI agent regression testing | ARCI");
@@ -31,13 +31,12 @@ test("old links to the tool leave the home page before it is drawn and its own l
   }
   for (const name of ["memo","review","written","replay","quick","experiment","landing","cov-detail"]) assert.equal(open(name), "/compare/?#" + name);
   for (const [name, url] of [["overview","/compare/?"], ["compare","/compare/?"], ["switch","/switch/"], ["switch-example","/switch/"], ["plan","/plan/"]]) assert.equal(open(name), url);
-  assert.equal(open(""), "js arm");
-  assert.equal(open("run"), "js arm");
+  assert.equal(open(""), "js");
   // A browser that remembers the old redirect from /compare/ lands here. It wanted the tool.
   assert.equal(open("", 1), "/compare/?");
   assert.equal(open("memo", 1), "/compare/?#memo");
   assert.equal(open("how", 1), "js");
-  for (const name of ["how","real-test","guides","try","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
+  for (const name of ["run","broke","setup","how","real-test","guides","try","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
 });
 
 test("every page can reach every other page, and tools protect the links that leave them", () => {
@@ -52,5 +51,5 @@ test("every page can reach every other page, and tools protect the links that le
     for (const link of links) assert.equal(/data-view=|data-leaves/.test(link), tool, link);
   }
   assert(theme.includes("font/woff2;base64,") && !/https?:/.test(theme));
-  assert.match(readFileSync(new URL("../public-site/art/LibreFranklin-LICENSE.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/);
+  assert.match(readFileSync(new URL("../public-site/art/RedHatFont-LICENSE.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/);
 });

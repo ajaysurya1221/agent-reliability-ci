@@ -9,11 +9,16 @@ export const origin = "https://arcievals.com";
 export const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 export const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
 
-// Embedded, so no page asks another server for a font. Both notices stay with the file.
-const face = '@font-face{font-family:"Libre Franklin";src:url(data:font/woff2;base64,' +
-  bytes("art/libre-franklin-latin-wght-normal.woff2").toString("base64") +
-  ') format("woff2");font-weight:100 900;font-display:swap}\n';
-export const theme = "/* Libre Franklin, SIL Open Font License 1.1: /art/LibreFranklin-LICENSE.txt */\n" + face + read("theme.css");
+// Embedded, so no page asks another server for a font. Both notices stay with the files.
+const face = (family, file, weight) => `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,` +
+  bytes("art/" + file).toString("base64") + `) format("woff2");font-weight:${weight};font-display:swap}\n`;
+export const theme = "/* Red Hat Display and Red Hat Mono, SIL Open Font License 1.1: /art/RedHatFont-LICENSE.txt */\n" +
+  face("Red Hat Display", "red-hat-display-latin-wght-normal.woff2", "300 900") +
+  face("Red Hat Mono", "red-hat-mono-latin-wght-normal.woff2", "300 700") + read("theme.css");
+
+// The mark: evidence leaves the starting point and crosses the line to an answer.
+export const logo = '<svg class="logo" viewBox="0 0 34 28" aria-hidden="true"><path d="M4 14 31 5M4 14l27 9"/><path d="M4 14c10 0 14-1 21-11"/>' +
+  '<circle cx="4" cy="14" r="2.6"/><circle cx="25.4" cy="3.6" r="3.6"/></svg>ARCI';
 
 const views = {"/compare/":["Compare","overview"], "/switch/":["Switch","switch"], "/plan/":["Plan","plan"]};
 // The three tools share one tab, so links between them carry a view name. Every other link
@@ -25,8 +30,8 @@ export function header(path) {
   const tools = Object.hasOwn(views, path);
   const items = [...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
   const here = path.startsWith("/research/") || path.startsWith("/evidence/") ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
-  return `<header class="top">
-  ${link("/", "ARCI", tools, ' class="brand"')}
+  return `<header class="top inner">
+  ${link("/", logo, tools, ' class="brand"')}
   <nav aria-label="Main"><ul>
     ${items.map(([href, text]) => "<li>" + link(href, text, tools,
       href === here ? ` aria-current="${href === path ? "page" : "location"}"` : "") + "</li>").join("\n    ")}
@@ -58,9 +63,9 @@ export function footer(path) {
   const tools = Object.hasOwn(views, path);
   const name = path === "/research/agent-evaluation-audit/" ? maintainer.name :
     `<a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a>`;
-  return `<footer class="foot on-ink">
-  <div>${link("/", "ARCI", tools, ' class="brand"')}
-    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> · <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
+  return `<footer class="foot">
+  <div>${link("/", logo, tools, ' class="brand"')}
+    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}

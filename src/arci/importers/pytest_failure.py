@@ -33,7 +33,9 @@ _TRACEBACK = "Traceback (most recent call last):"
 _GROUP = "+ Exception Group Traceback"
 _MEMBER = re.compile(r" *\+(?:-\+)?-+ (?:\d+|\.\.\.) -+$")
 _NESTED = re.compile(r"\(\d+ sub-exceptions?\)$")
-_ALONE = re.compile(r"([\w.]+)\(")  # the repr that pytest prints for a group's only member
+# The repr that pytest prints for a group's only member. It names a class without its module, so
+# only a builtin can be told from any other text.
+_ALONE = re.compile(r"(\w+)\(")
 # pytest.fail texts by which pytest or pytest-timeout says that the test never reached its check.
 _NEVER_CHECKED = (
     (re.compile(r"async def functions are not natively supported\."), "async test did not run"),
@@ -42,7 +44,8 @@ _NEVER_CHECKED = (
 )
 # DeepEval with --ignore-errors reports a metric that raised as an AssertionError with no score.
 _SCORED = re.compile(r"\(score: (?!None\b|\{)")
-_NO_SCORE = re.compile(r"\(score: None, [^()]*?\berror: (?!None\b)")
+# The name of the grading model can hold brackets of its own, such as "GPT (Azure)".
+_NO_SCORE = re.compile(r"\(score: None, (?:[^()]|\([^()]*\))*?\berror: (?!None\b)")
 
 
 def _never_checked(text: str) -> str | None:
@@ -84,7 +87,7 @@ def _members(body: str) -> Iterator[str]:
             waiting = True
         elif waiting and text and not text[0].isspace() and not text.endswith(_TRACEBACK):
             waiting = False
-            if not _NESTED.search(text):
+            if _said_no(text) or not _NESTED.search(text):  # a failed check can end like that too
                 yield text.strip()
 
 
@@ -100,7 +103,13 @@ def _class_name(line: str) -> str | None:
         known = getattr(builtins, name, None)
         if not (isinstance(known, type) and issubclass(known, BaseException)):
             return None  # only a builtin is printed without its module
-    return name[:MAX_NAME]
+    return name
+
+
+def _earlier_said_no(links: list[str]) -> bool:
+    """Whether a failed check came before the exception that ended the test."""
+    # A cause that was never raised has no traceback, only its own text.
+    return any(_said_no(_printed(link) or link.strip().split("\n", 1)[0]) for link in links[:-1])
 
 
 def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
@@ -113,7 +122,9 @@ def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
     head = _RAISED.match(first)
     if head and head["name"] == "Failed":
         label = _never_checked(head["text"] or "")
-        return label is None, label
+        if label is None or _earlier_said_no(_CHAIN.split(body)):
+            return True, None
+        return False, label
     if _said_no(first):
         text = f"{message}\n{body}"
         if (
@@ -136,8 +147,7 @@ def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:
     links = _CHAIN.split(body)
     if name is None or not _shown(first, links[-1]):
         return False, None
-    # A cause that was never raised has no traceback, only its own text.
-    if any(_said_no(_printed(link) or link.strip().split("\n", 1)[0]) for link in links[:-1]):
+    if _earlier_said_no(links):
         return True, None
     return False, name
 

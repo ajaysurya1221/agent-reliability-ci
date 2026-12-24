@@ -1656,11 +1656,11 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     from arci.crashes import (
         UNCHECKED,
         CrashWarning,
+        Reader,
         below_verdict,
         crash_warning,
         warning_lines,
     )
-    from arci.hashing import hash_bytes
     from arci.importers import OutcomeError
     from arci.outcome_report import render_markdown, render_terminal, text
     from arci.outcomes import (
@@ -1719,20 +1719,14 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 cast(list[str], values["candidate"]),
             )
             fmt, previous = cast(str, values["format"]), cast(str | None, values["previous"])
-            taken: dict[str, bytes] = {}
-
-            def read(path: Path) -> bytes:
-                data = path.read_bytes()
-                taken[hash_bytes(data)] = data
-                return data
-
+            files = Reader()
             if isinstance(registered, IntervalRule):
                 decision = decide_interval(
-                    registered, baseline, candidate, fmt=fmt, previous=previous, read=read
+                    registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
                 )
             elif isinstance(registered, ChangeRule):
                 decision = decide_change(
-                    registered, baseline, candidate, fmt=fmt, previous=previous, read=read
+                    registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
                 )
             else:
                 decision = decide_outcomes(
@@ -1742,13 +1736,11 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     fmt=fmt,
                     previous=previous,
                     registered=registered,
-                    read=read,
+                    read=files.read,
                 )
             # Record 0041: a fault in the warning never changes the verdict or the exit status.
             try:
-                crashes = crash_warning(
-                    registered, decision, lambda item: taken[item.sha256], fmt=fmt
-                )
+                crashes = crash_warning(registered, decision, files.again, fmt=fmt)
                 notes = warning_lines(crashes) if crashes else []
             except Exception:
                 notes = [UNCHECKED]

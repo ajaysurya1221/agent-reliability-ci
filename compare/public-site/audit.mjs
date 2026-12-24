@@ -74,7 +74,7 @@ ${views.histogram()}
 <div class="numbers">
 <div><strong>${n(source.raw_trials)}</strong> public attempts audited</div>
 <div><strong>${n(pairs.length)}</strong> pairs · ${views.filter("ties").length} exact ties</div>
-<div><strong>${(100*structure.median_graded_discordance).toFixed(2)}%</strong> median disagreement on graded attempts</div>
+<div><strong>${(100*structure.median_graded_discordance).toFixed(2)}%</strong> median share of graded pairs that disagree</div>
 </div>
 <p class="fine sample">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
 <div class="contents" role="navigation" aria-label="Sections">
@@ -153,6 +153,7 @@ ${views.histogram()}
 <details><summary>Read the replay correctly</summary>
 <p>PASS supports a drop smaller than the margin. BLOCK signals a larger drop. INCONCLUSIVE means neither score crossed. ERROR means too many paired grades were missing. At the default cutoff, six missing pairs in the five-round plan or three in the A/A plan end the check.</p>
 <p>The slider truncates the original replay at a completed round. It keeps the original error cutoff and leaves the A/A split at two rounds. The trial counts exclude discovery. Actual costs depend on your agent.</p>
+<p>Without the cutoff, missing pairs still count against both answers. ARCI’s planner refuses an allowance that large, so this view is only for exploring.</p>
 </details></div>
 </section>
 
@@ -166,11 +167,11 @@ ${views.histogram()}
 <p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
 <p>Save the two <a href="${repo}/tree/main/compare/fixture/support">synthetic support files</a> in an empty folder. Download <a href="${examples}/baseline.jsonl">baseline.jsonl</a> and <a href="${examples}/candidate.jsonl">candidate.jsonl</a> with those names.</p>
-<p>From that folder, use a Python 3.11 or newer virtual environment. This example compares Opus with GPT in the same order as the case study.</p>
+<p>From that folder, use a Python 3.11 or newer virtual environment. This example compares two invented support agents.</p>
 <pre>python -m pip install agent-reliability-ci==3.12.0
 arci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 --html audit.html</pre>
 <p>Open <code>audit.html</code> locally. This separate exercise has 20 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.12.0/docs/recipes/audit.md">Audit instructions</a></p></details>
-<p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} lacked full coverage. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
+<p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} had too few attempts per task. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
 <p class="fine"><a href="${repo}/tree/v3.12.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main>${footer(route)}

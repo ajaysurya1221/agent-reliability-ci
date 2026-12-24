@@ -432,6 +432,7 @@ class Campaign:
     crashes: dict[Arm, dict[int, dict[str, str]]] = field(
         default_factory=lambda: {"baseline": {}, "candidate": {}}
     )
+    unchecked: bool = False  # looking for them failed at least once
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -558,6 +559,8 @@ class Campaign:
                 rule, decision, load, fmt=self.scored_format, recorded=self.crashes
             )
         except Exception:
+            return (UNCHECKED,)
+        if self.unchecked:
             return (UNCHECKED,)
         return crash_lines(warning) if warning else ()
 
@@ -688,7 +691,11 @@ class Campaign:
                         raise ValueError(f"{label}: {exc}") from exc
                     snapshot_digest = hash_bytes(content)
                     if number and self.fmt == "promptfoo":
-                        self.crashes[arm][number] = promptfoo.crashes(promptfoo.read(raw))
+                        # Record 0041: a fault in the warning never stops the comparison.
+                        try:
+                            self.crashes[arm][number] = promptfoo.crashes(promptfoo.read(raw))
+                        except Exception:
+                            self.unchecked = True
                 with open(snapshot.name, "xb", opener=new_snapshot) as target:
                     target.write(content)
                 capture = CapturedResult(path, snapshot, snapshot_digest, original_digest)
