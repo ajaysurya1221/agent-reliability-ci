@@ -9,11 +9,11 @@ error. Here's how to tell those cases apart in a local report.
 In a new private directory, use Python 3.11 or newer in a virtual environment.
 
 ```sh
-python -m pip install agent-reliability-ci==3.11.0
+python -m pip install agent-reliability-ci==3.12.0
 ```
 
-Save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/baseline.json)
-and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/candidate.json)
+Save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/baseline.json)
+and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/candidate.json)
 in that directory with the names shown. If you already have the repository, copy those files
 from [the fixture directory](../../tests/unit/outcomes/real/inspect/) instead.
 Inspect AI 0.3.289 wrote these logs using a scripted mock model. They demonstrate the

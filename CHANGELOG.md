@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.12.0 (2026-12-24)
 
 - Say when a verdict counted exceptions as wrong answers. pytest writes an exception inside a
   test, such as a judge that is down, as a failure. ARCI read it as a wrong answer without a word,
@@ -13,6 +13,9 @@
   verdict, exit code, stored record or rule changes, so a pipeline that reads only the exit code
   still passes. [Recipe](docs/recipes/verdict.md#if-the-judge-can-break),
   [design record 0041](docs/design/0041-crash-warning.md)
+- The front page (`README.md`) opens with a real test and is rewritten in plain words, so the page
+  on PyPI matches the repository and [arcievals.com](https://arcievals.com).
+- [Release record](docs/design/0042-v3.12.0-release.md)
 
 ## v3.11.0 (2026-12-20)
 

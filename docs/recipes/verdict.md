@@ -45,9 +45,9 @@ its store: 96 task ids, the candidate worse on 26 of them.
 
 ### Inspect AI
 
-Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.11.0`.
-In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/baseline.json)
-and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/candidate.json)
+Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.12.0`.
+In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/baseline.json)
+and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/candidate.json)
 under those names. These public Inspect AI logs use a scripted mock model.
 After setup, both commands run offline. Choose the `match` scorer for both logs.
 

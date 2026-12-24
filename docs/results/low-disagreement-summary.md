@@ -2,7 +2,7 @@
 
 This summary used to sit on the project's front page. The text is unchanged.
 
-What if two agents usually agree and a two- or three-point drop matters? Version 3.11.0 includes an [opt-in shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for 100 or 200 tasks. It runs the deterministic Bellman policy with `check-change --rule low-disagreement`, an enrolled ledger and `--provenance`.
+What if two agents usually agree and a two- or three-point drop matters? Version 3.12.0 includes an [opt-in shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for 100 or 200 tasks. It runs the deterministic Bellman policy with `check-change --rule low-disagreement`, an enrolled ledger and `--provenance`.
 
 **Powered confirmation and independent real-agent qualification are pending.** The default CI rule is unchanged. Use synthetic data for rehearsal. Live use and release decisions remain unauthorized.
 

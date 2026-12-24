@@ -44,7 +44,7 @@ The recording at the top replays two real runs on one laptop, with made-up order
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
-To pin [version 3.11.0](https://pypi.org/project/agent-reliability-ci/3.11.0/), install with `python -m pip install agent-reliability-ci==3.11.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
+To pin [version 3.12.0](https://pypi.org/project/agent-reliability-ci/3.12.0/), install with `python -m pip install agent-reliability-ci==3.12.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -56,7 +56,7 @@ A **task** is one test case. A **round** runs every task once on the old version
 | **BLOCK** (stop) | Enough evidence that the average drop exceeds your limit. |
 | **INCONCLUSIVE** (not enough evidence yet) | The run ended without enough evidence for either decision. |
 
-If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores. A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. ARCI 3.11.0 and earlier do not warn you. [Skip the test when the judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break).
+If the run itself fails, ARCI reports **ERROR**. Check the setup before interpreting any scores. A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you, but the verdict does not change. [Skip the test when the judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break).
 
 <details>
 <summary>Why a pass-rate threshold is not enough</summary>
@@ -117,7 +117,7 @@ Start with the [GitHub Actions quickstart and its offline fixture](https://githu
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.11.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.12.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -150,8 +150,8 @@ Of the 452 shared submissions, 450 were marked complete in both reports. Empty p
 Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
 
 ```sh
-python -m pip install agent-reliability-ci==3.11.0
-curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/examples/audit/attempt-drift.csv
+python -m pip install agent-reliability-ci==3.12.0
+curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/examples/audit/attempt-drift.csv
 arci audit attempt-drift.csv --margin 1/10
 ```
 
@@ -271,7 +271,7 @@ The two BLOCK rows are large losses. No row tests a drop close to the 10-point l
 
 ## Research
 
-Version 3.11.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
+Version 3.12.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
 
 ## Advanced options
 
