@@ -404,12 +404,29 @@ section {
   align-items: center;
   margin-top: clamp(30px, 3.4vw, 56px);
 }
-.fork > svg {
+/* Both rows are as high as the higher one. A line lies 95px below the top of its row, so the lower one lies
+   95px below the middle. The script measures both again in case a heading needs more room. */
+.split {
+  --up: 95px;
+  --down: 95px;
+  position: relative;
+  align-self: stretch;
+}
+.split svg {
+  position: absolute;
+  left: 0;
   width: 100%;
-  height: 440px;
   fill: none;
   stroke-width: 4;
   overflow: visible;
+}
+.split svg:first-child {
+  top: var(--up);
+  height: calc(50% - var(--up));
+}
+.split svg:last-child {
+  top: 50%;
+  height: var(--down);
 }
 .ask {
   font-size: clamp(26px, 2.35vw, 40px);
@@ -426,20 +443,20 @@ section {
 }
 .runs {
   display: grid;
-  grid-template-rows: 220px 220px;
-  height: 440px;
+  grid-auto-rows: minmax(220px, 1fr);
+  min-height: var(--room, 0);
 }
 .runs > div {
-  position: relative;
-  padding-top: 94px;
+  padding-top: 26px;
 }
 .runs h3 {
-  position: absolute;
-  top: 26px;
-  left: 0;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   align-items: baseline;
+  align-content: flex-start;
+  min-height: 68px;
+  padding-bottom: 18px;
 }
 .runs h3 span {
   font-weight: 500;
@@ -455,7 +472,7 @@ section {
 }
 .runs li {
   position: relative;
-  padding: 26px 22px 0 0;
+  padding: 26px 16px 0 0;
   --c: var(--mint);
 }
 .runs li::before {
@@ -502,7 +519,7 @@ section {
 }
 .runs code {
   display: block;
-  font: 500 13.5px/1.45 var(--mono);
+  font: 500 clamp(12.5px, 0.95vw, 13.5px)/1.45 var(--mono);
   color: #8fabb7;
   margin-top: 7px;
   overflow-wrap: anywhere;
@@ -512,6 +529,8 @@ section {
   color: #ffb0a0;
 }
 .runs li.forced::before {
+  left: -4px;
+  top: -13px;
   background: var(--deep);
   border: 4px solid var(--c);
 }
@@ -974,18 +993,19 @@ code {
   .fork {
     display: block;
   }
-  .fork > svg {
+  .split {
     display: none;
   }
   .runs {
     display: block;
-    height: auto;
+    min-height: 0;
   }
   .runs > div {
     padding-top: 38px;
   }
   .runs h3 {
-    position: static;
+    min-height: 0;
+    padding-bottom: 0;
     margin-bottom: 26px;
   }
   .runs ol {
@@ -998,6 +1018,9 @@ code {
   }
   .runs li::before {
     top: 2px;
+  }
+  .runs li.forced::before {
+    top: -2px;
   }
   .runs li:not(:last-child)::after {
     left: 8.5px;
@@ -1192,18 +1215,19 @@ code {
     display: block;
     margin-top: 12pt;
   }
-  .fork > svg {
+  .split {
     display: none;
   }
   .runs {
     display: block;
-    height: auto;
+    min-height: 0;
   }
   .runs > div {
     padding-top: 12pt;
   }
   .runs h3 {
-    position: static;
+    min-height: 0;
+    padding-bottom: 0;
     margin-bottom: 6pt;
   }
   .runs ol {
