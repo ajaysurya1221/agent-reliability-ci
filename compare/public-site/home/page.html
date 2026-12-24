@@ -61,7 +61,7 @@
 </div>
 
 <section class="night" id="broke">
-  <div class="hd"><h2 id="real-test">What broke in this test</h2><p class="lead">26 task runs passed with the old version and failed with the new one. Pick one to see the recorded steps. On your own agent, <code>check-change</code> lists the tasks where the new version did worse. These steps come from the full recording of our study.</p></div>
+  <div class="hd"><h2 id="real-test">What broke in this test</h2><p class="lead">26 task runs passed with the old version and failed with the new one. Pick one to see the recorded steps. On your own agent, <code>check-change</code> lists each task that the new version lost in a round. These steps come from the full recording of our study.</p></div>
   <div class="dots" id="dots"></div>
   <p class="reason" id="reason"></p>
   <div class="fork"><div><p class="ask" id="ask"></p><p class="cond" id="cond"></p></div>
@@ -95,13 +95,13 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
     <div><canvas id="c3" aria-hidden="true"></canvas><h3>Can’t tell yet</h3><p>The rounds or your budget ran out before the evidence was clear. Start a new test with more tasks or more rounds.</p><p>The check fails, unless you choose to let it through. ARCI prints <code>INCONCLUSIVE</code>, exit code 2.</p></div>
     <div><canvas id="c2" aria-hidden="true"></canvas><h3>Stop</h3><p>The new version is worse by more than you accept. Fix it, or keep the old one.</p><p>The check fails. ARCI prints <code>BLOCK</code>, exit code 1.</p></div>
   </div>
-  <p class="also"><b>If ARCI cannot finish the test, or too many runs break,</b> the check fails and ARCI prints <code>ERROR</code>, exit code 3. Fix that before you read any score.</p>
+  <p class="also"><b>If your test command gives no results, or too many tasks end in an error,</b> the check fails and ARCI prints <code>ERROR</code>, exit code 3. Fix that before you read any score.</p>
 </section>
 
 <section id="limits">
   <h2>How far to trust it</h2>
   <div class="lim">
-    <div><h3>A wrong answer is unlikely, not impossible</h3><p>The chance of a wrong stop is at most 1 in 40 per test, and the same for a wrong ship. That holds if you fix the rules first and every run is fresh and independent, which ARCI cannot check for you. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
+    <div><h3>A wrong answer is unlikely, not impossible</h3><p>The chance of a wrong stop is at most 1 in 40 per test, and the same for a wrong ship. That needs conditions ARCI cannot check for you, such as rules fixed in advance and fresh, independent runs of versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>
     <div><h3>An average can hide one broken task</h3><p>Give any task that must never fail its own separate test.</p></div>
     <div><h3>It trusts your grading</h3><p>If your tests or your AI judge mark an answer wrongly, ARCI can be wrong too.</p></div>

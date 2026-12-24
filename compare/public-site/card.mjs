@@ -156,10 +156,10 @@ function coverageCard() {
   const row = (month, extra) => `<b>${month}</b><div><i style="width:${371 / 5}%"></i>${extra ? `<i class="new" style="width:${extra / 5}%"></i>` : ""}</div><strong>${371 + extra}</strong>`;
   return frame("Case study", `<h1>OpenHands resolved 37 more issues. Where did they come from?</h1>
 <main>${row("April", 0)}${row("June", added)}</main>
-<footer><span class="key">Submitted in both runs: 371 each time</span><span class="key new">No April submission: 37 more</span></footer>`, `
-h1 {font-size:70px; max-width:1040px}
+<footer><span class="key">452 issues submitted in both runs: 371 resolved in each</span><span class="key new">48 submitted only in June: 37 resolved</span></footer>`, `
+h1 {font-size:70px; max-width:1040px} footer {font-size:22px}
 main {display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:20px 28px; font-size:32px} main b {font-weight:600} main strong {font-size:58px; font-weight:500; letter-spacing:-.05em; line-height:1}
-main div {display:flex; height:56px; border-radius:16px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main i {background:var(--ink)} .new {--fill:repeating-linear-gradient(135deg, var(--ship) 0 4px, #a9e4d5 4px 10px)} main .new {background:var(--fill)}
+main div {display:flex; height:56px; border-radius:16px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main i {background:var(--ink)} .new {--fill:repeating-linear-gradient(135deg, var(--ink) 0 4px, #c3d0d6 4px 10px)} main .new {background:var(--fill)}
 .key::before {content:""; display:inline-block; width:26px; height:26px; margin-right:12px; border-radius:7px; vertical-align:-5px; background:var(--fill, var(--ink))}`);
 }
 

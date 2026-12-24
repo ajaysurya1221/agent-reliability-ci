@@ -189,11 +189,11 @@ calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro b
 for (const [before, after] of [
   ["makes both BLOCK and PASS look likelier than they are.", "can make an answer look likelier than it is."],
   ["Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE.", "Takeaway: in these draws the interval rule made fewer wrong calls and stayed undecided more often. Weigh both costs when you choose a rule."],
-  ["With the released settings, read the same way, it blocked", "With the fixed settings of ARCI 3.7.0, read the same way, it blocked"],
-  ["The released stakes, read the same way, blocked", "The fixed stakes of ARCI 3.7.0, read the same way, blocked"],
-  ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. No candidate met the first limit there, 1.0% wrong statements, so the limit was moved to 2.5% before the count, with the simulation results known."],
-  ["On fresh reruns of four setups, all 13 wrong", "On fresh reruns of four setups, with four runs per side, all 13 wrong"],
-  ["against a bound of 2.5%. The other three", "against a bound of 2.5%. With two runs per side they were 6.0% and 7.0%. The other three"]
+  ["With the released settings, read the same way, it blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
+  ["The released stakes, read the same way, blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
+  ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
+  ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
+  ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
 ]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
   .replace("</style>", () => theme + read("calculator.css") + "</style>")

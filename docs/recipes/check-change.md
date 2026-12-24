@@ -483,17 +483,17 @@ The **proof** is the mathematical argument in the contract linked below.
   1.00%. The bound is 2.5%. A wrong statement is an interval that lies entirely above or
   entirely below the true loss.
 - **It missed its own bar.** On 500 tasks with five rounds it blocked 1,914 of 2,400 planted
-  5-point losses (79.75%). The fixed stakes of ARCI 3.7.0, read the same way, blocked 1,522
+  5-point losses (79.75%). The same rule with the fixed stakes of ARCI 3.7.0 blocked 1,522
   (63.42%). The bar registered for the rule was 1,935. It missed that bar, and the registered
-  answer of the study is no. The stakes had been picked in a simulation. No candidate met the
-  first limit there, 1.0% wrong statements, so the limit was moved to 2.5% before the count,
-  with the simulation results known.
+  answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop
+  if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the
+  limit was moved to 2.5% before the count, knowing that all three candidates met it.
 - **That comparison reused old records.** An earlier study had already counted them. The
   stake used on 500 tasks was never run on fresh records.
-- **One setup went over the bound.** On fresh reruns of four setups, with four runs per side, all 13
-  wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were
-  8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. With two runs per side they were
-  6.0% and 7.0%. The other three setups decided almost nothing.
+- **One setup went over the bound.** On fresh reruns of four setups, all 13 wrong statements
+  (8 and 5 of 800) came from one setup. For that setup alone, at four runs per side, the
+  shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. At two runs per side
+  they were 6.0% and 7.0%. The other three setups decided almost nothing.
   Runs that differ from one another as a whole are outside the proof. This setup is a hint
   of that, chosen after the count. It is not a finding.
 - **Small suites stay undecided.** On 50 tasks with five rounds the rule was undecided on

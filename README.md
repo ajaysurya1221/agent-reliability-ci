@@ -76,7 +76,7 @@ Would you ship if at least 80% of the tests pass? In a simulation, a change drop
 
 ARCI adds three things to a comparison of averages.
 
-1. It pairs old and new on the same task in the same round, and it lists the tasks where the new version did worse.
+1. It pairs old and new on the same task in the same round, and it lists each task that the new version lost in a round.
 2. It checks after every round and stops when the answer is clear. Under the [stated conditions](#how-it-decides), the default rule limits the risk of each kind of wrong decision to 1 in 40 across the run.
 3. You set the allowed fall before the run, and ARCI says INCONCLUSIVE when it cannot tell.
 
@@ -115,7 +115,7 @@ arci check-change \
 
 - **Why 41.** Budget at most 41 runs for 20 rounds. One run lists the tasks and the other 40 cover the paired rounds.
 - **Plan first.** `arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --max-rounds 20` projects what a budget can decide. For this case, a harmless change on 20 tasks that pass 95% of the time, it projects a PASS almost every time, with about 14 runs on average.
-- **Tighter limit.** `--margin 1/20` sets the limit to 5 points. A PASS then needs more tasks or more rounds.
+- **Tighter limit.** `--margin 1/20` sets the limit to 5 points. A PASS then usually needs more tasks or more rounds.
 - **Two checkouts.** To compare a branch with `main`, wrap each side in a shell and put double quotes outside: `--baseline "sh -c 'cd ../main && python -m pytest tests/agent --junitxml={out}'"`. Use an output folder without spaces in its path.
 
 </details>
