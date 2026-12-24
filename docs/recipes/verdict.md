@@ -134,8 +134,8 @@ def test_refund(task):
 ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
 
-If a failure still ended in an exception, ARCI prints a warning with the verdict and says whether a
-PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
+If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict, unless
+that is ERROR, and says whether a PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
 only the exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
 
 ARCI cannot see a judge client that turns an error into `False`, or into `None` when the test only
