@@ -3,10 +3,10 @@
 Install the command with Python 3.11 or newer.
 
 ```sh
-python -m pip install agent-reliability-ci==3.11.0
+python -m pip install agent-reliability-ci==3.12.0
 ```
 
-The timing example uses [files shipped with v3.11.0](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.11.0/examples). The two-file example uses newer synthetic data linked below. Run from the repository root or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
+The timing example uses [files shipped with v3.12.0](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.12.0/examples). The two-file example uses newer synthetic data linked below. Run from the repository root or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
 
 ## Try a synthetic timing problem
 

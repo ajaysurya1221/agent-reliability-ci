@@ -157,7 +157,9 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## Unreleased
+## 3.12.0
+
+Release record: [0042](design/0042-v3.12.0-release.md).
 
 This change adds printed output and changes no rule, stored record or exit status. See
 [record 0041](design/0041-crash-warning.md).
@@ -165,10 +167,13 @@ This change adds printed output and changes no rule, stored record or exit statu
 When a round that a verdict used holds failures that ended in an exception instead of a failed
 check, ARCI prints a warning of five lines. It appears after the report of `arci verdict`, on
 `arci check-change` stdout and in `verdict.txt`, as a paragraph in the Markdown of `arci verdict`
-and `arci change-report`, and in its own form in `arci check-judge`. A promptfoo judge that gave no
-grade counts too. Only `arci check-judge` prints it for ERROR. `arci convert --from promptfoo` can
-print one more notice, and the rows it writes keep their bytes. Without such a failure every
-output is as in 3.11.0. A JUnit `<failure>` is still `fail`. Campaigns made by 3.11.0 and earlier
+and `arci change-report`, and in its own form in `arci check-judge`. In a promptfoo comparison
+a failed row counts when every assertion behind the failure is a judge that gave no grade or a
+JavaScript assertion that threw. Rows made with `arci convert --from promptfoo` do not show it,
+so `arci convert` prints a notice instead and `arci verdict` cannot warn. Those rows keep their bytes.
+Only `arci check-judge` prints the warning for ERROR. If ARCI cannot look for such failures,
+`arci verdict` and `arci check-change` say so in one line, unless the verdict is ERROR. When it finds none, the output is as in
+3.11.0 apart from version numbers. A JUnit `<failure>` is still `fail`. Campaigns made by 3.11.0 and earlier
 still verify with the same exit status and JSON report.
 
 ## 3.11.0

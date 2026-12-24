@@ -823,10 +823,10 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 </div>
 <div class="install dark-surface" role="group" aria-labelledby="installTitle">
 <p class="mono-label" id="installTitle">Install</p>
-<div class="pill"><code id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==3.11.0</code><button type="button" class="btn-ghost" id="copyInstall"><svg class="icon ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon ico-done" aria-hidden="true"><use href="#i-check"/></svg><span class="btn-label">Copy</span><span class="sr"> install command</span></button></div>
-<p class="install-meta">Version 3.11.0<span class="py"> · Python&nbsp;3.11 or newer</span></p>
+<div class="pill"><code id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==3.12.0</code><button type="button" class="btn-ghost" id="copyInstall"><svg class="icon ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon ico-done" aria-hidden="true"><use href="#i-check"/></svg><span class="btn-label">Copy</span><span class="sr"> install command</span></button></div>
+<p class="install-meta">Version 3.12.0<span class="py"> · Python&nbsp;3.11 or newer</span></p>
 <dl class="install-defs"><div><dt>Task</dt><dd>one test case</dd></div><div><dt>Round</dt><dd>every task once on old and new</dd></div><div><dt>Cap</dt><dd>the most rounds ARCI runs</dd></div></dl>
-<p class="install-links"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/README.md">README<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/README.md#check-every-pull-request">GitHub Action<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+<p class="install-links"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/README.md">README<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/README.md#check-every-pull-request">GitHub Action<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
 </div>
 </section>
 <section id="calculator" class="wrap calc" tabindex="-1" aria-labelledby="calcTitle">
@@ -958,7 +958,7 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 <p>A round runs every task once on the old version (the baseline) and once on the new one (the candidate). The maximum includes one first launch of the old version that lists the task IDs. A task can make several model calls, so task runs are not model calls or cost. The table shows average and maximum task runs separately.</p>
 <h3>What counts as detection?</h3>
 <p>ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#interval-rule">opt-in interval rule</a> checks a 95% interval for the average loss after each round. BLOCK requires evidence of a loss above two points. PASS requires evidence of a loss below five. BLOCK is checked first. In the overlap, either verdict is possible. The standard ARCI rule uses a single <span class="nw">ten-point</span> margin.</p>
-<p>If the cap is reached without a decision, ARCI returns INCONCLUSIVE. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/README.md#check-every-pull-request">GitHub Action</a> fails on BLOCK and INCONCLUSIVE by default. With <code>allow-inconclusive: true</code>, only BLOCK fails in these projections. ERROR always fails and is excluded from the simulation.</p>
+<p>If the cap is reached without a decision, ARCI returns INCONCLUSIVE. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/README.md#check-every-pull-request">GitHub Action</a> fails on BLOCK and INCONCLUSIVE by default. With <code>allow-inconclusive: true</code>, only BLOCK fails in these projections. ERROR always fails and is excluded from the simulation.</p>
 <h3>Choosing a cap</h3>
 <p>Compare the share of simulated campaigns ending in BLOCK for a drop, or PASS for an unchanged agent. For a <span class="nw">5-</span> or <span class="nw">10-point</span> drop, the recommendation is the smallest listed cap whose unrounded estimate reaches your target and that goes red on at most 5% of unchanged PRs (1,000 of 20,000 simulated campaigns with no drop). If caps reach the target but none is that quiet, the calculator shows the quietest of them and says it is not recommended. At 0 and 3 points it is the smallest listed cap that reaches your target. When no cap reaches the target, the calculator shows the highest estimate, breaking ties in favor of fewer rounds. Each cap changes the rule. Choose one before collecting evidence.</p>
 <!--@r:uncertainty--><p id="uncertainty" data-render="">At 30 rounds the estimated BLOCK rate is 94.3%. The 95% Wilson interval is 93.93% to 94.58%. It measures simulation sampling error. It does not capture how well the assumptions describe your agent. Percentages are rounded independently.</p><!--@/r:uncertainty-->
@@ -990,8 +990,8 @@ textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid va
 </div>
 <ul class="foot-links" aria-label="Project links">
 <li><a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub repository</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/README.md">README</a></li>
-<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.11.0/README.md#check-every-pull-request">GitHub Action</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/README.md">README</a></li>
+<li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/README.md#check-every-pull-request">GitHub Action</a></li>
 <li><a href="https://pypi.org/project/agent-reliability-ci/">PyPI</a></li>
 <li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/LICENSE">License: Apache-2.0</a></li>
 <li><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/plan-change.md#plan-for-the-interval-rule">Planner docs</a></li>

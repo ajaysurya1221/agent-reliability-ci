@@ -45,9 +45,9 @@ its store: 96 task ids, the candidate worse on 26 of them.
 
 ### Inspect AI
 
-Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.11.0`.
-In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/baseline.json)
-and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.11.0/tests/unit/outcomes/real/inspect/candidate.json)
+Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.12.0`.
+In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/baseline.json)
+and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0/tests/unit/outcomes/real/inspect/candidate.json)
 under those names. These public Inspect AI logs use a scripted mock model.
 After setup, both commands run offline. Choose the `match` scorer for both logs.
 
@@ -117,8 +117,9 @@ arci verdict rule.yaml --baseline base-1.xml base-2.xml base-3.xml --candidate c
 
 pytest records an exception inside a test as a failure, so ARCI reads a judge that is down as a
 wrong answer. That can hide a worse agent: down for both versions looks like a tie, and down for
-the old version alone looks like a win for the new one. Skip the test when the judge fails, and
-do the check after the `except` block:
+the old version alone looks like a win for the new one wherever the new one passes. Skip the test
+when the judge fails. Keep only the judge call inside `try`, so that an error of your agent is not
+skipped, and do the check after the `except` block:
 
 ```python
 def test_refund(task):
@@ -133,9 +134,12 @@ def test_refund(task):
 ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
 
-If a failure still ended in an exception, ARCI prints a warning with the verdict and says whether a
-PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
+If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict, unless
+that is ERROR, and says whether a PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
 only the exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
+
+If your checks raise an exception class of your own, those failures get the warning as well, even if
+the class is based on `AssertionError`: the file does not say what a class is based on.
 
 ARCI cannot see a judge client that turns an error into `False`, or into `None` when the test only
 does `assert grade`. It also cannot see a test that records a score and asserts nothing: pytest
@@ -198,7 +202,8 @@ happened or that the rule came before the data.
 
 ## In CI
 
-Not run here. Exit codes: 0 PASS, 1 BLOCK, 2 INCONCLUSIVE, 3 ERROR (an input was refused).
+Not run here. Exit codes: 0 PASS, 1 BLOCK, 2 INCONCLUSIVE, 3 ERROR (an input was refused, or
+too many pairs had an error).
 
 ```yaml
 - run: |
@@ -243,4 +248,4 @@ Both columns come from the exploratory simulation. No real agents ran. [Stakes 0
 Reading `.eval` directly; more than one Inspect log per arm; promptfoo; a verdict mode in the
 GitHub Action; HTML output; score columns in CSV and JSONL.
 
-Since 2.5.0, promptfoo JSON can be converted to JSONL with `arci convert --from promptfoo` (see the [promptfoo recipe](promptfoo.md)) before `arci verdict-rule` and `arci verdict`.
+Since 2.5.0, promptfoo JSON can be converted to JSONL with `arci convert --from promptfoo` (see the [promptfoo recipe](promptfoo.md)) before `arci verdict-rule` and `arci verdict`. The converted rows do not show that a judge broke, so `arci verdict` cannot warn about it. `arci convert` prints how many such rows there are.
