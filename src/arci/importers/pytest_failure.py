@@ -32,6 +32,8 @@ _CHAIN = re.compile(
 _HEADER = re.compile(
     r"^(?:\+ )?(?:Exception Group )?Traceback \(most recent call last\):$", re.MULTILINE
 )
+_QUOTED = "Traceback (most recent call last):"
+_GROUP_QUOTED = f"+ Exception Group {_QUOTED}"
 _GROUP = re.compile(r"\s*(?:\+ Exception Group Traceback|\| )")  # the second form was never raised
 _MEMBER = re.compile(r" *\+(?P<opens>-\+)?-+ (?:\d+|\.\.\.) -+$")
 # Python prints at most 15 members of a group and 10 levels of groups.
@@ -75,22 +77,44 @@ def _said_no(message: str) -> bool:
     return head["name"].rsplit(".", 1)[-1] == "AssertionError"
 
 
+def _below(text: str) -> str:
+    """The message under the frames of a traceback, which are indented."""
+    lines = text.split("\n")
+    start = next((i for i, line in enumerate(lines) if line and not line[0].isspace()), len(lines))
+    return "\n".join(lines[start:]).strip()
+
+
+def _shows_no(message: str) -> bool:
+    """Whether a message is that of a failed check, or quotes a traceback that ends with one.
+
+    An exception from a worker process has a cause that quotes the whole traceback it had there.
+    """
+    if _said_no(message) or any(_said_no(_below(text)) for text in message.split(_QUOTED)[1:]):
+        return True
+    return _GROUP_QUOTED in message and _group_may_have_said_no(message)
+
+
+def _group_may_have_said_no(text: str) -> bool:
+    return bool(_HIDDEN.search(text)) or any(_said_no(said) for said, _ in _members(text))
+
+
 def _printed(link: str) -> str:
     """The message of the exception that one traceback prints at its end, or ""."""
-    lines: list[str] = []
     header = _HEADER.match(link.lstrip())
-    if header is None:  # pytest marks a message with an E, on every line or only on the first
-        for line in link.split("\n"):
-            marked = line[:1] == "E" and line[1:2] in (" ", "\t")
-            text = line[marked:].strip()
-            if lines and not line:
+    if header is not None:
+        return _below(link.lstrip()[header.end() :])
+    lines: list[str] = []
+    margin = 0
+    for line in link.split("\n"):  # pytest marks a message with an E, all of it or the first line
+        marked = line[:1] == "E" and line[1:2] in (" ", "\t")
+        text = line[1:] if line[:1] in ("E", " ") else line
+        if lines:
+            if not line:
                 break
-            if lines or (marked and text and not text.startswith("= ")):  # "E = 4" is a variable
-                lines.append(text)
-    else:
-        for line in link.lstrip()[header.end() :].split("\n"):
-            if lines or (line and not line[0].isspace()):
-                lines.append(line.strip())
+            lines.append(text[margin:] if text[:margin].isspace() else text)
+        elif marked and text.strip() and not text.strip().startswith("= "):  # "E = 4" is a variable
+            margin = len(text) - len(text.lstrip())
+            lines.append(text.strip())
     return "\n".join(lines).strip()
 
 
@@ -98,10 +122,12 @@ def _members(body: str) -> list[tuple[str, bool]]:
     """The message of every exception in a group's traceback, and whether a member ended with it.
 
     One that was followed by another exception is only what came before. A nested group is left out,
-    because its own members stand for it.
+    because its own members stand for it. If a message quotes a traceback, what follows it can be
+    part of the quote, so no end is claimed.
     """
     found: list[tuple[str, bool]] = []
     begins: dict[int, int] = {}  # where in found the member that is open at a column begins
+    quoting: set[int] = set()  # the columns of open members whose end is not clear
     lines: list[str] = []
     waiting = False
     for line in body.split("\n"):
@@ -113,18 +139,22 @@ def _members(body: str) -> list[tuple[str, bool]]:
             lines, column = [], column + 2
         if member or chained:
             if lines:
-                found.append(("\n".join(lines), True))
+                found.append(("\n".join(lines), not quoting))
             if chained:
                 begin = begins.get(column, 0)
+                if any(_QUOTED in message for message, _ in found[begin:]):
+                    quoting.add(column)
                 found[begin:] = [(message, False) for message, _ in found[begin:]]
+            else:
+                quoting = {place for place in quoting if place < column}
             begins[column] = len(found)
             lines, waiting = [], True
         elif waiting and text and not text[0].isspace() and not _HEADER.match(text):
             lines, waiting = [text.strip()], False
         elif lines and line[column : column + 1] == "|":
-            lines.append(text.strip())
+            lines.append(text.rstrip())
     if lines:
-        found.append(("\n".join(lines), True))
+        found.append(("\n".join(lines), not quoting))
     return found
 
 
@@ -146,9 +176,9 @@ def _class_name(line: str) -> str | None:
 def _may_have_said_no(link: str) -> bool:
     """Whether one traceback shows a failed check, or a group that shows one or hides a member."""
     if _GROUP.match(link):
-        return bool(_HIDDEN.search(link)) or any(_said_no(text) for text, _ in _members(link))
+        return _group_may_have_said_no(link) or any(_shows_no(said) for said, _ in _members(link))
     # A cause that was never raised has no traceback, only its own text.
-    return _said_no(_printed(link) or link.strip())
+    return _shows_no(_printed(link)) or _shows_no(link.strip())
 
 
 def _ended_by(failure: ElementTree.Element) -> tuple[bool, str | None]:

@@ -54,6 +54,9 @@ Table = dict[int, dict[str, OutcomeValue | None]]
 SUITE = '''
 import asyncio
 import json
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+
 import pytest
 
 
@@ -63,6 +66,23 @@ class JudgeDown(RuntimeError):
 
 class InvalidAssertionError(RuntimeError):
     """A crash whose name only sounds like a failed check."""
+
+
+def in_a_worker(work):
+    """What a process pool raises: the error, caused by one that quotes its whole traceback."""
+    with ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as pool:
+        pool.submit(work).result()
+
+
+def crash_after_a_check():
+    try:
+        assert 1 == 2
+    finally:
+        raise RuntimeError("clean-up failed")
+
+
+def crash():
+    raise RuntimeError("offline")
 
 
 def test_none_plain():
@@ -194,6 +214,22 @@ def test_none_check_then_a_group_of_one():
         assert 1 == 2
     finally:
         raise ExceptionGroup("g", [RuntimeError("offline")])
+
+
+def test_none_check_then_crash_in_a_worker():
+    in_a_worker(crash_after_a_check)
+
+
+def test_RuntimeError_in_a_worker():
+    in_a_worker(crash)
+
+
+def test_none_group_with_a_check_in_a_worker():
+    try:
+        in_a_worker(crash_after_a_check)
+    except RuntimeError as error:
+        late = error
+    raise ExceptionGroup("batch", [late, RuntimeError("offline")])
 
 
 def test_JudgeDown_member_with_a_cause():
@@ -986,6 +1022,36 @@ def test_a_failed_check_with_more_lines_is_found_before_a_crash() -> None:
     head = "Traceback (most recent call last):\n"
     quoted = f"{head}AssertionError: wrong\nE   details{chain}{head}KeyError: 1"
     assert crash_name(printed("KeyError: 1", quoted)) is None
+
+
+def test_a_traceback_quoted_in_a_group_does_not_name_the_crash() -> None:
+    quote = "\n".join(
+        (
+            "Traceback (most recent call last):",
+            '  File "judge.py", line 1, in ask',
+            "KeyError: 1",
+            "",
+            "During handling of the above exception, another exception occurred:",
+            "",
+            "Traceback (most recent call last):",
+            '  File "judge.py", line 2, in ask',
+            "ValueError: 2",
+        )
+    )
+    for members, name in (
+        ([RuntimeError(quote), OSError("offline")], "OSError"),
+        ([RuntimeError(quote)], None),
+        ([RuntimeError(quote.replace("KeyError: 1", "AssertionError: 1")), OSError()], None),
+    ):
+        body = "".join(traceback.format_exception(ExceptionGroup("g", members)))
+        assert crash_name(printed("ExceptionGroup: g", body)) == name
+
+
+def test_a_check_in_a_cause_that_was_never_raised_can_have_more_lines() -> None:
+    error = RuntimeError("wrapper")
+    error.__cause__ = AssertionError("wrong\nE   details")
+    body = "".join(traceback.format_exception(error))
+    assert crash_name(printed("RuntimeError: wrapper", body)) is None
 
 
 def test_a_syntax_error_is_named_only_if_the_file_names_it() -> None:
