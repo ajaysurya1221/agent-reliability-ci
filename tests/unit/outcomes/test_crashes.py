@@ -196,6 +196,25 @@ def test_none_check_then_a_group_of_one():
         raise ExceptionGroup("g", [RuntimeError("offline")])
 
 
+def test_JudgeDown_member_with_a_cause():
+    try:
+        raise JudgeDown("gave up") from KeyError("score")
+    except JudgeDown as error:
+        late = error
+    raise ExceptionGroup("batch", [late, JudgeDown("offline")])
+
+
+def test_JudgeDown_member_after_a_group():
+    try:
+        try:
+            raise ExceptionGroup("inner", [TimeoutError("a"), OSError("b")])
+        finally:
+            raise JudgeDown("gave up")
+    except JudgeDown as error:
+        late = error
+    raise ExceptionGroup("batch", [late, JudgeDown("offline")])
+
+
 def test_none_group_that_hides_a_check():
     """Python prints 15 members and hides the rest."""
     raise ExceptionGroup("batch", [*(TimeoutError("judge") for _ in range(15)), AssertionError()])
@@ -957,6 +976,16 @@ def test_only_the_texts_that_pytest_timeout_prints_are_a_timeout() -> None:
         "Timeout >5.0s\nthe answer took 6.1s",
     ):
         assert crash_name(failure(f"Failed: {text}")) is None
+
+
+def test_a_failed_check_with_more_lines_is_found_before_a_crash() -> None:
+    chain = "\n\nDuring handling of the above exception, another exception occurred:\n\n"
+    for mark in ("E", " "):  # with --tb=line pytest marks only the first line
+        slow = f"E   Failed: Timeout >5.0s\n{mark}   the answer took 6.1s{chain}E   KeyError: 1"
+        assert crash_name(printed("KeyError: 1", slow)) is None
+    head = "Traceback (most recent call last):\n"
+    quoted = f"{head}AssertionError: wrong\nE   details{chain}{head}KeyError: 1"
+    assert crash_name(printed("KeyError: 1", quoted)) is None
 
 
 def test_a_syntax_error_is_named_only_if_the_file_names_it() -> None:
