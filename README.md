@@ -76,7 +76,7 @@ Would you ship if at least 80% of the tests pass? In a simulation, a change drop
 
 ARCI adds three things to a comparison of averages.
 
-1. It pairs old and new on the same task in the same round, and it lists each task that the new version lost in a round.
+1. It pairs old and new on the same task in the same round, and it reports the losses task by task.
 2. It checks after every round and stops when the answer is clear. Under the [stated conditions](#how-it-decides), the default rule limits the risk of each kind of wrong decision to 1 in 40 across the run.
 3. You set the allowed fall before the run, and ARCI says INCONCLUSIVE when it cannot tell.
 

@@ -152,7 +152,7 @@ ${runs.map(rows).join("")}
 <div><h2>Why 40?</h2><p class="kind">Released method</p></div>
 <div><p>Before testing, the maintainer chose how much performance could fall on average. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
 <p>At the default settings and under the conditions below, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
-<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh, independent trials with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
+<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
 <p><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> · <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> · <a href="/plan/calculator/">Plan a test</a></p>
 </div></section>
 
