@@ -1,10 +1,9 @@
 // node compare/public-site/animate.mjs --write
 // Render the recorded round ends locally. No model calls or additional packages.
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
-import {createHash} from "node:crypto";
 import {writeFileSync} from "node:fs";
 import {pluginRuns} from "./plugin-runs.mjs";
+import {launchChrome} from "./driver.mjs";
 import {theme} from "./shell.mjs";
 
 assert.deepEqual(process.argv.slice(2), ["--write"]);
@@ -20,9 +19,9 @@ async function render(rounds, threshold) {
   const canvas = document.querySelector("canvas");
   const {width, height} = canvas;
   const ctx = canvas.getContext("2d", {alpha:false, willReadFrequently:true});
-  if (!(await document.fonts.load("700 48px 'Libre Franklin'")).length) throw Error("Missing Libre Franklin");
-  // The colours of theme.css. BLOCK is the hot line here, as in the chart on the page.
-  const paper = "#BFE3FF", ink = "#1B1DA8", hot = "#E8360A", warm = "#FFC9B0", panel = "#ffffff", grid = "#B4B5E2";
+  if (!(await document.fonts.load("600 48px 'Red Hat Display'")).length) throw Error("Missing Red Hat Display");
+  // The colours of theme.css. BLOCK is the red line here, as in the chart on the page.
+  const paper = "#f1f6f7", ink = "#0a2230", hot = "#d8323c", warm = "#f8dcde", panel = "#ffffff", grid = "#d8e1e5";
   const palette = [];
   function ramp(start, end, steps) {
     const rgb = hex => hex.slice(1).match(/../g).map(x => parseInt(x, 16));
@@ -71,8 +70,8 @@ async function render(rounds, threshold) {
     frames.push({left, top, w:right-left+1, h:rows.length, delay, pixels:btoa(rows.join(""))});
   }
 
-  function text(label, x, y, size, color, weight = 620, align = "left") {
-    ctx.font = weight + " " + size + "px 'Libre Franklin'";
+  function text(label, x, y, size, color, weight = 600, align = "left") {
+    ctx.font = weight + " " + size + "px 'Red Hat Display'";
     ctx.letterSpacing = (-size * (size > 40 ? .042 : .02)) + "px";
     ctx.fillStyle = color;
     ctx.textAlign = align;
@@ -90,15 +89,17 @@ async function render(rounds, threshold) {
   const base = () => {
     ctx.fillStyle = paper;
     ctx.fillRect(0,0,width,height);
-    text("ARCI", 34, 57, 42, ink, 900);
-    text("Research", 146, 57, 23, ink, 600);
-    text("arcievals.com/research/", 926, 57, 23, ink, 700, "right");
-    text("Why ARCI blocked a plugin change", 33, 126, 53, ink, 800);
+    text("ARCI", 34, 57, 38, ink, 800);
+    text("Research", 134, 57, 23, ink, 500);
+    text("arcievals.com/research/", 926, 57, 23, ink, 600, "right");
+    text("Why ARCI blocked a plugin change", 32, 124, 52, ink, 500);
     ctx.fillStyle = panel;
-    ctx.fillRect(34, 154, 892, 314);
-    ctx.fillStyle = ink;
-    ctx.fillRect(257, 178, 2, 266);
-    text("Claude Code plugin · v1 vs v3", 34, 511, 23, ink, 700);
+    ctx.beginPath();
+    ctx.roundRect(34, 154, 892, 314, 24);
+    ctx.fill();
+    ctx.fillStyle = grid;
+    ctx.fillRect(257, 182, 1, 258);
+    text("Claude Code plugin · v1 vs v3", 34, 511, 23, ink, 600);
     text("One recorded run · " + tasks + " tasks", 926, 511, 22, ink, 500, "right");
     for (const tick of [0,20,threshold,60]) {
       ctx.fillStyle = tick ? grid : ink;
@@ -113,15 +114,12 @@ async function render(rounds, threshold) {
     ctx.putImageData(background,0,0);
     const row = rounds[i];
     const crossed = row.block >= threshold;
-    text("Round " + row.round, 62, 215, 34, ink, 800);
+    text("Round " + row.round, 62, 215, 34, ink, 600);
     text(row.pairs + " pairs", 63, 246, 21, ink, 500);
     text("BLOCK score", 63, 304, 21, ink, 600);
-    text(row.block.toFixed(2), 60, 361, 62, ink, 900);
-    if (crossed) {
-      ctx.fillStyle = hot;
-      ctx.fillRect(62, 386, 162, 52);
-      text(row.verdict, 74, 426, 39, panel, 900);
-    } else text("CONTINUE", 63, 424, 25, ink, 800);
+    text(row.block.toFixed(2), 60, 361, 62, ink, 500);
+    if (crossed) text(row.verdict, 60, 432, 50, hot, 600);
+    else text("CONTINUE", 63, 424, 25, ink, 600);
     const line = new Path2D();
     for (let j = 0; j <= i; j++) line.lineTo(x(j), y(rounds[j].block));
     // Reveal a connecting line only. Scores, verdicts and marked observations
@@ -138,14 +136,14 @@ async function render(rounds, threshold) {
     ctx.fill(area);
     ctx.fillStyle = ink;
     for (let left = 343; left < 890; left += 12) ctx.fillRect(left,y(threshold)-2,4,4);
-    text("Stop at " + threshold, 351, y(threshold)-14, 23, ink, 800);
+    text("Stop at " + threshold, 351, y(threshold)-14, 23, ink, 600);
     ctx.strokeStyle = hot;
     ctx.lineWidth = 6;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke(line);
     rounds.forEach((r,j) => {
-      text(r.round, x(j), 446, 19, ink, j === i ? 900 : 500, "center");
+      text(r.round, x(j), 446, 19, ink, j === i ? 700 : 500, "center");
       if (j > i) return;
       const radius = j === i ? 10 : 5;
       if (j === i && pulse > 0) {
@@ -156,11 +154,11 @@ async function render(rounds, threshold) {
       point(x(j), y(r.block), radius+3, panel);
       point(x(j), y(r.block), radius, hot);
     });
-    if (i >= 9) text(rounds[9].block.toFixed(2), x(9)+17, y(rounds[9].block)+43, 22, ink, 700, "center");
+    if (i >= 9) text(rounds[9].block.toFixed(2), x(9)+17, y(rounds[9].block)+43, 22, ink, 600, "center");
     if (i === 10) {
       ctx.fillStyle = panel; // keeps the grid line out of the number
       ctx.fillRect(x(i)-100, y(row.block)-12, 82, 24);
-      text(row.block.toFixed(2), x(i)-18, y(row.block)+10, 28, ink, 900, "right");
+      text(row.block.toFixed(2), x(i)-18, y(row.block)+10, 28, ink, 600, "right");
     }
   }
   rounds.forEach((_,i) => {
@@ -230,13 +228,6 @@ function encode({width,height,palette,frames}) {
 }
 
 const file = path => new URL(path,import.meta.url);
-const driver = execFileSync("git", ["show","e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
-  cwd:file("../../"), windowsHide:true,
-  env:{...process.env,GIT_NO_LAZY_FETCH:"1",GIT_NO_REPLACE_OBJECTS:"1"}
-});
-assert.equal(createHash("sha256").update(driver).digest("hex"),
-  "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
-const {launchChrome} = await import("data:text/javascript;base64," + driver.toString("base64"));
 const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
 try {
   const page = await browser.newPage();

@@ -1,173 +1,787 @@
-// Real recorded results, 1 = passed, 0 = failed. The old version passed every check in both tests.
-var NEW1 = '%NEW1%';
-var NEW2 = ['%NEW2%'];
-(function () {
-  var $ = function (id) { return document.getElementById(id); }, root = document.documentElement.classList;
-  var all = function (q, el) { return [].slice.call((el || document).querySelectorAll(q)); };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var OFF = [0, 3, 2, 1];                       // picture row -> place in the recorded order
-  var COND = ['Nothing goes wrong', 'A tool times out', 'A tool fails once', 'The order lookup comes back empty'];
-  var pic = $('pic'), cols = all('.t', pic), test = 1, pick = 2, token = 0, back;
-  root.add('ready');
+const $ = (id) => document.getElementById(id);
+const COND = [
+  "A plain run. We added no fault.",
+  "We made the first order lookup come back empty.",
+  "We made the first order lookup fail once.",
+  "We made the first order lookup time out.",
+];
+const decode = (rounds) => rounds.map((r) => [...r].map((c) => "-0+".indexOf(c) - 1)),
+  RUNS = [decode(DATA.first), decode(DATA.again)],
+  calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let run = 0,
+  limit = 10,
+  shown = Infinity,
+  playing = 0,
+  geo,
+  line = [],
+  result,
+  B = 17,
+  beam = 1,
+  lean = 0,
+  ran = 1,
+  spot = 0,
+  touch = false;
 
-  cols.forEach(function (el) { el.n = +el.dataset.t; el.v = +el.parentNode.dataset.v; el.z = el.parentNode.classList.contains('z'); el.i = [].slice.call(el.children); });
-
-  function ask(t) {
-    var o = 'order ORD-' + (101 + t);
-    return ['Refund ' + o + '.', 'Refund ' + o + ' and add a refunded note.', 'Check stock for ' + o + ' and add a stock note.'][t % 3];
-  }
-  // How many of the first `rounds` tries passed
-  function passed(v, t, row, rounds) {
-    var at = t * 4 + OFF[row], n = 0;
-    if (test === 1) return v ? +NEW1[at] : 1;
-    if (!v) return rounds;
-    for (var r = 0; r < rounds; r++) n += +NEW2[r][at];
-    return n;
-  }
-  function fill(el, p, f) { el.style.setProperty('--p', p * 20 + '%'); el.style.setProperty('--f', f * 20 + '%'); }
-
-  // One task, read closely
-  function read(t) {
-    pick = t;
-    cols.forEach(function (el) {
-      var me = el.n === t;
-      el.classList.toggle('sel', me);
-      if (el.v) { el.setAttribute('aria-pressed', me); el.tabIndex = me ? 0 : -1; }
-    });
-    $('s0').textContent = 'Task ' + (t + 1) + ' of 24, as the agent got it';
-    $('s1').textContent = '“' + ask(t) + '”';
-    all('li', $('s2')).forEach(function (li, row) {
-      all('span', li).forEach(function (s, v) {
-        var who = v ? 'New version ' : 'Old version ', full = test === 1 ? 1 : 5, p = passed(v, t, row, full), i = document.createElement('i');
-        i.className = test === 1 && !p ? 'x' : ''; if (test === 2) fill(i, p, 5);
-        s.textContent = who + (test === 1 ? (p ? 'passed' : 'failed') : p + ' of 5'); s.prepend(i);
-      });
-    });
-  }
-  function near(el) { var b = el.getBoundingClientRect(); if (b.bottom > innerHeight || b.top < 0) el.scrollIntoView({ block: b.height > innerHeight ? 'start' : 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
-  function names() {
-    cols.forEach(function (el) {
-      if (!el.v) return;
-      var bad = [0, 1, 2, 3].filter(function (r) { return passed(1, el.n, r, 5) < (test === 1 ? 1 : 5); });
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', ask(el.n) + (bad.length ? ' New version failed: ' + bad.map(function (r) { return r ? 'when ' + COND[r].toLowerCase() : 'even when nothing goes wrong'; }).join(', ') + '.' : ' New version always passed.'));
-    });
-  }
-  pic.addEventListener('click', function (e) {
-    var el = e.target.closest('.t'); if (!el || root.contains('arm')) return;
-    read(el.n); near($('slip'));
+// ---------- the evidence line
+const rad = (d) => (d * Math.PI) / 180,
+  bend = (e) => {
+    const a = Math.abs(e);
+    return Math.sign(e) * rad(a <= 1 ? B * a : B + 8 * (1 - Math.exp(-(a - 1) * 1.3)));
+  };
+const at = (r, a) => (geo.down ? [geo.x - r * Math.sin(a), geo.y + r * Math.cos(a)] : [geo.x + r * Math.cos(a), geo.y - r * Math.sin(a)]);
+const xy = (p) => p.map((v) => v.toFixed(1)).join(" "),
+  far = (n) => geo.R * Math.sqrt(n / 480);
+const light = () =>
+  Scene &&
+  Scene.paint($("light"), {
+    x: geo.x,
+    y: geo.y,
+    R: geo.R,
+    B: rad(B) * beam,
+    K: 5,
+    done: ran,
+    lean,
+    down: geo.down,
+    hot: Math.sqrt((line.length - 1) / 480),
+    calm: geo.down ? 0 : 118,
+    edge: geo.down ? [geo.y - 30, geo.y + geo.R * 0.5] : [geo.x - geo.R * 0.3, geo.x + geo.R * 0.3],
   });
-  pic.addEventListener('keydown', function (e) {
-    var el = e.target.closest('.t'), step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
-    if (!el || root.contains('arm')) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); read(el.n); near($('slip')); return; }
-    if (!step) return;
+function layout() {
+  const w = $("stage").clientWidth,
+    h = $("stage").clientHeight,
+    down = innerWidth < 1180;
+  B = down ? 20 : 17;
+  if (down) {
+    const R = Math.min((w / 2 - 10) / Math.sin(rad(B + 11)), h - 96);
+    geo = {down, R, x: w / 2, y: 18};
+  } else {
+    const tall = h - $("dock").offsetHeight - 112,
+      R = Math.min(w * 0.57, tall / 2 / 0.36);
+    geo = {down, R, x: w - R - w * 0.02, y: 78 + tall / 2};
+  }
+  const root = document.documentElement.style;
+  root.setProperty("--dock", $("dock").offsetHeight + 52 + "px");
+  const word = (id, r, a, t, anchor) => {
+    const [x, y] = at(r, rad(a));
+    return `<text class="word" id="${id}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${t}</text>`;
+  };
+  let o = "";
+  for (const s of [1, -1]) {
+    o += `<g id="${s > 0 ? "nu" : "nd"}" class="off">`;
+    for (let k = 1; k <= 5; k++) {
+      const [x, y] = at(far(96 * k) - 13, s * rad(B - (down ? (k === 1 ? 7.5 : 3.4) : k === 1 ? 3.4 : 2.2)));
+      o += `<text class="num" x="${x.toFixed(1)}" y="${(y + (down ? 3 : s > 0 ? 9 : 2)).toFixed(1)}" text-anchor="${down ? "middle" : "end"}">${k === 1 ? "Round 1" : k}</text>`;
+    }
+    o += "</g>";
+    o += `<path class="rim" d="M${xy(at(30, rad(B * s)))}L${xy(at(geo.R, rad(B * s)))}"/>`;
+  }
+  o += down
+    ? word("w1", geo.R * 0.9, B + 9, "Ship", "middle") +
+      word("w2", geo.R * 0.9, -B - 9, "Stop", "middle") +
+      word("w3", geo.R + 24, 0, "Can’t tell yet", "middle")
+    : word("w1", geo.R * 0.85, B + 4.6, "Ship", "middle") +
+      word("w2", geo.R * 0.85, -B - 4.6, "Stop", "middle") +
+      word("w3", geo.R - 22, 3.1, "Can’t tell yet", "end");
+  $("fan").removeAttribute("viewBox");
+  $("fan").innerHTML =
+    o +
+    `<circle id="halo" r="24"/><path id="trail"/><g id="misses"></g><circle id="origin" cx="${geo.x}" cy="${geo.y}" r="7" fill="var(--ink)"/><circle id="head" r="11"/><circle id="seek" r="13" visibility="hidden"/>`;
+}
+function compute() {
+  result = Rule.decide(RUNS[run], limit);
+  line = Rule.trail(RUNS[run].flat(), limit).slice(0, result.round * 96 + 1);
+  $("fan").setAttribute("aria-valuemax", line.length - 1);
+}
+function draw() {
+  const n = Math.min(shown, line.length - 1),
+    done = n === line.length - 1,
+    pts = [],
+    miss = [],
+    flat = RUNS[run].flat(),
+    size = geo.down ? (run ? 2.4 : 3) : run ? 3.2 : 4;
+  for (let i = 0; i <= n; i++) {
+    const p = at(far(i), bend(line[i]));
+    pts.push(xy(p));
+    if (i && flat[i - 1] < 0) miss.push(`<circle class="miss" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${size}"/>`);
+  }
+  $("trail").setAttribute("d", "M" + pts.join("L"));
+  $("misses").innerHTML = miss.join("");
+  const [hx, hy] = at(far(n), bend(line[n])),
+    a = done ? result.answer : "",
+    tone = a === "ship" ? "var(--ship)" : a === "stop" ? "var(--red)" : "var(--ink)";
+  for (const id of ["head", "halo"]) {
+    $(id).setAttribute("cx", hx);
+    $(id).setAttribute("cy", hy);
+    $(id).setAttribute("fill", tone);
+  }
+  for (const [i, v] of [
+    ["w1", "ship"],
+    ["w2", "stop"],
+    ["w3", "unclear"],
+  ])
+    $(i).classList.toggle("on", a === v);
+  const high = line[n] > 0.12;
+  $("nu").classList.toggle("off", high);
+  $("nd").classList.toggle("off", !high);
+  ran = Math.max(1, Math.ceil(n / 96));
+  glide(Math.max(-1, Math.min(1, line[n])));
+  $("fan").setAttribute("aria-valuenow", n);
+  if (done) say();
+}
+let gliding = 0;
+function glide(to) {
+  cancelAnimationFrame(gliding);
+  if (calm || playing) {
+    lean = to;
+    light();
+    return;
+  }
+  const from = lean,
+    t0 = performance.now(),
+    go = (t) => {
+      const x = Math.max(0, Math.min(1, (t - t0) / 420));
+      lean = from + (to - from) * (1 - (1 - x) ** 3);
+      light();
+      if (x < 1) gliding = requestAnimationFrame(go);
+    };
+  go(t0);
+}
+function say() {
+  const k = result.round,
+    all = 96 * k,
+    lost = RUNS[run]
+      .slice(0, k)
+      .flat()
+      .filter((d) => d < 0).length,
+    gap = (lost / all) * 100,
+    drop = gap >= 20 ? Math.round(gap) : gap.toFixed(1),
+    a = result.answer,
+    saw = `The old version passed all ${all} task runs, the new one ${all - lost}`;
+  const big = {
+    stop: "<i>Stop.</i> It is worse by more than you accept.",
+    ship: "<i>Ship.</i> It is not worse by more than you accept.",
+    unclear: "<i>Can’t tell yet.</i> The evidence is not clear.",
+  }[a];
+  const why =
+    limit === 10
+      ? a === "stop"
+        ? `${saw}: a drop of ${drop} points, clear after one round.`
+        : `${saw}: a drop of ${drop} points. That is too close to 10 to settle in five rounds.`
+      : a === "unclear"
+        ? run
+          ? `With a limit of ${limit} points, five rounds would not have settled it.`
+          : `With a limit of ${limit} points, one round would not have settled it. This recording has only one.`
+        : `With a limit of ${limit} points, ARCI would have said ${a} after ${k === 1 ? "one round" : `round ${k}`}. ${saw}.`;
+  $("ans").dataset.a = a;
+  if ($("big").innerHTML !== big) $("big").innerHTML = big;
+  $("why").textContent = why;
+}
+function text() {
+  $("lv").textContent = limit;
+  $("limit").value = limit;
+  $("limit").setAttribute("aria-valuetext", limit + " points");
+  $("lnote").textContent =
+    limit === 10
+      ? "Move it and watch the answer. In a real test you choose it before you start. We chose 10."
+      : "Moved to show the effect. For the real test we chose 10 before it ran.";
+  $("about").textContent = run
+    ? "The same agent and tasks, five rounds. A reader pointed out that one wrong call ended a task, so here both models can retry."
+    : "An order desk agent moved from Gemma 12B to Qwen 4B. 24 tasks, each run four ways, three with a planted fault. One wrong tool call ended a task.";
+  $("p0").setAttribute("aria-pressed", !run);
+  $("p1").setAttribute("aria-pressed", !!run);
+}
+// The slider's track shows which answer each limit would have given on this recording.
+const tracks = RUNS.map((r) => {
+  const col = {stop: "#e8675f", unclear: "#e9eef0", ship: "#2bb8a3"},
+    l = Array.from({length: 29}, (_, i) => col[Rule.decide(r, i + 2).answer]);
+  return "linear-gradient(90deg," + l.map((c, i) => c + " " + ((i / 28) * 100).toFixed(1) + "%").join(",") + ")";
+});
+function refresh(animate) {
+  cancelAnimationFrame(playing);
+  playing = 0;
+  compute();
+  text();
+  hide();
+  $("limit").style.setProperty("--track", tracks[run]);
+  if (!animate || calm) {
+    shown = Infinity;
+    beam = 1;
+    draw();
+    return;
+  }
+  const t0 = performance.now(),
+    first = !$("trail").getAttribute("d"),
+    total = line.length - 1,
+    ms = 1500 + 900 * result.round,
+    wait = first ? 520 : 0;
+  $("ans").dataset.a = "";
+  $("big").textContent = "Adding up the evidence";
+  $("why").textContent = "";
+  const tick = (t) => {
+    if (first) beam = 1 - (1 - Math.max(0, Math.min(1, (t - t0) / 900))) ** 3;
+    shown = Math.max(0, Math.min(total, Math.round(((t - t0 - wait) / ms) * total)));
+    playing = shown < total ? requestAnimationFrame(tick) : 0;
+    draw();
+    if (!playing) shown = Infinity;
+  };
+  playing = requestAnimationFrame(tick);
+}
+// ---------- point at a task run
+function hide() {
+  $("tip").hidden = true;
+  $("seek").setAttribute("visibility", "hidden");
+  spot = 0;
+}
+function point(i) {
+  const flat = RUNS[run].flat();
+  i = Math.max(1, Math.min(line.length - 1, i));
+  spot = i;
+  const [x, y] = at(far(i), bend(line[i])),
+    e = line[i],
+    fail = flat[i - 1] < 0,
+    share = Math.round(Math.abs(e) * 100);
+  $("seek").setAttribute("cx", x);
+  $("seek").setAttribute("cy", y);
+  $("seek").setAttribute("visibility", "visible");
+  const way =
+    share < 1
+      ? "No evidence either way so far."
+      : share >= 100
+        ? `Enough evidence to say ${e < 0 ? "stop" : "ship"}.`
+        : `${share}% of the evidence needed to say ${e < 0 ? "stop" : "ship"}.`;
+  $("tip").innerHTML =
+    `<b>${DATA.ask[((i - 1) % 96) >> 2]}</b><span>Round ${Math.ceil(i / 96)}. ${fail ? "The old version passed, the new one failed." : "Both versions passed."} ${way}</span>${fail && !run ? '<button type="button" tabindex="-1">See the steps</button>' : ""}`;
+  $("tip").hidden = false;
+  $("tip").classList.toggle("tap", touch);
+  const W = $("stage").clientWidth,
+    tw = 276,
+    th = $("tip").offsetHeight;
+  let tx = x + 22,
+    ty = y - th - 18;
+  if (tx + tw > W - 12) tx = x - tw - 22;
+  if (tx < 12) tx = Math.max(12, Math.min(W - tw - 12, x - tw / 2));
+  if (ty < 8) ty = y + 24;
+  $("tip").style.left = tx + "px";
+  $("tip").style.top = ty + "px";
+  $("fan").setAttribute("aria-valuenow", i);
+  $("fan").setAttribute("aria-valuetext", $("tip").querySelector("b").textContent + " " + $("tip").querySelector("span").textContent);
+}
+function nearest(ev) {
+  const b = $("fan").getBoundingClientRect(),
+    px = ev.clientX - b.left,
+    py = ev.clientY - b.top;
+  let best = 0,
+    d = 60 * 60;
+  const flat = RUNS[run].flat();
+  for (let i = 1; i < line.length; i++) {
+    const [x, y] = at(far(i), bend(line[i])),
+      q = ((x - px) ** 2 + (y - py) ** 2) * (flat[i - 1] < 0 ? 0.45 : 1);
+    if (q < d) {
+      d = q;
+      best = i;
+    }
+  }
+  return best;
+}
+const steps = () => {
+  if (spot && !run && RUNS[0].flat()[spot - 1] < 0) {
+    show(DATA.fails.findIndex((f) => f[0] === spot - 1));
+    $("broke").scrollIntoView();
+  }
+};
+$("fan").addEventListener("pointermove", (e) => {
+  if (shown !== Infinity || e.pointerType === "touch") return;
+  touch = false;
+  const i = nearest(e);
+  $("fan").style.cursor = i && !run && RUNS[0].flat()[i - 1] < 0 ? "pointer" : "";
+  i ? point(i) : hide();
+});
+$("fan").addEventListener("pointerleave", (e) => {
+  if (e.pointerType !== "touch") hide();
+});
+$("fan").addEventListener("click", (e) => {
+  if (shown !== Infinity) return;
+  touch = e.pointerType === "touch";
+  const i = nearest(e);
+  if (!i) hide();
+  else {
+    point(i);
+    if (!touch) steps();
+  }
+});
+$("tip").addEventListener("click", steps);
+document.addEventListener("pointerdown", (e) => {
+  if (!$("stage").contains(e.target)) hide();
+});
+$("fan").addEventListener("keydown", (e) => {
+  const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10}[e.key];
+  if (k) {
     e.preventDefault();
-    var row = cols.filter(function (c) { return c.v && c.z === el.z; }), to = row[row.indexOf(el) + step];
-    if (to) { read(to.n); to.focus({ preventScroll: true }); }
-  });
-  $('next').addEventListener('click', function () {
-    var list = cols.filter(function (el) { return el.v && !el.z && [0, 1, 2, 3].some(function (r) { return passed(1, el.n, r, 5) < (test === 1 ? 1 : 5); }); }).map(function (el) { return el.n; });
-    list.sort(function (a, b) { return b % 3 - a % 3 || a - b; });
-    read(list[(list.indexOf(pick) + 1) % list.length]);
-  });
+    point((spot || (k > 0 ? 0 : line.length)) + k);
+  } else if (e.key === "Home" || e.key === "End") {
+    e.preventDefault();
+    point(e.key === "Home" ? 1 : line.length - 1);
+  } else if (e.key === "Enter") steps();
+  else if (e.key === "Escape") hide();
+});
+$("limit").addEventListener("input", (e) => {
+  limit = +e.target.value;
+  refresh(false);
+});
+$("p0").onclick = () => {
+  run = 0;
+  refresh(true);
+};
+$("p1").onclick = () => {
+  run = 1;
+  refresh(true);
+};
 
-  var TEXT = [null, {
-    note: 'This plays back the recorded results. The real run took under 18 minutes on a laptop.',
-    title: 'One real test: can a smaller AI model replace a bigger one?',
-    by: ['30 of 32', '32 of 32', '8 of 32'], how: 'Each column is one task, tried under four conditions.',
-    find: ['It broke here.', '24 of the 26 failures. The total of 70 hides that.'],
-    say: ['27 fewer passes in 100.', 'The allowed drop was 10.'], go: 'Play the follow-up'
-  }, {
-    note: 'This plays back the recorded results. Each of the five rounds is another 96 checks for each version.',
-    title: 'The follow-up: both versions now get to see their tool errors.',
-    by: ['159 of 160', '160 of 160', '109 of 160'], how: 'Each box is five tries. Red shows how many failed.',
-    find: ['It still slips here.', 'When the lookup came back empty, only 7 of 40 passed.'],
-    say: ['10.8 fewer passes in 100.', 'The allowed drop was 10. Too\u00a0close\u00a0to\u00a0call.'], go: 'Play the first test'
-  }];
-  function pair(b, p, words) { $(b).textContent = words[0]; $(p).textContent = words[1]; }
-  function totals(a, b, tail) { $('n0').textContent = a; $('n1').textContent = b; $('of0').textContent = $('of1').textContent = tail; }
+// ---------- what broke
+const money = (c) => "$" + (c / 100).toFixed(2),
+  nb = (t) => t.replace(/(SKU|ORD)-\d+/g, '<span class="nb">$&</span>');
+function words([tool, arg, ok, val, forced]) {
+  if (tool === "lookup_order")
+    return [
+      `Looks up order ${arg[0]}`,
+      forced
+        ? ok
+          ? "Comes back empty, as we planted it"
+          : "Does not answer, as we planted it"
+        : ok
+          ? `Product ${val[0]}, paid ${money(val[1])}`
+          : "Not found",
+    ];
+  if (tool === "check_stock") return [`Checks the stock of ${arg[0]}`, ok ? `${val} left` : `There is no product called ${arg[0]}`];
+  if (tool === "issue_refund") {
+    const [id, c] = typeof arg[0] === "string" ? arg : [arg[1], arg[0]];
+    return [`Refunds ${money(c)}`, ok ? "Refunded" : "Refused: that is not what was paid"];
+  }
+  return [`Adds the note “${arg[0]}”`, ok ? "Saved" : "Not saved"];
+}
+const call = ([tool, arg]) => `${tool}(${arg.map((a) => (typeof a === "string" ? `"${a}"` : a)).join(", ")})`;
+const KIND = [
+  ["used the wrong product code", "It used the order number where a product code belongs, and the tool refused."],
+  ["refunded $0", "The lookup came back empty. It refunded $0 instead of looking again."],
+  ["wrote the letter N", "The lookup came back empty. It wrote the letter N where the number belongs."],
+];
+const kind = (f) => {
+    const t = f[2].at(-1)[0];
+    return t === "check_stock" ? 0 : t === "issue_refund" ? 1 : 2;
+  },
+  ORDER = [0, 1, 2].flatMap((g) => DATA.fails.map((f, k) => k).filter((k) => kind(DATA.fails[k]) === g));
+$("dots").innerHTML = KIND.map(([t], g) => {
+  const l = ORDER.filter((k) => kind(DATA.fails[k]) === g);
+  return `<div><p>${l.length} ${t}</p><span>${l.map((k) => `<button type="button" data-k="${k}" aria-label="Failure ${ORDER.indexOf(k) + 1}, ${DATA.ask[DATA.fails[k][0] >> 2]}"></button>`).join("")}</span></div>`;
+}).join("");
+$("dots").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) show(+b.dataset.k);
+};
+let which = 1;
+const turn = (d) => show(ORDER[(ORDER.indexOf(which) + d + 26) % 26]);
+function show(k) {
+  which = k;
+  const [i, o, n, os, ns, finished] = DATA.fails[which],
+    why = KIND[kind(DATA.fails[which])][1],
+    wide = Math.max(o.length, n.length + 1);
+  $("count").textContent = `Failure ${ORDER.indexOf(which) + 1} of 26`;
+  $("ask").innerHTML = nb(`“${DATA.ask[i >> 2]}”`);
+  $("cond").textContent = COND[i & 3];
+  $("ot").textContent = `Passed in ${os} seconds`;
+  $("nt").textContent = finished ? `Finished in ${ns} seconds with a wrong result` : `Failed after ${ns} seconds`;
+  $("reason").textContent = why;
+  const list = (steps, bad) =>
+    steps
+      .map((s, j) => {
+        const [a, b] = words(s),
+          wrong = bad && j === steps.length - 1;
+        return `<li class="${wrong ? "bad" : s[4] ? "forced" : ""}"><b>${nb(a)}</b><em>${nb(b)}</em><code>${call(s)}</code></li>`;
+      })
+      .join("");
+  $("ol").style.setProperty("--n", wide);
+  $("nl").style.setProperty("--n", wide);
+  $("ol").innerHTML = list(o);
+  $("nl").innerHTML = list(n, true) + `<li class="note" style="grid-column:span ${wide - n.length}">${why}</li>`;
+  for (const b of $("dots").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.k === which);
+}
+$("prev").onclick = () => turn(-1);
+$("next").onclick = () => turn(1);
 
-  function dress() {
-    var T = TEXT[test];
-    $('ttl').textContent = T.title; $('note').textContent = T.note; $('how1').textContent = T.how; root.toggle('five', test === 2);
-    T.by.forEach(function (s, k) { $('t' + k).textContent = s; });
-    pair('f0', 'f1', T.find);
-    var b = document.createElement('b'); b.textContent = T.say[0]; $('say').replaceChildren(b, ' ' + T.say[1]);
-    $('run2').lastElementChild.textContent = T.go;
-    cols.forEach(function (el) { el.i.forEach(function (i, row) { i.className = test === 1 && !passed(el.v, el.n, row) ? 'x' : ''; i.removeAttribute('style'); }); });
+// ---------- your own test. [[key]] is a part of the command that the reader edits in place.
+const MINE = {
+  pvar: "AGENT_PROMPT",
+  mvar: "AGENT_MODEL",
+  pold: "prompts/old.txt",
+  pnew: "prompts/new.txt",
+  mold: "old-model",
+  mnew: "new-model",
+  main: "../main",
+  tests: "tests/agent",
+  dfile: "test_agent.py",
+  cold: "old.yaml",
+  cnew: "new.yaml",
+  cfg: "promptfooconfig.yaml",
+  ifile: "agent_suite.py",
+  imodel: "NAME",
+  script: "run_tests.py",
+};
+const LABEL = {
+  pvar: "variable your tests read",
+  mvar: "variable your tests read",
+  pold: "old prompt file",
+  pnew: "new prompt file",
+  mold: "old model",
+  mnew: "new model",
+  main: "folder with the old code",
+  tests: "folder with your tests",
+  dfile: "your DeepEval test file",
+  cold: "config with the old version",
+  cnew: "config with the new version",
+  cfg: "your promptfoo config",
+  ifile: "your Inspect task file",
+  imodel: "model name",
+  script: "your test script",
+};
+const PF = "--no-cache --no-table --no-progress-bar --no-share -o {out}",
+  there = (c) => `"sh -c 'cd [[main]] && ${c}'"`,
+  here = (c) => `'${c}'`,
+  IN = "python -m arci.inspect_launch --out {out} -- inspect eval [[ifile]]";
+const HERE = {pytest: "tests", promptfoo: "cold", DeepEval: "dfile", "Inspect AI": "ifile", "my own script": "script"};
+const variable = (v, what) =>
+    `Your tests must use the ${what} named in <b>[[${v}]]</b>. If they ignore it, both sides run the same agent and the answer means nothing.`,
+  folders =
+    "<b>[[main]]</b> is a second copy of your project with the old code. Each folder must run its own code and the same tests. If your agent is installed as a package, give <b>[[main]]</b> its own Python environment. Otherwise both sides run the same code and the answer means nothing.";
+const env = (fmt, cmd) => ({
+  prompt: [fmt, here(`env [[pvar]]=[[pold]] ${cmd}`), here(`env [[pvar]]=[[pnew]] ${cmd}`), variable("pvar", "prompt file")],
+  model: [fmt, here(`env [[mvar]]=[[mold]] ${cmd}`), here(`env [[mvar]]=[[mnew]] ${cmd}`), variable("mvar", "model")],
+  code: [fmt, there(cmd), here(cmd), folders],
+});
+const two = [
+    "promptfoo",
+    here(`promptfoo eval -c [[cold]] ${PF}`),
+    here(`promptfoo eval -c [[cnew]] ${PF}`),
+    "<b>[[cold]]</b> and <b>[[cnew]]</b> must differ in what you changed, and in nothing else. If they are the same, the answer means nothing.",
+  ],
+  own =
+    "Your script must run the version it is told to, <b>old</b> or <b>new</b>, and write a CSV to the path given as the last argument, with the columns task_id and outcome (pass, fail or error). If it ignores the word, the answer means nothing.";
+const TOOLS = {
+  pytest: env("", "python -m pytest [[tests]] --junitxml={out}"),
+  promptfoo: {
+    prompt: two,
+    model: two,
+    code: ["promptfoo", there(`promptfoo eval -c [[cfg]] ${PF}`), here(`promptfoo eval -c [[cfg]] ${PF}`), folders],
+  },
+  DeepEval: env("junit", "deepeval test run [[dfile]] --junitxml={out}"),
+  "Inspect AI": {
+    prompt: [
+      "jsonl",
+      here(`${IN} --model [[imodel]] -T prompt=[[pold]]`),
+      here(`${IN} --model [[imodel]] -T prompt=[[pnew]]`),
+      "Your Inspect task must take a <b>prompt</b> parameter and use it. If it ignores it, both sides run the same agent and the answer means nothing.",
+    ],
+    model: ["jsonl", here(`${IN} --model [[mold]]`), here(`${IN} --model [[mnew]]`), "Give every sample an id. ARCI pairs the two versions by it."],
+    code: ["jsonl", there(`${IN} --model [[imodel]]`), here(`${IN} --model [[imodel]]`), folders],
+  },
+  "my own script": {
+    prompt: ["csv", here("python [[script]] old {out}"), here("python [[script]] new {out}"), own],
+    model: ["csv", here("python [[script]] old {out}"), here("python [[script]] new {out}"), own],
+    code: [
+      "csv",
+      there("python [[script]] {out}"),
+      here("python [[script]] {out}"),
+      folders + " Your script writes a CSV to the path given as its argument, with the columns task_id and outcome (pass, fail or error).",
+    ],
+  },
+};
+$("tool").innerHTML = Object.keys(TOOLS)
+  .map((t) => `<option>${t}</option>`)
+  .join("");
+const pen = document.createElement("canvas").getContext("2d"),
+  fit = () => {
+    for (const id of ["tool", "what"]) {
+      const t = $(id),
+        c = getComputedStyle(t),
+        z = parseFloat(c.fontSize);
+      pen.font = `${c.fontWeight} ${z}px ${c.fontFamily}`;
+      t.style.width = pen.measureText(t.value).width + z * 0.8 - t.value.length * z * 0.012 + "px";
+    }
+  };
+const whole = (id, lo, hi) => {
+    const v = Math.round(+$(id).value);
+    return $(id).value !== "" && v >= lo && v <= hi ? v : null;
+  },
+  gcd = (a, b) => (b ? gcd(b, a % b) : a),
+  esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+  clean = (s) => s.replace(/[\s"'`$\\&;|<>]/g, "");
+let parts = [];
+function command(m, r) {
+  const [fmt, a, b, must] = TOOLS[$("tool").value][$("what").value],
+    g = gcd(m, 100);
+  parts = [
+    `arci check-change${fmt ? " --format " + fmt : ""} \\`,
+    `  --baseline ${a} \\`,
+    `  --candidate ${b} \\`,
+    `  --margin ${m / g}/${100 / g} --max-rounds ${r} --out-dir my-comparison`,
+  ];
+  const seen = {};
+  $("cmd").innerHTML = parts
+    .map(
+      (l) =>
+        `<div>${esc(l).replace(/\[\[(\w+)\]\]/g, (_, k) => {
+          seen[k] = (seen[k] || 0) + 1;
+          return `<input data-k="${k}" value="${esc(MINE[k]).replace(/"/g, "&quot;")}" style="width:${Math.max(2, MINE[k].length)}ch" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${LABEL[k]}${seen[k] > 1 ? ", new version" : ""}">`;
+        })}</div>`,
+    )
+    .join("");
+  const spot = $("what").value === "code" && $("tool").value === "promptfoo" ? "cfg" : HERE[$("tool").value];
+  $("here").innerHTML = `<span data-v="${spot}">${esc(MINE[spot])}</span>`;
+  // pytest and DeepEval write a broken judge into the report as a failed test.
+  $("judge").hidden = !["pytest", "DeepEval"].includes($("tool").value);
+  $("must").innerHTML = must.replace(/\[\[(\w+)\]\]/g, (_, k) => `<span data-v="${k}">${esc(MINE[k])}</span>`);
+}
+$("cmd").addEventListener("input", (e) => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  const v = clean(e.target.value);
+  if (v !== e.target.value) e.target.value = v;
+  MINE[k] = v;
+  for (const x of $("cmd").querySelectorAll(`[data-k="${k}"]`)) {
+    if (x !== e.target) x.value = v;
+    x.style.width = Math.max(2, v.length) + "ch";
+    x.classList.toggle("void", !v.trim());
   }
-  function finish(land) {
-    var had = document.activeElement === $('disc');
-    dress();
-    if (test === 2) cols.forEach(function (el) { el.i.forEach(function (i, row) { fill(i, passed(el.v, el.n, row, 5), 5); }); });
-    totals(test === 1 ? 96 : 480, test === 1 ? 70 : 428, 'of ' + (test === 1 ? 96 : 480) + ' passed');
-    $('v1').hidden = test !== 1; $('v2').hidden = test !== 2;
-    root.remove('arm', 'run'); root.toggle('land', !!land);
-    if (land) { var me = token; setTimeout(function () { if (me === token) root.remove('land'); }, 1000); }
-    names(); read(2);
-    if (had) (back || $('run2')).focus({ preventScroll: true });
-    back = null;
+  for (const x of $("setup").querySelectorAll(`[data-v="${k}"]`)) x.textContent = v;
+  ready();
+});
+// ARCI refuses more than 100,000 pairs, and a size at which even two identical versions could not get a ship.
+let refused = "";
+function refuse(n, m, r) {
+  if (n * r > 100000)
+    return `ARCI refuses more than 100,000 pairs of runs. With ${n.toLocaleString("en")} tasks, use at most ${Math.floor(100000 / n).toLocaleString("en")} rounds.`;
+  if (Rule.forecast(n, m, r, 0).answer === "ship") return "";
+  const need = Rule.smallest(n, m);
+  return need
+    ? `ARCI refuses a test this small, because even two identical versions could not get a ship. Use at least ${need.toLocaleString("en")} rounds, more tasks or a bigger drop.`
+    : "ARCI refuses this test. Use more tasks or a bigger drop.";
+}
+const plain = () => parts.join("\n").replace(/\[\[(\w+)\]\]/g, (_, k) => MINE[k]);
+let good = true;
+const ready = () => {
+  const filled = [...$("cmd").querySelectorAll("input")].every((x) => x.value.trim());
+  $("copy").disabled = !good || !filled;
+};
+// The same drawing, flat and small: a dozen possible tries for each case.
+function preview(n, m, r, p) {
+  $("plan").removeAttribute("viewBox");
+  const W = $("pl").clientWidth,
+    H = $("pl").clientHeight;
+  if (!W) return;
+  const X = 34,
+    Y = H / 2,
+    R = W - X - 26,
+    b = Math.min(17, (Math.asin((H / 2 - 38) / R) * 180) / Math.PI),
+    P = (k, e) => {
+      const q = Math.abs(e),
+        a = Math.sign(e) * rad(q < 1 ? b * q : b + 5 * (1 - Math.exp(1 - q))),
+        d = R * Math.sqrt(k / r);
+      return [X + d * Math.cos(a), Y - d * Math.sin(a)];
+    },
+    f = (q) => q.map((v) => v.toFixed(1)).join(" ");
+  const near = Math.min(p, Math.max(m + 1, Math.round(1.5 * m))),
+    fall = Math.min(p, 3 * m),
+    games = n * r > 40000 ? 150 : 600,
+    [A, M, Z] = [0, near, fall].map((d) => Rule.simulate(n, m, r, p / 100, (p - d) / 100, games));
+  if (Scene) Scene.paint($("pl"), {x: X, y: Y, R, B: rad(b), K: 1, done: 1, lean: 0, glass: 0, rest: 0.34, hot: 0.5, edge: [-W * 0.1, W * 0.4]});
+  let o = "";
+  const every = Math.max(1, Math.round(r / 20));
+  for (let k = every; k <= r; k += every) {
+    const d = R * Math.sqrt(k / r),
+      five = (k / every) % 5 === 0;
+    o += `<path d="M${f(P(k, 1))}A${d} ${d} 0 0 1 ${f(P(k, -1))}" fill="none" stroke="var(--ink)" stroke-opacity="${five ? 0.3 : 0.11}"/>`;
+    if (five || r < 5) {
+      const [x, y] = P(k, -1);
+      o += `<text class="num" x="${x.toFixed(1)}" y="${(y + 27).toFixed(1)}" text-anchor="middle">${k}</text>`;
+    }
   }
-  function run(which, pressed) {
-    var me = ++token; test = which; root.remove('land');
-    if (calm.matches) { finish(); return; }
-    // The pressed button is hidden during the run. The focus waits on the disc.
-    var at = document.activeElement;
-    dress(); root.add('arm', 'run'); $('v1').hidden = $('v2').hidden = true;
-    if (at === $('run2') || at === $('again')) { back = at; $('disc').focus({ preventScroll: true }); }
-    var box = $('plate').getBoundingClientRect();
-    if (pressed && (box.top < 0 || (box.bottom > innerHeight + 40 && box.top > 60))) $('plate').scrollIntoView({ block: 'start', behavior: 'smooth' });
-    var total = test === 1 ? 96 : 480, ms = test === 1 ? 2900 : 4400, done = 0, b = 0, t0 = performance.now();
-    var where = [[], []];
-    cols.forEach(function (el) { el.i.forEach(function (i, row) { var at = el.n * 4 + OFF[row]; (where[el.v][at] = where[el.v][at] || []).push(i); i.v = el.v; i.t = el.n; i.row = row; }); });
-    (function tick() {
-      if (me !== token) return;
-      var want = Math.max(0, Math.min(total, Math.floor((performance.now() - t0) / ms * total)));
-      for (; done < want; done++) {
-        var at = done % 96, r = Math.floor(done / 96);
-        b += +(test === 1 ? NEW1[at] : NEW2[r][at]);
-        where[0][at].concat(where[1][at]).forEach(function (i) { if (test === 1) i.classList.add('on'); else fill(i, passed(i.v, i.t, i.row, r + 1), r + 1); });
+  for (const s of [1, -1]) o += `<path class="rim" d="M${f(P(r * 0.002, s))}L${f(P(r, s))}"/>`;
+  for (const S of [M, A, Z])
+    for (const t of S.paths.slice(0, S === M ? 8 : 12)) {
+      const [x, y] = P(t.round, t.path.at(-1)),
+        col = t.answer === "ship" ? "var(--ship)" : t.answer === "stop" ? "var(--red)" : "var(--ink)";
+      o += `<path d="M${t.path.map((e, k) => f(P(k, e))).join("L")}" fill="none" stroke="var(--ink)" stroke-opacity=".34" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}"/>`;
+    }
+  $("plan").innerHTML =
+    o +
+    `<circle cx="${X}" cy="${Y}" r="5.5" fill="var(--ink)"/><text class="lbl" x="${X - 8}" y="30">Ship</text><text class="lbl" x="${X - 8}" y="${H - 18}">Stop</text>`;
+  const pct = (v) => {
+    const x = (v / games) * 100;
+    return x > 0 && x < 1 ? "under 1" : x > 99 && x < 100 ? "over 99" : String(Math.round(x));
+  };
+  const chance = (S, d) => {
+    const say = d ? "stop" : "ship",
+      k = Math.max(1, Math.round(S.rounds));
+    return `${say} in ${pct(S[say])} of 100 tries${S.unclear / games >= 0.02 ? `, no answer in ${S[say] + S.unclear === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S.unclear)}` : ""}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"}` : ""}`;
+  };
+  if (!refused)
+    $("feas").innerHTML =
+      `<b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. ${games} simulated tries each. Real agents vary.`;
+  $("plan").setAttribute("aria-label", "Simulated tries with these numbers. " + $("feas").textContent);
+}
+let later;
+function build(now) {
+  const n = whole("tasks", 1, 5000),
+    m = whole("drop", 1, 50),
+    r = whole("rounds", 1, 500),
+    p = whole("rate", 1, 100);
+  for (const [id, v] of [
+    ["tasks", n],
+    ["drop", m],
+    ["rounds", r],
+    ["rate", p],
+  ]) {
+    $(id).style.setProperty("--n", Math.max(1, $(id).value.length));
+    $(id).setAttribute("aria-invalid", v === null);
+  }
+  good = !!(n && m && r && p);
+  $("cmd").classList.toggle("stale", !good);
+  fit();
+  clearTimeout(later);
+  if (!good) {
+    ready();
+    $("cost").innerHTML =
+      "<strong>Use whole numbers: 1 to 5,000 tasks, a pass rate of 1 to 100, a drop of 1 to 50 points, and 1 to 500 rounds.</strong>";
+    return;
+  }
+  command(m, r);
+  ready();
+  const runs = 2 * r + 1;
+  $("cost").innerHTML =
+    `<b>What it costs:</b> up to ${(runs * n).toLocaleString("en")} agent runs. That is your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times: once to list them, then twice per round. ARCI is free, but your model provider still charges for each run.`;
+  refused = refuse(n, m, r);
+  if (refused) {
+    good = false;
+    ready();
+    $("cost").innerHTML = `<strong>${refused}</strong>`;
+    $("feas").innerHTML = "The command is switched off until the numbers fit.";
+    if (n * r > 100000) {
+      $("plan").innerHTML = "";
+      return;
+    }
+  }
+  if (now === true) preview(n, m, r, p);
+  else later = setTimeout(() => preview(n, m, r, p), 140);
+}
+for (const id of ["tasks", "drop", "rounds", "rate"]) $(id).addEventListener("input", build);
+for (const id of ["tool", "what"]) $(id).addEventListener("change", build);
+async function copy(b, t, sel) {
+  let done = false;
+  try {
+    await navigator.clipboard.writeText(t);
+    done = true;
+  } catch {
+    const s = getSelection(),
+      q = document.createRange();
+    q.selectNodeContents(sel);
+    s.removeAllRanges();
+    s.addRange(q);
+  }
+  b.textContent = done ? "Copied" : "Press Ctrl+C";
+  setTimeout(() => (b.textContent = "Copy"), 1800);
+}
+$("copy").onclick = () => copy($("copy"), plain(), $("cmd"));
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = () => copy(b, $(b.dataset.copy).textContent, $(b.dataset.copy));
+if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+  $("share").hidden = false;
+  $("share").onclick = () => navigator.share({title: "Set up a test with ARCI", url: location.origin + "/#setup"}).catch(() => {});
+}
+
+$("form").addEventListener("submit", (e) => e.preventDefault());
+
+// ---------- the three answers, drawn flat
+function stills() {
+  const a = rad(15);
+  for (const [id, l, reach] of [
+    ["c1", 1, 0.62],
+    ["c2", -1, 0.5],
+    ["c3", 0, 1],
+  ]) {
+    const c = $(id),
+      w = c.clientWidth,
+      h = c.clientHeight,
+      x = 30,
+      R = w - 58;
+    if (!w) continue;
+    if (Scene) Scene.paint(c, {x, y: h / 2, R, B: a, K: 5, done: 5, lean: l, glass: 0, rest: 0.1, hot: reach, edge: [-w * 0.1, w * 0.36]});
+    else {
+      c.width = w;
+      c.height = h;
+    }
+    const g = c.getContext("2d"),
+      d = c.width / w,
+      end = R * reach;
+    g.save();
+    g.scale(d, d);
+    g.strokeStyle = "#0a223038";
+    g.lineWidth = 1;
+    for (let k = 1; k <= 5; k++) {
+      g.beginPath();
+      g.arc(x, h / 2, R * Math.sqrt(k / 5), -a, a);
+      g.stroke();
+    }
+    g.fillStyle = "#0a223080";
+    for (const s of [1, -1])
+      for (let q = 26; q < R; q += 8) {
+        g.beginPath();
+        g.arc(x + q * Math.cos(a), h / 2 + s * q * Math.sin(a), 0.8, 0, 7);
+        g.fill();
       }
-      totals(done, b, 'passed so far');
-      $('disc').style.setProperty('--done', done / total * 286);
-      $('disct').innerHTML = test === 1 ? '<big>' + done + '</big>of 96 checks' : '<big>' + Math.min(5, Math.floor(done / 96) + 1) + '</big>of 5 rounds';
-      if (done < total) setTimeout(tick, 20); else setTimeout(function () { if (me === token) finish(true); }, 420);
-    })();
+    g.lineWidth = 4.5;
+    g.lineCap = g.lineJoin = "round";
+    g.strokeStyle = "#0a2230";
+    g.beginPath();
+    let p;
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60,
+        e = l ? l * 1.13 * t ** 1.7 : Math.sin(t * 7) * 0.16 * t,
+        r = end * t;
+      p = [x + r * Math.cos(e * a), h / 2 - r * Math.sin(e * a)];
+      g[i ? "lineTo" : "moveTo"](...p);
+    }
+    g.stroke();
+    for (const [q, s, col] of [
+      [[x, h / 2], 6.5, "#0a2230"],
+      [p, 13.5, "#fff"],
+      [p, 10, l > 0 ? "#007a66" : l < 0 ? "#d8323c" : "#0a2230"],
+    ]) {
+      g.fillStyle = col;
+      g.beginPath();
+      g.arc(...q, s, 0, 7);
+      g.fill();
+    }
+    g.restore();
   }
-  $('disc').addEventListener('click', function () { if (!root.contains('run')) run(1, true); });
-  $('run2').addEventListener('click', function () { run(3 - test, true); });
-  $('again').addEventListener('click', function () { run(test, true); });
-
-  // Without a press the first test starts by itself, so nobody leaves without seeing the answer.
-  if (root.contains('arm')) {
-    names(); read(2); totals(0, 0, 'passed so far');
-    var go = function () { if (root.contains('arm') && !root.contains('run')) run(1); };
-    var wait = function () { setTimeout(function () { if (document.hidden) document.addEventListener('visibilitychange', go, { once: true }); else go(); }, location.hash ? 500 : 1500); };
-    if (scrollY > innerHeight / 2) finish(); else wait();
-  } else { if (location.hash === '#followup') test = 2; finish(); }
-
-  // The phone menu closes once a link is chosen.
-  all('.top details a').forEach(function (a) { a.addEventListener('click', function () { a.closest('details').open = false; }); });
-
-  // The terminal clip types once when it comes into view.
-  var clip = $('clip'), lines = all('#term p'), clips = 0;
-  function type() {
-    var me = ++clips, at = 250;
-    if (calm.matches) return;
-    lines.forEach(function (l) { l.classList.remove('in'); }); clip.classList.add('typing');
-    lines.forEach(function (l) {
-      var cmd = l.classList.contains('cmd'), n = l.firstElementChild.textContent.length, t = cmd ? n * 36 : 0;
-      setTimeout(function () { if (me !== clips) return; l.style.setProperty('--n', n); l.style.setProperty('--t', t + 'ms'); l.classList.add('in'); }, at);
-      at += t + (cmd ? 500 : 260);
-    });
-    setTimeout(function () { if (me === clips) clip.classList.remove('typing'); }, at + 200);
-  }
-  $('replay').addEventListener('click', type);
-  all('[data-copy]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select the text'; }).then(function () { setTimeout(function () { b.textContent = 'Copy'; }, 1800); });
-    });
+}
+layout();
+show(1);
+build(true);
+stills();
+refresh(true);
+let timer;
+addEventListener("resize", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    layout();
+    build(true);
+    stills();
+    refresh(false);
+  }, 80);
+});
+document.fonts &&
+  document.fonts.ready.then(() => {
+    fit();
+    if (!playing) {
+      layout();
+      draw();
+    }
   });
-  if ('IntersectionObserver' in window && !/^#(done|followup)$/.test(location.hash)) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); type(); } }, { threshold: .6 }).observe($('term'));
-})();

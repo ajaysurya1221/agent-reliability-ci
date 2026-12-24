@@ -82,7 +82,7 @@ function article(html, path) {
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
     .replace(/href="\/(?=["#])/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
     .replace(/<p class="label">.*?<\/p>\n?/, "")
-    .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>/, top => '<div class="band">' + top + "</div>")
+    .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
     .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
     .replace(/<section class="reading"[\s\S]*?<\/section>/, "")
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
@@ -120,6 +120,10 @@ const extra = {
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  if (route === ciGuide) {
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: stop above 2 points and ship below 5. Between them either answer is possible.');
+    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
+  }
   if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
     pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
@@ -179,7 +183,7 @@ calc = change(calc, "Estimate how often a test will detect a drop at each round 
 calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
   .replace("</style>", () => theme + read("calculator.css") + "</style>")
-  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#BFE3FF">')
+  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
   .replace(/<header class="site-head">[\s\S]*?<\/header>/, () => header(calculator))
   .replace(/<footer class="site-foot">[\s\S]*?<\/footer>/, () => footer(calculator));
@@ -225,12 +229,12 @@ pages.set(research, explorer);
 
 picture("/social-card.png", "../social-card.png");
 picture("/favicon.png", "home/favicon.png", [96, 96]);
-files.set("/art/LibreFranklin-LICENSE.txt", read("art/LibreFranklin-LICENSE.txt"));
+files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
 files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"]]
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
@@ -317,7 +321,7 @@ assert.equal(pages.size, 13);
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
-  assert(!/font-family:Inter\b|Newsreader|\/art\/[a-z-]+\.webp/.test(contents), "The old look is still in " + file);
+  assert(!/font-family:Inter\b|Newsreader|Libre Franklin|#1B1DA8|#BFE3FF|#E8360A|\/art\/[a-z-]+\.webp/i.test(contents), "The old look is still in " + file);
   const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
   assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);
   for (const [,href] of markup.matchAll(/<(?:a|link)\s[^>]*?\bhref="([^"]+)"/g)) {

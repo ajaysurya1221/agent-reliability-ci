@@ -1,119 +1,157 @@
-// Tests the home page through the DOM and compares every drawn square with the recorded files.
+// Tests the home page through the DOM: the recorded test, the failures, the command builder and the forecast.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {drawn} from "./home/still.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
-const conditions = ["clean", "tool_timeout", "tool_error_once", "empty_result"];
-const requests = read("../../examples/langchain_quickstart/tasks.jsonl").trimEnd().split("\n").map(line => JSON.parse(line).input);
+const still = JSON.parse(read("home/still.json"));
 
-// Passes per task and condition, straight from the two published result files.
-function recorded(run) {
-  const totals = {};
-  for (const [side, file] of [["0", "baseline"], ["1", "candidate"]]) {
-    for (const row of read(`../../examples/outcomes/order-desk/run-${run}/${file}.csv`).trimEnd().split("\n").slice(1)) {
-      const [id, outcome] = row.split(",");
-      totals[side + "/" + id] = (totals[side + "/" + id] ?? 0) + (outcome === "pass" ? 1 : 0);
+// Checks that passed only with the old version, straight from the two published result files.
+function lost(run) {
+  const passed = side => new Set(read(`../../examples/outcomes/order-desk/run-${run}/${side}.csv`).trimEnd().split("\n").slice(1)
+    .filter(row => row.includes(",pass,")).map(row => row.replace(",pass", "")));
+  const after = passed("candidate");
+  return [...passed("baseline")].filter(row => !after.has(row)).length;
+}
+assert.deepEqual([lost(1), lost(2)], [26, 52]);
+
+// [tasks, allowed drop in points, fewest rounds] from `arci plan change`. null: ARCI refuses every size.
+const smallest = [[1,1,848],[1,2,421],[1,3,279],[1,5,165],[1,10,79],[1,15,51],[1,25,28],[1,50,11],[2,1,424],[2,2,211],[2,3,140],[2,5,83],[2,10,40],[2,15,26],[2,25,14],[2,50,6],[3,1,283],[3,2,141],[3,3,93],[3,5,55],[3,10,27],[3,15,17],[3,25,10],[3,50,4],[5,1,170],[5,2,85],[5,3,56],[5,5,33],[5,10,16],[5,15,11],[5,25,6],[5,50,3],[8,1,106],[8,2,53],[8,3,35],[8,5,21],[8,10,10],[8,15,7],[8,25,4],[8,50,2],[12,1,71],[12,2,36],[12,3,24],[12,5,14],[12,10,7],[12,15,5],[12,25,3],[12,50,1],[20,1,43],[20,2,22],[20,3,14],[20,5,9],[20,10,4],[20,15,3],[20,25,2],[20,50,1],[37,1,23],[37,2,12],[37,3,8],[37,5,5],[37,10,3],[37,15,2],[37,25,1],[37,50,1],[50,1,17],[50,2,9],[50,3,6],[50,5,4],[50,10,2],[50,15,2],[50,25,1],[50,50,1],[100,1,9],[100,2,5],[100,3,3],[100,5,2],[100,10,1],[100,15,1],[100,25,1],[100,50,1],[250,1,4],[250,2,2],[250,3,2],[250,5,1],[250,10,1],[250,15,1],[250,25,1],[250,50,1],[1000,1,1],[1000,2,1],[1000,3,1],[1000,5,1],[1000,10,1],[1000,15,1],[1000,25,1],[1000,50,1],[5000,1,1],[5000,2,1],[5000,3,1],[5000,5,1],[5000,10,1],[5000,15,1],[5000,25,1],[5000,50,1]];
+
+const text = (page, id) => page.evaluate(id => document.getElementById(id).textContent.replace(/\s+/g, " ").trim(), id);
+const middle = (page, selector, index) => page.evaluate((selector, index) => {
+  const box = document.querySelectorAll(selector)[index].getBoundingClientRect();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+}, selector, index);
+const settled = (page, word) => page.waitFor(word => document.getElementById("big").textContent.startsWith(word), {args:[word], timeoutMs:15000});
+
+async function checkPicture(page, phone, moving) {
+  await settled(page, "Stop.");
+  assert.match(await text(page, "why"), /passed all 96 task runs, the new one 70: a drop of 27 points, clear after one round/);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#fan .miss").length), 26);
+  // The page as built says what its own script says.
+  if (!moving) {
+    const now = await drawn(page);
+    for (const id of Object.keys(still)) if (!["fan", "plan"].includes(id)) assert.equal(now[id].inside, still[id].inside, "Run home/still.mjs --write: #" + id + " is out of date");
+  }
+  await page.click("#p1");
+  await settled(page, "Can’t tell yet.");
+  assert.match(await text(page, "why"), /all 480 task runs, the new one 428: a drop of 10\.8 points/);
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#fan .miss").length), 52);
+  const limit = value => page.evaluate(value => {
+    const slider = document.getElementById("limit");
+    slider.value = value;
+    slider.dispatchEvent(new Event("input"));
+    return document.getElementById("big").textContent;
+  }, value);
+  for (const [value, answer] of [[5, "Stop."], [10, "Can’t tell yet."], [20, "Ship."]]) assert((await limit(value)).startsWith(answer), "Follow-up at " + value);
+  assert.match(await text(page, "lnote"), /we chose 10 before it ran/);
+  await limit(10);
+  await page.click("#p0");
+  await settled(page, "Stop.");
+  // Point at a dot, walk the line with the keyboard, and open the recorded steps.
+  await page.evaluate(() => document.getElementById("stage").scrollIntoView({block:"start", behavior:"instant"}));
+  await page.frames(2);
+  const dot = await middle(page, "#fan .miss", 12);
+  await page.mouseMove(...dot);
+  await page.waitFor(() => !document.getElementById("tip").hidden);
+  assert.match(await text(page, "tip"), /The old version passed, the new one failed\. \d+% of the evidence needed to say stop/);
+  await page.evaluate(() => document.getElementById("fan").focus({preventScroll:true}));
+  await page.key("Home");
+  for (let i = 0; i < 2; i++) await page.key("ArrowRight");
+  assert.equal(await page.evaluate(() => document.getElementById("fan").getAttribute("aria-valuenow")), "3");
+  await page.mouseClick(...dot);
+  await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
+}
+
+async function checkFailures(page) {
+  assert(await page.evaluate(() => [...document.querySelectorAll("#dots button")].every((button, i, all) => {
+    button.click();
+    const steps = id => document.getElementById(id).children.length;
+    return all.length === 26 && document.getElementById("count").textContent === "Failure " + (i + 1) + " of 26" &&
+      steps("ol") > 1 && steps("nl") > 1 && document.documentElement.scrollWidth <= innerWidth;
+  })), "Every failure should open and fit");
+  await page.click("#next");
+  assert.equal(await text(page, "count"), "Failure 1 of 26");
+}
+
+async function checkCommands(page) {
+  const own = {pytest:"python -m pytest", promptfoo:"promptfoo eval", DeepEval:"deepeval test run", "Inspect AI":"inspect eval", "my own script":"run_tests.py"};
+  const commands = await page.evaluate(() => {
+    const what = document.getElementById("what"), tool = document.getElementById("tool"), out = [];
+    for (const a of what.options) for (const b of tool.options) {
+      what.value = a.value; tool.value = b.value;
+      tool.dispatchEvent(new Event("change"));
+      out.push([a.value, b.value, plain(), document.getElementById("must").textContent]);
     }
+    what.value = "prompt"; tool.value = "pytest";
+    tool.dispatchEvent(new Event("change"));
+    return out;
+  });
+  assert.equal(commands.length, 15);
+  for (const [what, tool, command, warning] of commands) {
+    assert(command.startsWith("arci check-change ") && command.includes(own[tool]) && command.includes("--margin 1/10 --max-rounds 20"), tool);
+    assert(warning.length > 30 && (what !== "code" || command.includes("cd ../main")), what + " with " + tool);
   }
-  return totals;
+  // One edit changes both sides. Quotes cannot leave the command, and an empty part blocks Copy.
+  const edit = (index, value) => page.evaluate((index, value) => {
+    const part = document.querySelectorAll("#cmd input")[index];
+    part.value = value;
+    part.dispatchEvent(new Event("input", {bubbles:true}));
+    return [plain(), document.getElementById("copy").disabled];
+  }, index, value);
+  assert.equal((await edit(0, "MY_VAR"))[0].split("MY_VAR=").length, 3);
+  assert.doesNotMatch((await edit(1, "a'b; rm $(x)"))[0], /[;$]/);
+  assert.equal((await edit(1, ""))[1], true);
+  assert.equal((await edit(1, "old.txt"))[1], false);
 }
-async function checkSquares(page, run) {
-  const drawn = await page.evaluate(() => [...document.querySelectorAll("#pic .t")].flatMap(column =>
-    [...column.children].map((square, row) => [column.parentNode.dataset.v, +column.dataset.t, row,
-      square.classList.contains("x"), square.style.getPropertyValue("--p")])));
-  assert.equal(drawn.length, 224); // both versions, and the larger copy of the part that broke
-  const expected = recorded(run);
-  for (const [side, task, row, failed, share] of drawn) {
-    const key = side + "/desk-" + String(task + 1).padStart(2, "0") + "/" + conditions[row];
-    assert.equal(run === 1 ? (failed ? 0 : 1) : Math.round(parseFloat(share) / 20), expected[key], "Wrong square for " + key);
-  }
-}
-const visible = (page, selector) => page.evaluate(selector =>
-  !!document.querySelector(selector)?.checkVisibility({visibilityProperty:true}), selector);
-const text = (page, selector) => page.evaluate(selector => document.querySelector(selector).textContent.replace(/\s+/g, " ").trim(), selector);
-const landed = (page, sign) => page.waitFor(sign => {
-  const root = document.documentElement.classList;
-  return !root.contains("arm") && !root.contains("land") && document.querySelector(sign).checkVisibility({visibilityProperty:true});
-}, {args:[sign], timeoutMs:12000});
 
-async function checkFirst(page) {
-  assert.equal(await text(page, "#v1"), "STOP");
-  assert(!await visible(page, "#v2") && !await visible(page, "#disc"));
-  assert.deepEqual([await text(page, "#n0"), await text(page, "#n1")], ["96", "70"]);
-  assert.match(await text(page, "#say"), /27 fewer passes in 100\. The allowed drop was 10\./);
-  await checkSquares(page, 1);
-}
-async function checkFollowUp(page) {
-  assert.equal(await text(page, "#v2"), "NOT ENOUGH EVIDENCE YET");
-  assert(!await visible(page, "#v1"));
-  assert.deepEqual([await text(page, "#n0"), await text(page, "#n1")], ["480", "428"]);
-  assert.match(await text(page, "#say"), /10\.8 fewer passes in 100\..*Too close to call/);
-  await checkSquares(page, 2);
+async function checkForecast(page) {
+  const enter = values => page.evaluate(async values => {
+    ["tasks", "rate", "drop", "rounds"].forEach((id, i) => { document.getElementById(id).value = values[i]; });
+    document.getElementById("tasks").dispatchEvent(new Event("input"));
+    await new Promise(done => setTimeout(done, 200));
+    build(true); // the page waits for a pause in typing. Do not depend on the speed of the machine.
+    return [document.getElementById("feas").textContent, document.getElementById("cost").textContent, document.getElementById("copy").disabled];
+  }, values);
+  const [, refusal, off] = await enter([20, 95, 10, 2]);
+  assert(off && /ARCI refuses a test this small/.test(refusal), refusal);
+  assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
+  assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
+  const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
+  assert(!blocked);
+  assert.match(chances, /^If nothing changed: ship in \d+ of 100 tries.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
+  assert.match(cost, /up to 820 agent runs/);
+  assert(await page.evaluate(table => table.every(([n, m, rounds]) => Rule.smallest(n, m) === (rounds ?? 0) &&
+    (rounds === null || (refuse(n, m, rounds) === "" && (rounds === 1 || refuse(n, m, rounds - 1) !== "")))), smallest), "The page and ARCI should refuse the same sizes");
+  assert(await page.evaluate(() => {
+    const frame = document.getElementById("pl").getBoundingClientRect(), numbers = [...document.querySelectorAll("#plan .num")], last = numbers.at(-1).getBoundingClientRect();
+    return numbers.map(n => n.textContent).join() === "5,10,15,20" && last.right <= frame.right && last.bottom <= frame.bottom && last.left > frame.left + frame.width * .75;
+  }), "The forecast should fill its frame");
 }
 
 export async function checkHome(page, origin, width) {
   const phone = width < 700, moving = [1440, 390].includes(width);
   await page.emulate({reducedMotion:moving ? "no-preference" : "reduce"});
   await page.goto(origin + "/");
-  if (moving) {
-    // A press starts it, the counters move, and it ends on the recorded answer.
-    assert(await visible(page, "#disc") && !await visible(page, "#v1"), "The demo should wait for a press");
-    await page.click("#disc");
-    await page.waitFor(() => /of 96 checks/.test(document.getElementById("disct").textContent) && +document.getElementById("n0").textContent > 5);
-    await landed(page, "#v1");
-  }
-  await checkFirst(page);
-  // The keyboard focus waits on the running disc and comes back to the button that was pressed.
-  await page.evaluate(() => document.getElementById("run2").focus());
-  await page.key("Enter");
-  if (moving) {
-    await page.waitFor(() => /of 5 rounds/.test(document.getElementById("disct").textContent) && document.activeElement.id === "disc");
-    assert(await page.evaluate(() => { const disc = document.getElementById("disc").getBoundingClientRect(); return Math.abs(disc.width - disc.height) < 1; }), "The disc should be round");
-  }
-  await landed(page, "#v2");
-  assert.equal(await page.evaluate(() => document.activeElement.id), "run2");
-  await checkFollowUp(page);
-  await page.click("#run2");
-  await landed(page, "#v1");
-
-  // Tap a column. Phones also show a larger copy of the part that broke.
-  await page.click(".pic > .new.k1 .t:nth-child(5)");
-  assert.equal(await text(page, "#s1"), "“" + requests[12] + "”");
-  await page.click(phone ? ".zoom .t:nth-child(2)" : ".new.k3 .t:nth-child(2)");
-  assert.equal(await text(page, "#s1"), "“" + requests[5] + "”");
-  assert.equal(await page.evaluate(() => document.querySelectorAll("#s2 li").length), 4);
-  await page.waitFor(() => { const box = document.getElementById("slip").getBoundingClientRect(); return box.top >= -2 && box.top < innerHeight; });
-  await page.click("#next");
-  assert.notEqual(await text(page, "#s1"), "“" + requests[5] + "”");
-
-  // One stop for the picture, arrows inside it, and Tab leaves it.
-  await page.evaluate(() => document.querySelector('.new.k3 .t[tabindex="0"], .new .t[tabindex="0"]').focus({preventScroll:true}));
-  const start = await page.evaluate(() => +document.activeElement.dataset.t);
-  await page.key(start === 23 ? "ArrowLeft" : "ArrowRight");
-  const next = await page.evaluate(() => +document.activeElement.dataset.t);
-  assert.notEqual(next, start);
-  assert.equal(await text(page, "#s1"), "“" + requests[next] + "”");
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.pic > .new .t[tabindex="0"]').length), 1);
-  assert(await page.evaluate(() => { const ring = getComputedStyle(document.activeElement, "::after"); return ring.display !== "none" && parseFloat(ring.outlineWidth) > 2; }), "The focused column needs a visible ring");
-
-  // The clip shows the real output, types it once and can play again.
-  const output = await page.evaluate(() => [...document.querySelectorAll("#term code")].map(line => line.textContent));
-  const readme = read("../../README.md");
-  assert.equal(output.length, 6);
-  for (const line of output) if (line !== "...") assert(readme.includes(line.replace(/^\$ /, "")), "The README does not show: " + line);
-  await page.click("#replay");
-  if (moving) {
-    assert(await page.evaluate(() => document.getElementById("clip").classList.contains("typing")));
-    await page.waitFor(() => !document.getElementById("clip").classList.contains("typing"), {timeoutMs:9000});
-  }
-  assert(await page.evaluate(() => !document.getElementById("clip").classList.contains("typing") &&
-    [...document.querySelectorAll("#term code")].every(line => line.checkVisibility({visibilityProperty:true}))));
-  if (phone) {
-    await page.click(".top summary");
-    assert(await visible(page, '.top details a[href="#how"]'));
-    await page.click('.top details a[href="#how"]');
-    assert(!await visible(page, '.top details a[href="#how"]'), "The menu should close after a choice");
-  }
+  await checkPicture(page, phone, moving);
+  await checkFailures(page);
+  await checkCommands(page);
+  await checkForecast(page);
+  const {nodes} = await page.send("Accessibility.getFullAXTree");
+  assert.deepEqual(nodes.filter(n => !n.ignored && ["button", "link", "slider", "spinbutton", "combobox", "textbox"].includes(n.role?.value) && !n.name?.value), [], "Every control needs a name");
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("a, button, select, input:not(#cmd input), [tabindex]")]
+    .filter(e => { const box = e.getBoundingClientRect(); return box.width && Math.min(box.width, box.height) < 24 && !e.closest("p"); }).map(e => e.outerHTML.slice(0, 80))), [], "Targets need 24 px");
+  // The headline, the key and the panel below never touch.
+  assert(await page.evaluate(() => {
+    if (innerWidth < 1180) return true;
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return box(".go").bottom <= box("#key").top && box("#key").bottom <= box("#dock").top && box("h1").top >= box(".brand").bottom + 2;
+  }), "The first screen overlaps at " + width);
+  // The README shows the same output.
+  const readme = read("../../README.md"), lines = (await page.evaluate(() => document.querySelector(".seen pre").textContent)).split("\n");
+  assert.equal(lines.length, 3);
+  for (const line of lines) if (line !== "...") assert(readme.includes(line), "The README does not show: " + line);
   await page.emulate({reducedMotion:"reduce"});
 }
 
@@ -161,10 +199,13 @@ export async function checkStatic(page, origin, audit, lab) {
   await page.setJavaScriptEnabled(false);
   try {
     await page.goto(origin + "/");
-    await checkFirst(page);
-    assert(!await visible(page, "#run2") && !await visible(page, "#replay") && await visible(page, "#term"), "Controls that need a script should be hidden");
+    assert(await page.evaluate(() => {
+      const shown = selector => [...document.querySelectorAll(selector)].filter(e => e.checkVisibility({visibilityProperty:true})).length;
+      return document.querySelectorAll("#fan .miss").length === 26 && document.getElementById("trail").getAttribute("d").length > 500 &&
+        !shown("#p0, #limit, #copy, [data-copy], #prev") && shown("#cmd") && shown("#ol li") > 1;
+    }), "The finished picture should be there, without the controls that need a script");
     for (const [route, patterns, target] of [
-      ["/", [/STOP/, /NOT ENOUGH EVIDENCE YET/, /70 of 96/, /428 of 480/], lab],
+      ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
       ["/compare/", [/See which tasks got better or worse/, /reads your files with JavaScript/], lab],
       [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"]
     ]) {

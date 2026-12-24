@@ -1,46 +1,47 @@
 /* Guides, the case study, the simulation study and the research pages: headings, text, tables, code, notes.
    :where(main) keeps these rules off the header and the footer and easy to override. */
 main { overflow-wrap: break-word; }
-:where(main) h2 { font-size: clamp(28px, 3.1vw, 48px); }
-:where(main) h3 { font-size: clamp(20px, 1.6vw, 25px); letter-spacing: -.02em; }
+:where(main) h2 { font-size: clamp(29px, 2.9vw, 46px); }
+:where(main) h3 { font-size: clamp(20px, 1.6vw, 25px); }
 :where(main) :where(p, ul, ol, dl) { margin-top: 16px; }
-:where(main) :where(p, ul, ol) { max-width: 44em; }
+:where(main) :where(p, ul, ol) { max-width: 40em; }
 :where(main) :where(ul, ol) { padding-left: 1.25em; }
 :where(main) :where(li + li) { margin-top: 10px; }
-:where(main) ol li::marker { font-weight: 800; }
-figcaption { font-weight: 800; font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -.022em; line-height: 1.15; }
-.btn { display: inline-block; margin-top: 28px; }
+:where(main) ol li::marker { font-weight: 700; }
+figcaption { font-weight: 650; font-size: clamp(19px, 1.6vw, 24px); letter-spacing: -.02em; line-height: 1.25; }
+main .btn { margin-top: 28px; }
 .nw { white-space: nowrap; }
-.kind { margin-top: 10px; font-size: 16px; font-weight: 600; } .band .kind { margin: 0 0 14px; font-size: 16px; }
-code, pre { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+.kind { margin-top: 10px; font-size: 16px; font-weight: 600; color: var(--soft); } .band .kind { margin: 0 0 14px; font-size: 16px; }
+code, pre { font-family: var(--mono); font-size: .9em; font-weight: 500; overflow-wrap: anywhere; }
 /* inline code moves to the next line whole, and breaks only when it is longer than a line */
-:where(p, li) code { display: inline-block; max-width: 100%; background: #E3F2FF; padding: 0 .28em; line-height: 1.35; }
-/* a block of code keeps its lines and scrolls, so a wrapped line never looks like a new command */
-pre { margin-top: 18px; padding: 20px 22px; background: var(--ink); color: #fff; font-size: 16px; line-height: 1.6; white-space: pre; overflow-x: auto; }
+:where(p, li) code { display: inline-block; max-width: 100%; background: var(--wash); border-radius: 7px; padding: .06em .38em; line-height: 1.4; }
+/* a block of code keeps its lines and scrolls, so a wrapped line never looks like a new command.
+   The right edge glows while there is more to see. */
+pre { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(to left, var(--deep) 40%, #0000) right / 60px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll, var(--deep); color: #e8f1f4; font-size: 15.5px; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-color: #ffffff40 #0000; scrollbar-width: thin; }
 pre.wrap { white-space: pre-wrap; overflow-wrap: break-word; }
 pre code { font-size: inherit; }
-aside, .note { margin-top: 24px; padding: 18px 22px; background: var(--paper); }
+aside, .note { margin-top: 26px; padding: 22px 26px; border-radius: 22px; background: var(--wash); }
 aside > :first-child { margin-top: 0; }
-.scroll, .raw { margin-top: 22px; overflow-x: auto; }
+.scroll, .raw { margin-top: 24px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
-caption { text-align: left; font-weight: 700; font-size: 17px; padding-bottom: 12px; }
-th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--ink); }
+caption { text-align: left; font-weight: 650; font-size: 17px; padding-bottom: 14px; }
+th, td { padding: 13px 14px; text-align: right; border-bottom: 1px solid var(--line); }
 th { font-weight: 600; }
-th:first-child { text-align: left; }
-thead { background: var(--paper); } thead th { font-weight: 700; }
-tbody tr:hover { background: #EDF7FF; }
-summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
-details { margin-top: 18px; border-top: 1px solid; border-bottom: 1px solid; }
-details[open] { padding-bottom: 18px; } details h3 { margin-top: 26px; } details h3 + pre { margin-top: 10px; }
+th:first-child { text-align: left; } tr > :first-child { padding-left: 0; } tr > :last-child { padding-right: 0; }
+thead th { font-weight: 600; color: var(--soft); border-color: var(--rim); }
+summary { cursor: pointer; font-weight: 650; padding: 16px 0; }
+details { margin-top: 22px; border-block: 1px solid var(--line); }
+details[open] { padding-bottom: 22px; } details h3 { margin-top: 26px; } details h3 + pre { margin-top: 10px; }
 details + details { border-top: 0; margin-top: 0; }
-main select, main button { font: 600 16px/1.3 var(--sans); color: inherit; min-height: 46px; max-width: 100%; min-width: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
-main :where(button:hover:not(:disabled)) { background: var(--ink); color: #fff; }
+main select, main button { font: 600 16px/1.3 var(--sans); color: inherit; min-height: 48px; max-width: 100%; min-width: 0; padding: 8px 16px; border: 1.5px solid var(--rim); border-radius: 14px; background: #fff; }
+main button { border-radius: 99px; }
+main :where(button:hover:not(:disabled)) { background: var(--ink); border-color: var(--ink); color: #fff; }
 main :where(button:disabled) { opacity: .45; cursor: default; }
 input { accent-color: var(--ink); }
 label { font-size: 16px; font-weight: 600; }
 @media (max-width: 699px) {
-  th, td { padding: 10px 8px; }
-  pre { padding: 16px var(--edge); margin-inline: calc(-1 * var(--edge)); font-size: 14px; }
+  th, td { padding: 11px 8px; }
+  pre { padding: 18px 20px; font-size: 14px; }
 }
 @media (max-width: 430px) { table { font-size: 15px; } th, td { padding-inline: 4px; } }
 @media print {
@@ -50,7 +51,7 @@ label { font-size: 16px; font-weight: 600; }
   h1, h2, h3, caption { break-after: avoid; }
   :where(main) h2 { font-size: 16pt; }
   aside, pre, figure, tr, .scroll { break-inside: avoid; }
-  pre { background: none; color: inherit; border: 1px solid; font-size: 9pt; margin-inline: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre { background: none; color: inherit; border: 1px solid; font-size: 9pt; white-space: pre-wrap; overflow-wrap: anywhere; }
   table { font-size: 9pt; } thead, figure { print-color-adjust: exact; }
-  .btn, main button, select { display: none; }
+  main .btn, main button, select { display: none; }
 }

@@ -1,17 +1,17 @@
 // Draws the link previews and the site icon with local Chrome, in the look of the site.
 // PNG encoding and rasterization vary by platform. The checked-in files are deployment inputs.
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
-import {createHash} from "node:crypto";
-import {readFileSync, writeFileSync} from "node:fs";
+import {writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {selection} from "../preview-v4/selection.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {pluginRuns} from "./plugin-runs.mjs";
 import {paperTitle} from "./audit.mjs";
+import {launchChrome} from "./driver.mjs";
 import {reports} from "./deepeval.mjs";
 import {homePage} from "./home/home.mjs";
-import {read, theme} from "./shell.mjs";
+import {change} from "./tool.mjs";
+import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const cards = {
@@ -23,42 +23,34 @@ const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
   "Usage: node compare/public-site/card.mjs --write " + Object.keys(cards).join("|"));
 
+// White, with the faint rings of an open test. Colour marks an answer.
 const frame = (subject, body, css = "") => `<!doctype html><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'">
 <style>${theme}
-body {width:1200px; height:630px; padding:40px 56px 44px; background:var(--paper); font-size:27px; line-height:1.3; display:flex; flex-direction:column; justify-content:space-between; font-variant-numeric:tabular-nums}
+body {position:relative; isolation:isolate; overflow:hidden; width:1200px; height:630px; padding:44px 64px 46px; font-size:26px; line-height:1.35; display:flex; flex-direction:column; justify-content:space-between; font-variant-numeric:tabular-nums}
+body::before {content:""; position:absolute; z-index:-1; inset:0; background:radial-gradient(circle at 250px 380px, #1a5a7a00 330px, #1a5a7a18 440px, #fff0 441px, #1a5a7a00 530px, #1a5a7a16 620px, #fff0 621px, #1a5a7a00 690px, #1a5a7a14 762px, #fff0 763px, #1a5a7a00 820px, #1a5a7a12 880px, #fff0 881px), conic-gradient(from 0deg at 250px 380px, #29c7ab00 30deg, #29c7ab40 56deg, #29c7ab00 73deg, #ff7a6600 107deg, #ff7a663a 122deg, #ff9c8000 150deg); mask-image:linear-gradient(90deg, #0000 26%, #000 80%)}
 header, footer, .row {display:flex; align-items:center; justify-content:space-between}
-header b {font-weight:900; font-size:52px; letter-spacing:-.045em; line-height:1}
-header span {margin:0 auto 0 26px; padding-top:9px; font-weight:600} header i {font-style:normal; font-weight:700; padding-top:9px}
-h1 {font-size:76px; line-height:.95; letter-spacing:-.042em}
-.stop {background:var(--hot); color:#fff; font-weight:900; letter-spacing:-.045em; line-height:1; padding:.14em .24em}
-${css}</style><header><b>ARCI</b><span>${subject}</span><i>arcievals.com</i></header>${body}`;
+header b {font-size:42px; font-weight:800; letter-spacing:-.05em; line-height:1} header .logo {width:52px; height:43px; margin-right:12px; vertical-align:-7px}
+header span {margin:0 auto 0 28px; padding-top:8px; font-weight:600; color:var(--soft)} header i {font-style:normal; font-weight:600; padding-top:8px}
+h1 {font-size:76px; line-height:1.02}
+footer {font-weight:600}
+${css}</style><header><b>${logo}</b><span>${subject}</span><i>arcievals.com</i></header>${body}`;
 
-// The picture on the first screen of the site: two versions, the same checks, one answer.
+// The first screen of the site at the size of a link preview: the same page, the same script, the same recorded test.
 function homeCard() {
-  const page = homePage();
-  const boards = [...page.matchAll(/<div class="k k\d (?:old|new)" data-v="\d">([\s\S]*?)<\/div>/g)].map(m => m[1]);
-  assert.equal(boards.length, 6);
-  assert.equal(boards.join("").split('class="x"').length - 1, 26);
-  const row = (name, total, list) => `<section><p><strong>${total}</strong><span>of 96<br>passed</span></p><h2>${name}</h2><div>${list.map(b => `<figure>${b}</figure>`).join("")}</div></section>`;
-  return frame("", `<h1>Know if your AI agent got worse before you ship it.</h1>
-<main><div>${row("Old version", 96, boards.slice(0, 3))}${row("New version", 70, boards.slice(3))}</div><b class="sign">STOP</b></main>`, `
-body {padding:34px 56px 40px}
-h1 {font-size:80px; max-width:1050px}
-main {display:flex; justify-content:space-between; align-items:end}
-section {display:grid; grid-template-columns:196px auto; column-gap:12px} section + section {margin-top:20px}
-section p {display:flex; align-items:end; gap:7px; font-weight:700; font-size:21px; line-height:1.02}
-section h2 {grid-column:1; font-size:24px; letter-spacing:-.02em; margin-top:4px} section div {grid-column:2; grid-row:1 / 3; display:flex; gap:20px}
-strong {font-weight:900; font-size:80px; line-height:.8; letter-spacing:-.05em}
-figure {display:flex; gap:3px; margin:0} .t i {display:block; width:21px; height:21px; margin-bottom:3px; background:var(--ink)}
-.t i.x {background:var(--hot); clip-path:polygon(22% 0,50% 28%,78% 0,100% 22%,72% 50%,100% 78%,78% 100%,50% 72%,22% 100%,0 78%,28% 50%,0 22%)}
-.sign {width:240px; height:240px; margin-bottom:-6px; display:grid; place-items:center; background:var(--hot); color:#fff; font-weight:900; font-size:76px; letter-spacing:-.045em;
-  clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}`);
+  return change(change(homePage(), "</head>", `<style>
+.hero {height:630px} .top {padding:40px 64px; justify-content:flex-start; gap:28px} .top nav, .dock, .key, .go, .say > p, #w3, #nu, #nd {display:none} .top::after {content:"arcievals.com"; padding-top:8px; font-size:26px; font-weight:600; color:var(--soft)}
+.brand {font-size:42px} .logo {width:52px; height:43px; margin-right:12px; vertical-align:-7px}
+.say {left:64px; top:112px; bottom:150px; width:600px} h1 {font-size:75px}
+.said {position:absolute; z-index:3; left:64px; bottom:48px; font-size:30px; line-height:1.35; font-weight:500} .said b {font-weight:650; color:var(--stop)}
+#trail {stroke-width:6} .miss {r:5.5px} #head {r:15px} #halo {r:32px} #origin {r:9px} .word {font-size:58px}
+main > section, .foot {display:none !important}</style></head>`), '<div class="dock" id="dock">',
+    '<p class="said">One real test: the old version passed all 96 task runs,<br>the new one 70 of 96. ARCI’s answer: <b>stop.</b></p><div class="dock" id="dock">');
 }
 
-// Three checks that passed and one that did not.
+// The mark of the site: evidence that reached an answer.
 function icon() {
-  return `<!doctype html><style>body {margin:0} svg {display:block; width:96px; height:96px}</style><svg viewBox="0 0 64 64"><path fill="#BFE3FF" d="M0 0h64v64H0z"/><path fill="#1B1DA8" d="M8 8h22v22H8zM34 8h22v22H34zM8 34h22v22H8z"/><path fill="#E8360A" d="M39 34l6 6 6-6 5 5-6 6 6 6-5 5-6-6-6 6-5-5 6-6-6-6z"/></svg>`;
+  return `<!doctype html><style>body {margin:0; background:transparent} svg {display:block; width:96px; height:96px}</style><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><rect width="64" height="64" rx="15" fill="#071c28"/><path stroke="#fff" stroke-width="6.5" d="M14 41c15 0 23-4 32-20"/><circle cx="14" cy="41" r="5.6" fill="#fff"/><circle cx="46" cy="20" r="9.4" fill="#5fe0c4"/></svg>`;
 }
 
 function selectionCard() {
@@ -91,12 +83,13 @@ function selectionCard() {
 ${row("All 24 settings", all)}${row("0.75× the margin", subset)}</main>
 <footer><div><strong>Selection study</strong><br>Confirmation and qualification pending</div>
 <div><strong>Mean launches per campaign</strong><br>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</div></footer>`, `
-h1 {font-size:70px}
-.line {display:grid; grid-template-columns:300px 190px 190px 250px 158px; align-items:center; height:78px; text-align:right; border-top:2px solid; background:#fff} .line b {font-weight:900; font-size:42px; letter-spacing:-.045em}
-.line > :last-child {padding-right:16px} .line > :first-child {text-align:left; font-weight:700; padding-left:16px}
-.labels {height:52px; background:none; border:0; font-size:23px; font-weight:600} .labels span:last-child {grid-column:4 / 6}
-.axis {position:relative; height:100%; margin-left:35px} .axis::before {content:""; position:absolute; left:50%; height:100%; border-left:2px solid}
-.axis div {position:absolute; top:calc(50% - 15px); left:50%; height:30px; background:var(--ink)} .negative .axis div {left:auto; right:50%; background:#fff; border:4px solid}
+h1 {font-size:66px}
+main {background:#fffffff0; border-radius:28px; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:0 28px; margin-inline:-28px}
+.line {display:grid; grid-template-columns:300px 190px 190px 250px 142px; align-items:center; height:78px; text-align:right; border-top:1px solid var(--line)} .line b {font-weight:550; font-size:42px; letter-spacing:-.045em}
+.line > :first-child {text-align:left; font-weight:600}
+.labels {height:56px; border:0; font-size:22px; font-weight:600; color:var(--soft)} .labels span:last-child {grid-column:4 / 6}
+.axis {position:relative; height:100%; margin-left:35px} .axis::before {content:""; position:absolute; left:50%; height:100%; border-left:1.5px solid var(--rim)}
+.axis div {position:absolute; top:calc(50% - 14px); left:50%; height:28px; border-radius:4px; background:var(--ink)} .negative .axis div {left:auto; right:50%; background:#fff; border:3px solid}
 footer {font-size:22px} footer div + div {text-align:right}`);
 }
 
@@ -109,23 +102,23 @@ function researchCard() {
   const x = round => 90 + (round - 1) * 82, y = score => 262 - score * 4;
   const line = rounds.map(row => x(row.round) + "," + y(row.block)).join(" ");
   return frame("Research", `<h1>Why ARCI blocked a plugin change</h1>
-<svg viewBox="0 0 1088 310">${[0,20,40,60].map(score => `<text x="66" y="${y(score) + 8}" text-anchor="end">${score}</text>
+<main><svg viewBox="0 0 1088 310">${[0,20,40,60].map(score => `<text x="66" y="${y(score) + 8}" text-anchor="end">${score}</text>
 <path d="M90 ${y(score)}H1000" ${score === threshold ? 'stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"' : ""}/>`).join("")}
 <polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}"/><polyline points="${line}"/>
 ${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 14 : 8}"/><text x="${x(row.round)}" y="300" text-anchor="middle">${row.round}</text>`).join("")}
 <text x="100" y="${y(threshold) - 14}" class="big">Stop at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
-</svg>
+</svg></main>
 <footer><strong>One recorded Claude Code comparison</strong><span>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</span></footer>`, `
-h1 {font-size:66px} svg {width:1088px} svg text {fill:var(--ink); font:600 24px var(--sans)} svg .big {font-weight:900; font-size:38px; letter-spacing:-.03em; paint-order:stroke; stroke:var(--paper); stroke-width:12px}
-svg path {stroke:var(--ink); stroke-width:1.5} polygon {fill:var(--warm)} polyline {fill:none; stroke:var(--hot); stroke-width:8} circle {fill:var(--hot); stroke:var(--paper); stroke-width:3}`);
+h1 {font-size:62px} main svg {display:block; width:1072px} main svg text {fill:var(--soft); font:600 23px var(--sans)} main svg .big {fill:var(--ink); font-weight:600; font-size:36px; letter-spacing:-.03em; paint-order:stroke; stroke:#fff; stroke-width:12px}
+main svg path {stroke:var(--line); stroke-width:1.5} main svg path[stroke-dasharray] {stroke:var(--ink); stroke-width:3} polygon {fill:var(--red); opacity:.16} polyline {fill:none; stroke:var(--red); stroke-width:7; stroke-linejoin:round; stroke-linecap:round} main circle {fill:var(--red); stroke:#fff; stroke-width:3}`);
 }
 
 function auditCard() {
   return frame("Working paper", `<main class="row"><h1>${paperTitle.replace("Terminal-Bench 2.0", '<span style="white-space:nowrap">Terminal-Bench 2.0</span>')}</h1>
 <div><strong>72 submissions</strong><div class="grid">${"<i></i>".repeat(72)}</div>five attempts per task</div></main>
 <footer><span>32,040 attempts across 89 tasks</span><span>2,556 comparisons</span></footer>`, `
-h1 {width:660px; font-size:70px} main > div {width:350px; font-size:24px} strong {font-size:38px; font-weight:900; letter-spacing:-.035em}
-.grid {display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; margin:12px 0 10px} .grid i {aspect-ratio:1; background:var(--ink)} footer {font-weight:600}`);
+h1 {width:650px; font-size:70px} main > div {width:350px; font-size:24px} strong {font-size:36px; font-weight:550; letter-spacing:-.035em}
+.grid {display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; margin:12px 0 10px} .grid i {aspect-ratio:1; border-radius:27%; background:var(--ink)}`);
 }
 
 function deepevalCard() {
@@ -138,9 +131,9 @@ function deepevalCard() {
   }
   return frame("Guide", `<main class="row"><div><h1>Compare two DeepEval runs</h1><p>Which tests changed?</p></div>${sheet("baseline", 0)}${sheet("candidate", 20)}</main>
 <footer><span>A made-up example. The second file fails by design.</span></footer>`, `
-main > div {flex:none; width:520px} h1 {font-size:80px} main > div p {margin-top:20px; font-size:34px} article {width:246px; font-weight:600; font-size:24px; white-space:nowrap} article strong {font-weight:900; font-size:66px; letter-spacing:-.05em; line-height:1}
-.grid {display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin:12px 0} .grid i {aspect-ratio:1; background:var(--ink)}
-.bad i {background:var(--hot); clip-path:polygon(22% 0,50% 28%,78% 0,100% 22%,72% 50%,100% 78%,78% 100%,50% 72%,22% 100%,0 78%,28% 50%,0 22%)}`);
+main > div {flex:none; width:520px} h1 {font-size:78px} main > div p {margin-top:22px; font-size:32px; color:var(--soft)} article {width:240px; font-weight:600; font-size:23px; white-space:nowrap} article strong {font-weight:500; font-size:66px; letter-spacing:-.05em; line-height:1}
+.grid {display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin:12px 0} .grid i {aspect-ratio:1; border-radius:50%; background:var(--pale-ship); color:var(--ship); display:grid; place-items:center; font:700 22px/1 var(--sans)} .grid i::before {content:"✓"}
+.bad i {background:var(--red); color:#fff; font-size:28px} .bad i::before {content:"×"}`);
 }
 
 function calculatorCard() {
@@ -151,33 +144,28 @@ function calculatorCard() {
   return frame("Test size calculator", `<main class="row"><h1>How many runs do I need to catch a drop?</h1>
 <div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>Projected to catch the drop about 94 times in 100</p></div></main>
 <footer><span>If nothing changed: CI red in 0 of 20,000 simulated campaigns</span></footer>`, `
-h1 {width:600px; font-size:86px} main > div {width:430px; background:#fff; padding:28px; font-size:25px} .n {margin-top:14px} strong {font-weight:900; font-size:120px; letter-spacing:-.055em; line-height:.9}
-.bar {height:30px; border:3px solid; margin:16px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--hot)}`);
+h1 {width:590px; font-size:82px} main > div {width:440px; border-radius:28px; background:#fffffff2; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:32px 34px; font-size:24px} .n {margin-top:14px} strong {font-weight:500; font-size:118px; letter-spacing:-.06em; line-height:.95}
+.bar {height:26px; border-radius:9px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line); margin:18px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--red)}`);
 }
 
 const [target, draw] = cards[name];
 const [width, height] = name === "icon" ? [96, 96] : [1200, 630];
 
-// Reuse the pinned local headless driver. No checkout, download or HTTP server.
-const driver = execFileSync("git", ["show", "e6128e197d66edfaae823a00af3dce7919d8cc77:dev/cdp.mjs"], {
-  cwd: file("../../"), windowsHide:true,
-  env:{...process.env, GIT_NO_LAZY_FETCH:"1", GIT_NO_REPLACE_OBJECTS:"1"}
-});
-assert.equal(createHash("sha256").update(driver).digest("hex"),
-  "9a18ae3d3f1d55be910f938e1686b59ccbe8bdd1705876911dee122ade573120");
-const {launchChrome} = await import("data:text/javascript;base64," + driver.toString("base64"));
 const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
 try {
   const page = await browser.newPage();
   await page.setViewport({width, height, dpr:1});
   await page.send("Network.setBlockedURLs", {urls:["http://*", "https://*"]});
+  await page.emulate({reducedMotion:"reduce"}); // the finished picture, not the start of the animation
   await page.goto("data:text/html;base64," + Buffer.from(draw()).toString("base64"));
   await page.evaluate(async icon => {
     await document.fonts.ready;
-    if (!icon && ![...document.fonts].some(f => f.family.includes("Libre Franklin") && f.status === "loaded")) throw Error("Missing font");
+    if (!icon && ![...document.fonts].some(f => f.family.includes("Red Hat Display") && f.status === "loaded")) throw Error("Missing font");
+    await new Promise(done => setTimeout(done, icon ? 0 : 400));
     for (const element of document.querySelectorAll("body *")) {
       const box = element.getBoundingClientRect();
-      if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName + " " + element.textContent.slice(0, 40));
+      if (!box.width || element.closest(".stage, .skip")) continue; // the light runs past the edge on purpose
+      if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName + " " + Math.round(box.right) + "×" + Math.round(box.bottom) + " " + element.textContent.trim().slice(0, 40));
     }
   }, name === "icon");
   await page.frames(2);

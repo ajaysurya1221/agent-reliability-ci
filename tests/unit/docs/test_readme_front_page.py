@@ -133,17 +133,17 @@ def test_first_screen_fits_200_words() -> None:
     assert count_words(screen) <= 200
     assert "Know if your AI agent got worse before you ship it" in screen
     assert "both versions on the same tasks" in screen
-    assert "ship, stop or not enough evidence yet" in screen
+    assert "ship, stop or can\u2019t tell yet" in screen
     assert {
         CONTACT,
         "https://www.linkedin.com/in/ajay-surya-senthilrajan/",
         "https://arcievals.com/compare/",
         STUDY,
-        "https://raw.githubusercontent.com" + REPO + "main/docs/assets/demo.gif",
+        "https://raw.githubusercontent.com" + REPO + "main/docs/assets/front-light.svg",
     } <= set(urls(screen))
 
 
-def test_the_recording_says_what_the_saved_runs_say() -> None:
+def test_the_picture_says_what_the_saved_runs_say() -> None:
     folder = ROOT / "examples/outcomes/order-desk"
     passed: list[int] = []
     for run, checks in (("run-1", 96), ("run-2", 480)):
@@ -154,11 +154,18 @@ def test_the_recording_says_what_the_saved_runs_say() -> None:
             passed.append(outcomes.count("pass"))
     assert passed == [96, 70, 480, 428]
     front = README.read_text("utf-8")
-    (alt,) = re.findall(r"!\[([^\]]+)\]\([^)]+demo\.gif\)", front)
-    assert f"passes all {passed[0]} checks" in alt and f"passes {passed[1]}" in alt
-    assert f"all {passed[2]} checks and the smaller one {passed[3]}" in alt
-    assert "ARCI says stop" in alt and "ARCI says not enough evidence yet" in alt
+    (alt,) = re.findall(r'front-light\.svg" alt="([^"]+)"', front)
+    assert f"passed all {passed[0]} task runs" in alt and f"passed {passed[1]}" in alt
+    assert "ARCI says stop" in alt
+    assert f"passed all {passed[0]} checks and the 4B model {passed[1]}" in front
+    assert f"passed {passed[3]} of {passed[2]} checks and the 12B model all {passed[2]}" in front
     assert "made-up orders" in front and "the answer was INCONCLUSIVE" in front
+    # The lettering in the picture is outlines, so its title carries the same numbers.
+    for mode in ("light", "dark"):
+        picture = (ASSETS / f"front-{mode}.svg").read_text("utf-8")
+        (title,) = re.findall(r"<title[^>]*>([^<]+)</title>", picture)
+        assert f"{passed[0]} of {passed[0]}, the new one {passed[1]} of {passed[0]}" in title
+        assert not re.search(r"<script|href=|url\((?!#)", picture), "It asks for nothing"
 
 
 def test_first_command_and_routes() -> None:

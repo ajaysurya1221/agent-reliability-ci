@@ -66,7 +66,7 @@ ${header("/research/")}
 <div class="band">
 <div>
 <h1>How reliable are AI agent tests?</h1>
-<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was 14.58%.</p>
+<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was <strong>14.58%</strong>.</p>
 <p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.11.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
@@ -76,7 +76,7 @@ ${header("/research/")}
 <figure>
 <figcaption>Pass rates across 72 submissions</figcaption>
 ${auditViews(submissions).histogram()}
-<p>Each square is one submission on 89 tasks. From <a href="${audit}">${paperTitle}</a>, a working paper.</p>
+<p>Each square is one submission on 89 tasks. The chart shows overall scores, not how often repeats disagreed. From <a href="${audit}">${paperTitle}</a>, a working paper.</p>
 </figure>
 </div>
 <div class="contents" role="navigation" aria-label="Research index">

@@ -23,7 +23,7 @@ const opening = `<div class="band">
     <p>Open the results of the old version and the new version. ARCI matches them task by task and shows what changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open two result files</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
-    <small>Two JSONL files. They stay on your computer. No account.</small>
+    <small>Two JSONL files, or one decision.json from the command line. They stay on your computer. No account.</small>
    </div>
   </div>
   `;
@@ -56,19 +56,19 @@ const words = [
     '(sensitive === 1 ? " changes comes" : " changes come") + " down to one pass. One lucky run or one wrong grade could explain each. " : "") +\n      "None of this proves the new version is worse.");'],
   ["`${trials / comparison.roundCount} tasks · ", '`${trials === comparison.roundCount ? "1 task" : trials / comparison.roundCount + " tasks"} · '],
   ['" had a candidate failure."', '" failed with the new version."'],
+  ["' more / month' : ' saved / month'", "' more a month' : ' a month in projected savings'"],
   ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
 ];
 // The picture people download from the share dialog follows the site's colours.
 const picture = [
-  ['"px Inter, sans-serif"', `"px 'Libre Franklin', sans-serif"`],
-  ["g.roundRect(x, y, w, h, radius)", "g.rect(x, y, w, h)"],
-  ['const blue = "#135ad5", ink = "#101b33", quiet = "#475569", orange = "#b23e0b";', 'const blue = "#1B1DA8", ink = blue, quiet = blue, orange = "#E8360A";'],
-  ['g.fillStyle = "#f6f9ff";', 'g.fillStyle = "#BFE3FF";'],
-  ['line("ARCI", 135, 88, 38, 790, ink);', 'line("ARCI", 62, 88, 44, 900, ink);'],
-  ['rect(64, 321, 1072, 91, "#e3edff");', 'rect(64, 321, 1072, 91, "#ffffff");'],
-  ['orange : change > 0 ? blue : "#dde5f0", 6)', 'orange : change > 0 ? blue : "#ffffff")'],
-  ['change ? "#ffffff" : "#64748b"', 'change ? "#ffffff" : ink'],
-  ['rect(64, 507, 1072, 2, "#d8e1ef", 1);', 'rect(64, 507, 1072, 3, ink);']
+  ['"px Inter, sans-serif"', `"px 'Red Hat Display', sans-serif"`],
+  ['const blue = "#135ad5", ink = "#101b33", quiet = "#475569", orange = "#b23e0b";', 'const blue = "#007a66", ink = "#0a2230", quiet = "#4d6270", orange = "#d8323c";'],
+  ['g.fillStyle = "#f6f9ff";', 'g.fillStyle = "#ffffff";'],
+  ['line("ARCI", 135, 88, 38, 790, ink);', 'line("ARCI", 62, 88, 44, 800, ink);'],
+  ['rect(64, 321, 1072, 91, "#e3edff");', 'rect(64, 321, 1072, 91, "#f1f6f7", 22);'],
+  ['orange : change > 0 ? blue : "#dde5f0", 6)', 'orange : change > 0 ? blue : "#e9f0f2", 8)'],
+  ['change ? "#ffffff" : "#64748b"', 'change ? "#ffffff" : quiet'],
+  ['rect(64, 507, 1072, 2, "#d8e1ef", 1);', 'rect(64, 507, 1072, 2, "#d8e1e5", 1);']
 ];
 
 function program(source, routes) {
