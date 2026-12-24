@@ -32,6 +32,13 @@ It is embedded. No page asks another server for anything, and there are no analy
 
 ## Home page
 
+The first screen is a claim across the page, both recorded versions as large as the window allows, and the
+answer beside them. The size of one square, `--c` in [style.css](home/style.css), comes from the width and the
+height of the window, so both versions stay in view on a laptop. The three answers and the example command
+come before the detailed test. Inner pages open with the same
+full-width heading, except where a chart stands beside it, and commands in the guides
+run the full width so that long lines stay whole.
+
 [home.mjs](home/home.mjs) draws every square from the recorded results in
 [examples/outcomes/order-desk](../../examples/outcomes/order-desk/) and the requests in
 `examples/langchain_quickstart/tasks.jsonl`. It stops if a number in the copy and the recording
@@ -128,7 +135,7 @@ node compare/public-site/clip.mjs SITE/index.html docs/assets/demo.gif demo
 ```
 
 `SITE` is the build output. The script moves the page's clock by hand, so a slow machine does not
-change the pace. Two recordings of the same page can still differ in a few pixels. Use `terminal` in
+change the pace. The window is 836 px wide, which keeps the squares and the sign large on a phone. Two recordings of the same page can still differ in a few pixels. Use `terminal` in
 place of `demo` to film the command example. Look at the first frame, both answers and the last
 frame before committing a new file.
 
