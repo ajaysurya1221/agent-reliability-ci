@@ -9,7 +9,9 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 
 The first command emits the complete static site. Two builds are byte-identical. The second
 serves the thirteen pages on loopback, blocks outside requests and tests six viewport widths
-from 320 to 1440 px with a disposable Chrome profile. It takes about two minutes. The browser
+from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
+at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
+is cut off. It takes about two and a half minutes. The browser
 driver comes from the same pinned Git history as the Compare tests. The Linux CI job runs both.
 
 ## What is where

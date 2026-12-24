@@ -380,29 +380,54 @@ $("dots").onclick = (e) => {
 };
 let which = 1;
 const turn = (d) => show(ORDER[(ORDER.indexOf(which) + d + 26) % 26]);
+// The recorded steps of one failure, as list items for the old and the new version.
+function rows(k) {
+  const [, o, n] = DATA.fails[k],
+    why = KIND[kind(DATA.fails[k])][1],
+    wide = Math.max(o.length, n.length + 1),
+    list = (steps, bad) =>
+      steps
+        .map((s, j) => {
+          const [a, b] = words(s),
+            wrong = bad && j === steps.length - 1;
+          return `<li class="${wrong ? "bad" : s[4] ? "forced" : ""}"><b>${nb(a)}</b><em>${nb(b)}</em><code>${call(s)}</code></li>`;
+        })
+        .join("");
+  return {wide, html:[list(o), list(n, true) + `<li class="note" style="grid-column:span ${wide - n.length}">${why}</li>`]};
+}
+function fill(lists, k) {
+  const {wide, html} = rows(k);
+  lists.forEach((ol, i) => {
+    ol.style.setProperty("--n", wide);
+    ol.innerHTML = html[i];
+  });
+}
+// Room for the longest failure, measured in a hidden copy, keeps the buttons in place between failures.
+function reserve() {
+  const runs = document.querySelector(".runs"),
+    copy = runs.cloneNode(true);
+  runs.style.removeProperty("--room");
+  if (innerWidth < 1180) return;
+  for (const e of copy.querySelectorAll("[id]")) e.removeAttribute("id");
+  copy.removeAttribute("aria-live");
+  copy.setAttribute("aria-hidden", "true");
+  copy.style.cssText = `position:absolute;visibility:hidden;width:${runs.offsetWidth}px`;
+  runs.parentNode.append(copy);
+  const lists = [...copy.querySelectorAll("ol")];
+  const most = Math.max(...ORDER.map((k) => (fill(lists, k), copy.offsetHeight)));
+  copy.remove();
+  runs.style.setProperty("--room", most + "px");
+}
 function show(k) {
   which = k;
-  const [i, o, n, os, ns, finished] = DATA.fails[which],
-    why = KIND[kind(DATA.fails[which])][1],
-    wide = Math.max(o.length, n.length + 1);
+  const [i, , , os, ns, finished] = DATA.fails[which];
   $("count").textContent = `Failure ${ORDER.indexOf(which) + 1} of 26`;
   $("ask").innerHTML = nb(`“${DATA.ask[i >> 2]}”`);
   $("cond").textContent = COND[i & 3];
   $("ot").textContent = `Passed in ${os} seconds`;
   $("nt").textContent = finished ? `Finished in ${ns} seconds with a wrong result` : `Failed after ${ns} seconds`;
-  $("reason").textContent = why;
-  const list = (steps, bad) =>
-    steps
-      .map((s, j) => {
-        const [a, b] = words(s),
-          wrong = bad && j === steps.length - 1;
-        return `<li class="${wrong ? "bad" : s[4] ? "forced" : ""}"><b>${nb(a)}</b><em>${nb(b)}</em><code>${call(s)}</code></li>`;
-      })
-      .join("");
-  $("ol").style.setProperty("--n", wide);
-  $("nl").style.setProperty("--n", wide);
-  $("ol").innerHTML = list(o);
-  $("nl").innerHTML = list(n, true) + `<li class="note" style="grid-column:span ${wide - n.length}">${why}</li>`;
+  $("reason").textContent = KIND[kind(DATA.fails[which])][1];
+  fill([$("ol"), $("nl")], which);
   for (const b of $("dots").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.k === which);
 }
 $("prev").onclick = () => turn(-1);
@@ -764,6 +789,7 @@ function stills() {
 }
 layout();
 show(1);
+reserve();
 build(true);
 stills();
 refresh(true);
@@ -774,6 +800,7 @@ addEventListener("resize", () => {
   clearTimeout(timer);
   timer = setTimeout(() => {
     layout();
+    reserve();
     build(true);
     stills();
     refresh(false);
@@ -782,6 +809,7 @@ addEventListener("resize", () => {
 document.fonts &&
   document.fonts.ready.then(() => {
     fit();
+    reserve();
     if (!playing) {
       layout();
       draw();

@@ -1,5 +1,6 @@
 // Build arcievals.com from verified sources. Only the explicit outputs below are deployed.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {writeFileSync, mkdirSync, readFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -248,7 +249,7 @@ files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404"
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png"], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
 files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
@@ -332,6 +333,13 @@ for (const [path, source] of pages) {
   files.set(path + "index.html", html);
 }
 assert.equal(pages.size, 13);
+// Browsers keep a tab icon for weeks. Its address names the picture, so a changed icon is asked for again.
+const icon = '<link rel="icon" href="/favicon.png', print = createHash("sha256").update(files.get("/favicon.png")).digest("hex").slice(0, 8);
+for (const [file, contents] of files) {
+  if (!file.endsWith(".html")) continue;
+  if (file === audit + "index.html") assert(contents.includes('<link rel="icon" href="data:image/png;base64,' + files.get("/favicon.png").toString("base64")));
+  else files.set(file, change(contents, icon + '">', icon + "?" + print + '">'));
+}
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);

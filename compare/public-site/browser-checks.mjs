@@ -9,6 +9,7 @@ import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
 import {launchChrome} from "./driver.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
+import {checkLayout} from "./layout-checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
 
@@ -27,6 +28,7 @@ const routes = Object.keys(inventory).filter(name => name.endsWith("index.html")
   .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
+html.set("/404.html", readFileSync(join(root, "404.html")));
 // Only serve reviewed route HTML and packaged assets. Never turn a request path
 // into a filesystem read, or follow symlinks out of the staged directory.
 const mediaTypes = new Map([
@@ -695,6 +697,7 @@ try {
   console.log("Verified offline audit controls and sibling downloads.");
   await checkResearchNavigation(page, origin);
   await checkPaper(page,origin,routes);
+  await checkLayout(browser,origin,routes);
 } finally {
   server.close();
   await browser?.close();
