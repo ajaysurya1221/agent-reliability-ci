@@ -452,6 +452,12 @@ for (const [file, contents] of files) {
       "Missing local destination " + file + " → " + target.pathname);
   }
 }
+// Cloudflare names the type of most files by their ending. It sends none for these, and a crawler then has to guess.
+for (const path of files.keys()) {
+  if (/\.(?:html|png|gif|csv|json|xml|txt|md|pdf)$/.test(path) || /^\/_(?:headers|redirects)$/.test(path)) continue;
+  assert.match(path, /\.(?:bib|jsonl|py)$|^\/(?:LICENSE|NOTICE)$/, "Say how to serve " + path);
+  files.set("/_headers", files.get("/_headers") + path + "\n  Content-Type: text/plain; charset=utf-8\n");
+}
 const out = prepare(process.argv[2]);
 for (const [path, contents] of files) {
   assert.match(path, /^\/[a-zA-Z0-9_/-]+(?:\.[a-z]+)?$/);
