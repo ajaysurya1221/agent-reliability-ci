@@ -46,11 +46,15 @@ const columns = [
     ["/guides/compare-deepeval-results/", "Compare DeepEval results"],
     ["/guides/llm-switching-costs/", "What switching models costs"]
   ]],
-  ["Tools and research", [
+  ["Tools", [
     ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
-    ["/plan/calculator/", "Test size calculator"], ["/research/", "Research"],
-    ["/research/agent-evaluation-audit/", "Agent evaluation audit"],
-    ["/case-studies/evaluation-coverage/", "Case study: 371 to 408"],
+    ["/plan/calculator/", "How many eval runs?"]
+  ]],
+  ["Research", [
+    ["/research/", "All research"],
+    ["/research/missing-grades/", "When missing grades undo a win"],
+    ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
+    ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"],
     ["/evidence/low-disagreement/", "When two versions rarely differ"]
   ]],
   ["The project", [

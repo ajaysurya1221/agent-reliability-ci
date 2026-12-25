@@ -26,7 +26,7 @@ const archive = {
   member_sha256: pins.MEMBER, records: 144, distinct_issues: 48
 };
 export const headline = "Why did OpenHands resolve 37 more issues on SWE-bench Verified?";
-export const title = "OpenHands on SWE-bench Verified — 37 more issues resolved | ARCI";
+export const title = "OpenHands on SWE-bench Verified: 37 more issues resolved | ARCI";
 export const imageAlt = "OpenHands resolved 371 of 500 issues in April and 408 in June. On the 452 issues submitted in both runs, each resolved 371. The other 37 came from issues with no April submission.";
 export const description = "Both OpenHands runs resolved 371 of 452 issues with submissions in common. Reproduce the 37 extra resolutions on SWE-bench Verified from the two public reports.";
 export const date = "2026-12-23"; // First public record of this study in ARCI PR #107.

@@ -17,13 +17,13 @@ const title = "Compare two AI agent test runs in your browser | ARCI";
 // One ending for every page title.
 const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
   ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
-const description = "Open the results of your old and new version. See whether the average really moved, which tasks changed and which grades are missing. The files stay on your computer.";
+const description = "Open the results of your old and new version. See if the average really moved, which tasks changed and which grades are missing. Files stay on your computer.";
 
 // The page opens on the tool. The worked example comes second.
 const opening = `<div class="band">
    <h1>Is the new version really better?</h1>
    <div class="deck">
-    <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers better, worse or cannot tell. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
+    <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers “better”, “worse” or “cannot tell”. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
     <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
@@ -32,8 +32,8 @@ const opening = `<div class="band">
   `;
 const after = `<section class="after" aria-label="After the comparison">
    <div><h2>Missing grades can undo a win</h2>
-    <p>We compared 2,016 pairs of public Terminal-Bench submissions. Only 2.3% of the runs had no grade. Leave those out, and 1,330 pairs have a clear winner. In 146 of them, 1 in 9, the missing grades could undo it.</p>
-    <p><a href="${github}/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions" target="_blank" rel="noopener noreferrer">See how we counted</a></p></div>
+    <p>We compared 2,016 pairs of public Terminal-Bench submissions. Just 2.3% of the runs we counted had no grade. Leave those out, and 1,330 pairs have a clear winner. In 146 of them, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three submissions with the most gaps, it is 1&nbsp;in&nbsp;15.</p>
+    <p><a href="/research/missing-grades/" data-leaves>See how we counted</a></p></div>
    <div><h2>Then test the change itself</h2>
     <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks whether the pass rate fell by more than you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>

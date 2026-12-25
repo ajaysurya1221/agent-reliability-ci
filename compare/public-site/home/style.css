@@ -872,6 +872,56 @@ code {
 .also b {
   color: var(--ink);
 }
+/* one dot is one clear win between two submissions */
+.wins {
+  display: block;
+  width: 100%;
+  margin-top: clamp(36px, 4vw, 64px);
+}
+.next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 34em) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px clamp(28px, 4vw, 72px);
+  margin-top: 26px;
+}
+.wins-key {
+  font-weight: 600;
+}
+.wins-key span {
+  display: block;
+  white-space: nowrap;
+}
+.wins-key span::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.wins-key span + span::before {
+  background: var(--rim);
+}
+@media (max-width: 1099px) {
+  .next {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .next .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 699px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .next .btn {
+    grid-column: 1;
+  }
+}
 .lim {
   display: grid;
   grid-template-columns: 1fr 1fr;

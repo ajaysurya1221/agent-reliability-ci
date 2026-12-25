@@ -24,12 +24,13 @@ sys.path.insert(0, str(HERE))
 
 import run  # noqa: E402
 
-from arci.compare.bounds import lower, upper  # noqa: E402
+from arci.compare.bounds import TOUCH, lower, upper  # noqa: E402
 
 PAGE = run.ROOT / "docs/results/compare-check.md"
 RESEARCH = "../../research/compare-check"
 REPO = "https://github.com/ajaysurya1221/agent-reliability-ci"
 SIDE = Fraction(1, 40)
+FEW = 10
 # The counts of the first registered run, on commit 023474b2.
 FIRST_RUN = "9ca8239dc3b89b46e5ad967e9a33037b9df1b6f15308553c00bb9d1793c78dcc"
 METHODS = ("main", "plain", "strict")
@@ -39,9 +40,9 @@ METHODS = ("main", "plain", "strict")
 
 
 def _settled(worst: Sequence[Fraction], best: Sequence[Fraction]) -> str:
-    if lower(worst) > 0:
+    if lower(worst) > TOUCH:
         return "better"
-    return "worse" if upper(best) < 0 else "cannot tell"
+    return "worse" if upper(best) < -TOUCH else "cannot tell"
 
 
 def _by_chance(changes: Sequence[int]) -> Fraction:
@@ -61,9 +62,13 @@ def _by_chance(changes: Sequence[int]) -> Fraction:
 
 def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
     """What three ways of treating missing grades say about every pair of submissions."""
-    counts = Counter[str]()
+    counts, decided = Counter[str](), hashlib.sha256()
     every = "".join(text for tests in marks.values() for text in tests.values())
     counts["runs"], counts["runs without a grade"] = len(every), every.count("E")
+    lost_by = {name: "".join(tests.values()).count("E") for name, tests in marks.items()}
+    many = {name for name, tests in marks.items() if lost_by[name] > len(tests) / 2}
+    counts["submissions"], counts["over a tenth missing"] = len(marks), len(many)
+    counts["over a tenth missing, runs without a grade"] = sum(lost_by[name] for name in many)
     for first, second in combinations(sorted(marks), 2):
         counts["pairs"] += 1
         pairs = [(old, marks[second][name]) for name, old in marks[first].items()]
@@ -82,8 +87,30 @@ def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
             if old != "EEEEE" and new != "EEEEE"
         ]
         ignored = _settled(graded, graded)
-        counts["ignored, settled"] += ignored != "cannot tell"
-        counts["ignored, settled, could be undone"] += ignored not in ("cannot tell", word)
+        clear, undone = ignored != "cannot tell", ignored not in ("cannot tell", word)
+        counts["ignored, settled"] += clear
+        counts["ignored, settled, could be undone"] += undone
+        fails = [Fraction(new.count("P") - old.count("P"), 5) for old, new in pairs]
+        as_fails = _settled(fails, fails)
+        counts["undone, same winner if missing is a fail"] += undone and as_fails == ignored
+        if undone:
+            # Every gap goes against the winner. Can the other side win, or at least be ahead?
+            against = [Fraction(x, 5) for x in (worst if ignored == "better" else best)]
+            counts["undone, other winner"] += _settled(against, against) != "cannot tell"
+            lead = sum(against) if ignored == "better" else -sum(against)
+            counts["undone, other side could be ahead"] += lead < 0
+        counts["ignored, a test left out"] += len(graded) < len(pairs)
+        counts["ignored, most tests left out"] = max(
+            counts["ignored, most tests left out"], len(pairs) - len(graded)
+        )
+        decided.update(f"{first},{second},{ignored},{word},{as_fails}\n".encode())
+        for part, member in (
+            ("without the over a tenth", not many & {first, second}),
+            ("at most 10 missing each", max(lost_by[first], lost_by[second]) <= FEW),
+        ):
+            counts[f"{part}, pairs"] += member
+            counts[f"{part}, settled"] += member and clear
+            counts[f"{part}, could be undone"] += member and undone
         if _by_chance(worst) <= SIDE or _by_chance([-change for change in best]) <= SIDE:
             counts["usual paired test, settled"] += 1
         passes = [sum(side.count("P") for side in half) for half in zip(*pairs, strict=True)]
@@ -93,6 +120,8 @@ def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
         if (rates[1] - rates[0]) * (passes[1] - passes[0]) < 0:
             counts["rate and passes disagree"] += 1
             counts["rate and passes disagree, settled"] += word != "cannot tell"
+    # The website counts again in JavaScript. One number shows that all pairs agree.
+    counts["fingerprint of all pairs"] = int(decided.hexdigest()[:12], 16)
     return dict(sorted(counts.items()))
 
 
@@ -207,6 +236,37 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
             ["counted both ways, as `arci compare` does", f"{settled:,}"],
         ],
     )
+    over = {3: "Three"}[pairs["over a tenth missing"]]
+    none = {0: "none"}[pairs["undone, other winner"]]
+    uneven = _table(
+        ["Submissions compared", "Pairs", "Clear winners, gaps left out", "Could be undone"],
+        [
+            [
+                name,
+                f"{pairs[whole]:,}",
+                f"{pairs[clear]:,}",
+                f"{pairs[lost]}, 1 in {round(pairs[clear] / pairs[lost])}",
+            ]
+            for name, whole, clear, lost in (
+                (
+                    f"All {pairs['submissions']}",
+                    "pairs",
+                    "ignored, settled",
+                    "ignored, settled, could be undone",
+                ),
+                *(
+                    (label, f"{part}, pairs", f"{part}, settled", f"{part}, could be undone")
+                    for label, part in (
+                        ("Without those three", "without the over a tenth"),
+                        (
+                            f"At most {FEW} of 445 grades missing on each side",
+                            "at most 10 missing each",
+                        ),
+                    )
+                ),
+            )
+        ],
+    )
     counted = {name: results[name] for name in ("public", "hidden", "cells")}
     if hashlib.sha256(json.dumps(counted, sort_keys=True).encode()).hexdigest() != FIRST_RUN:
         raise ValueError("the second run differs from the first: say on the page where and why")
@@ -259,25 +319,38 @@ not decide. **They fool `arci compare` too.** False winners when nothing changed
 
 These are {pairs["pairs"]:,} pairs of public submissions with 89 tests each and five runs per test,
 from the [table of an earlier review](../../research/independent-review-2026-12/data/). The table holds
-75 submissions, and 64 of them count here. Three have a test with fewer than five runs, and eight were
-graded with other versions of the tests. Two have more than five runs on some tests, and their first
-five count.
+75 submissions, and 64 of them count here. Three ran each test only once. In eight, the checksum of at
+least one test differs from the usual one. Two have more than five runs on some tests, and their first
+five count. When missing grades are ignored, a test that one side has no grade for is left out. That is
+at most {pairs["ignored, most tests left out"]} of the 89.
 
-**Only {gaps} of the runs have no grade, and they could undo {undone} of the
+**Only {gaps} of these runs have no grade, and they could undo {undone} of the
 {pairs["ignored, settled"]:,} clear winners that you get when you leave them out. That is 1 in
 {round(pairs["ignored, settled"] / undone)}.** Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use
 the range of `arci compare`. No other tool was run.
 
 {real}
 
-- In {opposite} pairs the pass rate of the graded runs and the number of passes point in opposite
-  directions. `arci compare` settles {pairs["rate and passes disagree, settled"]} of them.
+- In {opposite} pairs, dividing all passes by all graded runs puts a different submission ahead than
+  counting the passes does. `arci compare` settles {pairs["rate and passes disagree, settled"]} of them.
 - The usual exact paired test, with missing grades at their worst, settles {usual:,} pairs. That is
-  {usual - settled} more. It is exact for "nothing changed on any test". It is not proven for "the
-  average did not move", when some tests improve and others get worse.
+  {usual - settled} more. It is exact when no test behaves differently, so that OLD and NEW could be
+  exchanged within each test. It is not proven when only the average did not move, because some tests
+  improved and others got worse.
 
-The counts of pairs were known before the registration. They describe the submissions as published, and they
-are not a ranking of the agents. A benchmark can have its own rule for runs without a grade, such as
+**The gaps are uneven.** {over} of the {pairs["submissions"]} submissions each lack more than a tenth of their grades.
+Together they hold {pairs["over a tenth missing, runs without a grade"]} of the {pairs["runs without a grade"]} missing grades. Without them, fewer winners could be undone:
+
+{uneven}
+
+**Undone means undecided.** However the gaps are filled, the other side becomes the clear winner in {none} of the
+{undone} pairs. In {pairs["undone, other side could be ahead"]} of them it could be ahead. In the other {undone - pairs["undone, other side could be ahead"]} the winner stays ahead however the gaps are filled, but no longer clearly if all of them go against it. If
+every missing grade counts as a fail, {pairs["undone, same winner if missing is a fail"]} of the {undone} winners stay and the other {undone - pairs["undone, same winner if missing is a fail"]} become "cannot
+tell". I added this and the table above after the run, on 25 December 2026.
+
+The counts of pairs in the first table were known before the registration. They describe the submissions as published, and they
+are not a ranking of the agents. The 95% is meant for one comparison, planned in advance, of independent
+tests. Here the same rule describes 2,016 pairs that share submissions. A benchmark can have its own rule for runs without a grade, such as
 counting them as fails.
 
 ## What was seen before, and what changed on the way

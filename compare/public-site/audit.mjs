@@ -14,7 +14,7 @@ const origin = site+route;
 const description = "Compare 72 Terminal-Bench 2.0 submissions across 89 tasks. Explore repeatability, missing grades and what five attempts can reveal about regressions.";
 export const imageAlt = "What five attempts reveal on Terminal-Bench 2.0. Explore 72 submissions, task coverage and disagreement.";
 
-export function auditPage(data) {
+export function auditPage(data, day) {
   const icon = readFileSync(new URL("home/favicon.png",import.meta.url)).toString("base64");
   const views = auditViews(data);
   const {receipt,source,tests,pairs,submissions,tasks,aa,structure,verdicts,planning} = data;
@@ -59,7 +59,7 @@ ${theme}${read("prose.css")}${read("research.css")}${read("audit.css")}</style>
 ${header(route)}
 <main id="main">
 <div class="band">
-<div><p class="kind"><a href="/research/">Research</a> · Working paper</p>
+<div><p class="kind"><a href="/research/">Research</a> · Working paper · Published ${day}</p>
 <h1>${paperTitle}</h1>
 <p>What changes when an agent tries the same task again? Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
 <div class="actions"><a class="btn" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>

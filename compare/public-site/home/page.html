@@ -42,7 +42,7 @@
 <div class="hero" id="run">
   <div class="say">
     <h1>Did that change make your AI agent worse?</h1>
-    <p>ARCI is a free, open source command-line tool. Choose how far the pass rate may fall. ARCI runs both versions on the same tasks until it can say ship or stop, or the rounds run out.</p>
+    <p>ARCI is a free, open source tool for AI agent regression testing. Choose how far the pass rate may fall. ARCI runs both versions on the same tasks until it can say ship or stop, or the rounds run out.</p>
     <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="/compare/">Compare two result files</a></div>
     <ul class="key" id="key"><li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.6"/></svg><span>Old version passed, new one failed. Select a dot to see the task.</span></li><li><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 2a12 12 0 0 1 0 14M11 2a14 14 0 0 1 0 14M19 2a16 16 0 0 1 0 14"/></svg><span>One round: every task, once on each version.</span></li></ul>
   </div>
@@ -96,6 +96,12 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
     <div><canvas id="c2" aria-hidden="true"></canvas><h3>Stop</h3><p>The new version is worse by more than you accept. Fix it, or keep the old one.</p><p>The check fails. ARCI prints <code>BLOCK</code>, exit code 1.</p></div>
   </div>
   <p class="also"><b>If your test command crashes or leaves no valid results, or too many pairs of runs have an error,</b> the check fails and ARCI prints <code>ERROR</code>, exit code 3. Fix that before you read any score.</p>
+</section>
+
+<section id="saved">
+  <div class="hd"><h2>Already have eval or benchmark results?</h2><p class="lead">A higher score can hide missing grades. We compared 2,016 pairs of public Terminal-Bench submissions. Missing grades could undo 1&nbsp;in&nbsp;9 of the 1,330 clear wins. Without the three submissions with the most gaps, it is 1&nbsp;in&nbsp;15. <a href="/research/missing-grades/">See how we counted</a></p></div>
+  {{dots}}
+  <div class="next">{{dotsKey}}<p>ARCI also compares two result files that you already have. It tries every missing grade both ways and answers “better”, “worse” or “cannot tell”.</p><a class="btn" href="/compare/">Compare two result files</a></div>
 </section>
 
 <section id="limits">

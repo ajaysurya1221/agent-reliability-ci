@@ -1,0 +1,16 @@
+{
+ "/": {"changed": "2026-12-25", "text": "f90aba044055"},
+ "/compare/": {"changed": "2026-12-25", "text": "96d28bad1fe9"},
+ "/switch/": {"changed": "2026-12-25", "text": "54b658f6d900"},
+ "/plan/": {"changed": "2026-12-25", "text": "d5d7a36aa555"},
+ "/guides/ai-agent-regression-testing/": {"first": "2026-12-18", "changed": "2026-12-25", "text": "168838ecdefc"},
+ "/guides/llm-switching-costs/": {"first": "2026-12-18", "changed": "2026-12-24", "text": "032b1bb0b30d"},
+ "/guides/compare-deepeval-results/": {"first": "2026-12-22", "changed": "2026-12-25", "text": "85aef684c33f"},
+ "/guides/compare-llm-evals/": {"first": "2026-12-18", "changed": "2026-12-25", "text": "50a76ffc1b63"},
+ "/case-studies/evaluation-coverage/": {"first": "2026-12-23", "changed": "2026-12-25", "text": "b5051672a681"},
+ "/plan/calculator/": {"changed": "2026-12-25", "text": "4a08a7898119"},
+ "/research/": {"changed": "2026-12-25", "text": "66833d4c08e0"},
+ "/research/missing-grades/": {"first": "2026-12-25", "changed": "2026-12-25", "text": "d20d2f16077e"},
+ "/research/agent-evaluation-audit/": {"first": "2026-12-20", "changed": "2026-12-25", "text": "7e888e6c8a23"},
+ "/evidence/low-disagreement/": {"first": "2026-12-19", "changed": "2026-12-25", "text": "e61d7a840ccd"}
+}
