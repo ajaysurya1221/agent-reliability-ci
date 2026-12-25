@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - name: Compare two copies of the same fixture
         id: change
-        uses: ajaysurya1221/agent-reliability-ci@eeed2b10c9d0c54df0f4eef3f145a7d17fc4899d # v3.12.0
+        uses: ajaysurya1221/agent-reliability-ci@2c607ff56a2a2815517ff0a002e0b7c30fb737f5 # v3.13.0
         with:
           mode: check-change
           baseline: python -m arci.examples.change_fixture old {out}
