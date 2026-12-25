@@ -234,6 +234,41 @@ def test_two_checks_on_one_side_are_a_changed_check() -> None:
     assert [dict(pair.old.missing) for pair in table.tests] == [{"different check": 2}, {}]
 
 
+def test_two_checks_on_one_side_count_when_the_other_side_names_none() -> None:
+    names = [f"t{index}" for index in range(6)]
+    old = side(dict.fromkeys(names, "FF"), checks={"t5": "AB"})
+    table = align(old, side(dict.fromkeys(names, "PP")), plan=None, runs=None)
+    assert table.tests[5].new.missing == {"different check": 2}
+    assert decide(table).main.word == "cannot tell"
+
+
+def test_a_changed_check_keeps_the_cause_of_other_missing_runs() -> None:
+    old = side({"a": ".FE", "b": "FFF"}, checks={"a": "AAA", "b": "QQQ"})
+    new = side({"a": ".PP", "b": "PPP"}, checks={"a": "BBB", "b": "QQQ"})
+    table = align(old, new, plan=None, runs=(3, 3))
+    assert dict(table.tests[0].old.missing) == {"crashed": 1, "absent": 1, "different check": 1}
+    assert dict(table.tests[0].new.missing) == {"absent": 1, "different check": 2}
+    assert decide(table).second is not None
+
+
+def test_one_side_keeps_its_own_plan_when_the_other_leaves_it_open() -> None:
+    old = side({"a": "F", "b": "FFP"}, planned=2)
+    table = align(old, side({"a": "P", "b": "P"}), plan=None, runs=None)
+    assert table.runs is None and table.extra == (1, 0)
+    assert dict(table.tests[0].old.missing) == {"absent": 1}
+    assert len(table.tests[1].old.grades) == 2
+
+
+def test_a_plan_sees_tests_that_a_file_only_names() -> None:
+    names = list(named("FFFFFF"))
+    old = side(named("FFFFFF"), listed=frozenset(names), lists_all=True, planned=1)
+    new = side(named("PPPPPP"), listed=frozenset([*names, "gone"]), planned=1)
+    table = align(old, new, plan=["gone"], runs=None)
+    assert len(table.tests) == 1 and table.left_out is not None and table.left_out.tests == 6
+    table = align(old, new, plan=names, runs=None)
+    assert table.left_out is not None and table.left_out.tests == 1
+
+
 def test_a_gap_shows_even_when_the_planned_number_is_unknown() -> None:
     table = align(side({"a": ".P"}), side({"a": ".P"}), plan=None, runs=None)
     assert table.runs is None

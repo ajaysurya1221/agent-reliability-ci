@@ -25,6 +25,7 @@ CONFIGURATIONS = ("without_skill", "with_skill", "old_skill", "new_skill")
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_RUNS = 100_000
 MAX_NAME = 200
+_BAD_ID = "eval_id must be a number or a text of at most 200 letters without a slash"
 
 
 class SkillCreatorError(ValueError):
@@ -96,23 +97,25 @@ def _checks(value: object) -> str | None:
 
 
 def _known(value: object) -> str | None:
-    """An eval_id as text: a number, or a text of a sensible length."""
+    """An eval_id as text: a number, or a text of a sensible length.
+
+    A slash stands between a skill and its eval_id, so neither may hold one.
+    """
     if type(value) is int:
         return str(value) if abs(value) < 10**MAX_NAME else None
-    return value if isinstance(value, str) and 0 < len(value) <= MAX_NAME else None
+    usable = isinstance(value, str) and 0 < len(value) <= MAX_NAME and "/" not in value
+    return cast(str, value) if usable else None
 
 
 def _test(entry: dict[str, Any], where: str) -> str:
     value = _known(entry.get("eval_id"))
     if value is None:
-        raise SkillCreatorError(
-            f"{where}: eval_id must be a number or a text of at most 200 letters"
-        )
+        raise SkillCreatorError(f"{where}: {_BAD_ID}")
     skill = entry.get("skill")
     if skill is None or skill == "":
         return value
-    if not isinstance(skill, str) or len(skill) > MAX_NAME or "/" in skill or "/" in value:
-        raise SkillCreatorError(f"{where}: skill and eval_id must be short texts without a slash")
+    if not isinstance(skill, str) or len(skill) > MAX_NAME or "/" in skill:
+        raise SkillCreatorError(f"{where}: skill must be a short text without a slash")
     return f"{skill}/{value}"
 
 
@@ -185,12 +188,12 @@ def _eval_id(folder: Path) -> str:
     """
     metadata = folder / "eval_metadata.json"
     if metadata.is_file():
-        try:
-            doc = _load(_bytes(metadata), metadata.name)
-        except SkillCreatorError:
-            doc = None
+        doc = _load(_bytes(metadata), f"{folder.name}/{metadata.name}")
         stated = cast("dict[str, Any]", doc).get("eval_id") if isinstance(doc, dict) else None
-        if (known := _known(stated)) is not None:
+        if stated is not None:
+            known = _known(stated)
+            if known is None:
+                raise SkillCreatorError(f"{folder.name}: {_BAD_ID}")
             return known
     match = re.match(r"eval-(\d{1,9})(?:-|$)", folder.name)
     return str(int(match[1])) if match else folder.name

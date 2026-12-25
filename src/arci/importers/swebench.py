@@ -113,7 +113,10 @@ def read(source: bytes) -> SwebenchReport:
     outcomes.update(dict.fromkeys(unknown, None))
     if not outcomes and not absent:
         raise SwebenchError("the report names no instance")
+    # The harness marks some of these as its own trouble. They stay in the lists above.
     suspected = _ids(report, "infra_failure") or frozenset()
+    if not suspected <= unresolved | error:
+        raise SwebenchError("infra_failure_ids names an instance that did not fail")
     return SwebenchReport(
         outcomes=tuple(sorted(outcomes.items())),
         absent=tuple(sorted(absent)),

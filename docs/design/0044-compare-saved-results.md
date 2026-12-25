@@ -35,15 +35,17 @@ never says PASS or BLOCK and cannot approve a release.
 3. **How many runs per test.** First the tool's own setting, which `--runs` cannot overrule. Then
    `--runs`. Then the number in the files, if every test in both files has the runs 1 to that
    number. If nothing settles it, no winner is named. Reruns of failures could be hiding in uneven
-   counts, and also in two regular files with different counts. Runs are matched by their number:
-   a gap is a missing run, and runs above the planned number are left out and counted.
+   counts, and also in two regular files with different counts. What a tool states about its own
+   file still holds for that file, even when nothing settles the other one. Runs are matched by their
+   number: a gap is a missing run, and runs above the planned number are left out and counted.
    Settings that are not trusted: skill-creator always writes three, and `claude plugin eval` keeps
    the case's `runsPerCase` when `--runs` overrides it (record 0022).
 4. **What is missing.** A run that crashed, has no grade or is not in the file. A crash is missing
    even when the tool scores it 0. A finished run that the tool scores as a fail stays a fail, such
    as an empty patch in SWE-bench. If the runs of a test that count were graded by more than one
-   check, both sides are missing. If that is so for every test in both files, the command refuses,
-   because nothing is left to compare.
+   check, on one side or across both, its grades are missing on both sides, while a crash or a gap
+   keeps its own cause. If that is so for every test in both files, the command refuses, because
+   nothing is left to compare.
 5. **One range covers missing grades and luck.** Each test is taken at its worst and at its best for
    NEW. The lower end of the range is computed from the worst values and the upper end from the
    best.

@@ -46,6 +46,32 @@ def test_every_public_file_gives_the_counted_numbers() -> None:
         assert case["found"] == case["expected"], case["name"]
 
 
+def test_a_wrong_reading_is_noticed(tmp_path: Path) -> None:
+    """The same totals with other names, or with the rerun in place of the first run."""
+
+    def made(prefix: str, marks: str) -> Any:
+        names = [f"{prefix}-{index:03d}" for index in range(60)]
+        old, new = dict.fromkeys(names, "F"), dict.fromkeys(names, marks)
+        return check.Made(old, new, options=["--runs", "1"], extra=60)
+
+    truth = made("case", "FP")
+    for number, (other, wrong) in enumerate(
+        ((truth, False), (made("other", "FP"), True), (made("case", "PF"), True))
+    ):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        data = check.ask(check.write(folder, "jsonl", other))
+        assert check.misread("failures rerun", truth, data) is wrong
+
+
+def test_no_right_answer_on_either_side_meets_a_ratio() -> None:
+    def none(results: dict[str, Any]) -> None:
+        for method in ("main", "plain"):
+            _cell(results, "complete", 60, "better")[method] = {"cannot tell": 100}
+
+    assert all(met for *_, met in check.judge(_results(none)))
+
+
 def _results(change: Callable[[dict[str, Any]], None] | None = None) -> dict[str, Any]:
     """Results that meet every limit, or with one change that must break one."""
     cells: list[dict[str, Any]] = []

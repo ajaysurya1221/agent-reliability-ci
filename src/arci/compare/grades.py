@@ -172,23 +172,25 @@ def _kept(numbered: Mapping[int, Run], planned: int | None) -> list[Run]:
 
 def _regraded(old: Sequence[Run], new: Sequence[Run]) -> bool:
     """Whether the runs that count were graded by more than one check."""
-    checks = [{run.check for run in runs if run.check is not None} for runs in (old, new)]
-    return all(checks) and len(checks[0] | checks[1]) > 1
+    return len({run.check for run in (*old, *new) if run.check is not None}) > 1
 
 
 def _cell(numbered: Mapping[int, Run], planned: int | None, regraded: bool) -> Cell:
     # Without a stated plan, a gap in the numbers still shows that a run is missing.
     runs = planned if planned is not None else max(numbered, default=1)
-    if regraded:
-        return Cell((), {"different check": runs}, runs)
     kept = _kept(numbered, planned)
+    grades = tuple(run.grade for run in kept if run.grade is not None)
     missing: Counter[Why] = Counter()
     for run in kept:
         if run.grade is None:
             missing[run.why or "no grade"] += 1
     if runs > len(kept):
         missing["absent"] += runs - len(kept)
-    return Cell(tuple(run.grade for run in kept if run.grade is not None), missing, runs)
+    if regraded and grades:
+        # A run that crashed or never ran keeps its own cause.
+        missing["different check"] = len(grades)
+        grades = ()
+    return Cell(grades, missing, runs)
 
 
 def _mean(runs: list[Run]) -> Fraction | None:
@@ -217,22 +219,21 @@ def align(
         names = sorted(seen[0].keys() | seen[1].keys() | listed)
     else:
         names = list(dict.fromkeys(plan))
-        if not any(name in seen[0] or name in seen[1] for name in names):
+        if not any(name in seen[0] or name in seen[1] or name in listed for name in names):
             raise CompareError(
                 f"no planned test is in the files. The plan has {names[0]!r}, "
                 f"OLD has {min(seen[0], default='none')!r}"
             )
     planned = _planned_runs(old, new, seen, runs)
+    # What one side states about itself holds, even when the other side leaves the plan open.
+    each = planned or (old.planned, new.planned)
     both = [name for name in names if name in seen[0] and name in seen[1]]
     regraded = {
         name
-        for name in both
-        if _regraded(
-            _kept(seen[0][name], planned[0] if planned else None),
-            _kept(seen[1][name], planned[1] if planned else None),
-        )
+        for name in names
+        if _regraded(_kept(seen[0].get(name, {}), each[0]), _kept(seen[1].get(name, {}), each[1]))
     }
-    if both and len(regraded) == len(both):
+    if both and regraded.issuperset(both):
         raise CompareError(
             "every test in both files was graded by different checks, so the grades cannot be "
             "compared"
@@ -240,24 +241,22 @@ def align(
     tests = tuple(
         Pair(
             name,
-            _cell(seen[0].get(name, {}), planned[0] if planned else None, name in regraded),
-            _cell(seen[1].get(name, {}), planned[1] if planned else None, name in regraded),
+            _cell(seen[0].get(name, {}), each[0], name in regraded),
+            _cell(seen[1].get(name, {}), each[1], name in regraded),
         )
         for name in names
     )
     wanted = set(names)
     extra = tuple(
         sum(
-            number > count
+            count is not None and number > count
             for name, numbered in tests.items()
             if name in wanted
             for number in numbered
         )
-        if planned
-        else 0
-        for tests, count in zip(seen, planned or (0, 0), strict=True)
+        for tests, count in zip(seen, each, strict=True)
     )
-    outside = (seen[0].keys() | seen[1].keys()) - wanted
+    outside = (seen[0].keys() | seen[1].keys() | listed) - wanted
     left_out = (
         LeftOut(
             len(outside),

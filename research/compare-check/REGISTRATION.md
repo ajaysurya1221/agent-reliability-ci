@@ -17,6 +17,10 @@ the limits on simulated results. So these limits are no surprise, and this run i
 command on real files with new seeds. It is not a discovery. The Terminal-Bench counts in the
 results page were seen before too.
 
+`run.py` itself was tried out with other seeds and 40 comparisons per cell while I wrote it, and met
+every limit. A review of the command and of this script then found faults in both. They were fixed
+before the registered run, and no limit was changed.
+
 ## Simulated results
 
 Each comparison makes up two sets of results, writes them as files the way a real tool does, and runs
@@ -74,7 +78,7 @@ the comparisons in a cell. A situation counts for a limit only if it meets it in
 
 | Check | Limit |
 | --- | --- |
-| Reading | for every simulated comparison of a situation that a file can show, with or without `--runs`: the tests, the planned runs, the passes and grades per file and every missing run with its cause are the ones that were made up; no refusal |
+| Reading | for every simulated comparison of a situation that a file can show, with or without `--runs`: the tests by name, the planned runs, the grades that count for each test, the passes per file and every missing run with its cause are the ones that were made up; no refusal |
 | False winners in the main answer | at most 5% in every cell of every situation a file can show |
 | Reruns without `--runs` | no winner in any comparison |
 | Against the plain script | at least 10 points fewer false winners, in at least 3 situations, at both sizes and in both cases without an average change |

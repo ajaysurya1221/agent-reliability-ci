@@ -35,6 +35,8 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from arci.cli import main as arci_main  # noqa: E402
+from arci.compare import cli as command  # noqa: E402
+from arci.compare.grades import Table  # noqa: E402
 from arci.importers.promptfoo import task_id as promptfoo_name  # noqa: E402
 from tests.unit.compare import formats  # noqa: E402
 
@@ -225,11 +227,35 @@ def write(folder: Path, kind: str, made: Made) -> list[str]:
 
 
 def ask(arguments: Sequence[str]) -> dict[str, Any] | None:
-    """Run the real command and return its answer, or None when it refuses."""
+    """Run the real command and return its answer, or None when it refuses.
+
+    ``tests`` is added to the answer: the grades that counted, test by test, as the command itself
+    aligned them.
+    """
+    seen: list[Table] = []
+    align = command.align
+
+    def listen(*sides: Any, **options: Any) -> Table:
+        seen.append(align(*sides, **options))
+        return seen[-1]
+
+    command.align = listen
     shown = io.StringIO()
-    with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(io.StringIO()):
-        code = arci_main(["compare", *arguments, "--json", "-"])
-    return json.loads(shown.getvalue()) if code == 0 else None
+    try:
+        with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(io.StringIO()):
+            code = arci_main(["compare", *arguments, "--json", "-"])
+    finally:
+        command.align = align
+    if code != 0:
+        return None
+    tests = {
+        pair.name.split(" #")[0]: [
+            "".join("P" if grade == 1 else "F" if grade == 0 else "?" for grade in cell.grades)
+            for cell in (pair.old, pair.new)
+        ]
+        for pair in seen[-1].tests
+    }
+    return {**json.loads(shown.getvalue()), "tests": tests}
 
 
 def misread(situation: str, made: Made, data: dict[str, Any]) -> bool:
@@ -237,8 +263,18 @@ def misread(situation: str, made: Made, data: dict[str, Any]) -> bool:
     found: Counter[tuple[str, str, str]] = Counter()
     for entry in data["missing"]:
         found[entry["test"].split(" #")[0], entry["side"], entry["why"]] += entry["runs"]
-    tests = len(made.plan) if made.plan is not None else len(made.old.keys() | made.new.keys())
-    if found != made.missing or data["plan"]["tests"] != tests:
+    names = made.plan if made.plan is not None else list(made.old.keys() | made.new.keys())
+    if found != made.missing or data["plan"]["tests"] != len(names):
+        return True
+
+    def counted(side: Mapping[str, str], name: str) -> str:
+        """The grades that must count: the planned runs, unless the check changed."""
+        runs = side.get(name, "")[: None if situation == NO_RUNS else 1]
+        return "" if name in made.changed else "".join(mark for mark in runs if mark in "PF")
+
+    if data["tests"] != {
+        name: [counted(made.old, name), counted(made.new, name)] for name in names
+    }:
         return True
     planned: tuple[object, object] = ([1, 1], [0, made.extra])
     if situation == NO_RUNS:
@@ -506,8 +542,8 @@ def _false(cell: Mapping[str, Any], method: str) -> Fraction:
     return _share(cell, method, [word for word in ("better", "worse") if word != cell["change"]])
 
 
-def _ratio(first: Fraction, second: Fraction) -> Fraction:
-    return first / second if second else Fraction(0)
+def _ratio(first: Fraction, second: Fraction) -> str:
+    return f"{float(100 * first / second):.0f}%" if second else "none on either side"
 
 
 def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
@@ -576,10 +612,12 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         )
     )
 
-    ratios = {
-        (size, change): _ratio(
+    # Limits compare the shares themselves. The printed ratios are for reading.
+    pairs = {
+        (size, change): (
             _right(table["complete", size, change], "main"),
             _right(table["complete", size, change], "plain"),
+            Fraction(1, 2) if size == 60 else Fraction(19, 20),
         )
         for size in SIZES
         for change in ("better", "worse")
@@ -588,19 +626,16 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         (
             "Complete files",
             "; ".join(
-                f"{size} tests, {change}: {float(100 * ratio):.0f}%"
-                for (size, change), ratio in ratios.items()
+                f"{size} tests, {change}: {_ratio(first, second)}"
+                for (size, change), (first, second, _) in pairs.items()
             ),
-            all(
-                ratio >= (Fraction(1, 2) if size == 60 else Fraction(19, 20))
-                for (size, _), ratio in ratios.items()
-            ),
+            all(first >= share * second for first, second, share in pairs.values()),
         )
     )
 
     lost = ("crash", "gone from NEW")
     shares = {
-        (name, size): _ratio(
+        (name, size): (
             _right(table[name, size, "worse"], "second"),
             _right(table["complete", size, "worse"], "main"),
         )
@@ -610,8 +645,11 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     verdicts.append(
         (
             "The second answer, a true loss",
-            "; ".join(f"{n}, {s} tests: {float(100 * v):.0f}%" for (n, s), v in shares.items()),
-            all(share >= Fraction(9, 10) for share in shares.values()),
+            "; ".join(
+                f"{name}, {size} tests: {_ratio(first, second)}"
+                for (name, size), (first, second) in shares.items()
+            ),
+            all(first >= Fraction(9, 10) * second for first, second in shares.values()),
         )
     )
     high = max(

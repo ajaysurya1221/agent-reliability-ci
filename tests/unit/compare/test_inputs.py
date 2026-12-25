@@ -321,11 +321,23 @@ def test_a_folder_without_a_stated_id_keeps_its_own_name(tmp_path: Path) -> None
     assert set(marks(new)) == {"10", "11", "99", "eval-words"}
 
 
+@pytest.mark.parametrize("content", ['{"eval_id":"' + "x" * 201 + '"}', '{"eval_id":[]}', "{"])
+def test_a_folder_with_an_unusable_id_is_refused(content: str, tmp_path: Path) -> None:
+    folder = formats.skill_folder(tmp_path / "old", {"with_skill": {"1": "P"}})
+    (folder / "eval-1" / "eval_metadata.json").write_text(content, encoding="utf-8")
+    with pytest.raises(CompareError, match="eval-1"):
+        read_sides(folder, folder, Options())
+
+
 def test_skill_and_eval_id_cannot_run_together(tmp_path: Path) -> None:
     document = formats.skill_creator({"with_skill": {"u": "P"}, "without_skill": {"u": "P"}})
     document["runs"][0]["skill"] = "s/t"
-    with pytest.raises(CompareError, match="without a slash"):
+    with pytest.raises(CompareError, match="skill must be a short text without a slash"):
         read_sides(formats.dump(tmp_path / "one.json", document), None, Options())
+    # "s/u" alone would be the same name as the eval u of the skill s.
+    slashed = formats.skill_creator({"with_skill": {"s/u": "P"}, "without_skill": {"s/u": "P"}})
+    with pytest.raises(CompareError, match="without a slash"):
+        read_sides(formats.dump(tmp_path / "slash.json", slashed), None, Options())
     document["runs"][0]["skill"] = "s"
     old, new = read_sides(formats.dump(tmp_path / "two.json", document), None, Options())
     assert (set(marks(old)), set(marks(new))) == ({"u"}, {"s/u"})
@@ -414,6 +426,8 @@ def test_openhands_reports_rebuilt_from_the_public_table(
         ({"error_ids": [3], "error_instances": 1}, "non-empty strings"),
         ({"error_ids": None, "error_instances": 1}, "counts error_instances and does not name"),
         ({"error_instances": "0"}, "error_instances must be a whole number"),
+        ({"infra_failure_ids": ["a"]}, "infra_failure_ids names an instance that did not fail"),
+        ({"infra_failure_ids": ["x"]}, "infra_failure_ids names an instance that did not fail"),
     ],
 )
 def test_swebench_refusals(change: dict[str, object], reason: str, tmp_path: Path) -> None:
