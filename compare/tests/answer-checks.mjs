@@ -39,7 +39,7 @@ const shown = () => {
     lines: [...document.querySelectorAll("#opLines tbody tr")].map(row => [...row.children].map(cell =>
       [...cell.children].map(part => part.textContent).join("  ") || cell.textContent)),
     ranges: [...document.querySelectorAll("#opChart b")].map(mark => mark.textContent),
-    from: text("opFrom"), heard: !document.querySelector("#opChart b")?.closest("[aria-hidden=true]"),
+    from: text("opFrom"), sides: text("opSides"), coverage: text("coverage"), heard: !document.querySelector("#opChart b")?.closest("[aria-hidden=true]"),
     missing: text("opMissing"), first: !!(panel.compareDocumentPosition(tasks) & Node.DOCUMENT_POSITION_FOLLOWING),
     tasks: tasks.offsetHeight > 0, asks: document.getElementById("opPlan").open, notes: items("opNotes"),
     print: document.getElementById("printout").textContent,
@@ -57,6 +57,10 @@ function matches(found, {document}, name) {
   const said = [sentences.answer, sentences.second].flatMap(text => [...(text || "").matchAll(/[-+]?[\d.]+ to [-+]?[\d.]+(?= \(95%\))/g)].map(match => match[0]));
   for (const range of said) assert(found.ranges.includes(range), `${name}: the chart should show ${range}`);
   for (const {test} of document.missing.slice(0, 50)) assert(found.missing.includes(test), `${name}: ${test} should be listed`);
+  assert.deepEqual(found.notes.slice(0, sentences.notes.length + sentences.remarks.length), [...sentences.notes, ...sentences.remarks], name);
+  // One file can hold both sides. Then the page says which is which, as the command does.
+  assert.equal(found.sides, [["OLD", document.old.name], ["NEW", document.new.name]].filter(([, side]) => side !== null)
+    .map(([label, side]) => `${label} is ${side}`).join(", ") + (document.old.name ?? document.new.name ? "." : ""), name);
   assert(found.heard, name + ": a screen reader should reach the ranges");
   if (!found.from) assert(found.print.includes(sentences.headline), name + ": the printed report should hold the answer");
   if (document.missing.length) assert(!found.print.includes("→"), name + ": the report compares rates of different tests");
@@ -154,6 +158,43 @@ export async function checkAnswer(page) {
   assert.equal(await plan({name: "plan.txt", text: [...names, "never-ran"].join("\n")}), "");
   assert.deepEqual(await page.evaluate(() => [document.querySelectorAll("#map .tile").length, document.querySelectorAll("#map .tile.errors").length,
     document.getElementById("plan-tasks").value]), [names.length + 1, 1, String(names.length + 1)]);
+
+  // An export speaks of the tests that the answer is about, and says what was left out.
+  const line = (count, mark, from = 0) => Array.from({length: count}, (_, i) => JSON.stringify({task_id: "x" + (i + from), outcome: mark})).join("\n") + "\n";
+  await open([{name: "o.jsonl", text: line(20, "fail") + line(200, "pass", 20)}, {name: "n.jsonl", text: line(20, "pass") + line(200, "fail", 20)}]);
+  assert.equal(await plan({name: "plan.txt", text: Array.from({length: 20}, (_, i) => "x" + i).join("\n")}), "");
+  now = await state();
+  assert(now.print.includes("OLD 0/20 · 0.0%   →   NEW 20/20 · 100.0%") && now.print.includes("200 tests are not in the plan"), now.print);
+  // Tests with a different task or check are not missing. The view below leaves them out and says so.
+  await open(vector("two checks changed").files);
+  now = await state();
+  assert(now.coverage.includes("0 missing and 0 errored. The new version has 0 missing") || now.coverage.includes("Baseline has 0 missing"), now.coverage);
+  assert(now.notes.includes("2 changed tests are not in the view of single tasks below."));
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#map .tile").length), 7);
+  // While nothing states the plan, the page counts no missing runs. It says why the view is absent.
+  await open(vector("both uneven").files);
+  now = await state();
+  assert(!now.tasks && now.notes.includes("The view of single tasks is not available for these files. The answer is complete."));
+  assert(now.print.includes("No range yet") && !now.print.includes("tried both ways"));
+  // A decision record forgets the files and the plan of the comparison before it.
+  await page.evaluate(() => { document.getElementById("opRuns").value = "7"; });
+  await page.evaluate(async () => {
+    document.querySelector("#main [data-action=import]").click();
+    document.getElementById("one").click();
+    const data = new DataTransfer(), field = document.getElementById("recordFile");
+    data.items.add(new File([JSON.stringify(Demo.decision)], "decision.json"));
+    field.files = data.files;
+    field.dispatchEvent(new Event("change"));
+    await document.getElementById("openFile").onclick();
+  });
+  assert.deepEqual(await page.evaluate(() => [document.getElementById("replay").hidden, document.getElementById("opinion").hidden,
+    document.getElementById("opRuns").value, document.getElementById("opTests").files.length]), [false, true, "", 0]);
+  // The label stands under its range, also at the edge.
+  await open([{name: "o.jsonl", text: line(400, "fail")}, {name: "n.jsonl", text: line(400, "pass")}]);
+  assert(await page.evaluate(() => {
+    const [track, mark, label] = [".opTrack", ".opLine", ".opTrack b"].map(name => document.querySelector(name).getBoundingClientRect());
+    return label.right <= track.right + 14 && label.right >= mark.left - 4;
+  }), "The label should reach its range");
 
   // The command's own file, also for tools this page does not read. A damaged one is refused.
   const saved = {schema: "arci-compare/1", arci_version: "9.9.9", ...vector("luck with a gap").document};

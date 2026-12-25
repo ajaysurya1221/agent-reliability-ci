@@ -12,7 +12,7 @@ import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-chec
 import {checkLayout} from "./layout-checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
-import {checkAnswer} from "../tests/answer-checks.mjs";
+import {checkAnswer, openFiles, vector} from "../tests/answer-checks.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
@@ -392,6 +392,12 @@ async function compare(page, visited) {
     document.querySelector(".demo-only").offsetHeight > 0 &&
     document.querySelectorAll("#map .tile").length === 89), "Clearing an import should restore the example");
   await checkAnswer(page);
+  // Switch needs single tasks. Going back to it with scores open shows Compare under its own address.
+  await page.click('nav [data-view="switch"]');
+  assert.equal(await page.evaluate(openFiles, vector("scores").files), "");
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/compare/" && !document.getElementById("opinion").hidden);
+  await page.click('#local [data-action="demo"]');
 }
 
 // Exercise both native browser behaviors. Open the new tab last so the

@@ -258,8 +258,8 @@ const ArciCompare = (() => {
     const changed = new Set(names.filter(name =>
       regraded(kept(seen[0].get(name) || none, each[0]), kept(seen[1].get(name) || none, each[1]))));
     if (both.length && both.every(name => changed.has(name))) {
-      refuse("every test in both files differs in the task or its check, so the grades cannot be " +
-        "compared");
+      refuse("every test in both files has runs with a different task or check, so the grades " +
+        "cannot be compared");
     }
     const tests = names.map(name => ({
       name,
@@ -384,8 +384,8 @@ const ArciCompare = (() => {
     const changed = table.tests.filter(test =>
       test.old.missing["different check"] || test.new.missing["different check"]).length;
     if (changed) {
-      found.push(`${plural(changed, "test")} ${changed === 1 ? "differs" : "differ"} between OLD ` +
-        "and NEW in the task or its check.");
+      found.push(`${plural(changed, "test")} ${changed === 1 ? "has" : "have"} runs with a different ` +
+        "task or check.");
     }
     return found;
   }
@@ -492,8 +492,8 @@ const ArciCompare = (() => {
       steps.push("Grade the saved outputs that have no grade, with the same check.");
     }
     if (lostRuns(table, "different check")) {
-      steps.push("Give both sides of the changed tests the same task and the same check. If only the " +
-        "check changed, grade the saved outputs again.");
+      steps.push("Give all runs of a test the same task and the same check. If only the check changed, " +
+        "grade the saved outputs again.");
     }
     if (main.reason === "luck") {
       steps.push("These tests cannot settle it. Plan a new comparison with more tests.");
@@ -698,7 +698,7 @@ const ArciCompare = (() => {
     if (kind === "csv") {
       const [head, ...rest] = parseCsv(text);
       const names = head ? head.cells : [];
-      if (!names.includes("task_id") && /[;\t]/.test(names.join("") + text.slice(0, 200))) {
+      if (names.length === 1 && /[;\t]/.test(names[0])) {
         refuse("the columns of a CSV file must be separated by commas");
       }
       if (!names.includes("task_id") || new Set(names).size !== names.length) {
@@ -1069,7 +1069,6 @@ const ArciCompare = (() => {
     if (!text.trim()) refuse("the file is empty");
     const suffix = /\.([a-z]+)$/i.exec(file.name || "")?.[1].toLowerCase();
     const one = read => ({names: [""], read});
-    if (["tsv", "tab", "xls", "xlsx", "ods"].includes(suffix)) refuse("save the table as a CSV file with commas first");
     if (suffix === "csv") return one(() => neutral(text, "csv", grade));
     let doc = null, strict = true;
     if (suffix !== "jsonl" && suffix !== "ndjson") {
@@ -1082,13 +1081,15 @@ const ArciCompare = (() => {
           doc = parseJson(text, true);
         } catch {
           if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) {
-            refuse("the file is not readable JSON. It may be cut off, compressed or a web page");
+            refuse(["tsv", "tab", "xls", "xlsx", "ods"].includes(suffix) ?
+              "save the table as a CSV file with commas first" :
+              "the file is not readable JSON. It may be cut off, compressed or a web page");
           }
         }
       }
     }
     if (doc === null) return one(() => neutral(text, "jsonl", grade));
-    if (Array.isArray(doc)) {
+    if (Array.isArray(doc) && isObject(doc[0]) && has(doc[0], "task_id")) {
       refuse("the file holds one JSON list. Write one object per line and name it .jsonl");
     }
     if (isObject(doc)) {

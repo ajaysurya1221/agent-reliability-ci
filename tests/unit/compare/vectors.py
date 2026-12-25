@@ -80,6 +80,8 @@ def cases() -> Iterator[Case]:
     yield pair("worse", "P" * 20 + "F" * 5, "F" * 24 + "E")
     yield pair("better whatever is missing", "F" * 30, "P" * 28 + "EN")
     yield pair("a small settled end", "F" * 9 + "P" * 51, "P" * 9 + "F" + "P" * 50)
+    yield pair("ahead, but luck is left", "F" * 10 + "P" * 20, "P" * 26 + "EEEE")
+    yield pair("behind, but luck is left", "P" * 26 + "EEEE", "F" * 10 + "P" * 20)
     yield pair("luck", "FFFFP" + "P" * 45, "PPPPF" + "P" * 45)
     yield pair("luck with a gap", "PPPFFFFFFF", "PPPPFFFFFE")
     yield pair("only losses", "PPPPPPPP", "FFPPPPPP")
@@ -98,6 +100,21 @@ def cases() -> Iterator[Case]:
     yield case("uneven runs", _jsonl(dict.fromkeys(names, "F"), uneven))
     yield case("uneven runs, one planned", _jsonl(dict.fromkeys(names, "F"), uneven), runs=[1, 1])
     yield case("uneven runs, one and two", _jsonl(dict.fromkeys(names, "F"), uneven), runs=[1, 2])
+    thrice, gaps = (
+        dict.fromkeys(names, "FFF"),
+        {n: ("FP", "FPF")[i % 2] for i, n in enumerate(names)},
+    )
+    odd = {n: ("PF", "F")[i % 2] for i, n in enumerate(names)}
+    yield case(
+        "both uneven",
+        _jsonl(
+            {**odd, "t001": "E"},
+            {n: odd[n][::-1] + "P" * (i % 3 == 0) for i, n in enumerate(names)},
+        ),
+    )
+    yield case("three runs against one", _jsonl(thrice, dict.fromkeys(names, "F")))
+    yield case("three runs with gaps", _jsonl(thrice, gaps))
+    yield case("three runs with gaps, planned", _jsonl(thrice, gaps), runs=[3, 3])
     yield case("all rerun once", _jsonl(dict.fromkeys(names, "F"), dict.fromkeys(names, "FP")))
     yield case(
         "a gap in the runs",
@@ -222,6 +239,9 @@ def cases() -> Iterator[Case]:
     for name, text in {
         "CSV without task_id": "id,outcome\na,pass\n",
         "CSV with a short line": "task_id,outcome\na\n",
+        "CSV with semicolons": "task_id;outcome\na;pass\n",
+        "CSV with a grade under another name": "task_id,Outcome\na,pass\n",
+        "a grade under another name": '{"task_id":"a","result":"pass"}\n',
         "a row that is not JSON": '{"task_id":"a","outcome":"pass"}\n{',
         "an unknown outcome": '{"task_id":"a","outcome":"ok"}\n',
         "a score above 1": '{"task_id":"a","score":1.5}\n',
@@ -315,6 +335,10 @@ def cases() -> Iterator[Case]:
     )
     listed = {"name": "plan.txt", "text": "\n".join(list(named("P" * 16))[:7])}
     yield case("SWE-bench with a plan", _json(*reports), plan=listed)
+    yield case("a list of rows", _json([{"task_id": "a", "outcome": "pass"}], []))
+    broken = {"name": "old.json", "text": "<html>404</html>"}
+    yield case("a web page", [broken, {**broken, "name": "new.json"}])
+    yield case("a spreadsheet", [{**broken, "name": f"{side}.tsv"} for side in ("old", "new")])
     yield case("a file of no known kind", _json({"a": 1}, {"a": 1}))
     yield case("one file with one side", _json(reports[0]))
 

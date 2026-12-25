@@ -122,7 +122,8 @@ const ArciOpinion = (() => {
       span.style.width = to - from + "%";
       const text = make("b", ArciCompare.rangeText(part.range.map(value => value / 100), part.answer));
       // Under its range, and moved only as far as it must be to stay inside.
-      text.style.left = `clamp(4.2em, ${(low + high) / 2}%, 100% - 4.2em)`;
+      const half = text.textContent.length * .25 + "em";
+      text.style.left = `clamp(${half}, ${(low + high) / 2}%, 100% - ${half})`;
       track.append(line, span, text);
       row.append(make("span", name), track);
       return row;
@@ -137,7 +138,7 @@ const ArciOpinion = (() => {
   function missing(answer) {
     const groups = new Map();
     for (const {test, side, why, runs} of answer.missing) {
-      const name = why === "different check" ? "Task or check differs" : causes[why] + " in " + side.toUpperCase();
+      const name = why === "different check" ? "Different task or check" : causes[why] + " in " + side.toUpperCase();
       if (!groups.has(name)) groups.set(name, new Map());
       const tests = groups.get(name);
       tests.set(test, Math.max(runs, tests.get(test) || 0));
