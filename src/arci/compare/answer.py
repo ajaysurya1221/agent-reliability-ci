@@ -179,10 +179,8 @@ def missing_sentences(table: Table) -> tuple[str, ...]:
         "different check" in {*pair.old.missing, *pair.new.missing} for pair in table.tests
     )
     if regraded:
-        verb = "differs" if regraded == 1 else "differ"
-        found.append(
-            f"{_count(regraded, 'test')} {verb} between OLD and NEW in the task or its check."
-        )
+        verb = "has" if regraded == 1 else "have"
+        found.append(f"{_count(regraded, 'test')} {verb} runs with a different task or check.")
     return tuple(found)
 
 
@@ -337,8 +335,8 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
         steps.append("Grade the saved outputs that have no grade, with the same check.")
     if counts["old", "different check"] or counts["new", "different check"]:
         steps.append(
-            "Give both sides of the changed tests the same task and the same check. If only the "
-            "check changed, grade the saved outputs again."
+            "Give all runs of a test the same task and the same check. If only the check changed, "
+            "grade the saved outputs again."
         )
     if main.reason == "luck":
         steps.append("These tests cannot settle it. Plan a new comparison with more tests.")

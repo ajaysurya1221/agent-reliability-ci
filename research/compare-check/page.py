@@ -8,6 +8,7 @@ Usage: page.py count   counts the public Terminal-Bench pairs again into termina
 # ruff: noqa: E501
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -29,6 +30,8 @@ PAGE = run.ROOT / "docs/results/compare-check.md"
 RESEARCH = "../../research/compare-check"
 REPO = "https://github.com/ajaysurya1221/agent-reliability-ci"
 SIDE = Fraction(1, 40)
+# The counts of the first registered run, on commit 023474b2.
+FIRST_RUN = "9ca8239dc3b89b46e5ad967e9a33037b9df1b6f15308553c00bb9d1793c78dcc"
 METHODS = ("main", "plain", "strict")
 
 
@@ -196,6 +199,10 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
             ["counted both ways, as `arci compare` does", f"{settled:,}"],
         ],
     )
+    counted = {name: results[name] for name in ("public", "hidden", "cells")}
+    if hashlib.sha256(json.dumps(counted, sort_keys=True).encode()).hexdigest() != FIRST_RUN:
+        raise ValueError("the second run differs from the first: say on the page where and why")
+    same = "Every count is the same as in the first."
     text = f"""# Does `arci compare` earn its place?
 
 Result of 25 December 2026. [Registration]({RESEARCH}/REGISTRATION.md),
@@ -266,7 +273,7 @@ are not a ranking of the agents.
 - The run was done twice with the same seeds. The first, on commit
   [023474b2]({REPO}/commit/023474b2), met every limit. Three more reviews then changed the advice,
   several refusals and one rule: a table without an `outcome` and without a `score` column is refused.
-  So the whole run was repeated on commit [COMMIT]({REPO}/commit/COMMIT). Every count is the same.
+  So the whole run was repeated. This page shows the second run. {same}
 - The narrowest limit was the second answer at 60 tests, when failures are gone from NEW: 91% where
   90% was needed.
 - The made-up results are simple: pass or fail, one run per test, independent tests. Real tests can

@@ -126,11 +126,14 @@ they are not a ranking of the agents.
   registration.
 - The test script had two trials with other seeds and 40 comparisons per cell. The first met every
   limit. The second missed one, on 60 complete tests, with 42% where half was needed.
-- Four reviews of the command and of the script came before the run. The faults they found were
-  fixed first, no limit was changed, and the last review found no new one.
-- The run used commit
-  [023474b2](https://github.com/ajaysurya1221/agent-reliability-ci/commit/023474b2). After it,
-  `--json` was changed for test names that hold half a character. No answer changes.
+- Four reviews of the command and of the script came before the first run. The faults they found
+  were fixed first, and no number in a limit was changed. The Reading limit was reworded twice: it
+  leaves out the faults that no file can show, and it checks the grades test by test.
+- The run was done twice with the same seeds. The first, on commit
+  [023474b2](https://github.com/ajaysurya1221/agent-reliability-ci/commit/023474b2), met every
+  limit. Three more reviews then changed the advice, several refusals and one rule: a table without
+  an `outcome` and without a `score` column is refused. So the whole run was repeated. This page
+  shows the second run. Every count is the same as in the first.
 - The narrowest limit was the second answer at 60 tests, when failures are gone from NEW: 91% where
   90% was needed.
 - The made-up results are simple: pass or fail, one run per test, independent tests. Real tests can

@@ -137,7 +137,10 @@ def test_all_checks_changed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
         for version in ("one", "two")
     ]
     assert compare(*files) == 3
-    assert "every test in both files differs in the task or its check" in capsys.readouterr().err
+    assert (
+        "every test in both files has runs with a different task or check"
+        in capsys.readouterr().err
+    )
 
 
 def test_uneven_runs_ask_for_the_planned_number(
