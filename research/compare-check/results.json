@@ -1,0 +1,3032 @@
+{
+ "version": "compare-check/1",
+ "comparisons": 1000,
+ "public": [
+  {
+   "name": "jvm-skills: three tests, with and without a skill",
+   "expected": {
+    "tests": 3,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     3,
+     3
+    ],
+    "alone": [
+     70.67,
+     96.33
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 3,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     3,
+     3
+    ],
+    "alone": [
+     70.67,
+     96.33
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  },
+  {
+   "name": "paperswithcode: three tests, with and without a skill",
+   "expected": {
+    "tests": 3,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     3,
+     3
+    ],
+    "alone": [
+     52.78,
+     91.67
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 3,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     3,
+     3
+    ],
+    "alone": [
+     52.78,
+     91.67
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  },
+  {
+   "name": "e-stack: a benchmark without a graded run",
+   "expected": {
+    "refused": true
+   },
+   "found": {
+    "refused": true
+   }
+  },
+  {
+   "name": "david-share: a SWE-bench report with five errors, against itself",
+   "expected": {
+    "tests": 12,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     7,
+     7
+    ],
+    "alone": [
+     71.43,
+     71.43
+    ],
+    "missing": {
+     "new: crashed": 5,
+     "old: crashed": 5
+    },
+    "answer": "cannot tell",
+    "reason": "luck"
+   },
+   "found": {
+    "tests": 12,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     7,
+     7
+    ],
+    "alone": [
+     71.43,
+     71.43
+    ],
+    "missing": {
+     "new: crashed": 5,
+     "old: crashed": 5
+    },
+    "answer": "cannot tell",
+    "reason": "luck"
+   }
+  },
+  {
+   "name": "metaharness: a SWE-bench report with nine empty patches, against itself",
+   "expected": {
+    "tests": 10,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     10,
+     10
+    ],
+    "alone": [
+     10.0,
+     10.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "no test changed"
+   },
+   "found": {
+    "tests": 10,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     10,
+     10
+    ],
+    "alone": [
+     10.0,
+     10.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "no test changed"
+   }
+  },
+  {
+   "name": "a plugin eval that crashed, against itself",
+   "expected": {
+    "tests": 1,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     0,
+     0
+    ],
+    "alone": [
+     null,
+     null
+    ],
+    "missing": {
+     "new: crashed": 1,
+     "old: crashed": 1
+    },
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 1,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     0,
+     0
+    ],
+    "alone": [
+     null,
+     null
+    ],
+    "missing": {
+     "new: crashed": 1,
+     "old: crashed": 1
+    },
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  },
+  {
+   "name": "a plugin eval with and without the plugin",
+   "expected": {
+    "tests": 6,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     6,
+     6
+    ],
+    "alone": [
+     0.0,
+     100.0
+    ],
+    "missing": {},
+    "answer": "better",
+    "reason": null
+   },
+   "found": {
+    "tests": 6,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     6,
+     6
+    ],
+    "alone": [
+     0.0,
+     100.0
+    ],
+    "missing": {},
+    "answer": "better",
+    "reason": null
+   }
+  },
+  {
+   "name": "two plugin versions",
+   "expected": {
+    "tests": 6,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     6,
+     6
+    ],
+    "alone": [
+     100.0,
+     50.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "luck"
+   },
+   "found": {
+    "tests": 6,
+    "runs": [
+     1,
+     1
+    ],
+    "graded": [
+     6,
+     6
+    ],
+    "alone": [
+     100.0,
+     50.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "luck"
+   }
+  },
+  {
+   "name": "promptfoo: two versions, three repeats, one test that always errors",
+   "expected": {
+    "tests": 4,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     9,
+     9
+    ],
+    "alone": [
+     100.0,
+     44.44
+    ],
+    "missing": {
+     "new: crashed": 3,
+     "old: crashed": 3
+    },
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 4,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     9,
+     9
+    ],
+    "alone": [
+     100.0,
+     44.44
+    ],
+    "missing": {
+     "new: crashed": 3,
+     "old: crashed": 3
+    },
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  },
+  {
+   "name": "promptfoo: two prompts in one file",
+   "expected": {
+    "tests": 4,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     12,
+     12
+    ],
+    "alone": [
+     66.67,
+     66.67
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 4,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     12,
+     12
+    ],
+    "alone": [
+     66.67,
+     66.67
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  },
+  {
+   "name": "Inspect AI: nine samples, three epochs, one crash",
+   "expected": {
+    "tests": 9,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     27,
+     26
+    ],
+    "alone": [
+     92.59,
+     38.46
+    ],
+    "missing": {
+     "new: crashed": 1
+    },
+    "answer": "cannot tell",
+    "reason": "luck"
+   },
+   "found": {
+    "tests": 9,
+    "runs": [
+     3,
+     3
+    ],
+    "graded": [
+     27,
+     26
+    ],
+    "alone": [
+     92.59,
+     38.46
+    ],
+    "missing": {
+     "new: crashed": 1
+    },
+    "answer": "cannot tell",
+    "reason": "luck"
+   }
+  },
+  {
+   "name": "Harbor: a job with two attempts, against itself",
+   "expected": {
+    "tests": 2,
+    "runs": [
+     2,
+     2
+    ],
+    "graded": [
+     4,
+     4
+    ],
+    "alone": [
+     50.0,
+     50.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   },
+   "found": {
+    "tests": 2,
+    "runs": [
+     2,
+     2
+    ],
+    "graded": [
+     4,
+     4
+    ],
+    "alone": [
+     50.0,
+     50.0
+    ],
+    "missing": {},
+    "answer": "cannot tell",
+    "reason": "too few tests"
+   }
+  }
+ ],
+ "hidden": {
+  "pairs": 55,
+  "cut files": 330,
+  "contained": 330
+ },
+ "cells": [
+  {
+   "situation": "complete",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 374,
+    "cannot tell": 626
+   },
+   "second": {
+    "better": 374,
+    "cannot tell": 626
+   },
+   "plain": {
+    "better": 576,
+    "cannot tell": 424
+   },
+   "strict": {
+    "better": 576,
+    "cannot tell": 424
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 644,
+    "worse": 356
+   },
+   "second": {
+    "cannot tell": 644,
+    "worse": 356
+   },
+   "plain": {
+    "cannot tell": 447,
+    "worse": 553
+   },
+   "strict": {
+    "cannot tell": 447,
+    "worse": 553
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 994,
+    "worse": 2
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 994,
+    "worse": 2
+   },
+   "plain": {
+    "better": 12,
+    "cannot tell": 977,
+    "worse": 11
+   },
+   "strict": {
+    "better": 12,
+    "cannot tell": 977,
+    "worse": 11
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 993,
+    "worse": 3
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 993,
+    "worse": 3
+   },
+   "plain": {
+    "better": 10,
+    "cannot tell": 977,
+    "worse": 13
+   },
+   "strict": {
+    "better": 10,
+    "cannot tell": 977,
+    "worse": 13
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 993,
+    "cannot tell": 7
+   },
+   "second": {
+    "better": 993,
+    "cannot tell": 7
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 11,
+    "worse": 989
+   },
+   "second": {
+    "cannot tell": 11,
+    "worse": 989
+   },
+   "plain": {
+    "cannot tell": 2,
+    "worse": 998
+   },
+   "strict": {
+    "cannot tell": 2,
+    "worse": 998
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 3,
+    "cannot tell": 992,
+    "worse": 5
+   },
+   "second": {
+    "better": 3,
+    "cannot tell": 992,
+    "worse": 5
+   },
+   "plain": {
+    "better": 23,
+    "cannot tell": 952,
+    "worse": 25
+   },
+   "strict": {
+    "better": 23,
+    "cannot tell": 952,
+    "worse": 25
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "complete",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 3,
+    "cannot tell": 997
+   },
+   "second": {
+    "better": 3,
+    "cannot tell": 997
+   },
+   "plain": {
+    "better": 11,
+    "cannot tell": 980,
+    "worse": 9
+   },
+   "strict": {
+    "better": 11,
+    "cannot tell": 980,
+    "worse": 9
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 335,
+    "cannot tell": 665
+   },
+   "second": {
+    "better": 335,
+    "cannot tell": 665
+   },
+   "plain": {
+    "better": 899,
+    "cannot tell": 101
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 657,
+    "worse": 343
+   },
+   "plain": {
+    "better": 4,
+    "cannot tell": 960,
+    "worse": 36
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 996
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 994,
+    "worse": 2
+   },
+   "plain": {
+    "better": 258,
+    "cannot tell": 742
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 2,
+    "cannot tell": 998
+   },
+   "second": {
+    "better": 2,
+    "cannot tell": 998
+   },
+   "plain": {
+    "better": 270,
+    "cannot tell": 730
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 994,
+    "cannot tell": 6
+   },
+   "second": {
+    "better": 994,
+    "cannot tell": 6
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 8,
+    "worse": 992
+   },
+   "plain": {
+    "better": 3,
+    "cannot tell": 863,
+    "worse": 134
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 3,
+    "cannot tell": 997
+   },
+   "second": {
+    "better": 3,
+    "cannot tell": 995,
+    "worse": 2
+   },
+   "plain": {
+    "better": 912,
+    "cannot tell": 88
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "crash",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 996
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 996
+   },
+   "plain": {
+    "better": 921,
+    "cannot tell": 79
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 355,
+    "cannot tell": 645
+   },
+   "second": {
+    "better": 355,
+    "cannot tell": 645
+   },
+   "plain": {
+    "better": 981,
+    "cannot tell": 19
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 677,
+    "worse": 323
+   },
+   "plain": {
+    "better": 44,
+    "cannot tell": 952,
+    "worse": 4
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 996
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 995,
+    "worse": 1
+   },
+   "plain": {
+    "better": 562,
+    "cannot tell": 438
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 997,
+    "worse": 3
+   },
+   "plain": {
+    "better": 605,
+    "cannot tell": 395
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 987,
+    "cannot tell": 13
+   },
+   "second": {
+    "better": 987,
+    "cannot tell": 13
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 10,
+    "worse": 990
+   },
+   "plain": {
+    "better": 216,
+    "cannot tell": 784
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 4,
+    "cannot tell": 996
+   },
+   "second": {
+    "better": 4,
+    "cannot tell": 993,
+    "worse": 3
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from NEW",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 2,
+    "cannot tell": 998
+   },
+   "second": {
+    "better": 2,
+    "cannot tell": 997,
+    "worse": 1
+   },
+   "plain": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 8,
+    "cannot tell": 992
+   },
+   "second": {
+    "better": 8,
+    "cannot tell": 992
+   },
+   "plain": {
+    "better": 410,
+    "cannot tell": 590
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 994,
+    "worse": 6
+   },
+   "second": {
+    "cannot tell": 994,
+    "worse": 6
+   },
+   "plain": {
+    "cannot tell": 608,
+    "worse": 392
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 15,
+    "cannot tell": 969,
+    "worse": 16
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 11,
+    "cannot tell": 979,
+    "worse": 10
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 14,
+    "cannot tell": 986
+   },
+   "second": {
+    "better": 14,
+    "cannot tell": 986
+   },
+   "plain": {
+    "better": 991,
+    "cannot tell": 9
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 982,
+    "worse": 18
+   },
+   "second": {
+    "cannot tell": 982,
+    "worse": 18
+   },
+   "plain": {
+    "cannot tell": 5,
+    "worse": 995
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 9,
+    "cannot tell": 971,
+    "worse": 20
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 11,
+    "cannot tell": 974,
+    "worse": 15
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 36,
+    "cannot tell": 964
+   },
+   "second": {
+    "better": 930,
+    "cannot tell": 70
+   },
+   "plain": {
+    "better": 983,
+    "cannot tell": 17
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 20,
+    "cannot tell": 980
+   },
+   "plain": {
+    "better": 51,
+    "cannot tell": 946,
+    "worse": 3
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 362,
+    "cannot tell": 638
+   },
+   "plain": {
+    "better": 560,
+    "cannot tell": 440
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 394,
+    "cannot tell": 606
+   },
+   "plain": {
+    "better": 605,
+    "cannot tell": 395
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 214,
+    "cannot tell": 786
+   },
+   "second": {
+    "better": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 91,
+    "cannot tell": 909
+   },
+   "plain": {
+    "better": 230,
+    "cannot tell": 770
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 997,
+    "cannot tell": 3
+   },
+   "plain": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "never graded twice",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 145,
+    "cannot tell": 854,
+    "worse": 1
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 244,
+    "worse": 756
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 1,
+    "cannot tell": 903,
+    "worse": 96
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 925,
+    "worse": 75
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 641,
+    "cannot tell": 359
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "worse": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 559,
+    "worse": 441
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 560,
+    "worse": 440
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 365,
+    "cannot tell": 635
+   },
+   "second": {
+    "better": 365,
+    "cannot tell": 635
+   },
+   "plain": {
+    "better": 917,
+    "cannot tell": 83
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 673,
+    "worse": 327
+   },
+   "second": {
+    "cannot tell": 673,
+    "worse": 327
+   },
+   "plain": {
+    "better": 6,
+    "cannot tell": 947,
+    "worse": 47
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 2,
+    "cannot tell": 993,
+    "worse": 5
+   },
+   "second": {
+    "better": 2,
+    "cannot tell": 993,
+    "worse": 5
+   },
+   "plain": {
+    "better": 349,
+    "cannot tell": 651
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 2,
+    "cannot tell": 995,
+    "worse": 3
+   },
+   "second": {
+    "better": 2,
+    "cannot tell": 995,
+    "worse": 3
+   },
+   "plain": {
+    "better": 147,
+    "cannot tell": 853
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 994,
+    "cannot tell": 6
+   },
+   "second": {
+    "better": 994,
+    "cannot tell": 6
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 8,
+    "worse": 992
+   },
+   "second": {
+    "cannot tell": 8,
+    "worse": 992
+   },
+   "plain": {
+    "better": 1,
+    "cannot tell": 871,
+    "worse": 128
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 3,
+    "cannot tell": 992,
+    "worse": 5
+   },
+   "second": {
+    "better": 3,
+    "cannot tell": 992,
+    "worse": 5
+   },
+   "plain": {
+    "better": 965,
+    "cannot tell": 35
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 1,
+    "cannot tell": 995,
+    "worse": 4
+   },
+   "second": {
+    "better": 1,
+    "cannot tell": 995,
+    "worse": 4
+   },
+   "plain": {
+    "better": 673,
+    "cannot tell": 327
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "three tests",
+   "tests": 3,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "cannot tell": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "three tests",
+   "tests": 3,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "cannot tell": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "three tests",
+   "tests": 3,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "cannot tell": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "three tests",
+   "tests": 3,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 1000
+   },
+   "strict": {
+    "cannot tell": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 924,
+    "cannot tell": 76
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 3,
+    "cannot tell": 955,
+    "worse": 42
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 336,
+    "cannot tell": 664
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 115,
+    "cannot tell": 883,
+    "worse": 2
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "cannot tell": 870,
+    "worse": 130
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 978,
+    "cannot tell": 22
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, no --runs",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 1000
+   },
+   "second": {
+    "cannot tell": 1000
+   },
+   "plain": {
+    "better": 690,
+    "cannot tell": 310
+   },
+   "strict": {
+    "refused": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 10,
+    "cannot tell": 987,
+    "worse": 3
+   },
+   "second": {
+    "better": 10,
+    "cannot tell": 987,
+    "worse": 3
+   },
+   "plain": {
+    "better": 29,
+    "cannot tell": 962,
+    "worse": 9
+   },
+   "strict": {
+    "better": 29,
+    "cannot tell": 962,
+    "worse": 9
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 281,
+    "worse": 719
+   },
+   "second": {
+    "cannot tell": 281,
+    "worse": 719
+   },
+   "plain": {
+    "cannot tell": 136,
+    "worse": 864
+   },
+   "strict": {
+    "cannot tell": 136,
+    "worse": 864
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 894,
+    "worse": 106
+   },
+   "second": {
+    "cannot tell": 894,
+    "worse": 106
+   },
+   "plain": {
+    "cannot tell": 780,
+    "worse": 220
+   },
+   "strict": {
+    "cannot tell": 780,
+    "worse": 220
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 906,
+    "worse": 94
+   },
+   "second": {
+    "cannot tell": 906,
+    "worse": 94
+   },
+   "plain": {
+    "cannot tell": 801,
+    "worse": 199
+   },
+   "strict": {
+    "cannot tell": 801,
+    "worse": 199
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 24,
+    "cannot tell": 976
+   },
+   "second": {
+    "better": 24,
+    "cannot tell": 976
+   },
+   "plain": {
+    "better": 87,
+    "cannot tell": 912,
+    "worse": 1
+   },
+   "strict": {
+    "better": 87,
+    "cannot tell": 912,
+    "worse": 1
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "worse": 1000
+   },
+   "second": {
+    "worse": 1000
+   },
+   "plain": {
+    "worse": 1000
+   },
+   "strict": {
+    "worse": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 326,
+    "worse": 674
+   },
+   "second": {
+    "cannot tell": 326,
+    "worse": 674
+   },
+   "plain": {
+    "cannot tell": 148,
+    "worse": 852
+   },
+   "strict": {
+    "cannot tell": 148,
+    "worse": 852
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "judge down, saved as zero",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 303,
+    "worse": 697
+   },
+   "second": {
+    "cannot tell": 303,
+    "worse": 697
+   },
+   "plain": {
+    "cannot tell": 102,
+    "worse": 898
+   },
+   "strict": {
+    "cannot tell": 102,
+    "worse": 898
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 55,
+    "cannot tell": 945
+   },
+   "second": {
+    "better": 55,
+    "cannot tell": 945
+   },
+   "plain": {
+    "better": 125,
+    "cannot tell": 872,
+    "worse": 3
+   },
+   "strict": {
+    "better": 125,
+    "cannot tell": 872,
+    "worse": 3
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 404,
+    "worse": 596
+   },
+   "second": {
+    "cannot tell": 404,
+    "worse": 596
+   },
+   "plain": {
+    "cannot tell": 235,
+    "worse": 765
+   },
+   "strict": {
+    "cannot tell": 235,
+    "worse": 765
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 972,
+    "worse": 28
+   },
+   "second": {
+    "cannot tell": 972,
+    "worse": 28
+   },
+   "plain": {
+    "better": 3,
+    "cannot tell": 913,
+    "worse": 84
+   },
+   "strict": {
+    "better": 3,
+    "cannot tell": 913,
+    "worse": 84
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 974,
+    "worse": 26
+   },
+   "second": {
+    "cannot tell": 974,
+    "worse": 26
+   },
+   "plain": {
+    "cannot tell": 921,
+    "worse": 79
+   },
+   "strict": {
+    "cannot tell": 921,
+    "worse": 79
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 346,
+    "cannot tell": 654
+   },
+   "second": {
+    "better": 346,
+    "cannot tell": 654
+   },
+   "plain": {
+    "better": 626,
+    "cannot tell": 374
+   },
+   "strict": {
+    "better": 626,
+    "cannot tell": 374
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "worse": 1000
+   },
+   "second": {
+    "worse": 1000
+   },
+   "plain": {
+    "worse": 1000
+   },
+   "strict": {
+    "worse": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 776,
+    "worse": 224
+   },
+   "second": {
+    "cannot tell": 776,
+    "worse": 224
+   },
+   "plain": {
+    "cannot tell": 558,
+    "worse": 442
+   },
+   "strict": {
+    "cannot tell": 558,
+    "worse": 442
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "check changed, no mark",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "cannot tell": 812,
+    "worse": 188
+   },
+   "second": {
+    "cannot tell": 812,
+    "worse": 188
+   },
+   "plain": {
+    "cannot tell": 559,
+    "worse": 441
+   },
+   "strict": {
+    "cannot tell": 559,
+    "worse": 441
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 941,
+    "cannot tell": 59
+   },
+   "second": {
+    "better": 941,
+    "cannot tell": 59
+   },
+   "plain": {
+    "better": 982,
+    "cannot tell": 18
+   },
+   "strict": {
+    "better": 982,
+    "cannot tell": 18
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "better": 12,
+    "cannot tell": 984,
+    "worse": 4
+   },
+   "second": {
+    "better": 12,
+    "cannot tell": 984,
+    "worse": 4
+   },
+   "plain": {
+    "better": 50,
+    "cannot tell": 944,
+    "worse": 6
+   },
+   "strict": {
+    "better": 50,
+    "cannot tell": 944,
+    "worse": 6
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 385,
+    "cannot tell": 615
+   },
+   "second": {
+    "better": 385,
+    "cannot tell": 615
+   },
+   "plain": {
+    "better": 587,
+    "cannot tell": 413
+   },
+   "strict": {
+    "better": 587,
+    "cannot tell": 413
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 378,
+    "cannot tell": 622
+   },
+   "second": {
+    "better": 378,
+    "cannot tell": 622
+   },
+   "plain": {
+    "better": 603,
+    "cannot tell": 397
+   },
+   "strict": {
+    "better": 603,
+    "cannot tell": 397
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 1000
+   },
+   "second": {
+    "better": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "better": 75,
+    "cannot tell": 925
+   },
+   "second": {
+    "better": 75,
+    "cannot tell": 925
+   },
+   "plain": {
+    "better": 189,
+    "cannot tell": 811
+   },
+   "strict": {
+    "better": 189,
+    "cannot tell": 811
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 996,
+    "cannot tell": 4
+   },
+   "second": {
+    "better": 996,
+    "cannot tell": 4
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "gone from both, no list",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "second": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 60,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 1000
+   },
+   "second": {
+    "better": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 60,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "better": 126,
+    "cannot tell": 874
+   },
+   "second": {
+    "better": 126,
+    "cannot tell": 874
+   },
+   "plain": {
+    "better": 266,
+    "cannot tell": 734
+   },
+   "strict": {
+    "better": 266,
+    "cannot tell": 734
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 60,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 956,
+    "cannot tell": 44
+   },
+   "second": {
+    "better": 956,
+    "cannot tell": 44
+   },
+   "plain": {
+    "better": 992,
+    "cannot tell": 8
+   },
+   "strict": {
+    "better": 992,
+    "cannot tell": 8
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 60,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 427,
+    "cannot tell": 573
+   },
+   "second": {
+    "better": 427,
+    "cannot tell": 573
+   },
+   "plain": {
+    "better": 630,
+    "cannot tell": 370
+   },
+   "strict": {
+    "better": 630,
+    "cannot tell": 370
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 300,
+   "change": "better",
+   "comparisons": 1000,
+   "main": {
+    "better": 1000
+   },
+   "second": {
+    "better": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 300,
+   "change": "worse",
+   "comparisons": 1000,
+   "main": {
+    "better": 728,
+    "cannot tell": 272
+   },
+   "second": {
+    "better": 728,
+    "cannot tell": 272
+   },
+   "plain": {
+    "better": 891,
+    "cannot tell": 109
+   },
+   "strict": {
+    "better": 891,
+    "cannot tell": 109
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 300,
+   "change": "none",
+   "comparisons": 1000,
+   "main": {
+    "better": 1000
+   },
+   "second": {
+    "better": 1000
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  },
+  {
+   "situation": "failures rerun, last one kept",
+   "tests": 300,
+   "change": "mixed",
+   "comparisons": 1000,
+   "main": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "second": {
+    "better": 999,
+    "cannot tell": 1
+   },
+   "plain": {
+    "better": 1000
+   },
+   "strict": {
+    "better": 1000
+   },
+   "reading": {
+    "read": 1000
+   }
+  }
+ ]
+}
