@@ -489,7 +489,7 @@ The **proof** is the mathematical argument in the contract linked below.
   if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the
   limit was moved to 2.5% before the count, knowing that all three candidates met it.
 - **That comparison reused old records.** An earlier study had already counted them. The
-  stake used on 500 tasks was never run on fresh records.
+  stake used on 500 tasks first met fresh records later, in Gate-2 (below).
 - **One setup went over the bound.** On fresh reruns of four setups, all 13 wrong statements
   (8 and 5 of 800) came from one setup. For that setup alone, at four runs per side, the
   shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. At two runs per side

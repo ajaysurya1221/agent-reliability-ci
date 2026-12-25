@@ -11,6 +11,7 @@ import {change, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
+import {version} from "../build.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {auditData} from "./audit-data.mjs";
 import {route as audit, auditPage, paperTitle, subtitle} from "./audit.mjs";
@@ -120,7 +121,7 @@ const extra = {
 };
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
-  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html"));
+  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
@@ -146,12 +147,13 @@ for (const [name, section] of Object.entries(extra)) {
     html = lede(html, "Put the two runs side by side, task by task and attempt by attempt. See what used to pass and now fails, what now passes, and which grades are missing. Two equal averages can hide all three.");
     html = change(html, "select <strong>Compare my results</strong>. Choose <strong>Two JSONL runs</strong>.", "choose <strong>Open your results</strong>.");
     html = change(html, "<strong>Two JSONL files.</strong>", "<strong>JSONL, CSV, SWE-bench, skill-creator and claude plugin eval.</strong>");
-    html = change(html, "using the fields in the example below. Files stay in this tab, up to 8 MiB each.", "for the answer and the view of every task. The example below shows the fields of a JSONL file. Files stay in this tab.");
+    html = change(html, "using the fields in the example below. Files stay in this tab, up to 8 MiB each.", "for the answer. For pass or fail with the same runs on both sides, you also see every task. The example below shows the fields of a JSONL file. Files stay in this tab.");
     html = change(html, "to JSONL before opening them. Read the converter", "to JSONL before opening them, or open the file that <code>arci compare OLD NEW --json answer.json</code> writes to see the answer alone. When you convert, read the converter");
     html = change(html, "Saved scores show what changed. If you chose", "The answer says better, worse or cannot tell about the average of these tasks. It cannot approve a release. If you chose");
     html = change(html, "ARCI reads the files in this tab without uploading them.", "ARCI reads the files in this tab without uploading them. The answer is <strong>Cannot tell</strong>: four tasks are too few to settle anything.");
     html = change(html, "under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>", "under <strong>Old version</strong> and <code>new.jsonl</code> under <strong>New version</strong>");
     // One exercise, one pair of names: the buttons, the import dialog and the text agree.
+    html = change(html, "Compare withholds the overall rates when pairs are incomplete. Check missing grades before planning a recheck.", "The answer counts each missing grade both ways, as the best and as the worst it could have been.");
     html = change(html, "the candidate lost the first round", "the new version lost the first round");
     html = change(html, '">baseline</a> and <a', '">old</a> and <a');
     html = change(html, '">candidate</a> files', '">new</a> files');
@@ -191,6 +193,17 @@ let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"
 calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
   "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
 calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
+calc = change(calc, "<title>AI agent eval calculator: how many runs do I need? · ARCI</title>", "<title>AI agent eval calculator: how many runs do I need? | ARCI</title>");
+calc = calc.replaceAll("How many runs do I need to catch a drop? · ARCI eval calculator", "How many runs do I need to catch a drop? | ARCI");
+// The result follows the page title directly, so it is a second-level heading, in the markup and in the script.
+assert.equal(calc.split('<h3 id="result" tabindex="-1">Your plan · interval rule</h3>').length, 3);
+{
+  const programs = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  const before = programs(calc);
+  calc = calc.replaceAll('<h3 id="result" tabindex="-1">Your plan · interval rule</h3>', '<h2 id="result" tabindex="-1">Your plan · interval rule</h2>');
+  for (const [i, code] of programs(calc).entries()) if (code !== before[i]) calc = change(calc, "sha256-" + hash(before[i]), "sha256-" + hash(code));
+}
+calc = change(calc, ".d-status h3{", ".d-status h2{");
 // Corrections to the reviewed text. The guide says the same: docs/recipes/check-change.md#what-the-evidence-allows
 for (const [before, after] of [
   ["makes both BLOCK and PASS look likelier than they are.", "can make an answer look likelier than it is."],
@@ -199,6 +212,9 @@ for (const [before, after] of [
   ["The released stakes, read the same way, blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
   ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
   ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
+  ["The stake used on 500 tasks was never run on fresh records.", "The stake used on 500 tasks first met fresh records later, in Gate-2."],
+  ["simulator from v3.8.0, unchanged through 3.10.0", `simulator from v3.8.0, unchanged through ${version}`],
+  ["is from v3.8.0</a>, unchanged through 3.10.0.", `is from v3.8.0</a>, unchanged through ${version}.`],
   ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
 ]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
@@ -237,7 +253,7 @@ let explorer = render(data);
 const sheet = explorer.match(/<style>([\s\S]*?)<\/style>/)[1], newSheet = "\n" + theme + read("prose.css") + read("evidence.css");
 explorer = change(explorer, "style-src 'sha256-" + hash(sheet) + "'", "style-src 'sha256-" + hash(newSheet) + "'; font-src data:");
 explorer = change(explorer, "<style>" + sheet, "<style>" + newSheet);
-explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "ARCI vs agentstats K10 on low-disagreement AI agent evals");
+explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "When AI agents rarely disagree: a simulation study | ARCI");
 explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">', `<link rel="canonical" href="${origin}${research}">`);
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
 explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study</p>');
@@ -254,7 +270,7 @@ const print = createHash("sha256").update(files.get("/favicon.png")).digest("hex
 files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
 files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
-  .replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
+  .replace("Page not found — ARCI", "Page not found | ARCI").replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
 files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png?" + print], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
@@ -265,7 +281,6 @@ files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns
   [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc></url>").join("\n") + "\n</urlset>\n");
 
 // Keep the current install examples synchronized without rewriting historical replay pins.
-const version = read("../../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
 const install = "pip install agent-reliability-ci==" + version;
 // Cloudflare can mistake the Action pin for an email address and inject a
 // decoder blocked by the page's CSP. Keep the copied YAML identical.

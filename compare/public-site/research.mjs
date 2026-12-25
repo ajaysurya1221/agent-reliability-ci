@@ -80,16 +80,29 @@ ${auditViews(submissions).histogram()}
 </figure>
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
+<a href="#missing">Missing grades</a>
 <a href="#recording">Replay a check</a>
 <a href="#method">The stopping rule</a>
 <a href="#trials">Registered study</a>
 <a href="#simulations">Simulations</a>
 <a href="#run-local">Try it locally</a>
 </div>
+<section class="detail" id="missing">
+<div><h2>Can missing grades pick the wrong winner?</h2><p class="kind">Count of public results</p></div>
+<div><p>Some runs crash and never get a grade. We compared 64 of the Terminal-Bench submissions with each other, 2,016 pairs in all. Just 2.3% of their runs had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In <strong>146 of them, 1 in 9</strong>, the missing grades could undo it.</p>
+<div class="bars winners" role="group" aria-label="Pairs with a clear winner, out of 2,016">
+<div><b>Left out</b><span><i style="width:${100*1184/2016}%"></i><i class="undone" style="width:${100*146/2016}%"></i></span><strong>1,330</strong></div>
+<div><b>Counted both ways</b><span><i style="width:${100*1184/2016}%"></i></span><strong>1,184</strong></div>
+<div><b>Pair refused</b><span><i style="width:${100*28/2016}%"></i></span><strong>28</strong></div></div>
+<p>The bars show how many pairs get a clear winner under three ways to treat a missing grade. Red marks the 146. <code>arci compare</code> counts each missing grade both ways, as the best and as the worst it could have been.</p>
+<p>We then tested the command on made-up results in which nothing had changed on average. When NEW’s failed tests were gone from its file, a plain script named a false winner in up to 60.5% of comparisons with 60 tests. <code>arci compare</code> did in 0.4%. That caution has a price: with every grade of 60 tests and a true gain of 20 points, it named the winner in 37.4% of comparisons and the script in 57.6%.</p>
+<p><a href="${repo}/blob/v3.13.0/docs/results/compare-check.md">Every table, and the limits we set before the test</a> · <a href="/compare/">Compare your own results</a></p>
+</div></section>
+
 <section id="recording" aria-labelledby="recording-title">
 <div class="recording-head">
 <h2 id="recording-title">When should testing stop?</h2>
-<p>In a separate experiment, a maintainer tested two edits to a Claude Code plugin. Each round put both versions through the same six tasks.<span id="replayHint" hidden> Pick an edit and press Play to follow the evidence.</span></p>
+<p>In a separate experiment, we tested two edits to a Claude Code plugin. Each round put both versions through the same six tasks.<span id="replayHint" hidden> Pick an edit and press Play to follow the evidence.</span></p>
 </div>
 <noscript><p>The chart shows the first run. Both sets of scores are in the tables below.</p></noscript>
 <div class="choices" role="group" aria-label="Recorded plugin edit" hidden>
@@ -126,9 +139,9 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 <strong id="verdict" data-state="BLOCK">BLOCK</strong>
 <p id="why">The edit showed evidence of a drop beyond 10 points. The BLOCK score rose from 35.98 to 57.37, crossing 40 with nine rounds left.</p>
 <dl><div><dt>Task pairs</dt><dd id="pairs">66</dd></div>
-<div><dt>Candidate losses</dt><dd id="minus">23</dd></div>
+<div><dt>New version worse</dt><dd id="minus">23</dd></div>
 <div><dt>Ties</dt><dd id="zero">41</dd></div>
-<div><dt>Candidate wins</dt><dd id="plus">2</dd></div></dl>
+<div><dt>New version better</dt><dd id="plus">2</dd></div></dl>
 </div>
 </div>
 <div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><div class="downloads"><a href="#method">Why 40?</a><a href="plugin-run.gif" download>BLOCK replay (GIF) ↓</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV) ↓</a></div></div>
@@ -150,7 +163,7 @@ ${runs.map(rows).join("")}
 
 <section class="detail" id="method">
 <div><h2>Why 40?</h2><p class="kind">Released method</p></div>
-<div><p>Before testing, the maintainer chose how much performance could fall on average. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
+<div><p>Before testing, we chose how far the average pass rate may fall. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
 <p>At the default settings and under the conditions below, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
 <p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
 <p><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> · <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> · <a href="/plan/calculator/">Plan a test</a></p>
@@ -159,7 +172,7 @@ ${runs.map(rows).join("")}
 <section class="detail" id="trials">
 <div><h2>What did two suites detect?</h2><p class="kind">Registered study</p></div>
 <div>
-<p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison the researchers resampled results from two baseline models. With a five-point drop planted, how often did the opt-in interval rule say BLOCK within five rounds? It blocks once the drop is clearly above two points. The draws reuse the same collected rounds, so they are not independent.</p>
+<p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison we resampled the results of two baseline models. With a five-point drop planted, how often did the opt-in interval rule say BLOCK within five rounds? It blocks once the drop is clearly above two points. The draws reuse the same collected rounds, so they are not independent.</p>
 <div class="bars" aria-label="BLOCK decisions out of 400 draws for each suite size">
 ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="width:${count/4}%"></i></span><strong>${count} / 400</strong></div>`).join("")}</div>
 <p>The smaller suite caught the drop in only about one draw in five. The suites differ in content as well as size, so the gap cannot be attributed to size alone.</p>
@@ -177,7 +190,7 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
-<div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. It deliberately breaks the candidate. Expect BLOCK and exit code 1. No model calls are needed.</p>
+<div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. Expect BLOCK and exit code 1. No model calls are needed.</p>
 <pre>pip install agent-reliability-ci==3.13.0
 arci check-change --example</pre>
 <p><a href="https://pypi.org/project/agent-reliability-ci/3.13.0/">Python package</a> · <a href="${repo}/tree/v3.13.0">Release source</a> · <a href="${repo}/blob/v3.13.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>

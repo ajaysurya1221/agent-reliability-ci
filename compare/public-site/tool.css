@@ -29,7 +29,7 @@ input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
 label { font-size: 16px; font-weight: 600; min-width: 0; }
 
 /* a private session: say so, and keep the way back in reach */
-#local { position: relative; z-index: 1; padding: 8px 14px 8px 26px; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; }
+#local { position: relative; z-index: 1; padding: 8px 26px; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; }
 #local span:not([id]) { margin-right: auto; }
 #main:has(#local:not([hidden])) :is(.band > :not(h1), .demo-only, .after) { display: none; }
 #main:has(#local:not([hidden])) .band { padding-block: 30px 10px; }
@@ -142,7 +142,8 @@ button.taskRow:focus-visible { outline-offset: -3px; }
 .evidence b { display: block; font-size: 30px; line-height: 1.2; letter-spacing: -.03em; font-weight: 650; }
 
 /* dialogs */
-dialog { margin: auto; width: min(620px, 94vw); max-height: 91dvh; padding: 34px; border: 0; border-radius: var(--round); background: #fff; color: var(--ink); font-size: 17px; overflow-wrap: anywhere; }
+/* Chrome does not cut a scrollbar at rounded corners. The clip does. */
+dialog { margin: auto; width: min(620px, 94vw); max-height: 91dvh; padding: 34px; border: 0; border-radius: var(--round); clip-path: inset(0 round var(--round)); background: #fff; color: var(--ink); font-size: 17px; overflow-wrap: anywhere; }
 dialog::backdrop { background: #071c28b8; }
 body:has(dialog[open]) { overflow: hidden; }
 dialog h2 { font-size: clamp(24px, 2.4vw, 32px); padding-right: 40px; }

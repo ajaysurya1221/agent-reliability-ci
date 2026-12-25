@@ -243,9 +243,10 @@ Both columns come from the exploratory simulation. No real agents ran. [Stakes 0
 | `1/4, 1/2` (default) | round 7 | 76.2% |
 | `1/4, 1/2, 3/4` | round 5 | 71.9% |
 
-## Not in 2.2.0
+## What `arci verdict` does not read
 
-Reading `.eval` directly; more than one Inspect log per arm; promptfoo; a verdict mode in the
-GitHub Action; HTML output; score columns in CSV and JSONL.
+`.eval` archives, more than one Inspect log per side, and promptfoo exports. Run
+[`arci convert`](eval-tools.md) on them first. It takes no score column in CSV or JSONL, writes no
+HTML, and has no mode in the GitHub Action.
 
 Since 2.5.0, promptfoo JSON can be converted to JSONL with `arci convert --from promptfoo` (see the [promptfoo recipe](promptfoo.md)) before `arci verdict-rule` and `arci verdict`. The converted rows do not show that a judge broke, so `arci verdict` cannot warn about it. `arci convert` prints how many such rows there are.

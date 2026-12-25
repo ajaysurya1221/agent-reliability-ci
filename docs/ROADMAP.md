@@ -134,6 +134,8 @@ Use `--format promptfoo` for fresh promptfoo runs or `arci convert --from prompt
 The [recipes](recipes/eval-tools.md) cover promptfoo, DeepEval, Opik, MLflow and Langfuse.
 See [CHANGELOG.md](../CHANGELOG.md) and [record 0021](design/0021-v2.5.0-release.md).
 
+This list ends here. For 3.0.0 and later, see [CHANGELOG.md](../CHANGELOG.md).
+
 ## Next
 
 Nothing is scheduled. Since v2.1.0, the maintainer takes up an item when someone who would use
@@ -149,7 +151,8 @@ tools with injected arguments, MCP clients other than ARCI's own revision, and c
 suites beyond what the schema already allows, which are untested end to end). There is one
 framework adapter, for LangChain. For imported outcomes, design record 0015 deferred reading an
 Inspect `.eval` file directly, promptfoo, the GitHub Action's verdict mode, and HTML output.
-Conversion of promptfoo JSON to JSONL shipped in 2.5.0.
+Conversion of promptfoo JSON to JSONL shipped in 2.5.0, and `arci convert` reads `.eval` files since
+3.8.0.
 
 Record 0017 leaves open one pre-stated streak check in place of the three variants reported
 by the self-check, an unknown split date and repeated daily looks with a stated error rate.
@@ -185,7 +188,8 @@ fault each.
 
 ## Known limits of v0.1
 
-The README section "What it does not do" describes the project's limits. Design records
+The section ["What it does not do"](REFERENCE.md#what-it-does-not-do) of the reference describes the
+project's limits. Design records
 0013 and 0014 cover suites, and the [3.0.0 release record](design/0024-v3.0.0-release.md)
 covers the plugin-eval route and change planning. The four limits below have held since v0.1.
 

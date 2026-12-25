@@ -7,7 +7,7 @@ offline or try the two public samples without cloning ARCI.
 | You have | Path | You get |
 | --- | --- | --- |
 | A task you can run again | `arci check-change` runs `inspect eval` once per round and side, through a launcher | PASS, BLOCK or INCONCLUSIVE on fresh paired rounds, with the error bound when its conditions hold |
-| Logs you already wrote | [Read JSON directly](verdict.md#inspect-ai) or [convert first](#logs-you-already-have) | A rule written after either run gives a descriptive verdict without an error bound. Keep any [predeclared rule](verdict.md#to-claim-the-error-bound). |
+| Logs you already wrote | [Ask whether the average moved](compare.md) with `arci compare`, or apply a loss limit: [read JSON directly](verdict.md#inspect-ai) or [convert first](#logs-you-already-have) | A rule written after either run gives a descriptive verdict without an error bound. Keep any [predeclared rule](verdict.md#to-claim-the-error-bound). |
 
 Both paths are in `agent-reliability-ci` 3.8.0 and later (`pip install agent-reliability-ci`).
 

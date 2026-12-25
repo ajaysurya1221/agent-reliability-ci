@@ -4,7 +4,7 @@ For saved trials, the [audit command](recipes/audit.md) reports timing, repeat d
 
 For the question whether an average really moved between two saved results, the [compare command](recipes/compare.md) answers better, worse or cannot tell, with a 95% range that covers missing grades. It is not a release gate.
 
-Everything that was on the README until 30 Nov 2026, kept here unchanged. The short README is the [front page](../README.md).
+This page began as the README of 30 November 2026 and has grown since. The short README is the [front page](../README.md).
 
 ARCI runs your own test command on the old and the new version, pairs fresh results on the same tasks, and gives PASS, BLOCK or INCONCLUSIVE against the loss you agreed to tolerate before either was scored.
 
@@ -57,7 +57,7 @@ credit to PASS with all ties. See [operation, verification and recovery](recipes
 
 ## The check-change interval rule
 
-**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is the one further way to select a rule besides the options of rule v2, and it is never the default. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. The only other value of `--rule` is `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -69,7 +69,7 @@ Words used here: a setup is one agent program with one model and one temperature
 
 - On 120 published reruns of 12 agent setups, the interval's sixteen registered wrong-statement shares were between 0.33% and 1.00%. The bound is 2.5%.
 - On 500 tasks with five rounds it blocked 1,914 of 2,400 planted 5-point losses (79.75%). The released stakes, read the same way, blocked 1,522 (63.42%). **The rule missed the bar registered for it** (1,935), and the registered answer of the study is no.
-- That comparison is on records an earlier study had already counted. The stake used on 500 tasks was never run on fresh records.
+- That comparison is on records an earlier study had already counted. The stake used on 500 tasks first met fresh records later, in Gate-2 (below).
 - On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.
 - On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.
 - Planted losses are not real regressions. A real regression can be concentrated on a few tasks.
@@ -83,7 +83,7 @@ Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/b
 
 | Option | Action input | Meaning |
 |---|---|---|
-| `--rule interval` | `rule: interval` | Select the interval rule. `interval` is the only value. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
+| `--rule interval` | `rule: interval` | Select the interval rule. The Action takes no other value. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
 | `--block-above R` | `block-above` | BLOCK when the lower limit of the mean loss reaches `R`. Default `1/50` (2 points). At least 0 and below `--pass-below`. |
 | `--pass-below R` | `pass-below` | PASS when the upper limit of the mean loss reaches `R`. Default `1/20` (5 points). Below 1. |
 | `--max-rounds K` | `max-rounds` | Required with this rule. The planned number of rounds, from 1 to 100000, with at most 100000 pairs (tasks times rounds). It is part of the rule: with the number of tasks it fixes the stake. |
@@ -342,8 +342,6 @@ those projects: [kiyoakii/is-gpt-nerfed](https://github.com/kiyoakii/is-gpt-nerf
 "Claude Code skill: is your plan quietly giving you less? Tracks work per 1% of the 5-hour limit vs your own baseline.";
 [lucemia/claude-session-analyzer](https://github.com/lucemia/claude-session-analyzer),
 "Quantitative analysis tool for Claude Code session logs — thinking depth, Read:Edit ratio, behavioral signals, sentiment, cost. Replicates methodology from anthropics/claude-code#42796";
-[jspaterson000/nerfd](https://github.com/jspaterson000/nerfd),
-"The public record of how AI coding models actually perform on real work. Local-first, privacy-first scorecard captured from Claude Code, Codex, OpenCode and other terminals.";
 [tendaigomo/NerfWatch](https://github.com/tendaigomo/NerfWatch),
 "The Taravangian Test for AI: catch silent model degradation before your users do. SPC-based reasoning-quality monitoring for Claude, GPT, Gemini, and Grok."
 [haowang02/codex-candy-eval](https://github.com/haowang02/codex-candy-eval) is a script that
@@ -764,7 +762,7 @@ concurrency:
 ```
 
 Add `pr-comment: "true"` under the Action's `with`. The default comment identity includes the
-workflow, job id and manifest path. Set `comment-id` to a stable experiment name to survive
+workflow, job id and manifest path (in check-change mode, the output folder). Set `comment-id` to a stable experiment name to survive
 workflow or manifest renames; it remains scoped to the job id. For matrix jobs, set `comment-id`
 to include the matrix values (for example, `comment-id: reliability-${{ matrix.python }}`).
 Renaming a job or changing an identity creates a new comment; old comments retain their recorded
@@ -851,14 +849,14 @@ Nothing is scheduled. Since v2.1.0, the maintainer takes up an item when someone
 it asks for it or a recorded run shows the need. In 2.5.0, the maintainer made an exception
 and chose `check-change` and the five evaluation-tool routes before any outside request.
 What is not in 3.0.0
-(a scan over split dates, reading an Inspect `.eval` log directly, the Action's verdict mode, interrupts, async agents, a suite
+(a scan over split dates, the Action's verdict mode, interrupts, async agents, a suite
 example with several faults in one condition, a second framework adapter, the v1 commands that
 do not yet accept suites) and the earlier candidate list (last revised for v0.8.0) are in
 [docs/ROADMAP.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/ROADMAP.md).
 
 ## Development
 
-**How it was built.** One maintainer, September to November 2026, with Claude Code and Codex as
+**How it was built.** One maintainer, since September 2026, with Claude Code and Codex as
 pair-programmers (recorded in the commit messages). Through v1.0.0 the experiment design, the
 decision rule and its calibration, the trust model and the acceptance tests are the maintainer's
 own. For 2.0.0 and 2.1.0 the design records were drafted by Claude as orchestrator and approved
@@ -880,7 +878,8 @@ just frozen       # the frozen contract files are unchanged
 just selfcheck    # the calibration table above
 just demo
 npm ci --prefix examples/jev_triage_agent   # only for the Node agent and its test (Node 20+)
-python docs/assets/src/make_figures.py --check   # the README figures match their generator
+python docs/assets/src/make_figures.py --check   # the figures on this page match their generator
+node --test compare/tests/front-page.test.mjs     # the README pictures match their recordings
 ```
 
 The acceptance suite is hash-pinned in `FROZEN.sha256`. CI checks formatting, lint, strict typing
@@ -898,7 +897,7 @@ The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/release
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main
 package before `realornoise` through trusted publishing with attestations. The timing
-workflow is manually triggered and can time either packaged log example or `arci demo`.
+workflow is manually triggered and can time either packaged log example, `arci demo` or `arci check-change --example`.
 The single-task gate, `triage`, `trace-check`, the packaged demo, descriptors, initialization, planner and opt-in pass^k reporting from earlier releases remain
 available. Version 2.5.0 adds [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 for fresh paired runs and [`arci convert --from promptfoo`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md)

@@ -148,9 +148,9 @@ def _planned_runs(
     if given is not None:
         for label, setting, runs in zip(("OLD", "NEW"), own, given, strict=True):
             if setting is not None and setting != runs:
+                planned = "1 run per test was" if setting == 1 else f"{setting} runs per test were"
                 raise CompareError(
-                    f"{label} itself says that {setting} runs per test were planned, "
-                    f"so --runs cannot say {runs}"
+                    f"{label} itself says that {planned} planned, so --runs cannot say {runs}"
                 )
         return given
     if own[0] is not None and own[1] is not None:

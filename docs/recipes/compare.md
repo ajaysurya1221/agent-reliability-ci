@@ -21,6 +21,8 @@ If the crashes count as fails: cannot tell either. Range -32.7 to +10.0 (95%).
 Next: Find out why they crashed. If NEW caused it, use the second answer, which counts them as fails. If an outage hit them at random, rerun those 30 tests. If you cannot tell, run both versions again.
 ```
 
+The command then lists the tests without a grade and the limits of the answer.
+
 The results are made up. Half of the new version's tests crashed. Leave them out, and it looks 35 points better. Nobody can tell from these files whether that lead is real.
 
 ## Use your own files
@@ -39,7 +41,7 @@ One file is enough when it holds both sides. For a skill or plugin, OLD is the s
 | `claude plugin eval` | the `--json` file or `aggregate-result.json` | A crashed run is missing, although the file scores it 0. |
 | SWE-bench, OpenHands | the report with `resolved_ids` | An empty patch is a fail, as in the harness. |
 | Harbor, Terminal-Bench | the job folder | Uses the reward. `--grade pass` counts reward 1 as solved. |
-| Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. |
+| Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. Zstandard `.eval` files need Python 3.14 or newer. A JSON log opens on every version. |
 | promptfoo | the JSON export | Two prompts in one file: `--old 0 --new 1`. Every test needs the same number of repeats. Results from the cache are refused, so run it with `--no-cache`. |
 
 ARCI tells the formats apart by their content. `--from` names one yourself.

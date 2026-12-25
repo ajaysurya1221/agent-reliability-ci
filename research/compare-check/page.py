@@ -258,7 +258,11 @@ not decide. **They fool `arci compare` too.** False winners when nothing changed
 ## Real results: public Terminal-Bench submissions
 
 These are {pairs["pairs"]:,} pairs of public submissions with 89 tests each and five runs per test,
-from the [table of an earlier review](../../research/independent-review-2026-12/data/).
+from the [table of an earlier review](../../research/independent-review-2026-12/data/). The table holds
+75 submissions, and 64 of them count here. Three have a test with fewer than five runs, and eight were
+graded with other versions of the tests. Two have more than five runs on some tests, and their first
+five count.
+
 **Only {gaps} of the runs have no grade, and they could undo {undone} of the
 {pairs["ignored, settled"]:,} clear winners that you get when you leave them out. That is 1 in
 {round(pairs["ignored, settled"] / undone)}.** Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use

@@ -41,9 +41,8 @@ cp -R examples/recipes/python_agent checkout && cd checkout && rm arci.yaml
 uv tool install agent-reliability-ci && arci init checkout-retry --baseline app.v1:run --candidate app.v2:run --toolset tests.world:make_world --oracle tests.world:passed --task '{"order_id": "order-7"}' --fault tool_timeout:reserve:0 && arci run arci.yaml
 ```
 
-This is the README's first-screen command plus two flags for this tree: the task data and one
-fault. Before any PyPI release, use the `arci` from a clone's `uv sync` environment instead of
-`uv tool install`.
+This installs ARCI, writes `arci.yaml` with this tree's task data and one fault, and runs it. From a
+clone, you can use the `arci` of its `uv sync` environment instead of `uv tool install`.
 
 `arci init` validates before it writes. In one child process (the current directory on its
 import path), it imports the four references, calls `make_world` once with the task and seed 0,

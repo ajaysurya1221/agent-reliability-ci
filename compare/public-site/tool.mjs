@@ -1,7 +1,7 @@
 // Compare, Switch and Plan are one application with three addresses. It comes from a pinned
 // template. The changes below are exact: each one must match once, or the build stops.
 import assert from "node:assert/strict";
-import {sample} from "../build.mjs";
+import {sample, version} from "../build.mjs";
 import {footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
 
@@ -14,6 +14,9 @@ const swap = (text, pairs) => pairs.reduce((out, [from, to]) => change(out, from
 const study = "/case-studies/evaluation-coverage/";
 const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
 const title = "Compare two AI agent test runs in your browser | ARCI";
+// One ending for every page title.
+const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
+  ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
 const description = "Open the results of your old and new version. See whether the average really moved, which tasks changed and which grades are missing. The files stay on your computer.";
 
 // The page opens on the tool. The worked example comes second.
@@ -48,7 +51,10 @@ const words = [
   ["A loss pairs a baseline success with a candidate failure.", "A loss is a pair where the old version passed and the new one failed."],
   ['local ? "Baseline " :', 'local ? "Old version " :'],
   ['"   →   Candidate "', '"   →   New version "'],
-  ["`Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has", "`The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has"],
+  ['const title = c.errors ? "Coverage is incomplete." :', 'const title = c.errors ? "Some grades are missing." :'],
+  ["' Neither system clears this requirement.'", "' Neither model passed every attempt.'"],
+  ['"No fully observed tasks."', '"No task has every grade."'],
+  ['" Rates are withheld. Changes count fully observed tasks."', '" Only tasks with every grade count as higher, lower or unchanged."'],
   ['"No candidate passes"', '"New version never passed"'],
   ['throw new Error(where + " contains invalid JSON.");',
     'throw new Error(where + " contains invalid JSON." + (decision ? "" : " If the file came from pytest, promptfoo or another tool, open the help above."));'],
@@ -84,11 +90,13 @@ const opinion = [
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
-// These parts of the page's program come from ../app.js as they are.
-const own = read("../app.js");
+// These parts of the page's program come from ../app.js and ../switch-brief.js as they are.
+const own = read("../app.js") + read("../switch-brief.js") + "const ArciSwitch = (() => {\n";
 const borrowed = [
+  ['  const coverage = c =>', '  let comparison, record,'],
   ['  let single = false, ticket = 0;\n', '  ArciOnboarding.init();\n'],
-  ['  function demo(focus = true) {\n', '  const go = key =>']
+  ['  function demo(focus = true) {\n', '  const go = key =>'],
+  ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n']
 ];
 function borrow(source, [start, end]) {
   const part = text => {
@@ -119,7 +127,7 @@ function program(template, routes) {
   return swap(source, [
     // The tool moved from the front page to its own address.
     ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
-    [routes.overview.title, title], [routes.overview.description, description],
+    [routes.overview.title, title], ...endings, [routes.overview.description, description],
     ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
       'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
@@ -162,6 +170,12 @@ function program(template, routes) {
 }
 
 const markup = [
+  // The commands on the page belong to the version in this checkout.
+  ["Use agent-reliability-ci 3.11.0 locally.", `Use agent-reliability-ci ${version} locally.`],
+  ["The public model comparison cannot tell us that rate.", "The support example cannot tell us that rate."],
+  ["Use the ARCI 3.11.0\n", `Use the ARCI ${version}\n`],
+  ["These scripted workflows also worked with 0.128.0, which still triggers a version notice in ARCI 3.10.0.",
+    "These scripted workflows also worked with 0.128.0. ARCI prints a notice for versions it was not tested with."],
   ["Observed changes alone don’t establish a regression.", "A single task can change by luck."],
   ['  <div class="nextSteps">\n', "  " + read("../second-opinion.html") + '  <div class="nextSteps">\n'],
   // The button comes right after the files and the choices. Help follows it.
@@ -217,7 +231,8 @@ export function toolPage(template, key, routes) {
     html = html.replace(from, typeof to === "string" ? () => to : to);
   }
   const [head, body] = html.split("</head>");
-  return head.replaceAll(routes.overview.title, title).replaceAll(routes.overview.description, description)
+  return [[routes.overview.title, title], ...endings, [routes.overview.description, description]]
+    .reduce((text, [from, to]) => text.replaceAll(from, to), head)
     .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
     .replaceAll('"https://arcievals.com/"', '"https://arcievals.com' + path + '"')
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + identity + "</script>")

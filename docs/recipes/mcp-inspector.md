@@ -24,7 +24,7 @@ cp -R examples/recipes/mcp_agent mcp-recipe && cd mcp-recipe
 python -m venv .venv && . .venv/bin/activate && pip install agent-reliability-ci
 ```
 
-Before the PyPI release, activate the clone's `uv sync` environment instead. A `python` without
+From a clone, you can activate its `uv sync` environment instead. A `python` without
 arci fails every trial as a harness ERROR.
 
 ## Step 1: Inspector preflight against the raw bridge

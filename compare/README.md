@@ -72,7 +72,7 @@ Under the standard ten-point rule, the maximum falls from 979 to 807 task execut
 
 ### Try a comparison with no model call
 
-Open **Two prompts. Different results.** in Compare. Download both normalized files and open them under **Compare my runs**. The [scripted provider](../tests/unit/integrations/real/promptfoo/provider.js.txt) reads a test variable and ignores both prompts. It has a [30% chance of replying incorrectly](../tests/unit/integrations/real/promptfoo/two-prompts.yaml.txt). The captured run scored 8/12 on both sides. Two of four task scores changed, with two paired losses, two gains and eight ties. Repeating the simulation can give different outcomes.
+Open **Two prompts. Different results.** in Compare (on the site: **What luck alone can change**). Download both normalized files and open them under **Compare my runs** (on the site: **Open your results**). The [scripted provider](../tests/unit/integrations/real/promptfoo/provider.js.txt) reads a test variable and ignores both prompts. It has a [30% chance of replying incorrectly](../tests/unit/integrations/real/promptfoo/two-prompts.yaml.txt). The captured run scored 8/12 on both sides. Two of four task scores changed, with two paired losses, two gains and eight ties. Repeating the simulation can give different outcomes.
 
 To reproduce the exact files, download the captured Promptfoo 0.126.0 export as `prompts.json`. In an empty output directory with ARCI 3.10.0 installed, run
 

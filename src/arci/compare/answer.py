@@ -351,8 +351,9 @@ def _limits(table: Table, main: Reading, second: Reading | None) -> tuple[str, .
         if second is not None:
             counts = table.missing()
             crashed = sum(counts[side, "crashed"] for side in ("old", "new"))
+            crashes = "both crashes" if crashed == 2 else f"all {crashed} crashes"
             cause = (
-                f"One bug behind all {crashed} crashes makes the second range too narrow."
+                f"One bug behind {crashes} makes the second range too narrow."
                 if crashed > 1
                 else "One cause behind several missing runs makes the second range too narrow."
             )

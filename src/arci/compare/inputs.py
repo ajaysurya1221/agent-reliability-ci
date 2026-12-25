@@ -533,6 +533,8 @@ def _guarded(label: str, action: Callable[[], T]) -> T:
 
 
 def _default_sides(names: tuple[str, ...]) -> tuple[str, str]:
+    if len(names) == 1:
+        raise CompareError(f"give two files: this one holds one side, {names[0]!r}")
     known = [pair for pair in OLD_NEW if set(pair) <= set(names)]
     if len(known) == 1:
         return known[0]

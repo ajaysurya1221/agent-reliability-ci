@@ -16,7 +16,7 @@ the next command writes, so remove it from the copy; `arci init` never overwrite
 cp -R examples/recipes/python_agent checkout && cd checkout && rm arci.yaml
 ```
 
-Then the README's first-screen command, with this tree's task and fault added:
+Then install ARCI, write `arci.yaml` with this tree's task and one fault, and run it:
 
 ```bash
 uv tool install agent-reliability-ci && arci init checkout-retry --baseline app.v1:run --candidate app.v2:run --toolset tests.world:make_world --oracle tests.world:passed --task '{"order_id": "order-7"}' --fault tool_timeout:reserve:0 && arci run arci.yaml

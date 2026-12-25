@@ -166,7 +166,7 @@ export async function checkAnswer(page) {
   // Tests with a different task or check are not missing. The view below leaves them out and says so.
   await open(vector("two checks changed").files);
   now = await state();
-  assert(now.coverage.includes("0 missing and 0 errored. The new version has 0 missing") || now.coverage.includes("Baseline has 0 missing"), now.coverage);
+  assert.equal(now.coverage, "All 7 pairs are complete.");
   assert(now.notes.includes("2 changed tests are not in the view of single tasks below."));
   assert.equal(await page.evaluate(() => document.querySelectorAll("#map .tile").length), 7);
   // While nothing states the plan, the page counts no missing runs. It says why the view is absent.

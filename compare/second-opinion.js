@@ -195,7 +195,7 @@ const ArciCompare = (() => {
     if (given) {
       ["OLD", "NEW"].forEach((label, i) => {
         if (own[i] !== null && own[i] !== given[i]) {
-          refuse(`${label} itself says that ${own[i]} runs per test were planned, ` +
+          refuse(`${label} itself says that ${own[i] === 1 ? "1 run per test was" : own[i] + " runs per test were"} planned, ` +
             `so --runs cannot say ${given[i]}`);
         }
       });
@@ -508,7 +508,7 @@ const ArciCompare = (() => {
       limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
         "independently and that nothing was chosen after seeing the results. " +
         (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
-          `One bug behind all ${crashed} crashes makes the second range too narrow.` :
+          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes makes the second range too narrow.` :
           "One cause behind several missing runs makes the second range too narrow."));
       limits.push("A failed run that was overwritten by its rerun cannot be seen.");
     }
@@ -1147,6 +1147,7 @@ const ArciCompare = (() => {
         names = [choose(opened.names, wanted[0], "--old", false),
           choose(opened.names, wanted[1], "--new", false)];
       } else if (!names) {
+        if (opened.names.length === 1) refuse("give two files: this one holds one side, " + quote(opened.names[0]));
         refuse(`one file needs two sides whose order is known. It holds: ` +
           `${opened.names.map(quote).join(", ")}. Say which is which with --old NAME --new NAME, or ` +
           "give a second file", "sides", opened.names);

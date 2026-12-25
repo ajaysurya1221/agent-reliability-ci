@@ -104,10 +104,14 @@ average:
 ## Real results: public Terminal-Bench submissions
 
 These are 2,016 pairs of public submissions with 89 tests each and five runs per test, from the
-[table of an earlier review](../../research/independent-review-2026-12/data/). **Only 2.3% of the
-runs have no grade, and they could undo 146 of the 1,330 clear winners that you get when you leave
-them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means better or worse. All
-three rows use the range of `arci compare`. No other tool was run.
+[table of an earlier review](../../research/independent-review-2026-12/data/). The table holds 75
+submissions, and 64 of them count here. Three have a test with fewer than five runs, and eight were
+graded with other versions of the tests. Two have more than five runs on some tests, and their first
+five count.
+
+**Only 2.3% of the runs have no grade, and they could undo 146 of the 1,330 clear winners that you
+get when you leave them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means
+better or worse. All three rows use the range of `arci compare`. No other tool was run.
 
 | Missing grades are | Settled |
 | --- | ---: |
