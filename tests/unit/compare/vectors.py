@@ -231,6 +231,7 @@ def cases() -> Iterator[Case]:
         "a round on some rows": _rows({"a": "PP"}) + _rows({"b": "P"}),
         "round zero": '{"task_id":"a","round":0,"outcome":"pass"}\n',
         "an empty file": " \n",
+        "an outcome that is not a text": '{"task_id":"a","outcome":false}\n',
     }.items():
         suffix = "csv" if name.startswith("CSV") else "jsonl"
         yield case(name, [{"name": f"{side}.{suffix}", "text": text} for side in ("old", "new")])
@@ -262,6 +263,11 @@ def cases() -> Iterator[Case]:
         {"without_skill": dict.fromkeys(tests, "PFP"), "with_skill": {**better, "4": "P.P"}}
     )
     yield case("skill-creator, uneven runs", _json(document))
+    # Python writes NaN where nothing was graded, and the file is still readable.
+    document = formats.skill_creator({"without_skill": tests, "with_skill": better})
+    document["runs"][0]["result"]["pass_rate"] = float("nan")
+    document["run_summary"] = {"with_skill": {"pass_rate": {"stddev": float("nan")}}}
+    yield case("skill-creator with NaN", _json(document))
     first = formats.skill_creator({"with_skill": tests, "without_skill": tests})
     second = formats.skill_creator({"with_skill": better, "without_skill": tests})
     yield case("two benchmarks, no choice", _json(first, second))
@@ -273,6 +279,8 @@ def cases() -> Iterator[Case]:
     crashed = "tests/unit/integrations/real/plugin_eval_crashed/config-refused.json"
     yield case("plugin eval that crashed", _real(crashed, crashed))
     arms = {"without": named("FFFFFFFFPP"), "with": named("PPPPPPPPNE")}
+    short = formats.plugin_eval(arms)
+    yield case("plugin eval that lost a case", _json({**short, "cases": short["cases"][1:]}))
     yield case("plugin eval, a judge down", _json(formats.plugin_eval(arms)))
     yield case("plugin eval that stopped early", _json(formats.plugin_eval(arms, partial=True)))
     changed_case = [

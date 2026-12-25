@@ -37,7 +37,8 @@ const ArciCompare = (() => {
   }
   const whole = value => value instanceof Num && value.whole;
 
-  function parseJson(text) {
+  // Python writes NaN and Infinity, which are not JSON. skill-creator does so when nothing was graded.
+  function parseJson(text, python = false) {
     let at = 0;
     const bad = () => { throw new SyntaxError("not JSON"); };
     const blank = /[ \t\n\r]*/y, number = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
@@ -90,7 +91,12 @@ const ArciCompare = (() => {
       for (const [word, meaning] of [["true", true], ["false", false], ["null", null]]) {
         if (text.startsWith(word, at)) { at += word.length; return meaning; }
       }
-      return new Num(match(number));
+      for (const word of python ? ["NaN", "Infinity", "-Infinity"] : []) {
+        if (text.startsWith(word, at)) { at += word.length; return new Num(word); }
+      }
+      const found = new Num(match(number));
+      if (!python && !found.whole && !Number.isFinite(found.value)) bad();
+      return found;
     }
     const result = value(1);
     skip();
@@ -707,7 +713,7 @@ const ArciCompare = (() => {
     const parsed = rowsOf(text, kind).map(([line, row]) => {
       const where = `line ${line}`, test = get(row, "task_id");
       if (typeof test !== "string" || !test.trim()) refuse(`${where}: task_id must be a text`);
-      const outcome = get(row, "outcome") || "";
+      const outcome = get(row, "outcome") ?? "";
       if (!["", "pass", "fail", "error"].includes(outcome)) {
         refuse(`${where}: outcome must be pass, fail, error or empty`);
       }
@@ -867,7 +873,8 @@ const ArciCompare = (() => {
       if (!isObject(result)) refuse(`${where}.result must be an object`);
       const rate = get(result, "pass_rate") ?? null, total = get(result, "total");
       let grade = null;
-      if (rate !== null && !(whole(total) && total.value === 0)) {
+      const none = rate instanceof Num && Number.isNaN(rate.value);
+      if (rate !== null && !none && !(whole(total) && total.value === 0)) {
         if (!(rate instanceof Num) || !(rate.value >= 0 && rate.value <= 1)) {
           refuse(`${where}: pass_rate must be a number from 0 to 1`);
         }
@@ -906,6 +913,9 @@ const ArciCompare = (() => {
       `plugin did not load: ${problem}`);
     need(Array.isArray(cases), "cases must be a list");
     need(cases.length, "cases must not be empty");
+    const all = isObject(get(doc, "aggregates")) ? get(doc.aggregates, "casesTotal") : undefined;
+    need(all === undefined || (whole(all) && all.value === cases.length),
+      "aggregates.casesTotal differs from case count");
     const digests = new Map();
     const read = arm => {
       const runs = [];
@@ -991,6 +1001,7 @@ const ArciCompare = (() => {
       const definition = defined.get(result.name);
       need(typeof get(result, "passed") === "boolean", "passed must be a boolean");
       need(typeof get(result, "scored") === "boolean", "scored must be a boolean");
+      need(["string", "undefined"].includes(typeof get(result, "explanation")), "grader explanation must be a string");
       need(get(result, "weight") instanceof Num && result.weight.value === definition.weight.value,
         "grader weight differs from definition");
       const withOnly = get(definition, "arm") === "with-only" ||
@@ -1027,24 +1038,29 @@ const ArciCompare = (() => {
     const suffix = /\.([a-z]+)$/i.exec(file.name || "")?.[1].toLowerCase();
     const one = read => ({names: [""], read});
     if (suffix === "csv") return one(() => neutral(text, "csv", grade));
-    let doc = null;
+    let doc = null, strict = true;
     if (suffix !== "jsonl" && suffix !== "ndjson") {
       try {
         doc = parseJson(text);
       } catch {
+        strict = false;
         const rows = text.split("\n").filter(line => line.trim());
-        if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) {
-          unread();
+        try {
+          doc = parseJson(text, true);
+        } catch {
+          if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) unread();
         }
       }
     }
     if (doc === null) return one(() => neutral(text, "jsonl", grade));
     if (isObject(doc)) {
-      if (has(doc, "resolved_ids")) {
+      if (strict && has(doc, "resolved_ids")) {
         only(grade, "pass", "a SWE-bench report");
         return one(() => swebench(doc));
       }
-      if (has(doc, "schemaVersion") && has(doc, "suite") && has(doc, "cases")) return pluginEval(doc, grade);
+      if (strict && has(doc, "schemaVersion") && has(doc, "suite") && has(doc, "cases")) {
+        return pluginEval(doc, grade);
+      }
       if (has(doc, "runs") && (has(doc, "run_summary") || has(doc, "metadata"))) {
         only(grade, "score", "skill-creator");
         return skillCreator(doc);
@@ -1098,8 +1114,9 @@ const ArciCompare = (() => {
       if (names[0] === names[1]) refuse("--old and --new name the same side", "sides", opened.names);
       sides = names.map((name, i) => guarded(["OLD", "NEW"][i], () => opened.read(name)));
     } else {
-      sides = files.map((file, i) => guarded(["OLD", "NEW"][i], () => {
-        const opened = open(file, grade), option = ["--old", "--new"][i];
+      const both = files.map((file, i) => guarded(["OLD", "NEW"][i], () => open(file, grade)));
+      sides = both.map((opened, i) => guarded(["OLD", "NEW"][i], () => {
+        const option = ["--old", "--new"][i];
         if (opened.names[0] === "") {
           if (wanted[i] !== null) refuse(`the file holds one side, so ${option} does not apply`);
           return opened.read("");
