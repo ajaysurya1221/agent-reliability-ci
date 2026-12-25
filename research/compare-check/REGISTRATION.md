@@ -25,10 +25,10 @@ faults in the command and in this script. All were fixed before the registered r
 a limit was changed. The Reading limit was reworded twice: it leaves out the faults that no file can
 show, and it checks the tests by name and the grades test by test.
 
-**The run was done twice.** The first registered run (commit 023474b2) met every limit. More reviews
+**There are two runs.** The first registered run (commit 023474b2) met every limit. More reviews
 followed. They changed the advice, several refusals and one rule: a table without an `outcome` and
-without a `score` column is refused. By the rule at the end of this text, the whole run was then
-repeated with the same seeds.
+without a `score` column is refused. By the rule at the end of this text the whole run is repeated
+with the same seeds, and the second run is the one that counts.
 
 ## Simulated results
 

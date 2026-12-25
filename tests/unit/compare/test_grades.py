@@ -274,7 +274,7 @@ def test_a_changed_check_is_named_next_to_a_crash() -> None:
     old = side(named("FFFFFE"), checks=dict.fromkeys(named("FFFFFE"), "A"))
     new = side(named("PPPPPP"), checks={**dict.fromkeys(named("PPPPPP"), "A"), "t005": "B"})
     answer = decide(align(old, new, plan=None, runs=None))
-    assert "1 test differs between OLD and NEW in the task or its check" in answer.sentence
+    assert "1 test has runs with a different task or check" in answer.sentence
     assert any("the same task and the same check" in step for step in answer.next)
 
 
@@ -353,7 +353,7 @@ def test_refusals() -> None:
         align(side({"a": "P"}), side({"b": "P"}), plan=None, runs=None)
     with pytest.raises(CompareError, match="no planned test is in the files"):
         align(side({"a": "P"}), side({"a": "P"}), plan=["b"], runs=None)
-    with pytest.raises(CompareError, match="differs in the task or its check"):
+    with pytest.raises(CompareError, match="runs with a different task or check"):
         align(
             side({"a": "P"}, checks={"a": "A"}),
             side({"a": "P"}, checks={"a": "B"}),

@@ -29,6 +29,8 @@ FORMATS: tuple[Format, ...] = (
     "promptfoo",
 )
 MAX_BYTES = 64 * 1024 * 1024
+_SHEETS = (".tsv", ".tab", ".xls", ".xlsx", ".ods")
+_AS_CSV = "save the table as a CSV file with commas first"
 
 
 class UnknownFormat(ValueError):
@@ -82,9 +84,9 @@ def detect(source: Path) -> Format:
         return "csv"
     if suffix in (".jsonl", ".ndjson"):
         return "jsonl"
-    if suffix in (".tsv", ".tab", ".xls", ".xlsx", ".ods"):
-        raise UnknownFormat("save the table as a CSV file with commas first")
     raw = read_bounded(source, MAX_BYTES)
+    if raw.startswith(b"PK") and suffix in _SHEETS:
+        raise UnknownFormat(_AS_CSV)
     if raw.startswith(b"PK") or suffix == ".eval":
         return "inspect"
     if len(raw) > MAX_BYTES:
@@ -102,9 +104,11 @@ def detect(source: Path) -> Format:
         if len(lines) == 2 and all(line.strip().startswith(b"{") for line in lines):
             return "jsonl"
         raise UnknownFormat(
-            "the file is not readable JSON. It may be cut off, compressed or a web page"
+            _AS_CSV
+            if suffix in _SHEETS
+            else "the file is not readable JSON. It may be cut off, compressed or a web page"
         ) from None
-    if isinstance(doc, list):
+    if isinstance(doc, list) and doc and isinstance(doc[0], dict) and "task_id" in doc[0]:
         raise UnknownFormat(
             "the file holds one JSON list. Write one object per line and name it .jsonl"
         )

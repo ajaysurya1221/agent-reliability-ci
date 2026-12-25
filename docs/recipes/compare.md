@@ -62,7 +62,7 @@ arci compare old.jsonl new.jsonl --plan tests.txt
 
 **Runs.** Harbor, Inspect AI, promptfoo and SWE-bench files state the planned number themselves. Then that number counts, and `--runs` cannot change it. Otherwise, if every test has the same runs in both files, that is the plan. If not, some failures may have been run again, so ARCI names no winner until you say how many runs were planned: `--runs 3`, or `--runs 1,3` when OLD and NEW differ.
 
-**Missing grades.** A run is missing if it crashed, was not graded, or is not in the file, or if its task or its check differs between the two sides. Each missing grade is tried as the best and as the worst result for NEW. The answer is better or worse only if it holds both times.
+**Missing grades.** A run is missing if it crashed, was not graded, or is not in the file, or if the runs of its test had different tasks or checks. Each missing grade is tried as the best and as the worst result for NEW. The answer is better or worse only if it holds both times.
 
 **The second answer** counts crashed and absent runs as fails. Use it when the new version caused the crashes. Do not use it when an outage did.
 

@@ -192,6 +192,7 @@ def test_the_same_test_and_run_twice_is_refused(
         ("a.csv", "task_id;outcome\na;pass\n", "must be separated by commas"),
         ("a.csv", "sep=;\ntask_id;outcome\na;pass\n", "must be separated by commas"),
         ("a.csv", "id,outcome\na,pass\n", "one header line with a task_id column"),
+        ("a.csv", 'id,outcome\n"a;b",pass\n', "one header line with a task_id column"),
     ],
 )
 def test_a_grade_under_another_name_is_no_missing_grade(
@@ -234,9 +235,7 @@ def test_a_changed_task_checksum_is_a_different_check(
     assert data["missing"] == [
         {"test": "t0", "side": side, "why": "different check", "runs": 1} for side in ("old", "new")
     ]
-    assert (
-        "1 test differs between OLD and NEW in the task or its check" in data["sentences"]["answer"]
-    )
+    assert "1 test has runs with a different task or check" in data["sentences"]["answer"]
 
 
 # --- one file with both sides
@@ -526,7 +525,7 @@ def test_different_inspect_scorers_cannot_be_compared(
     old = formats.dump(tmp_path / "old.json", formats.inspect_log({"a": "P"}))
     new = formats.dump(tmp_path / "new.json", formats.inspect_log({"a": "P"}, scorer="other"))
     assert compare(old, new) == 3
-    assert "differs in the task or its check" in capsys.readouterr().err
+    assert "runs with a different task or check" in capsys.readouterr().err
 
 
 def test_harbor_rewards_and_unfinished_trials(tmp_path: Path) -> None:
@@ -564,7 +563,8 @@ def test_unknown_files_say_how_to_go_on(tmp_path: Path) -> None:
         ("{}", "name its format with --from"),
         ("7", "name its format with --from"),
         ('{"results": 3}', "name its format with --from"),
-        ("[]", "one JSON list. Write one object per line"),
+        ("[]", "name its format with --from"),
+        ('[{"task_id": "a", "outcome": "pass"}]', "one JSON list. Write one object per line"),
         ("<html>404</html>", "not readable JSON. It may be cut off, compressed or a web page"),
         ('{"runs": [', "not readable JSON"),
         (" ", "the file is empty"),
@@ -577,6 +577,9 @@ def test_unknown_files_say_how_to_go_on(tmp_path: Path) -> None:
     table.write_text("task_id\toutcome\na\tpass\n", encoding="utf-8")
     with pytest.raises(CompareError, match="save the table as a CSV file with commas"):
         read_sides(table, table, Options())
+    # The content decides. JSON lines are read whatever the file is called.
+    table.write_text('{"task_id":"a","outcome":"pass"}\n' * 2, encoding="utf-8")
+    assert detect(table) == "jsonl"
     folder = tmp_path / "folder"
     folder.mkdir()
     with pytest.raises(CompareError, match="neither a Harbor job nor a skill-creator iteration"):

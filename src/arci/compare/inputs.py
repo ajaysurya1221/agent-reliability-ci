@@ -71,7 +71,7 @@ def _rows(text: str, fmt: Literal["jsonl", "csv"]) -> Iterator[tuple[int, dict[s
     if fmt == "csv":
         reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
         header = reader.fieldnames or []
-        if "task_id" not in header and re.search("[;\t]", "".join(header) + text[:200]):
+        if len(header) == 1 and re.search("[;\t]", header[0]):
             raise CompareError("the columns of a CSV file must be separated by commas")
         if "task_id" not in header or len(set(header)) != len(header):
             raise CompareError("a CSV file needs one header line with a task_id column")
