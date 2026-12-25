@@ -1,0 +1,250 @@
+"""Record 0044: planned runs, missing grades and the word that follows from them."""
+
+from __future__ import annotations
+
+import random
+from itertools import combinations_with_replacement, product
+
+import pytest
+
+from arci.compare.answer import Reading, decide
+from arci.compare.grades import CompareError, align
+from tests.unit.compare.helpers import named, side
+
+MARKS = ("P", "F", "E")
+
+
+def main_answer(old: str, new: str, **options: object) -> Reading:
+    table = align(side(named(old)), side(named(new)), plan=None, runs=None, **options)  # type: ignore[arg-type]
+    return decide(table).main
+
+
+def test_every_table_of_up_to_eight_tests_equals_brute_force() -> None:
+    """The word must hold for every way of filling the gaps, and for no other reason."""
+    words: dict[tuple[int, ...], str] = {}
+
+    def word_of(changes: tuple[int, ...]) -> str:
+        if changes not in words:
+            marks = {1: ("F", "P"), 0: ("P", "P"), -1: ("P", "F")}
+            old, new = ("".join(marks[change][which] for change in changes) for which in (0, 1))
+            words[changes] = main_answer(old, new).word
+        return words[changes]
+
+    worst = {("E", "P"): (0, 1), ("E", "F"): (-1, 0), ("P", "E"): (-1, 0), ("F", "E"): (0, 1)}
+    fixed = {("P", "P"): 0, ("F", "F"): 0, ("F", "P"): 1, ("P", "F"): -1}
+    tables = settled = 0
+    for count in range(1, 9):
+        for table in combinations_with_replacement(tuple(product(MARKS, MARKS)), count):
+            tables += 1
+            fillings: set[tuple[int, ...]] = {()}
+            for pair in table:
+                if pair in fixed:
+                    options: tuple[int, ...] = (fixed[pair],)
+                else:
+                    low, high = worst.get(pair, (-1, 1))
+                    options = tuple(range(low, high + 1))
+                fillings = {tuple(sorted((*done, value))) for done in fillings for value in options}
+            found = {word_of(filling) for filling in fillings}
+            expected = found.pop() if len(found) == 1 else "cannot tell"
+            old, new = ("".join(pair[which] for pair in table) for which in (0, 1))
+            got = main_answer(old, new)
+            assert got.word == expected, table
+            settled += got.word != "cannot tell"
+            if got.reason == "missing grades":
+                assert {"better", "worse"} & ({expected} | {word_of(f) for f in fillings})
+    assert tables == 24_309
+    assert settled == 42
+
+
+def test_swapping_the_sides_mirrors_the_answer_and_order_does_not_matter() -> None:
+    generator = random.Random(4)
+    mirror = {"better": "worse", "worse": "better", "cannot tell": "cannot tell"}
+    for _ in range(200):
+        count = generator.randint(1, 30)
+        old, new = ("".join(generator.choice("PPFFEN") for _ in range(count)) for _ in range(2))
+        one, two = main_answer(old, new), main_answer(new, old)
+        assert one.range is not None and two.range is not None
+        assert two.word == mirror[one.word] and two.reason == one.reason
+        assert two.range == pytest.approx((-one.range[1], -one.range[0]), abs=1e-12)
+        order = list(range(count))
+        generator.shuffle(order)
+        first, second = side(named(old)), side(named(new))
+        moved = align(
+            type(first)(
+                *(first.tool, first.digest, first.grade, first.unit),
+                tuple(first.runs[i] for i in order),
+            ),
+            second,
+            plan=None,
+            runs=None,
+        )
+        assert decide(moved).main == one
+
+
+def test_hiding_a_grade_never_narrows_the_range() -> None:
+    generator = random.Random(5)
+    for _ in range(300):
+        count = generator.randint(1, 25)
+        old, new = ("".join(generator.choice("PF") for _ in range(count)) for _ in range(2))
+        full = main_answer(old, new)
+        hidden = "".join("E" if generator.random() < 0.3 else mark for mark in new)
+        cut = main_answer(old, hidden)
+        assert full.range is not None and cut.range is not None
+        assert cut.range[0] <= full.range[0] + 1e-12 and cut.range[1] >= full.range[1] - 1e-12
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "word", "reason"),
+    [
+        ("FFFFFF", "PPPPPP", "better", None),
+        ("PPPPPP", "FFFFFF", "worse", None),
+        ("FFFFF", "PPPPP", "cannot tell", "too few tests"),
+        ("PFPFPF", "PFPFPF", "cannot tell", "no test changed"),
+        ("FFFFFFF", "PPPPPPE", "better", None),
+        ("FFFFFF", "PPPPPE", "cannot tell", "missing grades"),
+        ("PPPFFFFFFF", "PPPPFFFFFF", "cannot tell", "luck"),
+        ("E" * 6, "E" * 6, "cannot tell", "missing grades"),
+        # Filling the one gap cannot settle it, so the gap is not the reason.
+        ("PPPFFFFFFF", "PPPPFFFFFE", "cannot tell", "luck"),
+    ],
+)
+def test_words_and_reasons(old: str, new: str, word: str, reason: str | None) -> None:
+    got = main_answer(old, new)
+    assert (got.word, got.reason) == (word, reason)
+
+
+# --- how many runs were planned
+
+
+def test_reruns_of_failures_name_no_winner_without_a_planned_number() -> None:
+    """Both versions pass 1 of 20 at first. NEW reruns its 19 failures, and all pass."""
+    old = side({name: "P" if index == 0 else "F" for index, name in enumerate(named("F" * 20))})
+    new = side({name: "P" if index == 0 else "FP" for index, name in enumerate(named("F" * 20))})
+    table = align(old, new, plan=None, runs=None)
+    assert table.runs is None
+    assert decide(table).main.reason == "planned runs unknown"
+    stated = align(old, new, plan=None, runs=(1, 1))
+    assert stated.extra == (0, 19)
+    assert decide(stated).main.reason == "no test changed"
+
+
+def test_different_counts_in_two_regular_files_name_no_winner() -> None:
+    """Every test failed at first and all were rerun: NEW looks regular with two runs each."""
+    old, new = side(named("F" * 60)), side(dict.fromkeys(named("F" * 60), "FP"))
+    assert align(old, new, plan=None, runs=None).runs is None
+    assert decide(align(old, new, plan=None, runs=(1, 1))).main.word == "cannot tell"
+
+
+def test_a_gap_in_the_run_numbers_is_a_missing_run() -> None:
+    """Two planned rounds. NEW lacks round 2 and has an extra round 3."""
+    tests = [f"t{index}" for index in range(10)]
+    old, new = side(dict.fromkeys(tests, "FF")), side(dict.fromkeys(tests, "F.P"))
+    assert align(old, new, plan=None, runs=None).runs is None
+    table = align(old, new, plan=None, runs=(2, 2))
+    assert table.extra == (0, 10)
+    assert all(pair.new.missing == {"absent": 1} for pair in table.tests)
+    assert decide(table).main.word == "cannot tell"
+
+
+def test_one_run_each_under_different_numbers_is_not_one_planned_run() -> None:
+    tests = {f"t{index}": "P" for index in range(19)} | {"t19": ".P"}
+    assert align(side(tests), side(tests), plan=None, runs=None).runs is None
+
+
+def test_the_tools_own_number_wins_and_cannot_be_overruled() -> None:
+    """Two planned rounds, a gain in the first and a loss in the second: no change."""
+    tests = [f"t{index}" for index in range(6)]
+    old = side(dict.fromkeys(tests, "FP"), planned=2)
+    new = side(dict.fromkeys(tests, "PF"), planned=2)
+    assert decide(align(old, new, plan=None, runs=None)).main.reason == "no test changed"
+    with pytest.raises(CompareError, match="OLD itself says that 2 runs per test were planned"):
+        align(old, new, plan=None, runs=(1, 1))
+
+
+def test_a_number_from_one_side_must_match_the_other_file() -> None:
+    old = side(dict.fromkeys(["a", "b"], "PP"), planned=2)
+    assert align(old, side({"a": "PF", "b": "PP"}), plan=None, runs=None).runs == (2, 2)
+    assert align(old, side({"a": "P", "b": "P"}), plan=None, runs=None).runs is None
+    assert align(old, side({"a": "P", "b": "P"}), plan=None, runs=(2, 1)).runs == (2, 1)
+
+
+# --- which tests were planned
+
+
+def test_both_lists_count_together() -> None:
+    """OLD lists 40 tests, NEW lists 20 and gains on all of them."""
+    names = list(named("F" * 40))
+    old = side(
+        {name: "F" if index < 20 else "P" for index, name in enumerate(names)},
+        listed=frozenset(names),
+    )
+    new = side(dict.fromkeys(names[:20], "P"), listed=frozenset(names[:20]))
+    table = align(old, new, plan=None, runs=None)
+    assert (len(table.tests), table.source) == (40, "files")
+    assert decide(table).main.reason == "missing grades"
+
+
+def test_a_test_missing_from_both_files_shows_only_with_a_list() -> None:
+    old, new = side(named("FFFFFF")), side(named("PPPPPP"))
+    names = [*named("FFFFFF"), "gone-1", "gone-2", "gone-3"]
+    assert decide(align(old, new, plan=None, runs=None)).main.word == "better"
+    table = align(old, new, plan=names, runs=None)
+    assert table.source == "plan" and len(table.tests) == 9
+    assert decide(table).main.reason == "missing grades"
+
+
+def test_tests_outside_the_plan_are_left_out_and_counted() -> None:
+    table = align(
+        side(named("PPFFPP")), side(named("PPPPFF")), plan=["t000", "t001", "t002"], runs=None
+    )
+    assert table.left_out is not None
+    assert (table.left_out.tests, table.left_out.old, table.left_out.new) == (
+        3,
+        pytest.approx(2 / 3),
+        pytest.approx(1 / 3),
+    )
+
+
+def test_a_changed_check_takes_both_grades_away() -> None:
+    old = side(named("FFFFFFFF"), checks={"t000": "one", "t001": "one"})
+    new = side(named("PPPPPPPP"), checks={"t000": "two", "t001": "one"})
+    table = align(old, new, plan=None, runs=None)
+    pair = table.tests[0]
+    assert pair.old.missing == pair.new.missing == {"different check": 1}
+    assert not table.tests[1].old.missing
+    # It stays unknown in the second reading too.
+    assert decide(table).second is None
+
+
+def test_refusals() -> None:
+    with pytest.raises(CompareError, match="no test name is in both files"):
+        align(side({"a": "P"}), side({"b": "P"}), plan=None, runs=None)
+    with pytest.raises(CompareError, match="no planned test is in the files"):
+        align(side({"a": "P"}), side({"a": "P"}), plan=["b"], runs=None)
+    with pytest.raises(CompareError, match="graded by different checks"):
+        align(
+            side({"a": "P"}, checks={"a": "one"}),
+            side({"a": "P"}, checks={"a": "two"}),
+            plan=None,
+            runs=None,
+        )
+
+
+# --- the second reading
+
+
+def test_crashes_as_fails_find_the_loss_that_the_main_answer_leaves_open() -> None:
+    old = side(named("P" * 20 + "F" * 10))
+    new = side(named("P" * 5 + "E" * 15 + "F" * 10))
+    result = decide(align(old, new, plan=None, runs=None))
+    assert (result.main.word, result.main.reason) == ("cannot tell", "missing grades")
+    assert result.second is not None and result.second.word == "worse"
+    assert result.second_sentence is not None
+    assert result.second_sentence.startswith("If the crashes count as fails: worse. Range -")
+
+
+def test_a_failed_judge_stays_open_in_the_second_reading() -> None:
+    old, new = side(named("P" * 12)), side(named("E" + "N" * 11))
+    result = decide(align(old, new, plan=None, runs=None))
+    assert result.second is not None
+    assert result.second.change == (-1, pytest.approx(-1 / 12))

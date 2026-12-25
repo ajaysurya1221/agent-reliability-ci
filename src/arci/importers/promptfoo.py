@@ -289,6 +289,21 @@ def _grade_digest(row: dict[str, Any]) -> str | None:
     return hash_record({"assert": assertions, "threshold": case.get("threshold")})
 
 
+def cells(source: bytes) -> tuple[Cell, ...]:
+    """The prompt and provider pairs that an export holds, before any of its rows are checked."""
+    try:
+        document = json.loads(source.decode("utf-8"), object_pairs_hook=_unique_keys)
+        results = _object(_object(document, "input").get("results"), "results")
+        rows = _array(results.get("results"), "results.results")
+        return tuple(sorted({_cell(_object(row, "result row")) for row in rows}))
+    except PromptfooError:
+        raise
+    except RecursionError as exc:
+        raise PromptfooError("JSON nesting is too deep") from exc
+    except ValueError as exc:
+        raise PromptfooError("input is not valid UTF-8 JSON") from exc
+
+
 def read(
     source: bytes | str,
     *,

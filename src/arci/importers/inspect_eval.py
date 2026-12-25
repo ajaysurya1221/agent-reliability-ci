@@ -104,6 +104,8 @@ class InspectResult:
     absent: int
     # Integer and string sample ids normalize to the same text in exported rows.
     id_types: tuple[tuple[str, str], ...] = field(default=(), repr=False, compare=False)
+    # Why each row is an error, in row order: "crashed", "no grade", "absent", or None.
+    causes: tuple[str | None, ...] = field(default=(), repr=False, compare=False)
 
     @property
     def selection(self) -> str:
@@ -500,9 +502,10 @@ def _result(
     score: str | None,
     score_key: str | None,
     pass_at_least: Fraction | None,
+    unfinished: bool = False,
 ) -> InspectResult:
     status = log.get("status")
-    if status != "success":
+    if status != "success" and not (unfinished and status in ("cancelled", "error")):
         raise InspectError(
             f'the log status is {_value(status)}, not "success": the run did not finish, and an '
             "unfinished log would shrink the task set"
@@ -563,6 +566,7 @@ def _result(
         (row.round, row.task_id): row.outcome for row in parsed.rows
     }
     rows: list[ExportRow] = []
+    causes: list[str | None] = []
     counts: Counter[str] = Counter()
     # The header is the task set: a sample it names gets a row even when the log lacks it.
     for epoch in parsed.rounds:
@@ -570,9 +574,13 @@ def _result(
             outcome: OutcomeValue | None = None
             if (epoch, task) not in outcomes:
                 counts["absent"] += 1
+                causes.append("absent")
             else:
                 outcome = outcomes[epoch, task]
                 counts["unscored" if outcome is None else outcome] += 1
+                causes.append(
+                    "no grade" if outcome is None else "crashed" if outcome == "error" else None
+                )
             rows.append(ExportRow(task, outcome or "error", epoch if epochs > 1 else None))
     packages = evaluation.get("packages")
     return InspectResult(
@@ -593,6 +601,7 @@ def _result(
         unscored=counts["unscored"],
         absent=counts["absent"],
         id_types=parsed.id_types,
+        causes=tuple(causes),
     )
 
 
@@ -602,8 +611,13 @@ def read(
     score: str | None = None,
     score_key: str | None = None,
     pass_at_least: Fraction | None = None,
+    unfinished: bool = False,
 ) -> InspectResult:
-    """Read a JSON log or a .eval archive; the content, not the file name, tells them apart."""
+    """Read a JSON log or a .eval archive; the content, not the file name, tells them apart.
+
+    ``unfinished`` also reads a log that was cancelled or ended with an error. The header names
+    every planned sample, so the ones that never ran are still rows. It is for ``arci compare``.
+    """
     try:
         if source.is_dir():
             raise InspectError("the source is a folder: name one log file")
@@ -630,6 +644,6 @@ def read(
     except OSError as exc:
         raise InspectError("cannot read the source file") from exc
     try:
-        return _result(log, kind, digest, score, score_key, pass_at_least)
+        return _result(log, kind, digest, score, score_key, pass_at_least, unfinished)
     except RecursionError as exc:
         raise InspectError("not a readable Inspect log: JSON nesting is too deep") from exc

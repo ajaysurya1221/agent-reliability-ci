@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import stat
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -138,6 +139,7 @@ class Trial:
     model: str | None
     task_checksum: str | None = None
     has_agent_timeout: bool = False
+    reward: Fraction | None = None
 
 
 @dataclass(frozen=True)
@@ -149,6 +151,10 @@ class HarborResult:
     name: str
     trials: tuple[Trial, ...]
     trial_counts: tuple[int, ...]
+    # Task ids of trial folders without a result.json. Read only when the caller asks for them.
+    unfinished: tuple[str, ...] = ()
+    # The number of attempts per task that the job folder's config.json states.
+    attempts: int | None = None
 
     @property
     def selection(self) -> str:
@@ -398,22 +404,22 @@ def _recorded_exceptions(doc: dict[str, Any], shown: str) -> list[tuple[str, boo
 
 def _outcome(
     doc: dict[str, Any], shown: str, exceptions: list[tuple[str, bool]]
-) -> tuple[OutcomeValue, bool]:
+) -> tuple[OutcomeValue, bool, Fraction | None]:
     valid = doc.get("reward_valid")
     if valid is not None and type(valid) is not bool:
         raise HarborError(f"{shown}: reward_valid must be a boolean")
     verifier = _optional_object(doc, "verifier_result", shown)
     rewards = None if verifier is None else _optional_object(verifier, "rewards", shown)
     if valid is False:
-        return "error", False
+        return "error", False, None
     # Without a stored reward_valid, compute it as harbor does on load: a reward is valid only
     # if every recorded exception leaves a valid reward.
     if valid is None and not all(ok for _, ok in exceptions):
-        return "error", False
+        return "error", False, None
     if not rewards:
         if valid is True:
             raise HarborError(f"{shown}: reward_valid is true but there is no reward")
-        return "error", False
+        return "error", False, None
     if list(rewards) != ["reward"]:
         keys = ", ".join(json.dumps(k, ensure_ascii=False) for k in sorted(rewards))
         raise HarborError(
@@ -425,8 +431,8 @@ def _outcome(
     if not 0 <= reward <= 1:
         raise HarborError(f"{shown}: reward {reward} is outside 0 to 1, which harbor/1 reads")
     if reward == 1:
-        return "pass", False
-    return "fail", reward != 0
+        return "pass", False, Fraction(1)
+    return "fail", reward != 0, Fraction(reward)
 
 
 def _trial(raw: bytes, path: str) -> Trial:
@@ -468,7 +474,7 @@ def _trial(raw: bytes, path: str) -> Trial:
         raise HarborError(
             f"{shown}: task_name {_value(task_name)} ends in /, so it gives no task id"
         )
-    outcome, partial = _outcome(doc, shown, exceptions)
+    outcome, partial, reward = _outcome(doc, shown, exceptions)
     invalid = [name for name, ok in exceptions if not ok]
     if outcome == "error" and invalid:
         exception_type: str | None = invalid[0]
@@ -490,6 +496,7 @@ def _trial(raw: bytes, path: str) -> Trial:
         model=model,
         task_checksum=_name(doc.get("task_checksum")),
         has_agent_timeout=any(kind == "AgentTimeoutError" for kind, _ in exceptions),
+        reward=reward,
     )
 
 
@@ -509,7 +516,7 @@ def _is_trial_result(raw: bytes, shown: str) -> bool:
     return isinstance(doc, dict) and "task_name" in doc and "trial_name" in doc
 
 
-def _job_files(source: Path) -> list[tuple[str, bytes]]:
+def _job_files(source: Path, unfinished: list[str] | None) -> list[tuple[str, bytes]]:
     try:
         names = sorted(os.listdir(source))
     except OSError as exc:
@@ -562,7 +569,9 @@ def _job_files(source: Path) -> list[tuple[str, bytes]]:
             f"the folder holds {len(jobs)} harbor job folders ({_listed(jobs)}); convert each "
             "job folder on its own and pass the outputs to arci verdict"
         )
-    if incomplete:
+    if incomplete and unfinished is not None:
+        unfinished.extend(_planned_task(source / name, name) for name in incomplete)
+    elif incomplete:
         # Not "resume it with harbor": harbor's resume deletes trial folders without a
         # result.json and runs those trials again, which is a rerun of them.
         raise HarborError(
@@ -572,6 +581,39 @@ def _job_files(source: Path) -> list[tuple[str, bytes]]:
     if not files:
         raise HarborError(_NO_TRIALS)
     return files
+
+
+def _planned_task(folder: Path, name: str) -> str:
+    """The task of a trial that wrote no result: harbor stores the trial's config at its start."""
+    shown = f"{name}/config.json"
+    if not os.path.lexists(folder / "config.json"):
+        raise HarborError(f"{name} has neither {RESULT} nor config.json, so its task is unknown")
+    doc = _load(_read_file(folder / "config.json", shown), shown)
+    task = cast("dict[str, Any]", doc).get("task") if isinstance(doc, dict) else None
+    if isinstance(task, dict):
+        found = cast("dict[str, Any]", task)
+        named = _name(found.get("name")) or _name(found.get("path"))
+        last = re.split(r"[/\\]", named.rstrip("/\\"))[-1] if named else ""
+        if last:
+            return last
+    raise HarborError(f"{shown} does not name the task")
+
+
+def _attempts(source: Path) -> int | None:
+    """How many attempts per task the job was started with, if its config.json says so."""
+    path = source / "config.json"
+    if not os.path.lexists(path):
+        return None
+    try:
+        doc = _load(_read_file(path, "config.json"), "config.json")
+    except HarborError:
+        return None
+    if not isinstance(doc, dict):
+        return None
+    config = cast("dict[str, Any]", doc)
+    # harbor renamed n_attempts to n_samples and reads both.
+    value = config.get("n_samples", config.get("n_attempts"))
+    return value if type(value) is int and value > 0 else None
 
 
 def _lock_version(source: Path) -> str | None:
@@ -626,7 +668,9 @@ def _rows(trials: list[Trial]) -> tuple[tuple[ExportRow, ...], tuple[int, ...]]:
     return tuple(rows), counts
 
 
-def _source_files(source: Path) -> tuple[str, list[tuple[str, bytes]]]:
+def _source_files(
+    source: Path, unfinished: list[str] | None
+) -> tuple[str, list[tuple[str, bytes]]]:
     """The kind of folder and its trial files: a trial folder's own result.json, or a job's."""
     top = source / RESULT
     marked = _markers(source, _TRIAL_ONLY_MARKERS)
@@ -653,15 +697,21 @@ def _source_files(source: Path) -> tuple[str, list[tuple[str, bytes]]]:
             "trial is unfinished or was interrupted"
         )
     try:
-        return "job", _job_files(source)
+        return "job", _job_files(source, unfinished)
     except HarborError as exc:
         if problem is not None and str(exc) == _NO_TRIALS:
             raise problem from None
         raise
 
 
-def read(source: Path) -> HarborResult:
-    """Read a job folder, a single trial folder, or a single trial result.json."""
+def read(source: Path, *, unfinished: bool = False) -> HarborResult:
+    """Read a job folder, a single trial folder, or a single trial result.json.
+
+    ``unfinished`` also accepts trial folders without a result.json and reports their tasks. It is
+    for ``arci compare``, which counts them as missing.
+    """
+    lost: list[str] | None = [] if unfinished else None
+    attempts: int | None = None
     try:
         is_dir = source.is_dir()
     except OSError as exc:
@@ -675,9 +725,10 @@ def read(source: Path) -> HarborResult:
         digest = hash_bytes(raw)
         kind = "trial"
     else:
-        kind, files = _source_files(source)
+        kind, files = _source_files(source, lost)
         if kind == "job":
             tool_version = _lock_version(source)
+            attempts = _attempts(source)
         manifest = sorted([path, hash_bytes(data)] for path, data in files)
         digest = hash_bytes(canonical_json(manifest))
     trials = [_trial(data, path) for path, data in files]
@@ -705,4 +756,6 @@ def read(source: Path) -> HarborResult:
         name=name,
         trials=tuple(trials),
         trial_counts=counts,
+        unfinished=tuple(sorted(lost or ())),
+        attempts=attempts,
     )
