@@ -1,0 +1,11 @@
+<details id="kinds">
+   <summary>Which files work?</summary>
+   <ul>
+    <li><b>JSONL or CSV</b> with <code>task_id</code>, then <code>outcome</code> (pass, fail or error) or <code>score</code> (0 to 1), and <code>round</code> if tests ran more than once</li>
+    <li><b>SWE-bench</b> report JSON</li>
+    <li><b>skill-creator</b> <code>benchmark.json</code></li>
+    <li><b>claude plugin eval</b> JSON</li>
+    <li><b>Any other tool ARCI reads</b>, through the file that <code>arci compare OLD NEW --json answer.json</code> writes</li>
+   </ul>
+   <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
+  </details>

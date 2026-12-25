@@ -8,6 +8,7 @@ import {test} from "node:test";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {build} from "../build.mjs";
+import {promptfooFixture} from "../onboarding.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
@@ -56,6 +57,12 @@ for (const item of vectors) {
   });
 }
 
+test("the guide states the answer of its own two files", () => {
+  const {old, next} = promptfooFixture();
+  const {sentences} = ArciCompare.compare([{name: "old.jsonl", text: old}, {name: "new.jsonl", text: next}]);
+  assert(sentences.answer.startsWith("Answer: cannot tell. 4 tests are too few."), sentences.answer);
+});
+
 test("a run of gains cannot overflow and the order does not matter", () => {
   const gains = [...Array(1100).fill(1), ...Array(1100).fill(-1)];
   const mixed = gains.map((_, i) => i % 2 ? -1 : 1);
@@ -69,7 +76,7 @@ test("the site and the offline page carry these files as they are", () => {
     execFileSync(process.execPath, [fileURLToPath(new URL("compare/public-site/build.mjs", root)), site], {windowsHide: true});
     const app = read("compare/app.js"), part = (start, end) => app.slice(app.indexOf(start), app.indexOf(end));
     for (const page of ["compare", "switch", "plan"].map(name => readFileSync(join(site, name, "index.html"), "utf8").replaceAll("\r\n", "\n")).concat(build())) {
-      for (const name of [".js", "-view.js", ".html", "-files.html", ".css"]) {
+      for (const name of [".js", "-view.js", ".html", "-files.html", "-kinds.html", ".css"]) {
         assert(page.includes(read("compare/second-opinion" + name).trimEnd()), name);
       }
       assert(page.includes(part("  let single = false, ticket = 0;", "  ArciOnboarding.init();")));

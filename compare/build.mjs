@@ -94,6 +94,7 @@ export function build(start = "compare") {
       ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css", "second-opinion.css"].map(read).join("\n"),
     ONBOARDING: read("onboarding.html"),
     FILES: read("second-opinion-files.html").trimEnd(),
+    KINDS: read("second-opinion-kinds.html").trimEnd(),
     OPINION: read("second-opinion.html").trimEnd(),
     CONTRAST: read("contrast.html"),
     SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?

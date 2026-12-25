@@ -39,6 +39,7 @@ const shown = () => {
     lines: [...document.querySelectorAll("#opLines tbody tr")].map(row => [...row.children].map(cell =>
       [...cell.children].map(part => part.textContent).join("  ") || cell.textContent)),
     ranges: [...document.querySelectorAll("#opChart b")].map(mark => mark.textContent),
+    from: text("opFrom"), heard: !document.querySelector("#opChart b")?.closest("[aria-hidden=true]"),
     missing: text("opMissing"), first: !!(panel.compareDocumentPosition(tasks) & Node.DOCUMENT_POSITION_FOLLOWING),
     tasks: tasks.offsetHeight > 0, asks: document.getElementById("opPlan").open, notes: items("opNotes"),
     print: document.getElementById("printout").textContent,
@@ -56,7 +57,9 @@ function matches(found, {document}, name) {
   const said = [sentences.answer, sentences.second].flatMap(text => [...(text || "").matchAll(/[-+]?[\d.]+ to [-+]?[\d.]+(?= \(95%\))/g)].map(match => match[0]));
   for (const range of said) assert(found.ranges.includes(range), `${name}: the chart should show ${range}`);
   for (const {test} of document.missing.slice(0, 50)) assert(found.missing.includes(test), `${name}: ${test} should be listed`);
-  assert(found.print.includes(sentences.headline), name + ": the printed report should hold the answer");
+  assert(found.heard, name + ": a screen reader should reach the ranges");
+  if (!found.from) assert(found.print.includes(sentences.headline), name + ": the printed report should hold the answer");
+  if (document.missing.length) assert(!found.print.includes("→"), name + ": the report compares rates of different tests");
 }
 
 export async function checkAnswer(page) {
@@ -114,6 +117,15 @@ export async function checkAnswer(page) {
   await page.evaluate(() => { document.getElementById("opRuns").value = "1, 2"; });
   await page.evaluate(() => document.getElementById("opAgain").onclick());
   matches(await state(), vector("uneven runs, one and two"), "planned runs per side");
+  // A new import forgets what was planned for the last one.
+  await open(vector("luck").files);
+  assert.deepEqual(await page.evaluate(() => [document.getElementById("opRuns").value, document.getElementById("opTests").files.length]), ["", 0]);
+  // A grade that the next file refuses stays in sight and can be changed.
+  const row = more => [{name: "a.jsonl", text: JSON.stringify({task_id: "t", outcome: "pass", ...more})}, {name: "b.jsonl", text: '{"task_id":"t","outcome":"fail"}'}];
+  assert.match(await open(row({score: 1})), /choose one with --grade/);
+  assert.match(await open(null, {askGrade: "score"}), /^NEW: --grade score/);
+  assert(await page.evaluate(() => document.getElementById("askGrade").checkVisibility()));
+  assert.equal(await open(null, {askGrade: "pass"}), "");
 
   // A list of planned tests, and the refusal when a result is used as the list.
   const planned = vector("a plan"), wrong = vector("a result as the plan");
@@ -131,6 +143,17 @@ export async function checkAnswer(page) {
   matches(await state(), planned, "planned tests");
   await open(wrong.files);
   assert.match(await plan(wrong.files[1]), /^--plan is one of the two results/);
+  const marked = wrong.files.map(file => ({...file, text: "\uFEFF" + file.text}));
+  await open(marked);
+  assert.match(await plan(marked[1]), /^--plan is one of the two results/, "a byte order mark hides nothing");
+  assert.match(await plan(wrong.files[1]), /^--plan is one of the two results/, "nor does leaving it out");
+  // Tests that are in neither file still count, in the answer and in the view of single tasks.
+  const eight = vector("luck with a gap").files.map(file => ({...file, text: file.text.replaceAll('"error"', '"fail"')}));
+  await open(eight);
+  const names = [...new Set(eight[0].text.trim().split("\n").map(line => JSON.parse(line).task_id))];
+  assert.equal(await plan({name: "plan.txt", text: [...names, "never-ran"].join("\n")}), "");
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll("#map .tile").length, document.querySelectorAll("#map .tile.errors").length,
+    document.getElementById("plan-tasks").value]), [names.length + 1, 1, String(names.length + 1)]);
 
   // The command's own file, also for tools this page does not read. A damaged one is refused.
   const saved = {schema: "arci-compare/1", arci_version: "9.9.9", ...vector("luck with a gap").document};
@@ -138,7 +161,16 @@ export async function checkAnswer(page) {
   assert.equal(await open(file(saved)), "");
   now = await state();
   matches(now, {document: saved}, "a saved answer");
-  assert(now.notes[0].includes("ARCI 9.9.9 wrote") && !now.tasks);
+  assert(now.from.startsWith("Imported answer, not checked.") && !now.tasks);
+  // Its words could be anything, so an export holds numbers and fixed text alone.
+  const planted = {...saved, lines: saved.lines.map(line => ({...line, shown: ["export-canary", "1", "2"]})),
+    sentences: {...saved.sentences, headline: "export-canary", next: ["export-canary"], limits: ["export-canary"], answer: saved.sentences.answer + " export-canary"}};
+  assert.equal(await open(file(planted)), "");
+  assert(!(await state()).print.includes("canary"));
+  for (const change of [{sentences: {...saved.sentences, answer: ""}}, {sentences: {...saved.sentences, answer: "Answer: better. All good."}}, {lines: []},
+    {main: {...saved.main, answer: "better"}}, {main: {...saved.main, range: [5, 9]}}]) {
+    assert.match(await open(file({...saved, ...change})), /not a complete arci-compare\/1 file/, JSON.stringify(change).slice(0, 80));
+  }
   assert(await page.evaluate(() => document.getElementById("opPlan").hidden));
   assert.match(await open(file({...saved, main: {...saved.main, range: [0, 1e9]}})), /not a complete arci-compare\/1 file/);
   assert.match(await open([{name: "log.json", text: '{"eval":{},"samples":[]}'}]), /Run arci compare on your computer/);

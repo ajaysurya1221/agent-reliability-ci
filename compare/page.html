@@ -181,7 +181,6 @@
  <div class="modes"><button id="two">Results</button><button id="one">Decision JSON</button></div>
  <div id="inputs">
   {{FILES}}
-  {{ONBOARDING}}
  </div>
  <div id="single" hidden>
   <label>ARCI verdict record<input type="file" accept=".json" id="recordFile"><span>Drop or select JSON</span></label>
@@ -189,6 +188,10 @@
  </div>
  <p id="importError" role="alert"></p>
  <button id="openFile" class="btn primary">Compare locally</button>
+ <div id="help">
+  {{KINDS}}
+  {{ONBOARDING}}
+ </div>
 </dialog>
 <dialog id="exporter" aria-labelledby="exportTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>

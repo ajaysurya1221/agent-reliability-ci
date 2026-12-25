@@ -8,10 +8,19 @@ const ArciOpinion = (() => {
     if (text != null) element.textContent = text;
     return element;
   };
+  const plural = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
   const capital = text => text[0].toUpperCase() + text.slice(1);
   const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
   const listed = 200;
-  let opened = null, choices = {}, activate;
+  let opened = null, choices = {}, asked = 0, activate;
+
+  async function decode(file) {
+    try {
+      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
+    } catch {
+      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
+    }
+  }
 
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
@@ -24,16 +33,30 @@ const ArciOpinion = (() => {
     let comparison = null;
     if (rows) {
       // The view of single tasks needs the same rounds on both sides. The answer does not.
-      try { comparison = ArciData.compare(...rows); } catch { comparison = null; }
+      try { comparison = withPlanned(ArciData.compare(...rows), table); } catch { comparison = null; }
     }
     return {answer: ArciCompare.describe(table), comparison};
+  }
+  // Planned tests that left no usable run on either side belong in the view too, as incomplete.
+  function withPlanned(c, table) {
+    if (table.runs && table.runs.some(runs => runs !== c.roundCount)) return null;
+    const seen = new Set(c.tasks.map(task => task.id)), n = c.roundCount;
+    const lost = table.tests.filter(test => !seen.has(test.name)).map(({name}) => ({
+      id: name, old: Array(n).fill(null), new: Array(n).fill(null), losses: 0, wins: 0, ties: 0, errors: n,
+      oldPass: 0, newPass: 0, oldMissing: n, newMissing: n, oldErrors: 0, newErrors: 0}));
+    if (!lost.length) return c;
+    const more = lost.length * n;
+    return {...c, tasks: [...c.tasks, ...lost].sort((a, b) => a.id < b.id ? -1 : 1), taskCount: c.taskCount + lost.length,
+      pairs: c.pairs + more, errors: c.errors + more, oldMissing: c.oldMissing + more, newMissing: c.newMissing + more,
+      oldRate: null, newRate: null, loss: null};
   }
 
   // --- the import dialog: ask what the command would ask
 
   function ask(refusal) {
-    const grade = refusal.ask === "grade", sides = refusal.ask === "sides";
-    $("ask").hidden = !grade && !sides;
+    // A choice that was made stays in sight, so it can be changed when the next file refuses it.
+    const grade = refusal.ask === "grade" || !!$("askGrade").value, sides = refusal.ask === "sides";
+    $("ask").hidden = !grade && !sides && !$("askOld").value && !$("askNew").value;
     $("askGrade").closest("label").hidden = !grade;
     for (const [id, side] of [["askOld", "OLD"], ["askNew", "NEW"]]) {
       const here = sides && (!refusal.side || refusal.side === side);
@@ -54,6 +77,7 @@ const ArciOpinion = (() => {
     const saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
     if (saved) {
       opened = null;
+      forgetPlan();
       return {answer: saved, comparison: null};
     }
     const options = {grade: $("askGrade").value || null, old: $("askOld").value || null, new: $("askNew").value || null};
@@ -61,6 +85,7 @@ const ArciOpinion = (() => {
       const result = evaluate(files, options);
       opened = files;
       choices = options;
+      forgetPlan();
       return result;
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
@@ -83,6 +108,7 @@ const ArciOpinion = (() => {
     const reach = [2, 5, 10, 20, 30, 40, 60, 80, 100].find(size => size >= most) ?? 100;
     const place = value => 50 + 50 * value / reach;
     const scale = make("div", null, "opScale");
+    scale.setAttribute("aria-hidden", "true");
     scale.append(make("span", "NEW behind"), make("span", "No change"), make("span", "NEW ahead"));
     $("opChart").replaceChildren(scale, ...drawn.map(([part, name]) => {
       const row = make("div", null, "opRow " + part.answer.replace(" ", "-")), track = make("div", null, "opTrack");
@@ -99,8 +125,10 @@ const ArciOpinion = (() => {
       return row;
     }));
     const open = drawn.some(([part]) => part.change[1] > part.change[0]);
-    $("opChart").append(make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
-      " Thin: with luck included, 95%. In points."));
+    const key = make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
+      " Thin: with luck included, 95%. In points.");
+    key.setAttribute("aria-hidden", "true");
+    $("opChart").append(key);
   }
 
   function missing(answer) {
@@ -134,7 +162,7 @@ const ArciOpinion = (() => {
     const panel = $("opinion"), {sentences, main} = answer ?? {sentences: null, main: null};
     panel.hidden = !answer;
     // Nothing of the previous file stays behind, not even hidden.
-    for (const part of [$("opWord"), $("opText"), $("opSecond"), $("opGrade"), $("opChart"), $("opLines").tBodies[0],
+    for (const part of [$("opWord"), $("opFrom"), $("opText"), $("opSecond"), $("opGrade"), $("opChart"), $("opLines").tBodies[0],
       $("opNotes"), $("opNext"), $("opLimits"), $("opMissing").lastElementChild, $("opError")]) part.replaceChildren();
     if (!answer) return;
     panel.dataset.answer = main.answer;
@@ -158,8 +186,10 @@ const ArciOpinion = (() => {
       }));
       return row;
     }));
-    const saved = local && !opened ? [`Read from a file that ARCI ${answer.arci_version} wrote. This page did not compute it again.`] : [];
-    fill("opNotes", [...saved, ...sentences.notes, ...sentences.remarks]);
+    const imported = local && !opened;
+    $("opFrom").textContent = imported ? "Imported answer, not checked. This page shows what the file says and did not compute it." : "";
+    $("opFrom").hidden = !imported;
+    fill("opNotes", [...sentences.notes, ...sentences.remarks]);
     fill("opNext", sentences.next);
     fill("opLimits", sentences.limits);
     missing(answer);
@@ -172,6 +202,7 @@ const ArciOpinion = (() => {
   }
 
   async function again() {
+    const turn = ++asked;
     $("opError").textContent = "";
     try {
       const typed = $("opRuns").value.trim(), runs = /^(\d{1,9})(?:\s*,\s*(\d{1,9}))?$/.exec(typed);
@@ -180,8 +211,8 @@ const ArciOpinion = (() => {
       }
       const file = $("opTests").files[0], files = opened;
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
-      const plan = file ? {name: file.name, text: await file.text()} : null;
-      if (files !== opened || !files) return;
+      const plan = file ? {name: file.name, text: await decode(file)} : null;
+      if (turn !== asked || files !== opened || !files) return;
       const options = {...choices, plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
       const result = evaluate(files, options);
       activate(result.comparison, null, true, false, result.answer);
@@ -189,19 +220,26 @@ const ArciOpinion = (() => {
       $("opinion").focus({preventScroll: true});
       $("opinion").scrollIntoView();
     } catch (error) {
-      $("opError").textContent = error instanceof ArciCompare.Refusal ? capital(error.message) + "." : error.message;
+      if (turn === asked) $("opError").textContent = error instanceof ArciCompare.Refusal ? capital(error.message) + "." : error.message;
     }
   }
 
   // The aggregate lines for exports. They hold counts only, never a name from a file.
   function summary(answer) {
-    const [word, rest] = split(answer.sentences.answer), [line] = answer.lines;
+    const {main, lines: [line], sentences} = answer, [word, rest] = split(sentences.answer);
+    const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
+    const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
+    // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
+    if (!opened) return {title: capital(main.answer), score: "Imported answer, not checked by the page that exported it",
+      counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+    const lost = answer.missing.reduce((all, {runs}) => all + runs, 0);
     return {
-      title: word, score: `OLD ${line.shown[0]}   →   NEW ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
-      counts: answer.main.range ? `Range ${ArciCompare.rangeText(answer.main.range.map(value => value / 100), answer.main.answer)} points (95%)` :
-        "No range yet",
-      detail: answer.sentences.headline, scope: "Tests must fail independently. Nothing may be chosen after seeing the results.",
-      notes: [rest, answer.sentences.second, "Next: " + answer.sentences.next.join(" "), ...answer.sentences.limits].filter(Boolean),
+      title: word,
+      // Two rates over different tests would look like progress. Then only the range speaks.
+      score: lost ? `${plural(lost, "grade")} missing. Each was tried both ways.` :
+        `OLD ${line.shown[0]}   →   NEW ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
+      counts: range, detail: sentences.headline, scope,
+      notes: [rest, sentences.second, "Next: " + sentences.next.join(" "), ...sentences.limits].filter(Boolean),
     };
   }
 
@@ -211,11 +249,15 @@ const ArciOpinion = (() => {
       JSON.stringify({task_id: task.id, round: i + 1, outcome}))).join("\n");
     return ArciCompare.compare([{name: "old.jsonl", text: text("old")}, {name: "new.jsonl", text: text("new")}]);
   }
+  function forgetPlan() {
+    asked++;
+    $("opRuns").value = $("opTests").value = "";
+    $("opTests").nextElementSibling.textContent = "Choose a list, one name per line";
+  }
   function clear() {
     opened = null;
     choices = {};
-    $("opRuns").value = $("opTests").value = "";
-    $("opTests").nextElementSibling.textContent = "Choose a list, one name per line";
+    forgetPlan();
     forget();
   }
   function init(callback) {
@@ -227,5 +269,5 @@ const ArciOpinion = (() => {
     };
     clear();
   }
-  return {clear, example, forget, init, open, show, summary};
+  return {clear, decode, example, forget, init, open, show, summary};
 })();

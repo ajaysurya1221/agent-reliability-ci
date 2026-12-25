@@ -1110,7 +1110,8 @@ const ArciCompare = (() => {
     }
     let plan = null;
     if (options.plan) {
-      if (files.some(file => file.text === options.plan.text)) {
+      const bare = file => file.text.replace(/^\uFEFF/, "");
+      if (files.some(file => bare(file) === bare(options.plan))) {
         refuse("--plan is one of the two results. The list must come from what was planned, because " +
           "a result cannot show the tests it lost");
       }
@@ -1143,11 +1144,12 @@ const ArciCompare = (() => {
     (size === undefined || value.length === size) && value.every(item => check(item));
   const shape = fields => value => isObject(value) &&
     Object.entries(fields).every(([key, check]) => check(get(value, key)));
-  const isAnswer = shape({answer: value => ["better", "worse", "cannot tell"].includes(value),
-    change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))});
+  const isAnswer = value => shape({answer: word => ["better", "worse", "cannot tell"].includes(word),
+    change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))})(value) &&
+    value.answer === (value.range?.[0] > 0 ? "better" : value.range?.[1] < 0 ? "worse" : "cannot tell");
   const isDocument = shape({
     arci_version: isText, grade: value => ["pass", "score"].includes(value), plan: shape({tests: Number.isInteger}),
-    lines: listOf(shape({name: isText, label: isText, shown: listOf(isText, 3)})),
+    lines: value => Array.isArray(value) && value.length > 0 && listOf(shape({name: isText, label: isText, shown: listOf(isText, 3)}))(value),
     main: isAnswer, undelivered_as_fail: maybe(isAnswer),
     missing: listOf(shape({test: value => typeof value === "string", side: value => ["old", "new"].includes(value),
       why: value => WHYS.includes(value), runs: Number.isInteger})),
@@ -1163,7 +1165,11 @@ const ArciCompare = (() => {
     }
     if (!isObject(found) || typeof get(found, "schema") !== "string" ||
       !found.schema.startsWith("arci-compare/")) return null;
-    if (found.schema !== "arci-compare/1" || !isDocument(found)) {
+    const says = (text, start, word) => text.startsWith(start + word) && /^[ .,]/.test(text.slice((start + word).length));
+    if (found.schema !== "arci-compare/1" || !isDocument(found) ||
+      !says(found.sentences.answer, "Answer: ", found.main.answer) ||
+      (found.sentences.second !== null && (found.undelivered_as_fail === null ||
+        !found.sentences.second.includes(": " + found.undelivered_as_fail.answer)))) {
       refuse("this is not a complete arci-compare/1 file. Write it again with arci compare --json");
     }
     return found;

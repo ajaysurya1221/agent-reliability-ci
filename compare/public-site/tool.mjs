@@ -20,7 +20,7 @@ const description = "Open the results of your old and new version. See whether t
 const opening = `<div class="band">
    <h1>Is the new version really better?</h1>
    <div class="deck">
-    <p>Open the results you already have. ARCI answers better, worse or cannot tell, and shows every task that changed. Missing grades count both ways.</p>
+    <p>Open the results you already have. ARCI counts missing grades both ways and answers better, worse or cannot tell. For pass or fail it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
     <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
@@ -158,7 +158,9 @@ function program(template, routes) {
 const markup = [
   ["Observed changes alone don’t establish a regression.", "A single task can change by luck."],
   ['  <div class="nextSteps">\n', "  " + read("../second-opinion.html") + '  <div class="nextSteps">\n'],
-  [/<div id="files">[\s\S]*?<\/code>\n/, read("../second-opinion-files.html")],
+  // The button comes right after the files and the choices. Help follows it.
+  [/<div id="files">[\s\S]*?<\/code>\n([\s\S]*?<\/details>\n)\n <\/div>\n([\s\S]*?<button id="openFile"[^\n]*\n)/, (_, guide, rest) =>
+    read("../second-opinion-files.html") + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
   ["Read files in this tab, up to 8 MiB each.", "Read files in this tab."],
   ['<button id="two">Two JSONL runs</button>', '<button id="two">Results</button>'],
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],

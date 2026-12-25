@@ -144,7 +144,12 @@ for (const [name, section] of Object.entries(extra)) {
     });
     assert.equal(new Set(tasks.map(t => t.id)).size, 4);
     html = lede(html, "Put the two runs side by side, task by task and attempt by attempt. See what used to pass and now fails, what now passes, and which grades are missing. Two equal averages can hide all three.");
-    html = change(html, "select <strong>Compare my results</strong>", "choose <strong>Open your results</strong>");
+    html = change(html, "select <strong>Compare my results</strong>. Choose <strong>Two JSONL runs</strong>.", "choose <strong>Open your results</strong>.");
+    html = change(html, "<strong>Two JSONL files.</strong>", "<strong>JSONL, CSV, SWE-bench, skill-creator and claude plugin eval.</strong>");
+    html = change(html, "using the fields in the example below. Files stay in this tab, up to 8 MiB each.", "for the answer and the view of every task. The example below shows the fields of a JSONL file. Files stay in this tab.");
+    html = change(html, "to JSONL before opening them. Read the converter", "to JSONL before opening them, or open the file that <code>arci compare OLD NEW --json answer.json</code> writes to see the answer alone. When you convert, read the converter");
+    html = change(html, "Saved scores show what changed. If you chose", "The answer says better, worse or cannot tell about the average of these tasks. It cannot approve a release. If you chose");
+    html = change(html, "ARCI reads the files in this tab without uploading them.", "ARCI reads the files in this tab without uploading them. The answer is <strong>Cannot tell</strong>: four tasks are too few to settle anything.");
     html = change(html, "under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>", "under <strong>Old version</strong> and <code>new.jsonl</code> under <strong>New version</strong>");
     // One exercise, one pair of names: the buttons, the import dialog and the text agree.
     html = change(html, "the candidate lost the first round", "the new version lost the first round");

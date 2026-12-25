@@ -497,7 +497,7 @@
   function mode(one) {
     single = one;
     clearFiles();
-    $("inputs").hidden = one;
+    $("inputs").hidden = $("help").hidden = one;
     $("single").hidden = !one;
     $("two").setAttribute("aria-pressed", String(!one));
     $("one").setAttribute("aria-pressed", String(one));
@@ -524,11 +524,7 @@
     if (!file) throw new Error(single ? "Select a decision JSON file." : "Select your result files.");
     const {maxBytes} = (single ? ArciData : ArciCompare).limits;
     if (file.size > maxBytes) throw new Error(`Each file must be ${maxBytes / 1048576} MiB or smaller.`);
-    try {
-      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
-    } catch {
-      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
-    }
+    return ArciOpinion.decode(file);
   }
   $("openFile").onclick = async () => {
     const pending = ++ticket;
