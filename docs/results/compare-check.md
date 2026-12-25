@@ -6,9 +6,10 @@ counts](../../research/compare-check/results.json), [design record
 
 **Yes, by the limits set before the run.** `arci compare` reads two saved results, counts missing
 grades both ways and says better, worse or cannot tell. It was tried on 108,000 comparisons with
-made-up results, written to files the way real tools write them. Two simple scripts saw the same
-results. The plain script matches the tests by name, averages what is graded and uses an exact sign
-test. The strict script does the same, but refuses any gap.
+made-up results, written to files the way real tools write them. 76,000 of them count for the
+limits, next to public files. The others hold faults that leave no mark in a file. Two simple
+scripts saw the same results. The plain script matches the tests by name, averages what is graded
+and uses an exact sign test. The strict script does the same, but refuses any gap.
 
 ## The limits
 
@@ -19,14 +20,16 @@ test. The strict script does the same, but refuses any gap.
 | Reruns without --runs | 0 winners named | met |
 | Against the plain script | 4 situations with at least 10 points fewer false winners: crash (25.4), gone from NEW (55.8), gone from both (56.0), failures rerun (14.2) | met |
 | Against the strict script | 3 situations with at least 10 points more right answers: crash (33.5), gone from NEW (35.5), failures rerun (36.5) | met |
-| Complete files | 60 tests, better: 65%; 60 tests, worse: 64%; 300 tests, better: 99%; 300 tests, worse: 99% | met |
-| The second answer, a true loss | crash, 60 tests: 96%; crash, 300 tests: 100%; gone from NEW, 60 tests: 91%; gone from NEW, 300 tests: 100% | met |
+| Complete files | right answers, next to the plain script: 65% as many (60 tests, better), 64% as many (60 tests, worse), 99% as many (300 tests, better), 99% as many (300 tests, worse) | met |
+| The second answer, a true loss | right answers, next to complete files: 96% as many (crash, 60 tests), 100% as many (crash, 300 tests), 91% as many (gone from NEW, 60 tests), 100% as many (gone from NEW, 300 tests) | met |
 | The second answer, no change | at most 0.7% false winners | met |
 | Public files | 12 of 12 as counted | met |
 | Hidden grades | 330 of 330 ranges contain the full one, 55 pairs | met |
 
 A false winner is a winner in a comparison where nothing changed on average, or the wrong one.
-"Cannot tell" and a refusal are neither right nor false. Each cell below holds 1,000 comparisons.
+"Cannot tell" and a refusal are neither right nor false. Two rows compare right answers with those
+of another method, so "96% as many" is not a chance of 96%. The tables below show how often each
+method is right. Each of their cells holds 1,000 comparisons.
 
 ## False winners when nothing changed on average
 

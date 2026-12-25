@@ -57,8 +57,9 @@ never says PASS or BLOCK and cannot approve a release.
    no test changed, missing grades (filling them all for NEW or all against it would settle the
    answer), luck.
 7. **The second answer.** When runs crashed or are absent, a second answer counts them as fails. It
-   is the one to use when NEW caused the crashes. It misleads when an outage did. A failed judge or
-   a changed check stays missing there too.
+   is the one to use when NEW caused the crashes. It misleads when an outage did. It is not printed
+   when both answers say better or both say worse. A failed judge or a changed check stays missing
+   there too.
 8. **Exit codes.** 0 for any finished answer and 3 for input that cannot be compared.
    `--require-complete` adds 1 when a planned run has no grade. It needs a list of tests and a
    number of runs.

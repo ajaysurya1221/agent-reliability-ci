@@ -18,10 +18,10 @@ Crashed or absent counts as fail   35/60  58.3%   28/60  46.7%   -11.7
 Answer: cannot tell. 30 of 60 tests crashed in NEW. Depending on how those would have gone, NEW is anywhere from 11.7 points behind to 38.3 points ahead. With luck included: -32.7 to +55.5 (95%).
 If the crashes count as fails: cannot tell either. Range -32.7 to +10.0 (95%).
 
-Next: Find out why they crashed. If NEW caused it, use the second answer. If an outage hit them at random, rerun those 30 tests. If you cannot tell, run both versions again.
+Next: Find out why they crashed. If NEW caused it, use the second answer, which counts them as fails. If an outage hit them at random, rerun those 30 tests. If you cannot tell, run both versions again.
 ```
 
-The results are made up. The new version looks 35 points better because half of its tests crashed and left the average.
+The results are made up. Half of the new version's tests crashed. Leave them out, and it looks 35 points better. Nobody can tell from these files whether that lead is real.
 
 ## Use your own files
 
@@ -70,14 +70,15 @@ arci compare old.jsonl new.jsonl --plan tests.txt
 
 If nothing changed on average, at most 1 comparison in 20 names a winner by luck. This holds for any number of tests, for tests that differ from each other, and for scores as well as for pass and fail. It is a [published proof](https://arxiv.org/abs/2603.10329v4) from October 2026, still a preprint. [Design record 0044](../design/0044-compare-saved-results.md) explains it.
 
-It asks for two things:
+It asks for three things:
 
+- **The files hold what happened.** In [our own test](../results/compare-check.md), ARCI named a false winner in 96% of comparisons with 60 tests when the last rerun had replaced each failed run. No reader can see that in a file.
 - **Tests fail independently.** One outage, one bad judge or one shared bug that hits many tests breaks it.
 - **Nothing was chosen after seeing the results:** not the files, the tests, the grade or the pass mark.
 
 Grading saved outputs later and comparing again is fine. Adding tests until the answer changes is not.
 
-**How many tests do I need?** At least 6, however often each is run. With 60 tests run once and a true gain of 20 points, ARCI names the winner about 1 time in 3. With 300 tests it nearly always does. [How it was tested](../results/compare-check.md)
+**How many tests do I need?** At least 6, however often each is run. With 60 tests run once and a true gain of 20 points, ARCI names the winner about 1 time in 3. With 300 tests it nearly always does. When the failures of the new version crash or vanish, the first answer almost never says "worse", even for a true loss of 20 points. The second answer does, about as often as on complete files. [How it was tested](../results/compare-check.md)
 
 ## In CI
 
