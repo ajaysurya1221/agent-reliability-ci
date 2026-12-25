@@ -47,6 +47,7 @@ class PluginEvalResult:
     model: str | None
     judge_model: str | None
     threshold: int | Decimal
+    partial: bool = False
 
     @property
     def problem_notice(self) -> str | None:
@@ -251,13 +252,19 @@ def _trace_identities(value: object) -> set[str]:
 
 
 def read(
-    source: bytes | str, *, arm: str | None = None, crashed_runs: bool = False
+    source: bytes | str,
+    *,
+    arm: str | None = None,
+    crashed_runs: bool = False,
+    incomplete: bool = False,
 ) -> PluginEvalResult:
     """Read one arm. ``crashed_runs`` accepts the bare record that a crashed run leaves behind.
 
     Claude Code writes such a run without grader results and with an empty trace path. Saved
     results can keep it as an ``error`` row. A fresh comparison needs complete launches, so
     ``arci check-change`` leaves the switch off and refuses the file, as record 0022 says.
+    ``incomplete`` also accepts a partial export and cases with fewer runs than others. It numbers
+    every run and is for ``arci compare``, which counts what is missing.
     """
     try:
         text = source.decode("utf-8") if isinstance(source, bytes) else source
@@ -267,7 +274,7 @@ def read(
         _bounded_depth(doc)
         # Includes unknown fields, keys, and strings in the unselected arm.
         json.dumps(doc, ensure_ascii=False, default=str).encode("utf-8")
-        return _read_export(_object(doc, "input"), arm, crashed_runs)
+        return _read_export(_object(doc, "input"), arm, crashed_runs, incomplete)
     except PluginEvalError:
         raise
     except UnicodeEncodeError as exc:
@@ -293,10 +300,13 @@ def _bounded_depth(doc: object) -> None:
         pending.extend((child, depth + 1) for child in children)
 
 
-def _read_export(doc: dict[str, Any], arm: str | None, crashed_runs: bool) -> PluginEvalResult:
+def _read_export(
+    doc: dict[str, Any], arm: str | None, crashed_runs: bool, incomplete: bool
+) -> PluginEvalResult:
     if type(doc.get("schemaVersion")) is not int or doc["schemaVersion"] != 1:
         raise PluginEvalError("schemaVersion must be the integer 1")
-    if _boolean(doc, "partial"):
+    partial = _boolean(doc, "partial")
+    if partial and not incomplete:
         raise PluginEvalError("partial must be false")
     version = _string(doc.get("claudeVersion"), "claudeVersion", nonempty=True)
     started = _instant(doc.get("startedAt"), "startedAt")
@@ -349,20 +359,20 @@ def _read_export(doc: dict[str, Any], arm: str | None, crashed_runs: bool) -> Pl
         arms = _object(case.get("arms"), "arms")
         with_runs = _array(arms.get("with", []), "with arm")
         without_runs = _array(arms.get("without", []), "without arm")
-        if not with_runs:
+        if not with_runs and not incomplete:
             raise PluginEvalError("with arm missing or empty for suite.ablation")
         expected_ablation = "with-without" if without_runs else "none"
-        if suite.get("ablation") != expected_ablation:
+        if suite.get("ablation") != expected_ablation and not incomplete:
             raise PluginEvalError(
                 f"suite.ablation disagrees with arms: expected --ablation {expected_ablation}"
             )
         has_without |= bool(without_runs)
         if arm is None and has_without:
             raise PluginEvalError("select --arm with or without for a with-without export")
-        runs = _array(arms.get(selected), f"{selected} arm")
-        if not runs:
+        runs = _array(arms.get(selected, [] if incomplete else None), f"{selected} arm")
+        if not runs and not incomplete:
             raise PluginEvalError("selected arm is empty")
-        if count is not None and len(runs) != count:
+        if count is not None and len(runs) != count and not incomplete:
             raise PluginEvalError("unequal run counts")
         count = len(runs)
         other = "without" if selected == "with" else "with"
@@ -374,7 +384,7 @@ def _read_export(doc: dict[str, Any], arm: str | None, crashed_runs: bool) -> Pl
                 if crashed_runs and _crashed(run)
                 else _outcome(run, definitions, selected == "without")
             )
-            rows.append(ExportRow(task, outcome, i if count > 1 else None))
+            rows.append(ExportRow(task, outcome, i if count > 1 or incomplete else None))
         for side in ("with", "without"):
             for entry in _array(arms.get(side, []), f"{side} arm"):
                 run = _object(entry, "run")
@@ -408,6 +418,7 @@ def _read_export(doc: dict[str, Any], arm: str | None, crashed_runs: bool) -> Pl
         model=_optional_string(suite.get("modelOverride")),
         judge_model=_optional_string(suite.get("judgeModel")),
         threshold=threshold,
+        partial=partial,
     )
 
 

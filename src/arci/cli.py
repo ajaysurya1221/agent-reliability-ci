@@ -1146,6 +1146,14 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     attacks.add_argument("--format", choices=("auto", "csv", "jsonl"), default="auto")
     attacks.add_argument("--previous", metavar="DECISION.json")
 
+    # Listed here for help only: main() hands compare to arci.compare.cli before parsing.
+    compare = commands.add_parser(
+        "compare",
+        help="say whether the average moved between two saved results",
+        allow_abbrev=False,
+    )
+    compare.add_argument("results", nargs=argparse.REMAINDER, metavar="RESULT")
+
     # Listed here for help only: main() hands check-judge to arci.judge before parsing,
     # so startup never imports the outcome readers.
     judge = commands.add_parser(
@@ -1914,6 +1922,7 @@ Try it
   arci check-change   test a change with fresh runs: PASS, BLOCK or INCONCLUSIVE
 
 Results you already have
+  arci compare        did the average really move between two result files?
   arci audit          look for gaps and repeat noise in a result file
   arci convert        turn a promptfoo, Inspect, Harbor or Claude plugin export into JSONL
   arci verdict        apply a loss limit that you set
@@ -1937,6 +1946,10 @@ def main(argv: list[str] | None = None) -> int:
             from arci.logs.cli import main as logs_main
 
             return logs_main(arguments[1:])
+        if arguments and arguments[0] == "compare":
+            from arci.compare.cli import main as compare_main
+
+            return compare_main(arguments[1:])
         if arguments and arguments[0] == "check-judge":
             from arci.judge import main as judge_main
 

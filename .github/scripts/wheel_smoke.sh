@@ -39,6 +39,8 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
         "arci/logs/example/claude/history.jsonl",
         "arci/logs/example/codex/sessions/rollout-example.jsonl",
         "arci/logs/example/codex/archived_sessions/rollout-subagent.jsonl",
+        "arci/compare/example/old.jsonl",
+        "arci/compare/example/new.jsonl",
     } <= names, "main wheel is missing example data"
     metadata = [name for name in names if name.endswith(".dist-info/METADATA")]
     assert len(metadata) == 1
@@ -195,6 +197,10 @@ assert [(r["case_id"], r["source"], r["locator"]) for r in rows] == [
 ], "attacks.json is missing the expected email evidence"
 ATTACK_ROWS
 rm -r result rule.yaml round-1.csv round-2.csv
+
+timed "arci compare --example" arci compare --example | tee "$root/compare.log"
+grep -q '^Answer: cannot tell. 30 of 60 tests crashed in NEW. ' "$root/compare.log" ||
+  fail "arci compare --example did not give its answer"
 
 example "arci logs --example" arci logs --example
 if [ -n "$second_wheel" ]; then

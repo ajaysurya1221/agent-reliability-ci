@@ -28,4 +28,6 @@ A threshold on one version, a paired test for improvement and a test for a toler
 
 ARCI runs your own test command in fresh paired rounds on the same tasks. You fix a tolerance for loss beforehand. ARCI looks after every round and seals a three-way verdict of PASS, BLOCK or INCONCLUSIVE that can be replayed.
 
+[`arci compare`](recipes/compare.md) answers an earlier question on results that another tool saved: did the average really move, whatever the missing grades would have been? Several tools above pair saved results and test the difference. On 25 December 2026 I read the docs and source of 27 tools and found none that reads another tool's files and says whether the missing grades could change the answer. I ran none of them, and I may have missed one. MLLMRiskBench computes such bounds for its own runs.
+
 For a fixed paired experiment, consider waza. For evidence on individual cases, compare Peeksafe. For a model switch with a cost constraint, compare agentstats and Evalship. Choose [ARCI's change check](recipes/check-change.md) when you want a repeatable local command and a decision on the mean loss over a fixed suite. The [browser comparison](https://arci-switch.pages.dev/) helps choose tasks to investigate. A fresh check on that subset answers a narrower question.

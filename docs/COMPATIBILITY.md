@@ -157,6 +157,19 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## 3.13.0
+
+3.13.0 adds the command `arci compare` and its record format `arci-compare/1`, written by `--json`.
+Fields may be added to `arci-compare/1`. Its answers are better, worse and cannot tell. They are not
+verdicts. `cannot tell` exits 0, unless `--require-complete` finds a planned run without a grade. See [record 0044](design/0044-compare-saved-results.md).
+
+`arci convert --from claude-plugin-eval` reads files that it refused before: a run that crashed
+before Claude answered is now an `error` row. `arci check-change` still refuses them. See
+[record 0043](design/0043-crashed-plugin-evals.md). `arci` without a command prints a list of
+commands instead of an error, still with exit 3, and `arci --version` is new.
+
+Every other command, output, stored record and exit status is as in 3.12.0.
+
 ## 3.12.0
 
 Release record: [0042](design/0042-v3.12.0-release.md).

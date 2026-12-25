@@ -139,6 +139,7 @@ See [CHANGELOG.md](../CHANGELOG.md) and [record 0021](design/0021-v2.5.0-release
 Nothing is scheduled. Since v2.1.0, the maintainer takes up an item when someone who would use
 it asks for it or a recorded run shows the need. In 2.5.0, the maintainer made an exception
 and chose `check-change` and the five evaluation-tool routes before any outside request.
+`arci compare` is a second exception, made on 25 December 2026. Nobody had asked for it.
 
 Design record 0014 lists what is not in 2.1.0: interrupts and human-in-the-loop steps (one
 reader asked; the adapter still rejects them), async agents, compound fault conditions,
