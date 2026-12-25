@@ -20,7 +20,7 @@ def test_version_translation_is_exact(tmp_path: Path) -> None:
     path = tmp_path / "example.py"
     path.write_bytes(raw.replace(b"\n", b"\r\n"))
     assert registered.historical_bytes(path) == checked
-    for altered in (checked, raw + b"pass\n", raw.replace(b"3.12.0", b"3.12.1")):
+    for altered in (checked, raw + b"pass\n", raw.replace(b"3.13.0", b"3.13.1")):
         path.write_bytes(altered)
         with pytest.raises(ValueError, match="unexpected"):
             registered.historical_bytes(path)

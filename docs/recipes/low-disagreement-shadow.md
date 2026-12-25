@@ -1,6 +1,6 @@
 # Rehearsing the low-disagreement shadow
 
-This experimental opt-in command in ARCI 3.12.0 exercises the deterministic Bellman policy from
+This experimental opt-in command in ARCI 3.13.0 exercises the deterministic Bellman policy from
 PR 97. It is a shadow analysis. The default rule and the ordinary
 [launch ledger](launch-ledger.md) are unchanged. No pilot, real-agent
 cost or production decision is authorized by this document.

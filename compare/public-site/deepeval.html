@@ -13,11 +13,11 @@
     </tbody>
   </table>
 </div>
-<p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/tests/unit/integrations/real/deepeval/test_agent.py.txt">word checks</a> ran with DeepEval 4.3.6 and pytest 9.2.0. You only need Python 3.11 or newer and ARCI to read the reports. After installation, the comparison runs locally without a model or API key.</p>
+<p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/tests/unit/integrations/real/deepeval/test_agent.py.txt">word checks</a> ran with DeepEval 4.3.6 and pytest 9.2.0. You only need Python 3.11 or newer and ARCI to read the reports. After installation, the comparison runs locally without a model or API key.</p>
 
 <h2>Compare the files locally</h2>
 <p>In that directory, install ARCI and draft a rule from the baseline task IDs.</p>
-<pre tabindex="0"><code>python -m pip install agent-reliability-ci==3.12.0
+<pre tabindex="0"><code>python -m pip install agent-reliability-ci==3.13.0
 arci verdict-rule --tasks baseline.xml --out rule.yaml</code></pre>
 <p>Run the comparison and save its full record.</p>
 <pre tabindex="0"><code>arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json</code></pre>
@@ -30,8 +30,8 @@ VERDICT: BLOCK (exit 1)</code></pre>
 <h2>What to check in your own reports</h2>
 <ul>
   <li>Give each input a stable pytest ID. ARCI matches <code>classname::name</code>, for example <code>test_agent::test_agent[task-w01]</code>. Keep inputs and grading criteria identical. Fix missing or duplicate IDs at the source.</li>
-  <li>Save a fresh XML file for each run with <code>deepeval test run test_agent.py --junitxml=baseline.xml</code>. Use a separate filename for the candidate. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
-  <li>Inspect failures before blaming the change. A test-body exception can look like a wrong answer. Setup errors and skips count as errored pairs. Keep them visible and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.12.0/docs/recipes/deepeval.md">guard against judge outages</a>.</li>
+  <li>Save a fresh XML file for each run with <code>deepeval test run test_agent.py --junitxml=baseline.xml</code>. Use a separate filename for the candidate. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
+  <li>Inspect failures before blaming the change. A test-body exception can look like a wrong answer. Setup errors and skips count as errored pairs. Keep them visible and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/docs/recipes/deepeval.md">guard against judge outages</a>.</li>
 </ul>
 
 <h2>When do I need fresh runs?</h2>

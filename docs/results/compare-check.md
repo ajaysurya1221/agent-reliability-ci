@@ -104,9 +104,10 @@ average:
 ## Real results: public Terminal-Bench submissions
 
 These are 2,016 pairs of public submissions with 89 tests each and five runs per test, from the
-[table of an earlier review](../../research/independent-review-2026-12/data/). Only 55 pairs have
-every grade. "Settled" means better or worse. All three rows use the range of `arci compare`. No
-other tool was run.
+[table of an earlier review](../../research/independent-review-2026-12/data/). **Only 2.3% of the
+runs have no grade, and they could undo 146 of the 1,330 clear winners that you get when you leave
+them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means better or worse. All
+three rows use the range of `arci compare`. No other tool was run.
 
 | Missing grades are | Settled |
 | --- | ---: |
@@ -120,8 +121,9 @@ other tool was run.
   more. It is exact for "nothing changed on any test". It is not proven for "the average did not
   move", when some tests improve and others get worse.
 
-These counts were known before the registration. They describe the submissions as published, and
-they are not a ranking of the agents.
+The counts of pairs were known before the registration. They describe the submissions as published,
+and they are not a ranking of the agents. A benchmark can have its own rule for runs without a
+grade, such as counting them as fails.
 
 ## What was seen before, and what changed on the way
 

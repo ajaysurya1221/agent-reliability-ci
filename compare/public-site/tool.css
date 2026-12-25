@@ -125,7 +125,7 @@ button.taskRow:focus-visible { outline-offset: -3px; }
 #contrast th[scope=row] { font-weight: 500; }
 .on-changed { background: var(--wash); } .on-changed td { font-weight: 700; }
 #on-download { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 20px; }
-.after { display: grid; grid-template-columns: 1fr 1fr; gap: 36px clamp(32px, 5vw, 88px); }
+.after { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 36px clamp(32px, 4vw, 72px); }
 .after h2 { font-size: clamp(24px, 2.4vw, 36px); max-width: 14em; }
 .after p { margin-top: 14px; max-width: 36em; }
 

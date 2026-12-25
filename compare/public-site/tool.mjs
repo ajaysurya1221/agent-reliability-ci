@@ -2,7 +2,7 @@
 // template. The changes below are exact: each one must match once, or the build stops.
 import assert from "node:assert/strict";
 import {sample} from "../build.mjs";
-import {footer, hash, header, read, theme} from "./shell.mjs";
+import {footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
 
 export function change(html, key, replacement) {
@@ -28,6 +28,9 @@ const opening = `<div class="band">
   </div>
   `;
 const after = `<section class="after" aria-label="After the comparison">
+   <div><h2>Missing grades can undo a win</h2>
+    <p>We compared 2,016 pairs of public Terminal-Bench submissions. Only 2.3% of the runs had no grade. Leave those out, and 1,330 pairs have a clear winner. In 146 of them, 1 in 9, the missing grades could undo it.</p>
+    <p><a href="${github}/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions" target="_blank" rel="noopener noreferrer">See how we counted</a></p></div>
    <div><h2>Then test the change itself</h2>
     <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks the largest drop you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>

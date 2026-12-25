@@ -31,7 +31,7 @@ def historical_bytes(path: Path) -> bytes:
     if path.is_symlink() or not path.is_file():
         raise ValueError("missing or redirected package initializer")
     raw = path.read_bytes().replace(b"\r\n", b"\n")
-    current = b'__version__ = "3.12.0"'
+    current = b'__version__ = "3.13.0"'
     old = raw.replace(current, b'__version__ = "3.10.0"')
     if raw.count(current) != 1 or sha256(old).hexdigest() != REGISTERED:
         raise ValueError("unexpected package initializer")
