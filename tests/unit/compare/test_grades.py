@@ -259,6 +259,24 @@ def test_one_side_keeps_its_own_plan_when_the_other_leaves_it_open() -> None:
     assert len(table.tests[1].old.grades) == 2
 
 
+def test_the_plan_of_one_file_does_not_settle_the_other() -> None:
+    names = [f"t{index}" for index in range(10)]
+    old, new = side(dict.fromkeys(names, "F"), planned=2), side(dict.fromkeys(names, "PP"))
+    table = align(old, new, plan=None, runs=None)
+    assert table.runs is None and decide(table).main.reason == "planned runs unknown"
+    assert dict(table.tests[0].old.missing) == {"absent": 1}
+    old = side(dict.fromkeys(names, "FF"), planned=2)
+    assert align(old, new, plan=None, runs=None).runs == (2, 2)
+
+
+def test_a_changed_check_is_named_next_to_a_crash() -> None:
+    old = side(named("FFFFFE"), checks=dict.fromkeys(named("FFFFFE"), "A"))
+    new = side(named("PPPPPP"), checks={**dict.fromkeys(named("PPPPPP"), "A"), "t005": "B"})
+    answer = decide(align(old, new, plan=None, runs=None))
+    assert "1 test was graded by different checks" in answer.sentence
+    assert any("with one check" in step for step in answer.next)
+
+
 def test_a_plan_sees_tests_that_a_file_only_names() -> None:
     names = list(named("FFFFFF"))
     old = side(named("FFFFFF"), listed=frozenset(names), lists_all=True, planned=1)

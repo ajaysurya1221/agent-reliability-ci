@@ -155,15 +155,11 @@ def _planned_runs(
         return given
     if own[0] is not None and own[1] is not None:
         return own[0], own[1]
-    counts = [
-        setting if setting is not None else _uniform(seen)
-        for setting, seen in zip(own, tests, strict=True)
-    ]
-    first, second = counts
-    # Reruns can give one file more runs than the other, so different counts need an explanation.
-    if first is None or second is None or first != second:
-        return None
-    return first, second
+    # Reruns can give one file more runs than the other. So a count is only read off the files when
+    # every test in both has the same one, and it agrees with what a file says about itself.
+    counts = {_uniform(tests[0]), _uniform(tests[1]), *(runs for runs in own if runs is not None)}
+    count = counts.pop()
+    return None if counts or count is None else (count, count)
 
 
 def _kept(numbered: Mapping[int, Run], planned: int | None) -> list[Run]:

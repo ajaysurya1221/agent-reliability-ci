@@ -17,9 +17,12 @@ the limits on simulated results. So these limits are no surprise, and this run i
 command on real files with new seeds. It is not a discovery. The Terminal-Bench counts in the
 results page were seen before too.
 
-`run.py` itself was tried out with other seeds and 40 comparisons per cell while I wrote it, and met
-every limit. A review of the command and of this script then found faults in both. They were fixed
-before the registered run, and no limit was changed.
+`run.py` itself was tried out twice with other seeds and 40 comparisons per cell. The first trial met
+every limit. The second missed one: on 60 complete tests that were truly worse, the command was right
+8 times and the plain script 19 times, which is 42% and not half. On the four cells of that kind in
+both trials together it was 59 against 102, or 58%. Reviews between the trials and after them found
+faults in the command and in this script. All were fixed before the registered run, and no limit was
+changed.
 
 ## Simulated results
 
@@ -105,6 +108,7 @@ python -B research/compare-check/run.py all --out research/compare-check/results
 python -B research/compare-check/run.py judge research/compare-check/results.json
 ```
 
-The first command writes the counts. The second applies the limits and exits 1 if one is missed. If a
+The first command writes the counts. The second applies the limits and exits 1 if one is missed, or if
+the file is not the whole registered run. If a
 fault in `run.py` itself shows up, I fix it, say so on the results page and run everything again. A
 change to the command that can alter an answer repeats the whole run.

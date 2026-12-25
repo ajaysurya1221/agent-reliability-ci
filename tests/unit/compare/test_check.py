@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -55,13 +56,17 @@ def test_a_wrong_reading_is_noticed(tmp_path: Path) -> None:
         return check.Made(old, new, options=["--runs", "1"], extra=60)
 
     truth = made("case", "FP")
+    longer = made("case", "FP")
+    for tests in (longer.old, longer.new):
+        for name in list(tests):
+            tests[f"{name} #wrong"] = tests.pop(name)
     for number, (other, wrong) in enumerate(
-        ((truth, False), (made("other", "FP"), True), (made("case", "PF"), True))
+        ((truth, False), (made("other", "FP"), True), (made("case", "PF"), True), (longer, True))
     ):
         folder = tmp_path / str(number)
         folder.mkdir()
         data = check.ask(check.write(folder, "jsonl", other))
-        assert check.misread("failures rerun", truth, data) is wrong
+        assert check.misread("failures rerun", "jsonl", truth, data) is wrong
 
 
 def test_no_right_answer_on_either_side_meets_a_ratio() -> None:
@@ -142,6 +147,42 @@ def test_the_limits_can_be_met() -> None:
     verdicts = check.judge(_results())
     assert [name for name, _, met in verdicts if not met] == []
     assert [name for name, *_ in verdicts] == list(BREAKS)
+
+
+def test_only_the_whole_registered_run_can_say_go() -> None:
+    def whole() -> dict[str, Any]:
+        cells = [
+            {
+                "situation": situation,
+                "tests": tests,
+                "change": change,
+                "comparisons": 1000,
+                **{name: {"cannot tell": 1000} for name in check.COUNTED},
+            }
+            for situation, tests, change in check.cells()
+        ]
+        cases = json.loads((check.HERE / "public" / "expected.json").read_text("utf-8"))
+        return {
+            "version": "compare-check/1",
+            "cells": cells,
+            "public": cases,
+            "hidden": {"cut files": 330},
+        }
+
+    assert check.unregistered(whole()) == []
+    cells = whole()["cells"]
+    for change, reason in (
+        ({"version": "other"}, "other seeds"),
+        ({"cells": cells[:-1]}, "other cells than registered"),
+        ({"cells": [*cells, cells[0]]}, "other cells than registered"),
+        (
+            {"cells": [{**cells[0], "main": {"cannot tell": 999}}, *cells[1:]]},
+            "a cell without 1,000 comparisons",
+        ),
+        ({"public": whole()["public"][1:]}, "other public files"),
+        ({"hidden": {"cut files": 0}}, "other hidden grades"),
+    ):
+        assert check.unregistered({**whole(), **change}) == [reason]
 
 
 @pytest.mark.parametrize("limit", list(BREAKS))

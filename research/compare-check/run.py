@@ -75,6 +75,7 @@ FORMATS: dict[str, tuple[str, ...]] = {
     "failures rerun, last one kept": ALL,
 }
 VISIBLE = tuple(FORMATS)[:9]
+COUNTED = ("main", "second", "plain", "strict", "reading")
 
 
 # --- making up results
@@ -249,7 +250,7 @@ def ask(arguments: Sequence[str]) -> dict[str, Any] | None:
     if code != 0:
         return None
     tests = {
-        pair.name.split(" #")[0]: [
+        pair.name: [
             "".join("P" if grade == 1 else "F" if grade == 0 else "?" for grade in cell.grades)
             for cell in (pair.old, pair.new)
         ]
@@ -258,13 +259,19 @@ def ask(arguments: Sequence[str]) -> dict[str, Any] | None:
     return {**json.loads(shown.getvalue()), "tests": tests}
 
 
-def misread(situation: str, made: Made, data: dict[str, Any]) -> bool:
+def misread(situation: str, kind: str, made: Made, data: dict[str, Any]) -> bool:
     """Whether the answer rests on other tests, runs or grades than the ones made up."""
+
+    def shown(name: str) -> str:
+        """The name in the answer. ARCI makes a longer one for promptfoo, which has none."""
+        return promptfoo_name({"description": name, "vars": {}}) if kind == "promptfoo" else name
+
     found: Counter[tuple[str, str, str]] = Counter()
     for entry in data["missing"]:
-        found[entry["test"].split(" #")[0], entry["side"], entry["why"]] += entry["runs"]
+        found[entry["test"], entry["side"], entry["why"]] += entry["runs"]
     names = made.plan if made.plan is not None else list(made.old.keys() | made.new.keys())
-    if found != made.missing or data["plan"]["tests"] != len(names):
+    wanted = {(shown(name), side, why): runs for (name, side, why), runs in made.missing.items()}
+    if found != wanted or data["plan"]["tests"] != len(names):
         return True
 
     def counted(side: Mapping[str, str], name: str) -> str:
@@ -273,7 +280,7 @@ def misread(situation: str, made: Made, data: dict[str, Any]) -> bool:
         return "" if name in made.changed else "".join(mark for mark in runs if mark in "PF")
 
     if data["tests"] != {
-        name: [counted(made.old, name), counted(made.new, name)] for name in names
+        shown(name): [counted(made.old, name), counted(made.new, name)] for name in names
     }:
         return True
     planned: tuple[object, object] = ([1, 1], [0, made.extra])
@@ -350,7 +357,7 @@ def compare_once(situation: str, size: int, change: str, number: int, folder: Pa
         data["main"]["answer"] if second is None else second["answer"],
         plain(made),
         strict(made),
-        "misread" if checked and misread(situation, made, data) else "read",
+        "misread" if checked and misread(situation, kind, made, data) else "read",
     ]
 
 
@@ -363,9 +370,7 @@ def work(task: Task) -> tuple[Task, dict[str, dict[str, int]]]:
     with tempfile.TemporaryDirectory() as folder:
         for number in range(first, last):
             found = compare_once(situation, size, change, number, Path(folder))
-            for name, value in zip(
-                ("main", "second", "plain", "strict", "reading"), found, strict=True
-            ):
+            for name, value in zip(COUNTED, found, strict=True):
                 counts[name][value] += 1
     return task, {name: dict(count) for name, count in counts.items()}
 
@@ -683,6 +688,27 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     return verdicts
 
 
+def unregistered(results: Mapping[str, Any]) -> list[str]:
+    """Why these results are not the whole registered run. Only that run can say GO."""
+    reasons: list[str] = []
+    if results["version"] != "compare-check/1":
+        reasons.append("other seeds")
+    done = sorted((cell["situation"], cell["tests"], cell["change"]) for cell in results["cells"])
+    if done != sorted(cells()):
+        reasons.append("other cells than registered")
+    if any(
+        {1000} != {cell["comparisons"], *(sum(cell[name].values()) for name in COUNTED)}
+        for cell in results["cells"]
+    ):
+        reasons.append("a cell without 1,000 comparisons")
+    cases = json.loads((HERE / "public" / "expected.json").read_text("utf-8"))
+    if [case["expected"] for case in cases] != [case["expected"] for case in results["public"]]:
+        reasons.append("other public files")
+    if results["hidden"]["cut files"] != 330:
+        reasons.append("other hidden grades")
+    return reasons
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("all", "judge"))
@@ -705,8 +731,12 @@ def main(argv: Sequence[str]) -> int:
     verdicts = judge(results)
     for name, found, met in verdicts:
         print(f"{'met   ' if met else 'MISSED'} {name}: {found}")
-    print("GO" if all(met for *_, met in verdicts) else "NO-GO")
-    return 0 if all(met for *_, met in verdicts) else 1
+    trial = unregistered(results)
+    go = all(met for *_, met in verdicts)
+    print(
+        "A trial, not the registered run: " + ", ".join(trial) if trial else "GO" if go else "NO-GO"
+    )
+    return 0 if go and not trial else 1
 
 
 if __name__ == "__main__":

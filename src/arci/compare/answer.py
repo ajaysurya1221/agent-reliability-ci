@@ -175,7 +175,9 @@ def missing_sentences(table: Table) -> tuple[str, ...]:
                     "no grade": f"{share} ran in {label} but {verb} no grade.",
                 }[why]
             )
-    regraded = sum("different check" in pair.old.missing for pair in table.tests)
+    regraded = sum(
+        "different check" in {*pair.old.missing, *pair.new.missing} for pair in table.tests
+    )
     if regraded:
         verb = "was" if regraded == 1 else "were"
         found.append(
@@ -298,7 +300,7 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
         )
     if any(counts[side, "no grade"] for side in ("old", "new")):
         steps.append("Grade the saved outputs that have no grade, with the same check.")
-    if counts["old", "different check"]:
+    if counts["old", "different check"] or counts["new", "different check"]:
         steps.append("Grade both sides of the changed tests with one check.")
     if main.reason == "luck":
         steps.append("These tests cannot settle it. Plan a new comparison with more tests.")

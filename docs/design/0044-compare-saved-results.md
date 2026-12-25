@@ -33,11 +33,12 @@ never says PASS or BLOCK and cannot approve a release.
    The list cannot be one of the two results, because a result cannot show what it lost. Tests
    outside it are left out, with their number and their averages.
 3. **How many runs per test.** First the tool's own setting, which `--runs` cannot overrule. Then
-   `--runs`. Then the number in the files, if every test in both files has the runs 1 to that
-   number. If nothing settles it, no winner is named. Reruns of failures could be hiding in uneven
-   counts, and also in two regular files with different counts. What a tool states about its own
-   file still holds for that file, even when nothing settles the other one. Runs are matched by their
-   number: a gap is a missing run, and runs above the planned number are left out and counted.
+   `--runs`. Then the number in the files, if every test in both files has the runs 1 to that number
+   and no setting says otherwise. If nothing settles it, no winner is named. Reruns of failures
+   could be hiding in uneven counts, and also in two regular files with different counts. What a
+   tool states about its own file still holds for that file, even when nothing settles the other
+   one. Runs are matched by their number: a gap is a missing run, and runs above the planned number
+   are left out and counted.
    Settings that are not trusted: skill-creator always writes three, and `claude plugin eval` keeps
    the case's `runsPerCase` when `--runs` overrides it (record 0022).
 4. **What is missing.** A run that crashed, has no grade or is not in the file. A crash is missing
@@ -62,7 +63,8 @@ never says PASS or BLOCK and cannot approve a release.
    number of runs.
 9. **One file with both sides.** OLD is the side without the skill or plugin and NEW the side with
    it, or `old_skill` and `new_skill`, the names that skill-creator uses for two versions. For any
-   other names the command lists them and asks. It never guesses.
+   other names, or if a file holds more than one such pair, the command lists the names and asks.
+   It never guesses.
 10. **Privacy.** Nothing leaves the computer. Test names appear on the screen and in `--json`.
     `--markdown` holds no test name, side name, path or digest.
 

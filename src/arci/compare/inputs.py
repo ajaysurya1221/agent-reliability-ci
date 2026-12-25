@@ -494,9 +494,9 @@ def _guarded(label: str, action: Callable[[], T]) -> T:
 
 
 def _default_sides(names: tuple[str, ...]) -> tuple[str, str]:
-    for old, new in OLD_NEW:
-        if old in names and new in names:
-            return old, new
+    known = [pair for pair in OLD_NEW if set(pair) <= set(names)]
+    if len(known) == 1:
+        return known[0]
     shown = ", ".join(repr(name) for name in names if name) or "none"
     raise CompareError(
         f"one file needs two sides whose order is known. It holds: {shown}. "
