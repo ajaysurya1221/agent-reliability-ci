@@ -157,6 +157,25 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## After 3.13.0
+
+`arci check-change` can continue a campaign that stopped on its budget. See
+[record 0046](design/0046-continue-a-campaign.md). No rule, threshold, error limit or exit status
+changes.
+
+- New options: `--pause-after N` and `--resume DIR`. A continued campaign adds `continued.json` and
+  `earlier-NNN/` to its directory, and its JSON report is `arci-change-report/8`, or
+  `arci-change-report/9` for the interval rule. ARCI 3.13.0 and earlier refuse such a directory.
+- After BLOCK or INCONCLUSIVE, and after a PASS with flagged tasks, a campaign prints a few lines
+  after the pass counts that say what to do next: the tasks to look at, how to continue, or that the
+  cap was reached. They are on stdout, in `verdict.txt` and in the `arci change-report` Markdown.
+  They are printed, not sealed. A campaign that is not continued keeps every other file, except the
+  digest of `verdict.txt` in `manifest.json`, and its JSON report.
+- `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, where ARCI itself
+  writes campaigns.
+- Campaigns of earlier releases still verify. One made by 3.5.0 or later that stopped on a budget
+  after at least one evaluated round can be continued.
+
 ## 3.13.0
 
 Release record: [0045](design/0045-v3.13.0-release.md).

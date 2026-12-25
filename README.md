@@ -333,7 +333,7 @@ Stronger gates (3.5 and later):
 - `--critical TASK_ID` adds a statistical veto. With one critical task, zero critical margin and no floor, even a loss every round needs 13 rounds to trigger that veto. The suite can PASS sooner.
 - `--cluster round` allows tasks in the same round to fail together, at the price of 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
 - `--judge-check RUN1 RUN2 RUN3` (3.7.0 and later) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
-- `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
+- `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. After 3.13.0, `--pause-after N` pauses a comparison and `--resume DIR` goes on with it, [with the same error bound](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign). [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 
 Opt-in, and never the default:
 

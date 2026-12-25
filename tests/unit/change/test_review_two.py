@@ -171,7 +171,7 @@ def swap(sig, handler):
         signal.raise_signal(sig)
     return original(sig,handler)
 if point == 'provenance': change.capture_git = interrupt
-if point == 'display': change_report.verified_report = interrupt
+if point == 'display': change_report.verify_campaign = interrupt
 if point == 'restore': signal.signal = swap
 code = main(['check-change','--example','--max-launches','1','--out-dir',root])
 assert all(signal.getsignal(s) == h for s,h in handlers.items())

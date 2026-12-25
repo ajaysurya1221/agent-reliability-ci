@@ -47,7 +47,18 @@ from arci.change_interval import (
     rule_line,
 )
 from arci.change_interval import assumptions as interval_assumptions
-from arci.change_manifest import write_manifest
+from arci.change_manifest import (
+    CONTINUED,
+    REGISTRATION,
+    Continuation,
+    ManifestCheck,
+    copy_campaign,
+    earlier_files,
+    verify_copy,
+    write_manifest,
+)
+from arci.change_next import OVER, UNTOUCHED, Pause, Standing, next_steps
+from arci.change_next import terminal as next_lines
 from arci.change_provenance import build_provenance, capture_git
 from arci.change_rule import (
     ChangeDecision,
@@ -147,6 +158,7 @@ class _Cancelled(Exception):
 class _Cancellation:
     signum: int = 0
     launch_active: bool = False
+    spawned: bool = False  # a command was started, whatever became of it
 
     def request(self, signum: int, frame: FrameType | None) -> None:
         if not self.signum:
@@ -328,6 +340,7 @@ def _execute(
             start_new_session=True,
         ) as child,
     ):
+        cancellation.spawned = True
         try:
             timed_out = not _exited(child.pid, timeout, cancellation)
         except ChildProcessError:
@@ -364,6 +377,28 @@ def _verify_digest(path: Path, digest: str) -> None:
 
 
 LaunchResult = tuple[CapturedResult, dict[str, OutcomeValue | None]]
+
+
+@dataclass
+class Carried:
+    """The completed rounds that a continued campaign starts from (record 0046)."""
+
+    prefix: list[dict[Arm, CapturedResult]]
+    identical: bool
+    previous: RegisteredDecision | None
+    predecessor: Path | None
+
+
+@dataclass(frozen=True)
+class Resumed:
+    """A paused campaign that the next one goes on with, as change_resume verified it."""
+
+    source: Path
+    check: ManifestCheck
+    rule: ChangeRule | IntervalRule
+    rounds: int
+    link: Continuation
+    notices: tuple[str, ...]
 
 
 Timestamp = str | tuple[bool, Fraction]
@@ -553,8 +588,10 @@ class Campaign:
             return (UNCHECKED,)
 
         def load(item: OutcomeInput) -> bytes:
-            # As in _verify_digest: a pipe put in place of a snapshot must not block.
-            path = Path(item.path)
+            # As in _verify_digest: a pipe put in place of a snapshot must not block. The decision
+            # of an earlier part names the directory where that part ran (record 0046).
+            recorded = Path(item.path)
+            path = self.root / recorded.parent.name / recorded.name
             with _directory(path.parent) as fd, _regular(fd, path.name) as stream:
                 data = stream.read(os.fstat(stream.fileno()).st_size + 1)
             if hash_bytes(data) != item.sha256:
@@ -575,6 +612,9 @@ class Campaign:
         path = self.root / f"round-{number:03d}" / "decision.json"
         with path.open("xb") as file:
             file.write(data)
+        self._keep_decision(path, data)
+
+    def _keep_decision(self, path: Path, data: bytes) -> None:
         if self.last_decision is not None:
             prior_path, prior_data = self.last_decision
             self.earlier_decisions[prior_path] = hash_bytes(prior_data)
@@ -687,20 +727,8 @@ class Campaign:
                         else None
                     )
                 original_digest = hash_bytes(raw)
-                content = raw
-                snapshot_digest = original_digest
-                if reader:
-                    try:
-                        content = reader.snapshot(self, raw, arm, original_digest)
-                    except ValueError as exc:
-                        raise ValueError(f"{label}: {exc}") from exc
-                    snapshot_digest = hash_bytes(content)
-                    if number and self.fmt == "promptfoo":
-                        # Record 0041: a fault in the warning never stops the comparison.
-                        try:
-                            self.crashes[arm][number] = promptfoo.crashes(promptfoo.read(raw))
-                        except Exception:
-                            self.unchecked = True
+                content = self._convert(raw, arm, number, label)
+                snapshot_digest = hash_bytes(content) if reader else original_digest
                 with open(snapshot.name, "xb", opener=new_snapshot) as target:
                     target.write(content)
                 capture = CapturedResult(path, snapshot, snapshot_digest, original_digest)
@@ -709,6 +737,28 @@ class Campaign:
 
         self.captures.append(capture)
         capture.verify()
+        return capture, self._outcomes(content, path, arm, number, label)
+
+    def _convert(self, raw: bytes, arm: Arm, number: int, label: str) -> bytes:
+        """The scored bytes of one result file, checked against every earlier file."""
+        reader = FOREIGN_READERS.get(self.fmt)
+        if reader is None:
+            return raw
+        try:
+            content = reader.snapshot(self, raw, arm, hash_bytes(raw))
+        except ValueError as exc:
+            raise ValueError(f"{label}: {exc}") from exc
+        if number and self.fmt == "promptfoo":
+            # Record 0041: a fault in the warning never stops the comparison.
+            try:
+                self.crashes[arm][number] = promptfoo.crashes(promptfoo.read(raw))
+            except Exception:
+                self.unchecked = True
+        return content
+
+    def _outcomes(
+        self, content: bytes, path: Path, arm: Arm, number: int, label: str
+    ) -> dict[str, OutcomeValue | None]:
         try:
             source = content.decode("utf-8-sig")
             fmt = self.scored_format
@@ -729,7 +779,62 @@ class Campaign:
                 raise ValueError(f"file round contradicts assigned round {number}")
         except Exception as exc:
             raise ValueError(f"{label}: {exc}") from exc
-        return capture, {row.task_id: row.outcome for row in parsed.rows}
+        return {row.task_id: row.outcome for row in parsed.rows}
+
+    def _restore(self, arm: Arm, number: int) -> LaunchResult:
+        """Take over a launch of an earlier part as if it had just finished (record 0046)."""
+        directory = self.root / (f"round-{number:03d}" if number else "discovery")
+        label = f"{directory.name}/{arm}"
+        reader = FOREIGN_READERS.get(self.fmt)
+        suffix = reader.suffix if reader else {"junit": "xml"}.get(self.fmt, self.fmt)
+        path = directory / f"{arm}.{suffix}"
+        snapshot = path.with_suffix(f".snapshot.{'jsonl' if reader else suffix}")
+        with _directory(directory) as fd:
+            with _regular(fd, snapshot.name) as stream:
+                content = stream.read()
+            try:
+                with _regular(fd, path.name) as stream:
+                    raw = stream.read()
+            except FileNotFoundError:
+                if reader:
+                    raise ValueError(f"{label}: the original export was left out") from None
+                raw = None
+        if raw is None:
+            capture = CapturedResult(snapshot, snapshot, hash_bytes(content))
+        else:
+            if self._convert(raw, arm, number, label) != content:
+                raise ValueError(f"{label}: the results do not convert to their scored snapshot")
+            capture = CapturedResult(path, snapshot, hash_bytes(content), hash_bytes(raw))
+        self.captures.append(capture)
+        return capture, self._outcomes(content, path, arm, number, label)
+
+    def carry(self, rule: ChangeRule | IntervalRule, rounds: int) -> Carried:
+        """Rebuild what the campaign knew after its completed rounds, in the registered order."""
+        # A reader adds notices to the launch record. It lists only this command's launches.
+        self.record = [""]
+        try:
+            return self._carry(rule, rounds)
+        finally:
+            self.record = []
+
+    def _carry(self, rule: ChangeRule | IntervalRule, rounds: int) -> Carried:
+        model = IntervalDecision if isinstance(rule, IntervalRule) else ChangeDecision
+        if tuple(sorted(self._restore("baseline", 0)[1])) != rule.tasks:
+            raise ValueError("registered tasks differ from the discovery run")
+        self.tasks = frozenset(rule.tasks)
+        carried = Carried([], True, None, None)
+        for number in range(1, rounds + 1):
+            arms = arm_order(_rule_digest(rule), 0, number)
+            results: dict[Arm, LaunchResult] = {arm: self._restore(arm, number) for arm in arms}
+            pair, identical = count_results(rule, results, self.count_round)
+            carried.prefix.append(pair)
+            carried.identical &= identical
+            path = self.root / f"round-{number:03d}" / "decision.json"
+            with _directory(path.parent) as fd, _regular(fd, path.name) as stream:
+                data = stream.read()
+            self._keep_decision(path, data)
+            carried.previous, carried.predecessor = model.model_validate_json(data), path
+        return carried
 
 
 @dataclass(frozen=True)
@@ -1070,6 +1175,7 @@ def run_rounds(
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None,
+    carried: Carried | None = None,
 ) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]: ...
 
 
@@ -1082,13 +1188,32 @@ def run_rounds(
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None = None,
+    carried: Carried | None = None,
 ) -> tuple[OutcomeDecision | ChangeDecision | IntervalDecision | None, bool]:
     if isinstance(rule, TunedRule):
         raise ValueError("unreleased change rule")
-    decision, identical = _run_registered(order, launch, rule, rule_path, fmt, save, count, tracker)
+    decision, identical = _run_registered(
+        order, launch, rule, rule_path, fmt, save, count, tracker, carried
+    )
     if isinstance(decision, TunedDecision):
         raise ValueError("unreleased decision")
     return decision, identical
+
+
+def count_results(
+    rule: RegisteredRule,
+    results: dict[Arm, LaunchResult],
+    count: Callable[[int, int, int], None],
+) -> tuple[dict[Arm, CapturedResult], bool]:
+    """Count the passes of one round. Return its captures and whether both sides were equal."""
+    a, b = results["baseline"][1], results["candidate"][1]
+    count(
+        len(rule.tasks),
+        sum(v == "pass" for v in a.values()),
+        sum(v == "pass" for v in b.values()),
+    )
+    captures: dict[Arm, CapturedResult] = {arm: result[0] for arm, result in results.items()}
+    return captures, len(a) == len(rule.tasks) and a == b
 
 
 def _run_registered(
@@ -1100,23 +1225,18 @@ def _run_registered(
     save: Callable[[int, bytes], None],
     count: Callable[[int, int, int], None],
     tracker: BudgetTracker | None = None,
+    carried: Carried | None = None,
 ) -> tuple[RegisteredDecision | None, bool]:
-    prefix: list[dict[Arm, CapturedResult]] = []
-    identical = True
-    previous = None
-    predecessor = None
-    for number, arms in enumerate(order, 1):
+    start = carried or Carried([], True, None, None)
+    prefix, identical = list(start.prefix), start.identical
+    previous, predecessor = start.previous, start.predecessor
+    for number, arms in enumerate(order[len(prefix) :], len(prefix) + 1):
         if tracker and not tracker.admit_round()[0]:
             return previous, identical
         results: dict[Arm, LaunchResult] = {arm: launch(arm, number) for arm in arms}
-        a, b = results["baseline"][1], results["candidate"][1]
-        count(
-            len(rule.tasks),
-            sum(v == "pass" for v in a.values()),
-            sum(v == "pass" for v in b.values()),
-        )
-        identical &= len(a) == len(rule.tasks) and a == b
-        prefix.append({arm: result[0] for arm, result in results.items()})
+        pair, same = count_results(rule, results, count)
+        identical &= same
+        prefix.append(pair)
         decision = _assess_prefix(rule, rule_path, fmt, prefix, previous, predecessor)
         save(number, (decision.model_dump_json(indent=2) + "\n").encode())
         predecessor = rule_path.parent / f"round-{number:03d}/decision.json"
@@ -1385,6 +1505,98 @@ def _run(
         return 0
 
     campaign.tasks = frozenset(rule.tasks)
+    return _evaluate(campaign, rule, rule_path, order, emit, in_ledger=ledger_limit is not None)
+
+
+def _continue(campaign: Campaign, resumed: Resumed, emit: Callable[[str], None]) -> int:
+    """Take over the finished rounds of a paused campaign and run the next ones (record 0046)."""
+    _require_exit_observer()
+    if campaign.tracker is None:
+        raise ValueError("a continued campaign needs a budget record")
+    campaign.tracker.start()
+    root, check, rounds = campaign.root, resumed.check, resumed.rounds
+    cap = resumed.rule.max_rounds
+    emit(f"arci check-change continues a campaign after round {rounds} of {cap}.")
+    emit(f"Campaign: {escape_terminal(str(resumed.source))}")
+    emit("The rule, the tasks, the order and both commands come from it:")
+    for arm, command in campaign.commands.items():
+        emit(f"  {arm}: {escape_terminal(shlex.join(command))}")
+    for notice in resumed.notices:
+        emit(escape_terminal(notice))
+    copy_campaign(resumed.source, check, rounds, root)
+    for name in REGISTRATION:
+        campaign.registration[root / name] = check.evidence[name]
+    for name, data in earlier_files(check).items():
+        path = root / name
+        path.parent.mkdir(exist_ok=True)
+        with path.open("xb") as file:
+            file.write(data)
+        campaign.registration[path] = data
+    campaign.register(CONTINUED, resumed.link.encode())
+    verify_copy(root)
+    rule_path = root / "rule.yaml"
+    rule = load_registered_rule(rule_path)
+    if rule != resumed.rule:
+        raise ValueError("registered rule differs from the campaign that was continued")
+    carried = campaign.carry(resumed.rule, rounds)
+    campaign.verify()
+    campaign.verify_results()
+    digest = _rule_digest(rule)
+    order = [arm_order(digest, 0, r) for r in range(1, rule.max_rounds + 1)]
+    return _evaluate(campaign, resumed.rule, rule_path, order, emit, carried=carried)
+
+
+def _start_directory() -> str | None:
+    try:
+        return str(Path.cwd())
+    except OSError:  # removed while the campaign ran: only a printed line needs it
+        return None
+
+
+def _standing(
+    campaign: Campaign, decision: RegisteredDecision, cap: int, *, continued: bool
+) -> Standing:
+    critical: list[str] = []
+    floor = False
+    if isinstance(decision, ChangeDecision):
+        last = decision.history[-1]
+        critical = [c.task_id for c in last.critical_block if c.crossed]
+        floor = last.floor_block is not None and last.floor_block.crossed
+    pause = None
+    if campaign.tracker and campaign.tracker.reasons:
+        start = _start_directory()
+        pause = Pause(
+            campaign.tracker.plan_entry(),
+            continued=continued,
+            largest=campaign.tracker.largest,
+            place=(start, str(campaign.root)) if start is not None else None,
+        )
+    return Standing(
+        decision.verdict,
+        decision.last_round_evaluated,
+        cap,
+        [(t.task_id, t.counts.minus, t.counts.plus) for t in decision.tasks],
+        critical=critical,
+        floor=floor,
+        interval=isinstance(decision, IntervalDecision),
+        pause=pause,
+        over=OVER if continued else "",
+        ci=os.environ.get("GITHUB_ACTIONS") == "true",
+    )
+
+
+def _evaluate(
+    campaign: Campaign,
+    rule: RegisteredRule,
+    rule_path: Path,
+    order: Sequence[tuple[Arm, Arm]],
+    emit: Callable[[str], None],
+    *,
+    in_ledger: bool = False,
+    carried: Carried | None = None,
+) -> int:
+    """Run the registered rounds that are left and print the verdict."""
+    reader = FOREIGN_READERS.get(campaign.fmt)
     if isinstance(rule, TunedRule):
         decision, identical = _run_registered(
             order,
@@ -1406,6 +1618,7 @@ def _run(
             campaign.save_decision,
             campaign.count_round,
             campaign.tracker,
+            carried,
         )
 
     crash_notes = campaign.crash_notes(rule, decision)
@@ -1463,6 +1676,11 @@ def _run(
     for line in crash_notes:
         emit(line)
     _pass_counts(campaign, emit)
+    if not isinstance(decision, TunedDecision) and not in_ledger:
+        # Record 0046: printed, never sealed.
+        standing = _standing(campaign, decision, rule.max_rounds, continued=carried is not None)
+        for line in next_lines(next_steps(standing, escape_terminal), escape_terminal):
+            emit(line)
     if isinstance(decision, OutcomeDecision):
         block_text = render_terminal(decision).rstrip("\n")
         emit(_with_scope_line(block_text, decision, n_tasks))
@@ -1577,11 +1795,18 @@ def check_change(
     pass_below: str | None = None,
     ledger: Path | None = None,
     campaign_id: str | None = None,
+    pause_after: int | None = None,
 ) -> int:
+    problem = None
     if rule not in (None, "interval", "low-disagreement"):
+        problem = "--rule must be interval or low-disagreement"
+    elif pause_after is not None:
+        problem = _pause_problem(pause_after, max_rounds, max_launches, ledger)
+        max_launches = 1 + 2 * pause_after
+    if problem:
         print("arci check-change verdict")
         print(ERROR_SENTENCE)
-        print("--rule must be interval or low-disagreement")
+        print(problem)
         return 3
     return _launch_campaign(
         baseline=baseline,
@@ -1609,6 +1834,23 @@ def check_change(
         ledger=ledger,
         campaign_id=campaign_id,
     )
+
+
+def _pause_problem(
+    rounds: int, cap: int | None, max_launches: int | None, ledger: Path | None
+) -> str | None:
+    if max_launches is not None:
+        return "--pause-after and --max-launches set the same budget: use one of them"
+    if ledger is not None:
+        return "--pause-after cannot be combined with --ledger: that campaign cannot be continued"
+    if rounds < 1:
+        return "--pause-after must be at least 1"
+    if cap is None or cap <= rounds:
+        return (
+            "--pause-after requires a larger --max-rounds: it is the number of rounds that the "
+            "whole comparison may use"
+        )
+    return None
 
 
 def _launch_campaign(
@@ -1830,7 +2072,7 @@ def _check_change(
             environment = build_provenance(
                 templates=(baseline, candidate),
                 fmt=fmt,
-                git=capture_git(Path.cwd()),
+                git=capture_git(Path.cwd(), (Path.cwd() / "arci-changes",)),
                 env=os.environ,
                 now=datetime.now(UTC),
             )
@@ -1893,6 +2135,68 @@ def _check_change(
     return execute(root, tracker, None)[0]
 
 
+def continue_campaign(
+    *,
+    resume: Path,
+    out_dir: str | None,
+    max_launches: int | None = None,
+    max_minutes: str | None = None,
+    max_cost_usd: str | None = None,
+    pause_after: int | None = None,
+) -> int:
+    """Run the next registered rounds of a paused campaign in a new directory (record 0046)."""
+    from arci.change_resume import NotContinued, load, parse_budget
+
+    cancellation = _Cancellation()
+    try:
+        with cancellation.listen_v2():
+            try:
+                budget = parse_budget(pause_after, max_launches, max_minutes, max_cost_usd)
+                saved = load(resume, out_dir, budget)
+                if cancellation.signum:  # a reader below took the signal for a fault
+                    raise _Cancelled
+                _require_exit_observer()
+                root = campaign_directory(out_dir)
+            except (NotContinued, OSError, ValueError) as exc:
+                if cancellation.signum:
+                    raise _Cancelled from exc
+                shown = escape_terminal(str(resume))
+                print(f"Not continued: {escape_terminal(str(exc))}", file=sys.stderr)
+                print(f"No command was started and {shown} was not changed.", file=sys.stderr)
+                return 3
+            rule = saved.resumed.rule
+            code, _ = _write_campaign(
+                root,
+                BudgetTracker(budget, largest=saved.largest),
+                None,
+                commands={arm: shlex.split(text) for arm, text in saved.commands.items()},
+                fmt=saved.fmt,
+                timeout_seconds=saved.timeout,
+                cancellation=cancellation,
+                baseline=saved.commands["baseline"],
+                candidate=saved.commands["candidate"],
+                margin="",
+                max_rounds=rule.max_rounds,
+                plan_only=False,
+                cluster=rule.cluster,
+                floor=None,
+                critical=(),
+                critical_margin=None,
+                v2=True,
+                interval=(rule.block_above, rule.pass_below)
+                if isinstance(rule, IntervalRule)
+                else None,
+                single_margin=None,
+                environment=saved.environment,
+                example=False,
+                resumed=saved.resumed,
+            )
+    except _Cancelled:
+        print("arci check-change interrupted.", file=sys.stderr)
+        return 128 + cancellation.signum
+    return 128 + cancellation.signum if cancellation.signum else code
+
+
 def campaign_directory(out_dir: str | None) -> Path:
     if out_dir is None:
         parent = Path.cwd() / "arci-changes"
@@ -1926,6 +2230,7 @@ def _write_campaign(
     single_margin: ResearchRule | None,
     environment: dict[str, object] | None,
     example: bool,
+    resumed: Resumed | None = None,
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
     campaign = Campaign(
@@ -1939,6 +2244,15 @@ def _write_campaign(
             if destination is None:
                 print(stream_text(line, sys.stdout), flush=True)
 
+        told = False
+
+        def over() -> None:
+            # Record 0046: a started launch belongs to a registered round.
+            nonlocal told
+            if resumed and not told:
+                emit(OVER if cancellation.spawned else UNTOUCHED)
+                told = True  # only now: a signal while it is printed must not lose the line
+
         def run_campaign() -> int:
             try:
                 # V1 restores the caller's handlers before writing its index.
@@ -1949,24 +2263,28 @@ def _write_campaign(
                                 "provenance.json",
                                 json.dumps(environment, sort_keys=True, indent=2) + "\n",
                             )
-                        code = _run(
-                            campaign,
-                            baseline,
-                            candidate,
-                            margin,
-                            max_rounds,
-                            plan_only,
-                            emit,
-                            cluster,
-                            floor,
-                            critical,
-                            critical_margin,
-                            v2,
-                            interval,
-                            ledger_limit=(
-                                tracker.budget.max_launches if destination and tracker else None
-                            ),
-                            single_margin=single_margin,
+                        code = (
+                            _continue(campaign, resumed, emit)
+                            if resumed
+                            else _run(
+                                campaign,
+                                baseline,
+                                candidate,
+                                margin,
+                                max_rounds,
+                                plan_only,
+                                emit,
+                                cluster,
+                                floor,
+                                critical,
+                                critical_margin,
+                                v2,
+                                interval,
+                                ledger_limit=(
+                                    tracker.budget.max_launches if destination and tracker else None
+                                ),
+                                single_margin=single_margin,
+                            )
                         )
                         if plan_only:
                             _launch_record(campaign, emit)
@@ -1978,6 +2296,7 @@ def _write_campaign(
                         if not isinstance(exc, _Cancelled):
                             emit(escape_terminal(str(exc)))
                         _launch_record(campaign, emit)
+                        over()
                         code = 128 + sig
             except (ValueError, OSError) as exc:
                 campaign.stop_reason = "error"
@@ -1987,6 +2306,7 @@ def _write_campaign(
                 emit("VERDICT: ERROR (exit 3)")
                 emit(escape_terminal(str(exc)))
                 _launch_record(campaign, emit)
+                over()
                 code = 3
             return code
 
@@ -2044,6 +2364,7 @@ def _write_campaign(
             if not v2:
                 raise
             emit(CANCELLATION_LINE)
+            over()
             return 128 + campaign.cancellation.signum, None
         except (OSError, ValueError) as exc:
             if not v2:
@@ -2052,6 +2373,7 @@ def _write_campaign(
                 silence_broken_pipe()
             emit(f"ERROR: campaign finalization failed: {escape_terminal(str(exc))}")
             emit("VERDICT: ERROR (exit 3)")
+            over()
             return 3, None
         if digest is not None:
             # Once the footer is written, cancellation must never append to this transcript.

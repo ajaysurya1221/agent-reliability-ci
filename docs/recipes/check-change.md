@@ -205,7 +205,9 @@ The launcher runs the command with a new log folder, converts its one log to JSO
 - **PASS (0)** means the evidence puts the mean loss below the margin on these tasks.
   It establishes neither improvement, equality, safety nor performance on other tasks.
 - **BLOCK (1)** means the evidence puts the mean loss above the margin on these tasks.
-- **INCONCLUSIVE (2)** means the cap was reached with too little evidence in either direction.
+- **INCONCLUSIVE (2)** means there was too little evidence in either direction when the cap or a
+  budget stopped the campaign. After a budget, you can
+  [continue the same campaign](#pause-and-continue-a-campaign).
 - **ERROR (3)** means the campaign could not give a usable verdict.
 
 Directly under the `VERDICT:` line, ARCI says which tasks the answer covers, for example
@@ -224,6 +226,67 @@ The imported-verdict block describes the result reader. The separate launch reco
 which commands check-change started. If the terminal table is shortened, the next line after
 the verdict block gives the path to the sealed decision with the full table.
 
+After the pass counts, ARCI says what to do next. For a BLOCK it names up to three tasks to look
+at first. For a paused campaign it prints the command that continues it. These lines are
+printed, not sealed, and they change no verdict.
+
+## Pause and continue a campaign
+
+*Not in 3.13.0. It comes with the next release.*
+
+Without a clear answer, a comparison can take many rounds. Register the most rounds you would
+really run, and pause on the way:
+
+```sh
+arci check-change \
+  --baseline 'env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
+  --max-rounds 60 --pause-after 20 --out-dir prompt-comparison
+```
+
+If there is no verdict after 20 rounds, ARCI stops with INCONCLUSIVE and prints the command that
+goes on:
+
+```text
+Paused after 20 of 60 registered rounds. To go on with the same comparison:
+  cd /home/me/project && arci check-change --resume /home/me/project/prompt-comparison --pause-after 20
+This adds at most 40 launches. Continue a directory only once. If the next part pauses too, continue the new directory.
+```
+
+`--resume` runs the next registered rounds and keeps the finished ones. The result is the same
+as if the campaign had never paused, and the [error bound](#when-the-error-bound-applies) stays the
+same: it holds at every round end up to the registered cap. Without `--pause-after` the campaign
+runs on until it has a verdict or reaches the cap.
+
+- **It writes a new directory.** Choose it with `--out-dir`. The old one stays as it is. The new one
+  is complete, so you can move it, share it or continue it without the old one.
+- **The settings come from the campaign**, with both commands. ARCI prints the commands before
+  it starts one. Continue only a directory you trust, because its commands run with your
+  permissions. The only other options are `--out-dir`, `--pause-after`, `--max-launches`,
+  `--max-minutes` and `--max-cost-usd`. They count this part alone. ARCI refuses any other option.
+- **Change nothing until the last round.** The tasks, both versions, their settings and the model
+  must stay the same. ARCI refuses to go on if the first part ran on a clean Git checkout and you are
+  now at another commit, and it warns about the other differences it can see. It cannot see a
+  change in another checkout, an ignored file, an installed package, an environment variable or the model
+  behind the agent. If one of them changed, start a new comparison.
+- **What can go on.** A campaign that `--pause-after`, `--max-launches`, `--max-minutes` or
+  `--max-cost-usd` stopped after at least one evaluated round, also one made by 3.5.0 or later. A
+  campaign with a verdict, at its cap, with an ERROR or that was cancelled is finished. So is one
+  that ran without a budget option. For promptfoo and `claude plugin eval` the directory must still
+  hold their original `.json` exports. The GitHub Action has no input for this, and campaigns in a
+  [launch ledger](launch-ledger.md) cannot go on.
+- **Do not pick among campaigns.** Each new comparison has its own chance of a wrong verdict, and
+  these add up. In a simulation, keeping only the paused campaigns that looked good gave a wrong
+  PASS in up to 5.6% of runs with up to five starts, and in 20% with up to twenty. Continuing the
+  same directory twice and keeping the better result is the same mistake.
+
+A larger cap has a price. ARCI allows errors on 1% of the registered pairs, so it tolerates more
+of them. With `--rule interval` the same rounds also decide less: when all pairs tie on 20 tasks,
+PASS comes at round 8 with a cap of 8 and at round 14 with a cap of 24.
+
+`arci change-report` verifies every part and lists them in a table. See
+[record 0046](../design/0046-continue-a-campaign.md).
+
 ## When the error bound applies
 
 At the default alpha of 1/20, a wrong PASS when the true mean difference (candidate minus
@@ -240,7 +303,8 @@ most 2.5%. These bounds require all of the following.
 - Running one side before the other must have no effect. Reset any state that could carry over.
 - Label infrastructure failures as errors.
 - Keep the registered order intact. Never omit or replace rounds, extend the cap after seeing
-  outcomes, or retry the same campaign until it passes.
+  outcomes, or retry the same campaign until it passes. [Continuing a paused
+  campaign](#pause-and-continue-a-campaign) up to its registered cap is allowed.
 
 ## What it cannot see
 
@@ -263,8 +327,8 @@ and [can flag tasks that got worse when each is checked by itself](#tasks-that-g
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out
-versions, run launches in parallel, resume an interrupted campaign or add new statistics to
-the verdict.
+versions, run launches in parallel, repeat a round that failed or was cancelled, or add new
+statistics to the verdict.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
 
@@ -848,7 +912,9 @@ invalid cost with a money cap gives ERROR. ARCI does not add `judgeCostUsd` sepa
 
 A crossing stands at the round that produced it. Exhausting a budget without a crossing
 gives INCONCLUSIVE, including when discovery used too much budget to admit round 1.
-The CLI spellings are `--max-launches`, `--max-minutes` and `--max-cost-usd`.
+The CLI spellings are `--max-launches`, `--max-minutes` and `--max-cost-usd`. On the command line,
+`--pause-after N` sets the launch budget to N rounds, and a campaign that a budget stopped after
+at least one evaluated round [can go on](#pause-and-continue-a-campaign).
 
 ## Verify and share a report
 

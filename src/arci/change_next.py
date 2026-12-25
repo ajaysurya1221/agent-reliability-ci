@@ -1,0 +1,232 @@
+"""What to do after a check-change verdict (design record 0046).
+
+These lines are printed, never sealed: no reason, record, digest or JSON field holds them, and
+they change no verdict. The transcript and the Markdown report build them from the same facts.
+"""
+
+from __future__ import annotations
+
+import shlex
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from fractions import Fraction
+from typing import Literal
+
+from arci.per_task import TaskCounts, counted, warning
+from arci.schema import Verdict
+from arci.suite_schema import SUITE_MAX_PAIRS
+
+SHOWN = 3
+OVER = (
+    "This campaign is over. Continuing the earlier directory again would replace rounds that "
+    "already ran. Start a new comparison instead."
+)
+UNTOUCHED = (
+    "No command of this part was started, so nothing is lost. Continue the earlier directory again."
+)
+_RESUME = "arci check-change --resume"
+
+
+@dataclass(frozen=True)
+class Pause:
+    """A campaign that stopped on its budget and can be continued.
+
+    place holds the start directory and the campaign directory. The report leaves it out,
+    because it never prints a path (record 0026).
+    """
+
+    caps: Mapping[str, str]
+    continued: bool = False
+    largest: Fraction | None = None  # the most expensive launch so far, in USD
+    place: tuple[str, str] | None = None
+
+
+@dataclass(frozen=True)
+class Standing:
+    """The facts that the lines depend on. Task names are as the caller wants them shown."""
+
+    verdict: Verdict
+    rounds: int
+    cap: int
+    counts: Sequence[TaskCounts]
+    critical: Sequence[str] = ()  # critical tasks over their own limit
+    floor: bool = False  # the pass-rate floor was crossed
+    interval: bool = False
+    pause: Pause | None = None
+    over: str = ""  # the line for a continued campaign that ended in ERROR
+    ci: bool = False  # it ran in GitHub Actions
+
+
+Line = tuple[Literal["text", "item", "command"], str]
+
+
+@dataclass
+class _Lines:
+    label: Callable[[str], str]
+    lines: list[Line] = field(default_factory=list[Line])
+
+    def text(self, value: str) -> None:
+        self.lines.append(("text", value))
+
+    def tasks(self, entries: Sequence[TaskCounts], critical: Sequence[str] = ()) -> None:
+        for task, losses, gains in entries[:SHOWN]:
+            note = ", critical task over its limit" if task in critical else ""
+            self.lines.append(("item", f"{self.label(task)}: {counted(losses, gains)}{note}"))
+        if (more := len(entries) - SHOWN) > 0:
+            self.lines.append(("item", f"and {more} more"))
+
+
+def _block(s: Standing, out: _Lines) -> None:
+    by_name = {entry[0]: entry for entry in s.counts}
+    first = [by_name[task] for task in s.critical if task in by_name]
+    # Losses alone would list a task that also won as often.
+    others = sorted(
+        (e for e in s.counts if e[1] >= 2 and e[1] > e[2] and e[0] not in s.critical),
+        key=lambda e: (e[2] - e[1], e[0]),
+    )
+    shown = first + others[: max(0, SHOWN - len(first))]
+    if s.floor:
+        out.text(
+            "The new version's pass rate is below your floor. Tasks that both versions fail "
+            "count against it too."
+        )
+    if not shown:
+        out.text(
+            "No task lost at least two rounds and more rounds than it won. The candidate results "
+            "of each round show what failed."
+        )
+        return
+    out.text("Look at these tasks first:")
+    out.tasks(shown, s.critical)
+    if len(first) < len(shown):
+        out.text("The other tasks count too. A task in this list did not necessarily get worse.")
+
+
+def _paused(s: Standing, pause: Pause, out: _Lines) -> None:
+    left = s.cap - s.rounds
+    where = f"Paused after {s.rounds} of {s.cap} registered rounds."
+    if s.ci:
+        out.text(
+            f"{where} The GitHub Action cannot continue a campaign. If you keep the whole "
+            f"directory, `{_RESUME} DIR` can. A new job is a new comparison with its own chance "
+            "of a wrong verdict."
+        )
+        return
+    rounds = left
+    options: list[str] = []
+    if "max_launches" in pause.caps:
+        rounds = min(left, (int(pause.caps["max_launches"]) - (not pause.continued)) // 2)
+        options += ["--pause-after", str(rounds)]
+    if "max_minutes" in pause.caps:
+        options += ["--max-minutes", pause.caps["max_minutes"]]
+    price = ""
+    if "max_cost_usd" in pause.caps:
+        # --resume refuses a cost cap that admits no round.
+        cap, need = Fraction(pause.caps["max_cost_usd"]), 2 * (pause.largest or 0)
+        options += ["--max-cost-usd", str(max(cap, need))]
+        if need > cap:
+            price = (
+                f" One more round may cost {need} USD, twice the most expensive launch so far, so "
+                "the cost cap in this command is larger than before."
+            )
+    if pause.place:
+        start, campaign = map(shlex.quote, pause.place)
+        command = f"cd {start} && {_RESUME} {campaign}"
+    else:
+        command = f"{_RESUME} DIR"
+    out.text(f"{where} To go on with the same comparison:")
+    out.lines.append(("command", " ".join([command, *options])))
+    out.text(
+        f"This adds at most {2 * rounds} launches. Continue a directory only once. If the next "
+        f"part pauses too, continue the new directory.{price}"
+    )
+
+
+def _cap(s: Standing, out: _Lines) -> None:
+    out.text(
+        f"All {s.cap} registered rounds are used, so this is the answer of this comparison."
+        if s.cap > 1
+        else "The one registered round is used, so this is the answer of this comparison."
+    )
+    larger = 3 * s.cap
+    if larger * max(1, len(s.counts)) <= SUITE_MAX_PAIRS:
+        price = (
+            " With the interval rule the same rounds then decide less, so a verdict can need many "
+            "more of them."
+            if s.interval
+            else ""
+        )
+        # The Action has no input that pauses.
+        way = (
+            f"can register more rounds, for example with --max-rounds {larger}."
+            if s.ci
+            else "can register more rounds and pause on the way, for example with "
+            f"--max-rounds {larger} --pause-after {s.cap}."
+        )
+        out.text(f"A new comparison {way}{price}")
+    out.text(
+        "Each new comparison has its own chance of a wrong verdict, and these add up. Do not "
+        "repeat it until it passes."
+    )
+
+
+def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
+    """The lines for one verdict. label makes a task name safe for where it is printed."""
+    out = _Lines(label)
+    if s.verdict is Verdict.ERROR:
+        if s.over:
+            out.text(s.over)
+        return out.lines
+    if not s.rounds:
+        return out.lines
+    if s.verdict is Verdict.BLOCK:
+        if s.counts:
+            _block(s, out)
+        return out.lines
+    if s.counts and (flagged := warning(s.counts, s.rounds).flagged):
+        out.text(
+            "These tasks got worse when each is checked by itself. That check does not change the "
+            "verdict:"
+        )
+        out.tasks(flagged)
+    if s.pause:
+        _paused(s, s.pause, out)
+    elif s.verdict is Verdict.INCONCLUSIVE and s.rounds == s.cap:
+        _cap(s, out)
+    return out.lines
+
+
+def terminal(lines: Iterable[Line], escape: Callable[[str], str]) -> list[str]:
+    # Only a command holds a path. Task names are escaped by the label function.
+    return [
+        value if kind == "text" else "  " + (escape(value) if kind == "command" else value)
+        for kind, value in lines
+    ]
+
+
+def markdown(lines: Iterable[Line]) -> list[str]:
+    """Paragraphs, a list and a code block, each followed by an empty line."""
+    result: list[str] = []
+    previous = ""
+    for kind, value in lines:
+        if previous == "item" and kind != "item":
+            result.append("")
+        if kind == "item":
+            result.append(f"- {value}")
+        elif kind == "command":
+            result += ["```sh", value, "```", ""]
+        else:
+            result += [value, ""]
+        previous = kind
+    return [*result, ""] if previous == "item" else result
+
+
+def started_in(transcript: Sequence[str]) -> str | None:
+    """The start directory in the continue command of a transcript, if it has that line."""
+    for line in transcript:
+        if line.startswith("  cd ") and f" && {_RESUME} " in line:
+            try:
+                return shlex.split(line)[1]
+            except ValueError:
+                return None
+    return None
