@@ -622,3 +622,101 @@ def test_fx3_arm_inventory(inventory: str) -> None:
         case["arms"]["without"][0]["passed"] = True
     with pytest.raises(reader.PluginEvalError, match="ablation"):
         reader.read(json.dumps(doc), arm="without" if inventory == "without-only" else "with")
+
+
+CRASHED = Path(__file__).with_name("real") / "plugin_eval_crashed"
+
+
+@pytest.mark.parametrize(
+    ("name", "task", "version"),
+    [
+        ("config-refused", "dead-end-after-rotation", "2.1.337"),
+        ("sandbox-refused", "version-check-triggers", "2.1.277"),
+    ],
+)
+def test_real_crashed_run_is_an_error_row(
+    name: str, task: str, version: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = CRASHED / f"{name}.json"
+    out = tmp_path / "rows.jsonl"
+    assert convert(src, out) == 0
+    (row,) = (json.loads(line) for line in out.read_bytes().splitlines())
+    assert (row["task_id"], row["outcome"], "round" in row) == (task, "error", False)
+    report = capsys.readouterr().out
+    assert f"tool version: {version}" in report and "pass: 0, fail: 0, error: 1" in report
+
+
+@pytest.mark.parametrize("name", ["config-refused", "sandbox-refused"])
+def test_check_change_still_refuses_a_crashed_launch(name: str) -> None:
+    # arci.change reads a launch without the switch.
+    with pytest.raises(reader.PluginEvalError, match="missing grader result"):
+        reader.read((CRASHED / f"{name}.json").read_bytes(), arm="with")
+
+
+def crash(run: dict[str, Any], **changes: Any) -> None:
+    run.update(error="stopped", passed=False, graders=[], tracePath="", **changes)
+
+
+def test_crashed_runs_leave_the_other_runs_readable(tmp_path: Path) -> None:
+    doc = document("v1-runs3")
+    first, second = doc["cases"][0]["arms"]["with"][0], doc["cases"][1]["arms"]["with"][2]
+    # Runs that crash at once can share a start time, which stands for reuse among real runs.
+    crash(first, startedAt="2026-11-29T00:00:00.000Z")
+    crash(second, startedAt="2026-11-29T00:00:00.000Z")
+    aborted = doc["cases"][2]["arms"]["with"][1]
+    aborted.update(
+        aborted={"server": "s", "tool": "t", "reason": "r"}, passed=False, graders=[], tracePath=""
+    )
+    src, out = tmp_path / "synthetic.json", tmp_path / "rows.jsonl"
+    src.write_text(json.dumps(doc), encoding="utf-8")
+    assert convert(src, out) == 0
+    rows = [json.loads(line) for line in out.read_bytes().splitlines()]
+    assert len(rows) == 18
+    assert {(r["task_id"], r["round"]) for r in rows if r["outcome"] == "error"} == {
+        (TASKS[0], 1),
+        (TASKS[1], 3),
+        (TASKS[2], 2),
+    }
+    assert sum(r["outcome"] == "pass" for r in rows) == 15
+    with pytest.raises(reader.PluginEvalError, match="missing grader result"):
+        reader.read(src.read_bytes())
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"graders": []}, "missing grader result"),
+        ({"tracePath": ""}, "run.tracePath"),
+        ({"error": 1}, "error must"),
+        ({"aborted": None}, "aborted must"),
+    ],
+)
+def test_the_switch_changes_nothing_for_a_run_without_an_error(
+    changes: dict[str, Any], reason: str
+) -> None:
+    doc = document()
+    doc["cases"][0]["arms"]["with"][0].update(changes)
+    raw = json.dumps(doc).encode()
+    for switch in (False, True):
+        with pytest.raises(reader.PluginEvalError, match=reason):
+            reader.read(raw, crashed_runs=switch)
+
+
+@pytest.mark.parametrize("name", [*SINGLE, "v1-runs3", "threshold-one"])
+def test_the_switch_reads_finished_runs_alike(name: str) -> None:
+    raw = (REAL / f"{name}.json").read_bytes()
+    assert reader.read(raw) == reader.read(raw, crashed_runs=True)
+
+
+def test_a_posix_trace_path_is_absolute_on_every_system(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Since Python 3.13 ntpath.isabs("/tmp/x") is False.
+    def never(_path: str) -> bool:
+        return False
+
+    monkeypatch.setattr(reader.os.path, "isabs", never)
+    doc = document()
+    doc["cases"][0]["arms"]["with"][0]["tracePath"] = "/var/export/trace.jsonl"
+    assert len(reader.read(json.dumps(doc).encode()).rows) == 6
+    doc["cases"][0]["arms"]["with"][0]["tracePath"] = "export/trace.jsonl"
+    with pytest.raises(reader.PluginEvalError, match="must be absolute"):
+        reader.read(json.dumps(doc).encode())

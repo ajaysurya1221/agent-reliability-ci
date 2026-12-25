@@ -74,4 +74,6 @@ arci convert --from claude-plugin-eval round-001/baseline.json --out check.jsonl
 
 Run this inside the campaign directory to reproduce the scored snapshot. For a saved with-without ablation, convert twice with `--arm with` and `--arm without` and separate output paths. Pair by case and run position when `convert` prints its pairing notice. Both come from one Claude launch. Saved results support a descriptive verdict.
 
+A run that crashed before Claude answered becomes an `error` row. `check-change` refuses such a file, because a fresh round needs complete launches.
+
 Claude Code reports a with-minus-without delta. Anthropic's skill-creator offers a model-judged version comparison, eval-bench compares a Git revision with the working tree using repeated samples and a fixed delta threshold, and MLflow 3.18 offers an experimental paired comparison of two runs.

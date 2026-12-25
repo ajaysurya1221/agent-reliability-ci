@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
+import arci
 import arci.cli as cli_module
 from arci.cli import main
 
@@ -30,6 +32,25 @@ def test_user_error_returns_three_without_a_traceback(capsys: pytest.CaptureFixt
     captured = capsys.readouterr()
     assert "invalid choice" in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_version_is_printed(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out == f"arci {arci.__version__}\n"
+
+
+def test_no_command_lists_commands_that_exist(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([]) == 3
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    named = re.findall(r"^  arci ([a-z-]+) ", captured.err, re.MULTILINE)
+    assert named[0] == "demo" and "check-change" in named and len(named) == len(set(named))
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    listed = capsys.readouterr().out.split("{", 1)[1].split("}", 1)[0].split(",")
+    assert set(named) <= set(listed)
 
 
 def test_malformed_replay_is_invalid(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

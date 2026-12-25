@@ -14,6 +14,7 @@ from typing import Literal, NoReturn, Protocol, cast
 
 from pydantic import JsonValue
 
+from arci import __version__
 from arci.demo.run import check_keep, default_workers, run_demo
 
 # --- descriptor ---
@@ -862,6 +863,7 @@ class _Once(argparse.Action):
 
 def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     parser = _Parser(prog="arci")
+    parser.add_argument("--version", action="version", version=f"arci {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("logs", help="compare recorded measures in local session logs")
 
@@ -1904,10 +1906,33 @@ def _outcomes_main(arguments: list[str]) -> int:
         return 3
 
 
+_START = """\
+ARCI checks whether a change to an AI agent made it worse.
+
+Try it
+  arci demo           a broken agent caught by a test, offline and without a model
+  arci check-change   test a change with fresh runs: PASS, BLOCK or INCONCLUSIVE
+
+Results you already have
+  arci audit          look for gaps and repeat noise in a result file
+  arci convert        turn a promptfoo, Inspect, Harbor or Claude plugin export into JSONL
+  arci verdict        apply a loss limit that you set
+
+Judges and session logs
+  arci check-judge    does the model that grades your tasks agree with itself?
+  arci logs           did Claude Code or Codex change on your computer?
+
+Each command explains itself with --help. All commands: arci --help
+"""
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI and translate user-facing errors to exit code 3."""
     try:
         arguments = sys.argv[1:] if argv is None else argv
+        if not arguments:
+            print(_START, end="", file=sys.stderr)
+            return 3
         if arguments and arguments[0] == "logs":
             from arci.logs.cli import main as logs_main
 
