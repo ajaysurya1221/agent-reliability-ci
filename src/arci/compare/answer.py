@@ -298,7 +298,8 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
         runs = f"that {unit}" if number == 1 else f"those {number} {unit}s"
         cause = "the versions" if len(crashed) == 2 else crashed[0]
         steps.append(
-            f"Find out why they crashed. If {cause} caused it, use the second answer. If an "
+            f"Find out why they crashed. If {cause} caused it, use the second answer, which counts "
+            "them as fails. If an "
             f"outage hit them at random, rerun {runs}. If you cannot tell, run both versions "
             "again."
         )
@@ -351,9 +352,9 @@ def _limits(table: Table, main: Reading, second: Reading | None) -> tuple[str, .
             counts = table.missing()
             crashed = sum(counts[side, "crashed"] for side in ("old", "new"))
             cause = (
-                f"One bug behind all {crashed} crashes breaks the second."
+                f"One bug behind all {crashed} crashes makes the second range too narrow."
                 if crashed > 1
-                else "One cause behind several missing runs breaks the second."
+                else "One cause behind several missing runs makes the second range too narrow."
             )
         limits.append(
             f"{'The range assumes' if second is None else 'Both ranges assume'} that tests fail "

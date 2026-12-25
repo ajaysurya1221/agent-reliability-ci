@@ -181,6 +181,11 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
         [[name, found, "met" if met else "**missed**"] for name, found, met in verdicts],
     ).replace("| --- | ---: | ---: |", "| --- | --- | --- |")
     total = sum(cell["comparisons"] for cell in results["cells"])
+    visible = sum(
+        cell["comparisons"]
+        for cell in results["cells"]
+        if cell["situation"] in (*run.VISIBLE, run.NO_RUNS)
+    )
     settled, usual = pairs["counted both ways, settled"], pairs["usual paired test, settled"]
     undone, opposite = pairs["ignored, settled, could be undone"], pairs["rate and passes disagree"]
     headline = (
@@ -210,7 +215,8 @@ Result of 25 December 2026. [Registration]({RESEARCH}/REGISTRATION.md),
 
 **{headline}** `arci compare` reads two saved results, counts missing grades both ways and says
 better, worse or cannot tell. It was tried on {total:,} comparisons with made-up results, written to
-files the way real tools write them. Two simple scripts saw the same results. The plain script matches
+files the way real tools write them. {visible:,} of them count for the limits, next to public files.
+The others hold faults that leave no mark in a file. Two simple scripts saw the same results. The plain script matches
 the tests by name, averages what is graded and uses an exact sign test. The strict script does the
 same, but refuses any gap.
 
@@ -219,7 +225,9 @@ same, but refuses any gap.
 {limits}
 
 A false winner is a winner in a comparison where nothing changed on average, or the wrong one.
-"Cannot tell" and a refusal are neither right nor false. Each cell below holds 1,000 comparisons.
+"Cannot tell" and a refusal are neither right nor false. Two rows compare right answers with those of
+another method, so "96% as many" is not a chance of 96%. The tables below show how often each method is
+right. Each of their cells holds 1,000 comparisons.
 
 ## False winners when nothing changed on average
 

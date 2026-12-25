@@ -30,8 +30,9 @@ Answer: cannot tell. 30 of 60 tests crashed in NEW. Depending on how those would
 anywhere from 11.7 points behind to 38.3 points ahead. With luck included: -32.7 to +55.5 (95%).
 If the crashes count as fails: cannot tell either. Range -32.7 to +10.0 (95%).
 
-Next: Find out why they crashed. If NEW caused it, use the second answer. If an outage hit them at \
-random, rerun those 30 tests. If you cannot tell, run both versions again.
+Next: Find out why they crashed. If NEW caused it, use the second answer, which counts them \
+as fails. If an outage hit them at random, rerun those 30 tests. If you cannot tell, \
+run both versions again.
 """
 
 
@@ -39,7 +40,7 @@ def test_the_example_prints_what_the_recipe_shows(capsys: pytest.CaptureFixture[
     assert compare("--example") == 0
     shown = capsys.readouterr().out
     assert shown.startswith(EXAMPLE)
-    assert "One bug behind all 30 crashes breaks the second." in shown
+    assert "One bug behind all 30 crashes makes the second range too narrow." in shown
     assert "a test missing from both files would not show here." in shown
 
 

@@ -630,8 +630,9 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     verdicts.append(
         (
             "Complete files",
-            "; ".join(
-                f"{size} tests, {change}: {_ratio(first, second)}"
+            "right answers, next to the plain script: "
+            + ", ".join(
+                f"{_ratio(first, second)} as many ({size} tests, {change})"
                 for (size, change), (first, second, _) in pairs.items()
             ),
             all(first >= share * second for first, second, share in pairs.values()),
@@ -650,8 +651,9 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     verdicts.append(
         (
             "The second answer, a true loss",
-            "; ".join(
-                f"{name}, {size} tests: {_ratio(first, second)}"
+            "right answers, next to complete files: "
+            + ", ".join(
+                f"{_ratio(first, second)} as many ({name}, {size} tests)"
                 for (name, size), (first, second) in shares.items()
             ),
             all(first >= Fraction(9, 10) * second for first, second in shares.values()),
