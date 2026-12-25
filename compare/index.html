@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tBhN6su1+47izhb55oqXu21kS6CjPWyQLlmvkFexWZY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gF3oLEqoPZi8/xu0EBBcQIfVyYqz3mzWMJSYlkhA0YY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -858,6 +858,96 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
  .on-example-body{grid-template-columns:1fr;font-size:14px}
  #contrast th,#contrast td{font-size:13px;padding:6px}
 }
+
+/* The answer: what it says on the left, the range against "no change" on the right.
+   Both pages use this file. Each brings its own colours, the fallbacks are for the offline page. */
+#opinion, #ask, #kinds { --good: var(--ship, #095acb); --bad: var(--red, #b23e0b); --bad-text: var(--stop, #b23e0b); --control: var(--rim, #6b7a90); --panel-bg: var(--wash, #eef2f7); --corner: min(var(--round, 14px), 24px); }
+#opinion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "say see" "do see" "more more" "limits limits"; grid-template-rows: auto 1fr; gap: 26px clamp(32px, 5vw, 88px); padding-block: clamp(28px, 3.4vw, 56px); scroll-margin-top: 12px; font-size: 17px; line-height: 1.5; }
+#opinion:focus { outline: 0; }
+.opSay { grid-area: say; }
+.opSee { grid-area: see; min-width: 0; }
+.opDo { grid-area: do; }
+.opMore { grid-area: more; }
+.opAsk { display: block; }
+#opWord { display: block; }
+#opinion.short #opWord { font-size: clamp(46px, 5.4vw, 92px); line-height: 1; letter-spacing: -.05em; }
+#opinion[data-answer=better] #opWord { color: var(--good); }
+#opinion[data-answer=worse] #opWord { color: var(--bad-text); }
+#opFrom { margin-top: 12px; font-weight: 650; }
+#opText { margin-top: 18px; max-width: 34em; font-size: 19px; }
+#opSecond { margin-top: 14px; max-width: 34em; }
+#opGrade { font-weight: 650; margin: 0 0 14px; }
+#opSides { margin: -8px 0 14px; }
+
+#opChart { background: var(--panel-bg); border-radius: var(--corner); padding: 20px clamp(16px, 2vw, 28px); }
+#opChart > p { margin: 14px 0 0; font-size: 16px; color: var(--soft); }
+.opScale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; font-size: 16px; font-weight: 600; }
+.opScale :last-child { text-align: right; }
+.opRow { margin-top: 16px; --tone: var(--ink); }
+.opRow.better { --tone: var(--good); }
+.opRow.worse { --tone: var(--bad); }
+.opRow > span { display: block; font-size: 16px; }
+.opTrack { position: relative; height: 66px; margin-top: 6px; }
+.opTrack::before { content: ""; position: absolute; left: calc(50% - .75px); top: -2px; height: 40px; width: 1.5px; background: var(--control); }
+.opTrack i { position: absolute; display: block; background: var(--tone); }
+.opLine { top: 17px; height: 3px; }
+.opLine::before, .opLine::after { content: ""; position: absolute; top: -6px; width: 3px; height: 15px; background: var(--tone); }
+.opLine::before { left: 0; }
+.opLine::after { right: 0; }
+.opSpan { top: 10px; height: 17px; min-width: 17px; border-radius: 99px; transform: translateX(-50%); }
+.opTrack b { position: absolute; top: 41px; transform: translateX(-50%); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+
+#opLines { overflow-wrap: normal; width: 100%; border-collapse: collapse; margin-top: 22px; font-variant-numeric: tabular-nums; }
+#opLines :is(th, td) { padding: 11px 0 11px 18px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; font-weight: 500; font-size: 17px; }
+#opLines :is(th, td):first-child { padding-left: 0; text-align: left; }
+#opLines thead th { font-size: 16px; color: var(--soft); }
+#opLines td span { display: inline-block; white-space: nowrap; }
+#opLines td span + span { margin-left: 12px; font-weight: 700; }
+#opNotes, #opNext, #opLimits { list-style: none; margin: 0; padding: 0; }
+#opNotes { margin-top: 14px; font-size: 16px; color: var(--soft); }
+#opNext li + li, #opNotes li + li { margin-top: 10px; }
+#opNext { margin-top: 8px; max-width: 34em; }
+.opDo h3 { margin: 0; }
+.opMore details + details { border-top: 1px solid var(--line); }
+.opMore summary { padding: 13px 0; font-weight: 650; cursor: pointer; }
+.opMore details > :not(summary) { max-width: 60em; }
+#opMissing div { padding-bottom: 16px; max-height: 340px; overflow: auto; }
+#opMissing p + p { margin-top: 12px; }
+.opFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 16px 20px; margin: 16px 0 8px; }
+.opFields label { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
+.opFields label > :is(input:not([type=file]), span) { min-height: 48px; }
+.opFile { position: relative; }
+.opFile span { display: flex; align-items: center; padding: 8px 14px; border: 1.5px dashed var(--control); border-radius: 13px; font-weight: 500; }
+.opFile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.opFile:is(:hover, :focus-within) span { outline: 3px solid var(--ink); outline-offset: 2px; }
+#opError { min-height: 1.5em; margin-bottom: 14px; color: var(--bad-text); font-weight: 600; }
+#opLimits { grid-area: limits; font-size: 16px; color: var(--soft); }
+#opLimits li { display: inline; }
+#opLimits li + li::before { content: " "; }
+#overview.answerOnly > :not(#opinion, .band) { display: none; }
+
+#ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 18px 0; padding: 16px 18px 20px; border: 1.5px solid var(--control); border-radius: 18px; }
+#ask legend { padding: 0 8px; margin-left: -8px; font-weight: 650; }
+#ask label { display: grid; gap: 6px; min-width: 0; }
+#help { margin-top: 18px; }
+#kinds ul { list-style: none; margin: 0 0 12px; padding: 0; }
+#kinds li { margin-top: 8px; }
+
+@media (max-width: 1023px) {
+  #opinion { grid-template-columns: minmax(0, 1fr); grid-template-areas: "say" "see" "do" "more" "limits"; grid-template-rows: none; }
+  .opFields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  #opLines td span { display: block; }
+  #opLines td span + span { margin-left: 0; }
+  #opLines :is(th, td) { padding-left: 12px; }
+  .opScale { font-size: 16px; gap: 6px; }
+}
+@media (forced-colors: active) {
+  .opTrack i, .opLine::before, .opLine::after { forced-color-adjust: none; background: CanvasText; }
+  .opTrack::before { background: CanvasText; }
+}
+@media print { #opinion { display: none; } }
 </style>
 </head>
 <body data-start="compare">
@@ -946,8 +1036,40 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   </div>
   <p class="privacy">Free and open source · Files stay in this tab</p>
   </div>
+  <section id="opinion" aria-labelledby="opTitle" tabindex="-1" hidden>
+   <div class="opSay">
+    <h2 id="opTitle"><span class="opAsk">Is B really better?</span> <span id="opWord"></span></h2>
+    <p id="opFrom" hidden></p>
+    <p id="opText"></p>
+    <p id="opSecond"></p>
+   </div>
+   <div class="opSee">
+    <p id="opGrade"></p>
+    <p id="opSides" hidden></p>
+    <div id="opChart" role="group" aria-label="The range against no change"></div>
+    <table id="opLines">
+     <thead><tr><th scope="col" id="opKind"></th><th scope="col">OLD</th><th scope="col">NEW</th><th scope="col">Change</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <ul id="opNotes"></ul>
+   </div>
+   <div class="opDo"><h3>Next</h3><ul id="opNext"></ul></div>
+   <div class="opMore">
+    <details id="opMissing"><summary></summary><div></div></details>
+    <details id="opPlan"><summary>Say what was planned</summary>
+     <p>The number of runs per test and the list of tests must come from the plan, not from the results.</p>
+     <div class="opFields">
+      <label>Runs per test (--runs)<input id="opRuns" inputmode="numeric" autocomplete="off" maxlength="21" placeholder="1, or 3,5 for OLD,NEW"></label>
+      <label class="opFile">Planned tests (--plan)<input id="opTests" type="file" accept=".txt,.csv,.jsonl,.ndjson"><span>Choose a list, one name per line</span></label>
+      <button class="btn" id="opAgain">Update the answer</button>
+     </div>
+     <p id="opError" role="alert"></p>
+    </details>
+   </div>
+   <ul id="opLimits"></ul>
+  </section>
   <div class="nextSteps">
-   <p class="caveat">Observed changes alone don’t establish a regression.</p>
+   <p class="caveat">A single task can change by luck.</p>
    <button class="txt" id="replayLink" data-view="replay">Replay the decision</button>
    <button class="txt" id="priceDemo" data-view="switch">Estimate switch costs →</button>
   </div>
@@ -1467,12 +1589,36 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
  <h2 id="openTitle">Compare your results</h2>
- <p>Read files in this tab, up to 8 MiB each. Nothing is uploaded or saved by ARCI.</p>
- <div class="modes"><button id="two">Two JSONL runs</button><button id="one">Decision JSON</button></div>
+ <p>Read files in this tab. Nothing is uploaded or saved by ARCI.</p>
+ <div class="modes"><button id="two">Results</button><button id="one">Decision JSON</button></div>
  <div id="inputs">
-  <div id="files"><label>Baseline<input id="oldFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label><label>Candidate<input id="newFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label></div>
-  <p>One outcome per line. Use pass, fail or error. Match tasks and rounds starting at 1. Use the same grader and trial order for both runs. Missing or errored pairs prevent a complete comparison.</p>
-  <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
+  <p>If one file holds both versions, such as a skill-creator <code>benchmark.json</code>, choose that file alone.</p>
+  <div id="files"><label>Old version<input id="oldFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label><label>New version<input id="newFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label></div>
+  <fieldset id="ask" hidden>
+   <legend>The files leave a choice to you</legend>
+   <label>Grade (--grade)<select id="askGrade"><option value="">Choose</option><option value="pass">Pass or fail</option><option value="score">Score from 0 to 1</option></select></label>
+   <label>OLD is (--old)<select id="askOld"><option value="">Choose</option></select></label>
+   <label>NEW is (--new)<select id="askNew"><option value="">Choose</option></select></label>
+  </fieldset>
+ </div>
+ <div id="single" hidden>
+  <label>ARCI verdict record<input type="file" accept=".json" id="recordFile"><span>Drop or select JSON</span></label>
+  <p>Open the <code>arci-outcomes/1</code> JSON saved by <code>arci verdict --json</code>. This viewer reads the recorded rounds. It does not run a test or verify the seal.</p>
+ </div>
+ <p id="importError" role="alert"></p>
+ <button id="openFile" class="btn primary">Compare locally</button>
+ <div id="help">
+  <details id="kinds">
+   <summary>Which files work?</summary>
+   <ul>
+    <li><b>JSONL or CSV</b> with <code>task_id</code>, then <code>outcome</code> (pass, fail or error) or <code>score</code> (0 to 1), and <code>round</code> if tests ran more than once</li>
+    <li><b>SWE-bench</b> report JSON</li>
+    <li><b>skill-creator</b> <code>benchmark.json</code></li>
+    <li><b>claude plugin eval</b> JSON</li>
+    <li><b>Any other tool ARCI reads</b>, through the file that <code>arci compare OLD NEW --json answer.json</code> writes</li>
+   </ul>
+   <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
+  </details>
     <details id="onboarding">
    <summary>Using Promptfoo, Inspect AI, Harbor or pytest?</summary>
    <label for="on-source">What do you have?</label>
@@ -1495,12 +1641,6 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   </details>
 
  </div>
- <div id="single" hidden>
-  <label>ARCI verdict record<input type="file" accept=".json" id="recordFile"><span>Drop or select JSON</span></label>
-  <p>Open the <code>arci-outcomes/1</code> JSON saved by <code>arci verdict --json</code>. This viewer reads the recorded rounds. It does not run a test or verify the seal.</p>
- </div>
- <p id="importError" role="alert"></p>
- <button id="openFile" class="btn primary">Compare locally</button>
 </dialog>
 <dialog id="exporter" aria-labelledby="exportTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
@@ -2134,7 +2274,8 @@ const ArciShare = (() => {
   const url = "https://arci-switch.pages.dev/";
   const reproduction = "cd compare/fixture/support\narci verdict rule.yaml --baseline baseline.jsonl --candidate candidate.jsonl --json replay.json";
   const pairs = c => `${c.losses} losses · ${c.wins} gains · ${c.ties} ties · ${c.errors} incomplete`;
-  function summary({comparison: c, record: r, local, counts}) {
+  function summary({comparison: c, record: r, local, counts, answer}) {
+    if (local && answer) return ArciOpinion.summary(answer);
     if (!c) return {
       title: "Recorded verdict · " + r.verdict,
       score: `${r.pairs} pairs evaluated · ${r.taskCount} tasks`,
@@ -2161,7 +2302,7 @@ const ArciShare = (() => {
         (counts.errors ? " · " + counts.errors + " incomplete" : ""),
       detail: `${c.pairs} pairs · ${pairs(c)}`,
       scope: c.errors ? "Incomplete tasks excluded from changes. Descriptive comparison." :
-        "Observed differences alone do not establish a regression.",
+        "A single task can change by luck.",
       notes
     };
   }
@@ -3582,7 +3723,7 @@ const ArciOnboarding = (() => {
       $("on-caution").hidden = !recipe.args?.[0].startsWith("promptfoo ");
       $("on-next").textContent = recipe === recipes.junit
         ? "Choose Decision JSON above and open decision.json. This retrospective verdict has no error bound. A decision alone cannot populate the cost worksheet or a recheck list."
-        : "Read any notices. Above, choose old.jsonl as Baseline and new.jsonl as Candidate. Select Compare locally.";
+        : "Read any notices. Above, choose old.jsonl as Old version and new.jsonl as New version. Select Compare locally.";
     }
     select.onchange = showRecipe;
     showRecipe();
@@ -3612,6 +3753,1547 @@ const ArciOnboarding = (() => {
     }
   }
   return {init};
+})();
+
+// The browser copy of `arci compare` (design record 0044). It gives the same document as the
+// command's --json, sentence by sentence. tests/unit/compare/vectors holds the files on which both
+// must agree. Nothing here touches the page or the network.
+const ArciCompare = (() => {
+  "use strict";
+
+  const SIDE = 0.025, TOUCH = 1e-9, WORK = 25000000, FEWEST = 6;
+  const MAX_BYTES = 64 * 1024 * 1024, MAX_ROWS = 100000, MAX_NAME = 200, MAX_DEPTH = 64;
+  const WHYS = ["crashed", "absent", "no grade", "different check"];
+  const LOST = ["crashed", "absent"];
+  const PASS_OR_FAIL = "pass or fail";
+  const PAIRS = [["without_skill", "with_skill"], ["old_skill", "new_skill"], ["without", "with"]];
+  const plural = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value) &&
+    !(value instanceof Num);
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const get = (object, key) => has(object, key) ? object[key] : undefined;
+
+  // A reason to refuse. `ask` names the choice that would help, with its options and its side.
+  class Refusal extends Error {
+    constructor(message, ask = null, options = []) {
+      super(message);
+      this.ask = ask;
+      this.options = options;
+    }
+  }
+  const refuse = (message, ask, options) => { throw new Refusal(message, ask, options); };
+
+  // --- strict JSON: no duplicate keys, and numbers keep their spelling
+
+  class Num {
+    constructor(text) {
+      this.text = text;
+      this.value = Number(text);
+      this.whole = /^-?\d+$/.test(text);
+    }
+  }
+  const whole = value => value instanceof Num && value.whole;
+
+  // Python writes NaN and Infinity, which are not JSON. skill-creator does so when nothing was graded.
+  function parseJson(text, python = false) {
+    let at = 0;
+    const bad = () => { throw new SyntaxError("not JSON"); };
+    const blank = /[ \t\n\r]*/y, number = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+    const string = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y;
+    const skip = () => { blank.lastIndex = at; blank.exec(text); at = blank.lastIndex; };
+    const match = expression => {
+      expression.lastIndex = at;
+      const found = expression.exec(text);
+      if (!found) bad();
+      at = expression.lastIndex;
+      return found[0];
+    };
+    function value(depth) {
+      if (depth > MAX_DEPTH) bad();
+      skip();
+      const first = text[at];
+      if (first === "{") {
+        const object = {};
+        at++;
+        skip();
+        if (text[at] === "}") { at++; return object; }
+        for (;;) {
+          skip();
+          const key = JSON.parse(match(string));
+          if (has(object, key)) bad();
+          skip();
+          if (text[at++] !== ":") bad();
+          Object.defineProperty(object, key,
+            {value: value(depth + 1), enumerable: true, configurable: true, writable: true});
+          skip();
+          const next = text[at++];
+          if (next === "}") return object;
+          if (next !== ",") bad();
+        }
+      }
+      if (first === "[") {
+        const list = [];
+        at++;
+        skip();
+        if (text[at] === "]") { at++; return list; }
+        for (;;) {
+          list.push(value(depth + 1));
+          skip();
+          const next = text[at++];
+          if (next === "]") return list;
+          if (next !== ",") bad();
+        }
+      }
+      if (first === '"') return JSON.parse(match(string));
+      for (const [word, meaning] of [["true", true], ["false", false], ["null", null]]) {
+        if (text.startsWith(word, at)) { at += word.length; return meaning; }
+      }
+      for (const word of python ? ["NaN", "Infinity", "-Infinity"] : []) {
+        if (text.startsWith(word, at)) { at += word.length; return new Num(word); }
+      }
+      const found = new Num(match(number));
+      if (!python && !found.whole && !Number.isFinite(found.value)) bad();
+      return found;
+    }
+    const result = value(1);
+    skip();
+    if (at !== text.length) bad();
+    return result;
+  }
+
+  // --- text as Python writes and sorts it
+
+  function byCodePoint(a, b) {
+    const first = Array.from(a), second = Array.from(b);
+    for (let i = 0; i < Math.min(first.length, second.length); i++) {
+      const gap = first[i].codePointAt(0) - second[i].codePointAt(0);
+      if (gap) return gap;
+    }
+    return first.length - second.length;
+  }
+  const quote = text => text.includes("'") && !text.includes('"') ? '"' + text + '"' :
+    "'" + text.replaceAll("\\", "\\\\").replaceAll("'", "\\'") + "'";
+
+  // --- the range
+
+  function balanced(values, mean) {
+    const ordered = Float64Array.from(values).sort();
+    const result = [];
+    let low = 0, high = ordered.length - 1, total = 0;
+    while (low <= high) {
+      const value = total >= result.length * mean ? ordered[low++] : ordered[high--];
+      result.push(value);
+      total += value;
+    }
+    return result;
+  }
+  // Neumaier's sum: as exact as Python's fsum for the sizes read here.
+  function sum(values) {
+    let total = 0, lost = 0;
+    for (const value of values) {
+      const next = total + value;
+      lost += Math.abs(total) >= Math.abs(value) ? (total - next) + value : (value - next) + total;
+      total = next;
+    }
+    return total + lost;
+  }
+  function lowerMean(values, side = SIDE) {
+    const n = values.length, mean = sum(values) / n;
+    if (mean <= 0) return 0;
+    if (values.every(value => value === values[0])) return mean * side ** (1 / n);
+    const spread = Math.sqrt(sum(values.map(value => (value - mean) ** 2)) / n);
+    let size = n;
+    if (spread > 0) {
+      size = Math.min(n, Math.trunc(3 * mean / spread * Math.sqrt(2 * n * Math.log(1 / SIDE))) + 60);
+    }
+    size = Math.max(1, Math.min(size, Math.floor(WORK / n)));
+    const products = new Float64Array(size + 1);
+    products[0] = 1;
+    balanced(values, mean).forEach((value, index) => {
+      const count = index + 1, scaled = value / mean;
+      for (let k = Math.min(count, size); k > 0; k--) {
+        products[k] = ((count - k) * products[k] + k * scaled * products[k - 1]) / count;
+      }
+    });
+    let best = -Infinity;
+    for (let k = 1; k <= size; k++) {
+      if (products[k] > 0) best = Math.max(best, (Math.log(side) + Math.log(products[k])) / k);
+    }
+    return mean * Math.exp(best);
+  }
+  const lower = changes => 2 * lowerMean(changes.map(change => (1 + change) / 2)) - 1;
+  const upper = changes => -lower(changes.map(change => -change));
+
+  // --- one table from two sides
+
+  function byTest(side) {
+    const tests = new Map();
+    for (const run of side.runs) {
+      if (!tests.has(run.test)) tests.set(run.test, new Map());
+      const numbered = tests.get(run.test);
+      if (numbered.has(run.number)) {
+        refuse(`run ${run.number} of the test ${quote(run.test)} appears twice`);
+      }
+      numbered.set(run.number, run);
+    }
+    return tests;
+  }
+  function uniform(tests) {
+    const counts = new Set([...tests.values()].map(numbered => numbered.size));
+    if (counts.size !== 1) return null;
+    const [count] = counts;
+    for (const numbered of tests.values()) {
+      for (let number = 1; number <= count; number++) if (!numbered.has(number)) return null;
+    }
+    return count;
+  }
+  function plannedRuns(old, now, seen, given) {
+    const own = [old.planned, now.planned];
+    if (given) {
+      ["OLD", "NEW"].forEach((label, i) => {
+        if (own[i] !== null && own[i] !== given[i]) {
+          refuse(`${label} itself says that ${own[i]} runs per test were planned, ` +
+            `so --runs cannot say ${given[i]}`);
+        }
+      });
+      return given;
+    }
+    if (own[0] !== null && own[1] !== null) return own;
+    // Reruns can give one file more runs than the other. So a count is only read off the files when
+    // every test in both has the same one, and it agrees with what a file says about itself.
+    const counts = new Set([...seen.map(uniform), ...own.filter(runs => runs !== null)]);
+    const [count] = counts;
+    return counts.size === 1 && count !== null ? [count, count] : null;
+  }
+  const kept = (numbered, planned) => [...numbered.values()]
+    .filter(run => planned === null || run.number <= planned).sort((a, b) => a.number - b.number);
+  function regraded(old, now) {
+    return new Set([...old, ...now].map(run => run.check).filter(check => check !== null)).size > 1;
+  }
+  function cell(numbered, planned, changed) {
+    const runs = planned !== null ? planned : Math.max(1, ...numbered.keys());
+    const counted = kept(numbered, planned), missing = {};
+    let grades = counted.filter(run => run.grade !== null).map(run => run.grade);
+    for (const run of counted) {
+      if (run.grade === null) missing[run.why] = (missing[run.why] || 0) + 1;
+    }
+    if (runs > counted.length) missing.absent = runs - counted.length;
+    if (changed && grades.length) {
+      missing["different check"] = grades.length;
+      grades = [];
+    }
+    return {grades, missing, planned: runs};
+  }
+  const mean = values => values.length ? sum(values) / values.length : null;
+
+  function align(old, now, plan, given) {
+    if (old.grade !== now.grade) {
+      refuse("one side has pass or fail and the other has scores; choose one grade that both " +
+        "files hold with --grade", "grade");
+    }
+    const seen = [byTest(old), byTest(now)];
+    let names;
+    if (plan === null) {
+      const held = [old, now].map((side, i) => new Set([...seen[i].keys(), ...side.listed]));
+      if (![...held[0]].some(name => held[1].has(name))) {
+        const [first, second] = seen.map(tests => [...tests.keys()].sort(byCodePoint)[0] ?? "none");
+        refuse(`no test name is in both files. OLD has ${quote(first)}, NEW has ${quote(second)}`);
+      }
+      names = [...new Set([...held[0], ...held[1]])].sort(byCodePoint);
+    } else {
+      names = plan;
+      if (!names.some(name => seen[0].has(name) || seen[1].has(name) || old.listed.has(name) ||
+        now.listed.has(name))) {
+        const first = [...seen[0].keys()].sort(byCodePoint)[0] ?? "none";
+        refuse(`no planned test is in the files. The plan has ${quote(names[0])}, ` +
+          `OLD has ${quote(first)}`);
+      }
+    }
+    const planned = plannedRuns(old, now, seen, given);
+    const each = planned || [old.planned, now.planned], none = new Map();
+    const both = names.filter(name => seen[0].has(name) && seen[1].has(name));
+    const changed = new Set(names.filter(name =>
+      regraded(kept(seen[0].get(name) || none, each[0]), kept(seen[1].get(name) || none, each[1]))));
+    if (both.length && both.every(name => changed.has(name))) {
+      refuse("every test in both files has runs with a different task or check, so the grades " +
+        "cannot be compared");
+    }
+    const tests = names.map(name => ({
+      name,
+      old: cell(seen[0].get(name) || none, each[0], changed.has(name)),
+      new: cell(seen[1].get(name) || none, each[1], changed.has(name)),
+    }));
+    const wanted = new Set(names);
+    const extra = seen.map((held, i) => {
+      let found = 0;
+      if (each[i] !== null) {
+        for (const [name, numbered] of held) {
+          if (wanted.has(name)) for (const number of numbered.keys()) found += number > each[i];
+        }
+      }
+      return found;
+    });
+    const outside = new Set([...seen.flatMap(held => [...held.keys()]), ...old.listed, ...now.listed]
+      .filter(name => !wanted.has(name)));
+    const average = side => mean(side.runs
+      .filter(run => outside.has(run.test) && run.grade !== null).map(run => run.grade));
+    const sizes = seen.map(held => {
+      const counts = [...held.values()].map(numbered => numbered.size);
+      return counts.length ? [Math.min(...counts), Math.max(...counts)] : [0, 0];
+    });
+    const counts = {};
+    for (const test of tests) {
+      for (const side of ["old", "new"]) {
+        for (const [why, number] of Object.entries(test[side].missing)) {
+          counts[side + why] = (counts[side + why] || 0) + number;
+        }
+      }
+    }
+    return {old, new: now, tests, runs: planned, seen: sizes, extra,
+      source: plan !== null ? "plan" : old.listsAll || now.listsAll ? "files" : "seen",
+      leftOut: outside.size ? {tests: outside.size, old: average(old), new: average(now)} : null,
+      count: (side, why) => counts[side + why] || 0, anyMissing: Object.keys(counts).length > 0};
+  }
+
+  // --- the answer
+
+  const near = value => Math.abs(value) < 1e-12;
+  function ends(part, lostFail) {
+    let unknown = 0;
+    for (const [why, count] of Object.entries(part.missing)) {
+      if (!(lostFail && LOST.includes(why))) unknown += count;
+    }
+    const total = sum(part.grades);
+    return [total / part.planned, (total + unknown) / part.planned];
+  }
+  function reading(tests, known, lostFail) {
+    const worst = [], best = [];
+    for (const test of tests) {
+      const old = ends(test.old, lostFail), now = ends(test.new, lostFail);
+      worst.push(now[0] - old[1]);
+      best.push(now[1] - old[0]);
+    }
+    const change = [mean(worst), mean(best)].map(value => near(value) ? 0 : value);
+    if (!known) {
+      return {word: "cannot tell", change, range: null,
+        reason: tests.length < FEWEST ? "too few tests" : "planned runs unknown"};
+    }
+    const range = [lower(worst), upper(best)];
+    if (range[0] > TOUCH) return {word: "better", reason: null, change, range};
+    if (range[1] < -TOUCH) return {word: "worse", reason: null, change, range};
+    let reason = "luck";
+    if (tests.length < FEWEST) reason = "too few tests";
+    else if (worst.every(near) && best.every(near)) reason = "no test changed";
+    else if (worst.some((value, i) => !near(value - best[i])) &&
+      (lower(best) > TOUCH || upper(worst) < -TOUCH)) reason = "missing grades";
+    return {word: "cannot tell", reason, change, range};
+  }
+
+  function tenths(value) {
+    const units = Math.floor(Math.abs(value) * 10 + 0.5 + 1e-9);
+    return Math.floor(units / 10) + "." + units % 10;
+  }
+  function signed(value) {
+    const text = tenths(value);
+    return text === "0.0" ? text : (value > 0 ? "+" : "-") + text;
+  }
+  function outward(value, up, digits) {
+    const scale = 10 ** digits;
+    const units = up ? Math.ceil(value * scale - 1e-7) : Math.floor(value * scale + 1e-7);
+    const size = Math.abs(units);
+    const text = Math.floor(size / scale) + "." + String(size % scale).padStart(digits, "0");
+    return size === 0 ? text : (units > 0 ? "+" : "-") + text;
+  }
+  function rangeText(range, word) {
+    const low = range[0] * 100, high = range[1] * 100;
+    let digits = 1;
+    while (digits < 6 && ((word === "better" && Math.floor(low * 10 ** digits + 1e-7) <= 0) ||
+      (word === "worse" && Math.ceil(high * 10 ** digits - 1e-7) >= 0))) digits++;
+    return outward(low, false, digits) + " to " + outward(high, true, digits);
+  }
+  function points(change, word) {
+    const [near, far] = word === "better" ? change : [change[1], change[0]];
+    const low = tenths(near * 100), high = tenths(far * 100);
+    return `NEW is ${low === high ? low : low + " to " + high} points ` +
+      (word === "better" ? "ahead" : "behind");
+  }
+  function place(value) {
+    const text = tenths(value * 100);
+    return text === "0.0" ? "level" : `${text} points ${value > 0 ? "ahead" : "behind"}`;
+  }
+  const unitOf = table => table.runs && table.runs[0] === 1 && table.runs[1] === 1 ? "test" : "run";
+  const lostRuns = (table, why) => table.count("old", why) + table.count("new", why);
+
+  function missingSentences(table) {
+    const unit = unitOf(table), found = [];
+    for (const side of ["old", "new"]) {
+      const total = table.tests.reduce((all, test) => all + test[side].planned, 0);
+      for (const why of WHYS.slice(0, 3)) {
+        const number = table.count(side, why);
+        if (!number) continue;
+        const share = `${number} of ${plural(total, unit)}`, verb = number === 1 ? "has" : "have";
+        const label = side.toUpperCase();
+        found.push(why === "crashed" ? `${share} crashed in ${label}.` :
+          why === "absent" ? `${share} ${verb} no result in ${label}.` :
+            `${share} ran in ${label} but ${verb} no grade.`);
+      }
+    }
+    const changed = table.tests.filter(test =>
+      test.old.missing["different check"] || test.new.missing["different check"]).length;
+    if (changed) {
+      found.push(`${plural(changed, "test")} ${changed === 1 ? "has" : "have"} runs with a different ` +
+        "task or check.");
+    }
+    return found;
+  }
+
+  function sentence(table, main, up, down) {
+    const count = table.tests.length, missing = missingSentences(table).join(" ");
+    const range = main.range === null ? "" : rangeText(main.range, main.word);
+    if (main.word !== "cannot tell") {
+      const lost = !near(main.change[0] - main.change[1]);
+      return `${main.word} on these ${plural(count, "test")}` +
+        (lost ? ", whatever the missing grades would have been" : "") +
+        `. ${points(main.change, main.word)}; range ${range} (95%).` + (missing ? " " + missing : "");
+    }
+    if (main.reason === "too few tests") {
+      return `cannot tell. ${count === 1 ? "1 test is" : count + " tests are"} too few. At least ` +
+        `${FEWEST} are needed, however often each is run.` + (range ? ` Range ${range} (95%).` : "");
+    }
+    if (main.reason === "planned runs unknown") {
+      const [old, now] = table.seen.map(([low, high]) => low !== high ?
+        `${low} to ${high} runs per test` : plural(low, "run") + " per test");
+      return `cannot tell yet. OLD has ${old}, NEW has ${now}, and nothing says how many were ` +
+        "planned. Reruns of failed tests could be hiding there. Give the planned number with --runs.";
+    }
+    if (main.reason === "no test changed") return `cannot tell. No test changed. Range ${range} (95%).`;
+    if (main.reason === "missing grades") {
+      const [low, high] = main.change, ends = main.change.map(place);
+      // Ahead whatever the gaps hold is still not settled, so say why in words.
+      const where = !ends.includes("level") && low * high > 0 ?
+        points(main.change, low > 0 ? "better" : "worse") + ", and luck can still explain the smaller gap" :
+        `NEW is anywhere from ${ends[0]} to ${ends[1]}`;
+      return `cannot tell. ${missing} Depending on how those would have gone, ${where}. ` +
+        `With luck included: ${range} (95%).`;
+    }
+    const moved = up || down ?
+      `${up ? plural(up, "test") : "No test"} went up and ${down || "none"} went down, which luck can explain` :
+      "No test that was graded on both sides changed";
+    return `cannot tell. ${moved}.` + (missing ?
+      ` ${missing} Even with those grades, these tests could not settle it.` : "") +
+      ` Range ${range} (95%).`;
+  }
+  function secondSentence(table, main, second) {
+    const crashed = lostRuns(table, "crashed"), absent = lostRuns(table, "absent");
+    const noun = unitOf(table) + "s";
+    const lost = crashed && absent ? "the crashed and absent " + noun :
+      crashed ? "the crashes" : "the absent " + noun;
+    const either = second.word === "cannot tell" && main.word === "cannot tell" ? " either" : "";
+    return `If ${lost} count as fails: ${second.word}${either}. ` +
+      `Range ${rangeText(second.range, second.word)} (95%).`;
+  }
+  // The number to suggest for --runs. Reruns make counts uneven, so an even side shows it.
+  function plannedExample(table) {
+    const counts = [table.old, table.new].map((side, i) => side.planned ||
+      (table.seen[i][0] === table.seen[i][1] ? table.seen[i][0] : null)).filter(count => count !== null);
+    if (!counts.length || (counts.length === 2 && counts[0] === counts[1])) {
+      return "Say how many runs per test were planned, with --runs.";
+    }
+    return `Say how many runs per test were planned, for example --runs ${counts.join(",")} if that was the plan.`;
+  }
+  function nextSteps(table, main) {
+    if (main.word !== "cannot tell") {
+      return ["To decide on a release, test the change with fresh runs: arci check-change."];
+    }
+    if (main.reason === "planned runs unknown") {
+      return [plannedExample(table)];
+    }
+    if (main.reason === "too few tests") {
+      return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
+    }
+    if (main.reason === "luck" && !table.anyMissing) {
+      return ["Plan a new comparison with more tests. Adding tests to this one until it settles " +
+        "breaks the 95%."];
+    }
+    if (main.reason === "no test changed") {
+      return ["Both sides did the same on every test. That does not prove that they are equal. More " +
+        "tests would narrow the range."];
+    }
+    const steps = [], crashed = lostRuns(table, "crashed"), unit = unitOf(table);
+    if (crashed) {
+      const sides = ["old", "new"].filter(side => table.count(side, "crashed"));
+      const cause = sides.length === 2 ? "the versions" : sides[0].toUpperCase();
+      steps.push(`Find out why they crashed. If ${cause} caused it, use the second answer, which counts them as ` +
+        `fails. If an ` +
+        `outage hit them at random, rerun ${crashed === 1 ? "that " + unit : `those ${crashed} ${unit}s`}. ` +
+        "If you cannot tell, run both versions again.");
+    }
+    let whole = false, fewer = false, unknown = false;
+    for (const side of ["old", "new"]) {
+      for (const test of table.tests) {
+        const lost = test[side].missing.absent || 0;
+        if (lost && lost < test[side].planned) fewer = true;
+        else if (lost && (table.source === "plan" || table[side].listed.has(test.name))) whole = true;
+        else if (lost) unknown = true;
+      }
+    }
+    if (unknown) {
+      steps.push("Check that the test names match. If tests were left out on purpose, name the " +
+        "planned ones with --plan.");
+    }
+    if (whole || fewer) {
+      steps.push((fewer ? "Some tests have fewer runs than planned. If that number is right, decide what a " +
+        "planned run" : "Decide what a planned test") + " without a result means. If it counts as a fail, use " +
+        "the second answer. If it was lost for a reason that has nothing to do with the result, run it.");
+    }
+    if (lostRuns(table, "no grade")) {
+      steps.push("Grade the saved outputs that have no grade, with the same check.");
+    }
+    if (lostRuns(table, "different check")) {
+      steps.push("Give all runs of a test the same task and the same check. If only the check changed, " +
+        "grade the saved outputs again.");
+    }
+    if (main.reason === "luck") {
+      steps.push("These tests cannot settle it. Plan a new comparison with more tests.");
+    }
+    return steps;
+  }
+  function limitsOf(table, main, second) {
+    const limits = [];
+    if (main.range !== null) {
+      const crashed = lostRuns(table, "crashed");
+      limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
+        "independently and that nothing was chosen after seeing the results. " +
+        (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
+          `One bug behind all ${crashed} crashes makes the second range too narrow.` :
+          "One cause behind several missing runs makes the second range too narrow."));
+      limits.push("A failed run that was overwritten by its rerun cannot be seen.");
+    }
+    if (table.source === "seen") {
+      limits.push("No list of planned tests was given, so a test missing from both files would " +
+        "not show here.");
+    }
+    return limits;
+  }
+
+  function lines(table) {
+    const passes = table.old.grade === "pass", single = unitOf(table) === "test";
+    const alone = [table.old, table.new].map(side =>
+      side.runs.filter(run => run.grade !== null).map(run => run.grade));
+    const rates = alone.map(mean);
+    const result = [{name: "alone", label: "Each file alone, graded runs", old: rates[0],
+      new: rates[1], counts: passes ? alone.map(grades => [sum(grades), grades.length]) : null}];
+    const averaged = (name, label, values) => {
+      const n = values.length, sums = [0, 1].map(i => sum(values.map(value => value[i])));
+      return {name, label, old: n ? sums[0] / n : null, new: n ? sums[1] / n : null,
+        counts: passes && single && n ? sums.map(total => [Math.round(total), n]) : null};
+    };
+    const pairs = part => table.tests.map(test => [part(test.old), part(test.new)])
+      .filter(pair => pair[0] !== null && pair[1] !== null);
+    const shared = pairs(found => mean(found.grades));
+    const line = averaged("shared", `Same ${plural(shared.length, "test")}, graded in both`, shared);
+    const same = (a, b) => a === b || (a !== null && b !== null && near(a - b));
+    if (table.anyMissing || !same(line.old, rates[0]) || !same(line.new, rates[1])) result.push(line);
+    if (table.runs && (lostRuns(table, "crashed") || lostRuns(table, "absent"))) {
+      result.push(averaged("undelivered", "Crashed or absent counts as fail", pairs(found => {
+        const lost = LOST.reduce((all, why) => all + (found.missing[why] || 0), 0);
+        const known = found.grades.length + lost;
+        return known ? sum(found.grades) / known : null;
+      })));
+    }
+    return result;
+  }
+
+  const inPoints = value => value === null ? null : value * 100;
+  function headline(table) {
+    const count = plural(table.tests.length, "test");
+    const [old, now] = table.runs || [];
+    const runs = !table.runs ? `${count}. The planned runs per test are unknown` :
+      old === 1 && now === 1 ? `${count}, each run once` :
+        old === now ? `${count}, ${old} runs each` :
+          `${count}, ${plural(old, "run")} each in OLD and ${plural(now, "run")} each in NEW`;
+    return `Grade: ${table.old.unit}. ${runs}.`;
+  }
+  function remarks(table) {
+    const found = [];
+    if (table.old.source === table.new.source && table.old.name === table.new.name) {
+      found.push("OLD and NEW are exact copies of each other.");
+    }
+    ["OLD", "NEW"].forEach((label, i) => {
+      const extra = table.extra[i];
+      if (extra) {
+        found.push(`${extra} ${extra === 1 ? "run is" : "runs are"} beyond the planned number in ` +
+          `${label} and left out.`);
+      }
+    });
+    const out = table.leftOut;
+    if (out) {
+      const rates = [["OLD", out.old], ["NEW", out.new]].filter(([, rate]) => rate !== null)
+        .map(([label, rate]) => `${label} averaged ${tenths(rate * 100)}%`);
+      found.push(`${out.tests} ${out.tests === 1 ? "test is" : "tests are"} not in the plan and ` +
+        "left out" + (rates.length ? `; ${rates.join(" and ")} on them.` : "."));
+    }
+    return found;
+  }
+  function notes(table) {
+    const both = table.old.notices.filter(notice => table.new.notices.includes(notice));
+    const only = (label, side) => side.notices.filter(notice => !both.includes(notice))
+      .map(notice => `${label}: ${notice}`);
+    return [...both.map(notice => "Both: " + notice), ...only("OLD", table.old), ...only("NEW", table.new)];
+  }
+
+  // The same document as arci-compare/1, without what a page does not have: the command's version
+  // and the digests of the files.
+  function describe(table) {
+    const known = table.runs !== null;
+    const main = reading(table.tests, known, false);
+    const lost = lostRuns(table, "crashed") || lostRuns(table, "absent");
+    const second = known && lost ? reading(table.tests, known, true) : null;
+    let up = 0, down = 0;
+    for (const test of table.tests) {
+      const old = mean(test.old.grades), now = mean(test.new.grades);
+      if (old !== null && now !== null && !near(now - old)) now > old ? up++ : down++;
+    }
+    const side = part => ({tool: part.tool, version: part.version, name: part.name,
+      runs: part.runs.length, graded: part.runs.filter(run => run.grade !== null).length,
+      notices: part.notices});
+    const read = part => ({answer: part.word, reason: part.reason, change: part.change.map(inPoints),
+      range: part.range && part.range.map(inPoints)});
+    const line = part => {
+      const change = part.old === null || part.new === null ? null : part.new - part.old;
+      const shown = i => {
+        const rate = i ? part.new : part.old;
+        if (rate === null) return "none";
+        const percent = tenths(rate * 100) + "%";
+        return part.counts ? `${part.counts[i][0]}/${part.counts[i][1]}  ${percent}` : percent;
+      };
+      return {name: part.name, label: part.label, old: inPoints(part.old), new: inPoints(part.new),
+        change: inPoints(change), counts: part.counts,
+        shown: [shown(0), shown(1), change === null ? "" : signed(change * 100)]};
+    };
+    const missing = [];
+    for (const test of table.tests) {
+      for (const label of ["old", "new"]) {
+        for (const why of WHYS) {
+          const runs = test[label].missing[why];
+          if (runs) missing.push({test: test.name, side: label, why, runs});
+        }
+      }
+    }
+    const settled = main.word !== "cannot tell" && second && second.word === main.word;
+    return {
+      schema: "arci-compare/1", old: side(table.old), new: side(table.new), grade: table.old.grade,
+      unit: table.old.unit,
+      plan: {source: table.source, tests: table.tests.length, runs: table.runs,
+        extra_runs: table.extra, left_out: table.leftOut && {tests: table.leftOut.tests,
+          old: inPoints(table.leftOut.old), new: inPoints(table.leftOut.new)}},
+      lines: lines(table).map(line), moved: {up, down}, main: read(main),
+      undelivered_as_fail: second && read(second), missing,
+      sentences: {headline: headline(table), notes: notes(table), remarks: remarks(table),
+        answer: "Answer: " + sentence(table, main, up, down),
+        second: second && !settled ? secondSentence(table, main, second) : null,
+        // Every sentence speaks of the ranges that are shown.
+        next: nextSteps(table, main), limits: limitsOf(table, main, settled ? null : second)},
+    };
+  }
+
+  // --- readers. Each gives the sides of a file: their names and a function that reads one.
+
+  const OUTCOMES = {pass: 1, fail: 0};
+  const run = (test, number, grade, why = null, check = null) => ({test, number, grade, why, check});
+  const newSide = (tool, grade, unit, runs, more = {}) => ({tool, grade, unit, runs, name: null,
+    listed: new Set(), listsAll: false, planned: null, version: null, notices: [], ...more});
+  function only(grade, held, tool) {
+    if (grade !== null && grade !== held) {
+      const [have, lack] = held === "pass" ? ["pass or fail", "score"] : ["a score", "pass or fail"];
+      refuse(`${tool} gives ${have} per run, so --grade ${grade} finds no ${lack}`);
+    }
+  }
+  function unread() {
+    try {
+      return parseJson(text);
+    } catch {
+      return refuse("no reader recognises the file. Open JSONL, CSV or JSON results");
+    }
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], field = "", quoted = false, line = 1, start = true, closed = false;
+    const end = () => { row.push(field); field = ""; start = true; closed = false; };
+    const finish = () => {
+      end();
+      if (row.length > 1 || row[0] !== "") rows.push({line, cells: row});
+      row = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; closed = true; }
+        } else {
+          if (char === "\n") line++;
+          field += char;
+        }
+      } else if (char === '"' && start) { quoted = true; start = false; }
+      else if (char === ",") end();
+      else if (char === "\n" || char === "\r") {
+        if (char === "\r" && text[i + 1] === "\n") i++;
+        finish();
+        line++;
+      } else {
+        if (closed) refuse(`line ${line}: a quoted field is not closed properly`);
+        field += char;
+        start = false;
+      }
+    }
+    if (quoted) refuse(`line ${line}: a quoted field is not closed properly`);
+    if (field !== "" || row.length || closed) finish();
+    return rows;
+  }
+
+  function rowsOf(text, kind) {
+    if (kind === "csv") {
+      const [head, ...rest] = parseCsv(text);
+      const names = head ? head.cells : [];
+      if (names.length === 1 && /[;\t]/.test(names[0])) {
+        refuse("the columns of a CSV file must be separated by commas");
+      }
+      if (!names.includes("task_id") || new Set(names).size !== names.length) {
+        refuse("a CSV file needs one header line with a task_id column");
+      }
+      return rest.map(({line, cells}) => {
+        if (cells.length !== names.length) refuse(`line ${line}: the number of columns differs`);
+        return [line, Object.fromEntries(names.map((name, i) => [name, cells[i]]))];
+      });
+    }
+    const rows = [];
+    text.split("\n").forEach((line, index) => {
+      if (!line.trim()) return;
+      let value;
+      try {
+        value = parseJson(line);
+      } catch {
+        value = null;
+      }
+      if (!isObject(value)) refuse(`line ${index + 1} is not a JSON object`);
+      rows.push([index + 1, value]);
+    });
+    return rows;
+  }
+  function scoreOf(value, where) {
+    if (value === undefined || value === null || value === "") return null;
+    const bad = () => refuse(`${where}: score must be a number from 0 to 1`);
+    if (typeof value === "string") {
+      if (!/^[0-9]{1,20}(\.[0-9]{1,40})?([eE][+-]?[0-9]{1,2})?$/.test(value)) bad();
+      value = new Num(value);
+    }
+    if (!(value instanceof Num) || !(value.value >= 0 && value.value <= 1)) bad();
+    return value.value;
+  }
+  function neutral(text, kind, grade) {
+    let columns = null, graded = false;
+    const parsed = rowsOf(text, kind).map(([line, row]) => {
+      columns = columns || Object.keys(row);
+      graded = graded || has(row, "outcome") || has(row, "score");
+      const where = `line ${line}`, test = get(row, "task_id");
+      if (typeof test !== "string" || !test.trim()) refuse(`${where}: task_id must be a text`);
+      const outcome = get(row, "outcome") ?? "";
+      if (!["", "pass", "fail", "error"].includes(outcome)) {
+        refuse(`${where}: outcome must be pass, fail, error or empty`);
+      }
+      const checksum = get(row, "task_checksum") ?? "";
+      if (typeof checksum !== "string" || checksum.length > 512) {
+        refuse(`${where}: task_checksum must be a text of at most 512 letters`);
+      }
+      return {test, number: get(row, "round") ?? "", outcome, score: scoreOf(get(row, "score"), where),
+        check: checksum || null};
+    });
+    if (parsed.length > MAX_ROWS) refuse(`the file holds more than ${MAX_ROWS} rows`);
+    if (!parsed.length) refuse("the file holds no row");
+    if (!graded) {
+      // A grade under another name must not look like a judge that was down.
+      refuse("the file has no outcome and no score column. It has: " + columns.slice(0, 10).join(", ") +
+        (columns.length > 10 ? ", ..." : ""));
+    }
+    const outcomes = parsed.some(row => row.outcome === "pass" || row.outcome === "fail");
+    const scores = parsed.some(row => row.score !== null);
+    if (grade === null) {
+      if (outcomes && scores) {
+        refuse("the file holds outcome and score; choose one with --grade", "grade");
+      }
+      grade = scores ? "score" : "pass";
+    } else if (!(grade === "score" ? scores : outcomes)) {
+      refuse(`--grade ${grade}: the file holds no such grade`);
+    }
+    const numbered = parsed.map(row => row.number !== "");
+    if (numbered.some(Boolean) && !numbered.every(Boolean)) refuse("give every row a round, or none");
+    if (!numbered.some(Boolean) && new Set(parsed.map(row => row.test)).size !== parsed.length) {
+      refuse("a test appears twice; number its runs from 1 in a round column");
+    }
+    return newSide(kind.toUpperCase(), grade, grade === "pass" ? PASS_OR_FAIL : "a score from 0 to 1",
+      parsed.map(row => {
+        let position = 1;
+        if (row.number !== "") {
+          const spelled = row.number instanceof Num ? row.number.text : row.number;
+          if (typeof spelled !== "string" || !/^-?(0|[1-9][0-9]{0,8})$/.test(spelled) || Number(spelled) < 1) {
+            refuse("round must be a whole number from 1");
+          }
+          position = Number(spelled);
+        }
+        if (row.outcome === "error") return run(row.test, position, null, "crashed", row.check);
+        const value = grade === "score" ? row.score : OUTCOMES[row.outcome] ?? null;
+        return run(row.test, position, value, value === null ? "no grade" : null, row.check);
+      }));
+  }
+
+  function swebench(doc) {
+    const version = get(doc, "schema_version");
+    if (version !== undefined && version !== null && !(whole(version) && version.value === 2)) {
+      refuse("only schema_version 2 is read");
+    }
+    const ids = {};
+    for (const key of ["submitted", "completed", "incomplete", "empty_patch", "resolved",
+      "unresolved", "error", "infra_failure"]) {
+      const list = get(doc, key + "_ids") ?? null, count = get(doc, key + "_instances") ?? null;
+      if (count !== null && !whole(count)) refuse(`${key}_instances must be a whole number`);
+      if (list === null) {
+        if (count && count.value && !["submitted", "completed"].includes(key)) {
+          refuse(`the report counts ${key}_instances and does not name them`);
+        }
+        ids[key] = null;
+        continue;
+      }
+      if (!Array.isArray(list)) refuse(`${key}_ids must be a list`);
+      if (!list.every(id => typeof id === "string" && id)) refuse(`${key}_ids must hold non-empty strings`);
+      ids[key] = new Set(list);
+      if (ids[key].size !== list.length) refuse(`${key}_ids names an instance twice`);
+      if (count && count.value !== list.length) {
+        refuse(`${key}_instances differs from the length of ${key}_ids`);
+      }
+    }
+    if (!ids.resolved || !ids.unresolved) {
+      refuse("the report needs resolved_ids and unresolved_ids; totals are not enough");
+    }
+    const empty = ids.empty_patch || new Set(), error = ids.error || new Set();
+    const absent = ids.incomplete || new Set();
+    const groups = [ids.resolved, ids.unresolved, empty, error, absent];
+    const named = new Set(groups.flatMap(group => [...group]));
+    if (groups.reduce((all, group) => all + group.size, 0) !== named.size) {
+      refuse("an instance is in two lists that exclude each other");
+    }
+    const equal = (a, b) => a.size === b.length && b.every(id => a.has(id));
+    const graded = [...ids.resolved, ...ids.unresolved], tried = [...graded, ...empty, ...error];
+    if (ids.completed && !equal(ids.completed, graded)) {
+      refuse("completed_ids differs from resolved_ids plus unresolved_ids");
+    }
+    let unknown = [];
+    if (ids.submitted) {
+      if ([...absent].some(id => ids.submitted.has(id)) || !tried.every(id => ids.submitted.has(id))) {
+        refuse("submitted_ids contradicts the other lists");
+      }
+      unknown = [...ids.submitted].filter(id => !named.has(id));
+    }
+    for (const [key, names] of [["completed", graded], ["submitted", tried]]) {
+      const count = get(doc, key + "_instances") ?? null;
+      if (!ids[key] && count && count.value !== names.length) {
+        refuse(`${key}_instances differs from the instances named`);
+      }
+    }
+    const listed = new Set([...named, ...unknown]);
+    const total = get(doc, "total_instances") ?? null;
+    if (total !== null && (!whole(total) || total.value < listed.size)) {
+      refuse("total_instances is smaller than the instances named");
+    }
+    if (!listed.size) refuse("the report names no instance");
+    const notices = [];
+    if (total && total.value !== listed.size) {
+      notices.push(`the report counts ${total.value} instances and names ${listed.size}; the others ` +
+        "cannot be compared.");
+    }
+    const doubted = [...(ids.infra_failure || [])];
+    if (!doubted.every(id => ids.unresolved.has(id) || error.has(id))) {
+      refuse("infra_failure_ids names an instance that did not fail");
+    }
+    const suspected = doubted.filter(id => ids.unresolved.has(id)).length;
+    if (suspected) {
+      notices.push(`the report marks ${suspected} of its fails as possible trouble with the setup.`);
+    }
+    return newSide("SWE-bench", "pass", "resolved or not", [
+      ...[...ids.resolved].map(id => run(id, 1, 1)),
+      ...[...ids.unresolved, ...empty].map(id => run(id, 1, 0)),
+      ...[...error].map(id => run(id, 1, null, "crashed")),
+      ...unknown.map(id => run(id, 1, null, "no grade")),
+    ], {listed, listsAll: total !== null && total.value === listed.size, planned: 1, notices});
+  }
+
+  function skillCreator(doc) {
+    const entries = get(doc, "runs");
+    if (!Array.isArray(entries)) refuse("the benchmark has no list of runs");
+    if (!entries.length) {
+      refuse("the benchmark holds no graded run. Its iteration folder may still hold the grades: " +
+        "give the folder instead");
+    }
+    if (entries.length > MAX_ROWS) refuse(`the benchmark holds more than ${MAX_ROWS} runs`);
+    // A slash stands between a skill and its eval_id, so neither may hold one.
+    const named = value => typeof value === "string" && value !== "" && !value.includes("/") &&
+      Array.from(value).length <= MAX_NAME;
+    const known = value => whole(value) && value.text.replace("-", "").length <= MAX_NAME ?
+      value.text === "-0" ? "0" : value.text : named(value) ? value : null;
+    const seen = new Set();
+    const runs = entries.map((entry, index) => {
+      const where = `runs[${index}]`;
+      if (!isObject(entry)) refuse(`${where} must be an object`);
+      const side = get(entry, "configuration");
+      if (typeof side !== "string" || !side) refuse(`${where}: configuration must be a text`);
+      const number = has(entry, "run_number") ? entry.run_number : new Num("1");
+      if (!whole(number) || !(number.value >= 1 && number.value <= 999999999)) {
+        refuse(`${where}: run_number must be a whole number from 1`);
+      }
+      let test = known(get(entry, "eval_id"));
+      if (test === null) {
+        refuse(`${where}: eval_id must be a number or a text of at most 200 letters without a slash`);
+      }
+      const skill = get(entry, "skill") ?? "";
+      if (skill !== "") {
+        if (!named(skill)) refuse(`${where}: skill must be a short text without a slash`);
+        test = skill + "/" + test;
+      }
+      const result = get(entry, "result");
+      if (!isObject(result)) refuse(`${where}.result must be an object`);
+      const rate = get(result, "pass_rate") ?? null, total = get(result, "total");
+      let grade = null;
+      const none = rate instanceof Num && Number.isNaN(rate.value);
+      if (rate !== null && !none && !(whole(total) && total.value === 0)) {
+        if (!(rate instanceof Num) || !(rate.value >= 0 && rate.value <= 1)) {
+          refuse(`${where}: pass_rate must be a number from 0 to 1`);
+        }
+        grade = rate.value;
+      }
+      const list = get(entry, "expectations");
+      const texts = Array.isArray(list) && list.length ?
+        list.map(item => isObject(item) ? get(item, "text") : null) : null;
+      const check = texts && texts.every(text => typeof text === "string") ?
+        JSON.stringify([...texts].sort(byCodePoint)) : null;
+      const key = JSON.stringify([test, side, number.value]);
+      if (seen.has(key)) refuse("the same eval, configuration and run number appears twice");
+      seen.add(key);
+      return {side, run: run(test, number.value, grade, grade === null ? "no grade" : null, check)};
+    });
+    return {names: [...new Set(runs.map(entry => entry.side))].sort(byCodePoint), read: name =>
+      newSide("skill-creator", "score", "pass rate, a score from 0 to 1",
+        runs.filter(entry => entry.side === name).map(entry => entry.run), {name,
+          notices: ["benchmark.json leaves out runs without a grade; its folder shows them."]})};
+  }
+
+  // The checks of the Python reader that can change a grade, a test or a run. An export that fails
+  // another of its checks is refused by the command and read here.
+  function pluginEval(doc, grade) {
+    const need = (ok, message) => { if (!ok) refuse(message); };
+    need(whole(get(doc, "schemaVersion")) && doc.schemaVersion.value === 1,
+      "schemaVersion must be the integer 1");
+    need(typeof get(doc, "partial") === "boolean", "partial must be a boolean");
+    const version = get(doc, "claudeVersion"), cases = get(doc, "cases");
+    need(typeof version === "string" && version, "claudeVersion must be a non-empty string");
+    const plugins = isObject(get(doc, "suite")) ? get(doc.suite, "plugins") : null;
+    need(Array.isArray(plugins) && plugins.length === 1 && isObject(plugins[0]),
+      "suite.plugins must contain exactly one plugin");
+    const problem = get(plugins[0], "problem") ?? null;
+    need(!["manifest_invalid", "disabled_by_default", "will_not_load"].includes(problem),
+      `plugin did not load: ${problem}`);
+    need(Array.isArray(cases), "cases must be a list");
+    need(cases.length, "cases must not be empty");
+    const all = isObject(get(doc, "aggregates")) ? get(doc.aggregates, "casesTotal") : undefined;
+    need(all === undefined || (whole(all) && all.value === cases.length),
+      "aggregates.casesTotal differs from case count");
+    const digests = new Map();
+    const read = arm => {
+      const runs = [];
+      for (const entry of cases) {
+        const list = get(entry.arms, arm) ?? [];
+        list.forEach((one, index) => runs.push(pluginRun(entry, one, index + 1, arm, grade,
+          digests.get(entry.name))));
+      }
+      const notices = [];
+      if (problem !== null) {
+        notices.push("Notice: " + (["identity_unverified", "archive_not_probed"].includes(problem) ?
+          "plugin problem: " + problem : "plugin reported a problem ARCI does not recognise"));
+      }
+      if (doc.partial) {
+        notices.push("the eval stopped early, so cases that never started may be unlisted.");
+      }
+      return newSide("claude plugin eval", grade || "pass",
+        grade === "score" ? "a weighted score from 0 to 1" : PASS_OR_FAIL, runs, {name: arm, version,
+          listed: new Set(digests.keys()), listsAll: !doc.partial, notices});
+    };
+    let without = false;
+    for (const entry of cases) {
+      need(isObject(entry), "case must be an object");
+      const name = get(entry, "name"), graders = get(entry, "graders"), arms = get(entry, "arms");
+      need(typeof name === "string" && name, "case name must be a non-empty string");
+      need(!digests.has(name), "duplicate case name");
+      need(Array.isArray(graders), "case.graders must be a list");
+      need(isObject(arms), "arms must be an object");
+      for (const arm of ["with", "without"]) {
+        need(Array.isArray(get(arms, arm) ?? []), `${arm} arm must be a list`);
+      }
+      without = without || (get(arms, "without") ?? []).length > 0;
+      const definition = [name];
+      for (const key of ["promptMarkdown", "timeoutSeconds", "maxTurns"]) {
+        need(has(entry, key), `missing case definition field ${key}`);
+        definition.push(entry[key]);
+      }
+      const seen = new Set();
+      for (const grader of graders) {
+        need(isObject(grader), "grader definition must be an object");
+        need(typeof get(grader, "name") === "string", "grader name must be a string");
+        need(!seen.has(grader.name), "duplicate grader definition name");
+        seen.add(grader.name);
+        need(typeof get(grader, "type") === "string" && grader.type, "grader type must be a non-empty string");
+        need(isObject(get(grader, "config")), "grader config must be an object");
+        need(get(grader, "weight") instanceof Num, "grader weight must be a number");
+        definition.push(["name", "type", "weight", "config", "graderMarkdown", "arm"]
+          .filter(key => has(grader, key)).map(key => [key, grader[key]]));
+      }
+      digests.set(name, canonical(definition));
+    }
+    return {names: without ? ["without", "with"] : ["with"], read};
+  }
+  // Text that is equal exactly when two values are, whatever the order of their keys.
+  function canonical(value) {
+    if (value instanceof Num) return "n" + (value.whole ? value.text.replace(/^-0$/, "0") : value.value);
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    if (isObject(value)) {
+      return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonical(value[key]))
+        .join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+  function pluginRun(entry, one, number, arm, grade, check) {
+    const need = (ok, message) => { if (!ok) refuse(message); };
+    need(isObject(one), "run must be an object");
+    const error = get(one, "error");
+    need(error === null || typeof error === "string", "error must be a string or null");
+    if (error !== null || has(one, "aborted")) return run(entry.name, number, null, "crashed", check);
+    const flag = key => {
+      need(typeof get(one, key) === "boolean", `${key} must be a boolean`);
+      return one[key];
+    };
+    const skipped = flag("skippedPaidGraders"), passed = flag("passed");
+    const results = get(one, "graders");
+    need(Array.isArray(results), "run.graders must be a list");
+    const defined = new Map(entry.graders.map(grader => [grader.name, grader]));
+    const seen = new Set(), scored = [];
+    for (const result of results) {
+      need(isObject(result), "grader result must be an object");
+      need(defined.has(get(result, "name")) && !seen.has(result.name), "unknown or duplicate grader result name");
+      seen.add(result.name);
+      const definition = defined.get(result.name);
+      need(typeof get(result, "passed") === "boolean", "passed must be a boolean");
+      need(typeof get(result, "scored") === "boolean", "scored must be a boolean");
+      need(["string", "undefined"].includes(typeof get(result, "explanation")), "grader explanation must be a string");
+      need(get(result, "weight") instanceof Num && result.weight.value === definition.weight.value,
+        "grader weight differs from definition");
+      const withOnly = get(definition, "arm") === "with-only" ||
+        (definition.type === "tool_used" && get(definition.config, "tool") === "Skill");
+      need(result.scored === !(arm === "without" && withOnly),
+        "scored contradicts grader eligibility for this arm");
+      if (result.scored) scored.push([result, definition]);
+    }
+    need(seen.size === defined.size, "missing grader result");
+    const none = () => run(entry.name, number, null, "no grade", check);
+    if (skipped || !scored.length) return none();
+    if (scored.some(([result]) => String(get(result, "explanation") ?? "").startsWith("grader threw:"))) {
+      return none();
+    }
+    let split = false;
+    for (const [result, definition] of scored) {
+      if (["llm", "baseline"].includes(definition.type)) {
+        const votes = get(result, "judgeVotes") ?? [];
+        need(Array.isArray(votes) && votes.length === 3, "scored judge requires three judgeVotes");
+        if (result.passed !== votes.filter(vote => vote === true).length >= 2) split = true;
+      }
+    }
+    if (split) return none();
+    need(passed === scored.every(([result]) => result.passed), "run passed contradicts scored graders");
+    const value = grade === "score" ? scoreOf(get(one, "score"), `the case ${quote(entry.name)}`) : Number(passed);
+    return run(entry.name, number, value, value === null ? "no grade" : null, check);
+  }
+
+  // --- one or two files
+
+  function open(file, grade) {
+    const text = file.text.replace(/^\uFEFF/, "");
+    if (!text.trim()) refuse("the file is empty");
+    const suffix = /\.([a-z]+)$/i.exec(file.name || "")?.[1].toLowerCase();
+    const one = read => ({names: [""], read});
+    if (suffix === "csv") return one(() => neutral(text, "csv", grade));
+    let doc = null, strict = true;
+    if (suffix !== "jsonl" && suffix !== "ndjson") {
+      try {
+        doc = parseJson(text);
+      } catch {
+        strict = false;
+        const rows = text.split("\n").filter(line => line.trim());
+        try {
+          doc = parseJson(text, true);
+        } catch {
+          if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) {
+            refuse(["tsv", "tab", "xls", "xlsx", "ods"].includes(suffix) ?
+              "save the table as a CSV file with commas first" :
+              "the file is not readable JSON. It may be cut off, compressed or a web page");
+          }
+        }
+      }
+    }
+    if (doc === null) return one(() => neutral(text, "jsonl", grade));
+    if (Array.isArray(doc) && isObject(doc[0]) && has(doc[0], "task_id")) {
+      refuse("the file holds one JSON list. Write one object per line and name it .jsonl");
+    }
+    if (isObject(doc)) {
+      if (strict && has(doc, "resolved_ids")) {
+        only(grade, "pass", "a SWE-bench report");
+        return one(() => swebench(doc));
+      }
+      if (strict && has(doc, "schemaVersion") && has(doc, "suite") && has(doc, "cases")) {
+        return pluginEval(doc, grade);
+      }
+      if (has(doc, "runs") && (has(doc, "run_summary") || has(doc, "metadata"))) {
+        only(grade, "score", "skill-creator");
+        return skillCreator(doc);
+      }
+      if ((isObject(get(doc, "results")) && has(doc.results, "results")) || has(doc, "eval") ||
+        has(doc, "task_name")) {
+        refuse("this page does not read Inspect AI, promptfoo or Harbor files. Run arci compare on " +
+          "your computer and open its --json file here");
+      }
+    }
+    return refuse("no reader recognises the file. Open JSONL, CSV or JSON results");
+  }
+  const guarded = (label, action) => {
+    try {
+      return action();
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error;
+      throw Object.assign(new Refusal(`${label}: ${error.message}`, error.ask, error.options), {side: label});
+    }
+  };
+  function choose(names, wanted, option, alone) {
+    if (wanted === null) {
+      if (names.length === 1 && alone) return names[0];
+      refuse(`the file holds these sides: ${names.map(quote).join(", ")}. Say which with ${option} NAME`,
+        "sides", names);
+    }
+    if (!names.includes(wanted)) {
+      refuse(`${option} ${quote(wanted)} is not one of the sides in the file: ${names.map(quote).join(", ")}`,
+        "sides", names);
+    }
+    return wanted;
+  }
+
+  // files: one or two of {name, text}. options: {grade, runs: [old, new], plan, old, new}.
+  function prepare(files, options = {}) {
+    const grade = options.grade ?? null, wanted = [options.old ?? null, options.new ?? null];
+    let sides;
+    if (files.length === 1) {
+      const opened = open(files[0], grade);
+      if (opened.names[0] === "") refuse("give two files: this one holds one side");
+      const known = PAIRS.filter(pair => pair.every(name => opened.names.includes(name)));
+      let names = known.length === 1 ? known[0] : null;
+      if (wanted[0] !== null || wanted[1] !== null) {
+        names = [choose(opened.names, wanted[0], "--old", false),
+          choose(opened.names, wanted[1], "--new", false)];
+      } else if (!names) {
+        refuse(`one file needs two sides whose order is known. It holds: ` +
+          `${opened.names.map(quote).join(", ")}. Say which is which with --old NAME --new NAME, or ` +
+          "give a second file", "sides", opened.names);
+      }
+      if (names[0] === names[1]) refuse("--old and --new name the same side", "sides", opened.names);
+      sides = names.map((name, i) => guarded(["OLD", "NEW"][i], () => opened.read(name)));
+    } else {
+      const both = files.map((file, i) => guarded(["OLD", "NEW"][i], () => open(file, grade)));
+      sides = both.map((opened, i) => guarded(["OLD", "NEW"][i], () => {
+        const option = ["--old", "--new"][i];
+        if (opened.names[0] === "") {
+          if (wanted[i] !== null) refuse(`the file holds one side, so ${option} does not apply`);
+          return opened.read("");
+        }
+        const side = opened.read(choose(opened.names, wanted[i], option, true));
+        return opened.names.length > 1 ? side : {...side, name: null};
+      }));
+    }
+    sides = sides.map((side, i) => ({...side, source: files[files.length === 1 ? 0 : i].text}));
+    let plan = null;
+    if (options.plan) {
+      const bare = file => file.text.replace(/^\uFEFF/, "");
+      if (files.some(file => bare(file) === bare(options.plan))) {
+        refuse("--plan is one of the two results. The list must come from what was planned, because " +
+          "a result cannot show the tests it lost");
+      }
+      plan = guarded("--plan", () => readPlan(options.plan));
+    }
+    return align(sides[0], sides[1], plan, options.runs ?? null);
+  }
+  const compare = (files, options) => describe(prepare(files, options));
+
+  // The runs that count as JSONL texts for the view of single tasks. Scores have no such view.
+  function rows(table) {
+    if (table.old.grade !== "pass") return null;
+    const tests = new Map(table.tests.map(test => [test.name, test]));
+    return ["old", "new"].map((label, i) => table[label].runs.filter(one => {
+      const test = tests.get(one.test);
+      return test && !test[label].missing["different check"] && (one.grade !== null || one.why === "crashed") &&
+        (table.runs === null || one.number <= table.runs[i]);
+    }).map(one => JSON.stringify({task_id: one.test, round: one.number,
+      outcome: one.grade === null ? "error" : one.grade ? "pass" : "fail"})).join("\n"));
+  }
+
+  // --- a document that the command wrote with --json. It is checked for its shape, not recomputed.
+
+  const plain = value => value instanceof Num ? value.value : Array.isArray(value) ? value.map(plain) :
+    isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, plain(item)])) : value;
+  const isText = value => typeof value === "string" && value.length <= 4000;
+  const isPoint = value => typeof value === "number" && Math.abs(value) <= 100.000001;
+  const maybe = check => value => value === null || check(value);
+  const listOf = (check, size) => value => Array.isArray(value) &&
+    (size === undefined || value.length === size) && value.every(item => check(item));
+  const shape = fields => value => isObject(value) &&
+    Object.entries(fields).every(([key, check]) => check(get(value, key)));
+  const isAnswer = value => shape({answer: word => ["better", "worse", "cannot tell"].includes(word),
+    change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))})(value) &&
+    value.answer === (value.range?.[0] > 0 ? "better" : value.range?.[1] < 0 ? "worse" : "cannot tell");
+  const isSide = shape({name: maybe(isText)});
+  const isDocument = shape({
+    old: isSide, new: isSide,
+    arci_version: isText, grade: value => ["pass", "score"].includes(value), plan: shape({tests: Number.isInteger}),
+    lines: value => Array.isArray(value) && value.length > 0 && listOf(shape({name: isText, label: isText, shown: listOf(isText, 3)}))(value),
+    main: isAnswer, undelivered_as_fail: maybe(isAnswer),
+    missing: listOf(shape({test: value => typeof value === "string", side: value => ["old", "new"].includes(value),
+      why: value => WHYS.includes(value), runs: Number.isInteger})),
+    sentences: shape({headline: isText, notes: listOf(isText), remarks: listOf(isText), answer: isText,
+      second: maybe(isText), next: listOf(isText), limits: listOf(isText)}),
+  });
+  function load(text) {
+    let found;
+    try {
+      found = plain(parseJson(text.replace(/^\uFEFF/, "")));
+    } catch {
+      return null;
+    }
+    if (!isObject(found) || typeof get(found, "schema") !== "string" ||
+      !found.schema.startsWith("arci-compare/")) return null;
+    const says = (text, start, word) => text.startsWith(start + word) && /^[ .,]/.test(text.slice((start + word).length));
+    if (found.schema !== "arci-compare/1" || !isDocument(found) ||
+      !says(found.sentences.answer, "Answer: ", found.main.answer) ||
+      (found.sentences.second !== null && (found.undelivered_as_fail === null ||
+        !found.sentences.second.includes(": " + found.undelivered_as_fail.answer)))) {
+      refuse("this is not a complete arci-compare/1 file. Write it again with arci compare --json");
+    }
+    return found;
+  }
+  function readPlan(file) {
+    const text = file.text.replace(/^\uFEFF/, "");
+    if (!text.trim()) refuse("the file is empty");
+    const suffix = /\.([a-z]+)$/i.exec(file.name || "")?.[1].toLowerCase();
+    const names = suffix === "csv" ? rowsOf(text, "csv").map(([, row]) => row.task_id) :
+      suffix === "jsonl" || suffix === "ndjson" ? rowsOf(text, "jsonl").map(([, row]) => get(row, "task_id")) :
+        text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/).map(line => line.trim()).filter(Boolean);
+    if (!names.every(name => typeof name === "string" && name.trim())) refuse("every row needs a task_id");
+    if (!names.length || names.length > MAX_ROWS) refuse("--plan must name between 1 and 100,000 tests");
+    return [...new Set(names)];
+  }
+
+  return {Refusal, compare, describe, limits: {maxBytes: MAX_BYTES}, load, lower, prepare, rangeText, rows};
+})();
+
+// Shows the answer of second-opinion.js. Text from files only ever enters text nodes.
+const ArciOpinion = (() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, cls) => {
+    const element = document.createElement(tag);
+    if (cls) element.className = cls;
+    if (text != null) element.textContent = text;
+    return element;
+  };
+  const plural = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
+  const capital = text => text[0].toUpperCase() + text.slice(1);
+  const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
+  const listed = 200;
+  let opened = null, choices = {}, asked = 0, activate;
+
+  async function decode(file) {
+    try {
+      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
+    } catch {
+      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
+    }
+  }
+
+  // The first sentence is the answer. The rest explains it.
+  function split(answer) {
+    const text = answer.replace(/^Answer: /, ""), at = text.indexOf(". ");
+    return at < 0 ? [capital(text), ""] : [capital(text.slice(0, at)), text.slice(at + 2)];
+  }
+
+  function evaluate(files, options) {
+    const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
+    let comparison = null;
+    // The view of single tasks needs a known plan and the same rounds on both sides. The answer does not.
+    if (rows && table.runs) {
+      try { comparison = withPlanned(ArciData.compare(...rows), table); } catch { comparison = null; }
+    }
+    return {answer: ArciCompare.describe(table), comparison};
+  }
+  // Planned tests that ran on neither side belong in the view too, as incomplete. Changed tests do
+  // not: they have grades that cannot be compared, and the panel lists them.
+  function withPlanned(c, table) {
+    if (table.runs.some(runs => runs !== c.roundCount)) return null;
+    const seen = new Set(c.tasks.map(task => task.id)), n = c.roundCount;
+    const differs = test => test.old.missing["different check"] || test.new.missing["different check"];
+    const lost = table.tests.filter(test => !seen.has(test.name) && !differs(test)).map(({name}) => ({
+      id: name, old: Array(n).fill(null), new: Array(n).fill(null), losses: 0, wins: 0, ties: 0, errors: n,
+      oldPass: 0, newPass: 0, oldMissing: n, newMissing: n, oldErrors: 0, newErrors: 0}));
+    if (!lost.length) return c;
+    const more = lost.length * n;
+    return {...c, tasks: [...c.tasks, ...lost].sort((a, b) => a.id < b.id ? -1 : 1), taskCount: c.taskCount + lost.length,
+      pairs: c.pairs + more, errors: c.errors + more, oldMissing: c.oldMissing + more, newMissing: c.newMissing + more,
+      oldRate: null, newRate: null, loss: null};
+  }
+
+  // --- the import dialog: ask what the command would ask
+
+  function ask(refusal) {
+    // A choice that was made stays in sight, so it can be changed when the next file refuses it.
+    const grade = refusal.ask === "grade" || !!$("askGrade").value, sides = refusal.ask === "sides";
+    $("ask").hidden = !grade && !sides && !$("askOld").value && !$("askNew").value;
+    $("askGrade").closest("label").hidden = !grade;
+    for (const [id, side] of [["askOld", "OLD"], ["askNew", "NEW"]]) {
+      const here = sides && (!refusal.side || refusal.side === side);
+      if (here) $(id).replaceChildren(new Option("Choose", ""), ...refusal.options.map(name => new Option(name, name)));
+      $(id).closest("label").hidden = !here && !$(id).value;
+    }
+    [...$("ask").querySelectorAll("label:not([hidden]) select")].find(select => !select.value)?.focus();
+  }
+  function forget() {
+    $("ask").hidden = true;
+    for (const id of ["askGrade", "askOld", "askNew"]) {
+      if (id !== "askGrade") $(id).replaceChildren(new Option("Choose", ""));
+      $(id).value = "";
+      $(id).closest("label").hidden = true;
+    }
+  }
+  function open(files) {
+    const saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
+    if (saved) {
+      opened = null;
+      forgetPlan();
+      return {answer: saved, comparison: null};
+    }
+    const options = {grade: $("askGrade").value || null, old: $("askOld").value || null, new: $("askNew").value || null};
+    try {
+      const result = evaluate(files, options);
+      opened = files;
+      choices = options;
+      forgetPlan();
+      return result;
+    } catch (error) {
+      if (error instanceof ArciCompare.Refusal) {
+        ask(error);
+        throw new Error(capital(error.message) + ".");
+      }
+      throw error;
+    }
+  }
+
+  // --- the panel
+
+  function chart(answer) {
+    const rows = [[answer.main, answer.missing.length ? "Range, missing grades left open" : "Range"]];
+    if (answer.sentences.second) rows.push([answer.undelivered_as_fail, "Range, crashed or absent counts as fail"]);
+    const drawn = rows.filter(([part]) => part.range);
+    $("opChart").hidden = !drawn.length;
+    if (!drawn.length) return;
+    const most = Math.max(...drawn.flatMap(([part]) => [...part.range, ...part.change].map(Math.abs)));
+    const reach = [2, 5, 10, 20, 30, 40, 60, 80, 100].find(size => size >= most) ?? 100;
+    const place = value => 50 + 50 * value / reach;
+    const scale = make("div", null, "opScale");
+    scale.setAttribute("aria-hidden", "true");
+    scale.append(make("span", "NEW behind"), make("span", "No change"), make("span", "NEW ahead"));
+    $("opChart").replaceChildren(scale, ...drawn.map(([part, name]) => {
+      const row = make("div", null, "opRow " + part.answer.replace(" ", "-")), track = make("div", null, "opTrack");
+      const [low, high] = part.range.map(place), [from, to] = part.change.map(place);
+      const line = make("i", null, "opLine"), span = make("i", null, "opSpan");
+      line.style.left = low + "%";
+      line.style.width = high - low + "%";
+      span.style.left = (from + to) / 2 + "%";
+      span.style.width = to - from + "%";
+      const text = make("b", ArciCompare.rangeText(part.range.map(value => value / 100), part.answer));
+      // Under its range, and moved only as far as it must be to stay inside.
+      const half = text.textContent.length * .25 + "em";
+      text.style.left = `clamp(${half}, ${(low + high) / 2}%, 100% - ${half})`;
+      track.append(line, span, text);
+      row.append(make("span", name), track);
+      return row;
+    }));
+    const open = drawn.some(([part]) => part.change[1] > part.change[0]);
+    const key = make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
+      " Thin: with luck included, 95%. In points.");
+    key.setAttribute("aria-hidden", "true");
+    $("opChart").append(key);
+  }
+
+  function missing(answer) {
+    const groups = new Map();
+    for (const {test, side, why, runs} of answer.missing) {
+      const name = why === "different check" ? "Different task or check" : causes[why] + " in " + side.toUpperCase();
+      if (!groups.has(name)) groups.set(name, new Map());
+      const tests = groups.get(name);
+      tests.set(test, Math.max(runs, tests.get(test) || 0));
+    }
+    $("opMissing").hidden = !groups.size;
+    $("opMissing").open = false;
+    const [summary, body] = $("opMissing").children;
+    summary.textContent = "See the tests with missing grades";
+    body.replaceChildren(...[...groups].map(([name, tests]) => {
+      const part = make("p"), names = [...tests];
+      part.append(make("b", `${name}: `));
+      names.slice(0, listed).forEach(([test, runs], i) => {
+        part.append(i ? ", " : "", make("bdi", test), runs > 1 ? ` (${runs} runs)` : "");
+      });
+      if (names.length > listed) part.append(` and ${names.length - listed} more`);
+      return part;
+    }));
+  }
+
+  const fill = (id, lines) => {
+    $(id).replaceChildren(...lines.map(line => make("li", line)));
+    $(id).hidden = !lines.length;
+  };
+  function show(answer, local, tasks) {
+    const panel = $("opinion"), {sentences, main} = answer ?? {sentences: null, main: null};
+    panel.hidden = !answer;
+    // Nothing of the previous file stays behind, not even hidden.
+    for (const part of [$("opWord"), $("opFrom"), $("opText"), $("opSecond"), $("opGrade"), $("opSides"), $("opChart"), $("opLines").tBodies[0],
+      $("opNotes"), $("opNext"), $("opLimits"), $("opMissing").lastElementChild, $("opError")]) part.replaceChildren();
+    if (!answer) return;
+    panel.dataset.answer = main.answer;
+    const [word, rest] = split(sentences.answer);
+    $("opWord").textContent = word;
+    panel.classList.toggle("short", word.length < 18);
+    $("opText").textContent = rest;
+    $("opSecond").textContent = sentences.second || "";
+    $("opSecond").hidden = !sentences.second;
+    $("opGrade").textContent = sentences.headline;
+    // One file can hold both sides. Then the reader did not choose which is OLD, so say it.
+    const sides = [["OLD", answer.old.name], ["NEW", answer.new.name]].filter(([, name]) => name !== null);
+    sides.forEach(([label, name], i) => $("opSides").append(i ? ", " : "", label + " is ", make("bdi", name)));
+    if (sides.length) $("opSides").append(".");
+    $("opSides").hidden = !sides.length;
+    panel.querySelector(".opAsk").hidden = local;
+    chart(answer);
+    $("opKind").textContent = answer.grade === "pass" ? "Passed" : "Average score";
+    $("opLines").tBodies[0].replaceChildren(...answer.lines.map(line => {
+      const row = make("tr"), name = make("th", line.label);
+      name.scope = "row";
+      row.append(name, ...line.shown.map(text => {
+        const cell = make("td"), parts = text.split("  ");
+        cell.append(...parts.map(part => make("span", part)));
+        return cell;
+      }));
+      return row;
+    }));
+    const imported = local && !opened;
+    $("opFrom").textContent = imported ? "Imported answer, not checked. This page shows what the file says and did not compute it." : "";
+    $("opFrom").hidden = !imported;
+    const changed = new Set(answer.missing.filter(({why}) => why === "different check").map(({test}) => test)).size;
+    const view = !local || imported || answer.grade !== "pass" ? [] :
+      !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
+      !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
+        changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
+    fill("opNotes", [...sentences.notes, ...sentences.remarks, ...view]);
+    fill("opNext", sentences.next);
+    fill("opLimits", sentences.limits);
+    missing(answer);
+    $("opPlan").hidden = !local || !opened;
+    $("opPlan").open = local && main.reason === "planned runs unknown";
+    // The example shows its tasks first. With real files the answer comes first.
+    const map = panel.parentNode.querySelector(".comparison");
+    if (local) map.before(panel); else map.after(panel);
+    panel.parentNode.classList.toggle("answerOnly", false);
+  }
+
+  async function again() {
+    const turn = ++asked;
+    $("opError").textContent = "";
+    try {
+      const typed = $("opRuns").value.trim(), runs = /^(\d{1,9})(?:\s*,\s*(\d{1,9}))?$/.exec(typed);
+      if (typed && !(runs && Number(runs[1]) && Number(runs[2] ?? 1))) {
+        throw new Error("Runs per test must be a whole number from 1, or two numbers for OLD,NEW.");
+      }
+      const file = $("opTests").files[0], files = opened;
+      if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
+      const plan = file ? {name: file.name, text: await decode(file)} : null;
+      if (turn !== asked || files !== opened || !files) return;
+      const options = {...choices, plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
+      const result = evaluate(files, options);
+      activate(result.comparison, null, true, false, result.answer);
+      $("opPlan").open = true;
+      $("opinion").focus({preventScroll: true});
+      $("opinion").scrollIntoView();
+    } catch (error) {
+      if (turn === asked) $("opError").textContent = error instanceof ArciCompare.Refusal ? capital(error.message) + "." : error.message;
+    }
+  }
+
+  // The aggregate lines for exports. They hold counts only, never a name from a file.
+  function summary(answer) {
+    const {main, sentences} = answer, [word, rest] = split(sentences.answer);
+    // The tests and runs that the answer is about, not whatever else the files hold.
+    const line = answer.lines.find(({name}) => name === "shared") ?? answer.lines[0];
+    const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
+    const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
+    // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
+    if (!opened) return {title: capital(main.answer), score: "Imported answer, not checked by the page that exported it",
+      counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+    const lost = answer.missing.reduce((all, {runs}) => all + runs, 0);
+    return {
+      title: word.split(",")[0],
+      // Two rates over different tests would look like progress. Then only the range speaks.
+      score: lost ? `${plural(lost, "grade")} missing.` + (main.range ? " Each was tried both ways." : "") :
+        `OLD ${line.shown[0]}   →   NEW ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
+      counts: range, detail: sentences.headline, scope,
+      notes: [rest, sentences.second, ...sentences.remarks, "Next: " + sentences.next.join(" "), ...sentences.limits].filter(Boolean),
+    };
+  }
+
+  function example(comparison) {
+    opened = null;
+    const text = side => comparison.tasks.flatMap(task => task[side].map((outcome, i) =>
+      JSON.stringify({task_id: task.id, round: i + 1, outcome}))).join("\n");
+    return ArciCompare.compare([{name: "old.jsonl", text: text("old")}, {name: "new.jsonl", text: text("new")}]);
+  }
+  function forgetPlan() {
+    asked++;
+    $("opRuns").value = $("opTests").value = "";
+    $("opTests").nextElementSibling.textContent = "Choose a list, one name per line";
+  }
+  function clear() {
+    opened = null;
+    choices = {};
+    forgetPlan();
+    forget();
+  }
+  function init(callback) {
+    activate = callback;
+    $("opAgain").onclick = again;
+    $("opRuns").onkeydown = event => { if (event.key === "Enter") again(); };
+    $("opTests").onchange = () => {
+      $("opTests").nextElementSibling.textContent = $("opTests").files[0]?.name || "Choose a list, one name per line";
+    };
+    clear();
+  }
+  return {clear, decode, example, forget, init, open, show, summary};
 })();
 
 // User-supplied strings go through text nodes. History only stores fixed public paths.
@@ -3645,8 +5327,8 @@ const ArciOnboarding = (() => {
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
     (c.errors ? ` · ${c.errors} incomplete` : "");
-  const coverage = c => `Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
-  let comparison, record, local, names, counts, filter, page;
+  const coverage = c => `The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
   const choices = new WeakMap();
   const pageSize = 24;
@@ -3775,7 +5457,7 @@ const ArciOnboarding = (() => {
     set("invLead", text + (failed ? " Required tasks come from the current Switch worksheet." : ""));
     set("invNote", (sensitive ? sensitive + " of " + counts.changed +
       " changed task scores could become ties after a single grade correction on each affected task. " : "") +
-      "These observations do not establish regressions.");
+      "This list says where to look first. The answer is about the average.");
     $("invActions").hidden = $("invHint").hidden = !!c.errors;
   }
 
@@ -3937,7 +5619,7 @@ const ArciOnboarding = (() => {
     $("intro").hidden = local;
     $("coverage").hidden = !local;
     set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
-      " This comparison has no statistical verdict.") : "");
+      "") : "");
     $("models").hidden = !!c.errors;
     for (const label of document.querySelectorAll("#models small")) label.hidden = local;
     set("baseName", names[0]);
@@ -4003,8 +5685,9 @@ const ArciOnboarding = (() => {
   const hosted = site && /^https?:$/.test(location.protocol);
 
   function view(key, focus = true, push = false) {
+    const asked = key;
     if (key === "replay" && !record) key = "overview";
-    if (!comparison && (key === "overview" || key === "switch")) key = "replay";
+    if (!comparison && (key === "overview" || key === "switch")) key = opinion ? "overview" : "replay";
     const story = site && stories.includes(key);
     const active = story ? "switch" : key === "replay" ? "overview" : key;
     if (key === "overview" && comparison) {
@@ -4018,6 +5701,7 @@ const ArciOnboarding = (() => {
     for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
     set("shareLabel", local ? "Export" : "Share demo");
     $("shareLabel").closest("button").hidden = story || key === "plan";
+    $("overview").classList.toggle("answerOnly", !comparison);
     $("shareLabel").closest("button").disabled = false;
     if (key === "switch") ArciSwitch.enableBrief();
     for (const tab of document.querySelectorAll("nav button")) {
@@ -4033,6 +5717,8 @@ const ArciOnboarding = (() => {
       const target = hosted ? path : "#" + key;
       if (push && target !== (hosted ? location.pathname + location.search + location.hash : location.hash)) {
         history.pushState(null, "", target);
+      } else if (!push && hosted && key !== asked) {
+        history.replaceState(null, "", target);
       }
     }
     if (focus) {
@@ -4043,8 +5729,9 @@ const ArciOnboarding = (() => {
       else anchor.scrollIntoView({block:"start"});
     }
   }
-  function activate(c, r, privateMode, focus = true) {
+  function activate(c, r, privateMode, focus = true, answer = null) {
     comparison = c;
+    opinion = answer;
     record = r;
     local = privateMode;
     selection = ArciInvestigation.selection(c, !local);
@@ -4061,7 +5748,7 @@ const ArciOnboarding = (() => {
     }
     $("contrast").hidden = local;
     $("contrast").open = false;
-    names = local ? ["Baseline", "Candidate"] : ["Support A", "Support B"];
+    names = local ? ["Old version", "New version"] : ["Support A", "Support B"];
     $("local").hidden = !local;
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
     if (site) {
@@ -4074,7 +5761,7 @@ const ArciOnboarding = (() => {
         (button.dataset.view === "replay" && !r);
       if (button.dataset.view === "switch") {
         button.disabled = !c;
-        button.title = c ? "" : "Open two complete runs to estimate costs";
+        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides";
       }
     }
     $("find").value = "";
@@ -4082,7 +5769,8 @@ const ArciOnboarding = (() => {
       "readout", "printout", "recordNote", "recordTitle", "explanation", "round"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
-    ArciPlan.setTasks((c || r).taskCount, local, !!c?.errors);
+    ArciOpinion.show(answer, local, c);
+    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);
     const stayInSwitch = local && c && !$("switch").hidden;
     ArciSwitch.reset(c, local);
     ArciRecheck.update(null, new Set());
@@ -4091,8 +5779,8 @@ const ArciOnboarding = (() => {
       investigate(ArciSwitch.requiredTasks(c));
       syncSelection();
     }
-    ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
-    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);
+    ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null, answer});
+    view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);
   }
 
   let single = false, ticket = 0;
@@ -4103,13 +5791,14 @@ const ArciOnboarding = (() => {
     set("importError", "");
     for (const input of inputs) {
       input.value = "";
-      input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "JSONL");
+      input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "a file");
     }
+    ArciOpinion.forget();
   }
   function mode(one) {
     single = one;
     clearFiles();
-    $("inputs").hidden = one;
+    $("inputs").hidden = $("help").hidden = one;
     $("single").hidden = !one;
     $("two").setAttribute("aria-pressed", String(!one));
     $("one").setAttribute("aria-pressed", String(one));
@@ -4117,12 +5806,14 @@ const ArciOnboarding = (() => {
   }
   $("two").onclick = () => mode(false);
   $("one").onclick = () => mode(true);
-  $("importer").onclose = clearFiles;
+  // The event comes a moment after closing. By then the dialog can be open again with new files.
+  $("importer").onclose = () => { if (!$("importer").open) clearFiles(); };
   for (const input of inputs) {
     input.onchange = () => {
       ticket++;
       $("openFile").disabled = false;
       input.nextElementSibling.textContent = input.files[0]?.name || "Select a file";
+      ArciOpinion.forget();
       set("importError", "");
     };
   }
@@ -4132,22 +5823,27 @@ const ArciOnboarding = (() => {
   });
   async function read(id) {
     const file = $(id).files[0];
-    if (!file) throw new Error(single ? "Select a decision JSON file." : "Select both JSONL files.");
-    if (file.size > ArciData.limits.maxBytes) throw new Error("Each file must be 8 MiB or smaller.");
-    try {
-      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
-    } catch {
-      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
-    }
+    if (!file) throw new Error(single ? "Select a decision JSON file." : "Select your result files.");
+    const {maxBytes} = (single ? ArciData : ArciCompare).limits;
+    if (file.size > maxBytes) throw new Error(`Each file must be ${maxBytes / 1048576} MiB or smaller.`);
+    return ArciOpinion.decode(file);
   }
   $("openFile").onclick = async () => {
     const pending = ++ticket;
     $("openFile").disabled = true;
     try {
-      const files = single ? [await read("recordFile")] : await Promise.all([read("oldFile"), read("newFile")]);
+      const chosen = single ? ["recordFile"] : ["oldFile", "newFile"].filter(id => $(id).files[0]);
+      const files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
+        ({text: await read(id), name: $(id).files[0].name})));
       if (ticket !== pending || !$("importer").open) return;
-      if (single) activate(null, ArciData.inspect(files[0]), true);
-      else activate(ArciData.compare(...files), null, true);
+      if (single) {
+        const decision = ArciData.inspect(files[0].text);
+        ArciOpinion.clear();
+        activate(null, decision, true);
+      } else {
+        const opened = ArciOpinion.open(files);
+        activate(opened.comparison, null, true, true, opened.answer);
+      }
       $("importer").close();
       $("main").focus({preventScroll: true});
     } catch (error) {
@@ -4157,10 +5853,13 @@ const ArciOnboarding = (() => {
     }
   };
   ArciOnboarding.init();
+  ArciOpinion.init(activate);
   function demo(focus = true) {
     clearFiles();
+    ArciOpinion.clear();
     if (site) SwitchSite.reset();
-    activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, focus);
+    activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, focus,
+      ArciOpinion.example(Demo.comparison));
   }
   const go = key => view(key, true, true);
   $("home").onclick = () => go("overview");

@@ -44,6 +44,12 @@ One file is enough when it holds both sides. For a skill or plugin, OLD is the s
 
 ARCI tells the formats apart by their content. `--from` names one yourself.
 
+**In your browser.** [ARCI Compare](https://arcievals.com/compare/) gives the same answer without an installation. For pass or fail with the same runs on both sides, it also shows every task that changed. It reads the first four kinds of files in the table, and your files stay on your computer. For folders and the other tools, let the command write its answer and open that file there:
+
+```sh
+arci compare jobs/old jobs/new --json answer.json
+```
+
 ## What counts
 
 **Tests.** Every test that is in either file, or in the list that a file carries. A test that is missing from both files leaves no trace, so give the planned tests when you have them:

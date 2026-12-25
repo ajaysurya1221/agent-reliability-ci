@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {build} from "./build.mjs";
+import {checkAnswer} from "./tests/answer-checks.mjs";
 
 assert(process.argv[2], "Usage: node compare/browser-checks.mjs <staged directory>");
 const file = path => pathToFileURL(resolve(process.argv[2], path));
@@ -637,16 +638,18 @@ try {
       noVerdict: [...document.querySelectorAll("[data-view=replay]")].every(b => b.hidden)
     };
   });
-  assert.match(result.duplicate,/repeats a task/);
+  assert.match(result.duplicate,/a test appears twice/);
   assert.match(result.incomplete,/1 of 3 pairs/);
   assert.equal(result.tasks,"3");
   assert(result.noPublicTools && result.noVerdict && !result.injected && result.link === null);
   assert.equal(result.url,index.href);
   assert.doesNotMatch(result.summary,/canary|https?:/);
-  assert.match(result.summary,/withheld/);
+  assert.match(result.summary,/^ARCI · Comparison report\s*Cannot tell/);
   const pdf = await page.send("Page.printToPDF");
   assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
   await switchImports(page);
+  await page.goto(index.href);
+  await checkAnswer(page);
   await investigationJourney(page);
   await siteJourney(page);
   await sessionJourney(page);

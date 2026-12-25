@@ -6,7 +6,8 @@ const ArciShare = (() => {
   const url = "https://arci-switch.pages.dev/";
   const reproduction = "cd compare/fixture/support\narci verdict rule.yaml --baseline baseline.jsonl --candidate candidate.jsonl --json replay.json";
   const pairs = c => `${c.losses} losses · ${c.wins} gains · ${c.ties} ties · ${c.errors} incomplete`;
-  function summary({comparison: c, record: r, local, counts}) {
+  function summary({comparison: c, record: r, local, counts, answer}) {
+    if (local && answer) return ArciOpinion.summary(answer);
     if (!c) return {
       title: "Recorded verdict · " + r.verdict,
       score: `${r.pairs} pairs evaluated · ${r.taskCount} tasks`,
@@ -33,7 +34,7 @@ const ArciShare = (() => {
         (counts.errors ? " · " + counts.errors + " incomplete" : ""),
       detail: `${c.pairs} pairs · ${pairs(c)}`,
       scope: c.errors ? "Incomplete tasks excluded from changes. Descriptive comparison." :
-        "Observed differences alone do not establish a regression.",
+        "A single task can change by luck.",
       notes
     };
   }

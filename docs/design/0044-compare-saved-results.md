@@ -136,6 +136,11 @@ one table, `bounds.py` computes the range, `answer.py` decides and writes the an
 and the limits, `report.py` writes the first line, the remarks, text, Markdown and `arci-compare/1`
 JSON, `cli.py` is the command.
 
+`compare/second-opinion.js` is the same engine for the Compare page, with readers for JSONL, CSV,
+skill-creator, `claude plugin eval` and SWE-bench. Both must give the same words, and the same numbers
+to 0.000000001, on the whole files in `tests/unit/compare/vectors.json`. A page cannot read a folder,
+so skill-creator folders and Harbor jobs reach it through the command's `--json` file.
+
 New readers: `importers/swebench.py` and `importers/skill_creator.py`. `importers/detect.py` tells the
 formats apart by their content. Three existing readers accept incomplete files when the caller asks:
 partial plugin evals and uneven runs, Inspect logs that were cancelled or ended with an error, and

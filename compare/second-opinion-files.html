@@ -1,0 +1,8 @@
+<p>If one file holds both versions, such as a skill-creator <code>benchmark.json</code>, choose that file alone.</p>
+  <div id="files"><label>Old version<input id="oldFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label><label>New version<input id="newFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label></div>
+  <fieldset id="ask" hidden>
+   <legend>The files leave a choice to you</legend>
+   <label>Grade (--grade)<select id="askGrade"><option value="">Choose</option><option value="pass">Pass or fail</option><option value="score">Score from 0 to 1</option></select></label>
+   <label>OLD is (--old)<select id="askOld"><option value="">Choose</option></select></label>
+   <label>NEW is (--new)<select id="askNew"><option value="">Choose</option></select></label>
+  </fieldset>

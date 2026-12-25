@@ -10,6 +10,10 @@
   results, and it is not a release gate. [Recipe](docs/recipes/compare.md),
   [design record 0044](docs/design/0044-compare-saved-results.md),
   [how it was tested](docs/results/compare-check.md)
+- [ARCI Compare](https://arcievals.com/compare/) gives the same answer in the browser, word for word:
+  the range against "no change", the tests with missing grades and the next step, above the view of
+  single tasks. It now opens CSV, SWE-bench, skill-creator and Claude plugin eval files next to
+  JSONL, asks what the command would ask, and opens the command's `--json` file for all other tools.
 - `arci convert` reads a Claude plugin eval in which a run crashed before Claude answered. Such a
   run has no grader results and no trace path, and one of them made the whole file unreadable. It
   is now an `error` row. `arci check-change` still refuses such a file.

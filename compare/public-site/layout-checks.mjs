@@ -1,5 +1,6 @@
 // No text may overlap other text, lie under something, be cut off or run off the screen, at any window size.
 import assert from "node:assert/strict";
+import {openFiles, vector} from "../tests/answer-checks.mjs";
 
 // 1265 by 551 is what a common 1920 by 1080 laptop leaves for a page at 150% scaling.
 const sizes = [[320,640],[345,700],[390,760],[480,800],[700,900],[820,1100],[1024,768],[1180,800],[1200,700],[1265,551],[1366,650],[1536,730],[1920,960],[2560,1300]];
@@ -71,6 +72,12 @@ export function wrong(covers, inside = document.body) {
   return [...problems];
 }
 
+// The Compare page with real files: the answer, every part opened, and the dialog when it asks.
+const opened = [
+  ["the example"], ["better whatever is missing"], ["uneven runs"], ["skill-creator, public file 1"], ["names that need care"],
+  ["two grades, no choice", "importer"], ["skill-creator, unknown sides", "importer"]
+].map(([name, inside]) => ({name, inside, files:vector(name).files}));
+
 // Every recorded failure of the home page fits, its curves meet its lines, and the buttons stay where they are.
 function failures(wrong) {
   const problems = [], step = document.querySelector(".step"), places = new Set(), wide = innerWidth >= 1180;
@@ -121,6 +128,16 @@ export async function checkLayout(browser, origin, routes) {
         } else {
           add(await page.evaluate("0, (() => { const closed = [...document.querySelectorAll('details:not([open])')]; closed.forEach(e => e.open = true); const found = (" + wrong + ")(true); closed.forEach(e => e.open = false); return found; })()"));
           views++;
+        }
+        if (route === "/compare/") {
+          for (const {name, inside, files} of opened) {
+            await page.evaluate(openFiles, files);
+            const found = await page.evaluate("0, (() => { const inside = document.getElementById(" + JSON.stringify(inside || "") + ") || document.body; const closed = [...inside.querySelectorAll('details:not([open])')]; closed.forEach(e => e.open = true); const found = (" + wrong + ")(true, inside); closed.forEach(e => e.open = false); return found; })()");
+            add(found.map(text => name + ": " + text));
+            views++;
+            if (inside) await page.key("Escape");
+          }
+          await page.evaluate(() => document.querySelector("#local [data-action=demo]").click());
         }
       }
     }
