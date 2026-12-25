@@ -61,7 +61,7 @@
 </div>
 
 <section class="night" id="broke">
-  <div class="hd"><h2 id="real-test">What broke in this test</h2><p class="lead">26 task runs passed with the old version and failed with the new one. Pick one to see the recorded steps. On your own agent, <code>check-change</code> reports the losses task by task. These steps come from the full recording of our study.</p></div>
+  <div class="hd"><h2 id="real-test">What broke in this test</h2><p class="lead">In 26 of 96 pairs of runs, the old version passed and the new one failed. Pick one to see the recorded steps. They come from the full recording of our study. For your own agent, <code>check-change</code> reports the losses task by task, not the steps inside them.</p></div>
   <div class="dots" id="dots"></div>
   <p class="reason" id="reason"></p>
   <div class="fork"><div><p class="ask" id="ask"></p><p class="cond" id="cond"></p></div>
@@ -71,7 +71,7 @@
 </section>
 
 <section id="setup">
-  <div class="hd"><h2>Set up a test</h2><p class="lead">ARCI runs on your own macOS or Linux machine with Python 3.11 or newer, without an account. On Windows, you can <a href="/compare/">compare two result files</a> in the browser.</p></div>
+  <div class="hd"><h2>Set up a test</h2><p class="lead">ARCI runs on your own macOS or Linux machine with Python 3.11 or newer, without an account. On Windows, <code>arci compare</code> works too, and so does <a href="/compare/">the same comparison in the browser</a>.</p></div>
   <button class="share" type="button" id="share" hidden>Send this page to your computer</button>
   <h3 class="part" id="try">First, try the example</h3>
   <div class="demo"><div><pre id="ex">pip install agent-reliability-ci
@@ -83,7 +83,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
   <h3 class="part">Then, test your own agent</h3>
   <form class="fill" id="form">I changed the <select id="what" aria-label="What you changed"><option>prompt</option><option>model</option><option>code</option></select> of my agent. I test it with <select id="tool" aria-label="Test tool"></select> on <input id="tasks" type="number" min="1" max="5000" value="20" inputmode="numeric" aria-label="Number of tasks"> tasks, and it passes about <input id="rate" type="number" min="1" max="100" value="95" inputmode="numeric" aria-label="Pass rate today, in 100"> in 100. The pass rate may drop by at most <input id="drop" type="number" min="1" max="50" value="10" inputmode="numeric" aria-label="Largest drop you accept, in points"> points. If it is still unclear after <input id="rounds" type="number" min="1" max="500" value="20" inputmode="numeric" aria-label="Most rounds to run"> rounds, give up.</form>
   <div class="make">
-    <div class="cmd"><div class="code" id="cmd"></div><p class="must" id="must"></p><p class="must judge" id="judge">Does an AI judge grade your tests? <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks.</a> Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a ship.</p><div class="bar"><p>The green parts are yours to edit here. Run it in your project folder, the one that contains <span id="here"></span>. Leave {out} as it is: ARCI fills in the file name. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md">Full guide</a></p><button class="btn" type="button" id="copy">Copy</button></div></div>
+    <div class="cmd"><div class="code" id="cmd"></div><p class="must" id="must"></p><p class="must judge" id="judge">Does an AI judge grade your tests? <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks.</a> Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p><div class="bar"><p>The green parts are yours to edit here. Run it in your project folder, the one that contains <span id="here"></span>. Leave {out} as it is: ARCI fills in the file name. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md">Full guide</a></p><button class="btn" type="button" id="copy">Copy</button></div></div>
     <div class="look"><div class="pane"><canvas id="pl" aria-hidden="true"></canvas><svg id="plan" role="img"></svg></div><div><p class="cap" id="feas" aria-live="polite"></p><p class="cost" id="cost"></p></div></div>
   </div>
 </section>
@@ -92,7 +92,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
   <div class="hd"><h2 id="how">What each answer does in a pull request</h2><p class="lead">Add the <a href="https://github.com/ajaysurya1221/agent-reliability-ci#check-every-pull-request">ARCI GitHub Action</a>, and the answer becomes a check that people see before they merge.</p></div>
   <div class="three">
     <div><canvas id="c1" aria-hidden="true"></canvas><h3>Ship</h3><p>The new version is not worse by more than you accept. It can still be a little worse, or fail one task every time.</p><p>The check passes. ARCI prints <code>PASS</code>, exit code 0.</p></div>
-    <div><canvas id="c3" aria-hidden="true"></canvas><h3>Can’t tell yet</h3><p>The rounds or your budget ran out before the evidence was clear. Start a new test with more tasks or more rounds.</p><p>The check fails, unless you choose to let it through. ARCI prints <code>INCONCLUSIVE</code>, exit code 2.</p></div>
+    <div><canvas id="c3" aria-hidden="true"></canvas><h3>Can’t tell yet</h3><p>The rounds or your budget ran out before the evidence was clear. Plan one new test with more tasks or more rounds. Repeating a test until it passes makes a wrong “Ship” likelier.</p><p>The check fails, unless you choose to let it through. ARCI prints <code>INCONCLUSIVE</code>, exit code 2.</p></div>
     <div><canvas id="c2" aria-hidden="true"></canvas><h3>Stop</h3><p>The new version is worse by more than you accept. Fix it, or keep the old one.</p><p>The check fails. ARCI prints <code>BLOCK</code>, exit code 1.</p></div>
   </div>
   <p class="also"><b>If your test command crashes or leaves no valid results, or too many pairs of runs have an error,</b> the check fails and ARCI prints <code>ERROR</code>, exit code 3. Fix that before you read any score.</p>
@@ -101,7 +101,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
 <section id="limits">
   <h2>How far to trust it</h2>
   <div class="lim">
-    <div><h3>A wrong answer is unlikely, not impossible</h3><p>The chance of a wrong stop is at most 1 in 40 per test, and the same for a wrong ship. That needs conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
+    <div><h3>A wrong answer is unlikely, not impossible</h3><p>With the default settings, a whole test has at most a 1 in 40 chance of a wrong stop, and the same for a wrong ship. This holds only under conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>
     <div><h3>An average can hide one broken task</h3><p>Give any task that must never fail its own separate test.</p></div>
     <div><h3>It trusts your grading</h3><p>If your tests or your AI judge mark an answer wrongly, ARCI can be wrong too.</p></div>

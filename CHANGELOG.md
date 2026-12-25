@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
+  as a list of numbers when tests are named by number, two crashes are "both crashes", one planned
+  run is "1 run per test", a file that holds one side asks for a second file, and the advice after
+  an unclear answer says why more tests belong in a new comparison. No answer, range or exit code
+  changes. ARCI Compare prints the same words.
+- ARCI Compare says plainly which grades are missing. ARCI Switch rounds rates to two decimals,
+  unless that would hide a difference or a last failure.
+- `arci --help` says in plain words what `logs`, `preflight`, `plan`, `check-change`, `verdict` and
+  `verdict-rule` are for. The note above the tables of `arci plan change` says which columns give a
+  round.
+- The documents name `arci compare` where they explain how to read saved results, and no longer
+  describe older releases as current.
+
 ## v3.13.0 (2026-12-25)
 
 - `arci compare` says whether the average really moved between two saved results: better, worse or

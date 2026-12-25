@@ -70,16 +70,19 @@ const SwitchBrief = (() => {
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
-  function rate(r, arm) {
+  function rate(r, arm, digits = 2) {
     const value = r[arm + 'Rate'];
     if (r[arm + 'Perfect']) return '100%';
     if (value === 0) return '0%';
     if (value > 99.99999999) return '>99.99999999%';
     if (value < 1e-8) return '<0.00000001%';
-    return number(value, value > 99.9999 || value < .0001 ? 8 : 4) + '%';
+    // Two decimals, and more where they would hide a last failure or a last success.
+    const near = Math.min(value, 100 - value);
+    return number(value, near < .0001 ? 8 : near < .01 ? 4 : digits) + '%';
   }
   function rates(r) {
-    const before = rate(r, 'old'), after = rate(r, 'new');
+    let before = rate(r, 'old'), after = rate(r, 'new');
+    if (r.direction && before === after) [before, after] = [rate(r, 'old', 4), rate(r, 'new', 4)];
     const note = r.direction && before === after ? (r.direction < 0 ? ' (decrease)' : ' (increase)') : '';
     return before + ' → ' + after + note;
   }
@@ -94,11 +97,12 @@ const SwitchBrief = (() => {
     return lines.join(' ');
   }
   function threshold(r) {
-    if (r.breakEven <= 0) return 'No positive loss is affordable for this group.';
+    if (r.breakEven <= 0) return 'This group cannot afford any drop.';
     if (r.gridLimit >= 100) return 'Savings cover even a 100-point loss in this cost model.';
-    const limit = number(r.breakEven, 8);
+    // Rounded down: a limit that is too high would promise savings that are not there.
+    const limit = r.breakEven < .01 ? number(r.breakEven, 8) : number(Math.floor(r.breakEven * 100 + 1e-9) / 100, 2);
     const aboveGrid = r.gridLimit + .5;
-    return 'Break-even loss ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : limit) + ' percentage points.';
+    return 'Break-even: a drop ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : 'of ' + limit) + ' percentage points.';
   }
 
   // Smallest relative change in any single failure price to reach zero net.
@@ -106,8 +110,8 @@ const SwitchBrief = (() => {
     if (!s.pivot) return null;
     const {index, price} = s.pivot;
     const direction = s.rows[index].extra > 0 ? 'above' : 'below';
-    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, holding other inputs fixed. The switch costs more ${direction} that threshold.`;
-    return { index, detail: detail + (s.critical ? ' The mandatory check still applies.' : '') };
+    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
+    return { index, detail: detail + (s.critical ? ' It stays on hold while a required group fails.' : '') };
   }
 
   function sensitivity(s, unit) {
@@ -119,13 +123,13 @@ const SwitchBrief = (() => {
       const outcome = edit.reversal ? 'reverses the savings estimate' : edit.net === 0 ? 'reaches break-even' :
         s.net === 0 ? 'breaks the tie' : 'leaves the cost ranking unchanged';
       let hold = '';
-      if (edit.critical !== s.critical) hold = edit.critical ? ' A mandatory hold appears.' : ' The mandatory hold clears in this scenario.';
-      else if (s.critical) hold = ' The mandatory hold remains.';
+      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' : ' The hold would then be lifted.';
+      else if (s.critical) hold = ' The switch stays on hold, because a required group fails.';
       if (edit.zeroGroup && !edit.critical) hold += ' A group still needs evidence of success.';
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
         `One grade shifts savings by ${money(unit, Math.abs(edit.delta))} (${number(group.volume)} × ${money(unit, group.failure, true)} ÷ ${edit.trials}), to ${money(unit, edit.net)} per month.` + hold;
     });
-    lines.push('Largest shifts toward a change among groups with counts. The original grades stay intact.' +
+    lines.push('Among the groups with counts, no other single grade comes closer to changing the answer. Your results stay as they are.' +
       (s.net !== 0 && !s.edits[0].reversal ? ' Several edits or a change in traffic could still matter.' : ''));
     return lines;
   }

@@ -216,8 +216,8 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
 Result of 25 December 2026. [Registration]({RESEARCH}/REGISTRATION.md),
 [raw counts]({RESEARCH}/results.json), [design record 0044](../design/0044-compare-saved-results.md)
 
-**{headline}** `arci compare` reads two saved results, counts missing grades both ways and says
-better, worse or cannot tell. It was tried on {total:,} comparisons with made-up results, written to
+**{headline}** `arci compare` reads two saved results, tries each missing grade both as the
+best and as the worst result, and says better, worse or cannot tell. It was tried on {total:,} comparisons with made-up results, written to
 files the way real tools write them. {visible:,} of them count for the limits, next to public files.
 The others hold faults that leave no mark in a file. Two simple scripts saw the same results. The plain script matches
 the tests by name, averages what is graded and uses an exact sign test. The strict script does the
@@ -258,7 +258,11 @@ not decide. **They fool `arci compare` too.** False winners when nothing changed
 ## Real results: public Terminal-Bench submissions
 
 These are {pairs["pairs"]:,} pairs of public submissions with 89 tests each and five runs per test,
-from the [table of an earlier review](../../research/independent-review-2026-12/data/).
+from the [table of an earlier review](../../research/independent-review-2026-12/data/). The table holds
+75 submissions, and 64 of them count here. Three have a test with fewer than five runs, and eight were
+graded with other versions of the tests. Two have more than five runs on some tests, and their first
+five count.
+
 **Only {gaps} of the runs have no grade, and they could undo {undone} of the
 {pairs["ignored, settled"]:,} clear winners that you get when you leave them out. That is 1 in
 {round(pairs["ignored, settled"] / undone)}.** Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use

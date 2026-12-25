@@ -66,7 +66,7 @@ export function article(author) {
   examples.forEach((id,i) => assert(groups[[3,2,4][i]].includes(id)));
   return `<h1>${headline}</h1>
 <p class="study-author">Independent analysis by <a rel="author" href="${author.url}">${author.name}</a> · <a href="https://github.com/ajaysurya1221/agent-reliability-ci/pull/107">First published on GitHub</a> <time datetime="${date}">23&nbsp;December&nbsp;2026</time></p>
-<p class="lede">OpenHands resolved 371 of 500 SWE-bench Verified issues in April and 408 in June. All 37 extra resolutions came from issues that had no April submission.</p>
+<p class="lede">OpenHands, an AI coding agent, resolved 371 of 500 SWE-bench Verified issues in April and 408 in June. All 37 extra resolutions came from issues that had no April submission.</p>
 <figure class="study-figure">
   <figcaption>Issues resolved out of the same 500</figcaption>
   <div class="study-bars" aria-hidden="true">
@@ -77,7 +77,7 @@ export function article(author) {
 </figure>
 <p class="study-nav"><a href="#data">Reproduce the result ↓</a> <a href="coverage.csv" download>500 rows (CSV)</a> <a href="#cite">Cite this study</a></p>
 <h2>452 issues had both submissions</h2>
-<p>Both runs resolved 353 of the same issues and left 63 unresolved. June gained 18 and lost 18. That leaves each run with <strong>371 resolutions on the shared set</strong>, even though the identities changed.</p>
+<p>Both runs resolved 353 of the same issues and left 63 unresolved. June gained 18 and lost 18. That leaves each run with <strong>371 of these 452 issues resolved</strong>, but not the same 371.</p>
 <p>Try two IDs in the CSV. April alone resolved <code>${examples[0]}</code>. June alone resolved <code>${examples[1]}</code>. Both issues had a submission in each run.</p>
 ${chart}
 <h2>48 had no April submission</h2>

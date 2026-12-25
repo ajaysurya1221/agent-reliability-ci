@@ -1,8 +1,8 @@
 # Contributing
 
 This is a single-maintainer project. The maintainer works with AI coding agents (Claude Code
-and Codex) as pair-programmers; see the README's "How it was built" for the current
-breakdown by release. Issues and pull requests are welcome. There is no promised response
+and Codex) as pair-programmers; see "How it was built" in the
+[reference](docs/REFERENCE.md#development) for a breakdown up to 2.3.0. Issues and pull requests are welcome. There is no promised response
 time: reports and PRs are read and handled on a best-effort basis, the same as the security
 policy says.
 

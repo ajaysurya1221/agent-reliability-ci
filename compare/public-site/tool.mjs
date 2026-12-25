@@ -1,7 +1,7 @@
 // Compare, Switch and Plan are one application with three addresses. It comes from a pinned
 // template. The changes below are exact: each one must match once, or the build stops.
 import assert from "node:assert/strict";
-import {sample} from "../build.mjs";
+import {sample, version} from "../build.mjs";
 import {footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
 
@@ -14,13 +14,16 @@ const swap = (text, pairs) => pairs.reduce((out, [from, to]) => change(out, from
 const study = "/case-studies/evaluation-coverage/";
 const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
 const title = "Compare two AI agent test runs in your browser | ARCI";
+// One ending for every page title.
+const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
+  ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
 const description = "Open the results of your old and new version. See whether the average really moved, which tasks changed and which grades are missing. The files stay on your computer.";
 
 // The page opens on the tool. The worked example comes second.
 const opening = `<div class="band">
    <h1>Is the new version really better?</h1>
    <div class="deck">
-    <p>Open the results you already have. ARCI counts missing grades both ways and answers better, worse or cannot tell. For pass or fail with the same runs on both sides, it also shows every task that changed.</p>
+    <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers better, worse or cannot tell. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
     <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
@@ -32,7 +35,7 @@ const after = `<section class="after" aria-label="After the comparison">
     <p>We compared 2,016 pairs of public Terminal-Bench submissions. Only 2.3% of the runs had no grade. Leave those out, and 1,330 pairs have a clear winner. In 146 of them, 1 in 9, the missing grades could undo it.</p>
     <p><a href="${github}/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions" target="_blank" rel="noopener noreferrer">See how we counted</a></p></div>
    <div><h2>Then test the change itself</h2>
-    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks the largest drop you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
+    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks whether the pass rate fell by more than you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
    <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
     <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>
@@ -48,7 +51,10 @@ const words = [
   ["A loss pairs a baseline success with a candidate failure.", "A loss is a pair where the old version passed and the new one failed."],
   ['local ? "Baseline " :', 'local ? "Old version " :'],
   ['"   →   Candidate "', '"   →   New version "'],
-  ["`Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has", "`The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has"],
+  ['const title = c.errors ? "Coverage is incomplete." :', 'const title = c.errors ? "Some grades are missing." :'],
+  ["' Neither system clears this requirement.'", "' Neither model passed every attempt.'"],
+  ['"No fully observed tasks."', '"No task has every grade."'],
+  ['" Rates are withheld. Changes count fully observed tasks."', '" Only tasks with every grade count as higher, lower or unchanged."'],
   ['"No candidate passes"', '"New version never passed"'],
   ['throw new Error(where + " contains invalid JSON.");',
     'throw new Error(where + " contains invalid JSON." + (decision ? "" : " If the file came from pytest, promptfoo or another tool, open the help above."));'],
@@ -84,11 +90,13 @@ const opinion = [
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
-// These parts of the page's program come from ../app.js as they are.
-const own = read("../app.js");
+// These parts of the page's program come from ../app.js and ../switch-brief.js as they are.
+const own = read("../app.js") + read("../switch-brief.js") + "const ArciSwitch = (() => {\n";
 const borrowed = [
+  ['  const coverage = c =>', '  let comparison, record,'],
   ['  let single = false, ticket = 0;\n', '  ArciOnboarding.init();\n'],
-  ['  function demo(focus = true) {\n', '  const go = key =>']
+  ['  function demo(focus = true) {\n', '  const go = key =>'],
+  ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n']
 ];
 function borrow(source, [start, end]) {
   const part = text => {
@@ -119,7 +127,7 @@ function program(template, routes) {
   return swap(source, [
     // The tool moved from the front page to its own address.
     ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
-    [routes.overview.title, title], [routes.overview.description, description],
+    [routes.overview.title, title], ...endings, [routes.overview.description, description],
     ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
       'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
@@ -161,7 +169,21 @@ function program(template, routes) {
   ]);
 }
 
+const same = (file, part) => [part, () => read(file).match(part)[0]];
 const markup = [
+  // The commands on the page belong to the version in this checkout.
+  ["Use agent-reliability-ci 3.11.0 locally.", `Use agent-reliability-ci ${version} locally.`],
+  ["The public model comparison cannot tell us that rate.", "The support example cannot tell us that rate."],
+  ["Use the ARCI 3.11.0\n", `Use the ARCI ${version}\n`],
+  ["These scripted workflows also worked with 0.128.0, which still triggers a version notice in ARCI 3.10.0.",
+    "These scripted workflows also worked with 0.128.0. ARCI prints a notice for versions it was not tested with."],
+  // These parts have one wording, kept in the source of the offline page.
+  same("../planner.html", /<p class="pl-note">Plan for the whole suite[\s\S]*?<\/p>/),
+  same("../planner.html", /<p class="pl-note" id="plan-how">[\s\S]*?<\/p>/),
+  same("../planner.html", /<p class="pl-note">With BLOCK above 1 point[\s\S]*?<\/p>/),
+  same("../page.html", /<p class="caveat" id="invHint">.*?<\/p>/),
+  same("../switch.html", /<p>Group requests by the extra cost of a failure\..*?<\/p>/),
+  ["Each tile represents one task. Select a row to inspect each trial.", "Each tile is one task. The answer above calls it a test. Select a row to see each run."],
   ["Observed changes alone don’t establish a regression.", "A single task can change by luck."],
   ['  <div class="nextSteps">\n', "  " + read("../second-opinion.html") + '  <div class="nextSteps">\n'],
   // The button comes right after the files and the choices. Help follows it.
@@ -172,13 +194,13 @@ const markup = [
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],
   ['<div class="comparison">', opening + '<div class="comparison">'],
   [/<h1 id="headline">.*?<\/h1>/, '<h2 id="headline">A worked example: <span>equal totals, 20 changed tasks</span></h2>'],
-  [/<p id="intro">.*?<\/p>/, '<p id="intro">An invented support agent tried 89 tasks, five times each. Both versions passed 388 of 445 tries. The total hides what broke. Choose a task to see all its tries.</p>'],
+  [/<p id="intro">.*?<\/p>/, '<p id="intro">An invented support agent ran 89 tasks, five times each. Both versions passed 388 of 445 runs. The total hides what broke. Choose a task to see all its runs.</p>'],
   ["<small>Baseline</small>", "<small>Old version</small>"], ["<small>Candidate</small>", "<small>New version</small>"],
   [/<button class="btn" data-action="import">(?:(?!<\/button>).)*Compare your eval results<\/button>/, '<button class="btn demo-only" data-action="share">Share this example</button>'],
   ['  <p class="privacy">Files are read locally in this tab.</p>\n', ""],
   ["then open them in <strong>Compare your eval results</strong>", "then choose <strong>Open your results</strong>"],
   ["Baseline · old.jsonl ↓", "Old version · old.jsonl ↓"], ["Candidate · new.jsonl ↓", "New version · new.jsonl ↓"],
-  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The tries of this invented example are paired by round number. Numbering them differently could change the pair counts, not the task scores.</p>'],
+  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The runs of this invented example are paired by round number. Numbering them differently could change the pair counts, not the task scores.</p>'],
   ["Change is candidate minus baseline in percentage points (pp).", "Change is the new version minus the old one, in percentage points (pp)."],
   ['<button class="btn" data-action="import">Open another file</button></div>', '<button class="btn" data-action="import">Open another file</button><button class="btn demo-only" data-action="share">Share this example</button></div>'],
   // Each view gets the same page heading: a claim on the left, what to do on the right.
@@ -217,7 +239,8 @@ export function toolPage(template, key, routes) {
     html = html.replace(from, typeof to === "string" ? () => to : to);
   }
   const [head, body] = html.split("</head>");
-  return head.replaceAll(routes.overview.title, title).replaceAll(routes.overview.description, description)
+  return [[routes.overview.title, title], ...endings, [routes.overview.description, description]]
+    .reduce((text, [from, to]) => text.replaceAll(from, to), head)
     .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
     .replaceAll('"https://arcievals.com/"', '"https://arcievals.com' + path + '"')
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + identity + "</script>")

@@ -1,6 +1,6 @@
 # Try the ARCI Action without a model key
 
-Run a deterministic fixture first. It exercises discovery, paired rounds, the job summary and the exit code. GitHub needs network access to fetch the actions and install Python packages. The fixture runs locally without a model or API key. Normal runner usage applies.
+Start with a small built-in example, called the fixture. Its results are always the same. It goes through every step of a real check: listing the tasks, the paired rounds, the job summary and the exit code. GitHub needs network access to fetch the actions and install Python packages. The fixture runs locally without a model or API key. Normal runner usage applies.
 
 ## Run the passing case
 
@@ -42,7 +42,7 @@ In the candidate line, replace `old` with `new` and run again. The second job sh
 | old | old | PASS | 0 | 4 |
 | old | new | BLOCK | 1 | 1 |
 
-The action exposes `verdict`, `exit-code` and `report` (the report path). The fixture checks wiring and makes no claim about your agent.
+The action exposes `verdict`, `exit-code` and `report` (the report path). The fixture only shows that the Action works. It says nothing about your agent.
 
 | Exit code | Verdict | What happens in GitHub Actions |
 |---:|---|---|
@@ -53,6 +53,6 @@ The action exposes `verdict`, `exit-code` and `report` (the report path). The fi
 
 ## Connect a real suite
 
-Check out trusted test code and install its dependencies first. Replace both commands with your own. Keep a literal `{out}` for each command to write its results, with identical task IDs on both sides. Choose a tolerable loss and a cap before collection. At this cap, budget for one discovery launch plus up to 40 evaluated launches. Use a fresh output directory for every check.
+Check out trusted test code and install its dependencies first. Replace both commands with your own. Keep a literal `{out}` for each command to write its results, with identical task IDs on both sides. Before you start, choose the largest loss you accept and the most rounds to run. With `max-rounds: "20"`, budget for up to 41 launches of your test command: one to list the tasks and up to 40 to compare. Use a fresh output directory for every check.
 
 Keep sensitive outputs out of artifacts and logs. Do not run code from untrusted pull requests with credentials. Read [forks and secrets](check-change.md#forks-and-secrets) and the [Action inputs](../../action.yml) before enabling pull request runs.

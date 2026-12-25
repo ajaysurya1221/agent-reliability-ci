@@ -262,7 +262,7 @@ const ArciSwitch = (() => {
         const rounds = comparison.roundCount;
         text('advice', groupName(veto) + ' is required. The replacement passed ' + task.newPass +
           '/' + rounds + ' attempts on ' + task.id + ', compared with ' + task.oldPass + '/' + rounds +
-          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither system clears this requirement.'));
+          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither model passed every attempt.'));
         el('inspect').hidden = false;
         el('inspect').onclick = () => id('sw-inspect').dispatchEvent(new CustomEvent('inspect-task', {detail:task}));
       }

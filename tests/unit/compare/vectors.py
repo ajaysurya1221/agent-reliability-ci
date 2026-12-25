@@ -341,6 +341,7 @@ def cases() -> Iterator[Case]:
     yield case("a spreadsheet", [{**broken, "name": f"{side}.tsv"} for side in ("old", "new")])
     yield case("a file of no known kind", _json({"a": 1}, {"a": 1}))
     yield case("one file with one side", _json(reports[0]))
+    yield case("one file with one named side", _json(formats.plugin_eval({"with": arms["with"]})))
 
 
 def answer(case: Case) -> Case:

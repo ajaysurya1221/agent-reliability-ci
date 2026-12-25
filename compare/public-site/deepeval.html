@@ -16,12 +16,12 @@
 <p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/tests/unit/integrations/real/deepeval/test_agent.py.txt">word checks</a> ran with DeepEval 4.3.6 and pytest 9.2.0. You only need Python 3.11 or newer and ARCI to read the reports. After installation, the comparison runs locally without a model or API key.</p>
 
 <h2>Compare the files locally</h2>
-<p>In that directory, install ARCI and draft a rule from the baseline task IDs.</p>
+<p>In that directory, install ARCI. Then write a rule file. It holds the task list from the baseline report and the largest average loss you accept, 10 points by default.</p>
 <pre tabindex="0"><code>python -m pip install agent-reliability-ci==3.13.0
 arci verdict-rule --tasks baseline.xml --out rule.yaml</code></pre>
 <p>Run the comparison and save its full record.</p>
 <pre tabindex="0"><code>arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json</code></pre>
-<aside><p><strong>Expect a descriptive BLOCK and exit code 1.</strong> The rule was written after these results existed. The verdict carries no prospective error guarantee. This example checks the wiring of the comparison.</p></aside>
+<aside><p><strong>Expect a descriptive BLOCK and exit code 1.</strong> The rule was written after these results existed, so the verdict only describes them and has no error guarantee. This example only shows that the comparison works.</p></aside>
 <p>Check the first two lines of the result.</p>
 <pre class="wrap"><code>Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.
 VERDICT: BLOCK (exit 1)</code></pre>

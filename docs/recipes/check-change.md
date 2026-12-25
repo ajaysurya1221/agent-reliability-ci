@@ -1,4 +1,4 @@
-# Test a harness change with your own command
+# Test a change to your agent with your own command
 
 Use `arci check-change` when you have changed a prompt, a tool reply, a skill or a setting.
 Give it two commands that run the same tasks and grade them the same way. Choose how much
@@ -29,7 +29,7 @@ PASS under this rule supports a mean loss in pass probability strictly below 10 
 
 Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
 
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 
 ## baseline 19/20, candidate 19/20
 
@@ -40,7 +40,7 @@ independent arms
 | 20 | 0.999461 | <0.000001 (positive) | 0.000538 | 13.586342 | 41 | 1 | 1 | 4 | exact projection |
 ```
 
-The cap allows 41 launches including discovery. If that fits your budget, register it when you start the campaign.
+With a cap of 20 rounds, ARCI starts your test command at most 41 times: once to list the tasks (discovery), then twice per round. If that fits your budget, set the cap when you start the comparison.
 
 ```sh
 arci check-change \
@@ -259,7 +259,7 @@ rewrite ARCI's own files while it reads them. ARCI checks for changes at specifi
 A deterministic command can reach PASS on ties even when both sides fail every task. Read
 the identical-outcomes warning and the absolute passes. A mean can also hide one failing
 task. The report names every task the candidate lost in two or more rounds and gives its count,
-and [warns about tasks that got worse on their own](#tasks-that-got-worse-on-their-own).
+and [can flag tasks that got worse when each is checked by itself](#tasks-that-got-worse-on-their-own).
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out
@@ -484,12 +484,14 @@ The **proof** is the mathematical argument in the contract linked below.
   entirely below the true loss.
 - **It missed its own bar.** On 500 tasks with five rounds it blocked 1,914 of 2,400 planted
   5-point losses (79.75%). The same rule with the fixed stakes of ARCI 3.7.0 blocked 1,522
-  (63.42%). The bar registered for the rule was 1,935. It missed that bar, and the registered
-  answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop
-  if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the
+  (63.42%). The bar registered for the rule was 1,935. It missed that bar. The study asked
+  whether stakes scaled to the number of tasks decide more often while wrong statements stay at
+  or under 2.5%. Its plan allowed a yes only if four criteria were met, and this bar was one of
+  them. So the study's answer is no. The stakes had been picked in a simulation. The plan said to
+  stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the
   limit was moved to 2.5% before the count, knowing that all three candidates met it.
 - **That comparison reused old records.** An earlier study had already counted them. The
-  stake used on 500 tasks was never run on fresh records.
+  stake used on 500 tasks first met fresh records later, in Gate-2 (below).
 - **One setup went over the bound.** On fresh reruns of four setups, all 13 wrong statements
   (8 and 5 of 800) came from one setup. For that setup alone, at four runs per side, the
   shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. At two runs per side

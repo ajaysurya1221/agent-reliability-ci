@@ -1,4 +1,8 @@
-"""Generate the README figures in ``docs/assets/``.
+"""Generate the figures of the reference and of earlier READMEs in ``docs/assets/``.
+
+The PyPI pages of releases 2.4.0 to 3.11.0 load banner, change, evidence, features, replay and
+wordmark from the main branch, so these files stay although nothing here shows them any more.
+The pictures of today's README come from ``front_page.mjs``.
 
 Standard library only, deterministic, no network. ``--write`` regenerates the files;
 ``--check`` regenerates them in memory and exits 1 if a committed file is missing or differs.
@@ -12,7 +16,7 @@ Standard library only, deterministic, no network. ``--write`` regenerates the fi
 - ``gate-{light,dark}.svg``: the gate's verdict probabilities, measured against itself.
 - ``mark.svg``: a passed old result connected to a failed new result.
 - ``wordmark-{light,dark}.svg``: the mark and the arci name on transparent ground.
-- ``replay-{light,dark}.svg``: the first picture in the README, the plugin comparison: both
+- ``replay-{light,dark}.svg``: the plugin comparison that opened the README of 3.5.0 to 3.11.0: both
   pass counts and the verdict, then one column per round. Temporary SMIL sets reveal the columns
   once; the base drawing is the completed run. Blue marks one thing only, a square on which the
   new version did better: the old version's pass count is ink, the new version's is orange.
@@ -1923,7 +1927,7 @@ def replay_grid(canvas: Canvas, theme: Theme, run: PluginRun, left: int, top: in
 
 
 def replay(theme: Theme, run: PluginRun) -> str:
-    """The first picture in the README: a dark card with both pass counts, the verdict, the rounds.
+    """The first picture in the README of 3.5.0 to 3.11.0: both pass counts, the verdict, rounds.
 
     Both colour schemes use the dark card; the light file leaves out the outline.
     """

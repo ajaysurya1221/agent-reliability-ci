@@ -64,6 +64,8 @@ function exampleRows() {
   }).join("\n");
 }
 
+// The commands on the page belong to the version in this checkout.
+export const version = read("../pyproject.toml").match(/^version = "(\d+\.\d+\.\d+)"$/m)[1];
 const enquiry = "https://docs.google.com/forms/d/e/1FAIpQLScvMa1pUpetPHQLHjpcLDeRJHcqGMyqvU_cTZfsxWBq-FqlZA/viewform";
 
 export function sample() {
@@ -92,7 +94,7 @@ export function build(start = "compare") {
     COVERAGE: coverage(),
     SCRIPT: script, STYLE: ["inter.css", "style.css", "coverage.css", "planner.css", "switch.css",
       ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css", "second-opinion.css"].map(read).join("\n"),
-    ONBOARDING: read("onboarding.html"),
+    ONBOARDING: read("onboarding.html").replace("{{VERSION}}", version),
     FILES: read("second-opinion-files.html").trimEnd(),
     KINDS: read("second-opinion-kinds.html").trimEnd(),
     OPINION: read("second-opinion.html").trimEnd(),
@@ -103,15 +105,15 @@ export function build(start = "compare") {
     LANDING: site ? read("site.html").replace("{{CONTACT}}", enquiry) : "",
     INTAKE: site ? '<p>Google Forms stores your reply address and selections for the maintainer until manually deleted. Your results stay here.</p>' +
       '<a class="btn primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + enquiry + '">Request a free review ↗</a>' :
-      '<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">Read the sample and request a free review ↗</a></p>',
+      '<p><a href="https://arcievals.com/compare/#memo" target="_blank" rel="noopener noreferrer">Read the sample report ↗</a></p>',
     MARK: mark,
     REVIEW: site ? '<button class="txt freeLink" data-story="written">Free review</button>' :
       '<button class="txt freeLink" data-action="review">Free review</button>',
     META: (route ? read("site-meta.html") : read("compare-meta.html"))
       .replaceAll("{{URL}}", url).replaceAll("{{IMAGE}}", canonical + "social-card.png")
       .replaceAll("{{TITLE}}", meta[0]).replaceAll("{{DESCRIPTION}}", meta[1]),
-    PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()) + read("recheck.html"),
-    URL: canonical, REPO: repo, HASH: hash(script, "base64"), START: start
+    PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()) + read("recheck.html").replace("{{VERSION}}", version),
+    URL: canonical, REPO: repo, VERSION: version, HASH: hash(script, "base64"), START: start
   };
   const page = read("page.html").replace(/\{\{([A-Z]+)\}\}/g, (_, token) => {
     assert(Object.hasOwn(values, token), "Unknown template key " + token);

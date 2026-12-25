@@ -865,7 +865,9 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     parser = _Parser(prog="arci")
     parser.add_argument("--version", action="version", version=f"arci {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("logs", help="compare recorded measures in local session logs")
+    commands.add_parser(
+        "logs", help="compare recent Claude Code or Codex sessions with earlier ones"
+    )
 
     # --- descriptor ---
     run = commands.add_parser(
@@ -881,7 +883,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     # --- end descriptor ---
     run.add_argument("--workers", type=_positive_int, default=4, metavar="N")
 
-    preflight = commands.add_parser("preflight", help="check an HTTP decision upstream")
+    preflight = commands.add_parser("preflight", help="check a live decision server before a run")
     preflight.add_argument("manifest_json", metavar="MANIFEST")
     preflight.add_argument(
         "--allow-unlisted-model",
@@ -906,7 +908,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
 
     plan_command = commands.add_parser(
         "plan",
-        help="plan N per arm: exact verdict probabilities under stated assumptions",
+        help="estimate how likely each verdict is before you run a test",
         description=(
             "Planning under assumptions, not observed power: for each N per arm, the exact "
             "probability of PASS, BLOCK and INCONCLUSIVE under the gate's fixed-sample "
@@ -1186,7 +1188,9 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     ledger.add_argument("--campaign-id", action=_Once, help="required for receipt and recover")
 
     change = commands.add_parser(
-        "check-change", help="test a harness change on fresh paired runs", allow_abbrev=False
+        "check-change",
+        help="test a change to an agent with fresh runs of both versions",
+        allow_abbrev=False,
     )
     change.add_argument("--baseline", help="baseline command containing {out}")
     change.add_argument("--candidate", help="candidate command containing {out}")
@@ -1262,7 +1266,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
 
     verdict = commands.add_parser(
         "verdict",
-        help="decide from imported outcomes",
+        help="apply a loss limit that you set to saved results",
         allow_abbrev=False,
         usage=(
             "%(prog)s RULE --baseline FILE... --candidate FILE...\n"
@@ -1305,7 +1309,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
 
     verdict_rule = commands.add_parser(
         "verdict-rule",
-        help="extract an imported-outcomes rule",
+        help="write the rule file for arci verdict from your result files",
         allow_abbrev=False,
         usage=(
             "%(prog)s --tasks FILE... --out RULE\n"

@@ -47,7 +47,7 @@ test("all dedicated settings and all losses stay visible beside the separate sen
   for (const value of ["−4.10","5.40 points","5.15 in population B","−2.20","11 of 24 false PASS",
     "12 of 24 false BLOCK","11 of 24 settings","26.393", "20K + 60", "Selection only.",
     "Bellman caps each campaign at 41", "1,084 individual mean-cost bounds",
-    "single look after 20 launches", "thresholds separately for each setting"]) {
+    "single look after 20 launches", "thresholds were fitted separately for each setting"]) {
     assert(html.includes(value), value);
   }
   assert(!html.includes("{{"));

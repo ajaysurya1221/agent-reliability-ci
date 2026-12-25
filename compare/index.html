@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gF3oLEqoPZi8/xu0EBBcQIfVyYqz3mzWMJSYlkhA0YY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8dbvBhYzsw/dkeB1LVhXpp1dhv2jtBvjvocj1rNGDOM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1097,7 +1097,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     <button class="txt" id="invSelect">Select shown</button>
     <button class="txt" id="invClear">Clear selection</button>
    </div>
-   <p class="caveat" id="invHint">Select a task name to inspect its attempts. You can also add tasks from the breakdown.</p>
+   <p class="caveat" id="invHint">Select a task name to see its runs. You can also add tasks from the breakdown.</p>
   </section>
   <details id="contrast">
  <summary>Two prompts. Different results. The provider never read either prompt.</summary>
@@ -1132,7 +1132,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
    <div class="pager"><button class="btn compact" id="prev">Previous</button><span id="pageCount" role="status"></span><button class="btn compact" id="next">Next</button></div>
    <p id="pairs"></p>
    <div id="method">
-    <p>Each tile represents one task. Select a row to inspect each trial. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
+    <p>Each tile is one task. Select a row to see each run. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
     <p id="alignment">These are separate public submissions. The trial indices provide a reproducible alignment, with no guarantee of shared random seeds. Reordering trials can change pair counts while preserving task scores.</p>
    </div>
    <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button><button class="btn" id="invReview">Plan a recheck →</button></div>
@@ -1206,7 +1206,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   </details>
   <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
   <p id="sw-help"></p>
-  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if even one replacement failure rules out a switch. Use separate prices when workflows cost different amounts.</p>
+  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when workflows cost different amounts.</p>
   <div id="sw-rows"></div>
   <details id="sw-assign" hidden>
     <summary>Assign tasks to groups</summary>
@@ -1255,9 +1255,11 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <section id="plan-all" aria-labelledby="plan-all-button">
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
-  <p class="pl-note">Plan for the whole suite. ARCI’s default rule tests against a 10-point loss.
-    This planner uses the optional interval rule, starting with BLOCK above 2 points and PASS below 5.
-    In between, either verdict is possible.</p>
+  <p class="pl-note">Plan for the whole suite. ARCI’s default rule has one limit, a 10-point drop.
+    This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
+    that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
+    Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
+    You can change both limits below.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>
   <div class="pl-fields">
@@ -1275,14 +1277,16 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     </label>
   </div>
   <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
-  <p class="pl-note" id="plan-how">Run the <strong>same version twice</strong> on the same tasks. Divide pairs with different
-    grades by pairs with two valid grades. Differences between versions cannot supply this rate.
-    Target how often to BLOCK the drop, or enter zero drop to target PASS.</p>
+  <p class="pl-note" id="plan-how"><strong>Same-version disagreement:</strong> run the same version twice on the same tasks.
+    Count the tasks where one run passed and the other failed, then divide by the tasks that got a grade both times.
+    Comparing the old version with the new one does not give you this number.
+    <strong>Target probability:</strong> how often a drop of this size should end in BLOCK.
+    To plan for PASS instead, enter a drop of 0.</p>
   <section id="plan-forecast" class="pl-result" hidden aria-label="Illustrative 89-task projection">
     <h3>What could five fresh rounds tell you?</h3>
     <p class="pl-note">At a 3-point loss, about 91% of these five-round simulations were inconclusive.
       That loss is between the two limits. The simulation assumes 10% same-version disagreement.
-      The public model comparison cannot tell us that rate.</p>
+      The support example cannot tell us that rate.</p>
     <table>
       <thead><tr><th>Cap</th><th>Max task runs</th><th>PASS<br>no loss</th><th>BLOCK<br>3 pt loss</th><th>Unsure<br>3 pt loss</th></tr></thead>
       <tbody><tr><th scope="row">3</th><td>623</td><td>39.7%</td><td>1.1%</td><td>95.1%</td></tr>
@@ -1377,12 +1381,13 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <div class="pl-example">
   <div>
     <h3>Can 96 tasks rule out a 2-point drop?</h3>
-    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI refuses caps of 5 and 10 rounds.
-      Even all ties cannot reach PASS. <strong>11 rounds</strong> is the first feasible cap.
-      At that cap an unchanged agent reached PASS in only about 22% of 20,000 simulations
-      with 10% disagreement (seed 25). Feasibility alone says nothing about detection power.
+    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI will not start a test with a maximum of 5 or 10 rounds.
+      Even if both versions got the same grade every time, it could not reach PASS. <strong>11 rounds</strong>
+      is the smallest maximum it accepts. With 11 rounds, an unchanged agent reached PASS in only about 22% of
+      20,000 simulations with 10% disagreement (seed 25). A plan that ARCI accepts can still be too small to give
+      you an answer.
       <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/src/arci/change_interval.py#L223-L304"
-         target="_blank" rel="noopener noreferrer">ARCI 3.10.0 feasibility check</a></p>
+         target="_blank" rel="noopener noreferrer">How ARCI 3.10.0 checks this</a></p>
     <p class="pl-note">The example also tests a 3-point drop against an 80% BLOCK target.</p>
   </div>
   <button type="button" class="btn" id="plan-example">Load 96-task example</button>
@@ -1482,7 +1487,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   <div id="rk-detail" hidden>
     <div class="pl-card">
       <h3>Check feasibility and power</h3>
-      <p class="pl-note">A test can fit your budget and still leave you unsure. Use the ARCI 3.10.0
+      <p class="pl-note">A test can fit your budget and still leave you unsure. Use the ARCI 3.13.0
         planner locally to check each cap without calling a model. These settings leave the default
         comparison above unchanged.</p>
       <div class="pl-fields pl-two">
@@ -1545,7 +1550,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
  <div>
   <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare/fixture/support" target="_blank" rel="noopener noreferrer">Synthetic data ↗</a>
   <!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email Ajay</a><!--/email_off-->
-  <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/README.md#check-every-pull-request" target="_blank" rel="noopener noreferrer">GitHub Action ↗</a>
+  <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/README.md#check-every-pull-request" target="_blank" rel="noopener noreferrer">GitHub Action ↗</a>
  </div>
 </footer>
 <dialog id="inspectTask" aria-labelledby="taskName"><button class="x" aria-label="Close" data-action="close">×</button><h2 id="taskName"></h2><div id="trialDetail"></div></dialog>
@@ -1562,7 +1567,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   <p>Account recovery is mandatory. The candidate failed all five attempts at <code>account-restore</code>. The baseline passed only three. Verify that a user can sign in with a reset password. Neither option clears the requirement.</p>
   <button id="sample" class="btn">Download the worked assessment · Markdown</button>
  </details>
-<p><a href="https://arci-switch.pages.dev/#written" target="_blank" rel="noopener noreferrer">Read the sample and request a free review ↗</a></p>
+<p><a href="https://arcievals.com/compare/#memo" target="_blank" rel="noopener noreferrer">Read the sample report ↗</a></p>
  <details id="enquiry" open>
   <summary>Prefer to draft a private request here?</summary>
   <p>These selections only prepare a message in this tab. No results or contact details are attached. Nothing is sent automatically.</p>
@@ -1630,13 +1635,13 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     <option value="harbor">Harbor · Two job folders</option>
     <option value="junit">pytest · Two JUnit XML files</option>
    </select>
-   <p>Use agent-reliability-ci 3.10.0 locally. Replace example paths and choose unused output filenames.</p>
+   <p>Use agent-reliability-ci 3.13.0 locally. Replace example paths and choose unused output filenames.</p>
    <p id="on-guide"></p>
    <div id="on-example">
     <button class="txt" type="button" data-on-file="source">Download example prompts.json ↓</button>
    </div>
    <div id="commands"></div>
-   <p id="on-caution">Reported cache hits prevent conversion. The example uses Promptfoo 0.126.0. These scripted workflows also worked with 0.128.0, which still triggers a version notice in ARCI 3.10.0.</p>
+   <p id="on-caution">Reported cache hits prevent conversion. The example uses Promptfoo 0.126.0. These scripted workflows also worked with 0.128.0. ARCI prints a notice for versions it was not tested with.</p>
    <p id="on-next"></p>
   </details>
 
@@ -2821,16 +2826,19 @@ const SwitchBrief = (() => {
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
-  function rate(r, arm) {
+  function rate(r, arm, digits = 2) {
     const value = r[arm + 'Rate'];
     if (r[arm + 'Perfect']) return '100%';
     if (value === 0) return '0%';
     if (value > 99.99999999) return '>99.99999999%';
     if (value < 1e-8) return '<0.00000001%';
-    return number(value, value > 99.9999 || value < .0001 ? 8 : 4) + '%';
+    // Two decimals, and more where they would hide a last failure or a last success.
+    const near = Math.min(value, 100 - value);
+    return number(value, near < .0001 ? 8 : near < .01 ? 4 : digits) + '%';
   }
   function rates(r) {
-    const before = rate(r, 'old'), after = rate(r, 'new');
+    let before = rate(r, 'old'), after = rate(r, 'new');
+    if (r.direction && before === after) [before, after] = [rate(r, 'old', 4), rate(r, 'new', 4)];
     const note = r.direction && before === after ? (r.direction < 0 ? ' (decrease)' : ' (increase)') : '';
     return before + ' → ' + after + note;
   }
@@ -2845,11 +2853,12 @@ const SwitchBrief = (() => {
     return lines.join(' ');
   }
   function threshold(r) {
-    if (r.breakEven <= 0) return 'No positive loss is affordable for this group.';
+    if (r.breakEven <= 0) return 'This group cannot afford any drop.';
     if (r.gridLimit >= 100) return 'Savings cover even a 100-point loss in this cost model.';
-    const limit = number(r.breakEven, 8);
+    // Rounded down: a limit that is too high would promise savings that are not there.
+    const limit = r.breakEven < .01 ? number(r.breakEven, 8) : number(Math.floor(r.breakEven * 100 + 1e-9) / 100, 2);
     const aboveGrid = r.gridLimit + .5;
-    return 'Break-even loss ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : limit) + ' percentage points.';
+    return 'Break-even: a drop ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : 'of ' + limit) + ' percentage points.';
   }
 
   // Smallest relative change in any single failure price to reach zero net.
@@ -2857,8 +2866,8 @@ const SwitchBrief = (() => {
     if (!s.pivot) return null;
     const {index, price} = s.pivot;
     const direction = s.rows[index].extra > 0 ? 'above' : 'below';
-    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, holding other inputs fixed. The switch costs more ${direction} that threshold.`;
-    return { index, detail: detail + (s.critical ? ' The mandatory check still applies.' : '') };
+    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
+    return { index, detail: detail + (s.critical ? ' It stays on hold while a required group fails.' : '') };
   }
 
   function sensitivity(s, unit) {
@@ -2870,13 +2879,13 @@ const SwitchBrief = (() => {
       const outcome = edit.reversal ? 'reverses the savings estimate' : edit.net === 0 ? 'reaches break-even' :
         s.net === 0 ? 'breaks the tie' : 'leaves the cost ranking unchanged';
       let hold = '';
-      if (edit.critical !== s.critical) hold = edit.critical ? ' A mandatory hold appears.' : ' The mandatory hold clears in this scenario.';
-      else if (s.critical) hold = ' The mandatory hold remains.';
+      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' : ' The hold would then be lifted.';
+      else if (s.critical) hold = ' The switch stays on hold, because a required group fails.';
       if (edit.zeroGroup && !edit.critical) hold += ' A group still needs evidence of success.';
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
         `One grade shifts savings by ${money(unit, Math.abs(edit.delta))} (${number(group.volume)} × ${money(unit, group.failure, true)} ÷ ${edit.trials}), to ${money(unit, edit.net)} per month.` + hold;
     });
-    lines.push('Largest shifts toward a change among groups with counts. The original grades stay intact.' +
+    lines.push('Among the groups with counts, no other single grade comes closer to changing the answer. Your results stay as they are.' +
       (s.net !== 0 && !s.edits[0].reversal ? ' Several edits or a change in traffic could still matter.' : ''));
     return lines;
   }
@@ -3216,7 +3225,7 @@ const ArciSwitch = (() => {
         const rounds = comparison.roundCount;
         text('advice', groupName(veto) + ' is required. The replacement passed ' + task.newPass +
           '/' + rounds + ' attempts on ' + task.id + ', compared with ' + task.oldPass + '/' + rounds +
-          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither system clears this requirement.'));
+          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither model passed every attempt.'));
         el('inspect').hidden = false;
         el('inspect').onclick = () => id('sw-inspect').dispatchEvent(new CustomEvent('inspect-task', {detail:task}));
       }
@@ -3952,7 +3961,7 @@ const ArciCompare = (() => {
     if (given) {
       ["OLD", "NEW"].forEach((label, i) => {
         if (own[i] !== null && own[i] !== given[i]) {
-          refuse(`${label} itself says that ${own[i]} runs per test were planned, ` +
+          refuse(`${label} itself says that ${own[i] === 1 ? "1 run per test was" : own[i] + " runs per test were"} planned, ` +
             `so --runs cannot say ${given[i]}`);
         }
       });
@@ -4212,8 +4221,8 @@ const ArciCompare = (() => {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
     }
     if (main.reason === "luck" && !table.anyMissing) {
-      return ["Plan a new comparison with more tests. Adding tests to this one until it settles " +
-        "breaks the 95%."];
+      return ["Plan a new comparison with more tests. If you add tests to this one until the answer " +
+        "changes, the 95% range no longer holds."];
     }
     if (main.reason === "no test changed") {
       return ["Both sides did the same on every test. That does not prove that they are equal. More " +
@@ -4265,8 +4274,8 @@ const ArciCompare = (() => {
       limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
         "independently and that nothing was chosen after seeing the results. " +
         (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
-          `One bug behind all ${crashed} crashes makes the second range too narrow.` :
-          "One cause behind several missing runs makes the second range too narrow."));
+          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes can make the second range too narrow.` :
+          "One cause behind several missing runs can make the second range too narrow."));
       limits.push("A failed run that was overwritten by its rerun cannot be seen.");
     }
     if (table.source === "seen") {
@@ -4904,6 +4913,7 @@ const ArciCompare = (() => {
         names = [choose(opened.names, wanted[0], "--old", false),
           choose(opened.names, wanted[1], "--new", false)];
       } else if (!names) {
+        if (opened.names.length === 1) refuse("give two files: this one holds one side, " + quote(opened.names[0]));
         refuse(`one file needs two sides whose order is known. It holds: ` +
           `${opened.names.map(quote).join(", ")}. Say which is which with --old NAME --new NAME, or ` +
           "give a second file", "sides", opened.names);
@@ -5136,9 +5146,9 @@ const ArciOpinion = (() => {
       row.append(make("span", name), track);
       return row;
     }));
-    const open = drawn.some(([part]) => part.change[1] > part.change[0]);
-    const key = make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
-      " Thin: with luck included, 95%. In points.");
+    const open = drawn.filter(([part]) => part.change[1] > part.change[0]).length;
+    const key = make("p", (open ? "Thick line: where the average can be, depending on the missing grades. " : "") +
+      (open < drawn.length ? "Dot: the average change. " : "") + "Thin line: the 95% range, which allows for luck. All in points.");
     key.setAttribute("aria-hidden", "true");
     $("opChart").append(key);
   }
@@ -5327,7 +5337,14 @@ const ArciOpinion = (() => {
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
     (c.errors ? ` · ${c.errors} incomplete` : "");
-  const coverage = c => `The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  const coverage = c => {
+    if (!c.errors) return `All ${c.pairs} pairs are complete.`;
+    const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
+      const kinds = [missing && plural(missing, "missing run"), errored && plural(errored, "errored run")].filter(Boolean);
+      return `The ${side} version has ${kinds.join(" and ") || "every grade"}.`;
+    });
+    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  };
   let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
   const choices = new WeakMap();
@@ -5611,14 +5628,14 @@ const ArciOpinion = (() => {
     for (const t of c.tasks) counts[group(t)]++;
     counts.changed = counts.worse + counts.better;
     set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
-    const title = !local ? "Both passed 388 of 445." : c.errors ? "Coverage is incomplete." :
+    const title = !local ? "Both passed 388 of 445." : c.errors ? "Some grades are missing." :
       percent(c.oldRate) + " → " + percent(c.newRate);
     const message = !local ? "20 task scores changed." : counts.errors === c.taskCount ?
-      "No fully observed tasks." : plural(counts.changed, "task score") + " changed.";
+      "No task has every grade." : plural(counts.changed, "task score") + " changed.";
     $("headline").replaceChildren(title, make("br"), make("span", message));
     $("intro").hidden = local;
     $("coverage").hidden = !local;
-    set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
+    set("coverage", local ? coverage(c) + (c.errors ? " Only tasks with every grade count as higher, lower or unchanged." :
       "") : "");
     $("models").hidden = !!c.errors;
     for (const label of document.querySelectorAll("#models small")) label.hidden = local;

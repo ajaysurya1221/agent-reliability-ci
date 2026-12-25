@@ -281,8 +281,8 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
         return (f"Use at least {FEWEST_TESTS} tests. Repeating these cannot settle it.",)
     if main.reason == "luck" and not table.missing():
         return (
-            "Plan a new comparison with more tests. Adding tests to this one until it settles "
-            "breaks the 95%.",
+            "Plan a new comparison with more tests. If you add tests to this one until the answer "
+            "changes, the 95% range no longer holds.",
         )
     if main.reason == "no test changed":
         return (
@@ -351,10 +351,11 @@ def _limits(table: Table, main: Reading, second: Reading | None) -> tuple[str, .
         if second is not None:
             counts = table.missing()
             crashed = sum(counts[side, "crashed"] for side in ("old", "new"))
+            crashes = "both crashes" if crashed == 2 else f"all {crashed} crashes"
             cause = (
-                f"One bug behind all {crashed} crashes makes the second range too narrow."
+                f"One bug behind {crashes} can make the second range too narrow."
                 if crashed > 1
-                else "One cause behind several missing runs makes the second range too narrow."
+                else "One cause behind several missing runs can make the second range too narrow."
             )
         limits.append(
             f"{'The range assumes' if second is None else 'Both ranges assume'} that tests fail "

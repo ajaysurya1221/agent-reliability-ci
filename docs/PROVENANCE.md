@@ -10,7 +10,7 @@ Version 2.0. One maintainer.
 
 ## How it was built
 
-One maintainer, September to November 2026, with Claude Code and Codex as
+One maintainer, since September 2026, with Claude Code and Codex as
 pair-programmers, recorded in the commit messages. Through v1.0.0 the
 experiment design, the decision rule and its calibration, the trust model
 and the acceptance tests are the maintainer's own. For 2.0.0 and 2.1.0 the

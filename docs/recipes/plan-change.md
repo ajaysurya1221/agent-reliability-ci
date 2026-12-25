@@ -59,7 +59,7 @@ PASS under this rule supports a mean loss in pass probability strictly below 10 
 
 Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
 
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 
 ## baseline 9/10, candidate 87/100
 
@@ -104,7 +104,7 @@ Pilot pairs by task (s excludes errored pairs):
 - task-1: s=5, errored=0
 - task-2: s=4, errored=1
 
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 
 ## plug-in
 
@@ -174,7 +174,7 @@ Stated share of task pairs that differ between two runs of one setup: 1/10.
 Planning assumptions: task pairs vary independently within a round, rounds are independent of one another, every pair has the same three rates, and the mean loss is the same in every round; no errored pairs. A loss adds to the pairs that lose: with a share v of differing pairs and a mean loss L, a pair is a loss with probability v/2 + L and a gain with probability v/2. If a real loss also removes gains, BLOCK is more likely than shown here. This is a projection from the stated rates. It is not a measurement and not a guarantee.
 
 Estimated from 20000 campaigns for each row, seed 25. Each probability includes its 95% Wilson interval.
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 Task runs count one discovery launch and two launches for each round. Each launch runs 96 tasks.
 
 ## What each cap can catch

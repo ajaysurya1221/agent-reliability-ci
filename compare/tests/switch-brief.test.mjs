@@ -179,7 +179,7 @@ test("memo opens with decision, plausible reversal, check, deadline and fallback
   const page = brief.markdown(sections.slice(0,3));
   assert.match(page,/^# ARCI Switch · Hold the switch/);
   assert.match(page,/3\/5.*4\/5.*reverses/);
-  assert.match(page,/₹14,000.*−₹8,000.*mandatory hold remains/);
+  assert.match(page,/₹14,000.*−₹8,000.*stays on hold/);
   assert.match(page,/₹80 per failure/);
   assert.match(page,/deadline 2026-12-31/);
   assert.match(page,/Check Group 2 first/);
@@ -200,8 +200,8 @@ test("summary distinguishes economic ties, quality changes and the limits of reg
     math.compute({current, candidate:1, groups:[{...group,oldPass,newPass}]});
   assert.match(brief.quality(result().rows[0]),/No observed replacement failures in 4 trials/);
   const lines = s => brief.sensitivity(s,"EUR").join(" ");
-  assert.match(lines(result()),/reaches break-even.*mandatory hold appears/);
-  assert.match(lines(result(0,3,0)),/current successes.*unchanged.*mandatory hold remains/);
+  assert.match(lines(result()),/reaches break-even.*puts the switch on hold/);
+  assert.match(lines(result(0,3,0)),/current successes.*unchanged.*stays on hold/);
   assert.match(lines(result(4,3,1)),/current successes.*break-even/);
   assert.match(lines(result(4,4,1)),/breaks the tie/);
   assert.match(lines(result(4,0,10)),/No single observed grade/);

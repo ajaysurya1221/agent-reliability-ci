@@ -31,9 +31,9 @@ main, dialog, main *, main *::before, main *::after { box-shadow: none; text-sha
 .calc { padding-top: clamp(28px, 3.4vw, 52px); }
 
 /* every label in the site's face, nothing tiny, nothing in tracked capitals */
-:is(.mono-label, .n-label, .d-status h3, .d-echo, .chip, .vpill, .qbadge, .stmt .lead, .cell-foot, .legend, .strip-cap, .c-axis, .c-meta, .flag, .badge, .formula, .ranges summary, .rg-head b, thead th, .steps .sub-head, #echoText) { font-family: var(--sans); font-size: 16px; letter-spacing: 0; text-transform: none; }
-:is(.mono-label, .n-label, .d-status h3, .stmt .lead, .c-axis, .ranges summary, thead th) { font-weight: 650; }
-:is(.d-status h3, #moreTitle) { font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+:is(.mono-label, .n-label, .d-status h2, .d-echo, .chip, .vpill, .qbadge, .stmt .lead, .cell-foot, .legend, .strip-cap, .c-axis, .c-meta, .flag, .badge, .formula, .ranges summary, .rg-head b, thead th, .steps .sub-head, #echoText) { font-family: var(--sans); font-size: 16px; letter-spacing: 0; text-transform: none; }
+:is(.mono-label, .n-label, .d-status h2, .stmt .lead, .c-axis, .ranges summary, thead th) { font-weight: 650; }
+:is(.d-status h2, #moreTitle) { font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
 :is(.tagline, .lede, .install-meta, .install-links, .rule-chips a, .rule-truth, .n-sub, .hint, .f-sub, .hint code, .stmt, .cell-note, .ledger-text, .footnote, .c-sub, .repro-sub, .cli-note, .notes li, .notes code, .bullets li, .bullets code, .study-row span, .study-cap, .prose p, .link-list a, .reading, .reading code, .cap-details, .cost-live, .link-note, .rg-head, .mode-block p, .mode-line, .noise-note, .noise-note strong, .steps li, .phone-defs, .text-btn, caption, .c-runs, .c-same, dialog p) { font-size: 16px; }
 .rg-scale { font: 600 15px/16px var(--sans); } .rg-scale .rg-opt { color: inherit; }
 .ln-text { font: 600 15px var(--sans); }

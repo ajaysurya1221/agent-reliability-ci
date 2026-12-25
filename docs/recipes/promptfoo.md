@@ -9,8 +9,9 @@ and [0.126.0 fixture notes](../../tests/unit/integrations/real/README.md).
 
 ## Use a run you already have
 
-Start with promptfoo's JSON export. A cell is one prompt paired with one
-provider. Write one new JSONL file per cell. If you have a separate export
+Start with promptfoo's JSON export. To ask whether the average really moved, run
+[`arci compare old.json new.json`](compare.md) on it. To apply a loss limit that
+you set, convert it to JSONL. A cell is one prompt paired with one provider. Write one new JSONL file per cell. If you have a separate export
 for each version, convert them like this.
 
 ```sh

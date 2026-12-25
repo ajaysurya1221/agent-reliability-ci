@@ -128,6 +128,13 @@ class _Options(argparse.Namespace):
     sensitivity: bool
 
 
+# Printed above every table of a plan.
+ROUNDS_NOTE = (
+    "Decimals are cut off after six places. "
+    "Earliest and all-ties columns give a round: 4 means round 4."
+)
+
+
 def _cap_list(value: str) -> list[int]:
     return [int(item) for item in value.split(",")]
 
@@ -903,7 +910,7 @@ def _markdown(plan: _Plan) -> str:
         )
     for refused in plan.refused_caps:
         lines.extend(["", f"Refused cap {refused['cap']}: {refused['message']}"])
-    lines.extend(["", "Decimals are truncated to six places. Floors are round numbers."])
+    lines.extend(["", ROUNDS_NOTE])
     for scenario in plan.scenarios:
         lines.extend(["", f"## {scenario.label}", "", scenario.description])
         if scenario.refusal:
@@ -1331,7 +1338,7 @@ def _interval_markdown(plan: _IntervalPlan) -> str:
         "",
         f"Estimated from {plan.rule['simulations']} campaigns for each row, seed "
         f"{plan.rule['seed']}. Each probability includes its 95% Wilson interval.",
-        "Decimals are truncated to six places. Floors are round numbers.",
+        ROUNDS_NOTE,
         "Task runs count one discovery launch and two launches for each round. "
         f"Each launch runs {tasks}.",
     ]

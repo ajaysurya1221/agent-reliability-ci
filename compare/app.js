@@ -29,7 +29,14 @@
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
     (c.errors ? ` · ${c.errors} incomplete` : "");
-  const coverage = c => `The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  const coverage = c => {
+    if (!c.errors) return `All ${c.pairs} pairs are complete.`;
+    const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
+      const kinds = [missing && plural(missing, "missing run"), errored && plural(errored, "errored run")].filter(Boolean);
+      return `The ${side} version has ${kinds.join(" and ") || "every grade"}.`;
+    });
+    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  };
   let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
   const choices = new WeakMap();
@@ -313,14 +320,14 @@
     for (const t of c.tasks) counts[group(t)]++;
     counts.changed = counts.worse + counts.better;
     set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
-    const title = !local ? "Both passed 388 of 445." : c.errors ? "Coverage is incomplete." :
+    const title = !local ? "Both passed 388 of 445." : c.errors ? "Some grades are missing." :
       percent(c.oldRate) + " → " + percent(c.newRate);
     const message = !local ? "20 task scores changed." : counts.errors === c.taskCount ?
-      "No fully observed tasks." : plural(counts.changed, "task score") + " changed.";
+      "No task has every grade." : plural(counts.changed, "task score") + " changed.";
     $("headline").replaceChildren(title, make("br"), make("span", message));
     $("intro").hidden = local;
     $("coverage").hidden = !local;
-    set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
+    set("coverage", local ? coverage(c) + (c.errors ? " Only tasks with every grade count as higher, lower or unchanged." :
       "") : "");
     $("models").hidden = !!c.errors;
     for (const label of document.querySelectorAll("#models small")) label.hidden = local;

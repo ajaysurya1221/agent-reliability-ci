@@ -52,7 +52,7 @@ PASS under this rule supports a mean loss in pass probability strictly below 10 
 
 Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
 
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 
 ## baseline 19/20, candidate 19/20
 
@@ -72,7 +72,7 @@ Smallest listed cap reaching P(PASS) >= 4/5: 67.
 arci convert --from claude-plugin-eval round-001/baseline.json --out check.jsonl
 ```
 
-Run this inside the campaign directory to reproduce the scored snapshot. For a saved with-without ablation, convert twice with `--arm with` and `--arm without` and separate output paths. Pair by case and run position when `convert` prints its pairing notice. Both come from one Claude launch. Saved results support a descriptive verdict.
+Run this inside the campaign directory to reproduce the scored snapshot. For a saved with-without ablation, convert twice with `--arm with` and `--arm without` and separate output paths. Pair by case and run position when `convert` prints its pairing notice. Both come from one Claude launch. Saved results support a descriptive verdict. To ask whether the average really moved, give the saved file to [`arci compare`](compare.md) as it is. One file with both arms is enough.
 
 A run that crashed before Claude answered becomes an `error` row. `check-change` refuses such a file, because a fresh round needs complete launches.
 

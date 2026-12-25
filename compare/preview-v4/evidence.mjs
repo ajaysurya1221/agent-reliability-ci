@@ -88,9 +88,10 @@ export function claimReview(data = evidence()) {
     "",
     "## Proposed website copy",
     "",
-    "“Bellman, ARCI’s research rule, made the correct decision in " + pct(score(panels[0], "hybrid")) +
-      " of dedicated simulations. Raw agentstats K10 scored " + pct(score(panels[0], "K10")) +
-      ". At 0.75× the margin, K10 led by " + Math.abs(pooled(gap)).toFixed(2) + " points.”",
+    "“We simulated changes where the two versions rarely disagree. Bellman, an experimental ARCI rule, made the correct decision in " +
+      pct(score(panels[0], "hybrid")) + " of the simulations in the main panel, called “dedicated” below. " +
+      "K10, the check of the agentstats package with ten runs per version and one look at the end, did so in " +
+      pct(score(panels[0], "K10")) + ". When the true drop was 0.75 times the limit, K10 led by " + Math.abs(pooled(gap)).toFixed(2) + " points.”",
     "",
     "## Current scoreboard",
     "",

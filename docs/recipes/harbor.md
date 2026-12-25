@@ -235,5 +235,7 @@ names that file, whatever it is called.
   them when a job mixes several, but convert does not refuse a mix.
 - Trials of one task can overlap in time and share a machine, which can break the
   independence the verdict's conditions assume.
-- A verdict on saved results is descriptive. For an error bound, fix the rule first and run
-  fresh rounds with [`arci check-change`](check-change.md).
+- A verdict on saved results is descriptive. To ask whether the average really moved between two
+  saved job folders, run [`arci compare jobs/OLD_JOB jobs/NEW_JOB`](compare.md). For an error bound
+  on a release decision, fix the rule first and run fresh rounds with
+  [`arci check-change`](check-change.md).

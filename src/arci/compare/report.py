@@ -124,8 +124,9 @@ def text(table: Table, answer: Answer) -> str:
             f'"{name}"' if "," in name else name for name in map(_shorten, names[:SHOWN_TESTS])
         )
         more = len(names) - SHOWN_TESTS
+        lead = "1 test has" if len(names) == 1 else f"{len(names)} tests have"
         lines.append(
-            f"Tests with a missing grade: {shown}"
+            f"{lead} a missing grade: {shown}"
             + (f" and {more} more (--json lists them all)." if more > 0 else ".")
         )
     lines += answer.limits

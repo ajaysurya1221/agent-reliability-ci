@@ -40,7 +40,7 @@ def test_the_example_prints_what_the_recipe_shows(capsys: pytest.CaptureFixture[
     assert compare("--example") == 0
     shown = capsys.readouterr().out
     assert shown.startswith(EXAMPLE)
-    assert "One bug behind all 30 crashes makes the second range too narrow." in shown
+    assert "One bug behind all 30 crashes can make the second range too narrow." in shown
     assert "a test missing from both files would not show here." in shown
 
 

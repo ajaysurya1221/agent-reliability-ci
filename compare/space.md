@@ -24,7 +24,7 @@ tags:
 
 Try the captured Promptfoo example to see how random results can change two task scores even when the scripted provider ignores the prompts. No model calls are needed.
 
-Use two local ARCI JSONL files for an observed comparison or open an `arci-outcomes/1` record. The page has no upload or tracking endpoint. For sensitive data, download the standalone `index.html` and open it offline in a trusted browser, outside any host frame.
+Open the saved results of two versions to see whether the average really moved: JSONL, CSV, a SWE-bench report, a skill-creator benchmark, a `claude plugin eval` file, or the file that `arci compare --json` writes. An `arci-outcomes/1` record opens too. The page has no upload or tracking endpoint. For sensitive data, download the standalone `index.html` and open it offline in a trusted browser, outside any host frame.
 
 [Open ARCI](https://arcievals.com/) · [Read the sample report](https://arcievals.com/compare/#memo) · [Advanced calculator](https://arcievals.com/plan/calculator/) · [Source and instructions](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare) · [Email Ajay](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
 
