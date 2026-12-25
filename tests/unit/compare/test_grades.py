@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import random
 from itertools import combinations_with_replacement, product
+from typing import Any
 
 import pytest
 
 from arci.compare.answer import Reading, decide
-from arci.compare.grades import CompareError, align
+from arci.compare.grades import CompareError, Side, align
 from tests.unit.compare.helpers import named, side
 
 MARKS = ("P", "F", "E")
@@ -273,8 +274,53 @@ def test_a_changed_check_is_named_next_to_a_crash() -> None:
     old = side(named("FFFFFE"), checks=dict.fromkeys(named("FFFFFE"), "A"))
     new = side(named("PPPPPP"), checks={**dict.fromkeys(named("PPPPPP"), "A"), "t005": "B"})
     answer = decide(align(old, new, plan=None, runs=None))
-    assert "1 test was graded by different checks" in answer.sentence
-    assert any("with one check" in step for step in answer.next)
+    assert "1 test differs between OLD and NEW in the task or its check" in answer.sentence
+    assert any("the same task and the same check" in step for step in answer.next)
+
+
+def test_the_advice_fits_the_case() -> None:
+    names = [f"t{index}" for index in range(10)]
+
+    def advice(old: Side, new: Side, **options: Any) -> str:
+        return " ".join(decide(align(old, new, **{"plan": None, "runs": None, **options})).next)
+
+    once, thrice = dict.fromkeys(names, "F"), dict.fromkeys(names, "FPF")
+    # The suggested number is the one of the side whose tests all have the same runs.
+    reruns = {name: "FP" if index % 2 else "P" for index, name in enumerate(names)}
+    gaps = {name: "FP" if index % 2 else "FPF" for index, name in enumerate(names)}
+    assert "for example --runs 1 if" in advice(side(once), side(reruns))
+    assert "for example --runs 3 if" in advice(side(thrice), side(gaps))
+    assert "for example --runs 3,1 if" in advice(side(thrice), side(once))
+    assert "for example" not in advice(side(reruns), side(gaps))
+    assert "for example" not in advice(side(dict.fromkeys(names, ".F")), side(once))
+    # A planned test, a planned run and an unknown name are three different things.
+    lost = side(dict(list(once.items())[:7]))
+    assert advice(side(once), lost).startswith("Check that the test names match.")
+    assert advice(side(once), lost, plan=names).startswith("Decide what a planned test without")
+    fewer = advice(side(thrice), side(gaps), runs=(3, 3))
+    assert fewer.startswith("Some tests have fewer runs than planned.") and "names" not in fewer
+    same = decide(align(side(once), side(once), plan=None, runs=None)).next
+    assert "does not prove that they are equal" in same[0]
+
+
+def test_a_lead_that_luck_can_explain_is_said_in_words() -> None:
+    old, new = side(named("F" * 10 + "P" * 20)), side(named("P" * 26 + "EEEE"))
+    answer = decide(align(old, new, plan=None, runs=None))
+    assert answer.main.reason == "missing grades"
+    assert "points ahead, and luck can still explain the smaller gap. With luck" in answer.sentence
+
+
+def test_every_range_that_is_spoken_of_is_shown() -> None:
+    settled = decide(
+        align(side(named("P" * 20 + "F" * 5)), side(named("F" * 24 + "E")), plan=None, runs=None)
+    )
+    assert settled.second is not None and settled.second_sentence is None
+    assert settled.limits[0].startswith("The range assumes")
+    # Without a planned number nobody knows how many runs are absent.
+    names = [f"t{index}" for index in range(8)]
+    uneven = {name: "FE" if index else "F" for index, name in enumerate(names)}
+    unknown = decide(align(side(dict.fromkeys(names, "F")), side(uneven), plan=None, runs=None))
+    assert [line.name for line in unknown.lines] == ["alone", "shared"]
 
 
 def test_a_plan_sees_tests_that_a_file_only_names() -> None:
@@ -307,7 +353,7 @@ def test_refusals() -> None:
         align(side({"a": "P"}), side({"b": "P"}), plan=None, runs=None)
     with pytest.raises(CompareError, match="no planned test is in the files"):
         align(side({"a": "P"}), side({"a": "P"}), plan=["b"], runs=None)
-    with pytest.raises(CompareError, match="graded by different checks"):
+    with pytest.raises(CompareError, match="differs in the task or its check"):
         align(
             side({"a": "P"}, checks={"a": "A"}),
             side({"a": "P"}, checks={"a": "B"}),

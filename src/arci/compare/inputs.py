@@ -71,6 +71,8 @@ def _rows(text: str, fmt: Literal["jsonl", "csv"]) -> Iterator[tuple[int, dict[s
     if fmt == "csv":
         reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
         header = reader.fieldnames or []
+        if "task_id" not in header and re.search("[;\t]", "".join(header) + text[:200]):
+            raise CompareError("the columns of a CSV file must be separated by commas")
         if "task_id" not in header or len(set(header)) != len(header):
             raise CompareError("a CSV file needs one header line with a task_id column")
         for row in reader:
@@ -113,8 +115,12 @@ def _neutral(raw: bytes, fmt: Literal["jsonl", "csv"], grade: Grade | None) -> S
     except UnicodeDecodeError:
         raise CompareError("the file is not valid UTF-8") from None
     parsed: list[tuple[str, object, str, Fraction | None, str | None]] = []
+    columns: list[str] = []
+    graded = False
     for line, row in _rows(text, fmt):
         where = f"line {line}"
+        columns = columns or list(row)
+        graded = graded or "outcome" in row or "score" in row
         test = row.get("task_id")
         if not isinstance(test, str) or not test.strip():
             raise CompareError(f"{where}: task_id must be a text")
@@ -135,6 +141,10 @@ def _neutral(raw: bytes, fmt: Literal["jsonl", "csv"], grade: Grade | None) -> S
             raise CompareError(f"the file holds more than {MAX_ROWS} rows")
     if not parsed:
         raise CompareError("the file holds no row")
+    if not graded:
+        # A grade under another name must not look like a judge that was down.
+        shown = ", ".join(columns[:10]) + (", ..." if len(columns) > 10 else "")
+        raise CompareError(f"the file has no outcome and no score column. It has: {shown}")
     has_outcome = any(outcome in ("pass", "fail") for _, _, outcome, *_ in parsed)
     has_score = any(score is not None for *_, score, _ in parsed)
     if grade is None:
@@ -275,9 +285,31 @@ def _skill(benchmark: skill_creator.Benchmark, name: str) -> Side:
     )
 
 
+def _plain_promptfoo(action: Callable[[], T]) -> T:
+    """The reader speaks to arci convert. Say its three common refusals in the user's words."""
+    try:
+        return action()
+    except promptfoo.PromptfooError as exc:
+        reason = str(exc)
+        if reason.startswith("cache use reported"):
+            reason = (
+                "promptfoo reused cached answers, so this is not a fresh run. Run it again with "
+                "--no-cache"
+            )
+        elif reason == "rounds of the selected cell have different task ids":
+            reason = "a test has fewer repeats than the others. Run promptfoo again for all tests"
+        elif reason.startswith("duplicate task id"):
+            reason = (
+                "two tests have the same description and variables, so they cannot be told apart"
+            )
+        raise CompareError(reason) from None
+
+
 def _promptfoo(raw: bytes, name: str) -> Side:
     prompt, provider = name.split(" ", 1)
-    result = promptfoo.read(raw, prompt=int(prompt), provider=provider, audit_grading=True)
+    result = _plain_promptfoo(
+        lambda: promptfoo.read(raw, prompt=int(prompt), provider=provider, audit_grading=True)
+    )
     runs = [
         Run(row.task_id, row.round or 1, None, "crashed", check)
         if row.outcome == "error"
@@ -354,7 +386,13 @@ _UNGRADED = frozenset(
 
 
 def _harbor(source: Path, grade: Grade | None) -> Side:
-    job = harbor.read(source, unfinished=True)
+    try:
+        job = harbor.read(source, unfinished=True)
+    except harbor.HarborError as exc:
+        # The reader speaks to arci convert, which takes one job at a time.
+        raise CompareError(
+            re.sub(r"; convert each job folder on its own.*", "; give one job folder", str(exc))
+        ) from None
     runs: list[Run] = []
     numbers: dict[str, int] = {}
 
@@ -473,7 +511,8 @@ def _open(source: Path, options: Options) -> _Source:
     if fmt == "claude-plugin-eval":
         return _Source(_plugin_sides(raw), lambda name: _plugin(raw, name, grade))
     _only(grade, "pass", "promptfoo")
-    names = tuple(f"{cell.prompt} {cell.provider}" for cell in promptfoo.cells(raw))
+    cells = _plain_promptfoo(lambda: promptfoo.cells(raw))
+    names = tuple(f"{cell.prompt} {cell.provider}" for cell in cells)
     return _Source(names, lambda name: _promptfoo(raw, name))
 
 
@@ -555,7 +594,10 @@ def read_plan(source: Path, sides: tuple[Side, Side], files: Iterable[Path]) -> 
         )
 
     def names() -> tuple[str, ...]:
-        text = raw.decode("utf-8-sig")
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise CompareError("the file is not valid UTF-8") from None
         suffix = source.suffix.lower()
         if suffix in (".jsonl", ".ndjson", ".csv"):
             fmt: Literal["jsonl", "csv"] = "csv" if suffix == ".csv" else "jsonl"

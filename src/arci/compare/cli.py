@@ -98,6 +98,10 @@ def _compare(values: dict[str, object], old: Path, new: Path | None) -> int:
         score_key=_text(values["score_key"]),
         pass_at_least=_text(values["pass_at_least"]),
     )
+    for kind in ("json", "markdown"):
+        path = _text(values[kind])
+        if path not in (None, "-") and Path(path).exists():
+            raise CompareError(f"--{kind}: the file exists already. Give a new name or delete it")
     sides = read_sides(old, new, options)
     plan = _text(values["plan"])
     files = [path for path in (old, new) if path is not None]

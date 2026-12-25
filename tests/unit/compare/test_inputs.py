@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -11,10 +12,10 @@ from typing import Any
 import pytest
 
 from arci.compare.grades import CompareError, Side
-from arci.compare.inputs import Options, read_sides
+from arci.compare.inputs import Options, read_plan, read_sides
 from arci.importers.detect import detect
 from tests.unit.compare import formats
-from tests.unit.compare.helpers import answer, compare, jsonl, write
+from tests.unit.compare.helpers import answer, compare, jsonl, named, write
 
 ROOT = Path(__file__).parents[3]
 REAL = ROOT / "tests/unit/integrations/real"
@@ -183,6 +184,42 @@ def test_the_same_test_and_run_twice_is_refused(
     assert "run 1 of the test 'a' appears twice" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("name", "content", "reason"),
+    [
+        ("a.jsonl", '{"task_id":"a","result":"pass"}\n', "It has: task_id, result"),
+        ("a.csv", "task_id,Outcome\na,pass\n", "It has: task_id, Outcome"),
+        ("a.csv", "task_id;outcome\na;pass\n", "must be separated by commas"),
+        ("a.csv", "sep=;\ntask_id;outcome\na;pass\n", "must be separated by commas"),
+        ("a.csv", "id,outcome\na,pass\n", "one header line with a task_id column"),
+    ],
+)
+def test_a_grade_under_another_name_is_no_missing_grade(
+    name: str, content: str, reason: str, tmp_path: Path
+) -> None:
+    source = tmp_path / name
+    source.write_text(content, encoding="utf-8")
+    with pytest.raises(CompareError, match=re.escape(reason)):
+        read_sides(source, source, Options())
+
+
+def test_exact_copies_are_named(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    source = jsonl(tmp_path / "a.jsonl", named("PF"))
+    data = answer(capsys, source, source)
+    assert data["sentences"]["remarks"] == ["OLD and NEW are exact copies of each other."]
+    other = jsonl(tmp_path / "b.jsonl", named("PP"))
+    assert answer(capsys, source, other)["sentences"]["remarks"] == []
+
+
+def test_a_plan_in_another_encoding(tmp_path: Path) -> None:
+    source = jsonl(tmp_path / "a.jsonl", named("PF"))
+    sides = read_sides(source, source, Options())
+    plan = tmp_path / "plan.txt"
+    plan.write_text("t000\n", encoding="utf-16")
+    with pytest.raises(CompareError, match="--plan: the file is not valid UTF-8"):
+        read_plan(plan, sides, [source])
+
+
 def test_a_changed_task_checksum_is_a_different_check(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -197,7 +234,9 @@ def test_a_changed_task_checksum_is_a_different_check(
     assert data["missing"] == [
         {"test": "t0", "side": side, "why": "different check", "runs": 1} for side in ("old", "new")
     ]
-    assert "1 test was graded by different checks" in data["sentences"]["answer"]
+    assert (
+        "1 test differs between OLD and NEW in the task or its check" in data["sentences"]["answer"]
+    )
 
 
 # --- one file with both sides
@@ -487,7 +526,7 @@ def test_different_inspect_scorers_cannot_be_compared(
     old = formats.dump(tmp_path / "old.json", formats.inspect_log({"a": "P"}))
     new = formats.dump(tmp_path / "new.json", formats.inspect_log({"a": "P"}, scorer="other"))
     assert compare(old, new) == 3
-    assert "graded by different checks" in capsys.readouterr().err
+    assert "differs in the task or its check" in capsys.readouterr().err
 
 
 def test_harbor_rewards_and_unfinished_trials(tmp_path: Path) -> None:
@@ -521,10 +560,23 @@ def test_inspect_options_do_not_apply_elsewhere(tmp_path: Path) -> None:
 
 def test_unknown_files_say_how_to_go_on(tmp_path: Path) -> None:
     source = tmp_path / "file.json"
-    for content in ("{}", "[]", "7", "not JSON", '{"results": 3}'):
+    for content, reason in (
+        ("{}", "name its format with --from"),
+        ("7", "name its format with --from"),
+        ('{"results": 3}', "name its format with --from"),
+        ("[]", "one JSON list. Write one object per line"),
+        ("<html>404</html>", "not readable JSON. It may be cut off, compressed or a web page"),
+        ('{"runs": [', "not readable JSON"),
+        (" ", "the file is empty"),
+        ('{"n_total_trials": 3, "stats": {}}', "summary of a Harbor job. Give the folder"),
+    ):
         source.write_text(content, encoding="utf-8")
-        with pytest.raises(CompareError, match="name its format with --from"):
+        with pytest.raises(CompareError, match=re.escape(reason)):
             read_sides(source, source, Options())
+    table = tmp_path / "results.tsv"
+    table.write_text("task_id\toutcome\na\tpass\n", encoding="utf-8")
+    with pytest.raises(CompareError, match="save the table as a CSV file with commas"):
+        read_sides(table, table, Options())
     folder = tmp_path / "folder"
     folder.mkdir()
     with pytest.raises(CompareError, match="neither a Harbor job nor a skill-creator iteration"):

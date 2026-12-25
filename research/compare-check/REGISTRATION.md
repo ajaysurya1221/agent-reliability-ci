@@ -21,8 +21,14 @@ results page were seen before too.
 every limit. The second missed one: on 60 complete tests that were truly worse, the command was right
 8 times and the plain script 19 times, which is 42% and not half. On the four cells of that kind in
 both trials together it was 59 against 102, or 58%. Reviews between the trials and after them found
-faults in the command and in this script. All were fixed before the registered run, and no limit was
-changed.
+faults in the command and in this script. All were fixed before the registered run, and no number in
+a limit was changed. The Reading limit was reworded twice: it leaves out the faults that no file can
+show, and it checks the tests by name and the grades test by test.
+
+**The run was done twice.** The first registered run (commit 023474b2) met every limit. More reviews
+followed. They changed the advice, several refusals and one rule: a table without an `outcome` and
+without a `score` column is refused. By the rule at the end of this text, the whole run was then
+repeated with the same seeds.
 
 ## Simulated results
 
@@ -66,7 +72,8 @@ run used other seeds.
 
 ## The two scripts it is compared with
 
-Both get the rows of the same files, already read.
+Both get the rows of the same files, already read. Where a list of planned tests is given, the strict
+script gets it too.
 
 - **Plain:** match the tests by name, average the graded runs of each test, count how many went up
   and down, and use the exact two-sided sign test at 5%.
@@ -97,7 +104,8 @@ licences. `public/expected.json` says what each comparison must show. I counted 
 the files without the command, before the first run on them in this folder.
 
 **Hidden grades.** The public Terminal-Bench table in `research/independent-review-2026-12/data/`
-holds 55 pairs of submissions in which every run of both has a grade. For each pair, grades of the
+holds 55 pairs of submissions with the same checks and at least five runs of every test, in which each
+of the first five runs has a grade. For each pair, grades of the
 second submission are hidden in three ways, twice each: every run with chance 1/10, every failed run
 with chance 1/2, and whole tests with chance 1/5. The tests and the five planned runs are given.
 

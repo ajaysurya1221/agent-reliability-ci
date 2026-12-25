@@ -235,13 +235,17 @@ arci compare --example
 ```
 
 ```text
+                                   OLD            NEW            change
 Each file alone, graded runs       35/60  58.3%   28/30  93.3%   +35.0
+...
 Crashed or absent counts as fail   35/60  58.3%   28/60  46.7%   -11.7
 
-Answer: cannot tell. 30 of 60 tests crashed in NEW.
+Answer: cannot tell. 30 of 60 tests crashed in NEW. ...
 ```
 
 The range needs tests that fail independently and files chosen before you saw the results. It is not a release gate. [Formats, rules and limits](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md)
+
+**Does counting missing grades matter?** In [our test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/compare-check.md) nothing had changed on average, but 7 in 10 failed tests were missing from the new file. With 60 tests, a plain script that ignores the gap named a false winner in 60% of comparisons, `arci compare` in 0.4%. The price: on complete files it finds a true 20-point gain in 37% of comparisons, the plain script in 58%.
 
 **Which tests changed?** Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
 

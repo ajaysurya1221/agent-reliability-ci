@@ -137,7 +137,7 @@ def test_all_checks_changed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
         for version in ("one", "two")
     ]
     assert compare(*files) == 3
-    assert "every test in both files was graded by different checks" in capsys.readouterr().err
+    assert "every test in both files differs in the task or its check" in capsys.readouterr().err
 
 
 def test_uneven_runs_ask_for_the_planned_number(
@@ -162,7 +162,7 @@ def test_uneven_promptfoo_repeats_are_refused(
         tmp_path / "results.json", formats.promptfoo({(0, "p"): {"a": "PP", "b": "P"}})
     )
     assert compare(source, source) == 3
-    assert "rounds of the selected cell have different task ids" in capsys.readouterr().err
+    assert "a test has fewer repeats than the others" in capsys.readouterr().err
 
 
 def test_a_stated_plan_cannot_be_overruled(
@@ -307,7 +307,12 @@ def test_written_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert document["sentences"]["answer"] in screen
     assert document["sentences"]["answer"].removeprefix("Answer: ")[1:] in page.read_text("utf-8")
     assert compare("--example", "--json", data) == 3
-    assert "output already exists" in capsys.readouterr().err
+    assert "--json: the file exists already" in capsys.readouterr().err
+    # Nothing is written when one of the two targets is taken.
+    other = tmp_path / "other.json"
+    assert compare("--example", "--json", other, "--markdown", page) == 3
+    assert "--markdown: the file exists already" in capsys.readouterr().err
+    assert not other.exists()
 
 
 def test_the_schema_of_the_json(capsys: pytest.CaptureFixture[str]) -> None:

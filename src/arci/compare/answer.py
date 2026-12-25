@@ -179,9 +179,9 @@ def missing_sentences(table: Table) -> tuple[str, ...]:
         "different check" in {*pair.old.missing, *pair.new.missing} for pair in table.tests
     )
     if regraded:
-        verb = "was" if regraded == 1 else "were"
+        verb = "differs" if regraded == 1 else "differ"
         found.append(
-            f"{_count(regraded, 'test')} {verb} graded by different checks in OLD and NEW."
+            f"{_count(regraded, 'test')} {verb} between OLD and NEW in the task or its check."
         )
     return tuple(found)
 
@@ -220,9 +220,17 @@ def _sentence(table: Table, reading: Reading, up: int, down: int) -> str:
         return f"cannot tell. No test changed. Range {ends} (95%)."
     if reading.reason == "missing grades":
         worst, best = (_place(end) for end in reading.change)
+        if "level" not in (worst, best) and reading.change[0] * reading.change[1] > 0:
+            # Ahead whatever the gaps hold is still not settled, so say why in words.
+            direction: Word = "better" if reading.change[0] > 0 else "worse"
+            place = (
+                f"{_points(reading.change, direction)}, and luck can still explain the smaller gap"
+            )
+        else:
+            place = f"NEW is anywhere from {worst} to {best}"
         return (
-            f"cannot tell. {missing} Depending on how those would have gone, NEW is anywhere "
-            f"from {worst} to {best}. With luck included: {ends} (95%)."
+            f"cannot tell. {missing} Depending on how those would have gone, {place}. "
+            f"With luck included: {ends} (95%)."
         )
     rose = _count(up, "test") if up else "No test"
     moved = (
@@ -251,11 +259,26 @@ def _second_sentence(table: Table, main: Reading, second: Reading) -> str:
     return f"If {_lost_noun(table)} count as fails: {second.word}{either}. Range {ends} (95%)."
 
 
+def _planned_example(table: Table) -> str:
+    """The number to suggest for --runs. Reruns make counts uneven, so an even side shows it."""
+    even = [
+        side.planned or (low if low == high else None)
+        for side, (low, high) in zip((table.old, table.new), table.seen, strict=True)
+    ]
+    counts = [count for count in even if count is not None]
+    if not counts or (len(counts) == 2 and counts[0] == counts[1]):
+        return "Say how many runs per test were planned, with --runs."
+    runs = ",".join(map(str, counts))
+    return (
+        f"Say how many runs per test were planned, for example --runs {runs} if that was the plan."
+    )
+
+
 def _next(table: Table, main: Reading) -> tuple[str, ...]:
     if main.word != "cannot tell":
         return ("To decide on a release, test the change with fresh runs: arci check-change.",)
     if main.reason == "planned runs unknown":
-        return ("Say how many runs per test were planned, for example --runs 1.",)
+        return (_planned_example(table),)
     if main.reason == "too few tests":
         return (f"Use at least {FEWEST_TESTS} tests. Repeating these cannot settle it.",)
     if main.reason == "luck" and not table.missing():
@@ -264,7 +287,10 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
             "breaks the 95%.",
         )
     if main.reason == "no test changed":
-        return ("Nothing to settle: both sides did the same on every test.",)
+        return (
+            "Both sides did the same on every test. That does not prove that they are equal. More "
+            "tests would narrow the range.",
+        )
     counts = table.missing()
     steps: list[str] = []
     crashed = [side.upper() for side in ("old", "new") if counts[side, "crashed"]]
@@ -278,30 +304,42 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
             f"outage hit them at random, rerun {runs}. If you cannot tell, run both versions "
             "again."
         )
-    unlisted = listed = False
+    unknown = whole = fewer = False
     for side, cells in (
         (table.old, [(pair.name, pair.old) for pair in table.tests]),
         (table.new, [(pair.name, pair.new) for pair in table.tests]),
     ):
         for name, cell in cells:
-            if cell.missing.get("absent"):
-                expected = name in side.listed
-                listed, unlisted = listed or expected, unlisted or not expected
-    if unlisted:
+            lost = cell.missing.get("absent", 0)
+            if 0 < lost < cell.planned:
+                fewer = True
+            elif lost and (table.source == "plan" or name in side.listed):
+                whole = True
+            elif lost:
+                unknown = True
+    if unknown:
         steps.append(
             "Check that the test names match. If tests were left out on purpose, name the planned "
             "ones with --plan."
         )
-    if listed:
+    if whole or fewer:
+        decide_what = (
+            "Some tests have fewer runs than planned. If that number is right, decide what a "
+            "planned run"
+            if fewer
+            else "Decide what a planned test"
+        )
         steps.append(
-            "Decide what a planned test without a result means. If it counts as a fail, use the "
-            "second answer. If it was lost for a reason that has nothing to do with the result, "
-            "run it."
+            f"{decide_what} without a result means. If it counts as a fail, use the second answer. "
+            "If it was lost for a reason that has nothing to do with the result, run it."
         )
     if any(counts[side, "no grade"] for side in ("old", "new")):
         steps.append("Grade the saved outputs that have no grade, with the same check.")
     if counts["old", "different check"] or counts["new", "different check"]:
-        steps.append("Grade both sides of the changed tests with one check.")
+        steps.append(
+            "Give both sides of the changed tests the same task and the same check. If only the "
+            "check changed, grade the saved outputs again."
+        )
     if main.reason == "luck":
         steps.append("These tests cannot settle it. Plan a new comparison with more tests.")
     return tuple(steps)
@@ -378,7 +416,7 @@ def _lines(table: Table) -> tuple[Line, ...]:
     counts = table.missing()
     if counts or (line.old, line.new) != (old, new):
         lines.append(line)
-    if any(counts[side, why] for side in ("old", "new") for why in UNDELIVERED):
+    if table.runs and any(counts[side, why] for side in ("old", "new") for why in UNDELIVERED):
         delivered = [
             (first, second)
             for pair in table.tests
@@ -404,6 +442,9 @@ def decide(table: Table) -> Answer:
         if old is not None and new is not None:
             up += new > old
             down += new < old
+    # Said only when it adds a word. Every sentence then speaks of the ranges that are shown.
+    settled_twice = second is not None and second.word == main.word != "cannot tell"
+    said = None if settled_twice else second
     return Answer(
         lines=_lines(table),
         main=main,
@@ -411,11 +452,7 @@ def decide(table: Table) -> Answer:
         up=up,
         down=down,
         sentence="Answer: " + _sentence(table, main, up, down),
-        second_sentence=(
-            _second_sentence(table, main, second)
-            if second is not None and not (main.word != "cannot tell" and second.word == main.word)
-            else None
-        ),
+        second_sentence=None if said is None else _second_sentence(table, main, said),
         next=_next(table, main),
-        limits=_limits(table, main, second),
+        limits=_limits(table, main, said),
     )

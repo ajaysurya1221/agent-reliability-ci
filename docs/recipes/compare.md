@@ -30,17 +30,17 @@ arci compare old.jsonl new.jsonl
 arci compare benchmark.json
 ```
 
-One file is enough when it holds both sides. For a skill or plugin, OLD is the side without it and NEW the side with it. For other names, ARCI lists the sides and asks for `--old NAME --new NAME`.
+One file is enough when it holds both sides. For a skill or plugin, OLD is the side without it and NEW the side with it. For two versions in one file, `old_skill` and `new_skill` are known too. For other names, ARCI lists the sides and asks for `--old NAME --new NAME`.
 
 | Your tool | Give ARCI | Good to know |
 |---|---|---|
-| Your own script | JSONL or CSV with `task_id`, `outcome` (`pass`, `fail` or `error`) or `score` (0 to 1, empty if not graded), and `round` from 1 for repeats | `task_checksum` is optional. When it differs, the test counts as graded by different checks. |
+| Your own script | JSONL or CSV with `task_id`, `outcome` (`pass`, `fail` or `error`) or `score` (0 to 1, empty if not graded), and `round` from 1 for repeats | `task_checksum` is optional. When it differs, the test counts as changed. |
 | Anthropic's skill-creator | `benchmark.json`, or its iteration folder | The file leaves out runs without a grade. The folder shows them. |
 | `claude plugin eval` | the `--json` file or `aggregate-result.json` | A crashed run is missing, although the file scores it 0. |
 | SWE-bench, OpenHands | the report with `resolved_ids` | An empty patch is a fail, as in the harness. |
 | Harbor, Terminal-Bench | the job folder | Uses the reward. `--grade pass` counts reward 1 as solved. |
 | Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. |
-| promptfoo | the JSON export | Two prompts in one file: `--old 0 --new 1`. Every test needs the same number of repeats. |
+| promptfoo | the JSON export | Two prompts in one file: `--old 0 --new 1`. Every test needs the same number of repeats. Results from the cache are refused, so run it with `--no-cache`. |
 
 ARCI tells the formats apart by their content. `--from` names one yourself.
 
@@ -52,11 +52,11 @@ ARCI tells the formats apart by their content. `--from` names one yourself.
 arci compare old.jsonl new.jsonl --plan tests.txt
 ```
 
-`tests.txt` has one name per line. It must be the list you planned with, not a list made from the results.
+`tests.txt` has one name per line. It must be the list you planned with, not a list made from the results. Use the names that ARCI prints. For promptfoo that is the description with a code, such as `refund #e46d18bde888963a`.
 
-**Runs.** If every test has the same runs in both files, that is the plan. If not, some failures may have been run again, so ARCI names no winner until you say how many runs were planned: `--runs 3`, or `--runs 1,3` when OLD and NEW differ.
+**Runs.** Harbor, Inspect AI, promptfoo and SWE-bench files state the planned number themselves. Then that number counts, and `--runs` cannot change it. Otherwise, if every test has the same runs in both files, that is the plan. If not, some failures may have been run again, so ARCI names no winner until you say how many runs were planned: `--runs 3`, or `--runs 1,3` when OLD and NEW differ.
 
-**Missing grades.** A run is missing if it crashed, was not graded, or is not in the file, or if the two sides were graded by different checks. Each missing grade is tried as the best and as the worst result for NEW. The answer is better or worse only if it holds both times.
+**Missing grades.** A run is missing if it crashed, was not graded, or is not in the file, or if its task or its check differs between the two sides. Each missing grade is tried as the best and as the worst result for NEW. The answer is better or worse only if it holds both times.
 
 **The second answer** counts crashed and absent runs as fails. Use it when the new version caused the crashes. Do not use it when an outage did.
 
@@ -76,15 +76,14 @@ Grading saved outputs later and comparing again is fine. Adding tests until the 
 ## In CI
 
 ```sh
-arci compare old.jsonl new.jsonl --plan tests.txt --require-complete --markdown summary.md
-cat summary.md >> "$GITHUB_STEP_SUMMARY"
+arci compare old.jsonl new.jsonl --plan tests.txt --require-complete --markdown - >> "$GITHUB_STEP_SUMMARY"
 ```
 
 | Exit code | Meaning |
 |---|---|
 | 0 | A finished answer: better, worse or cannot tell |
 | 1 | Only with `--require-complete`: a planned run has no grade |
-| 3 | The files cannot be compared. The message says why. |
+| 3 | The files cannot be compared, an option does not fit, or an output file exists already. The message says why. |
 
 `--markdown` writes a summary without test names, paths or digests. `--json` writes everything, with the name of every test that has no grade (`arci-compare/1`). `-` prints either on the screen.
 
