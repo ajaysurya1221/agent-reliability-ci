@@ -10,8 +10,9 @@
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
   <p class="pl-note">Plan for the whole suite. ARCI’s default rule has one limit, a 10-point drop.
-    This planner uses the optional interval rule, which has two. BLOCK means stop: the evidence puts the drop
-    above 2 points. PASS means ship: the evidence puts it below 5. Between the two, either answer is possible.
+    This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
+    that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
+    Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
     You can change both limits below.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>

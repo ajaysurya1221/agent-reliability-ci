@@ -192,7 +192,7 @@ The two BLOCK rows are large losses. No row tests a drop close to the 10-point l
 ## What it does not tell you
 
 - It answers for the tasks and the two versions you give it, nothing wider. The line printed under the verdict says so.
-- PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI also checks each task by itself and lists the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
+- PASS never means better. One task can break completely inside a suite PASS. With enough rounds, ARCI also checks each task by itself and can flag the tasks that got worse on their own. These warnings leave the verdict unchanged. A [`--critical` veto](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-a-broken-task-can-still-pass) needs evidence and can arrive too late. Enforce any must-pass requirement with a separate assertion in CI.
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
 - A loss close to your limit needs more tasks or more rounds to settle. Under the default 10-point limit, a 5-point loss can PASS. The study below measures the optional interval rule.
 - The 1-in-40 limit depends on the conditions under How it decides.

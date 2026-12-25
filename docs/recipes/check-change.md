@@ -259,7 +259,7 @@ rewrite ARCI's own files while it reads them. ARCI checks for changes at specifi
 A deterministic command can reach PASS on ties even when both sides fail every task. Read
 the identical-outcomes warning and the absolute passes. A mean can also hide one failing
 task. The report names every task the candidate lost in two or more rounds and gives its count,
-and [lists the tasks that got worse when each is checked by itself](#tasks-that-got-worse-on-their-own).
+and [can flag tasks that got worse when each is checked by itself](#tasks-that-got-worse-on-their-own).
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out

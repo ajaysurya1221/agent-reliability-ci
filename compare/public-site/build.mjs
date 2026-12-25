@@ -217,8 +217,8 @@ for (const [before, after] of [
   ["It missed that bar, and the registered answer of the study is no.", "It missed that bar. The study asked whether stakes scaled to the number of tasks decide more often while wrong statements stay at or under 2.5%. Its plan allowed a yes only if four criteria were met, and this bar was one of them. So the study’s answer is no. The stakes had been picked in a simulation. The plan said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
   ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
   ["The stake used on 500 tasks was never run on fresh records.", "The stake used on 500 tasks first met fresh records later, in Gate-2."],
-  ["simulator from v3.8.0, unchanged through 3.10.0", `simulator from v3.8.0, unchanged through ${version}`],
-  ["is from v3.8.0</a>, unchanged through 3.10.0.", `is from v3.8.0</a>, unchanged through ${version}.`],
+  ["simulator from v3.8.0, unchanged through 3.10.0", "simulator from v3.8.0, unchanged through 3.13.0"],
+  ["is from v3.8.0</a>, unchanged through 3.10.0.", "is from v3.8.0</a>, unchanged through 3.13.0."],
   ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
 ]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")

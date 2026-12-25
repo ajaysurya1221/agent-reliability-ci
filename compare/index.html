@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5HKa0gp3TI+hegSlIuWn82XiipeDtK3p+FZHbsrgsYU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8dbvBhYzsw/dkeB1LVhXpp1dhv2jtBvjvocj1rNGDOM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1256,8 +1256,9 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
   <p class="pl-note">Plan for the whole suite. ARCI’s default rule has one limit, a 10-point drop.
-    This planner uses the optional interval rule, which has two. BLOCK means stop: the evidence puts the drop
-    above 2 points. PASS means ship: the evidence puts it below 5. Between the two, either answer is possible.
+    This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
+    that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
+    Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
     You can change both limits below.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>
@@ -2854,7 +2855,8 @@ const SwitchBrief = (() => {
   function threshold(r) {
     if (r.breakEven <= 0) return 'This group cannot afford any drop.';
     if (r.gridLimit >= 100) return 'Savings cover even a 100-point loss in this cost model.';
-    const limit = number(r.breakEven, r.breakEven < .01 ? 8 : 2);
+    // Rounded down: a limit that is too high would promise savings that are not there.
+    const limit = r.breakEven < .01 ? number(r.breakEven, 8) : number(Math.floor(r.breakEven * 100 + 1e-9) / 100, 2);
     const aboveGrid = r.gridLimit + .5;
     return 'Break-even: a drop ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : 'of ' + limit) + ' percentage points.';
   }
@@ -2883,7 +2885,7 @@ const SwitchBrief = (() => {
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
         `One grade shifts savings by ${money(unit, Math.abs(edit.delta))} (${number(group.volume)} × ${money(unit, group.failure, true)} ÷ ${edit.trials}), to ${money(unit, edit.net)} per month.` + hold;
     });
-    lines.push('No other single grade comes closer to changing the answer. Your results stay as they are.' +
+    lines.push('Among the groups with counts, no other single grade comes closer to changing the answer. Your results stay as they are.' +
       (s.net !== 0 && !s.edits[0].reversal ? ' Several edits or a change in traffic could still matter.' : ''));
     return lines;
   }
@@ -4219,8 +4221,8 @@ const ArciCompare = (() => {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
     }
     if (main.reason === "luck" && !table.anyMissing) {
-      return ["Plan a new comparison with more tests. If you add tests to this one until it gives an " +
-        "answer, the 95% no longer holds."];
+      return ["Plan a new comparison with more tests. If you add tests to this one until the answer " +
+        "changes, the 95% range no longer holds."];
     }
     if (main.reason === "no test changed") {
       return ["Both sides did the same on every test. That does not prove that they are equal. More " +
@@ -4272,8 +4274,8 @@ const ArciCompare = (() => {
       limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
         "independently and that nothing was chosen after seeing the results. " +
         (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
-          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes makes the second range too narrow.` :
-          "One cause behind several missing runs makes the second range too narrow."));
+          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes can make the second range too narrow.` :
+          "One cause behind several missing runs can make the second range too narrow."));
       limits.push("A failed run that was overwritten by its rerun cannot be seen.");
     }
     if (table.source === "seen") {
@@ -5144,9 +5146,9 @@ const ArciOpinion = (() => {
       row.append(make("span", name), track);
       return row;
     }));
-    const open = drawn.some(([part]) => part.change[1] > part.change[0]);
-    const key = make("p", (open ? "Thick line: the average, depending on the missing grades." : "Dot: the average change.") +
-      " Thin line: with luck included (95%). All in points.");
+    const open = drawn.filter(([part]) => part.change[1] > part.change[0]).length;
+    const key = make("p", (open ? "Thick line: where the average can be, depending on the missing grades. " : "") +
+      (open < drawn.length ? "Dot: the average change. " : "") + "Thin line: the 95% range, which allows for luck. All in points.");
     key.setAttribute("aria-hidden", "true");
     $("opChart").append(key);
   }

@@ -455,8 +455,8 @@ const ArciCompare = (() => {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
     }
     if (main.reason === "luck" && !table.anyMissing) {
-      return ["Plan a new comparison with more tests. If you add tests to this one until it gives an " +
-        "answer, the 95% no longer holds."];
+      return ["Plan a new comparison with more tests. If you add tests to this one until the answer " +
+        "changes, the 95% range no longer holds."];
     }
     if (main.reason === "no test changed") {
       return ["Both sides did the same on every test. That does not prove that they are equal. More " +
@@ -508,8 +508,8 @@ const ArciCompare = (() => {
       limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
         "independently and that nothing was chosen after seeing the results. " +
         (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
-          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes makes the second range too narrow.` :
-          "One cause behind several missing runs makes the second range too narrow."));
+          `One bug behind ${crashed === 2 ? "both" : "all " + crashed} crashes can make the second range too narrow.` :
+          "One cause behind several missing runs can make the second range too narrow."));
       limits.push("A failed run that was overwritten by its rerun cannot be seen.");
     }
     if (table.source === "seen") {

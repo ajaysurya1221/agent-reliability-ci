@@ -99,7 +99,8 @@ const SwitchBrief = (() => {
   function threshold(r) {
     if (r.breakEven <= 0) return 'This group cannot afford any drop.';
     if (r.gridLimit >= 100) return 'Savings cover even a 100-point loss in this cost model.';
-    const limit = number(r.breakEven, r.breakEven < .01 ? 8 : 2);
+    // Rounded down: a limit that is too high would promise savings that are not there.
+    const limit = r.breakEven < .01 ? number(r.breakEven, 8) : number(Math.floor(r.breakEven * 100 + 1e-9) / 100, 2);
     const aboveGrid = r.gridLimit + .5;
     return 'Break-even: a drop ' + (Number(limit) >= aboveGrid ? 'below ' + aboveGrid : 'of ' + limit) + ' percentage points.';
   }
@@ -128,7 +129,7 @@ const SwitchBrief = (() => {
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
         `One grade shifts savings by ${money(unit, Math.abs(edit.delta))} (${number(group.volume)} × ${money(unit, group.failure, true)} ÷ ${edit.trials}), to ${money(unit, edit.net)} per month.` + hold;
     });
-    lines.push('No other single grade comes closer to changing the answer. Your results stay as they are.' +
+    lines.push('Among the groups with counts, no other single grade comes closer to changing the answer. Your results stay as they are.' +
       (s.net !== 0 && !s.edits[0].reversal ? ' Several edits or a change in traffic could still matter.' : ''));
     return lines;
   }
