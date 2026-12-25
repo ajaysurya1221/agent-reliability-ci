@@ -1006,6 +1006,8 @@ def three_parts(tmp_path_factory: pytest.TempPathFactory) -> Path:
     with pytest.MonkeyPatch.context() as patch:
         work = tmp_path_factory.mktemp("parts")
         patch.chdir(work)
+        # This fixture runs before start_directory, and the tests also run in GitHub Actions.
+        patch.delenv("GITHUB_ACTIONS", raising=False)
         at(patch, None)
         assert start(work / "one", "--max-rounds", "9", "--pause-after", "1") == 2
         assert go_on(work / "one", work / "two", "--pause-after", "2") == 2
