@@ -162,7 +162,7 @@ def warning(counts: Sequence[TaskCounts], rounds: int, q: Fraction = Q) -> TaskW
     )
 
 
-def counted(losses: int, gains: int) -> str:
+def _counted(losses: int, gains: int) -> str:
     lost = "1 loss" if losses == 1 else f"{losses} losses"
     won = "1 win" if gains == 1 else f"{gains} wins"
     return f"{lost}, {won}"
@@ -181,7 +181,7 @@ def warning_lines(
     for a terminal and markdown_label for Markdown.
     """
     w = warning(counts, rounds)
-    items = [f"  {label(task)}: {counted(losses, gains)}" for task, losses, gains in w.flagged]
+    items = [f"  {label(task)}: {_counted(losses, gains)}" for task, losses, gains in w.flagged]
     return [
         f"Tasks that got worse on their own ({w.scope()}):",
         *(items or ["  None flagged."]),
@@ -196,7 +196,7 @@ def warning_markdown(
     """The same warning as a Markdown section for the change report."""
     w = warning(counts, rounds)
     scope = w.scope()
-    items = [f"- {label(task)} ({counted(losses, gains)})" for task, losses, gains in w.flagged]
+    items = [f"- {label(task)} ({_counted(losses, gains)})" for task, losses, gains in w.flagged]
     return [
         "### Tasks that got worse on their own",
         "",

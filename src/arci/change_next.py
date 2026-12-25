@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Literal
 
-from arci.per_task import TaskCounts, counted, warning
+from arci.per_task import TaskCounts, warning
 from arci.schema import Verdict
 from arci.suite_schema import SUITE_MAX_PAIRS
 
@@ -58,6 +58,13 @@ class Standing:
 
 
 Line = tuple[Literal["text", "item", "command"], str]
+
+
+def counted(losses: int, gains: int) -> str:
+    """The words of the warning list. Registered studies pin per_task.py, so it stays as it is."""
+    lost = "1 loss" if losses == 1 else f"{losses} losses"
+    won = "1 win" if gains == 1 else f"{gains} wins"
+    return f"{lost}, {won}"
 
 
 @dataclass

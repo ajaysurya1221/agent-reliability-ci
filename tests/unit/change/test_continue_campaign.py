@@ -19,7 +19,7 @@ import pytest
 
 from arci import __version__, change, change_resume
 from arci.change_manifest import CONTINUED, Continuation, previous_part, verify_manifest
-from arci.change_next import OVER, UNTOUCHED
+from arci.change_next import OVER, UNTOUCHED, counted
 from arci.change_provenance import capture_git
 from arci.change_report import (
     ContinuedIntervalReport,
@@ -30,6 +30,7 @@ from arci.change_report import (
 from arci.cli import main
 from arci.crashes import CAVEAT
 from arci.hashing import hash_bytes
+from arci.per_task import warning_lines
 from tests.unit.change import test_change_claude_plugin_eval as plugin
 from tests.unit.change import test_crash_warning as crash
 from tests.unit.change import test_promptfoo_format as foo
@@ -1359,3 +1360,9 @@ def test_a_malformed_link_is_refused(change: dict[str, object]) -> None:
     doc = {**json.loads(good.encode()), **change}
     with pytest.raises(ValueError):
         Continuation.decode((json.dumps(doc, indent=2) + "\n").encode())
+
+
+@pytest.mark.parametrize("gains", [0, 1, 2])
+def test_both_task_lists_use_the_same_words(gains: int) -> None:
+    assert f"  t0: {counted(40, gains)}" in warning_lines([("t0", 40, gains)], 42)
+    assert counted(1, gains).startswith("1 loss, ")
