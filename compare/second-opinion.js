@@ -455,8 +455,8 @@ const ArciCompare = (() => {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
     }
     if (main.reason === "luck" && !table.anyMissing) {
-      return ["Plan a new comparison with more tests. Adding tests to this one until it settles " +
-        "breaks the 95%."];
+      return ["Plan a new comparison with more tests. If you add tests to this one until it gives an " +
+        "answer, the 95% no longer holds."];
     }
     if (main.reason === "no test changed") {
       return ["Both sides did the same on every test. That does not prove that they are equal. More " +

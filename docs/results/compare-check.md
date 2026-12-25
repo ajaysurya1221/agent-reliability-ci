@@ -4,12 +4,13 @@ Result of 25 December 2026. [Registration](../../research/compare-check/REGISTRA
 counts](../../research/compare-check/results.json), [design record
 0044](../design/0044-compare-saved-results.md)
 
-**Yes, by the limits set before the run.** `arci compare` reads two saved results, counts missing
-grades both ways and says better, worse or cannot tell. It was tried on 108,000 comparisons with
-made-up results, written to files the way real tools write them. 76,000 of them count for the
-limits, next to public files. The others hold faults that leave no mark in a file. Two simple
-scripts saw the same results. The plain script matches the tests by name, averages what is graded
-and uses an exact sign test. The strict script does the same, but refuses any gap.
+**Yes, by the limits set before the run.** `arci compare` reads two saved results, tries each
+missing grade both as the best and as the worst result, and says better, worse or cannot tell. It
+was tried on 108,000 comparisons with made-up results, written to files the way real tools write
+them. 76,000 of them count for the limits, next to public files. The others hold faults that leave
+no mark in a file. Two simple scripts saw the same results. The plain script matches the tests by
+name, averages what is graded and uses an exact sign test. The strict script does the same, but
+refuses any gap.
 
 ## The limits
 

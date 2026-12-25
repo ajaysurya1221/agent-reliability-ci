@@ -281,8 +281,8 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
         return (f"Use at least {FEWEST_TESTS} tests. Repeating these cannot settle it.",)
     if main.reason == "luck" and not table.missing():
         return (
-            "Plan a new comparison with more tests. Adding tests to this one until it settles "
-            "breaks the 95%.",
+            "Plan a new comparison with more tests. If you add tests to this one until it gives an "
+            "answer, the 95% no longer holds.",
         )
     if main.reason == "no test changed":
         return (

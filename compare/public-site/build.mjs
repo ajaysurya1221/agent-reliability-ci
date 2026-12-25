@@ -111,7 +111,7 @@ const extra = {
   "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
 <p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Can I look after each round?</h2>
-<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Repeatedly restarting after an inconclusive result spends the error budget again.</p>
+<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not restart after an inconclusive result until you get the answer you want. Every new test adds its own chance of a wrong answer.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
@@ -125,6 +125,10 @@ for (const [name, section] of Object.entries(extra)) {
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
+  }
+  if (route === ciGuide) {
+    html = change(html, "A rule chosen after either run gives a descriptive verdict with no error guarantee.", "If you choose the limit after either version has run, the verdict only describes those results, without an error guarantee.");
+    html = change(html, "<strong>PASS (0)</strong> supports an average loss below your margin. <strong>BLOCK (1)</strong> supports a loss above it.", "<strong>PASS (0)</strong> means there is enough evidence that the average loss is below your margin. <strong>BLOCK (1)</strong> means there is enough evidence that it is above.");
   }
   if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
@@ -210,7 +214,7 @@ for (const [before, after] of [
   ["Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE.", "Takeaway: in these draws the interval rule made fewer wrong calls and stayed undecided more often. Weigh both costs when you choose a rule."],
   ["With the released settings, read the same way, it blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
   ["The released stakes, read the same way, blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
-  ["and the registered answer of the study is no.", "and the registered answer of the study is no. The stakes had been picked in a simulation. Its rule said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
+  ["It missed that bar, and the registered answer of the study is no.", "It missed that bar. The study asked whether stakes scaled to the number of tasks decide more often while wrong statements stay at or under 2.5%. Its plan allowed a yes only if four criteria were met, and this bar was one of them. So the study’s answer is no. The stakes had been picked in a simulation. The plan said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
   ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
   ["The stake used on 500 tasks was never run on fresh records.", "The stake used on 500 tasks first met fresh records later, in Gate-2."],
   ["simulator from v3.8.0, unchanged through 3.10.0", `simulator from v3.8.0, unchanged through ${version}`],

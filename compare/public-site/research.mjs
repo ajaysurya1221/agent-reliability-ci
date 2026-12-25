@@ -66,7 +66,7 @@ ${header("/research/")}
 <div class="band">
 <div>
 <h1>How reliable are AI agent tests?</h1>
-<p>How often does the same agent get a different grade on the same task? Across 72 Terminal-Bench submissions, the median share of graded pairs that disagreed was <strong>14.58%</strong>.</p>
+<p>How often does the same agent get a different grade on the same task? We compared the graded attempts at each task two at a time. In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in <strong>14.58%</strong> of these pairs.</p>
 <p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.13.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
@@ -164,7 +164,7 @@ ${runs.map(rows).join("")}
 <section class="detail" id="method">
 <div><h2>Why 40?</h2><p class="kind">Released method</p></div>
 <div><p>Before testing, we chose how far the average pass rate may fall. Here that limit was 10 percentage points. The chart shows two <strong>evidence scores</strong>. Both start at 1 in the default paired test. BLOCK tests for a drop beyond the limit. PASS tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>
-<p>At the default settings and under the conditions below, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test repeatedly spends more error budget.</p>
+<p>At the default settings and under the conditions below, the risk of a wrong PASS is at most <strong>1 in 40</strong> across a run. The same bound applies separately to a wrong BLOCK. Checking after every round is allowed. Restarting the test until it gives an answer is not: each new test adds its own chance of a wrong one.</p>
 <p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
 <p><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> · <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> · <a href="/plan/calculator/">Plan a test</a></p>
 </div></section>
@@ -181,8 +181,8 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 
 <section class="detail" id="simulations">
 <div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
-<div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time versus 42.33% for raw agentstats K10. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
-<p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, fitted K10 missed its error targets. Powered confirmation and independent qualification on real agents are still pending.</p>
+<div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time. K10, the check of the agentstats package with ten runs per version, did so 42.33% of the time. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
+<p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, K10 with fitted thresholds missed its error targets. The confirmation study and an independent check on real agents have not been done.</p>
 <p>Bellman averaged over 20 launches in 11 settings. A separate experimental ledger caps any <em>K</em> consecutive admitted campaigns at <strong>20K + 60</strong> outer command launches on one trusted, persistent POSIX runner with serialized campaigns. It counts failed attempts. It cannot cap model calls or dollars inside a command.</p>
 <p>ARCI 3.13.0 includes the experimental ledger as an option for <code>check-change</code>. The <a href="${repo}/blob/v3.13.0/docs/recipes/low-disagreement-shadow.md">Bellman shadow</a> is for synthetic rehearsal. Live use remains on hold. The default decision rule is unchanged.</p>
 <p><a href="${repo}/blob/v3.13.0/docs/recipes/launch-ledger.md#what-gets-charged">Launch accounting</a> · <a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>

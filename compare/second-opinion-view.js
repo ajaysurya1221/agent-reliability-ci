@@ -129,8 +129,8 @@ const ArciOpinion = (() => {
       return row;
     }));
     const open = drawn.some(([part]) => part.change[1] > part.change[0]);
-    const key = make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
-      " Thin: with luck included, 95%. In points.");
+    const key = make("p", (open ? "Thick line: the average, depending on the missing grades." : "Dot: the average change.") +
+      " Thin line: with luck included (95%). All in points.");
     key.setAttribute("aria-hidden", "true");
     $("opChart").append(key);
   }

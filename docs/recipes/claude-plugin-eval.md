@@ -52,7 +52,7 @@ PASS under this rule supports a mean loss in pass probability strictly below 10 
 
 Tasks and rounds are independent, each task has the same joint law in every round; no errors or hard violations. These are model projections, not measured live-agent behavior or a guarantee averaged over seeds.
 
-Decimals are truncated to six places. Floors are round numbers.
+Decimals are cut off after six places. Earliest and all-ties columns give a round: 4 means round 4.
 
 ## baseline 19/20, candidate 19/20
 

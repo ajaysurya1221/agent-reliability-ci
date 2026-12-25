@@ -94,7 +94,7 @@
     <button class="txt" id="invSelect">Select shown</button>
     <button class="txt" id="invClear">Clear selection</button>
    </div>
-   <p class="caveat" id="invHint">Select a task name to inspect its attempts. You can also add tasks from the breakdown.</p>
+   <p class="caveat" id="invHint">Select a task name to see its runs. You can also add tasks from the breakdown.</p>
   </section>
   {{CONTRAST}}
   <section id="details" tabindex="-1">
@@ -104,7 +104,7 @@
    <div class="pager"><button class="btn compact" id="prev">Previous</button><span id="pageCount" role="status"></span><button class="btn compact" id="next">Next</button></div>
    <p id="pairs"></p>
    <div id="method">
-    <p>Each tile represents one task. Select a row to inspect each trial. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
+    <p>Each tile is one task. Select a row to see each run. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
     <p id="alignment">These are separate public submissions. The trial indices provide a reproducible alignment, with no guarantee of shared random seeds. Reordering trials can change pair counts while preserving task scores.</p>
    </div>
    <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button><button class="btn" id="invReview">Plan a recheck →</button></div>

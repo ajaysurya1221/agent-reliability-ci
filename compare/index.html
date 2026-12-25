@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9DhXKCeg8/DphUoiPIkmFRoRpueUk0rb0ILcLfpxqjU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5HKa0gp3TI+hegSlIuWn82XiipeDtK3p+FZHbsrgsYU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1097,7 +1097,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     <button class="txt" id="invSelect">Select shown</button>
     <button class="txt" id="invClear">Clear selection</button>
    </div>
-   <p class="caveat" id="invHint">Select a task name to inspect its attempts. You can also add tasks from the breakdown.</p>
+   <p class="caveat" id="invHint">Select a task name to see its runs. You can also add tasks from the breakdown.</p>
   </section>
   <details id="contrast">
  <summary>Two prompts. Different results. The provider never read either prompt.</summary>
@@ -1132,7 +1132,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
    <div class="pager"><button class="btn compact" id="prev">Previous</button><span id="pageCount" role="status"></span><button class="btn compact" id="next">Next</button></div>
    <p id="pairs"></p>
    <div id="method">
-    <p>Each tile represents one task. Select a row to inspect each trial. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
+    <p>Each tile is one task. Select a row to see each run. Change is candidate minus baseline in percentage points (pp). A tie means both runs passed or both failed.</p>
     <p id="alignment">These are separate public submissions. The trial indices provide a reproducible alignment, with no guarantee of shared random seeds. Reordering trials can change pair counts while preserving task scores.</p>
    </div>
    <div class="actions"><button class="btn primary" data-view="replay">Replay the recorded decision →</button><button class="btn" data-view="plan">Plan a run</button><button class="btn" id="invReview">Plan a recheck →</button></div>
@@ -1206,7 +1206,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   </details>
   <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
   <p id="sw-help"></p>
-  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if even one replacement failure rules out a switch. Use separate prices when workflows cost different amounts.</p>
+  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when workflows cost different amounts.</p>
   <div id="sw-rows"></div>
   <details id="sw-assign" hidden>
     <summary>Assign tasks to groups</summary>
@@ -1255,9 +1255,10 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <section id="plan-all" aria-labelledby="plan-all-button">
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
-  <p class="pl-note">Plan for the whole suite. ARCI’s default rule tests against a 10-point loss.
-    This planner uses the optional interval rule, starting with BLOCK above 2 points and PASS below 5.
-    In between, either verdict is possible.</p>
+  <p class="pl-note">Plan for the whole suite. ARCI’s default rule has one limit, a 10-point drop.
+    This planner uses the optional interval rule, which has two. BLOCK means stop: the evidence puts the drop
+    above 2 points. PASS means ship: the evidence puts it below 5. Between the two, either answer is possible.
+    You can change both limits below.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>
   <div class="pl-fields">
@@ -1275,9 +1276,11 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     </label>
   </div>
   <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
-  <p class="pl-note" id="plan-how">Run the <strong>same version twice</strong> on the same tasks. Divide pairs with different
-    grades by pairs with two valid grades. Differences between versions cannot supply this rate.
-    Target how often to BLOCK the drop, or enter zero drop to target PASS.</p>
+  <p class="pl-note" id="plan-how"><strong>Same-version disagreement:</strong> run the same version twice on the same tasks.
+    Count the tasks where one run passed and the other failed, then divide by the tasks that got a grade both times.
+    Comparing the old version with the new one does not give you this number.
+    <strong>Target probability:</strong> how often a drop of this size should end in BLOCK.
+    To plan for PASS instead, enter a drop of 0.</p>
   <section id="plan-forecast" class="pl-result" hidden aria-label="Illustrative 89-task projection">
     <h3>What could five fresh rounds tell you?</h3>
     <p class="pl-note">At a 3-point loss, about 91% of these five-round simulations were inconclusive.
@@ -1377,12 +1380,13 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 <div class="pl-example">
   <div>
     <h3>Can 96 tasks rule out a 2-point drop?</h3>
-    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI refuses caps of 5 and 10 rounds.
-      Even all ties cannot reach PASS. <strong>11 rounds</strong> is the first feasible cap.
-      At that cap an unchanged agent reached PASS in only about 22% of 20,000 simulations
-      with 10% disagreement (seed 25). Feasibility alone says nothing about detection power.
+    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI will not start a test with a maximum of 5 or 10 rounds.
+      Even if both versions got the same grade every time, it could not reach PASS. <strong>11 rounds</strong>
+      is the smallest maximum it accepts. With 11 rounds, an unchanged agent reached PASS in only about 22% of
+      20,000 simulations with 10% disagreement (seed 25). A plan that ARCI accepts can still be too small to give
+      you an answer.
       <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/src/arci/change_interval.py#L223-L304"
-         target="_blank" rel="noopener noreferrer">ARCI 3.10.0 feasibility check</a></p>
+         target="_blank" rel="noopener noreferrer">How ARCI 3.10.0 checks this</a></p>
     <p class="pl-note">The example also tests a 3-point drop against an 80% BLOCK target.</p>
   </div>
   <button type="button" class="btn" id="plan-example">Load 96-task example</button>
@@ -4215,8 +4219,8 @@ const ArciCompare = (() => {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
     }
     if (main.reason === "luck" && !table.anyMissing) {
-      return ["Plan a new comparison with more tests. Adding tests to this one until it settles " +
-        "breaks the 95%."];
+      return ["Plan a new comparison with more tests. If you add tests to this one until it gives an " +
+        "answer, the 95% no longer holds."];
     }
     if (main.reason === "no test changed") {
       return ["Both sides did the same on every test. That does not prove that they are equal. More " +
@@ -5141,8 +5145,8 @@ const ArciOpinion = (() => {
       return row;
     }));
     const open = drawn.some(([part]) => part.change[1] > part.change[0]);
-    const key = make("p", (open ? "Thick: the average, depending on the missing grades." : "Dot: the average change.") +
-      " Thin: with luck included, 95%. In points.");
+    const key = make("p", (open ? "Thick line: the average, depending on the missing grades." : "Dot: the average change.") +
+      " Thin line: with luck included (95%). All in points.");
     key.setAttribute("aria-hidden", "true");
     $("opChart").append(key);
   }
