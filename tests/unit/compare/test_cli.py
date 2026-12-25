@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import random
@@ -247,6 +248,24 @@ def test_control_characters_in_names_are_escaped(
     other = write(tmp_path / "other.jsonl", [{"task_id": "x", "outcome": "pass"}])
     assert compare(source, other) == 3
     assert "\x1b" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["half \ud800", "\U0001f600 é"])
+def test_json_holds_any_name_on_any_screen(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "rows.jsonl"
+    source.write_text(json.dumps({"task_id": name, "outcome": "error"}) + "\n", encoding="utf-8")
+    target = tmp_path / "answer.json"
+    assert compare(source, source, "--json", target) == 0
+    assert json.loads(target.read_text("utf-8"))["missing"][0]["test"] == name
+    for encoding in ("cp1252", "utf-8"):
+        raw = io.BytesIO()
+        screen = io.TextIOWrapper(raw, encoding=encoding)
+        monkeypatch.setattr("sys.stdout", screen)
+        assert compare(source, source, "--json", "-") == 0
+        screen.flush()
+        assert json.loads(raw.getvalue().decode(encoding))["missing"][0]["test"] == name
 
 
 @pytest.mark.parametrize("content", [b"", b"  \n ", b"\xff\xfe"])
