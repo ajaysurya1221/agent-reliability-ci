@@ -106,11 +106,12 @@ average:
 
 These are 2,016 pairs of public submissions with 89 tests each and five runs per test, from the
 [table of an earlier review](../../research/independent-review-2026-12/data/). The table holds 75
-submissions, and 64 of them count here. Three have a test with fewer than five runs, and eight were
-graded with other versions of the tests. Two have more than five runs on some tests, and their first
-five count.
+submissions, and 64 of them count here. Three ran each test only once. In eight, the checksum of at
+least one test differs from the usual one. Two have more than five runs on some tests, and their
+first five count. When missing grades are ignored, a test that one side has no grade for is left
+out. That is at most 2 of the 89.
 
-**Only 2.3% of the runs have no grade, and they could undo 146 of the 1,330 clear winners that you
+**Only 2.3% of these runs have no grade, and they could undo 146 of the 1,330 clear winners that you
 get when you leave them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means
 better or worse. All three rows use the range of `arci compare`. No other tool was run.
 
@@ -120,15 +121,33 @@ better or worse. All three rows use the range of `arci compare`. No other tool w
 | ignored | 1,330, and the missing grades could undo 146 of them |
 | counted both ways, as `arci compare` does | 1,184 |
 
-- In 41 pairs the pass rate of the graded runs and the number of passes point in opposite
-  directions. `arci compare` settles 0 of them.
+- In 41 pairs, dividing all passes by all graded runs puts a different submission ahead than
+  counting the passes does. `arci compare` settles 0 of them.
 - The usual exact paired test, with missing grades at their worst, settles 1,368 pairs. That is 184
-  more. It is exact for "nothing changed on any test". It is not proven for "the average did not
-  move", when some tests improve and others get worse.
+  more. It is exact when no test behaves differently, so that OLD and NEW could be exchanged within
+  each test. It is not proven when only the average did not move, because some tests improved and
+  others got worse.
 
-The counts of pairs were known before the registration. They describe the submissions as published,
-and they are not a ranking of the agents. A benchmark can have its own rule for runs without a
-grade, such as counting them as fails.
+**The gaps are uneven.** Three of the 64 submissions each lack more than a tenth of their grades.
+Together they hold 311 of the 659 missing grades. Without them, fewer winners could be undone:
+
+| Submissions compared | Pairs | Clear winners, gaps left out | Could be undone |
+| --- | ---: | ---: | ---: |
+| All 64 | 2,016 | 1,330 | 146, 1 in 9 |
+| Without those three | 1,830 | 1,201 | 80, 1 in 15 |
+| At most 10 of 445 grades missing on each side | 1,275 | 767 | 34, 1 in 23 |
+
+**Undone means undecided.** However the gaps are filled, the other side becomes the clear winner in
+none of the 146 pairs. In 13 of them it could be ahead. In the other 133 the winner stays ahead
+however the gaps are filled, but no longer clearly if all of them go against it. If every missing
+grade counts as a fail, 122 of the 146 winners stay and the other 24 become "cannot tell". I added
+this and the table above after the run, on 25 December 2026.
+
+The counts of pairs in the first table were known before the registration. They describe the
+submissions as published, and they are not a ranking of the agents. The 95% is meant for one
+comparison, planned in advance, of independent tests. Here the same rule describes 2,016 pairs that
+share submissions. A benchmark can have its own rule for runs without a grade, such as counting them
+as fails.
 
 ## What was seen before, and what changed on the way
 

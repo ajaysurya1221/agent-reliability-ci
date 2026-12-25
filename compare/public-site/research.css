@@ -84,6 +84,13 @@ p + h3 { margin-top: 32px; }
 .winners span { display: flex; }
 .winners i { background: var(--ink); }
 .winners .undone { background: var(--red); }
+.causes div { grid-template-columns: 13em 1fr 2.6em; }
+.causes i { background: var(--ink); }
+/* one dot is one pair with a clear winner */
+.band svg.wins { margin-top: 20px; }
+.band .wins-key { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-size: 18px; font-weight: 600; color: inherit; }
+.wins-key span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; background: var(--red); }
+.wins-key span + span::before { background: var(--rim); }
 
 @media (min-width: 1024px) and (max-width: 1439px) { .band svg { font-size: 14px; } }
 @media (max-width: 1023px) {
@@ -101,6 +108,7 @@ p + h3 { margin-top: 32px; }
   #play { width: 48px; font-size: 0; gap: 0; }
   .bars div { grid-template-columns: 5em 1fr 5.2em; gap: 8px; font-size: 16px; }
   .winners div { grid-template-columns: 5.6em 1fr 3em; }
+  .causes div { grid-template-columns: 8.4em 1fr 2.4em; }
 }
 @media (max-width: 539px) { .raw::before { content: "Scroll the table sideways for more columns"; display: block; position: sticky; left: 0; padding-bottom: 10px; } }
 @media (max-width: 359px) {

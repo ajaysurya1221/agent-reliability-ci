@@ -88,15 +88,17 @@ ${auditViews(submissions).histogram()}
 <a href="#run-local">Try it locally</a>
 </div>
 <section class="detail" id="missing">
-<div><h2>Can missing grades pick the wrong winner?</h2><p class="kind">Count of public results</p></div>
-<div><p>Some runs crash and never get a grade. We compared 64 of the Terminal-Bench submissions with each other, 2,016 pairs in all. Just 2.3% of their runs had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In <strong>146 of them, 1 in 9</strong>, the missing grades could undo it.</p>
+<div><h2>Can missing grades undo a win?</h2><p class="kind">Count of public results</p></div>
+<div><p>Some runs crash and never get a grade. We compared 64 of the Terminal-Bench submissions with each other, 2,016 pairs in all. Just 2.3% of the runs we counted had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In <strong>146 of them, 1&nbsp;in&nbsp;9</strong>, the missing grades could undo the win: the lead would no longer be clear. Three submissions hold almost half of the gaps. Without them it is 1&nbsp;in&nbsp;15.</p>
+<p><a href="/research/missing-grades/">Read the whole finding</a>, with an example and all 2,016 pairs.</p>
 <div class="bars winners" role="group" aria-label="Pairs with a clear winner, out of 2,016">
 <div><b>Left out</b><span><i style="width:${100*1184/2016}%"></i><i class="undone" style="width:${100*146/2016}%"></i></span><strong>1,330</strong></div>
 <div><b>Counted both ways</b><span><i style="width:${100*1184/2016}%"></i></span><strong>1,184</strong></div>
-<div><b>Pair refused</b><span><i style="width:${100*28/2016}%"></i></span><strong>28</strong></div></div>
-<p>The bars show how many pairs get a clear winner under three ways to treat a missing grade. Red marks the 146. <code>arci compare</code> counts each missing grade both ways, as the best and as the worst it could have been.</p>
-<p>We then tested the command on made-up results in which nothing had changed on average. In one case, each failed test of the new version had a 70% chance to be missing from its file. With 60 tests, a plain script then named a false winner in up to 60.5% of comparisons. <code>arci compare</code> did so in up to 0.4%, and in no case in more than 0.8%. That caution has a price: with every grade of 60 tests and a true gain of 20 points, it named the winner in 37.4% of comparisons and the script in 57.6%.</p>
-<p><a href="${repo}/blob/v3.13.0/docs/results/compare-check.md">Every table, and the limits we set before the test</a> · <a href="/compare/">Compare your own results</a></p>
+<div><b>Not allowed</b><span><i style="width:${100*28/2016}%"></i></span><strong>28</strong></div></div>
+<p>The bars show how many pairs get a clear winner when gaps are left out, counted both ways or not allowed at all. Red marks the 146. <code>arci compare</code> counts each missing grade both ways, as the best and as the worst it could have been.</p>
+<p>We then tested the command on made-up results in which nothing had changed on average. In one case, each failed test of the new version had a 70% chance to be missing from its file. With 60 tests, a plain script then named a false winner in up to 60.5% of comparisons. <code>arci compare</code> did so in up to 0.4%. It stayed at or under 0.8% in every case where the files show what is missing. Some faults leave no mark, and they fool it too: when reruns replaced failed runs, it named a false winner in up to 100%.</p>
+<p>The caution has a price. With every grade of 60 tests and a true gain of 20 points, it named the winner in 37.4% of comparisons and the script in 57.6%.</p>
+<p><a href="${repo}/blob/main/docs/results/compare-check.md">Every table, and the limits we set before the test</a> · <a href="/compare/">Compare your own results</a></p>
 </div></section>
 
 <section id="recording" aria-labelledby="recording-title">

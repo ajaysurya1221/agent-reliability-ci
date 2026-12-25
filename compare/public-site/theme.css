@@ -71,7 +71,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 .band .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; }
 .band small { display: block; margin-top: 14px; font-size: 16px; color: var(--soft); }
 
-.foot { background: var(--deep); color: #fff; --ring: #fff; display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 36px; padding: 60px var(--edge) 64px; }
+.foot { background: var(--deep); color: #fff; --ring: #fff; display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); gap: 36px; padding: 60px var(--edge) 64px; }
 .foot ul { list-style: none; padding: 0; margin-top: 10px; }
 .foot li { font-size: 16px; }
 .foot li a { display: inline-block; padding: 5px 0; line-height: 1.35; }
@@ -84,7 +84,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 .foot .by a { text-decoration: underline; }
 
 @media (max-width: 1023px) {
-  .foot { grid-template-columns: 1fr 1fr 1fr; }
+  .foot { grid-template-columns: 1fr 1fr; }
   .foot > :first-child { grid-column: 1 / -1; }
   .band { grid-template-columns: minmax(0, 1fr); padding-top: 26px; }
   .band > * { max-width: 40em; }

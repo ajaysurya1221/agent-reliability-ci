@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the thirteen pages on loopback, blocks outside requests and tests six viewport widths
+serves the fourteen pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -134,7 +134,7 @@ download paths from that local file.
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
 the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
-`deepeval` and `calculator`. The drawings read the same checked sources as the pages. Inspect each
+`deepeval`, `calculator` and `missing`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
 
@@ -149,6 +149,17 @@ node docs/assets/src/front_page.mjs --write
 GitHub shows them as pictures, so the lettering is outlines. The picture at the top plays once and
 rests on the answer. With reduced motion it is finished from the start.
 `compare/tests/front-page.test.mjs` fails when a file and the recordings disagree.
+
+## Dates and search engines
+
+`dates.json` holds the day each page was first public (`first`, only for guides and studies) and the
+day its words last changed. The sitemap, the structured data and the pages show these days. When the
+words of a page change, the build stops and prints the line to paste. Use the day the change goes live.
+
+Set `INDEXNOW_KEY` when you build for an upload, and the build adds the key file for
+[IndexNow](https://www.indexnow.org/documentation). After the upload, send the addresses of the changed
+pages to `https://api.indexnow.org/indexnow` with that key. Bing and others then visit them. Google
+does not take part and reads the sitemap.
 
 ## Deploy and verify
 

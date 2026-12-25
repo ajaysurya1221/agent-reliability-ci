@@ -24,9 +24,10 @@ const evidence = "/evidence/low-disagreement/";
 const deepEval = "/guides/compare-deepeval-results/";
 const study = "/case-studies/evaluation-coverage/";
 const paired = "/guides/compare-llm-evals/";
+const missing = lab + "missing-grades/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -47,17 +48,17 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
   assets.set(url, {type, bytes:readFileSync(path)});
 }
 for (const [type, paths] of [
-  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt",study+"recount.py",study+"citation.bib"]],
+  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
-  ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv"]],
+  ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
   ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
   ["text/markdown", [audit+"methods.md"]]
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 13);
+assert.equal(routes.length, 14);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -76,6 +77,26 @@ assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
 assert.deepEqual(listed.map(match => match[1]).sort(), routes.map(route => site+route).sort());
+// The sitemap, the structured data and the page itself give the same day.
+const dates = JSON.parse(readFileSync(new URL("dates.json", import.meta.url), "utf8"));
+const latest = new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10); // it is already tomorrow somewhere
+const dated = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod><\/url>/g)];
+assert.deepEqual(dated.map(([, url]) => url.slice(site.length)).sort(), Object.keys(dates).sort());
+for (const [, url, day] of dated) {
+  const path = url.slice(site.length), text = html.get(path).toString("utf8"), {first, changed} = dates[path];
+  assert(text.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, "A search engine cuts the description of " + path);
+  assert(day === changed && day <= latest && day >= "2026-12-18", path + " " + day);
+  const page = [...text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json)).find(one => one.dateModified);
+  assert.equal(!page, ["/", tool, "/switch/", "/plan/"].includes(path), path);
+  if (page) assert.deepEqual([page.dateModified, page.datePublished], [changed, first], path);
+  const seen = [...text.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)].map(([, day, words]) => {
+    assert.equal(words.replaceAll("&nbsp;", " "), new Date(day).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}), path);
+    return day;
+  });
+  assert.equal(seen.length, text.split("<time").length - 1, path);
+  if (path.startsWith("/guides/")) assert.deepEqual(seen, [changed], path);
+  if ([evidence, audit, missing, study].includes(path)) assert.deepEqual(seen, [first], path);
+}
 // Keep the two downloads byte-for-byte reproducible. The excerpt in the
 // guide deliberately shortens names and selects just two of the four tasks.
 const sample = promptfooFixture();

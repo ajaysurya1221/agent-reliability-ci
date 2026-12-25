@@ -37,6 +37,40 @@ def test_the_page_is_made_from_the_whole_registered_run(page: ModuleType) -> Non
     assert "**Yes, by the limits set before the run.**" in made
 
 
+def test_the_saved_counts_of_the_public_pairs_are_what_the_script_counts(page: ModuleType) -> None:
+    assert page.count(page.run.terminal_bench()) == _read("terminal-bench.json")
+
+
+@pytest.mark.parametrize("order", ["ab", "ba"])
+def test_a_reversed_winner_would_be_seen(page: ModuleType, order: str) -> None:
+    names = [str(test) for test in range(89)]
+    winner, loser = dict.fromkeys(names, "PEEEE"), dict.fromkeys(names, "FEEEE")
+    counts = page.count({order[0]: winner, order[1]: loser})
+    assert counts["ignored, settled, could be undone"] == counts["undone, other winner"] == 1
+    assert counts["undone, other side could be ahead"] == 1
+
+
+# The range of these 89 tests ends 0.0000000009 above zero. The command says that it reaches zero.
+TOUCHING = [
+    ("PFFFF", "PFFFE"),
+    ("PFFEE", "PPFFF"),
+    ("PFEEE", "PPPFF"),
+    ("PFFFE", "PPPFF"),
+    ("FFFFF", "PFEEE"),
+    *[("PFFFE", "PPPPF")] * 4,
+    *[("FFFFF", "PPFEE")] * 2,
+    *[("FFFFF", "FFFFF")] * 78,
+]
+
+
+@pytest.mark.parametrize("order", ["ab", "ba"])
+def test_a_range_that_touches_zero_names_no_winner(page: ModuleType, order: str) -> None:
+    sides = [{str(i): five for i, five in enumerate(side)} for side in zip(*TOUCHING, strict=True)]
+    counts = page.count(dict(zip(order, sides, strict=True)))
+    assert counts["pairs"] == 1
+    assert counts["ignored, settled"] == 0
+
+
 def test_the_complete_public_pairs_are_counted_again(page: ModuleType) -> None:
     whole = {
         name: marks

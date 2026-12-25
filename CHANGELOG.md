@@ -14,6 +14,10 @@
   round.
 - The documents name `arci compare` where they explain how to read saved results, and no longer
   describe older releases as current.
+- The finding that missing grades could undo 1 in 9 clear Terminal-Bench wins has
+  [its own page](https://arcievals.com/research/missing-grades/) with all 2,016 pairs. New counts
+  show how uneven the gaps are: three of the 64 submissions hold almost half of them, and without
+  those three it is 1 in 15. If every gap counts as a fail, 122 of the 146 winners stay the same.
 
 ## v3.13.0 (2026-12-25)
 

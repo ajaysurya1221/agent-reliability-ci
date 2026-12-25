@@ -12,13 +12,14 @@ import {reports} from "./deepeval.mjs";
 import {observed} from "../coverage.mjs";
 import {homePage} from "./home/home.mjs";
 import {change} from "./tool.mjs";
+import {dots, key} from "./missing.mjs";
 import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const cards = {
   home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
-  calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard]
+  calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard]
 };
 const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
@@ -161,6 +162,18 @@ h1 {font-size:70px; max-width:1040px} footer {font-size:22px}
 main {display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:20px 28px; font-size:32px} main b {font-weight:600} main strong {font-size:58px; font-weight:500; letter-spacing:-.05em; line-height:1}
 main div {display:flex; height:56px; border-radius:16px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main i {background:var(--ink)} .new {--fill:repeating-linear-gradient(135deg, var(--ink) 0 4px, #c3d0d6 4px 10px)} main .new {background:var(--fill)}
 .key::before {content:""; display:inline-block; width:26px; height:26px; margin-right:12px; border-radius:7px; vertical-align:-5px; background:var(--fill, var(--ink))}`);
+}
+
+// One dot per clear win, from the saved count.
+function missingCard() {
+  const saved = JSON.parse(read("../../research/compare-check/terminal-bench.json"));
+  const without = Math.round(saved["without the over a tenth, settled"] / saved["without the over a tenth, could be undone"]);
+  assert.equal(saved["over a tenth missing"], 3);
+  assert.deepEqual([saved["ignored, settled"], saved["ignored, settled, could be undone"], saved.pairs], [1330, 146, 2016]);
+  return frame("1,330 pairs with a clear winner", `<h1>Missing grades could undo <b>1 in 9</b> clear Terminal-Bench wins</h1>
+<main>${dots(saved, 70)}</main><footer>${key(saved)}<span>Without the three with the most gaps: 1 in ${without}</span></footer>`, `
+h1 {font-size:62px; max-width:1040px} h1 b {font-weight:inherit; white-space:nowrap} .wins {display:block; width:1050px} footer {font-size:25px}
+.wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; background:var(--red)} .wins-key span + span::before {background:var(--rim)}`);
 }
 
 const [target, draw] = cards[name];

@@ -2,16 +2,19 @@
 // drawn by ARCI's own rule (rule.js). still.json holds the finished first view, so the page reads
 // the same without JavaScript.
 import assert from "node:assert/strict";
-import {footer, hash, logo, maintainer, read as shared, theme} from "../shell.mjs";
+import {footer, github, hash, logo, maintainer, read as shared, theme} from "../shell.mjs";
+import {dots, key as dotsKey} from "../missing.mjs";
 import {data} from "./record.mjs";
 
 const read = file => shared("home/" + file);
 
 export const title = "AI agent regression testing | ARCI";
-export const description = "Know if your AI agent got worse before you ship it. ARCI runs the old and new versions on the same tasks and answers: ship, stop, or can’t tell yet. Free and open source.";
+export const description = "Regression testing for AI agents. ARCI runs the old and the new version on the same tasks and answers ship, stop or can’t tell yet. Free and open source.";
 export const cardAlt = "Did that change make your AI agent worse? One real test: the old version passed all 96 task runs, the new one 70 of 96. ARCI’s answer: stop.";
 export const identity = JSON.stringify({"@context":"https://schema.org", "@type":"WebSite", name:"ARCI",
-  alternateName:"Agent Reliability CI", url:"https://arcievals.com/", maintainer});
+  alternateName:["ARCI Evals", "Agent Reliability CI", "agent-reliability-ci"], url:"https://arcievals.com/", maintainer,
+  about:{"@type":"SoftwareSourceCode", name:"agent-reliability-ci", description:"AI agent regression testing for CI", codeRepository:github,
+    programmingLanguage:"Python", license:"https://www.apache.org/licenses/LICENSE-2.0", sameAs:[github, "https://pypi.org/project/agent-reliability-ci/"]}});
 
 // Runs before anything is drawn. The page is complete without it.
 const start = `
@@ -44,7 +47,9 @@ export function finish(html, still = JSON.parse(read("still.json"))) {
 }
 
 export function homePage(still) {
+  const counted = JSON.parse(shared("../../research/compare-check/terminal-bench.json"));
   const fill = {
+    dots:dots(counted, 70), dotsKey:dotsKey(counted),
     title, description, cardAlt, identity, start, js:script, logo, footer:footer("/"), css:theme + read("style.css"),
     policy:"default-src 'none'; script-src " + [start, script].map(s => "'sha256-" + hash(s) + "'").join(" ") +
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"

@@ -9,6 +9,7 @@ import {footer, github, hash, header, maintainer, origin, read, theme} from "./s
 import {cardAlt, homePage} from "./home/home.mjs";
 import {change, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
+import * as missing from "./missing.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {version} from "../build.mjs";
@@ -34,6 +35,13 @@ const pins = {
   ...JSON.parse(read("template-pins.json"))
 };
 const files = new Map(), pages = new Map();
+const dates = JSON.parse(read("dates.json"));
+function day(path, which) {
+  const date = dates[path]?.[which];
+  assert(date, `dates.json needs the ${which} day of ${path}`);
+  return `<time datetime="${date}">${new Date(date + "T00:00Z").toLocaleDateString("en-GB",
+    {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).replaceAll(" ", "&nbsp;")}</time>`;
+}
 function pinned(path, data) {
   assert.equal(digest(data), pins[path], "Public source changed: " + path);
   return data;
@@ -88,6 +96,7 @@ function article(html, path) {
     .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
     .replace(/<section class="reading"[\s\S]*?<\/section>/, "")
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
+    .replace(/<\/article>/, () => (path.startsWith("/guides/") ? `<p class="kind">By ARCI · Updated ${day(path, "changed")}</p>` : "") + "</article>")
     .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(path));
 }
 // Use the original attempt order, including failures. No ordering by grade.
@@ -117,7 +126,10 @@ const extra = {
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
-<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`
+<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>
+<h2>Is the difference statistically significant?</h2>
+<p>That asks whether the difference is larger than luck alone usually makes. <code>arci compare</code> takes the average change over your tests and a 95% confidence interval around it. If the whole interval is above zero, the answer is “better”. If it is all below zero, “worse”. If it reaches zero, “cannot tell”. With fewer than six tests the answer is always “cannot tell”. The 95% holds for tests that do not affect each other, in files that hide no failed run, and for a comparison you planned before you saw the results.</p>
+<p>A missing grade counts both ways, as a pass and as a fail. That matters: <a href="${missing.route}">missing grades could undo 1&nbsp;in&nbsp;9 clear wins</a> between public Terminal-Bench submissions, or 1&nbsp;in&nbsp;15 without the three with the most gaps.</p>`
 };
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
@@ -197,6 +209,13 @@ let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"
 calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
   "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
 calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
+const calcDescription = "How many eval runs does your AI agent need? Estimate the sample size that catches a drop in pass rate, and how often CI goes red when nothing changed.";
+for (const [before, after] of [
+  ["Estimate how many AI agent eval runs you need to catch a drop in pass rate, how often CI goes red when nothing changed, and how many task runs it takes. Plans ARCI’s opt-in interval rule.",
+    calcDescription],
+  ["Plan ARCI’s interval rule: how many rounds are projected to catch a drop in your AI agent’s pass rate, how often CI goes red if nothing changed, and the command that reproduces it.", calcDescription],
+  ["Plan ARCI’s interval rule: how many rounds are projected to catch a drop in your AI agent’s pass rate, and how often CI goes red if nothing changed.", calcDescription]
+]) calc = calc.replaceAll(before, after);
 calc = change(calc, "<title>AI agent eval calculator: how many runs do I need? · ARCI</title>", "<title>AI agent eval calculator: how many runs do I need? | ARCI</title>");
 calc = calc.replaceAll("How many runs do I need to catch a drop? · ARCI eval calculator", "How many runs do I need to catch a drop? | ARCI");
 // The result follows the page title directly, so it is a second-level heading, in the markup and in the script.
@@ -240,7 +259,13 @@ assert.deepEqual([animation.readUInt16LE(6),animation.readUInt16LE(8)], [960,540
 assert(animation.at(-1) === 0x3b && animation.length < 1500000);
 files.set(lab + "plugin-run.gif", animation);
 
-pages.set(audit, auditPage(publication.data));
+const gaps = missing.missingGrades();
+pages.set(missing.route, missing.missingPage(gaps, day(missing.route, "first")));
+files.set(missing.route + "pairs.csv", gaps.csv);
+files.set(missing.route + "citation.bib", missing.bib);
+picture(missing.route + "missing-grades.png", "missing-grades.png");
+
+pages.set(audit, auditPage(publication.data, day(audit, "first")));
 files.set(audit + "paper.pdf", publication.paper);
 files.set(audit + "methods.md", publication.methods);
 files.set(audit + "upstream.json", publication.upstream);
@@ -260,7 +285,7 @@ explorer = change(explorer, "<style>" + sheet, "<style>" + newSheet);
 explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "When AI agents rarely disagree: a simulation study | ARCI");
 explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">', `<link rel="canonical" href="${origin}${research}">`);
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
-explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study</p>');
+explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study · Published ' + day(research, "first") + "</p>");
 explorer = change(explorer, '<div class="intro">', '<div class="intro band">').replaceAll('class="cta"', 'class="btn"')
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
   .replace(/<header>[\s\S]*?<\/header>/, () => header(research))
@@ -282,7 +307,13 @@ files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
 files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
 files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc></url>").join("\n") + "\n</urlset>\n");
+  [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc><lastmod>" + dates[path].changed + "</lastmod></url>").join("\n") + "\n</urlset>\n");
+// The upload carries a key file for IndexNow, which tells Bing and others that pages changed. The key stays out of the repository.
+const indexNow = process.env.INDEXNOW_KEY;
+if (indexNow) {
+  assert.match(indexNow, /^[A-Za-z0-9-]{8,128}$/);
+  files.set("/" + indexNow + ".txt", indexNow);
+}
 
 // Keep the current install examples synchronized without rewriting historical replay pins.
 const install = "pip install agent-reliability-ci==" + version;
@@ -294,6 +325,40 @@ for (const route of [lab, audit, guide, ciGuide]) assert(pages.get(route).includ
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
 assert(pages.get(lab).includes("https://pypi.org/project/agent-reliability-ci/" + version + "/"));
 assert(pages.get(audit).includes(github + "/tree/main/compare/fixture/support"));
+
+// AI agents did much of the work on the guides and studies, so the project signs them and names its maintainer.
+const project = {"@type":"Organization", name:"ARCI", url:origin + "/", founder:maintainer};
+
+// The sitemap and the pages name the day the words of a page last changed.
+function without(html, mark, element = "section") {
+  const start = html.indexOf(`<${element} ${mark}`);
+  assert(start > 0, `No ${element} ${mark}`);
+  let depth = 0;
+  for (const {0:tag, index} of html.slice(start).matchAll(new RegExp(`<${element}\\b|</${element}>`, "g"))) {
+    depth += tag.startsWith("</") ? -1 : 1;
+    if (!depth) return html.slice(0, start) + html.slice(start + index + tag.length);
+  }
+}
+// Compare, Switch and Plan are one file. Only what a reader sees at the address counts.
+function shown(path, html) {
+  let main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
+  if (Object.values(tools).includes(path)) {
+    for (const [id, route] of Object.entries(tools)) if (route !== path) main = without(main, `id="${id}"`);
+    if (path !== tools.overview) main = without(main, 'class="after"');
+    main = without(without(main, 'id="replay" hidden'), 'id="landing" hidden', "div");
+  }
+  return [html.match(/<title>(.*?)<\/title>/)[1], html.match(/<meta name="description" content="([^"]*)"/)[1], main].join(" ")
+    .replace(/<(script|style|time)\b[\s\S]*?<\/\1>|<[^>]+>/g, " ").replace(/\d+\.\d+\.\d+/g, "").replace(/\s+/g, " "); // a release changes version numbers, not words
+}
+const realDay = text => /^\d{4}-\d\d-\d\d$/.test(text) && new Date(text).toJSON()?.slice(0, 10) === text;
+const stale = [...pages].flatMap(([path, html]) => {
+  const {first, changed, text} = dates[path] ?? {}, now = digest(shown(path, html)).slice(0, 12);
+  if (text !== now) return [` ${JSON.stringify(path)}: ${JSON.stringify({first, changed:new Date().toLocaleDateString("sv-SE"), text:now})},`];
+  assert(realDay(changed) && (first ? realDay(first) && first <= changed : !path.startsWith("/guides/")), "A wrong day in dates.json: " + path);
+  return [];
+});
+assert(!stale.length, "The words of these pages changed. Replace their lines in dates.json:\n" + stale.join("\n"));
+assert.equal(Object.keys(dates).length, pages.size);
 
 const titles = new Set(), descriptions = new Set();
 for (const [path, source] of pages) {
@@ -326,7 +391,7 @@ for (const [path, source] of pages) {
   // tools would leave page data stale. The other pages describe themselves.
   if (path !== "/" && !Object.values(tools).includes(path)) {
     const page = {
-      "@context":"https://schema.org", "@type":path === calculator ? "WebPage" : "Article", url,
+      "@context":"https://schema.org", "@type":path === calculator ? "WebPage" : path === lab ? "CollectionPage" : "Article", url,
       name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
     };
     if (path !== calculator) {
@@ -334,7 +399,16 @@ for (const [path, source] of pages) {
       page.image = social;
       assert(page.headline);
     }
-    if (path === study) Object.assign(page, {author:maintainer, datePublished:studyPage.date, isBasedOn:studyPage.basedOn});
+    const {first, changed} = dates[path];
+    page.dateModified = changed;
+    if (first) page.datePublished = first;
+    if (path === study) page.author = maintainer;
+    if (path === missing.route || path.startsWith("/guides/")) page.author = project;
+    if (path === study) page.isBasedOn = studyPage.basedOn;
+    if (path === missing.route) page.mainEntity = {"@type":"Dataset", name:"Pairs of Terminal-Bench 2.0 submissions with and without their missing grades",
+      description:"For each of 2,016 pairs of public Terminal-Bench 2.0 submissions: passed, failed and missing runs, and the clear winner when missing grades are left out, counted both ways or counted as fails.",
+      url, creator:project, license:"https://www.apache.org/licenses/LICENSE-2.0", isBasedOn:missing.dataset,
+      distribution:{"@type":"DataDownload", encodingFormat:"text/csv", contentUrl:url + "pairs.csv"}};
     if (path === audit) {
       const {name} = maintainer;
       page.isPartOf.maintainer = {"@type":"Person", name};
@@ -358,7 +432,7 @@ for (const [path, source] of pages) {
   assert.equal(html.includes('name="google-site-verification"'), path === "/");
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 13);
+assert.equal(pages.size, 14);
 const icon = '<link rel="icon" href="/favicon.png';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;

@@ -40,7 +40,7 @@ test("old links to the tool leave the home page before it is drawn and its own l
 });
 
 test("every page can reach every other page, and tools protect the links that leave them", () => {
-  const paths = ["/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
+  const paths = ["/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
     "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/","/evidence/low-disagreement/"];
   for (const path of paths) {
     for (const target of paths) assert(footer(path).includes(`href="${target}"`), path + " → " + target);
