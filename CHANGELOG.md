@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `arci convert` reads a Claude plugin eval in which a run crashed before Claude answered. Such a
+  run has no grader results and no trace path, and one of them made the whole file unreadable. It
+  is now an `error` row. `arci check-change` still refuses such a file.
+  [Design record 0043](docs/design/0043-crashed-plugin-evals.md)
+- `arci --version` prints the version, and `arci` without a command prints a short list of commands
+  instead of an error. The exit code of the latter stays 3.
+
 ## v3.12.0 (2026-12-24)
 
 - Say when a verdict counted exceptions as wrong answers. pytest writes an exception inside a

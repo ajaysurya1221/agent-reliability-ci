@@ -216,7 +216,7 @@ def convert(
             elif fmt == "claude-plugin-eval":
                 if prompt is not None or provider is not None:
                     raise ValueError("--prompt and --provider are only available for promptfoo")
-                result = claude_plugin_eval.read(raw, arm=arm)
+                result = claude_plugin_eval.read(raw, arm=arm, crashed_runs=True)
                 reader, versions, tool = (
                     claude_plugin_eval.READER,
                     claude_plugin_eval.TESTED_VERSIONS,

@@ -1,4 +1,4 @@
-"""Read one arm of a Claude Code plugin eval JSON export (ADR 0022)."""
+"""Read one arm of a Claude Code plugin eval JSON export (ADR 0022, crashed runs ADR 0043)."""
 
 from __future__ import annotations
 
@@ -150,19 +150,25 @@ def _scored_graders(
     return scored
 
 
-def _outcome(
-    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
-) -> OutcomeValue:
+def _crashed(run: dict[str, Any]) -> bool:
+    """Whether the run says that it did not finish: an error text, or a mock that stopped it."""
     if "error" not in run or (run["error"] is not None and not isinstance(run["error"], str)):
         raise PluginEvalError("error must be a string or null")
     if "aborted" in run:
         aborted = _object(run["aborted"], "aborted")
         for key in ("server", "tool", "reason"):
             _string(aborted.get(key), f"aborted.{key}")
+    return run["error"] is not None or "aborted" in run
+
+
+def _outcome(
+    run: dict[str, Any], definitions: dict[str, dict[str, Any]], exclude_with_only: bool
+) -> OutcomeValue:
+    crashed = _crashed(run)
     skipped = _boolean(run, "skippedPaidGraders")
     passed = _boolean(run, "passed")
     scored = _scored_graders(run, definitions, exclude_with_only)
-    if run["error"] is not None or "aborted" in run or skipped or not scored:
+    if crashed or skipped or not scored:
         return "error"
     if any(g.get("explanation", "").startswith("grader threw:") for g in scored):
         return "error"
@@ -231,7 +237,8 @@ def _trace_identities(value: object) -> set[str]:
     if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", path) or "/" not in path:
         return {path}
 
-    if not os.path.isabs(path):
+    # Since Python 3.13 os.path.isabs refuses "/..." on Windows, where a macOS export may be read.
+    if not (path.startswith("/") or os.path.isabs(path)):
         raise PluginEvalError("path-like run.tracePath must be absolute")
 
     def normalized(raw: str) -> str:
@@ -243,7 +250,15 @@ def _trace_identities(value: object) -> set[str]:
     return {normalized(path), normalized(os.path.realpath(path))}
 
 
-def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
+def read(
+    source: bytes | str, *, arm: str | None = None, crashed_runs: bool = False
+) -> PluginEvalResult:
+    """Read one arm. ``crashed_runs`` accepts the bare record that a crashed run leaves behind.
+
+    Claude Code writes such a run without grader results and with an empty trace path. Saved
+    results can keep it as an ``error`` row. A fresh comparison needs complete launches, so
+    ``arci check-change`` leaves the switch off and refuses the file, as record 0022 says.
+    """
     try:
         text = source.decode("utf-8") if isinstance(source, bytes) else source
         doc = json.loads(
@@ -252,7 +267,7 @@ def read(source: bytes | str, *, arm: str | None = None) -> PluginEvalResult:
         _bounded_depth(doc)
         # Includes unknown fields, keys, and strings in the unselected arm.
         json.dumps(doc, ensure_ascii=False, default=str).encode("utf-8")
-        return _read_export(_object(doc, "input"), arm)
+        return _read_export(_object(doc, "input"), arm, crashed_runs)
     except PluginEvalError:
         raise
     except UnicodeEncodeError as exc:
@@ -278,7 +293,7 @@ def _bounded_depth(doc: object) -> None:
         pending.extend((child, depth + 1) for child in children)
 
 
-def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
+def _read_export(doc: dict[str, Any], arm: str | None, crashed_runs: bool) -> PluginEvalResult:
     if type(doc.get("schemaVersion")) is not int or doc["schemaVersion"] != 1:
         raise PluginEvalError("schemaVersion must be the integer 1")
     if _boolean(doc, "partial"):
@@ -354,16 +369,18 @@ def _read_export(doc: dict[str, Any], arm: str | None) -> PluginEvalResult:
         paired &= len(_array(arms.get(other, []), f"{other} arm")) == count
         for i, entry in enumerate(runs, 1):
             run = _object(entry, "run")
-            rows.append(
-                ExportRow(
-                    task,
-                    _outcome(run, definitions, selected == "without"),
-                    i if count > 1 else None,
-                )
+            outcome: OutcomeValue = (
+                "error"
+                if crashed_runs and _crashed(run)
+                else _outcome(run, definitions, selected == "without")
             )
+            rows.append(ExportRow(task, outcome, i if count > 1 else None))
         for side in ("with", "without"):
             for entry in _array(arms.get(side, []), f"{side} arm"):
                 run = _object(entry, "run")
+                if crashed_runs and _crashed(run):
+                    # Nothing ran, so equal start times and an empty trace path say nothing.
+                    continue
                 times.append(_instant(run.get("startedAt"), "run.startedAt"))
                 identities = _trace_identities(run.get("tracePath"))
                 repeated_path |= not paths.isdisjoint(identities)
