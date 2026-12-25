@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.13.0 (2026-12-25)
 
 - `arci compare` says whether the average really moved between two saved results: better, worse or
   cannot tell. It reads JSONL, CSV, skill-creator, Claude plugin evals, SWE-bench, Harbor, Inspect
@@ -20,6 +20,8 @@
   [Design record 0043](docs/design/0043-crashed-plugin-evals.md)
 - `arci --version` prints the version, and `arci` without a command prints a short list of commands
   instead of an error. The exit code of the latter stays 3.
+
+- [Release record](docs/design/0045-v3.13.0-release.md)
 
 ## v3.12.0 (2026-12-24)
 

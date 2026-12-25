@@ -59,7 +59,7 @@ export const planningExample = `<h2 id="agreement-example">Both agents pass 95% 
 <p>At 98% agreement the chance of a PASS more than doubles at the same budget. A BLOCK is possible in the first two rows (under 0.001% each). Perfect agreement is a hypothetical limit. These projections describe repeated campaigns. They cannot tell you the probability that a particular release is safe.</p>
 <p>Each scenario assumes independent pairs across tasks and rounds, stable probabilities and no errors. The cap is <strong>19 whole-suite launches</strong> including one unscored discovery run. Actual checks can stop earlier.</p>
 <h3>Reproduce the projections without calling a model</h3>
-<p>With ARCI 3.12.0 installed, run this once for independent outcomes. Then append <code>--agreement .98</code> and <code>--agreement 1</code> in separate runs.</p>
+<p>With ARCI 3.13.0 installed, run this once for independent outcomes. Then append <code>--agreement .98</code> and <code>--agreement 1</code> in separate runs.</p>
 <pre class="wrap"><code id="plan-example">${plannerCommand.replace(/--\S+ \S+/g, '<span class="nw">$&</span>')}</code></pre>
 <details id="small-sample">
 <summary>What if all 20 tests pass?</summary>

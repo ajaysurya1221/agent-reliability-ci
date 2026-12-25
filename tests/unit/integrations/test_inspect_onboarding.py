@@ -15,7 +15,7 @@ from arci.outcomes import load_rule
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = Path("tests/unit/outcomes/real/inspect")
-RAW = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.12.0"
+RAW = "https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.13.0"
 EXAMPLE = ROOT / "examples/inspect/README.md"
 RECIPE = ROOT / "docs/recipes/verdict.md"
 
@@ -57,7 +57,7 @@ def test_saved_example_from_empty_directory(
     output = capsys.readouterr().out
     assert output.startswith("Descriptive verdict:")
     assert "The error bound is not claimed." in output
-    assert "python -m pip install agent-reliability-ci==3.12.0" in text
+    assert "python -m pip install agent-reliability-ci==3.13.0" in text
     for line in ("VERDICT: INCONCLUSIVE (exit 2)", "3 of 45 registered rounds supplied"):
         assert line in output and line in text
     assert "| 3 | 27 | 15 | 10 | 1 | 1 |" in output

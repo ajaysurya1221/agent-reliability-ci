@@ -62,6 +62,8 @@ def _by_chance(changes: Sequence[int]) -> Fraction:
 def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
     """What three ways of treating missing grades say about every pair of submissions."""
     counts = Counter[str]()
+    every = "".join(text for tests in marks.values() for text in tests.values())
+    counts["runs"], counts["runs without a grade"] = len(every), every.count("E")
     for first, second in combinations(sorted(marks), 2):
         counts["pairs"] += 1
         pairs = [(old, marks[second][name]) for name, old in marks[first].items()]
@@ -186,6 +188,7 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
         for cell in results["cells"]
         if cell["situation"] in (*run.VISIBLE, run.NO_RUNS)
     )
+    gaps = _percent(Fraction(100 * pairs["runs without a grade"], pairs["runs"]))
     settled, usual = pairs["counted both ways, settled"], pairs["usual paired test, settled"]
     undone, opposite = pairs["ignored, settled, could be undone"], pairs["rate and passes disagree"]
     headline = (
@@ -255,8 +258,10 @@ not decide. **They fool `arci compare` too.** False winners when nothing changed
 ## Real results: public Terminal-Bench submissions
 
 These are {pairs["pairs"]:,} pairs of public submissions with 89 tests each and five runs per test,
-from the [table of an earlier review](../../research/independent-review-2026-12/data/). Only
-{pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use
+from the [table of an earlier review](../../research/independent-review-2026-12/data/).
+**Only {gaps} of the runs have no grade, and they could undo {undone} of the
+{pairs["ignored, settled"]:,} clear winners that you get when you leave them out. That is 1 in
+{round(pairs["ignored, settled"] / undone)}.** Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use
 the range of `arci compare`. No other tool was run.
 
 {real}
@@ -267,8 +272,9 @@ the range of `arci compare`. No other tool was run.
   {usual - settled} more. It is exact for "nothing changed on any test". It is not proven for "the
   average did not move", when some tests improve and others get worse.
 
-These counts were known before the registration. They describe the submissions as published, and they
-are not a ranking of the agents.
+The counts of pairs were known before the registration. They describe the submissions as published, and they
+are not a ranking of the agents. A benchmark can have its own rule for runs without a grade, such as
+counting them as fails.
 
 ## What was seen before, and what changed on the way
 
