@@ -24,6 +24,7 @@ GRADING = "grading.json"
 CONFIGURATIONS = ("without_skill", "with_skill", "old_skill", "new_skill")
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_RUNS = 100_000
+MAX_NAME = 200
 
 
 class SkillCreatorError(ValueError):
@@ -90,16 +91,29 @@ def _checks(value: object) -> str | None:
         text = cast("dict[str, Any]", entry).get("text") if isinstance(entry, dict) else None
         if not isinstance(text, str):
             return None
-        texts.append(" ".join(text.split()))
+        texts.append(text)
     return hash_bytes(canonical_json(sorted(texts)))
 
 
+def _known(value: object) -> str | None:
+    """An eval_id as text: a number, or a text of a sensible length."""
+    if type(value) is int:
+        return str(value) if abs(value) < 10**MAX_NAME else None
+    return value if isinstance(value, str) and 0 < len(value) <= MAX_NAME else None
+
+
 def _test(entry: dict[str, Any], where: str) -> str:
-    value = entry.get("eval_id")
-    if type(value) not in (int, str) or value == "":
-        raise SkillCreatorError(f"{where}: eval_id must be a number or a text")
+    value = _known(entry.get("eval_id"))
+    if value is None:
+        raise SkillCreatorError(
+            f"{where}: eval_id must be a number or a text of at most 200 letters"
+        )
     skill = entry.get("skill")
-    return f"{skill}/{value}" if isinstance(skill, str) and skill else str(value)
+    if skill is None or skill == "":
+        return value
+    if not isinstance(skill, str) or len(skill) > MAX_NAME or "/" in skill or "/" in value:
+        raise SkillCreatorError(f"{where}: skill and eval_id must be short texts without a slash")
+    return f"{skill}/{value}"
 
 
 def _file(raw: bytes) -> Benchmark:
@@ -163,17 +177,23 @@ def eval_folders(source: Path) -> list[Path]:
     return sorted(path for path in base.glob("eval-*") if path.is_dir())
 
 
-def _eval_id(folder: Path, position: int) -> str:
+def _eval_id(folder: Path) -> str:
+    """The eval_id that the folder states, else its number, else its name.
+
+    skill-creator itself falls back to the position in the listing. A position changes when a
+    folder is added, so it cannot tell which test is which in another folder.
+    """
     metadata = folder / "eval_metadata.json"
     if metadata.is_file():
         try:
             doc = _load(_bytes(metadata), metadata.name)
         except SkillCreatorError:
-            return str(position)
-        value = cast("dict[str, Any]", doc).get("eval_id") if isinstance(doc, dict) else None
-        return str(value) if type(value) in (int, str) and value != "" else str(position)
-    match = re.match(r"eval-(\d+)(?:-|$)", folder.name)
-    return str(int(match[1])) if match else str(position)
+            doc = None
+        stated = cast("dict[str, Any]", doc).get("eval_id") if isinstance(doc, dict) else None
+        if (known := _known(stated)) is not None:
+            return known
+    match = re.match(r"eval-(\d{1,9})(?:-|$)", folder.name)
+    return str(int(match[1])) if match else folder.name
 
 
 def _graded(path: Path) -> tuple[Fraction | None, str | None, bytes]:
@@ -196,8 +216,8 @@ def _folder(source: Path) -> Benchmark:
     runs: list[SkillRun] = []
     tests: set[str] = set()
     manifest: list[list[str]] = []
-    for position, folder in enumerate(eval_folders(source)):
-        test = _eval_id(folder, position)
+    for folder in eval_folders(source):
+        test = _eval_id(folder)
         if test in tests:
             raise SkillCreatorError(f"two eval folders have the eval_id {test}")
         tests.add(test)

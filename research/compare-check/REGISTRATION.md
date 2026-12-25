@@ -74,7 +74,7 @@ the comparisons in a cell. A situation counts for a limit only if it meets it in
 
 | Check | Limit |
 | --- | --- |
-| Reading | for every simulated comparison, the tests, the planned runs, the passes and grades per file and every missing run with its cause are the ones that were made up; no refusal |
+| Reading | for every simulated comparison of a situation that a file can show, with or without `--runs`: the tests, the planned runs, the passes and grades per file and every missing run with its cause are the ones that were made up; no refusal |
 | False winners in the main answer | at most 5% in every cell of every situation a file can show |
 | Reruns without `--runs` | no winner in any comparison |
 | Against the plain script | at least 10 points fewer false winners, in at least 3 situations, at both sizes and in both cases without an average change |

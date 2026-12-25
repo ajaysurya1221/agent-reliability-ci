@@ -24,8 +24,9 @@ never says PASS or BLOCK and cannot approve a release.
 1. **What is measured.** The average change over the planned tests, each test counted once. The
    grade is the one the source tool averages: pass or fail, or a score from 0 to 1 (skill-creator's
    pass rate, Harbor's reward, a `score` column). Where a file holds both, `--grade` picks one. A
-   JSONL or CSV file with both needs it. A file without the chosen grade is refused, and a score is
-   never turned into a pass, except by the pass mark that Inspect logs already take.
+   JSONL or CSV file with both needs it. A file without the chosen grade is refused, and ARCI never
+   sets a pass mark of its own. Two tools bring one: Inspect logs take `--pass-at-least`, and Harbor
+   counts a reward of exactly 1 as solved.
 2. **Which tests.** The list given with `--plan`. Without it, every test that either file lists or
    contains. A test that one file lists and the other does not have is missing there. If neither
    file has a list of its own, the report says that a test missing from both files would not show.
@@ -40,8 +41,9 @@ never says PASS or BLOCK and cannot approve a release.
    the case's `runsPerCase` when `--runs` overrides it (record 0022).
 4. **What is missing.** A run that crashed, has no grade or is not in the file. A crash is missing
    even when the tool scores it 0. A finished run that the tool scores as a fail stays a fail, such
-   as an empty patch in SWE-bench. If the two files graded a test with different checks, both sides
-   are missing.
+   as an empty patch in SWE-bench. If the runs of a test that count were graded by more than one
+   check, both sides are missing. If that is so for every test in both files, the command refuses,
+   because nothing is left to compare.
 5. **One range covers missing grades and luck.** Each test is taken at its worst and at its best for
    NEW. The lower end of the range is computed from the worst values and the upper end from the
    best.
@@ -57,7 +59,8 @@ never says PASS or BLOCK and cannot approve a release.
    `--require-complete` adds 1 when a planned run has no grade. It needs a list of tests and a
    number of runs.
 9. **One file with both sides.** OLD is the side without the skill or plugin and NEW the side with
-   it. For any other names the command lists them and asks. It never guesses.
+   it, or `old_skill` and `new_skill`, the names that skill-creator uses for two versions. For any
+   other names the command lists them and asks. It never guesses.
 10. **Privacy.** Nothing leaves the computer. Test names appear on the screen and in `--json`.
     `--markdown` holds no test name, side name, path or digest.
 

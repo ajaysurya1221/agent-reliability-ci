@@ -44,7 +44,12 @@ class SwebenchReport:
 
 def _ids(doc: dict[str, Any], key: str) -> frozenset[str] | None:
     value = doc.get(f"{key}_ids")
+    count = doc.get(f"{key}_instances")
+    if count is not None and type(count) is not int:
+        raise SwebenchError(f"{key}_instances must be a whole number")
     if value is None:
+        if count and key not in ("submitted", "completed"):
+            raise SwebenchError(f"the report counts {key}_instances and does not name them")
         return None
     if not isinstance(value, list):
         raise SwebenchError(f"{key}_ids must be a list")
@@ -54,8 +59,7 @@ def _ids(doc: dict[str, Any], key: str) -> frozenset[str] | None:
     ids = frozenset(cast("list[str]", items))
     if len(ids) != len(items):
         raise SwebenchError(f"{key}_ids names an instance twice")
-    count = doc.get(f"{key}_instances")
-    if count is not None and (type(count) is not int or count != len(ids)):
+    if count is not None and count != len(ids):
         raise SwebenchError(f"{key}_instances differs from the length of {key}_ids")
     return ids
 
@@ -93,6 +97,13 @@ def read(source: bytes) -> SwebenchReport:
         if submitted & absent or not (resolved | unresolved | empty | error) <= submitted:
             raise SwebenchError("submitted_ids contradicts the other lists")
         unknown = submitted - named
+    # A count without its list must fit the lists that are there.
+    for key, ids, names in (
+        ("completed", completed, resolved | unresolved),
+        ("submitted", submitted, resolved | unresolved | empty | error),
+    ):
+        if ids is None and report.get(f"{key}_instances") not in (None, len(names)):
+            raise SwebenchError(f"{key}_instances differs from the instances named")
     total = report.get("total_instances")
     if total is not None and (type(total) is not int or total < len(named | unknown)):
         raise SwebenchError("total_instances is smaller than the instances named")

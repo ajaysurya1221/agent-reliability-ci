@@ -2,6 +2,8 @@
 
 For saved trials, the [audit command](recipes/audit.md) reports timing, repeat disagreement, missing grades and timeouts. A completed audit exits 0 even when it finds issues. It never issues a verdict.
 
+For the question whether an average really moved between two saved results, the [compare command](recipes/compare.md) answers better, worse or cannot tell, with a 95% range that covers missing grades. It is not a release gate.
+
 Everything that was on the README until 30 Nov 2026, kept here unchanged. The short README is the [front page](../README.md).
 
 ARCI runs your own test command on the old and the new version, pairs fresh results on the same tasks, and gives PASS, BLOCK or INCONCLUSIVE against the loss you agreed to tolerate before either was scored.

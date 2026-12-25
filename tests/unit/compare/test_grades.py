@@ -177,8 +177,9 @@ def test_both_lists_count_together() -> None:
     old = side(
         {name: "F" if index < 20 else "P" for index, name in enumerate(names)},
         listed=frozenset(names),
+        lists_all=True,
     )
-    new = side(dict.fromkeys(names[:20], "P"), listed=frozenset(names[:20]))
+    new = side(dict.fromkeys(names[:20], "P"), listed=frozenset(names[:20]), lists_all=True)
     table = align(old, new, plan=None, runs=None)
     assert (len(table.tests), table.source) == (40, "files")
     assert decide(table).main.reason == "missing grades"
@@ -206,14 +207,46 @@ def test_tests_outside_the_plan_are_left_out_and_counted() -> None:
 
 
 def test_a_changed_check_takes_both_grades_away() -> None:
-    old = side(named("FFFFFFFF"), checks={"t000": "one", "t001": "one"})
-    new = side(named("PPPPPPPP"), checks={"t000": "two", "t001": "one"})
+    old = side(named("FFFFFFFF"), checks={"t000": "A", "t001": "A"})
+    new = side(named("PPPPPPPP"), checks={"t000": "B", "t001": "A"})
     table = align(old, new, plan=None, runs=None)
     pair = table.tests[0]
     assert pair.old.missing == pair.new.missing == {"different check": 1}
     assert not table.tests[1].old.missing
     # It stays unknown in the second reading too.
     assert decide(table).second is None
+
+
+def test_a_rerun_that_is_left_out_cannot_hide_a_changed_check() -> None:
+    """Both files hold both checks, but the runs that count were graded by different ones."""
+    names = [f"t{index}" for index in range(6)]
+    old = side({**dict.fromkeys(names, "F"), "t5": "FP"}, checks={"t5": "AB"})
+    new = side({**dict.fromkeys(names, "P"), "t5": "PF"}, checks={"t5": "BA"})
+    table = align(old, new, plan=None, runs=(1, 1))
+    assert table.tests[5].new.missing == {"different check": 1}
+    assert decide(table).main.word == "cannot tell"
+
+
+def test_two_checks_on_one_side_are_a_changed_check() -> None:
+    old = side({"a": "PP", "b": "PP"}, checks={"a": "AB", "b": "AA"})
+    new = side({"a": "PP", "b": "PP"}, checks={"a": "AA", "b": "AA"})
+    table = align(old, new, plan=None, runs=None)
+    assert [dict(pair.old.missing) for pair in table.tests] == [{"different check": 2}, {}]
+
+
+def test_a_gap_shows_even_when_the_planned_number_is_unknown() -> None:
+    table = align(side({"a": ".P"}), side({"a": ".P"}), plan=None, runs=None)
+    assert table.runs is None
+    assert table.tests[0].old.missing == table.tests[0].new.missing == {"absent": 1}
+
+
+def test_a_named_test_counts_even_when_the_list_is_not_complete() -> None:
+    """NEW names a test without a result and does not say that its list is whole."""
+    names = list(named("FFFFFF"))
+    old = side(named("FFFFFF"), listed=frozenset(names), lists_all=True)
+    new = side(named("PPPPPP"), listed=frozenset([*names, "gone"]))
+    table = align(old, new, plan=None, runs=None)
+    assert len(table.tests) == 7 and decide(table).main.word == "cannot tell"
 
 
 def test_refusals() -> None:
@@ -223,8 +256,8 @@ def test_refusals() -> None:
         align(side({"a": "P"}), side({"a": "P"}), plan=["b"], runs=None)
     with pytest.raises(CompareError, match="graded by different checks"):
         align(
-            side({"a": "P"}, checks={"a": "one"}),
-            side({"a": "P"}, checks={"a": "two"}),
+            side({"a": "P"}, checks={"a": "A"}),
+            side({"a": "P"}, checks={"a": "B"}),
             plan=None,
             runs=None,
         )

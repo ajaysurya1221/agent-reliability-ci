@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
 
@@ -25,6 +25,8 @@ class Run:
     number: int
     grade: Fraction | None
     why: Literal["crashed", "no grade"] | None = None
+    # A digest of what graded the run, when the file says so.
+    check: str | None = None
 
 
 @dataclass(frozen=True)
@@ -38,12 +40,13 @@ class Side:
     runs: tuple[Run, ...]
     # The side's name inside a file that holds several.
     name: str | None = None
-    # The tests that the file itself says were planned.
-    listed: frozenset[str] | None = None
+    # The planned tests that the file names itself, and whether it names all of them.
+    listed: frozenset[str] = frozenset()
+    lists_all: bool = False
     # The runs per test that the tool itself recorded as its setting.
     planned: int | None = None
-    # A digest per test of what graded it.
-    checks: Mapping[str, str] = field(default_factory=dict[str, str])
+    version: str | None = None
+    # Remarks of the reader. They reach the Markdown, so they never quote the file.
     notices: tuple[str, ...] = ()
 
 
@@ -163,15 +166,22 @@ def _planned_runs(
     return first, second
 
 
+def _kept(numbered: Mapping[int, Run], planned: int | None) -> list[Run]:
+    return [run for number, run in sorted(numbered.items()) if planned is None or number <= planned]
+
+
+def _regraded(old: Sequence[Run], new: Sequence[Run]) -> bool:
+    """Whether the runs that count were graded by more than one check."""
+    checks = [{run.check for run in runs if run.check is not None} for runs in (old, new)]
+    return all(checks) and len(checks[0] | checks[1]) > 1
+
+
 def _cell(numbered: Mapping[int, Run], planned: int | None, regraded: bool) -> Cell:
-    runs = planned if planned is not None else max(1, len(numbered))
+    # Without a stated plan, a gap in the numbers still shows that a run is missing.
+    runs = planned if planned is not None else max(numbered, default=1)
     if regraded:
         return Cell((), {"different check": runs}, runs)
-    kept = (
-        [run for number, run in sorted(numbered.items()) if number <= planned]
-        if planned is not None
-        else list(numbered.values())
-    )
+    kept = _kept(numbered, planned)
     missing: Counter[Why] = Counter()
     for run in kept:
         if run.grade is None:
@@ -196,11 +206,9 @@ def align(
             "files hold with --grade"
         )
     seen = (_by_test(old), _by_test(new))
-    listed = (old.listed or frozenset()) | (new.listed or frozenset())
+    listed = old.listed | new.listed
     if plan is None:
-        shared = (seen[0].keys() | (old.listed or frozenset())) & (
-            seen[1].keys() | (new.listed or frozenset())
-        )
+        shared = (seen[0].keys() | old.listed) & (seen[1].keys() | new.listed)
         if not shared:
             first, second = (min(tests, default="none") for tests in seen)
             raise CompareError(
@@ -219,7 +227,10 @@ def align(
     regraded = {
         name
         for name in both
-        if name in old.checks and name in new.checks and old.checks[name] != new.checks[name]
+        if _regraded(
+            _kept(seen[0][name], planned[0] if planned else None),
+            _kept(seen[1][name], planned[1] if planned else None),
+        )
     }
     if both and len(regraded) == len(both):
         raise CompareError(
@@ -260,7 +271,7 @@ def align(
         (min(map(len, tests.values()), default=0), max(map(len, tests.values()), default=0))
         for tests in seen
     )
-    known = old.listed is not None or new.listed is not None
+    known = old.lists_all or new.lists_all
     return Table(
         old,
         new,

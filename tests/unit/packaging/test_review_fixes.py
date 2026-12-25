@@ -94,6 +94,8 @@ def test_smoke_checks_built_wheel_contents(tmp_path: Path, fault: str) -> None:
         ):
             if fault != "missing_example" or name != "now.txt":
                 wheel.writestr("arci/logs/example/" + name, "example")
+        for name in ("old.jsonl", "new.jsonl"):
+            wheel.writestr("arci/compare/example/" + name, "example")
     with zipfile.ZipFile(second, "w") as wheel:
         wheel.writestr("realornoise/__init__.py", "")
         wheel.writestr("realornoise/py.typed", "")

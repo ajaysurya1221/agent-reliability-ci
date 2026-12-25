@@ -43,6 +43,7 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 | I want to… | Start here |
 |---|---|
 | See which tasks changed | [Compare my results](https://arcievals.com/compare/) in your browser with two JSONL files |
+| Know if a new score is really better | [`arci compare old.json new.json`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md) reads the files your eval tool wrote |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
 | Know how many runs I need | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
@@ -195,7 +196,7 @@ The two BLOCK rows are large losses. No row tests a drop close to the 10-point l
 - A small change on a small set of tasks can end INCONCLUSIVE, as the second row above did. Ask the planner first.
 - A loss close to your limit needs more tasks or more rounds to settle. Under the default 10-point limit, a 5-point loss can PASS. The study below measures the optional interval rule.
 - The 1-in-40 limit depends on the conditions under How it decides.
-- On Windows the package installs and `arci --help` works, but running `check-change` is unsupported, and the log reader is untested.
+- On Windows `arci compare` works. Running `check-change` is unsupported there, and the log reader is untested.
 
 <details>
 <summary>How large a set of tasks</summary>
@@ -214,6 +215,7 @@ Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals
 |---|---|
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) |
 | A Claude Code plugin or skill | [Plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) |
+| Skill-creator results or a SWE-bench report | [`arci compare`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md): did the average really move? |
 | DeepEval | [Compare saved DeepEval results](https://arcievals.com/guides/compare-deepeval-results/) or [run fresh checks through pytest JUnit XML](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/deepeval.md) |
 | pytest | [Run the same tests twice per round](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example) or [read saved JUnit XML with the CLI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) |
 | Inspect AI | [Compare two JSON logs](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) or [convert each log to JSONL](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) with `arci convert --from inspect` |
@@ -226,7 +228,22 @@ Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals
 
 ## Compare saved results
 
-Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
+**Is the new score really better?** `arci compare` (from version 3.13.0) reads one or two result files and says better, worse or cannot tell. It counts missing grades instead of leaving them out, and gives a 95% range.
+
+```sh
+arci compare --example
+```
+
+```text
+Each file alone, graded runs       35/60  58.3%   28/30  93.3%   +35.0
+Crashed or absent counts as fail   35/60  58.3%   28/60  46.7%   -11.7
+
+Answer: cannot tell. 30 of 60 tests crashed in NEW.
+```
+
+The range needs tests that fail independently and files chosen before you saw the results. It is not a release gate. [Formats, rules and limits](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md)
+
+**Which tests changed?** Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
 
 Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
 

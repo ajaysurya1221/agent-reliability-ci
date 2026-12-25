@@ -38,6 +38,14 @@ def marks(side: Side) -> dict[str, str]:
     }
 
 
+def checks(side: Side) -> dict[str, set[str]]:
+    found: dict[str, set[str]] = {}
+    for run in side.runs:
+        if run.check is not None:
+            found.setdefault(run.test, set()).add(run.check)
+    return found
+
+
 def plugin(tests: dict[str, str]) -> dict[str, Any]:
     return formats.plugin_eval({"with": tests})
 
@@ -272,10 +280,11 @@ def test_the_benchmark_hides_what_its_folder_shows(tmp_path: Path) -> None:
     folder = formats.skill_folder(tmp_path / "iteration-1", tests)
     assert detect(file) == detect(folder) == "skill-creator"
     _, seen = read_sides(file, None, Options())
-    assert marks(seen) == {"1": "P.P", "2": ".PH"} and seen.listed is None
+    assert marks(seen) == {"1": "P.P", "2": ".PH"} and not seen.lists_all
     assert "leaves out runs without a grade" in seen.notices[0]
     _, whole = read_sides(folder, None, Options())
-    assert marks(whole) == {"1": "PNP", "2": "NPH"} and whole.listed == {"1", "2"}
+    assert marks(whole) == {"1": "PNP", "2": "NPH"}
+    assert whole.lists_all and whole.listed == {"1", "2"}
 
 
 def test_changed_expectations_are_a_different_check(tmp_path: Path) -> None:
@@ -287,7 +296,42 @@ def test_changed_expectations_are_a_different_check(tmp_path: Path) -> None:
         ),
     )
     old, new = read_sides(source, None, Options())
-    assert old.checks["1"] != new.checks["1"] and old.checks["2"] == new.checks["2"]
+    assert checks(old)["1"] != checks(new)["1"] and checks(old)["2"] == checks(new)["2"]
+    # Two spaces instead of one can be what a check is about.
+    spaced = formats.skill_creator({"without_skill": {"1": "P"}, "with_skill": {"1": "P"}})
+    spaced["runs"][0]["expectations"][0]["text"] = "check  0"
+    old, new = read_sides(formats.dump(tmp_path / "spaced.json", spaced), None, Options())
+    assert checks(old) != checks(new)
+
+
+def test_a_folder_without_a_stated_id_keeps_its_own_name(tmp_path: Path) -> None:
+    """A position in the listing would pair eval-15 of one folder with eval-99 of another."""
+    folders: list[Path] = []
+    for version, last in (("old", "eval-15"), ("new", "eval-99")):
+        folder = formats.skill_folder(tmp_path / version, {"with_skill": {"10": "P", "11": "P"}})
+        formats.skill_folder(folder, {"with_skill": {last.removeprefix("eval-"): "P"}})
+        (folder / last / "eval_metadata.json").write_text("{}", encoding="utf-8")
+        (folder / "eval-words").mkdir()
+        run = folder / "eval-words" / "with_skill"
+        run.mkdir()
+        formats.dump(run / "grading.json", {"summary": {"pass_rate": 1}})
+        folders.append(folder)
+    old, new = read_sides(folders[0], folders[1], Options())
+    assert set(marks(old)) == {"10", "11", "15", "eval-words"}
+    assert set(marks(new)) == {"10", "11", "99", "eval-words"}
+
+
+def test_skill_and_eval_id_cannot_run_together(tmp_path: Path) -> None:
+    document = formats.skill_creator({"with_skill": {"u": "P"}, "without_skill": {"u": "P"}})
+    document["runs"][0]["skill"] = "s/t"
+    with pytest.raises(CompareError, match="without a slash"):
+        read_sides(formats.dump(tmp_path / "one.json", document), None, Options())
+    document["runs"][0]["skill"] = "s"
+    old, new = read_sides(formats.dump(tmp_path / "two.json", document), None, Options())
+    assert (set(marks(old)), set(marks(new))) == ({"u"}, {"s/u"})
+    document["runs"][0].update(skill=None, eval_id="x" * 201)
+    with pytest.raises(CompareError, match="at most 200 letters"):
+        read_sides(formats.dump(tmp_path / "long.json", document), None, Options())
 
 
 def test_skill_creator_refusals(tmp_path: Path) -> None:
@@ -310,7 +354,7 @@ def test_swebench_lists(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     source = formats.dump(tmp_path / "report.json", formats.swebench(tests))
     side, _ = read_sides(source, source, Options())
     assert marks(side) == {"a": "P", "b": "F", "c": "F", "d": "E", "e": "N"}
-    assert side.listed == set(tests) and side.planned == 1
+    assert side.lists_all and side.listed == set(tests) and side.planned == 1
     data = answer(capsys, source, source)
     assert Counter(entry["why"] for entry in data["missing"]) == {
         "crashed": 2,
@@ -319,7 +363,12 @@ def test_swebench_lists(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     }
     short = formats.dump(tmp_path / "short.json", formats.swebench(tests, total=9))
     side, _ = read_sides(short, short, Options())
-    assert side.listed is None and "counts 9 instances and names 6" in side.notices[0]
+    assert not side.lists_all and side.listed == set(tests)
+    assert "counts 9 instances and names 6" in side.notices[0]
+    # A report without a total still names an instance that has no result.
+    unsaid = {key: value for key, value in formats.swebench(tests).items() if "total" not in key}
+    source = formats.dump(tmp_path / "unsaid.json", unsaid)
+    assert "f" in read_sides(source, source, Options())[0].listed
 
 
 def test_openhands_reports_rebuilt_from_the_public_table(
@@ -350,7 +399,12 @@ def test_openhands_reports_rebuilt_from_the_public_table(
     ("change", "reason"),
     [
         ({"schema_version": 1}, "only schema_version 2 is read"),
-        ({"resolved_ids": None}, "needs resolved_ids and unresolved_ids"),
+        ({"resolved_ids": None}, "counts resolved_instances and does not name them"),
+        (
+            {"resolved_ids": None, "resolved_instances": None},
+            "needs resolved_ids and unresolved_ids",
+        ),
+        ({"submitted_ids": None, "submitted_instances": 3}, "submitted_instances differs"),
         ({"resolved_instances": 9}, "resolved_instances differs"),
         ({"unresolved_ids": ["a", "b"], "unresolved_instances": 2}, "in two lists"),
         ({"completed_ids": ["a"], "completed_instances": 1}, "completed_ids differs"),
@@ -358,6 +412,8 @@ def test_openhands_reports_rebuilt_from_the_public_table(
         ({"total_instances": 1}, "total_instances is smaller"),
         ({"error_ids": ["x", "x"], "error_instances": 2}, "names an instance twice"),
         ({"error_ids": [3], "error_instances": 1}, "non-empty strings"),
+        ({"error_ids": None, "error_instances": 1}, "counts error_instances and does not name"),
+        ({"error_instances": "0"}, "error_instances must be a whole number"),
     ],
 )
 def test_swebench_refusals(change: dict[str, object], reason: str, tmp_path: Path) -> None:
@@ -378,9 +434,10 @@ def test_a_partial_plugin_eval_with_uneven_runs(tmp_path: Path) -> None:
     side, _ = read_sides(source, source, Options())
     assert marks(side) == {"a": "PP", "b": "P"}
     # An eval that stopped early may not list the cases it never reached.
-    assert side.listed is None and "stopped early" in side.notices[0]
+    assert not side.lists_all and side.listed == {"a", "b", "c"}
+    assert "stopped early" in side.notices[0]
     whole = formats.dump(tmp_path / "whole.json", formats.plugin_eval({"with": tests}))
-    assert read_sides(whole, whole, Options())[0].listed == {"a", "b", "c"}
+    assert read_sides(whole, whole, Options())[0].lists_all
 
 
 def test_a_changed_plugin_case_is_a_different_check(tmp_path: Path) -> None:
@@ -389,7 +446,7 @@ def test_a_changed_plugin_case_is_a_different_check(tmp_path: Path) -> None:
         tmp_path / "new.json", formats.plugin_eval({"with": {"a": "P"}}, prompt="Do less")
     )
     first, second = read_sides(old, new, Options())
-    assert first.checks["a"] != second.checks["a"]
+    assert checks(first) != checks(second)
 
 
 def test_plugin_scores_when_asked_for(tmp_path: Path) -> None:
@@ -407,7 +464,7 @@ def test_an_inspect_log_that_stopped_early(status: str, tmp_path: Path) -> None:
     )
     side, _ = read_sides(source, source, Options())
     assert marks(side) == {"a": "PF", "b": "E"}
-    assert side.listed == {"a", "b", "c"} and side.planned == 2
+    assert side.lists_all and side.listed == {"a", "b", "c"} and side.planned == 2
 
 
 def test_different_inspect_scorers_cannot_be_compared(
@@ -430,7 +487,7 @@ def test_harbor_rewards_and_unfinished_trials(tmp_path: Path) -> None:
 def test_real_harbor_job(tmp_path: Path) -> None:
     job = REAL / "harbor/2026-03-11__06-58-11"
     side, _ = read_sides(job, job, Options())
-    assert len(side.runs) == 4 and side.checks.keys() == {"dna-insert", "query-optimize"}
+    assert len(side.runs) == 4 and checks(side).keys() == {"dna-insert", "query-optimize"}
 
 
 def test_a_promptfoo_assertion_that_changed(tmp_path: Path) -> None:
@@ -439,7 +496,7 @@ def test_a_promptfoo_assertion_that_changed(tmp_path: Path) -> None:
         tmp_path / "new.json", formats.promptfoo({(0, "p"): {"a": "P"}}, expected="no")
     )
     first, second = read_sides(old, new, Options())
-    assert first.checks != second.checks and first.checks.keys() == second.checks.keys()
+    assert checks(first) != checks(second) and checks(first).keys() == checks(second).keys()
 
 
 def test_inspect_options_do_not_apply_elsewhere(tmp_path: Path) -> None:

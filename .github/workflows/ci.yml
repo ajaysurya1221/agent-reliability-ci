@@ -327,10 +327,17 @@ jobs:
           venv="$PWD/.smoke-venv"
           cd "$(mktemp -d)"
           "$venv/Scripts/arci" --help
+      - name: Compare two saved results from an empty directory
+        run: |
+          venv="$PWD/.smoke-venv"
+          cd "$(mktemp -d)"
+          "$venv/Scripts/arci" compare --example | tee compare.log
+          grep -q '^Answer: cannot tell. 30 of 60 tests crashed in NEW. ' compare.log
       - name: Check portable research replay and Windows path handling
         run: |
           uv sync --frozen
-          .venv/Scripts/python -m pytest -p no:cacheprovider tests/unit/centered_review \
+          .venv/Scripts/python -m pytest -p no:cacheprovider tests/unit/compare \
+            tests/unit/centered_review \
             tests/unit/night_selection \
             tests/unit/change/test_v8_integration.py::test_v8_replay_path_keeps_separators_and_escapes_controls
           python_exe="$PWD/.venv/Scripts/python"

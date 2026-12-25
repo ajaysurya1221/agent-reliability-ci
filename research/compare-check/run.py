@@ -23,6 +23,7 @@ from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from fractions import Fraction
 from functools import cache
 from itertools import combinations
 from math import comb
@@ -52,6 +53,7 @@ ALL = (
     "inspect",
     "harbor",
 )
+NO_RUNS = "failures rerun, no --runs"
 # skill-creator leaves a run without a grade out of its file, so it cannot say why it is missing.
 # SWE-bench and Inspect files carry no mark of what graded one test.
 FORMATS: dict[str, tuple[str, ...]] = {
@@ -64,14 +66,13 @@ FORMATS: dict[str, tuple[str, ...]] = {
     "check changed": ("jsonl", "csv", "skill-creator", "claude-plugin-eval", "promptfoo"),
     "failures rerun": ("jsonl", "csv", "skill-creator", "claude-plugin-eval", "harbor"),
     "three tests": ALL,
-    "failures rerun, no --runs": ("jsonl", "csv", "skill-creator", "claude-plugin-eval", "harbor"),
+    NO_RUNS: ("jsonl", "csv", "skill-creator", "claude-plugin-eval", "harbor"),
     "judge down, saved as zero": ALL,
     "check changed, no mark": ALL,
     "gone from both, no list": ALL,
     "failures rerun, last one kept": ALL,
 }
 VISIBLE = tuple(FORMATS)[:9]
-INVISIBLE = tuple(FORMATS)[10:]
 
 
 # --- making up results
@@ -231,7 +232,7 @@ def ask(arguments: Sequence[str]) -> dict[str, Any] | None:
     return json.loads(shown.getvalue()) if code == 0 else None
 
 
-def misread(made: Made, data: dict[str, Any]) -> bool:
+def misread(situation: str, made: Made, data: dict[str, Any]) -> bool:
     """Whether the answer rests on other tests, runs or grades than the ones made up."""
     found: Counter[tuple[str, str, str]] = Counter()
     for entry in data["missing"]:
@@ -239,7 +240,10 @@ def misread(made: Made, data: dict[str, Any]) -> bool:
     tests = len(made.plan) if made.plan is not None else len(made.old.keys() | made.new.keys())
     if found != made.missing or data["plan"]["tests"] != tests:
         return True
-    if data["plan"]["runs"] != [1, 1] or data["plan"]["extra_runs"] != [0, made.extra]:
+    planned: tuple[object, object] = ([1, 1], [0, made.extra])
+    if situation == NO_RUNS:
+        planned = (None, [0, 0])
+    if (data["plan"]["runs"], data["plan"]["extra_runs"]) != planned:
         return True
     for side, marks in (("old", made.old), ("new", made.new)):
         grades = [mark for text in marks.values() for mark in text if mark in "PF"]
@@ -304,13 +308,13 @@ def compare_once(situation: str, size: int, change: str, number: int, folder: Pa
     if data is None:
         return ["refused", "refused", plain(made), strict(made), "misread"]
     second = data["undelivered_as_fail"]
-    settled = situation in VISIBLE
+    checked = situation in (*VISIBLE, NO_RUNS)
     return [
         data["main"]["answer"],
         data["main"]["answer"] if second is None else second["answer"],
         plain(made),
         strict(made),
-        "misread" if settled and misread(made, data) else "read",
+        "misread" if checked and misread(situation, made, data) else "read",
     ]
 
 
@@ -488,18 +492,22 @@ def hidden() -> dict[str, int]:
 # --- limits
 
 
-def _share(cell: Mapping[str, Any], method: str, word: str) -> float:
-    """How often a method said a word, in percent."""
-    return 100 * cell[method].get(word, 0) / cell["comparisons"]
+def _share(cell: Mapping[str, Any], method: str, words: Sequence[str]) -> Fraction:
+    """How often a method said one of the words, in percent. Exact, so a limit cannot be missed
+    by rounding."""
+    return Fraction(100 * sum(cell[method].get(word, 0) for word in words), cell["comparisons"])
 
 
-def _right(cell: Mapping[str, Any], method: str) -> float:
-    return _share(cell, method, cell["change"]) if cell["change"] in ("better", "worse") else 0.0
+def _right(cell: Mapping[str, Any], method: str) -> Fraction:
+    return _share(cell, method, [word for word in ("better", "worse") if word == cell["change"]])
 
 
-def _false(cell: Mapping[str, Any], method: str) -> float:
-    words = [word for word in ("better", "worse") if word != cell["change"]]
-    return sum(_share(cell, method, word) for word in words)
+def _false(cell: Mapping[str, Any], method: str) -> Fraction:
+    return _share(cell, method, [word for word in ("better", "worse") if word != cell["change"]])
+
+
+def _ratio(first: Fraction, second: Fraction) -> Fraction:
+    return first / second if second else Fraction(0)
 
 
 def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
@@ -509,15 +517,17 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     twice = [name for name in VISIBLE if name not in ("complete", "three tests")]
     verdicts: list[tuple[str, str, bool]] = []
 
-    wrong = sum(cell["reading"].get("misread", 0) for cell in shown)
-    total = sum(cell["comparisons"] for cell in shown)
+    read = [cell for cell in results["cells"] if cell["situation"] in (*VISIBLE, NO_RUNS)]
+    wrong = sum(cell["reading"].get("misread", 0) for cell in read)
+    total = sum(cell["comparisons"] for cell in read)
     verdicts.append(("Reading", f"{total - wrong:,} of {total:,} read as made", wrong == 0))
 
     worst = max(shown, key=lambda cell: _false(cell, "main"))
     verdicts.append(
         (
             "False winners in the main answer",
-            f"at most {_false(worst, 'main'):.1f}% ({worst['situation']}, {worst['tests']} tests)",
+            f"at most {float(_false(worst, 'main')):.1f}% "
+            f"({worst['situation']}, {worst['tests']} tests)",
             _false(worst, "main") <= 5,
         )
     )
@@ -525,8 +535,8 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
     named = sum(
         cell["main"].get(word, 0)
         for cell in results["cells"]
-        if cell["situation"] == "failures rerun, no --runs"
-        for word in ("better", "worse", "refused")
+        if cell["situation"] == NO_RUNS
+        for word in ("better", "worse")
     )
     verdicts.append(("Reruns without --runs", f"{named} winners named", named == 0))
 
@@ -543,7 +553,7 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         (
             "Against the plain script",
             f"{len(enough)} situations with at least 10 points fewer false winners: "
-            + ", ".join(f"{name} ({fewer[name]:.1f})" for name in enough),
+            + ", ".join(f"{name} ({float(fewer[name]):.1f})" for name in enough),
             len(enough) >= 3,
         )
     )
@@ -561,14 +571,16 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         (
             "Against the strict script",
             f"{len(enough)} situations with at least 10 points more right answers: "
-            + ", ".join(f"{name} ({more[name]:.1f})" for name in enough),
+            + ", ".join(f"{name} ({float(more[name]):.1f})" for name in enough),
             len(enough) >= 2,
         )
     )
 
     ratios = {
-        (size, change): _right(table["complete", size, change], "main")
-        / max(_right(table["complete", size, change], "plain"), 1e-9)
+        (size, change): _ratio(
+            _right(table["complete", size, change], "main"),
+            _right(table["complete", size, change], "plain"),
+        )
         for size in SIZES
         for change in ("better", "worse")
     }
@@ -576,25 +588,30 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         (
             "Complete files",
             "; ".join(
-                f"{size} tests, {change}: {100 * ratio:.0f}%"
+                f"{size} tests, {change}: {float(100 * ratio):.0f}%"
                 for (size, change), ratio in ratios.items()
             ),
-            all(ratio >= (0.5 if size == 60 else 0.95) for (size, _), ratio in ratios.items()),
+            all(
+                ratio >= (Fraction(1, 2) if size == 60 else Fraction(19, 20))
+                for (size, _), ratio in ratios.items()
+            ),
         )
     )
 
     lost = ("crash", "gone from NEW")
     shares = {
-        (name, size): _right(table[name, size, "worse"], "second")
-        / max(_right(table["complete", size, "worse"], "main"), 1e-9)
+        (name, size): _ratio(
+            _right(table[name, size, "worse"], "second"),
+            _right(table["complete", size, "worse"], "main"),
+        )
         for name in lost
         for size in SIZES
     }
     verdicts.append(
         (
             "The second answer, a true loss",
-            "; ".join(f"{n}, {s} tests: {100 * v:.0f}%" for (n, s), v in shares.items()),
-            all(share >= 0.9 for share in shares.values()),
+            "; ".join(f"{n}, {s} tests: {float(100 * v):.0f}%" for (n, s), v in shares.items()),
+            all(share >= Fraction(9, 10) for share in shares.values()),
         )
     )
     high = max(
@@ -604,7 +621,7 @@ def judge(results: Mapping[str, Any]) -> list[tuple[str, str, bool]]:
         for change in ZERO
     )
     verdicts.append(
-        ("The second answer, no change", f"at most {high:.1f}% false winners", high <= 5)
+        ("The second answer, no change", f"at most {float(high):.1f}% false winners", high <= 5)
     )
 
     differs = [case["name"] for case in results["public"] if case["expected"] != case["found"]]

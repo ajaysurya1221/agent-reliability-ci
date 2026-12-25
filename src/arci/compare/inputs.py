@@ -112,8 +112,7 @@ def _neutral(raw: bytes, fmt: Literal["jsonl", "csv"], grade: Grade | None) -> S
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise CompareError("the file is not valid UTF-8") from None
-    parsed: list[tuple[str, object, str, Fraction | None]] = []
-    checks: dict[str, set[str]] = {}
+    parsed: list[tuple[str, object, str, Fraction | None, str | None]] = []
     for line, row in _rows(text, fmt):
         where = f"line {line}"
         test = row.get("task_id")
@@ -128,27 +127,29 @@ def _neutral(raw: bytes, fmt: Literal["jsonl", "csv"], grade: Grade | None) -> S
         if checksum not in (None, ""):
             if not isinstance(checksum, str) or len(checksum) > 512:
                 raise CompareError(f"{where}: task_checksum must be a text of at most 512 letters")
-            checks.setdefault(test, set()).add(checksum)
-        parsed.append((test, row.get("round"), outcome, _score(row.get("score"), where)))
+        else:
+            checksum = None
+        score = _score(row.get("score"), where)
+        parsed.append((test, row.get("round"), outcome, score, checksum))
         if len(parsed) > MAX_ROWS:
             raise CompareError(f"the file holds more than {MAX_ROWS} rows")
     if not parsed:
         raise CompareError("the file holds no row")
-    has_outcome = any(outcome in ("pass", "fail") for _, _, outcome, _ in parsed)
-    has_score = any(score is not None for *_, score in parsed)
+    has_outcome = any(outcome in ("pass", "fail") for _, _, outcome, *_ in parsed)
+    has_score = any(score is not None for *_, score, _ in parsed)
     if grade is None:
         if has_outcome and has_score:
             raise CompareError("the file holds outcome and score; choose one with --grade")
         grade = "score" if has_score else "pass"
     elif not (has_score if grade == "score" else has_outcome):
         raise CompareError(f"--grade {grade}: the file holds no such grade")
-    numbered = [number not in (None, "") for _, number, _, _ in parsed]
+    numbered = [number not in (None, "") for _, number, *_ in parsed]
     if any(numbered) and not all(numbered):
         raise CompareError("give every row a round, or none")
     if not any(numbered) and len({test for test, *_ in parsed}) != len(parsed):
         raise CompareError("a test appears twice; number its runs from 1 in a round column")
     runs: list[Run] = []
-    for test, number, outcome, score in parsed:
+    for test, number, outcome, score, check in parsed:
         try:
             position = 1 if number in (None, "") else round_label(number)
         except ValueError:
@@ -157,16 +158,15 @@ def _neutral(raw: bytes, fmt: Literal["jsonl", "csv"], grade: Grade | None) -> S
             raise CompareError("round must be a whole number from 1")
         value = score if grade == "score" else _OUTCOMES.get(outcome)
         if outcome == "error":
-            runs.append(Run(test, position, None, "crashed"))
+            runs.append(Run(test, position, None, "crashed", check))
         else:
-            runs.append(Run(test, position, value, "no grade" if value is None else None))
+            runs.append(Run(test, position, value, "no grade" if value is None else None, check))
     return Side(
         fmt.upper(),
         hash_bytes(raw),
         grade,
         PASS_OR_FAIL if grade == "pass" else "a score from 0 to 1",
         tuple(runs),
-        checks={test: hash_bytes(canonical_json(sorted(found))) for test, found in checks.items()},
     )
 
 
@@ -205,11 +205,12 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
     ]
     runs: list[Run] = []
     for row, run in zip(result.rows, stored, strict=True):
+        # The digest of the case: its prompt, its limits and its graders.
+        check = result.case_digests[row.task_id]
         if row.outcome == "error":
             stopped = run["error"] is not None or "aborted" in run
-            runs.append(
-                Run(row.task_id, row.round or 1, None, "crashed" if stopped else "no grade")
-            )
+            why: Literal["crashed", "no grade"] = "crashed" if stopped else "no grade"
+            runs.append(Run(row.task_id, row.round or 1, None, why, check))
             continue
         value = (
             _score(run.get("score"), f"the case {row.task_id!r}")
@@ -217,7 +218,13 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
             else _OUTCOMES[row.outcome]
         )
         runs.append(
-            Run(row.task_id, row.round or 1, value, None if value is not None else "no grade")
+            Run(
+                row.task_id,
+                row.round or 1,
+                value,
+                None if value is not None else "no grade",
+                check,
+            )
         )
     notices = [] if result.problem_notice is None else [result.problem_notice]
     if result.partial:
@@ -230,8 +237,9 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
         tuple(runs),
         name=name,
         # runsPerCase keeps its own value when --runs overrides it, so it is not used (record 0022).
-        listed=None if result.partial else frozenset(result.case_digests),
-        checks=result.case_digests,
+        listed=frozenset(result.case_digests),
+        lists_all=not result.partial,
+        version=result.tool_version,
         notices=tuple(notices),
     )
 
@@ -243,10 +251,6 @@ def _plugin_sides(raw: bytes) -> tuple[str, ...]:
 
 def _skill(benchmark: skill_creator.Benchmark, name: str) -> Side:
     runs = [run for run in benchmark.runs if run.configuration == name]
-    checks: dict[str, set[str]] = {}
-    for run in runs:
-        if run.checks is not None:
-            checks.setdefault(run.test, set()).add(run.checks)
     return Side(
         "skill-creator",
         benchmark.source_sha256,
@@ -258,12 +262,13 @@ def _skill(benchmark: skill_creator.Benchmark, name: str) -> Side:
                 run.number,
                 run.pass_rate,
                 None if run.pass_rate is not None else "no grade",
+                run.checks,
             )
             for run in runs
         ),
         name=name,
-        listed=benchmark.tests,
-        checks={test: hash_bytes(canonical_json(sorted(found))) for test, found in checks.items()},
+        listed=benchmark.tests or frozenset(),
+        lists_all=benchmark.tests is not None,
         notices=()
         if benchmark.tests is not None
         else ("benchmark.json leaves out runs without a grade; its folder shows them.",),
@@ -274,17 +279,13 @@ def _promptfoo(raw: bytes, name: str) -> Side:
     prompt, provider = name.split(" ", 1)
     result = promptfoo.read(raw, prompt=int(prompt), provider=provider, audit_grading=True)
     runs = [
-        Run(row.task_id, row.round or 1, None, "crashed")
+        Run(row.task_id, row.round or 1, None, "crashed", check)
         if row.outcome == "error"
-        else Run(row.task_id, row.round or 1, None, "no grade")
+        else Run(row.task_id, row.round or 1, None, "no grade", check)
         if row.crash is not None
-        else Run(row.task_id, row.round or 1, _OUTCOMES[row.outcome])
-        for row in result.rows
+        else Run(row.task_id, row.round or 1, _OUTCOMES[row.outcome], None, check)
+        for row, check in zip(result.rows, result.audit_grades, strict=True)
     ]
-    checks: dict[str, set[str]] = {}
-    for row, digest in zip(result.rows, result.audit_grades, strict=True):
-        if digest is not None:
-            checks.setdefault(row.task_id, set()).add(digest)
     return Side(
         "promptfoo",
         hash_bytes(raw),
@@ -294,7 +295,7 @@ def _promptfoo(raw: bytes, name: str) -> Side:
         name=name,
         # The reader has checked that every test has as many rounds as runtimeOptions.repeat.
         planned=max(run.number for run in runs),
-        checks={test: hash_bytes(canonical_json(sorted(found))) for test, found in checks.items()},
+        version=result.tool_version,
         notices=_untested("promptfoo", result.tool_version, promptfoo.TESTED_VERSIONS),
     )
 
@@ -302,7 +303,7 @@ def _promptfoo(raw: bytes, name: str) -> Side:
 def _untested(tool: str, version: str | None, tested: tuple[str, ...]) -> tuple[str, ...]:
     if version in tested:
         return ()
-    return (f"this reader was not tested with {tool} {version or 'of an unknown version'}.",)
+    return (f"this reader was not tested with the version of {tool} that wrote the file.",)
 
 
 # --- one tool, one side
@@ -331,7 +332,8 @@ def _swebench(raw: bytes) -> Side:
             else Run(test, 1, _OUTCOMES[outcome])
             for test, outcome in report.outcomes
         ),
-        listed=report.planned,
+        listed=frozenset(test for test, _ in report.outcomes) | frozenset(report.absent),
+        lists_all=report.planned is not None,
         planned=1,
         notices=tuple(notices),
     )
@@ -356,9 +358,14 @@ def _harbor(source: Path, grade: Grade | None) -> Side:
     runs: list[Run] = []
     numbers: dict[str, int] = {}
 
-    def add(test: str, value: Fraction | None, why: Literal["crashed", "no grade"] | None) -> None:
+    def add(
+        test: str,
+        value: Fraction | None,
+        why: Literal["crashed", "no grade"] | None,
+        check: str | None = None,
+    ) -> None:
         numbers[test] = numbers.get(test, 0) + 1
-        runs.append(Run(test, numbers[test], value, why))
+        runs.append(Run(test, numbers[test], value, why, check))
 
     # A trial that never finished comes first: whatever ran after it may have replaced it.
     for test in job.unfinished:
@@ -366,18 +373,16 @@ def _harbor(source: Path, grade: Grade | None) -> Side:
     ordered = sorted(
         job.trials, key=lambda t: (t.task_id, t.started is None, t.started or 0, t.trial_name, t.id)
     )
-    checks: dict[str, set[str]] = {}
     for trial in ordered:
-        if trial.task_checksum is not None:
-            checks.setdefault(trial.task_id, set()).add(trial.task_checksum)
         if trial.outcome == "error" or trial.reward is None:
             lost = trial.exception_type is None or trial.exception_type in _UNGRADED
-            add(trial.task_id, None, "no grade" if lost else "crashed")
+            add(trial.task_id, None, "no grade" if lost else "crashed", trial.task_checksum)
         else:
             add(
                 trial.task_id,
                 trial.reward if grade != "pass" else _OUTCOMES[trial.outcome],
                 None,
+                trial.task_checksum,
             )
     return Side(
         "Harbor",
@@ -386,7 +391,7 @@ def _harbor(source: Path, grade: Grade | None) -> Side:
         "solved or not (reward 1)" if grade == "pass" else "Harbor's reward, from 0 to 1",
         tuple(runs),
         planned=job.attempts,
-        checks={test: hash_bytes(canonical_json(sorted(found))) for test, found in checks.items()},
+        version=job.tool_version,
     )
 
 
@@ -402,17 +407,22 @@ def _inspect(source: Path, options: Options) -> Side:
         pass_at_least=threshold,
         unfinished=True,
     )
+    scorer = [log.score, log.score_key, None if threshold is None else str(threshold)]
+    kinds = dict(log.id_types)
+    # The id 1 and the id "1" are different samples, so their kind counts as part of the check.
+    checks = {test: hash_bytes(canonical_json([*scorer, kind])) for test, kind in kinds.items()}
     runs = [
-        Run(row.task_id, row.round or 1, None, "crashed" if cause == "crashed" else "no grade")
-        if cause is not None
-        else Run(row.task_id, row.round or 1, _OUTCOMES[row.outcome])
+        Run(
+            row.task_id,
+            row.round or 1,
+            None if cause is not None else _OUTCOMES[row.outcome],
+            None if cause is None else "crashed" if cause == "crashed" else "no grade",
+            checks[row.task_id],
+        )
         for row, cause in zip(log.rows, log.causes, strict=True)
         # A sample that never ran is absent: the header lists it and no run stands for it.
         if cause != "absent"
     ]
-    scorer = [log.score, log.score_key, None if threshold is None else str(threshold)]
-    check = hash_bytes(canonical_json(scorer))
-    kinds = dict(log.id_types)
     return Side(
         "Inspect AI",
         log.source_sha256,
@@ -420,8 +430,9 @@ def _inspect(source: Path, options: Options) -> Side:
         PASS_OR_FAIL,
         tuple(runs),
         listed=frozenset(kinds),
+        lists_all=True,
         planned=log.epochs,
-        checks={test: f"{kind} {check}" for test, kind in kinds.items()},
+        version=log.tool_version,
         notices=_untested("Inspect AI", log.tool_version, inspect_eval.TESTED_VERSIONS),
     )
 

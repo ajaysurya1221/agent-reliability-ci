@@ -170,6 +170,7 @@ def _reading(reading: Reading) -> dict[str, Any]:
 def _side(side: Side) -> dict[str, Any]:
     return {
         "tool": side.tool,
+        "version": side.version,
         "name": side.name,
         "sha256": side.digest,
         "runs": len(side.runs),

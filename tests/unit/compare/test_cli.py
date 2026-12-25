@@ -308,7 +308,15 @@ def test_the_schema_of_the_json(capsys: pytest.CaptureFixture[str]) -> None:
         "missing",
         "sentences",
     ]
-    assert list(document["old"]) == ["tool", "name", "sha256", "runs", "graded", "notices"]
+    assert list(document["old"]) == [
+        "tool",
+        "version",
+        "name",
+        "sha256",
+        "runs",
+        "graded",
+        "notices",
+    ]
     assert list(document["main"]) == ["answer", "reason", "change", "range"]
     assert document["main"]["range"] == pytest.approx([-32.68104723325542, 55.41498223157332])
     assert len(document["missing"]) == 30
@@ -336,7 +344,17 @@ def planted(tmp_path: Path) -> dict[str, tuple[object, ...]]:
             for side, tests in (("old", old), ("new", new))
         )
 
-    logs = two("log", lambda tests: formats.inspect_log(tests, scorer=PLANTED))
+    def log(tests: dict[str, str]) -> dict[str, Any]:
+        document = formats.inspect_log(tests, scorer=PLANTED)
+        document["eval"]["packages"]["inspect_ai"] = PLANTED
+        return document
+
+    def results(tests: dict[str, str]) -> dict[str, Any]:
+        document = formats.promptfoo({(0, "p"): tests})
+        document["metadata"]["promptfooVersion"] = PLANTED
+        return document
+
+    logs = two("log", log)
     return {
         "jsonl": (jsonl(folder / "old.jsonl", old), jsonl(folder / "new.jsonl", new)),
         "plan": (
@@ -364,6 +382,7 @@ def planted(tmp_path: Path) -> dict[str, tuple[object, ...]]:
             "--new",
             "1",
         ),
+        "promptfoo version": two("version", results),
         "inspect": (*logs, "--score", PLANTED),
         "harbor": (
             formats.harbor_job(folder / "job-old", old),

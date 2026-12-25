@@ -15,8 +15,12 @@ Mark = str
 """P pass, F fail, E crashed, N no grade, a dot for a run that is absent."""
 
 
-def side(tests: Mapping[str, str], **changes: Any) -> Side:
-    """{"a": "PF."}: the test a has a pass, a fail and no third run."""
+def side(tests: Mapping[str, str], checks: Mapping[str, str] | None = None, **changes: Any) -> Side:
+    """{"a": "PF."}: the test a has a pass, a fail and no third run.
+
+    A letter per run in ``checks`` says which check graded it.
+    """
+    graded_by = checks or {}
     runs: list[Run] = []
     for name, marks in tests.items():
         for number, mark in enumerate(marks, 1):
@@ -24,7 +28,9 @@ def side(tests: Mapping[str, str], **changes: Any) -> Side:
                 continue
             grade = {"P": Fraction(1), "F": Fraction(0)}.get(mark)
             why = {"E": "crashed", "N": "no grade"}.get(mark)
-            runs.append(Run(name, number, grade, why))  # type: ignore[arg-type]
+            letters = graded_by.get(name, "")
+            check = letters[number - 1] if len(letters) >= number else None
+            runs.append(Run(name, number, grade, why, check))  # type: ignore[arg-type]
     return Side("test", "", "pass", "pass or fail", tuple(runs), **changes)
 
 

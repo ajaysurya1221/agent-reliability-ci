@@ -283,7 +283,7 @@ def _next(table: Table, main: Reading) -> tuple[str, ...]:
     ):
         for name, cell in cells:
             if cell.missing.get("absent"):
-                expected = side.listed is not None and name in side.listed
+                expected = name in side.listed
                 listed, unlisted = listed or expected, unlisted or not expected
     if unlisted:
         steps.append(

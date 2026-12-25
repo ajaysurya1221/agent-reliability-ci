@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `arci compare` says whether the average really moved between two saved results: better, worse or
+  cannot tell. It reads JSONL, CSV, skill-creator, Claude plugin evals, SWE-bench, Harbor, Inspect
+  AI and promptfoo files, and one file is enough when it holds both sides. Every missing grade is
+  tried both ways, and a 95% range covers what is left to luck. It names no winner when reruns
+  could be hiding in the number of runs. This is the first time ARCI states a range for saved test
+  results, and it is not a release gate. [Recipe](docs/recipes/compare.md),
+  [design record 0044](docs/design/0044-compare-saved-results.md),
+  [how it was tested](docs/results/compare-check.md)
 - `arci convert` reads a Claude plugin eval in which a run crashed before Claude answered. Such a
   run has no grader results and no trace path, and one of them made the whole file unreadable. It
   is now an `error` row. `arci check-change` still refuses such a file.
