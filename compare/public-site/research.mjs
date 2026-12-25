@@ -95,7 +95,7 @@ ${auditViews(submissions).histogram()}
 <div><b>Counted both ways</b><span><i style="width:${100*1184/2016}%"></i></span><strong>1,184</strong></div>
 <div><b>Pair refused</b><span><i style="width:${100*28/2016}%"></i></span><strong>28</strong></div></div>
 <p>The bars show how many pairs get a clear winner under three ways to treat a missing grade. Red marks the 146. <code>arci compare</code> counts each missing grade both ways, as the best and as the worst it could have been.</p>
-<p>We then tested the command on made-up results in which nothing had changed on average. In the hardest case, each failed test of the new version had a 70% chance to be missing from its file. With 60 tests, a plain script then named a false winner in up to 60.5% of comparisons. <code>arci compare</code> did so in up to 0.4%. That caution has a price: with every grade of 60 tests and a true gain of 20 points, it named the winner in 37.4% of comparisons and the script in 57.6%.</p>
+<p>We then tested the command on made-up results in which nothing had changed on average. In one case, each failed test of the new version had a 70% chance to be missing from its file. With 60 tests, a plain script then named a false winner in up to 60.5% of comparisons. <code>arci compare</code> did so in up to 0.4%, and in no case in more than 0.8%. That caution has a price: with every grade of 60 tests and a true gain of 20 points, it named the winner in 37.4% of comparisons and the script in 57.6%.</p>
 <p><a href="${repo}/blob/v3.13.0/docs/results/compare-check.md">Every table, and the limits we set before the test</a> · <a href="/compare/">Compare your own results</a></p>
 </div></section>
 
