@@ -20,7 +20,7 @@ const description = "Open the results of your old and new version. See whether t
 const opening = `<div class="band">
    <h1>Is the new version really better?</h1>
    <div class="deck">
-    <p>Open the results you already have. ARCI counts missing grades both ways and answers better, worse or cannot tell. For pass or fail it also shows every task that changed.</p>
+    <p>Open the results you already have. ARCI counts missing grades both ways and answers better, worse or cannot tell. For pass or fail with the same runs on both sides, it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
     <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
@@ -29,7 +29,7 @@ const opening = `<div class="band">
   `;
 const after = `<section class="after" aria-label="After the comparison">
    <div><h2>Then test the change itself</h2>
-    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks and answers: ship, stop, or not enough evidence yet.</p>
+    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks the largest drop you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
    <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
     <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>

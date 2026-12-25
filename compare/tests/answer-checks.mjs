@@ -172,7 +172,7 @@ export async function checkAnswer(page) {
   // While nothing states the plan, the page counts no missing runs. It says why the view is absent.
   await open(vector("both uneven").files);
   now = await state();
-  assert(!now.tasks && now.notes.includes("The view of single tasks is not available for these files. The answer is complete."));
+  assert(!now.tasks && now.notes.includes("The view of single tasks needs the planned number of runs."));
   assert(now.print.includes("No range yet") && !now.print.includes("tried both ways"));
   // A decision record forgets the files and the plan of the comparison before it.
   await page.evaluate(() => { document.getElementById("opRuns").value = "7"; });

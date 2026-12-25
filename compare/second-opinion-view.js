@@ -200,6 +200,7 @@ const ArciOpinion = (() => {
     $("opFrom").hidden = !imported;
     const changed = new Set(answer.missing.filter(({why}) => why === "different check").map(({test}) => test)).size;
     const view = !local || imported || answer.grade !== "pass" ? [] :
+      !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
         changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes, ...sentences.remarks, ...view]);

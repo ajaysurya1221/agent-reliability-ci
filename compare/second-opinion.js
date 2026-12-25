@@ -466,7 +466,8 @@ const ArciCompare = (() => {
     if (crashed) {
       const sides = ["old", "new"].filter(side => table.count(side, "crashed"));
       const cause = sides.length === 2 ? "the versions" : sides[0].toUpperCase();
-      steps.push(`Find out why they crashed. If ${cause} caused it, use the second answer. If an ` +
+      steps.push(`Find out why they crashed. If ${cause} caused it, use the second answer, which counts them as ` +
+        `fails. If an ` +
         `outage hit them at random, rerun ${crashed === 1 ? "that " + unit : `those ${crashed} ${unit}s`}. ` +
         "If you cannot tell, run both versions again.");
     }
@@ -507,8 +508,8 @@ const ArciCompare = (() => {
       limits.push((second ? "Both ranges assume" : "The range assumes") + " that tests fail " +
         "independently and that nothing was chosen after seeing the results. " +
         (!second ? "One outage or a changed judge breaks that." : crashed > 1 ?
-          `One bug behind all ${crashed} crashes breaks the second.` :
-          "One cause behind several missing runs breaks the second."));
+          `One bug behind all ${crashed} crashes makes the second range too narrow.` :
+          "One cause behind several missing runs makes the second range too narrow."));
       limits.push("A failed run that was overwritten by its rerun cannot be seen.");
     }
     if (table.source === "seen") {

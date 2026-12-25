@@ -43,7 +43,7 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 | I want to… | Start here |
 |---|---|
 | Know if a new score is really better | [Open your results](https://arcievals.com/compare/) in your browser, or run [`arci compare old.json new.json`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md) |
-| See which tasks changed | [Compare my results](https://arcievals.com/compare/) shows every task and every run of pass or fail results |
+| See which tasks changed | [Compare my results](https://arcievals.com/compare/) for pass or fail results with the same runs on both sides |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
 | Know how many runs I need | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
