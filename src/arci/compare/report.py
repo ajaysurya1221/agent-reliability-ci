@@ -48,6 +48,8 @@ def headline(table: Table) -> str:
 def remarks(table: Table) -> tuple[str, ...]:
     """What was left out of the comparison, without naming a test."""
     found: list[str] = []
+    if table.old.digest == table.new.digest and table.old.name == table.new.name:
+        found.append("OLD and NEW are exact copies of each other.")
     for label, extra in zip(("OLD", "NEW"), table.extra, strict=True):
         if extra:
             verb = "run is" if extra == 1 else "runs are"
@@ -87,7 +89,7 @@ def _shorten(name: str) -> str:
 
 
 def text(table: Table, answer: Answer) -> str:
-    """The report for the terminal. It names the first tests without a grade."""
+    """The report for the terminal. It names the first tests with a missing grade."""
     lines = [headline(table)]
     if table.old.name is not None and table.new.name is not None:
         lines.append(f"OLD is {_shorten(table.old.name)}, NEW is {_shorten(table.new.name)}.")
@@ -118,10 +120,12 @@ def text(table: Table, answer: Answer) -> str:
     lines += ["", *(f"Next: {step}" for step in answer.next)]
     names = _names(table)
     if names:
-        shown = ", ".join(map(_shorten, names[:SHOWN_TESTS]))
+        shown = ", ".join(
+            f'"{name}"' if "," in name else name for name in map(_shorten, names[:SHOWN_TESTS])
+        )
         more = len(names) - SHOWN_TESTS
         lines.append(
-            f"Tests without a grade: {shown}"
+            f"Tests with a missing grade: {shown}"
             + (f" and {more} more (--json lists them all)." if more > 0 else ".")
         )
     lines += answer.limits

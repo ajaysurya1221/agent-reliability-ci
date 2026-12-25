@@ -65,7 +65,7 @@ Under the standard ten-point rule, the maximum falls from 979 to 807 task execut
 
 **The view of single tasks** needs pass or fail and the same rounds on both sides. In JSONL, supply one UTF-8 object per line, for example `{"task_id":"case-7","round":1,"outcome":"pass"}`. Valid outcomes are `pass`, `fail` and `error`. A single unnumbered attempt per task is round 1. No fuzzy matching is performed. Missing rows are shown across the union of task IDs. If a pair is incomplete, this view suppresses global rates and excludes the affected task from the counts of changes.
 
-- The view of single tasks is limited to 8 MiB per file, 10,000 task IDs, 10,000 rounds and 100,000 task-round pairs. Beyond that the page shows the answer alone. Task IDs are limited to 512 UTF-16 units. The map previews the first 180 tasks for large imports. Search and pagination cover all tasks.
+- The view of single tasks is limited to 8 MiB of names and outcomes per side, 10,000 task IDs, 10,000 rounds and 100,000 task-round pairs. Beyond that the page shows the answer alone. Task IDs are limited to 512 UTF-16 units. The map previews the first 180 tasks for large imports. Search and pagination cover all tasks.
 - To see the single tasks of other tools, use the [Promptfoo](../docs/recipes/promptfoo.md), [Inspect AI](../docs/recipes/inspect.md) or [Harbor](../docs/recipes/harbor.md) converter. Copy both commands from the import dialog. Confirm grading, ordering, timeouts and errors before comparing.
 - The decision inspector displays `arci-outcomes/1` records from `arci verdict --json` with evaluated rounds. It checks shape and reconciles counts. It neither verifies signatures nor establishes whether the rule was fixed in advance. Use the [CLI and trusted inputs](../docs/recipes/verdict.md) to verify evidence. Other decision schemas and zero-round setup errors need the CLI.
 - Local files never go into an upload, storage API, query string or fragment. **Export** creates aggregate-only PNG, Markdown and print output locally. Check totals before distributing. Disable browser print headers if the local path is sensitive. For private work use the standalone file in a trusted browser. A hosting site or browser extension is outside the page’s control.
@@ -114,7 +114,7 @@ node compare/build.mjs --check
 node --test compare/tests/*.test.mjs
 ```
 
-Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The answer panel lives in the four `second-opinion*` files. Both the standalone page and the site use them as they are. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, run `node compare/public-site/card.mjs --write home` and inspect the generated preview. Font rasterization can vary across browsers.
+Edit `page.html`, `style.css` and the source modules. `index.html` is generated. The answer panel lives in the `second-opinion*` files. Both the standalone page and the site use them as they are. The bundled Inter font and SIL Open Font License come from the calculator page at `e6128e19`. To refresh `social-card.png`, run `node compare/public-site/card.mjs --write home` and inspect the generated preview. Font rasterization can vary across browsers.
 
 ### Stage an offline release
 

@@ -70,13 +70,16 @@ const opinion = [
     '    $("shareLabel").closest("button").hidden = story || key === "plan";\n    $("overview").classList.toggle("answerOnly", !comparison);\n'],
   ["  function activate(c, r, privateMode, focus = true) {\n", "  function activate(c, r, privateMode, focus = true, answer = null) {\n    opinion = answer;\n"],
   ["    ArciPlan.setTasks((c || r).taskCount, local, !!c?.errors);\n",
-    "    ArciOpinion.show(answer, local);\n    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);\n"],
+    "    ArciOpinion.show(answer, local, c);\n    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);\n"],
   ["counts: c ? counts : null});", "counts: c ? counts : null, answer});"],
   ['view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);', 'view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);'],
   ["  function summary({comparison: c, record: r, local, counts}) {\n",
     "  function summary({comparison: c, record: r, local, counts, answer}) {\n    if (local && answer) return ArciOpinion.summary(answer);\n"],
   ['"Observed differences alone do not establish a regression."', '"A single task can change by luck."'],
-  ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n  ArciOpinion.init(activate);\n"]
+  ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n  ArciOpinion.init(activate);\n"],
+  ["    if (key === \"replay\" && !record) key = \"overview\";\n", "    const asked = key;\n    if (key === \"replay\" && !record) key = \"overview\";\n"],
+  ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
+  ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
 // These parts of the page's program come from ../app.js as they are.
 const own = read("../app.js");

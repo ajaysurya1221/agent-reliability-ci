@@ -24,9 +24,10 @@ never says PASS or BLOCK and cannot approve a release.
 1. **What is measured.** The average change over the planned tests, each test counted once. The
    grade is the one the source tool averages: pass or fail, or a score from 0 to 1 (skill-creator's
    pass rate, Harbor's reward, a `score` column). Where a file holds both, `--grade` picks one. A
-   JSONL or CSV file with both needs it. A file without the chosen grade is refused, and ARCI never
-   sets a pass mark of its own. Two tools bring one: Inspect logs take `--pass-at-least`, and Harbor
-   counts a reward of exactly 1 as solved.
+   JSONL or CSV file with both needs it. A file without the chosen grade is refused, and so is a
+   table with neither column, because a grade under another name must not look like a missing one.
+   ARCI never sets a pass mark of its own. Two tools bring one: Inspect logs take `--pass-at-least`,
+   and Harbor counts a reward of exactly 1 as solved.
 2. **Which tests.** The list given with `--plan`. Without it, every test that either file lists or
    contains. A test that one file lists and the other does not have is missing there. If neither
    file has a list of its own, the report says that a test missing from both files would not show.
@@ -43,7 +44,7 @@ never says PASS or BLOCK and cannot approve a release.
    the case's `runsPerCase` when `--runs` overrides it (record 0022).
 4. **What is missing.** A run that crashed, has no grade or is not in the file. A crash is missing
    even when the tool scores it 0. A finished run that the tool scores as a fail stays a fail, such
-   as an empty patch in SWE-bench. If the runs of a test that count were graded by more than one
+   as an empty patch in SWE-bench. If the runs of a test that count differ in their task or their
    check, on one side or across both, its grades are missing on both sides, while a crash or a gap
    keeps its own cause. If that is so for every test in both files, the command refuses, because
    nothing is left to compare.
@@ -100,7 +101,7 @@ What this gives, and what it asks for:
   whatever the reason for the gap, and the word holds for every way of filling the gaps.
 - A smaller set of group sizes still gives a valid end. The code tries at most 25,000,000 steps per
   end, which starts to matter above about 5,000 tests. For 10,000 tests of which five changed, the
-  range is wider by less than 0.1 points.
+  range is wider by less than 0.2 points.
 
 I followed the paper's proof step by step, except for one lemma that it takes from another paper. An
 exact search over two to eight unlike tests, at 2.5%, 10% and 50% per end, finds no end that misses
@@ -130,9 +131,9 @@ because each missing grade could have been a pass. That is what the second answe
 ## The parts
 
 `src/arci/compare/`: `inputs.py` turns each format into a side, `grades.py` aligns the two sides into
-one table, `bounds.py` computes the range, `answer.py` decides and writes every sentence, `report.py`
-writes text, Markdown and `arci-compare/1` JSON, `cli.py` is the command. Every sentence is built in
-one place.
+one table, `bounds.py` computes the range, `answer.py` decides and writes the answer, the next steps
+and the limits, `report.py` writes the first line, the remarks, text, Markdown and `arci-compare/1`
+JSON, `cli.py` is the command.
 
 `compare/second-opinion.js` is the same engine for the Compare page, with readers for JSONL, CSV,
 skill-creator, `claude plugin eval` and SWE-bench. Both must give the same words, and the same numbers

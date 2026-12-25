@@ -31,17 +31,19 @@ const ArciOpinion = (() => {
   function evaluate(files, options) {
     const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
     let comparison = null;
-    if (rows) {
-      // The view of single tasks needs the same rounds on both sides. The answer does not.
+    // The view of single tasks needs a known plan and the same rounds on both sides. The answer does not.
+    if (rows && table.runs) {
       try { comparison = withPlanned(ArciData.compare(...rows), table); } catch { comparison = null; }
     }
     return {answer: ArciCompare.describe(table), comparison};
   }
-  // Planned tests that left no usable run on either side belong in the view too, as incomplete.
+  // Planned tests that ran on neither side belong in the view too, as incomplete. Changed tests do
+  // not: they have grades that cannot be compared, and the panel lists them.
   function withPlanned(c, table) {
-    if (table.runs && table.runs.some(runs => runs !== c.roundCount)) return null;
+    if (table.runs.some(runs => runs !== c.roundCount)) return null;
     const seen = new Set(c.tasks.map(task => task.id)), n = c.roundCount;
-    const lost = table.tests.filter(test => !seen.has(test.name)).map(({name}) => ({
+    const differs = test => test.old.missing["different check"] || test.new.missing["different check"];
+    const lost = table.tests.filter(test => !seen.has(test.name) && !differs(test)).map(({name}) => ({
       id: name, old: Array(n).fill(null), new: Array(n).fill(null), losses: 0, wins: 0, ties: 0, errors: n,
       oldPass: 0, newPass: 0, oldMissing: n, newMissing: n, oldErrors: 0, newErrors: 0}));
     if (!lost.length) return c;
@@ -100,7 +102,7 @@ const ArciOpinion = (() => {
 
   function chart(answer) {
     const rows = [[answer.main, answer.missing.length ? "Range, missing grades left open" : "Range"]];
-    if (answer.undelivered_as_fail) rows.push([answer.undelivered_as_fail, "Range, crashed or absent counts as fail"]);
+    if (answer.sentences.second) rows.push([answer.undelivered_as_fail, "Range, crashed or absent counts as fail"]);
     const drawn = rows.filter(([part]) => part.range);
     $("opChart").hidden = !drawn.length;
     if (!drawn.length) return;
@@ -119,7 +121,8 @@ const ArciOpinion = (() => {
       span.style.left = (from + to) / 2 + "%";
       span.style.width = to - from + "%";
       const text = make("b", ArciCompare.rangeText(part.range.map(value => value / 100), part.answer));
-      text.style.left = Math.min(82, Math.max(18, (low + high) / 2)) + "%";
+      // Under its range, and moved only as far as it must be to stay inside.
+      text.style.left = `clamp(4.2em, ${(low + high) / 2}%, 100% - 4.2em)`;
       track.append(line, span, text);
       row.append(make("span", name), track);
       return row;
@@ -134,7 +137,7 @@ const ArciOpinion = (() => {
   function missing(answer) {
     const groups = new Map();
     for (const {test, side, why, runs} of answer.missing) {
-      const name = why === "different check" ? "Graded by different checks" : causes[why] + " in " + side.toUpperCase();
+      const name = why === "different check" ? "Task or check differs" : causes[why] + " in " + side.toUpperCase();
       if (!groups.has(name)) groups.set(name, new Map());
       const tests = groups.get(name);
       tests.set(test, Math.max(runs, tests.get(test) || 0));
@@ -158,11 +161,11 @@ const ArciOpinion = (() => {
     $(id).replaceChildren(...lines.map(line => make("li", line)));
     $(id).hidden = !lines.length;
   };
-  function show(answer, local) {
+  function show(answer, local, tasks) {
     const panel = $("opinion"), {sentences, main} = answer ?? {sentences: null, main: null};
     panel.hidden = !answer;
     // Nothing of the previous file stays behind, not even hidden.
-    for (const part of [$("opWord"), $("opFrom"), $("opText"), $("opSecond"), $("opGrade"), $("opChart"), $("opLines").tBodies[0],
+    for (const part of [$("opWord"), $("opFrom"), $("opText"), $("opSecond"), $("opGrade"), $("opSides"), $("opChart"), $("opLines").tBodies[0],
       $("opNotes"), $("opNext"), $("opLimits"), $("opMissing").lastElementChild, $("opError")]) part.replaceChildren();
     if (!answer) return;
     panel.dataset.answer = main.answer;
@@ -173,6 +176,11 @@ const ArciOpinion = (() => {
     $("opSecond").textContent = sentences.second || "";
     $("opSecond").hidden = !sentences.second;
     $("opGrade").textContent = sentences.headline;
+    // One file can hold both sides. Then the reader did not choose which is OLD, so say it.
+    const sides = [["OLD", answer.old.name], ["NEW", answer.new.name]].filter(([, name]) => name !== null);
+    sides.forEach(([label, name], i) => $("opSides").append(i ? ", " : "", label + " is ", make("bdi", name)));
+    if (sides.length) $("opSides").append(".");
+    $("opSides").hidden = !sides.length;
     panel.querySelector(".opAsk").hidden = local;
     chart(answer);
     $("opKind").textContent = answer.grade === "pass" ? "Passed" : "Average score";
@@ -189,15 +197,19 @@ const ArciOpinion = (() => {
     const imported = local && !opened;
     $("opFrom").textContent = imported ? "Imported answer, not checked. This page shows what the file says and did not compute it." : "";
     $("opFrom").hidden = !imported;
-    fill("opNotes", [...sentences.notes, ...sentences.remarks]);
+    const changed = new Set(answer.missing.filter(({why}) => why === "different check").map(({test}) => test)).size;
+    const view = !local || imported || answer.grade !== "pass" ? [] :
+      !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
+        changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
+    fill("opNotes", [...sentences.notes, ...sentences.remarks, ...view]);
     fill("opNext", sentences.next);
     fill("opLimits", sentences.limits);
     missing(answer);
     $("opPlan").hidden = !local || !opened;
     $("opPlan").open = local && main.reason === "planned runs unknown";
     // The example shows its tasks first. With real files the answer comes first.
-    const tasks = panel.parentNode.querySelector(".comparison");
-    if (local) tasks.before(panel); else tasks.after(panel);
+    const map = panel.parentNode.querySelector(".comparison");
+    if (local) map.before(panel); else map.after(panel);
     panel.parentNode.classList.toggle("answerOnly", false);
   }
 
@@ -226,7 +238,9 @@ const ArciOpinion = (() => {
 
   // The aggregate lines for exports. They hold counts only, never a name from a file.
   function summary(answer) {
-    const {main, lines: [line], sentences} = answer, [word, rest] = split(sentences.answer);
+    const {main, sentences} = answer, [word, rest] = split(sentences.answer);
+    // The tests and runs that the answer is about, not whatever else the files hold.
+    const line = answer.lines.find(({name}) => name === "shared") ?? answer.lines[0];
     const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
     const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
@@ -234,12 +248,12 @@ const ArciOpinion = (() => {
       counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
     const lost = answer.missing.reduce((all, {runs}) => all + runs, 0);
     return {
-      title: word,
+      title: word.split(",")[0],
       // Two rates over different tests would look like progress. Then only the range speaks.
-      score: lost ? `${plural(lost, "grade")} missing. Each was tried both ways.` :
+      score: lost ? `${plural(lost, "grade")} missing.` + (main.range ? " Each was tried both ways." : "") :
         `OLD ${line.shown[0]}   →   NEW ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
       counts: range, detail: sentences.headline, scope,
-      notes: [rest, sentences.second, "Next: " + sentences.next.join(" "), ...sentences.limits].filter(Boolean),
+      notes: [rest, sentences.second, ...sentences.remarks, "Next: " + sentences.next.join(" "), ...sentences.limits].filter(Boolean),
     };
   }
 

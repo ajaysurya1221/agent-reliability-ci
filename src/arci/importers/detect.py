@@ -47,7 +47,10 @@ def _folder(source: Path) -> Format:
         for name in (harbor.RESULT, *harbor.TRIAL_MARKERS)
     ):
         return "harbor"
-    raise UnknownFormat("the folder is neither a Harbor job nor a skill-creator iteration")
+    raise UnknownFormat(
+        "the folder is neither a Harbor job nor a skill-creator iteration. Give the result file "
+        "itself, one Harbor job folder or one iteration folder"
+    )
 
 
 def _document(doc: object) -> Format | None:
@@ -79,22 +82,35 @@ def detect(source: Path) -> Format:
         return "csv"
     if suffix in (".jsonl", ".ndjson"):
         return "jsonl"
+    if suffix in (".tsv", ".tab", ".xls", ".xlsx", ".ods"):
+        raise UnknownFormat("save the table as a CSV file with commas first")
     raw = read_bounded(source, MAX_BYTES)
     if raw.startswith(b"PK") or suffix == ".eval":
         return "inspect"
     if len(raw) > MAX_BYTES:
         raise UnknownFormat("the file is larger than 64 MiB; name its format with --from")
+    if not raw.removeprefix(b"\xef\xbb\xbf").strip():
+        raise UnknownFormat("the file is empty")
     try:
         text = raw.decode("utf-8-sig")
-        found = _document(loads_json(text, allow_nonfinite=True))
+        doc: object = loads_json(text, allow_nonfinite=True)
     except RecursionError:
-        found = None
+        raise UnknownFormat("JSON nesting is too deep") from None
     except ValueError:
         # Several JSON objects, one per line, whatever the file is called.
         lines = [line for line in raw.split(b"\n") if line.strip()][:2]
         if len(lines) == 2 and all(line.strip().startswith(b"{") for line in lines):
             return "jsonl"
-        found = None
+        raise UnknownFormat(
+            "the file is not readable JSON. It may be cut off, compressed or a web page"
+        ) from None
+    if isinstance(doc, list):
+        raise UnknownFormat(
+            "the file holds one JSON list. Write one object per line and name it .jsonl"
+        )
+    if isinstance(doc, dict) and "n_total_trials" in doc and "stats" in doc:
+        raise UnknownFormat("this is the summary of a Harbor job. Give the folder of the job")
+    found = _document(doc)
     if found is None:
         raise UnknownFormat("no reader recognises the file; name its format with --from")
     return found

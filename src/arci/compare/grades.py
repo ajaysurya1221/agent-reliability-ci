@@ -231,7 +231,7 @@ def align(
     }
     if both and regraded.issuperset(both):
         raise CompareError(
-            "every test in both files was graded by different checks, so the grades cannot be "
+            "every test in both files differs in the task or its check, so the grades cannot be "
             "compared"
         )
     tests = tuple(

@@ -258,7 +258,7 @@ const ArciCompare = (() => {
     const changed = new Set(names.filter(name =>
       regraded(kept(seen[0].get(name) || none, each[0]), kept(seen[1].get(name) || none, each[1]))));
     if (both.length && both.every(name => changed.has(name))) {
-      refuse("every test in both files was graded by different checks, so the grades cannot be " +
+      refuse("every test in both files differs in the task or its check, so the grades cannot be " +
         "compared");
     }
     const tests = names.map(name => ({
@@ -384,8 +384,8 @@ const ArciCompare = (() => {
     const changed = table.tests.filter(test =>
       test.old.missing["different check"] || test.new.missing["different check"]).length;
     if (changed) {
-      found.push(`${plural(changed, "test")} ${changed === 1 ? "was" : "were"} graded by ` +
-        "different checks in OLD and NEW.");
+      found.push(`${plural(changed, "test")} ${changed === 1 ? "differs" : "differ"} between OLD ` +
+        "and NEW in the task or its check.");
     }
     return found;
   }
@@ -411,8 +411,13 @@ const ArciCompare = (() => {
     }
     if (main.reason === "no test changed") return `cannot tell. No test changed. Range ${range} (95%).`;
     if (main.reason === "missing grades") {
-      return `cannot tell. ${missing} Depending on how those would have gone, NEW is anywhere from ` +
-        `${place(main.change[0])} to ${place(main.change[1])}. With luck included: ${range} (95%).`;
+      const [low, high] = main.change, ends = main.change.map(place);
+      // Ahead whatever the gaps hold is still not settled, so say why in words.
+      const where = !ends.includes("level") && low * high > 0 ?
+        points(main.change, low > 0 ? "better" : "worse") + ", and luck can still explain the smaller gap" :
+        `NEW is anywhere from ${ends[0]} to ${ends[1]}`;
+      return `cannot tell. ${missing} Depending on how those would have gone, ${where}. ` +
+        `With luck included: ${range} (95%).`;
     }
     const moved = up || down ?
       `${up ? plural(up, "test") : "No test"} went up and ${down || "none"} went down, which luck can explain` :
@@ -430,12 +435,21 @@ const ArciCompare = (() => {
     return `If ${lost} count as fails: ${second.word}${either}. ` +
       `Range ${rangeText(second.range, second.word)} (95%).`;
   }
+  // The number to suggest for --runs. Reruns make counts uneven, so an even side shows it.
+  function plannedExample(table) {
+    const counts = [table.old, table.new].map((side, i) => side.planned ||
+      (table.seen[i][0] === table.seen[i][1] ? table.seen[i][0] : null)).filter(count => count !== null);
+    if (!counts.length || (counts.length === 2 && counts[0] === counts[1])) {
+      return "Say how many runs per test were planned, with --runs.";
+    }
+    return `Say how many runs per test were planned, for example --runs ${counts.join(",")} if that was the plan.`;
+  }
   function nextSteps(table, main) {
     if (main.word !== "cannot tell") {
       return ["To decide on a release, test the change with fresh runs: arci check-change."];
     }
     if (main.reason === "planned runs unknown") {
-      return ["Say how many runs per test were planned, for example --runs 1."];
+      return [plannedExample(table)];
     }
     if (main.reason === "too few tests") {
       return [`Use at least ${FEWEST} tests. Repeating these cannot settle it.`];
@@ -445,7 +459,8 @@ const ArciCompare = (() => {
         "breaks the 95%."];
     }
     if (main.reason === "no test changed") {
-      return ["Nothing to settle: both sides did the same on every test."];
+      return ["Both sides did the same on every test. That does not prove that they are equal. More " +
+        "tests would narrow the range."];
     }
     const steps = [], crashed = lostRuns(table, "crashed"), unit = unitOf(table);
     if (crashed) {
@@ -455,28 +470,30 @@ const ArciCompare = (() => {
         `outage hit them at random, rerun ${crashed === 1 ? "that " + unit : `those ${crashed} ${unit}s`}. ` +
         "If you cannot tell, run both versions again.");
     }
-    let listed = false, unlisted = false;
+    let whole = false, fewer = false, unknown = false;
     for (const side of ["old", "new"]) {
       for (const test of table.tests) {
-        if (test[side].missing.absent) {
-          if (table[side].listed.has(test.name)) listed = true;
-          else unlisted = true;
-        }
+        const lost = test[side].missing.absent || 0;
+        if (lost && lost < test[side].planned) fewer = true;
+        else if (lost && (table.source === "plan" || table[side].listed.has(test.name))) whole = true;
+        else if (lost) unknown = true;
       }
     }
-    if (unlisted) {
+    if (unknown) {
       steps.push("Check that the test names match. If tests were left out on purpose, name the " +
         "planned ones with --plan.");
     }
-    if (listed) {
-      steps.push("Decide what a planned test without a result means. If it counts as a fail, use " +
+    if (whole || fewer) {
+      steps.push((fewer ? "Some tests have fewer runs than planned. If that number is right, decide what a " +
+        "planned run" : "Decide what a planned test") + " without a result means. If it counts as a fail, use " +
         "the second answer. If it was lost for a reason that has nothing to do with the result, run it.");
     }
     if (lostRuns(table, "no grade")) {
       steps.push("Grade the saved outputs that have no grade, with the same check.");
     }
     if (lostRuns(table, "different check")) {
-      steps.push("Grade both sides of the changed tests with one check.");
+      steps.push("Give both sides of the changed tests the same task and the same check. If only the " +
+        "check changed, grade the saved outputs again.");
     }
     if (main.reason === "luck") {
       steps.push("These tests cannot settle it. Plan a new comparison with more tests.");
@@ -519,7 +536,7 @@ const ArciCompare = (() => {
     const line = averaged("shared", `Same ${plural(shared.length, "test")}, graded in both`, shared);
     const same = (a, b) => a === b || (a !== null && b !== null && near(a - b));
     if (table.anyMissing || !same(line.old, rates[0]) || !same(line.new, rates[1])) result.push(line);
-    if (lostRuns(table, "crashed") || lostRuns(table, "absent")) {
+    if (table.runs && (lostRuns(table, "crashed") || lostRuns(table, "absent"))) {
       result.push(averaged("undelivered", "Crashed or absent counts as fail", pairs(found => {
         const lost = LOST.reduce((all, why) => all + (found.missing[why] || 0), 0);
         const known = found.grades.length + lost;
@@ -541,6 +558,9 @@ const ArciCompare = (() => {
   }
   function remarks(table) {
     const found = [];
+    if (table.old.source === table.new.source && table.old.name === table.new.name) {
+      found.push("OLD and NEW are exact copies of each other.");
+    }
     ["OLD", "NEW"].forEach((label, i) => {
       const extra = table.extra[i];
       if (extra) {
@@ -614,7 +634,8 @@ const ArciCompare = (() => {
       sentences: {headline: headline(table), notes: notes(table), remarks: remarks(table),
         answer: "Answer: " + sentence(table, main, up, down),
         second: second && !settled ? secondSentence(table, main, second) : null,
-        next: nextSteps(table, main), limits: limitsOf(table, main, second)},
+        // Every sentence speaks of the ranges that are shown.
+        next: nextSteps(table, main), limits: limitsOf(table, main, settled ? null : second)},
     };
   }
 
@@ -677,6 +698,9 @@ const ArciCompare = (() => {
     if (kind === "csv") {
       const [head, ...rest] = parseCsv(text);
       const names = head ? head.cells : [];
+      if (!names.includes("task_id") && /[;\t]/.test(names.join("") + text.slice(0, 200))) {
+        refuse("the columns of a CSV file must be separated by commas");
+      }
       if (!names.includes("task_id") || new Set(names).size !== names.length) {
         refuse("a CSV file needs one header line with a task_id column");
       }
@@ -710,7 +734,10 @@ const ArciCompare = (() => {
     return value.value;
   }
   function neutral(text, kind, grade) {
+    let columns = null, graded = false;
     const parsed = rowsOf(text, kind).map(([line, row]) => {
+      columns = columns || Object.keys(row);
+      graded = graded || has(row, "outcome") || has(row, "score");
       const where = `line ${line}`, test = get(row, "task_id");
       if (typeof test !== "string" || !test.trim()) refuse(`${where}: task_id must be a text`);
       const outcome = get(row, "outcome") ?? "";
@@ -726,6 +753,11 @@ const ArciCompare = (() => {
     });
     if (parsed.length > MAX_ROWS) refuse(`the file holds more than ${MAX_ROWS} rows`);
     if (!parsed.length) refuse("the file holds no row");
+    if (!graded) {
+      // A grade under another name must not look like a judge that was down.
+      refuse("the file has no outcome and no score column. It has: " + columns.slice(0, 10).join(", ") +
+        (columns.length > 10 ? ", ..." : ""));
+    }
     const outcomes = parsed.some(row => row.outcome === "pass" || row.outcome === "fail");
     const scores = parsed.some(row => row.score !== null);
     if (grade === null) {
@@ -1037,6 +1069,7 @@ const ArciCompare = (() => {
     if (!text.trim()) refuse("the file is empty");
     const suffix = /\.([a-z]+)$/i.exec(file.name || "")?.[1].toLowerCase();
     const one = read => ({names: [""], read});
+    if (["tsv", "tab", "xls", "xlsx", "ods"].includes(suffix)) refuse("save the table as a CSV file with commas first");
     if (suffix === "csv") return one(() => neutral(text, "csv", grade));
     let doc = null, strict = true;
     if (suffix !== "jsonl" && suffix !== "ndjson") {
@@ -1048,11 +1081,16 @@ const ArciCompare = (() => {
         try {
           doc = parseJson(text, true);
         } catch {
-          if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) unread();
+          if (rows.length < 2 || !rows.slice(0, 2).every(line => line.trim().startsWith("{"))) {
+            refuse("the file is not readable JSON. It may be cut off, compressed or a web page");
+          }
         }
       }
     }
     if (doc === null) return one(() => neutral(text, "jsonl", grade));
+    if (Array.isArray(doc)) {
+      refuse("the file holds one JSON list. Write one object per line and name it .jsonl");
+    }
     if (isObject(doc)) {
       if (strict && has(doc, "resolved_ids")) {
         only(grade, "pass", "a SWE-bench report");
@@ -1125,6 +1163,7 @@ const ArciCompare = (() => {
         return opened.names.length > 1 ? side : {...side, name: null};
       }));
     }
+    sides = sides.map((side, i) => ({...side, source: files[files.length === 1 ? 0 : i].text}));
     let plan = null;
     if (options.plan) {
       const bare = file => file.text.replace(/^\uFEFF/, "");
@@ -1164,7 +1203,9 @@ const ArciCompare = (() => {
   const isAnswer = value => shape({answer: word => ["better", "worse", "cannot tell"].includes(word),
     change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))})(value) &&
     value.answer === (value.range?.[0] > 0 ? "better" : value.range?.[1] < 0 ? "worse" : "cannot tell");
+  const isSide = shape({name: maybe(isText)});
   const isDocument = shape({
+    old: isSide, new: isSide,
     arci_version: isText, grade: value => ["pass", "score"].includes(value), plan: shape({tests: Number.isInteger}),
     lines: value => Array.isArray(value) && value.length > 0 && listOf(shape({name: isText, label: isText, shown: listOf(isText, 3)}))(value),
     main: isAnswer, undelivered_as_fail: maybe(isAnswer),

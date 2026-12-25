@@ -12,8 +12,8 @@ from importlib import resources
 from pathlib import Path
 from typing import NoReturn, cast
 
-from arci.compare.answer import decide
-from arci.compare.grades import CompareError, Grade, align
+from arci.compare.answer import Answer, decide
+from arci.compare.grades import CompareError, Grade, Table, align
 from arci.compare.inputs import Options, read_plan, read_sides
 from arci.compare.report import document, markdown, text
 from arci.convert import stream_text, write_new
@@ -98,6 +98,10 @@ def _compare(values: dict[str, object], old: Path, new: Path | None) -> int:
         score_key=_text(values["score_key"]),
         pass_at_least=_text(values["pass_at_least"]),
     )
+    for kind in ("json", "markdown"):
+        path = _text(values[kind])
+        if path not in (None, "-") and Path(path).exists():
+            raise CompareError(f"--{kind}: the file exists already. Give a new name or delete it")
     sides = read_sides(old, new, options)
     plan = _text(values["plan"])
     files = [path for path in (old, new) if path is not None]
@@ -112,17 +116,17 @@ def _compare(values: dict[str, object], old: Path, new: Path | None) -> int:
     if complete and table.runs is None:
         raise CompareError("--require-complete needs the planned runs per test. Give --runs")
     answer = decide(table)
-    outputs = {
-        "json": lambda: json.dumps(document(table, answer), ensure_ascii=False, indent=2) + "\n",
-        "markdown": lambda: markdown(table, answer),
-    }
     screen = text(table, answer)
-    for kind, build in outputs.items():
+    for kind in ("json", "markdown"):
         path = _text(values[kind])
+        if path is None:
+            continue
+        encoding = (sys.stdout.encoding or "utf-8") if path == "-" else "utf-8"
+        built = markdown(table, answer) if kind == "markdown" else _json(table, answer, encoding)
         if path == "-":
-            screen = build()
-        elif path is not None:
-            write_new(Path(path), build().encode("utf-8"))
+            screen = built
+        else:
+            write_new(Path(path), built.encode("utf-8"))
     missing = sum(table.missing().values())
     print(stream_text(screen, sys.stdout), end="", flush=True)
     if complete and missing:
@@ -130,6 +134,17 @@ def _compare(values: dict[str, object], old: Path, new: Path | None) -> int:
         print(f"incomplete: {missing} planned {noun} no grade", file=sys.stderr)
         return 1
     return 0
+
+
+def _json(table: Table, answer: Answer, encoding: str) -> str:
+    """The document as text that the target can hold. A name may hold any character."""
+    found = document(table, answer)
+    shown = json.dumps(found, ensure_ascii=False, indent=2)
+    try:
+        shown.encode(encoding)
+    except UnicodeEncodeError:
+        shown = json.dumps(found, indent=2)
+    return shown + "\n"
 
 
 def main(argv: Sequence[str]) -> int:

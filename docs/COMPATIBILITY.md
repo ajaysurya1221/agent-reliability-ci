@@ -161,7 +161,7 @@ campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-rel
 
 3.13.0 adds the command `arci compare` and its record format `arci-compare/1`, written by `--json`.
 Fields may be added to `arci-compare/1`. Its answers are better, worse and cannot tell. They are not
-verdicts, and `cannot tell` exits 0. See [record 0044](design/0044-compare-saved-results.md).
+verdicts. `cannot tell` exits 0, unless `--require-complete` finds a planned run without a grade. See [record 0044](design/0044-compare-saved-results.md).
 
 `arci convert --from claude-plugin-eval` reads files that it refused before: a run that crashed
 before Claude answered is now an `error` row. `arci check-change` still refuses them. See

@@ -387,6 +387,7 @@
   const hosted = site && /^https?:$/.test(location.protocol);
 
   function view(key, focus = true, push = false) {
+    const asked = key;
     if (key === "replay" && !record) key = "overview";
     if (!comparison && (key === "overview" || key === "switch")) key = opinion ? "overview" : "replay";
     const story = site && stories.includes(key);
@@ -418,6 +419,8 @@
       const target = hosted ? path : "#" + key;
       if (push && target !== (hosted ? location.pathname + location.search + location.hash : location.hash)) {
         history.pushState(null, "", target);
+      } else if (!push && hosted && key !== asked) {
+        history.replaceState(null, "", target);
       }
     }
     if (focus) {
@@ -460,7 +463,7 @@
         (button.dataset.view === "replay" && !r);
       if (button.dataset.view === "switch") {
         button.disabled = !c;
-        button.title = c ? "" : "Open two complete runs to estimate costs";
+        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides";
       }
     }
     $("find").value = "";
@@ -468,7 +471,7 @@
       "readout", "printout", "recordNote", "recordTitle", "explanation", "round"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
-    ArciOpinion.show(answer, local);
+    ArciOpinion.show(answer, local, c);
     ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);
     const stayInSwitch = local && c && !$("switch").hidden;
     ArciSwitch.reset(c, local);
@@ -534,9 +537,14 @@
       const files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
         ({text: await read(id), name: $(id).files[0].name})));
       if (ticket !== pending || !$("importer").open) return;
-      const opened = single ? null : ArciOpinion.open(files);
-      if (single) activate(null, ArciData.inspect(files[0].text), true);
-      else activate(opened.comparison, null, true, true, opened.answer);
+      if (single) {
+        const decision = ArciData.inspect(files[0].text);
+        ArciOpinion.clear();
+        activate(null, decision, true);
+      } else {
+        const opened = ArciOpinion.open(files);
+        activate(opened.comparison, null, true, true, opened.answer);
+      }
       $("importer").close();
       $("main").focus({preventScroll: true});
     } catch (error) {

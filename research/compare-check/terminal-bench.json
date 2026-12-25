@@ -1,0 +1,11 @@
+{
+ "complete pairs": 55,
+ "complete pairs, settled": 28,
+ "counted both ways, settled": 1184,
+ "ignored, settled": 1330,
+ "ignored, settled, could be undone": 146,
+ "pairs": 2016,
+ "rate and passes disagree": 41,
+ "rate and passes disagree, settled": 0,
+ "usual paired test, settled": 1368
+}
