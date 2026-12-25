@@ -429,7 +429,8 @@ for (const [path, source] of pages) {
   const image = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)[1]);
   assert(image.origin === origin && files.has(image.pathname));
   for (const [,json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
-  assert.equal(html.includes('name="google-site-verification"'), path === "/");
+  // Google and Bing check these two tags on the home page again and again.
+  for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
 assert.equal(pages.size, 14);
