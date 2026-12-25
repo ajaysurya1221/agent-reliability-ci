@@ -16,8 +16,6 @@ export const vector = name => {
 // Runs in the page: fill the dialog as a person would and press its button.
 export async function openFiles(files, choices) {
   const dialog = document.getElementById("importer");
-  // The dialog tells of its closing a moment later. Nobody opens the next file faster than that.
-  await new Promise(done => setTimeout(done, 20));
   if (!dialog.open) document.querySelector("#main [data-action=import]").click();
   if (files) ["oldFile", "newFile"].forEach((id, i) => {
     const field = document.getElementById(id), data = new DataTransfer();

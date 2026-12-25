@@ -508,7 +508,8 @@
   }
   $("two").onclick = () => mode(false);
   $("one").onclick = () => mode(true);
-  $("importer").onclose = clearFiles;
+  // The event comes a moment after closing. By then the dialog can be open again with new files.
+  $("importer").onclose = () => { if (!$("importer").open) clearFiles(); };
   for (const input of inputs) {
     input.onchange = () => {
       ticket++;
