@@ -29,8 +29,8 @@
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
     (c.errors ? ` · ${c.errors} incomplete` : "");
-  const coverage = c => `Baseline has ${c.oldMissing} missing and ${c.oldErrors} errored. Candidate has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
-  let comparison, record, local, names, counts, filter, page;
+  const coverage = c => `The old version has ${c.oldMissing} missing and ${c.oldErrors} errored. The new version has ${c.newMissing} missing and ${c.newErrors} errored. ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+  let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
   const choices = new WeakMap();
   const pageSize = 24;
@@ -159,7 +159,7 @@
     set("invLead", text + (failed ? " Required tasks come from the current Switch worksheet." : ""));
     set("invNote", (sensitive ? sensitive + " of " + counts.changed +
       " changed task scores could become ties after a single grade correction on each affected task. " : "") +
-      "These observations do not establish regressions.");
+      "This list says where to look first. The answer is about the average.");
     $("invActions").hidden = $("invHint").hidden = !!c.errors;
   }
 
@@ -321,7 +321,7 @@
     $("intro").hidden = local;
     $("coverage").hidden = !local;
     set("coverage", local ? coverage(c) + (c.errors ? " Rates are withheld. Changes count fully observed tasks." :
-      " This comparison has no statistical verdict.") : "");
+      "") : "");
     $("models").hidden = !!c.errors;
     for (const label of document.querySelectorAll("#models small")) label.hidden = local;
     set("baseName", names[0]);
@@ -388,7 +388,7 @@
 
   function view(key, focus = true, push = false) {
     if (key === "replay" && !record) key = "overview";
-    if (!comparison && (key === "overview" || key === "switch")) key = "replay";
+    if (!comparison && (key === "overview" || key === "switch")) key = opinion ? "overview" : "replay";
     const story = site && stories.includes(key);
     const active = story ? "switch" : key === "replay" ? "overview" : key;
     if (key === "overview" && comparison) {
@@ -402,6 +402,7 @@
     for (const section of ["overview", "replay", "plan", "switch"]) $(section).hidden = section !== key;
     set("shareLabel", local ? "Export" : "Share demo");
     $("shareLabel").closest("button").hidden = story || key === "plan";
+    $("overview").classList.toggle("answerOnly", !comparison);
     $("shareLabel").closest("button").disabled = false;
     if (key === "switch") ArciSwitch.enableBrief();
     for (const tab of document.querySelectorAll("nav button")) {
@@ -427,8 +428,9 @@
       else anchor.scrollIntoView({block:"start"});
     }
   }
-  function activate(c, r, privateMode, focus = true) {
+  function activate(c, r, privateMode, focus = true, answer = null) {
     comparison = c;
+    opinion = answer;
     record = r;
     local = privateMode;
     selection = ArciInvestigation.selection(c, !local);
@@ -445,7 +447,7 @@
     }
     $("contrast").hidden = local;
     $("contrast").open = false;
-    names = local ? ["Baseline", "Candidate"] : ["Support A", "Support B"];
+    names = local ? ["Old version", "New version"] : ["Support A", "Support B"];
     $("local").hidden = !local;
     for (const link of document.querySelectorAll(".reviewLink")) link.hidden = local;
     if (site) {
@@ -466,7 +468,8 @@
       "readout", "printout", "recordNote", "recordTitle", "explanation", "round"]) $(id).replaceChildren();
     if (c) renderComparison(c);
     if (r) renderRecord(r);
-    ArciPlan.setTasks((c || r).taskCount, local, !!c?.errors);
+    ArciOpinion.show(answer, local);
+    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);
     const stayInSwitch = local && c && !$("switch").hidden;
     ArciSwitch.reset(c, local);
     ArciRecheck.update(null, new Set());
@@ -475,8 +478,8 @@
       investigate(ArciSwitch.requiredTasks(c));
       syncSelection();
     }
-    ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null});
-    view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);
+    ArciShare.prepare({comparison: c, record: r, local, counts: c ? counts : null, answer});
+    view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);
   }
 
   let single = false, ticket = 0;
@@ -487,8 +490,9 @@
     set("importError", "");
     for (const input of inputs) {
       input.value = "";
-      input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "JSONL");
+      input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "a file");
     }
+    ArciOpinion.forget();
   }
   function mode(one) {
     single = one;
@@ -507,6 +511,7 @@
       ticket++;
       $("openFile").disabled = false;
       input.nextElementSibling.textContent = input.files[0]?.name || "Select a file";
+      ArciOpinion.forget();
       set("importError", "");
     };
   }
@@ -516,8 +521,9 @@
   });
   async function read(id) {
     const file = $(id).files[0];
-    if (!file) throw new Error(single ? "Select a decision JSON file." : "Select both JSONL files.");
-    if (file.size > ArciData.limits.maxBytes) throw new Error("Each file must be 8 MiB or smaller.");
+    if (!file) throw new Error(single ? "Select a decision JSON file." : "Select your result files.");
+    const {maxBytes} = (single ? ArciData : ArciCompare).limits;
+    if (file.size > maxBytes) throw new Error(`Each file must be ${maxBytes / 1048576} MiB or smaller.`);
     try {
       return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
     } catch {
@@ -528,10 +534,13 @@
     const pending = ++ticket;
     $("openFile").disabled = true;
     try {
-      const files = single ? [await read("recordFile")] : await Promise.all([read("oldFile"), read("newFile")]);
+      const chosen = single ? ["recordFile"] : ["oldFile", "newFile"].filter(id => $(id).files[0]);
+      const files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
+        ({text: await read(id), name: $(id).files[0].name})));
       if (ticket !== pending || !$("importer").open) return;
-      if (single) activate(null, ArciData.inspect(files[0]), true);
-      else activate(ArciData.compare(...files), null, true);
+      const opened = single ? null : ArciOpinion.open(files);
+      if (single) activate(null, ArciData.inspect(files[0].text), true);
+      else activate(opened.comparison, null, true, true, opened.answer);
       $("importer").close();
       $("main").focus({preventScroll: true});
     } catch (error) {
@@ -541,10 +550,13 @@
     }
   };
   ArciOnboarding.init();
+  ArciOpinion.init(activate);
   function demo(focus = true) {
     clearFiles();
+    ArciOpinion.clear();
     if (site) SwitchSite.reset();
-    activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, focus);
+    activate(Demo.comparison, ArciData.inspect(JSON.stringify(Demo.decision)), false, focus,
+      ArciOpinion.example(Demo.comparison));
   }
   const go = key => view(key, true, true);
   $("home").onclick = () => go("overview");

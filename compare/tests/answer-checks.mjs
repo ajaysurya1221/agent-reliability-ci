@@ -1,0 +1,169 @@
+// Open real files on the Compare page and hold the panel against the command's own answers.
+// Both browser suites use this, so the live and the offline page are checked alike.
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const root = new URL("../../", import.meta.url);
+const read = path => readFileSync(new URL(path, root), "utf8");
+const vectors = JSON.parse(read("tests/unit/compare/vectors.json"));
+const loaded = file => file.path ? {name: file.path.split("/").pop(), text: read(file.path)} : file;
+export const vector = name => {
+  const found = vectors.find(item => item.name === name);
+  assert(found, "No shared case is called " + name);
+  return {...found, files: found.files.map(loaded)};
+};
+
+// Runs in the page: fill the dialog as a person would and press its button.
+export async function openFiles(files, choices) {
+  const dialog = document.getElementById("importer");
+  // The dialog tells of its closing a moment later. Nobody opens the next file faster than that.
+  await new Promise(done => setTimeout(done, 20));
+  if (!dialog.open) document.querySelector("#main [data-action=import]").click();
+  if (files) ["oldFile", "newFile"].forEach((id, i) => {
+    const field = document.getElementById(id), data = new DataTransfer();
+    if (files[i]) data.items.add(new File([files[i].text], files[i].name));
+    field.files = data.files;
+    field.dispatchEvent(new Event("change"));
+  });
+  for (const [id, value] of Object.entries(choices || {})) document.getElementById(id).value = value;
+  await document.getElementById("openFile").onclick();
+  return dialog.open ? document.getElementById("importError").textContent : "";
+}
+const shown = () => {
+  const text = id => document.getElementById(id).textContent, panel = document.getElementById("opinion");
+  const items = id => [...document.getElementById(id).children].map(item => item.textContent);
+  const tasks = document.querySelector("#overview .comparison");
+  return {
+    visible: panel.offsetHeight > 0, answer: text("opWord") + (text("opText") ? ". " + text("opText") : ""),
+    second: text("opSecond"), grade: text("opGrade"), next: items("opNext"), limits: items("opLimits"),
+    lines: [...document.querySelectorAll("#opLines tbody tr")].map(row => [...row.children].map(cell =>
+      [...cell.children].map(part => part.textContent).join("  ") || cell.textContent)),
+    ranges: [...document.querySelectorAll("#opChart b")].map(mark => mark.textContent),
+    missing: text("opMissing"), first: !!(panel.compareDocumentPosition(tasks) & Node.DOCUMENT_POSITION_FOLLOWING),
+    tasks: tasks.offsetHeight > 0, asks: document.getElementById("opPlan").open, notes: items("opNotes"),
+    print: document.getElementById("printout").textContent,
+  };
+};
+const capital = text => text[0].toUpperCase() + text.slice(1);
+
+function matches(found, {document}, name) {
+  const {sentences} = document;
+  assert(found.visible && found.first, name + ": the answer should lead");
+  assert.equal(found.answer, capital(sentences.answer.replace("Answer: ", "")), name);
+  assert.equal(found.second, sentences.second || "", name);
+  assert.deepEqual([found.grade, found.next, found.limits], [sentences.headline, sentences.next, sentences.limits], name);
+  assert.deepEqual(found.lines, document.lines.map(line => [line.label, ...line.shown]), name);
+  const said = [sentences.answer, sentences.second].flatMap(text => [...(text || "").matchAll(/[-+]?[\d.]+ to [-+]?[\d.]+(?= \(95%\))/g)].map(match => match[0]));
+  for (const range of said) assert(found.ranges.includes(range), `${name}: the chart should show ${range}`);
+  for (const {test} of document.missing.slice(0, 50)) assert(found.missing.includes(test), `${name}: ${test} should be listed`);
+  assert(found.print.includes(sentences.headline), name + ": the printed report should hold the answer");
+}
+
+export async function checkAnswer(page) {
+  const open = (files, choices) => page.evaluate(openFiles, files, choices);
+  const state = () => page.evaluate(shown);
+  const demo = await state();
+  assert(demo.visible && !demo.first && demo.tasks, "The example shows its tasks first");
+  assert.match(demo.answer, /^Cannot tell\. 9 tests went up and 11 went down, which luck can explain\. Range -5\.9 to \+7\.2 \(95%\)\.$/);
+  assert(await page.evaluate(() => document.getElementById("opPlan").hidden && document.getElementById("opMissing").hidden));
+
+  // The same words as the command, for files of every kind that this page reads.
+  for (const name of ["the example", "better", "worse", "better whatever is missing", "a small settled end", "nothing changed",
+    "five runs each", "scores with gaps", "two checks changed", "names that need care", "skill-creator, public file 1",
+    "plugin eval, with and without", "plugin eval, two versions", "SWE-bench, every list", "SWE-bench, empty patches"]) {
+    const item = vector(name);
+    assert.equal(await open(item.files), "", name);
+    matches(await state(), item, name);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " is too wide");
+  }
+
+  // Scores have no view of single tasks. Links to Switch must not offer an empty worksheet.
+  await open(vector("scores").files);
+  assert.equal((await state()).tasks, false);
+  assert(await page.evaluate(() => [...document.querySelectorAll("nav [data-view=switch]")].every(e => e.disabled || e.getAttribute("aria-disabled") === "true")));
+  await page.evaluate(() => document.querySelector("nav [data-view=plan]").click());
+  assert.equal(await page.evaluate(() => document.getElementById("plan-tasks").value), "30");
+  await page.evaluate(() => document.querySelector("nav [data-view=overview]").click());
+  assert((await state()).visible, "Plan and back must keep the answer");
+
+  // What the command asks, the dialog asks.
+  assert.match(await open(vector("two grades, no choice").files), /choose one with --grade/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "askGrade");
+  assert.equal(await open(null, {askGrade: "score"}), "");
+  matches(await state(), vector("two grades, the score"), "the chosen grade");
+  assert.match(await open(vector("skill-creator, unknown sides").files), /'mpx', 'plain'/);
+  assert.deepEqual(await page.evaluate(() => [...document.getElementById("askNew").options].map(item => item.value)), ["", "mpx", "plain"]);
+  assert.equal(await open(null, {askOld: "mpx", askNew: "plain"}), "");
+  matches(await state(), vector("skill-creator, named sides"), "the chosen sides");
+  assert.match(await open(vector("two benchmarks, no choice").files), /^OLD: /);
+  assert.match(await open(null, {askOld: "with_skill"}), /^NEW: /);
+  assert.equal(await open(null, {askNew: "with_skill"}), "");
+  matches(await state(), vector("two benchmarks"), "sides of two files");
+
+  // Uneven runs name no winner until the plan is stated.
+  await open(vector("uneven runs").files);
+  let now = await state();
+  assert(now.answer.startsWith("Cannot tell yet. ") && now.asks && !now.ranges.length);
+  await page.evaluate(() => { document.getElementById("opRuns").value = "none"; document.getElementById("opRuns").focus(); });
+  await page.key("Enter");
+  await page.waitFor(() => document.getElementById("opError").textContent.startsWith("Runs per test must be"));
+  await page.evaluate(() => { document.getElementById("opRuns").value = "1"; document.getElementById("opRuns").focus(); });
+  await page.key("Enter");
+  await page.waitFor(() => document.getElementById("opWord").textContent === "Cannot tell");
+  matches(await state(), vector("uneven runs, one planned"), "planned runs");
+  await page.evaluate(() => { document.getElementById("opRuns").value = "1, 2"; });
+  await page.evaluate(() => document.getElementById("opAgain").onclick());
+  matches(await state(), vector("uneven runs, one and two"), "planned runs per side");
+
+  // A list of planned tests, and the refusal when a result is used as the list.
+  const planned = vector("a plan"), wrong = vector("a result as the plan");
+  const plan = file => page.evaluate(async file => {
+    const data = new DataTransfer(), field = document.getElementById("opTests");
+    data.items.add(new File([file.text], file.name));
+    field.files = data.files;
+    field.dispatchEvent(new Event("change"));
+    document.getElementById("opRuns").value = "";
+    await document.getElementById("opAgain").onclick();
+    return document.getElementById("opError").textContent;
+  }, file);
+  await open(planned.files);
+  assert.equal(await plan(planned.options.plan), "");
+  matches(await state(), planned, "planned tests");
+  await open(wrong.files);
+  assert.match(await plan(wrong.files[1]), /^--plan is one of the two results/);
+
+  // The command's own file, also for tools this page does not read. A damaged one is refused.
+  const saved = {schema: "arci-compare/1", arci_version: "9.9.9", ...vector("luck with a gap").document};
+  const file = document => [{name: "answer.json", text: JSON.stringify(document)}];
+  assert.equal(await open(file(saved)), "");
+  now = await state();
+  matches(now, {document: saved}, "a saved answer");
+  assert(now.notes[0].includes("ARCI 9.9.9 wrote") && !now.tasks);
+  assert(await page.evaluate(() => document.getElementById("opPlan").hidden));
+  assert.match(await open(file({...saved, main: {...saved.main, range: [0, 1e9]}})), /not a complete arci-compare\/1 file/);
+  assert.match(await open([{name: "log.json", text: '{"eval":{},"samples":[]}'}]), /Run arci compare on your computer/);
+  assert.match(await open([]), /Select your result files/);
+
+  // A name from a file is text, whatever it holds, and never reaches an export.
+  const name = '<img src="https://example.invalid/answer-canary">', rows = mark => [name, "b", "c", "d", "e", "f"]
+    .map((test, i) => JSON.stringify({task_id: test, outcome: i ? "pass" : mark})).join("\n");
+  await open([{name: "o.jsonl", text: rows("pass")}, {name: "n.jsonl", text: rows("error")}]);
+  now = await state();
+  assert(now.missing.includes(name) && !now.print.includes("canary"));
+  assert(await page.evaluate(() => !document.querySelector("#opinion img")));
+
+  // With only the keyboard: open the dialog, close it, reach the panel.
+  await page.evaluate(() => document.querySelector("#main [data-action=import]").focus());
+  await page.key("Enter");
+  assert(await page.evaluate(() => document.getElementById("importer").open));
+  await page.key("Escape");
+  await page.evaluate(() => document.querySelector("#opMissing summary").focus());
+  await page.key("Enter");
+  assert(await page.evaluate(() => document.getElementById("opMissing").open));
+  await page.key("Tab");
+
+  await page.evaluate(() => document.querySelector("#local [data-action=demo]").click());
+  const again = await state();
+  assert.deepEqual([again.answer, again.first, again.tasks], [demo.answer, false, true], "Clearing should bring the example back");
+  assert(await page.evaluate(() => !document.getElementById("main").textContent.includes("answer-canary")), "Nothing of a file may stay behind");
+}

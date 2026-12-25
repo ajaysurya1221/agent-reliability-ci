@@ -12,6 +12,7 @@ import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-chec
 import {checkLayout} from "./layout-checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
+import {checkAnswer} from "../tests/answer-checks.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/browser-checks.mjs <staged-site>");
 const root = process.argv[2];
@@ -324,8 +325,8 @@ async function compare(page, visited) {
   assert(await page.evaluate(() => {
     const [open] = document.querySelectorAll("main button:not(#local button)");
     const primary = document.querySelector("#overview .comparison .actions button");
-    return document.querySelector("h1").textContent === "See which tasks got better or worse" &&
-      open.textContent === "Open two result files" && open.getBoundingClientRect().bottom < innerHeight &&
+    return document.querySelector("h1").textContent === "Is the new version really better?" &&
+      open.textContent === "Open your results" && open.getBoundingClientRect().bottom < innerHeight &&
       primary?.id === "explore" && primary.textContent.includes("20 changed tasks") && !document.querySelector("dialog[open]") &&
       !document.querySelector("main img");
   }), "The page should open on the tool, then the worked example");
@@ -367,7 +368,7 @@ async function compare(page, visited) {
   });
   const [types, summary] = await files();
   assert.deepEqual(types, ["text/markdown", "image/png"]);
-  assert(summary.includes("Old version 1/1") && !summary.includes("qa-private-01"), "The export should hold totals only");
+  assert(summary.includes("OLD 1/1") && summary.includes("1 test is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview",tool]]) {
@@ -390,6 +391,7 @@ async function compare(page, visited) {
   assert(await page.evaluate(() => document.getElementById("local").hidden &&
     document.querySelector(".demo-only").offsetHeight > 0 &&
     document.querySelectorAll("#map .tile").length === 89), "Clearing an import should restore the example");
+  await checkAnswer(page);
 }
 
 // Exercise both native browser behaviors. Open the new tab last so the

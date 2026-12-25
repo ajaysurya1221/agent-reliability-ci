@@ -206,7 +206,7 @@ export async function checkStatic(page, origin, audit, lab) {
     }), "The finished picture should be there, without the controls that need a script");
     for (const [route, patterns, target] of [
       ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
-      ["/compare/", [/See which tasks got better or worse/, /reads your files with JavaScript/], lab],
+      ["/compare/", [/Is the new version really better\?/, /reads your files with JavaScript/], lab],
       [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"]
     ]) {
       await page.goto(origin + route);

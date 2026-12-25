@@ -144,7 +144,7 @@ for (const [name, section] of Object.entries(extra)) {
     });
     assert.equal(new Set(tasks.map(t => t.id)).size, 4);
     html = lede(html, "Put the two runs side by side, task by task and attempt by attempt. See what used to pass and now fails, what now passes, and which grades are missing. Two equal averages can hide all three.");
-    html = change(html, "select <strong>Compare my results</strong>", "choose <strong>Open two result files</strong>");
+    html = change(html, "select <strong>Compare my results</strong>", "choose <strong>Open your results</strong>");
     html = change(html, "under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>", "under <strong>Old version</strong> and <code>new.jsonl</code> under <strong>New version</strong>");
     // One exercise, one pair of names: the buttons, the import dialog and the text agree.
     html = change(html, "the candidate lost the first round", "the new version lost the first round");

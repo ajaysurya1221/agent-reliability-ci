@@ -228,8 +228,8 @@ def test_coverage_example_keeps_its_denominators_and_limitations() -> None:
 def test_saved_results_and_fresh_checks_have_distinct_routes() -> None:
     prose = prose_of(README)
     saved = prose.split("## Compare saved results\n", 1)[1].split("\n## ", 1)[0]
-    assert "Open two result files" in saved
-    assert "reads two JSONL files locally" in saved
+    assert "Open your results" in saved
+    assert "reads your files locally: JSONL, CSV, SWE-bench, skill-creator" in saved
     assert "after either run, the verdict is **descriptive** and carries no error bound" in saved
     routes = prose.split("## Works with what you have\n", 1)[1].split("\n## ", 1)[0]
     recipes = "https://github.com" + REPO + "blob/main/docs/recipes/"

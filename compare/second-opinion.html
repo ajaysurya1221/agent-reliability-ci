@@ -1,0 +1,30 @@
+<section id="opinion" aria-labelledby="opTitle" tabindex="-1" hidden>
+   <div class="opSay">
+    <h2 id="opTitle"><span class="opAsk">Is B really better?</span> <span id="opWord"></span></h2>
+    <p id="opText"></p>
+    <p id="opSecond"></p>
+   </div>
+   <div class="opSee">
+    <p id="opGrade"></p>
+    <div id="opChart" aria-hidden="true"></div>
+    <table id="opLines">
+     <thead><tr><th scope="col" id="opKind"></th><th scope="col">OLD</th><th scope="col">NEW</th><th scope="col">Change</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <ul id="opNotes"></ul>
+   </div>
+   <div class="opDo"><h3>Next</h3><ul id="opNext"></ul></div>
+   <div class="opMore">
+    <details id="opMissing"><summary></summary><div></div></details>
+    <details id="opPlan"><summary>Say what was planned</summary>
+     <p>The number of runs per test and the list of tests must come from the plan, not from the results.</p>
+     <div class="opFields">
+      <label>Runs per test (--runs)<input id="opRuns" inputmode="numeric" autocomplete="off" maxlength="21" placeholder="1, or 3,5 for OLD,NEW"></label>
+      <label class="opFile">Planned tests (--plan)<input id="opTests" type="file" accept=".txt,.csv,.jsonl,.ndjson"><span>Choose a list, one name per line</span></label>
+      <button class="btn" id="opAgain">Update the answer</button>
+     </div>
+     <p id="opError" role="alert"></p>
+    </details>
+   </div>
+   <ul id="opLimits"></ul>
+  </section>

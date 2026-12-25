@@ -42,8 +42,8 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 
 | I want to… | Start here |
 |---|---|
-| See which tasks changed | [Compare my results](https://arcievals.com/compare/) in your browser with two JSONL files |
-| Know if a new score is really better | [`arci compare old.json new.json`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md) reads the files your eval tool wrote |
+| Know if a new score is really better | [Open your results](https://arcievals.com/compare/) in your browser, or run [`arci compare old.json new.json`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md) |
+| See which tasks changed | [Compare my results](https://arcievals.com/compare/) shows every task and every run |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
 | Know how many runs I need | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
@@ -243,11 +243,11 @@ Answer: cannot tell. 30 of 60 tests crashed in NEW.
 
 The range needs tests that fail independently and files chosen before you saw the results. It is not a release gate. [Formats, rules and limits](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md)
 
-**Which tests changed?** Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open two result files**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads two JSONL files locally. No signup, uploads or model calls. For exports from other tools, [find your format](#works-with-what-you-have).
+**Which tests changed?** Open [ARCI Compare](https://arcievals.com/compare/) and choose **Open your results**, or [work offline](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/compare/README.md). The browser reads your files locally: JSONL, CSV, SWE-bench, skill-creator or `claude plugin eval`. It gives the same answer as the command and shows every task that changed. No signup, uploads or model calls. For other tools, open the file that `arci compare --json` writes, or [convert your export](#works-with-what-you-have).
 
-Use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
+In JSONL, use the same task IDs, grading criteria and round order on both sides. Each line looks like `{"task_id":"search","round":1,"outcome":"pass"}`. Use `pass`, `fail` or `error`. For repeated trials, number rounds from 1.
 
-Compare shows observed changes and can display a decision recorded by the CLI. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
+Compare can also display a decision recorded by `arci verdict`. If you chose the rule after either run, the verdict is **descriptive** and carries no error bound. For a [rule fixed in advance](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#to-claim-the-error-bound), keep the original rule and evidence of when it was set.
 
 <details>
 <summary>Example: where did 37 more resolved issues come from?</summary>

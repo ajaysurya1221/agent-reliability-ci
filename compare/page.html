@@ -64,8 +64,9 @@
   </div>
   <p class="privacy">Free and open source · Files stay in this tab</p>
   </div>
+  {{OPINION}}
   <div class="nextSteps">
-   <p class="caveat">Observed changes alone don’t establish a regression.</p>
+   <p class="caveat">A single task can change by luck.</p>
    <button class="txt" id="replayLink" data-view="replay">Replay the decision</button>
    <button class="txt" id="priceDemo" data-view="switch">Estimate switch costs →</button>
   </div>
@@ -176,12 +177,10 @@
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
  <h2 id="openTitle">Compare your results</h2>
- <p>Read files in this tab, up to 8 MiB each. Nothing is uploaded or saved by ARCI.</p>
- <div class="modes"><button id="two">Two JSONL runs</button><button id="one">Decision JSON</button></div>
+ <p>Read files in this tab. Nothing is uploaded or saved by ARCI.</p>
+ <div class="modes"><button id="two">Results</button><button id="one">Decision JSON</button></div>
  <div id="inputs">
-  <div id="files"><label>Baseline<input id="oldFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label><label>Candidate<input id="newFile" type="file" accept=".jsonl"><span>Drop or select JSONL</span></label></div>
-  <p>One outcome per line. Use pass, fail or error. Match tasks and rounds starting at 1. Use the same grader and trial order for both runs. Missing or errored pairs prevent a complete comparison.</p>
-  <code>{"task_id":"search","round":1,"outcome":"pass"}</code>
+  {{FILES}}
   {{ONBOARDING}}
  </div>
  <div id="single" hidden>

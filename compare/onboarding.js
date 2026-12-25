@@ -45,7 +45,7 @@ const ArciOnboarding = (() => {
       $("on-caution").hidden = !recipe.args?.[0].startsWith("promptfoo ");
       $("on-next").textContent = recipe === recipes.junit
         ? "Choose Decision JSON above and open decision.json. This retrospective verdict has no error bound. A decision alone cannot populate the cost worksheet or a recheck list."
-        : "Read any notices. Above, choose old.jsonl as Baseline and new.jsonl as Candidate. Select Compare locally.";
+        : "Read any notices. Above, choose old.jsonl as Old version and new.jsonl as New version. Select Compare locally.";
     }
     select.onchange = showRecipe;
     showRecipe();

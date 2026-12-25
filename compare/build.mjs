@@ -83,6 +83,7 @@ export function build(start = "compare") {
   const demo = sample();
   const modules = ["data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
     "switch-brief.js", "switch.js", "investigation.js", "recheck.js", "onboarding.js",
+    "second-opinion.js", "second-opinion-view.js",
     ...(site ? ["site.js"] : []), "app.js"];
   const script = ["'use strict';", "const Demo = " + demo + ";", ...modules.map(read)].join("\n");
   assert(!/<\/script/i.test(script));
@@ -90,8 +91,10 @@ export function build(start = "compare") {
   const values = {
     COVERAGE: coverage(),
     SCRIPT: script, STYLE: ["inter.css", "style.css", "coverage.css", "planner.css", "switch.css",
-      ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css"].map(read).join("\n"),
+      ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css", "second-opinion.css"].map(read).join("\n"),
     ONBOARDING: read("onboarding.html"),
+    FILES: read("second-opinion-files.html").trimEnd(),
+    OPINION: read("second-opinion.html").trimEnd(),
     CONTRAST: read("contrast.html"),
     SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?
       '<div class="scenarios"><button class="txt" data-story="experiment">Explore the ₹98,000 example</button>' +
