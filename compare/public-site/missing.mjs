@@ -101,11 +101,13 @@ function judge(first, second) {
     rates:[first, second].map(side => average(graded.map(i => rate(side, i)))), graded:graded.length};
 }
 
+const overTenth = ({pass, missing}) => missing > RUNS * pass.length / 10;
+
 // What three ways of treating a missing grade say about every pair of these submissions.
 export function count(sides) {
   const pairs = sides.flatMap((first, i) => sides.slice(i + 1).map(second => judge(first, second)));
   const clear = pairs.filter(pair => pair.ignored.word !== "cannot tell"), undone = clear.filter(pair => pair.both.word !== pair.ignored.word);
-  const tests = sides[0].pass.length, many = side => side.missing > RUNS * tests / 10;
+  const tests = sides[0].pass.length, many = overTenth;
   const part = keep => [pairs, clear, undone].map(list => list.filter(({first, second}) => keep(first) && keep(second)).length);
   const counted = {
     submissions:sides.length, runs:sides.length * tests * RUNS, "runs without a grade":sides.reduce((sum, side) => sum + side.missing, 0),
@@ -115,7 +117,6 @@ export function count(sides) {
     "over a tenth missing, runs without a grade":sides.filter(many).reduce((sum, side) => sum + side.missing, 0),
     "undone, same winner if missing is a fail":undone.filter(pair => pair.fails.word === pair.ignored.word).length,
     "undone, other winner":undone.filter(({ignored:{word}, against}) => against[word].word !== "cannot tell").length,
-    "undone, other side could be ahead":undone.filter(({ignored:{word}, against}) => against[word].worst * (word === "second" ? 1 : -1) < -1e-12).length,
     "ignored, a test left out":pairs.filter(pair => pair.graded < tests).length,
     "ignored, most tests left out":Math.max(...pairs.map(pair => tests - pair.graded))
   };
@@ -123,6 +124,9 @@ export function count(sides) {
     const [all, wins, lost] = part(keep);
     Object.assign(counted, {[name + ", pairs"]:all, [name + ", settled"]:wins, [name + ", could be undone"]:lost});
   }
+  const ahead = undone.filter(({ignored:{word}, against}) => against[word].worst * (word === "second" ? 1 : -1) < -1e-12);
+  Object.assign(counted, {"undone, other side could be ahead":ahead.length,
+    "without the over a tenth, other side could be ahead":ahead.filter(({first, second}) => !many(first) && !many(second)).length});
   return {pairs, counted};
 }
 // All pairs of the finished table in Python's words, as one number: both programs must agree on every pair.
@@ -139,9 +143,10 @@ export function missingGrades() {
   const errors = sides.flatMap(side => side.errors), named = name => errors.filter(error => error === name).length;
   const saved = JSON.parse(read("../../research/compare-check/terminal-bench.json"));
   assert.equal(errors.length, counted["runs without a grade"]);
-  const left = submissions(website), clear = left.flatMap((first, i) => left.slice(i + 1).map(second => undo(first, second))).filter(({ignored}) => ignored.word !== "cannot tell");
+  const full = new Set(sides.filter(overTenth).map(side => side.name)), left = submissions(website), clear = left.flatMap((first, i) => left.slice(i + 1).map(second => ({...undo(first, second), few:![first, second].some(({name}) => full.has(name))}))).filter(({ignored}) => ignored.word !== "cannot tell");
+  const lost = list => list.filter(({ignored, both}) => both.word !== ignored.word).length, few = clear.filter(pair => pair.few);
   Object.assign(counted, {"website's rule, runs left out":left.reduce((sum, side) => sum + side.missing, 0), "website's rule, settled":clear.length,
-    "website's rule, could be undone":clear.filter(({ignored, both}) => both.word !== ignored.word).length});
+    "website's rule, could be undone":lost(clear), "website's rule without the over a tenth, settled":few.length, "website's rule without the over a tenth, could be undone":lost(few)});
   for (const [name, value] of Object.entries(counted)) assert.equal(value, saved[name], "Python and JavaScript differ: " + name);
   // Every run that the website leaves out here is one without a grade.
   assert.equal(left.flatMap(side => side.errors).length, errors.filter(error => !scored.includes(error)).length);
@@ -213,6 +218,8 @@ export function missingPage({saved, example, board, causes, sides, tests}, day) 
   assert(Math.abs(saved["over a tenth missing, runs without a grade"] / total - .47) < .01);
   const left = saved["website's rule, runs left out"], percent = value => (100 * value).toFixed(1) + "%";
   assert.equal(one(saved["website's rule, could be undone"], saved["website's rule, settled"]), "1 in 14");
+  assert.equal(one(saved["website's rule without the over a tenth, could be undone"], saved["website's rule without the over a tenth, settled"]), "1 in 33");
+  assert.equal(saved["without the over a tenth, other side could be ahead"], 0);
   assert.deepEqual([saved["website, submissions"], saved["website, shown score rebuilt"], saved["website, of these, no standard error"], saved["website, missing as a fail gives another score"],
     saved["website, of these, shown score rebuilt"], saved["website, of these, shown score is missing as a fail"]], [75, 51, 6, 28, 18, 0]);
   assert(board[1].gaps === 163 && board[1].started === 0 && board[1].listed > board[0].listed && board[1].fails < board[0].fails);
@@ -250,7 +257,7 @@ ${header(route)}
 <p class="kind"><a href="/research/">Research</a> · Published ${day}</p>
 <h1>${headline}</h1>
 <p>Terminal-Bench is a public test for AI agents. We compared ${saved.submissions} submissions to version 2.0 with each other, ${n(saved.pairs)} pairs in all. Just 2.3% of the runs we counted hit an error and have no grade. Leave those runs out, and ${n(saved["ignored, settled"])} pairs have a clear winner. In <strong>${undone} of them</strong>, the missing grades could undo the win: the lead would no longer be clear. In ${saved["undone, other side could be ahead"]} of those, the other side could even be ahead.</p>
-<p>The gaps are uneven. Three submissions hold almost half of them. Without those three, it is 1&nbsp;in&nbsp;15. With <a href="#leaderboard">the leaderboard’s own rule</a> for such runs, it is 1&nbsp;in&nbsp;14.</p>
+<p>The gaps are uneven. Three submissions hold almost half of them. Without those three, it is 1&nbsp;in&nbsp;15. With <a href="#leaderboard">the leaderboard’s own rule</a> for such runs, it is 1&nbsp;in&nbsp;14. With both, it is 1&nbsp;in&nbsp;33.</p>
 <div class="actions"><a class="btn" href="/compare/">Check your own results</a><a href="pairs.csv" download>All ${n(saved.pairs)} pairs (CSV)</a></div>
 </div>
 <figure>
@@ -266,11 +273,11 @@ ${key(saved)}
 <thead><tr><th scope="col">Submission</th><th scope="col">Passed</th><th scope="col">Failed</th><th scope="col">No grade</th><th scope="col">Pass rate without the gaps</th></tr></thead>
 <tbody>${line(first, rates[0])}${line(second, rates[1])}</tbody></table></div>
 <p>Leave out the runs without a grade, and the second one is the clear winner, ${(100 * ignored.worst).toFixed(1)} points ahead. With luck included, that is ${points(ignored.low)} to ${points(ignored.high)} (the 95% range), all above zero. But nobody knows how its ${second.missing} missing runs would have gone. Depending on the gaps on both sides, it is anywhere from ${Math.abs(100 * both.worst).toFixed(1)} points behind to ${(100 * both.best).toFixed(1)} ahead. With luck included, it is ${points(both.low)} to ${points(both.high)}. That is no clear win.</p>
-<p>We chose this pair because it is easy to follow. It is an extreme one: the second submission has the most gaps of all ${saved.submissions}. The pass rate is the average over the ${tests} tests.</p>
+<p>We chose this pair because it is easy to follow. It is an extreme one: the second submission has the most gaps of all ${saved.submissions}. The pass rate is the average over the ${tests} tests, so it is not simply ${second.passes} of ${second.passes + second.fails}.</p>
 </div></section>
 <section class="detail" id="uneven">
 <div><h2>Is it 1 in 9 everywhere?</h2></div>
-<div><p>No. Three submissions each lack more than a tenth of their grades. Together they hold ${saved["over a tenth missing, runs without a grade"]} of the ${total} gaps, and each of them is in 63 pairs. Without them, fewer wins could be undone.</p>
+<div><p>No. Three submissions each lack more than a tenth of their grades. Together they hold ${saved["over a tenth missing, runs without a grade"]} of the ${total} gaps, and each of them is in 63 pairs. Without them, fewer wins could be undone, and in none of those could the other side be ahead.</p>
 <div class="scroll"><table>
 <thead><tr><th scope="col">Submissions compared</th><th scope="col">Pairs</th><th scope="col">Clear wins</th><th scope="col">Could be undone</th></tr></thead>
 <tbody>${row("All " + saved.submissions, saved.pairs, saved["ignored, settled"], undone)}${row("Without those three", saved["without the over a tenth, pairs"], saved["without the over a tenth, settled"], saved["without the over a tenth, could be undone"])}${row("At most " + FEW + " of " + tests * RUNS + " grades missing on each side", saved["at most 10 missing each, pairs"], saved["at most 10 missing each, settled"], saved["at most 10 missing each, could be undone"])}</tbody></table></div>
@@ -287,8 +294,8 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 <section class="detail" id="leaderboard">
 <div><h2>What does the leaderboard do?</h2></div>
 <div><p>It leaves most of these runs out. <a href="${rule}">The rule is in the public code of its website</a>. After an agent timeout, a grader timeout and three other errors, a run without a grade counts as a fail. After any other error, the run does not count at all. Of the ${total} gaps here, that makes ${total - left} fails and leaves out ${left}.</p>
-<p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
-<p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. The rule counts ${board[0].counted} of the ${board[0].runs} runs of the first one, and ${board[1].counted} of all ${board[1].runs} runs of the second one. With every gap as a fail, all these runs give ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one is slightly ahead. That does not make the leaderboard wrong. In all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded, so leaving them out can be fair. But the table does not show how many runs were left out.</p>
+<p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14. Also without the three submissions with the most gaps, it is ${saved["website's rule without the over a tenth, could be undone"]} of ${n(saved["website's rule without the over a tenth, settled"])}, 1&nbsp;in&nbsp;33. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
+<p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. The rule counts ${board[0].counted} of the ${board[0].runs} runs of the first one, and ${board[1].counted} of all ${board[1].runs} runs of the second one. With every gap as a fail, all these runs give ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one is slightly ahead. The rule can be fair here: in all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded. But the table does not show how many runs were left out.</p>
 <h3>How we checked the rule</h3>
 <p>We used the rule to compute a score for each of the ${saved["website, submissions"]} submissions in the public data, from all its runs. Then we looked for that score on the leaderboard. ${saved["website, shown score rebuilt"]} submissions fit a row exactly: the score and the standard error are the same. (For ${saved["website, of these, no standard error"]} of them, neither side has a standard error.) For ${saved["website, missing as a fail gives another score"]} submissions, the score changes if every gap counts as a fail instead. With the rule, ${saved["website, of these, shown score rebuilt"]} of these fit a row. With every gap as a fail, none does.</p>
 <p>The other ${saved["website, submissions"] - saved["website, shown score rebuilt"]} submissions fit no row. Two rows fit the runs of two submissions taken together, as <a href="${mixed}">someone else had found</a>.</p>
@@ -303,7 +310,7 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 <li>This is not a ranking of the agents. We ran none of them.</li>
 <li>If one side has no grade at all for a test, leaving out the gaps leaves out the test. That is at most ${saved["ignored, most tests left out"]} of the ${tests}. When we fill the gaps, all ${tests} count.</li>
 <li>Another 11 public submissions are left out. Three ran each test only once. In eight, the files of at least one test have another checksum, so it may not be the same test.</li>
-<li>We knew the 1&nbsp;in&nbsp;9 first. We added the 1&nbsp;in&nbsp;15, the 1&nbsp;in&nbsp;23, the ${saved["undone, other side could be ahead"]} and the count with gaps as fails later, and the 1&nbsp;in&nbsp;14 on 26 December 2026. Until then, this page said only that the leaderboard may have its own rule.</li>
+<li>We knew the 1&nbsp;in&nbsp;9 first. We added the 1&nbsp;in&nbsp;15, the 1&nbsp;in&nbsp;23, the ${saved["undone, other side could be ahead"]} and the count with gaps as fails later, and the 1&nbsp;in&nbsp;14 and 1&nbsp;in&nbsp;33 on 26 December 2026. Until then, this page said only that the leaderboard may have its own rule.</li>
 </ul></div></section>
 <section class="detail" id="your-results">
 <div><h2>Check your own results</h2></div>

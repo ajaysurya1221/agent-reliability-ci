@@ -93,13 +93,20 @@ def _graded(pairs: Sequence[tuple[str, str]]) -> list[Fraction]:
     ]
 
 
+def _over_a_tenth(marks: Mapping[str, Mapping[str, str]]) -> set[str]:
+    """The submissions without a grade in more than a tenth of their five runs per test."""
+    return {
+        name for name, tests in marks.items() if "".join(tests.values()).count("E") > len(tests) / 2
+    }
+
+
 def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
     """What three ways of treating missing grades say about every pair of submissions."""
     counts, decided = Counter[str](), hashlib.sha256()
     every = "".join(text for tests in marks.values() for text in tests.values())
     counts["runs"], counts["runs without a grade"] = len(every), every.count("E")
     lost_by = {name: "".join(tests.values()).count("E") for name, tests in marks.items()}
-    many = {name for name, tests in marks.items() if lost_by[name] > len(tests) / 2}
+    many = _over_a_tenth(marks)
     counts["submissions"], counts["over a tenth missing"] = len(marks), len(many)
     counts["over a tenth missing, runs without a grade"] = sum(lost_by[name] for name in many)
     for first, second in combinations(sorted(marks), 2):
@@ -126,6 +133,8 @@ def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
             counts["undone, other winner"] += _settled(against, against) != "cannot tell"
             lead = sum(against) if ignored == "better" else -sum(against)
             counts["undone, other side could be ahead"] += lead < 0
+            few = lead < 0 and not many & {first, second}
+            counts["without the over a tenth, other side could be ahead"] += few
         counts["ignored, a test left out"] += len(graded) < len(pairs)
         counts["ignored, most tests left out"] = max(
             counts["ignored, most tests left out"], len(pairs) - len(graded)
@@ -199,7 +208,7 @@ def website() -> dict[str, int]:
         return _score([runs for runs in kept if runs])
 
     counts = Counter[str]()
-    ruled = run.terminal_bench(as_the_website)
+    ruled, many = run.terminal_bench(as_the_website), _over_a_tenth(run.terminal_bench())
     left_out = "".join(text for tests in ruled.values() for text in tests.values())
     counts["website's rule, runs left out"] = left_out.count("E")
     for first, second in combinations(sorted(ruled), 2):
@@ -208,8 +217,10 @@ def website() -> dict[str, int]:
         ignored = _settled(graded, graded)
         if ignored != "cannot tell":
             worst, best = ([Fraction(x, 5) for x in end] for end in _ends(pairs))
-            counts["website's rule, settled"] += 1
-            counts["website's rule, could be undone"] += _settled(worst, best) != ignored
+            undone = _settled(worst, best) != ignored
+            for part in [""] if many & {first, second} else ["", " without the over a tenth"]:
+                counts[f"website's rule{part}, settled"] += 1
+                counts[f"website's rule{part}, could be undone"] += undone
     for tests in marks.values():
         by_rule, as_fails = scored(tests.values(), 0), scored(tests.values(), 1)
         differ = abs(by_rule[0] - as_fails[0]) > 1e-9
@@ -340,6 +351,7 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
     )
     over = {3: "Three"}[pairs["over a tenth missing"]]
     none = {0: "none"}[pairs["undone, other winner"]]
+    none_ahead = {0: "none"}[pairs["without the over a tenth, other side could be ahead"]]
     none_shown = {0: "none"}[pairs["website, of these, shown score is missing as a fail"]]
     uneven = _table(
         ["Submissions compared", "Pairs", "Clear winners, gaps left out", "Could be undone"],
@@ -442,7 +454,7 @@ the range of `arci compare`. No other tool was run.
   improved and others got worse.
 
 **The gaps are uneven.** {over} of the {pairs["submissions"]} submissions each lack more than a tenth of their grades.
-Together they hold {pairs["over a tenth missing, runs without a grade"]} of the {pairs["runs without a grade"]} missing grades. Without them, fewer winners could be undone:
+Together they hold {pairs["over a tenth missing, runs without a grade"]} of the {pairs["runs without a grade"]} missing grades. Without them, fewer winners could be undone, and in {none_ahead} of those pairs could the other side be ahead:
 
 {uneven}
 
@@ -459,7 +471,7 @@ tests. Here the same rule describes 2,016 pairs that share submissions.
 after an agent timeout, a grader timeout, a permission error, a missing reward file or an agent that
 exits with an error. It leaves out a run with any other error. Of the {pairs["runs without a grade"]} missing grades,
 that leaves out {pairs["website's rule, runs left out"]}. {pairs["website's rule, settled"]:,} pairs then have a clear winner, and the runs that are left out could undo
-{pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}.
+{pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}. With this rule and without the three submissions above, it is {pairs["website's rule without the over a tenth, could be undone"]} of {pairs["website's rule without the over a tenth, settled"]:,}, 1 in {round(pairs["website's rule without the over a tenth, settled"] / pairs["website's rule without the over a tenth, could be undone"])}.
 
 The rule was checked against [the scores of 16 July 2026]({ARCHIVE}), saved in
 [a table]({RESEARCH}/{SHOWN.name}). Each score was computed from all runs of a submission in the public

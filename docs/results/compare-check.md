@@ -130,7 +130,8 @@ three rows use the range of `arci compare`. No other tool was run.
   others got worse.
 
 **The gaps are uneven.** Three of the 64 submissions each lack more than a tenth of their grades.
-Together they hold 311 of the 659 missing grades. Without them, fewer winners could be undone:
+Together they hold 311 of the 659 missing grades. Without them, fewer winners could be undone, and
+in none of those pairs could the other side be ahead:
 
 | Submissions compared | Pairs | Clear winners, gaps left out | Could be undone |
 | --- | ---: | ---: | ---: |
@@ -154,7 +155,8 @@ website](https://github.com/harbor-framework/terminal-bench-docs/blob/0e45024155
 counts a run without a grade as a fail after an agent timeout, a grader timeout, a permission error,
 a missing reward file or an agent that exits with an error. It leaves out a run with any other
 error. Of the 659 missing grades, that leaves out 476. 1,336 pairs then have a clear winner, and the
-runs that are left out could undo 98 of them, 1 in 14.
+runs that are left out could undo 98 of them, 1 in 14. With this rule and without the three
+submissions above, it is 37 of 1,208, 1 in 33.
 
 The rule was checked against [the scores of 16 July
 2026](https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0),
