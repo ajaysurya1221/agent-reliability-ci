@@ -217,6 +217,14 @@ class Reading:
                 if name.endswith(".pyc"):
                     yield Path(os.path.realpath(source / (name.split(".", 1)[0] + ".py")))
 
+    def opened(self, arm: Arm, name: str) -> bool:
+        """Whether the first launch of this version read its own file of this name, and not one
+        that the command wrote in its place, for example with other paths."""
+        path = self.copies[arm] / name
+        if path not in self._files or _identity(path) != self._files[path]:
+            return False
+        return (self._records and self._opened(path)) or path in set(self._imports(arm))
+
     def imported(self, arm: Arm) -> bool:
         """Whether Python left any compiled file, also of its own library."""
         return next(self._imports(arm), None) is not None
@@ -259,6 +267,8 @@ class Reading:
                 and (name in self.graders or _identity(file) == self._files[file])
                 for file in files
             )
+            if opened and not installed and (instead := self._replaced(arm, name, imports)):
+                self._foreign(arm, name, instead)
             if installed or opened or not imports.isdisjoint(files):
                 used.add(name)
             else:
@@ -439,6 +449,33 @@ class Reading:
                 return True
         return False
 
+    def _replaced(self, arm: Arm, name: str, imports: Collection[Path]) -> Path | None:
+        """An installed file with other content that ran in the place of this one, although the
+        command opened this one, as a linter or a build does. It is a module of one file such as
+        site-packages/agent.py, or a prompt in an installed package. _installed() does the rest."""
+        own = self.copies[arm] / name
+        parts = name.split("/")
+        sites = {p for source in imports for p in source.parents if p.name in _PACKAGE_FOLDERS}
+        for size in [1] if name.endswith(".py") else range(2, len(parts) + 1):
+            first = own.parents[size - 2] if size > 1 else own  # what the program imports
+            above = "".join(f"{part}/" for part in parts[:-size])
+            package = above + parts[-size]
+            if f"{above}__init__.py" in self.files or _any_below(imports, first):
+                continue
+            # A folder with prompts alone, such as overrides/shop, is an input of the package.
+            if size > 1 and not any(
+                file.endswith(".py") and file.startswith(f"{package}/") for file in self.files
+            ):
+                continue
+            for site in sites:
+                other = site.joinpath(*parts[-size:])
+                ran = _any_below(imports, site / first.name)
+                if size > 1 and not self._mostly(package, site / first.name):
+                    continue  # the agents package of an SDK
+                if ran and other.is_file() and _differ(other, own):
+                    return other
+        return None
+
     def _mostly(self, package: str, place: Path) -> bool:
         """Whether place holds more than half of the modules of this package."""
         names = [f.removeprefix(package + "/") for f in self.files if f.startswith(package + "/")]
@@ -465,6 +502,10 @@ class Reading:
                 ):
                     return path.relative_to(self.copies[arm]).as_posix()
         return None
+
+
+def _any_below(paths: Iterable[Path], place: Path) -> bool:
+    return any(path.is_relative_to(place) for path in paths)
 
 
 def _files(copy: Path) -> Iterator[Path]:

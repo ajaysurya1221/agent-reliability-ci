@@ -226,14 +226,15 @@ def with_config(repo: Repo, *arguments: str) -> None:
 def test_a_tracked_file_with_a_full_path_is_mentioned(
     repo: Repo, tmp_path: Path, arguments: list[str], capsys: Capture
 ) -> None:
-    """Both versions use the file in the user's own folder, so the loss does not show."""
+    """Both versions use the file in the user's own folder, so the loss does not show. ARCI stops
+    if that file changed. Of build output it does not know that."""
     ignore(repo, "dist/")
     with_config(repo, *(word.replace("{top}", str(repo.path)) for word in arguments))
     program(repo.path / "dist/server.py", (repo.path / "server.py").read_text())
     repo.write(WORSE_PROMPT)
     code = run(tmp_path / "out")
     shown = capsys.readouterr().out
-    assert code != 3, shown
+    assert (code == 3) == ("server.py" in arguments), shown
     found = [line for line in shown.splitlines() if ".mcp.json" in line and "own folder" in line]
     assert found, f"exit code {code}"
 
