@@ -5,7 +5,8 @@ agent pick the right tool as often as before? The change is not ours, and it was
 ARCI.
 
 **State on 2026-12-26: only the practice run with a fake model has run.** No real model was
-called, so nothing here says whether decafclaw's change is good or bad.
+called, so nothing here says whether decafclaw's change is good or bad. One
+[real run](#the-real-run) is planned, and its result will be added here, whatever it says.
 
 ## The change
 
@@ -104,9 +105,27 @@ Three things came out of it, and of a review of these scripts, before any money 
   that is empty, cut off or filtered is a wrong answer. Neither is asked again, because that would
   hide a version that answers badly.
 
-## A real run
+## The real run
 
-This has not been done. It costs money, or time on a local model, so these are still open:
+**The plan.** It was written before the first call:
+
+- One run with Claude Haiku 5.5 (`claude-haiku-5-5`), with the cases, the margin and the rounds
+  above. It has to end in PASS, BLOCK or INCONCLUSIVE, and that is the result. If it ends in ERROR
+  for a reason that has nothing to do with the two versions, such as an outage, it can be repeated.
+  Both are then reported.
+- One look at two calls before it, to see the price. This is not part of the run.
+- The model takes its default settings. Eight calls run at a time (`CALLS_AT_ONCE=8`).
+- It runs on a cloud machine, as a user of its own without internet access. A small program outside
+  that user's reach holds the key and passes the calls on to Anthropic's endpoint in the OpenAI
+  format, so the records name `127.0.0.1` as the address. decafclaw sets no limit for the length of
+  an answer. This program sets one of 16,000 tokens, which is far more than a tool call needs.
+- The cost: at $0.10 for a million input tokens, all 936 answers take about $4 to read. What the
+  model writes comes on top. Once the run has cost $10, the program refuses every call, and the run
+  ends in ERROR.
+
+## A run of your own
+
+It costs money, or time on a local model, so first decide:
 
 1. **The model.** It has to take 160 tools in one request. OpenAI's chat API, for one, documents a
    limit of 128. The author's note asks for larger models than the local one.
