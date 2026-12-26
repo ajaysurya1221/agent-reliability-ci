@@ -654,3 +654,69 @@ def test_results_that_the_command_did_not_write(
     os.utime(copy / "results.csv", (1_600_000_000, 1_600_000_000))
     sides.reads(monkeypatch, "baseline")
     assert sides.reading.handed_in("baseline", result) is None
+
+
+def test_an_installed_module_of_one_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A step such as a linter opens src/agent.py, and the agent runs the installed one."""
+    sides = Sides(tmp_path, ["src/agent.py"], [])
+    own = sides.copies["candidate"] / "src/agent.py"
+    installed = sides.home / "site-packages/agent.py"
+    for path, text in ((own, "new"), (installed, "old")):
+        path.parent.mkdir(parents=True)
+        path.write_text(text)
+    sides.older(monkeypatch)
+    sides.reads(monkeypatch, "candidate", own)
+    sides.imported("candidate", installed)
+    with pytest.raises(ValueError, match=r"used \S+agent\.py and not its own src/agent\.py"):
+        sides.reading.check("candidate", first=True)
+    installed.write_text("new")
+    assert sides.reading.check("candidate", first=True) == []
+    installed.write_text("a namesake")
+    sides.imported("candidate", own)
+    assert sides.reading.check("candidate", first=True) == []
+
+
+def test_an_installed_prompt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The command builds a wheel, which opens the prompt, but pip keeps the installed package if
+    the version number is the same."""
+    sides = Sides(tmp_path, ["src/shop/prompts/a.txt"], [])
+    sides.reading.files = frozenset({"src/shop/prompts/a.txt", "src/shop/core.py"})
+    own = sides.copies["candidate"] / "src/shop"
+    installed = sides.home / "site-packages/shop"
+    for path, text in ((own, "new"), (installed, "old")):
+        (path / "prompts").mkdir(parents=True)
+        (path / "prompts/a.txt").write_text(text)
+        (path / "core.py").write_text("")
+    sides.older(monkeypatch)
+    sides.reads(monkeypatch, "candidate", own / "prompts/a.txt")
+    assert sides.reading.check("candidate", first=True) == []
+    sides.imported("candidate", installed / "core.py")
+    with pytest.raises(ValueError, match=r"used \S+a\.txt and not its own src/shop/prompts/a\.txt"):
+        sides.reading.check("candidate", first=True)
+    (installed / "core.py").unlink()  # an SDK can have a package of the same name
+    assert sides.reading.check("candidate", first=True) == []
+    (installed / "core.py").touch()
+    # A folder with nothing but prompts is an input of the installed package.
+    sides.reading.files = frozenset({"src/shop/prompts/a.txt"})
+    assert sides.reading.check("candidate", first=True) == []
+    sides.reading.files = frozenset({"src/shop/prompts/a.txt", "src/shop/core.py"})
+    sides.imported("candidate", own / "core.py")  # an SDK can have a package of the same name
+    assert sides.reading.check("candidate", first=True) == []
+
+
+def test_a_configuration_that_the_command_wrote_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nothing shows that it read the one with the full path."""
+    sides = Sides(tmp_path, CORE_ONLY, [])
+    config = sides.copies["candidate"] / "prompt.txt"
+    sides.reads(monkeypatch, "candidate", config)
+    assert sides.reading.opened("candidate", "prompt.txt")
+    config.write_text("with relative paths")
+    assert not sides.reading.opened("candidate", "prompt.txt")
+    assert not sides.reading.opened("candidate", "none.txt")
+    core = sides.copies["candidate"] / "shop/core.py"
+    sides.imported("candidate", core)
+    assert sides.reading.opened("candidate", "shop/core.py")
+    core.write_text("with relative paths")
+    assert not sides.reading.opened("candidate", "shop/core.py")

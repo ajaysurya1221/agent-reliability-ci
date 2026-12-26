@@ -12,9 +12,11 @@ import os
 import re
 import shutil
 import stat
+import time
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
@@ -241,10 +243,23 @@ class Repository:
     def _base_is_older(self, old: str, new: str) -> bool:
         return self._line("merge-base", "--all", old, new, ok=(0, 1)) == old
 
+    @cached_property
     def main_checkout(self) -> Path | None:
-        """The other checkout that a worktree belongs to."""
+        """The other checkout that a worktree belongs to. A bare repository has none, also if it is
+        in a folder .git."""
         git = Path(os.path.realpath(self.top / self._line("rev-parse", "--git-common-dir")))
-        return git.parent if git.name == ".git" and git.parent != self.top else None
+        if git.name != ".git" or git.parent == self.top:
+            return None
+        bare = self._line(f"--git-dir={git}", "rev-parse", "--is-bare-repository")
+        return None if bare == "true" else git.parent
+
+    def place(self, path: str) -> tuple[Path, PurePosixPath] | None:
+        """The checkout to which a full path leads, and where in it. In a worktree, a path is often
+        still the one of the main checkout. Its files are not those of either version."""
+        for top in (self.top, self.main_checkout):
+            if top is not None and (inner := original(path, top)) is not None:
+                return top, inner
+        return None
 
     def left_out(self) -> list[str]:
         """What Git does not track. A folder without tracked files is one entry, ending in /."""
@@ -410,7 +425,8 @@ class Repository:
         }
         for path, oid in sorted(links):
             target = os.fsdecode(self.git("cat-file", "blob", oid, env=self._capture))
-            check_link(self.top, path, target)
+            for top in {self.top, self.main_checkout or self.top}:
+                check_link(top, path, target)
 
     def _is_link(self, path: str, entry: Entry) -> bool:
         if entry.mode == "160000":
@@ -517,7 +533,7 @@ def original(path: str, top: Path) -> PurePosixPath | None:
         if not with_top:
             try:
                 with_top = os.path.samefile(folder, top)
-            except OSError:
+            except (OSError, ValueError):  # no path can hold a zero byte
                 continue
         if with_top:
             return PurePosixPath(full.relative_to(folder).as_posix())
@@ -538,6 +554,8 @@ class Copy:
     seen: Seen = field(default_factory=dict[Path, tuple[int, int]])
     # Every folder with tracked files and its mode, parents first.
     folders: dict[PurePosixPath, int] = field(default_factory=dict[PurePosixPath, int])
+    # The digest and mode of every tracked file, by its name.
+    contents: dict[str, tuple[bytes, int]] = field(default_factory=dict[str, tuple[bytes, int]])
 
     def check(self, tree: Mapping[str, Entry]) -> None:
         """What was written is what the version holds."""
@@ -561,6 +579,7 @@ class Copy:
                 # same, such as fixtures that a test copies to one place in turn.
                 before = path.stat().st_mtime_ns - _HOUR - (len(names) - i) * 10**9
                 os.utime(path, ns=(before, before))
+                self.contents[name] = _content(path)
         self.repository.git("config", "core.trustctime", "false", cwd=self.path)
         # Exit code 1 means that a file differs, which check() has already looked at.
         self.repository.git("update-index", "-q", "--refresh", cwd=self.path, ok=(0, 1))
@@ -582,8 +601,35 @@ class Copy:
             # git ls-files does not list a repository that was made in a folder with tracked files.
             if folder.parts and (path := self._own(folder)) is not None:
                 drop(path / ".git")
+        self._expose()
         # Last: for Git, a folder that was moved away and linked back looks unchanged.
         self.repository.git("reset", "--quiet", "--hard", self.commit, cwd=self.path)
+
+    def _expose(self) -> None:
+        """Remove every tracked file that a launch changed, so that Git writes it again. Git goes
+        by size and time, and a command can put an old time on a file, as `cp -p` does."""
+        own = {folder for folder in self.folders if self._own(folder) is not None}
+        for name, content in self.contents.items():
+            path = self.path / name
+            if PurePosixPath(name).parent not in own or not os.path.lexists(path):
+                continue  # Git sees that
+            if self.seen.get(path) == _mark(path):
+                continue
+            found = path.lstat()
+            if not stat.S_ISREG(found.st_mode) or found.st_nlink > 1:
+                drop(path)  # another name of the file can be in the user's folder
+                continue
+            if stat.S_IMODE(found.st_mode) != content[1]:
+                # Not a new file: an agent can compare the time of its answers with the prompt's.
+                with suppress(PermissionError):
+                    path.chmod(content[1])
+            mark = _mark(path)
+            if _content(path) != content:
+                drop(path)
+            elif time.time_ns() - mark[1] > 10**9:
+                # That clock moves in steps. A file that changed just now can change again in this
+                # step, so the next call reads it once more.
+                self.seen[path] = mark
 
     def _own(self, folder: PurePosixPath) -> Path | None:
         """A folder of this copy, but never one that a link leads to: that one is the user's."""
@@ -648,6 +694,16 @@ def mirror(source: Path, target: Path, seen: Seen | None = None) -> None:
         mirror(source / name, target / name, seen)
     if _mode(target) != _mode(source):
         target.chmod(_mode(source))
+
+
+def _content(path: Path) -> tuple[bytes, int]:
+    """The digest of a file and its mode, or no digest if ARCI cannot read it."""
+    mode = _mode(path)
+    try:
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "blake2b").digest(), mode
+    except PermissionError:
+        return b"", mode
 
 
 def _mark(path: Path) -> tuple[int, int]:

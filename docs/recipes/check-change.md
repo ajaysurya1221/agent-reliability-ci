@@ -134,10 +134,12 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
 - **Your Python environment** is used from its place, also with an editable install. ARCI makes Python
   look in each version's own folder first, through `PYTHONPATH`. If your agent starts a program with a
   small environment of its own, such as an MCP server, pass `PYTHONPATH` on to it. Without it, that
-  program runs the code in your own folder for both versions. The same happens with a full path in a
-  tracked file such as `.mcp.json`. ARCI prints a line about both. If a program such as `conda run`
-  chooses the environment, activate that environment first, because ARCI asks the Python on `PATH`
-  where it finds your code.
+  program runs the code in your own folder for both versions. ARCI prints a line about it. If a program
+  such as `conda run` chooses the environment, activate that environment first, because ARCI asks the
+  Python on `PATH` where it finds your code.
+- **Full paths in tracked files,** such as the server in `.mcp.json`, lead both versions to your own
+  folder, or in a Git worktree to the main checkout. ARCI prints a line about them, and stops if a
+  version read a file with a path that leads to a changed file. Use relative paths.
 - **Names of tests** must not hold a full path, as in `test_answer[/home/me/shop/cases/1.txt]`. Each
   version runs in a folder of its own, so ARCI could not match them. Use relative paths or `ids=`.
 - **New package versions** are tested only if your command installs them, because ARCI installs
