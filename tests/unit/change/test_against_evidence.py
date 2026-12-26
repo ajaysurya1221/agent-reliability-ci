@@ -713,6 +713,18 @@ def test_a_configuration_that_the_command_wrote_first(
     sides.reads(monkeypatch, "candidate", config)
     assert sides.reading.opened("candidate", "prompt.txt")
     config.write_text("with relative paths")
+    read = sides.reading.began["candidate"] + 10**9
+    wrote = read + 10**9
+    os.utime(config, ns=(read, wrote))
+    assert sides.reading.opened("candidate", "prompt.txt")
+    os.utime(config, ns=(wrote + 10**9, wrote))
+    assert not sides.reading.opened("candidate", "prompt.txt")
+    os.utime(config, ns=(read - 10**10, wrote - 10**10))  # copied from another file
+    assert not sides.reading.opened("candidate", "prompt.txt")
+    other = config.with_name("other.txt")
+    other.write_text("with relative paths")
+    os.utime(other, ns=(read, wrote))
+    other.replace(config)  # its time says nothing about the first one
     assert not sides.reading.opened("candidate", "prompt.txt")
     assert not sides.reading.opened("candidate", "none.txt")
     core = sides.copies["candidate"] / "shop/core.py"
@@ -720,3 +732,8 @@ def test_a_configuration_that_the_command_wrote_first(
     assert sides.reading.opened("candidate", "shop/core.py")
     core.write_text("with relative paths")
     assert not sides.reading.opened("candidate", "shop/core.py")
+    core.unlink()
+    assert not sides.reading.opened("candidate", "shop/core.py")
+    if os.name == "posix":
+        core.symlink_to("removed.py")
+        assert not sides.reading.opened("candidate", "shop/core.py")

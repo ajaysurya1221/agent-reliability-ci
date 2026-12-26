@@ -221,9 +221,16 @@ class Reading:
         """Whether the first launch of this version read its own file of this name, and not one
         that the command wrote in its place, for example with other paths."""
         path = self.copies[arm] / name
-        if path not in self._files or _identity(path) != self._files[path]:
+        before, now = self._files.get(path), _identity(path)
+        if not before or not now:
             return False
-        return (self._records and self._opened(path)) or path in set(self._imports(arm))
+        read = self._records and self._opened(path)
+        if now == before:
+            return read or path in set(self._imports(arm))
+        # The command read the same file, and nothing read it after the last time it was written.
+        found = path.lstat()
+        in_order = self.began[arm] <= found.st_atime_ns < found.st_mtime_ns
+        return read and now[0] == before[0] and in_order
 
     def imported(self, arm: Arm) -> bool:
         """Whether Python left any compiled file, also of its own library."""
