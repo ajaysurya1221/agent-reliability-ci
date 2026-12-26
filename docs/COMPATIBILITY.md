@@ -195,8 +195,9 @@ apply to it too.
   `nohup` the signal is still ignored.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
 - In the script of `sh -c`, the path that takes the place of `{out}` gets quotes if it holds a space or
-  another special character, `{out}` stands once in the script, as an argument or behind `>`, and it is
-  certain that no quote is open there. In all other cases the path goes in as before.
+  another special character, `{out}` stands once in the script, as an argument or behind `>`, the script
+  uses no variable, and it is certain that no quote is open there. In all other cases the path goes in
+  as before. If there are no results then, the message "missing results file" ends with a hint.
 
 `arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
 some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
