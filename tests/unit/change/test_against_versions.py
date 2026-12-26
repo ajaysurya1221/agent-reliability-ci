@@ -5,8 +5,9 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import time
 from collections.abc import Callable, Mapping, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -201,6 +202,76 @@ def test_restore_after_the_agent_closed_folders(repo: Repo, tmp_path: Path, mode
     assert (copy.path / "src/shop").stat().st_mode == modes
 
 
+@pytest.mark.skipif(os.name == "nt", reason="there st_ctime is the time of creation")
+@pytest.mark.parametrize("wait", [0, 10 * 10**9])
+def test_restore_sees_an_edit_with_the_old_size_and_time(
+    repo: Repo, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wait: int
+) -> None:
+    """As cp -p from a file of the last round does it. Git alone would leave it."""
+    _, _, copy = new_copy(repo, tmp_path)
+    before, prompt = content(copy.path), copy.path / "prompts/system.txt"
+    now = time.time_ns() + wait
+    monkeypatch.setattr("arci.change_versions.time.time_ns", lambda: now)
+    copy.restore()
+    assert (prompt in copy.seen) == bool(wait)
+    for _ in range(2):
+        found = prompt.stat()
+        while wait and prompt.stat().st_ctime_ns == found.st_ctime_ns:
+            prompt.touch()  # until the clock of the file system moves on
+        prompt.write_text("9" * (found.st_size - 1) + "\n")
+        prompt.chmod(0o600)
+        os.utime(prompt, ns=(found.st_atime_ns, found.st_mtime_ns))
+        copy.restore()
+        assert content(copy.path) == before
+        assert prompt.stat().st_mode == found.st_mode
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs POSIX permissions")
+def test_restore_changes_permissions_and_not_the_time(repo: Repo, tmp_path: Path) -> None:
+    """An agent can take its own answers for new if they are younger than the prompt."""
+    _, _, copy = new_copy(repo, tmp_path)
+    prompt, users = copy.path / "prompts/system.txt", tmp_path / "users.txt"
+    before = prompt.stat()
+    for mode in (0o600, 0):
+        prompt.chmod(mode)
+        copy.restore()
+        found = prompt.stat()
+        assert (found.st_mode, found.st_mtime_ns) == (before.st_mode, before.st_mtime_ns)
+        assert found.st_ino == before.st_ino
+    users.write_bytes(prompt.read_bytes())
+    users.chmod(0o600)
+    prompt.unlink()
+    prompt.hardlink_to(users)
+    copy.restore()
+    assert prompt.stat().st_mode == before.st_mode
+    assert users.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows allows no such name")
+def test_a_backslash_in_the_name_of_a_file(repo: Repo, tmp_path: Path) -> None:
+    user, _, copy = new_copy(repo, tmp_path)
+    (copy.path / "prompts/a\\b.txt").touch()  # the branch can have removed it
+    text = f"'{user.top}/prompts/a\\b.txt'"
+    assert [path for _, path in own_paths(text, user, [copy.path])] == ["prompts/a\\b.txt"]
+
+
+def test_a_path_in_a_worktree(repo: Repo, tmp_path: Path) -> None:
+    user = reader(repo)
+    assert user.main_checkout is None and user.place(str(tmp_path)) is None
+    main, repo.path = user.top, repo.path / ".trees/side"
+    repo.monkeypatch.chdir(main)
+    subprocess.run(["git", "worktree", "add", "-q", "-b", "side", str(repo.path)], check=True)
+    repo.monkeypatch.chdir(repo.path)
+    user = reader(repo)
+    inner = PurePosixPath("src/shop")
+    assert user.main_checkout == main and user.top != main
+    assert user.place(str(main / inner)) == (main, inner)
+    assert user.place(str(user.top / inner)) == (user.top, inner)  # and not .trees/side/src/shop
+    subprocess.run(["git", "config", "core.bare", "true"], cwd=main, check=True)
+    user = reader(repo)  # a bare repository in .git, and other files of the user around it
+    assert user.main_checkout is None and user.place(str(main / inner)) is None
+
+
 def test_every_file_has_a_second_of_its_own(repo: Repo, tmp_path: Path) -> None:
     """A test that copies one fixture after the other to the same place keeps their times. Python
     takes two modules with one path, size and second for the same."""
@@ -216,17 +287,30 @@ def test_every_file_has_a_second_of_its_own(repo: Repo, tmp_path: Path) -> None:
         ("TOP/prompts/*.txt", "prompts"),
         ("TOP/prompts/{name}.txt", "prompts"),
         ("[TOP/prompts]", "prompts"),
+        ("TOP/prompts\0", "prompts"),  # as git ls-files -z prints it
         ("-ITOP/src", "src"),
         ("file://TOP/src", "src"),
         ("https://example.invalidTOP/src", None),  # in a repository at /app
         ("../aTOP/src", None),
         ("TOP-old/src", None),
         ("TOP/cache", None),
+        ('{"run": "PYTHONPATH=\\"TOP/src\\" python"}', "src"),
+        ('"Read TOP/prompts\\nThen answer"', "prompts"),
+        ("cwd: ~/shop/src", "src"),
+        ("$HOME/shop/src:$PATH", "src"),
+        ("${HOME}/shop/prompts/system.txt", "prompts/system.txt"),
+        ("${env:HOME}/shop/src", "src"),
+        ("a~/shop/src", None),
+        ("~/shopping", None),
+        ("~/shop/cache", None),
     ],
 )
 def test_paths_in_a_text(repo: Repo, tmp_path: Path, text: str, found: str | None) -> None:
     user, _, copy = new_copy(repo, tmp_path)
+    repo.monkeypatch.setenv("HOME", str(tmp_path.resolve()))
     text = text.replace("TOP", str(user.top))
+    if "HOME" in text or "~" in text:
+        text = text.replace("/shop/", f"{os.sep}shop/")
     assert [path for _, path in own_paths(text, user, [copy.path])] == ([found] if found else [])
     every = [path for _, path in own_paths(text, user, [copy.path], untracked=True)]
     assert every == (["cache"] if text.endswith("cache") else [found] if found else [])
@@ -476,6 +560,8 @@ def test_mirror_a_file_with_the_same_size_and_times(tmp_path: Path) -> None:
     mirror(source, target, seen)
     before = (target / "a").stat()
     (target / "a").write_text("new")
+    while os.name == "posix" and (target / "a").stat().st_ctime_ns == before.st_ctime_ns:
+        (target / "a").touch()  # until the clock of the file system moves on
     os.utime(target / "a", ns=(before.st_atime_ns, before.st_mtime_ns))
     mirror(source, target, seen)
     assert (target / "a").read_text() == "old"
