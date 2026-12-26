@@ -35,6 +35,7 @@ from arci import centered, centered_v2
 from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change_budget import Budget, BudgetTracker
+from arci.change_command import fill_out
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
     DEFAULT_PASS_BELOW,
@@ -682,7 +683,7 @@ class Campaign:
         reader = FOREIGN_READERS.get(self.fmt)
         suffix = reader.suffix if reader else {"junit": "xml"}.get(self.fmt, self.fmt)
         path = directory / f"{arm}.{suffix}"
-        argv = [arg.replace("{out}", str(path)) for arg in self.commands[arm]]
+        argv = fill_out(self.commands[arm], str(path))
         label = f"{directory.name}/{arm}"
         with _directory(directory) as fd:
             try:
