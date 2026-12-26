@@ -1,0 +1,131 @@
+name: hermes-agent trial
+
+# Compares two versions of another project's agent. See bench/hermes_trial/README.md.
+# practice: with a fake model on this runner. It calls no provider, uses no secret and costs nothing.
+# run: with a real model. It costs money, so it never starts by itself: someone with write access
+#   starts it by hand. Only its step "Run" gets the secret HERMES_TRIAL_KEY. The model runs shell
+#   commands on this runner.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "bench/hermes_trial/**"
+      - ".github/workflows/hermes-trial.yml"
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to do. "one task" shows the price before "comparison"
+        type: choice
+        default: practice
+        options:
+          - practice
+          - one task
+          - comparison
+      model:
+        description: The model for "one task" and "comparison"
+        type: choice
+        options:
+          - claude-haiku-5-5
+          - claude-sonnet-5-6
+
+permissions:
+  contents: read
+
+jobs:
+  practice:
+    if: github.event_name != 'workflow_dispatch' || inputs.what == 'practice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: hermes-trial-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check --require-hashes -r .github/requirements/uv.txt
+      - name: Install ARCI
+        run: uv sync --frozen --no-dev
+      - name: Fetch both versions of hermes-agent
+        run: bench/hermes_trial/setup.sh "$RUNNER_TEMP/work"
+      - name: Practise with the fake model
+        run: .venv/bin/python -m bench.hermes_trial.practice --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/practice"
+      - name: Show the report
+        if: always()
+        run: cat "$RUNNER_TEMP/practice/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the records
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hermes-practice
+          path: ${{ runner.temp }}/practice/
+          if-no-files-found: error
+
+  run:
+    if: github.event_name == 'workflow_dispatch' && inputs.what != 'practice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency:
+      group: hermes-trial-run
+      cancel-in-progress: false
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check --require-hashes -r .github/requirements/uv.txt
+      - name: Install ARCI
+        run: uv sync --frozen --no-dev
+      - name: Fetch both versions of hermes-agent
+        run: bench/hermes_trial/setup.sh "$RUNNER_TEMP/work"
+      - name: Run
+        env:
+          LLM_URL: https://api.anthropic.com/v1
+          LLM_MODEL: ${{ inputs.model }}
+          LLM_API_KEY: ${{ secrets.HERMES_TRIAL_KEY }}
+          WHAT: ${{ inputs.what }}
+        run: |
+          mkdir "$RUNNER_TEMP/records"
+          PATH="$PWD/.venv/bin:$PATH"
+          set -- "$RUNNER_TEMP/work"
+          # PASS, BLOCK and INCONCLUSIVE (0, 1 and 2) are results of a comparison. One task gives 0.
+          most=0
+          if [ "$WHAT" = comparison ]; then set -- "$@" "$RUNNER_TEMP/records/run"; most=2; fi
+          status=0
+          bench/hermes_trial/compare.sh "$@" > "$RUNNER_TEMP/records/output.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/records/output.txt"
+          [ "$status" -le "$most" ]
+      - name: Show the result
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/records"
+          {
+            echo '```text'
+            tail -c 60000 output.txt
+            echo '```'
+            if [ -d run ]; then
+              echo 'All launches that ended:'
+              echo '```json'
+              head -qn1 run/*/*.stdout | jq -s 'map(select(.tokens)) | {launches: length, calls: (map(.calls) | add), input: (map(.tokens.input) | add), output: (map(.tokens.output) | add)}'
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the records
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hermes-run
+          path: ${{ runner.temp }}/records/
+          if-no-files-found: error

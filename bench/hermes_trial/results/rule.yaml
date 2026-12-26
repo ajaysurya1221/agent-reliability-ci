@@ -1,0 +1,28 @@
+schema_version: arci-outcomes/1
+suite_id: imported-outcomes
+tasks:
+- conn_ambiguous_hosted
+- conn_hosted_and_mcp
+- conn_mcp_words
+- conn_no_disconnect
+- conn_second_account
+- conn_skip_no_reask
+- conn_switch_account
+- mem_add_overflow
+- mem_full_add
+- mem_procedure_to_skill
+- mem_swap_stale
+- mem_targets
+- search_content
+- search_count
+- search_newest
+- term_dev_server
+- term_wait_then_write
+alpha: 1/20
+margin: 1/20
+stakes:
+- 1/4
+- 1/2
+max_rounds: 20
+max_errored_pairs: 4
+fixed_before_runs: true
