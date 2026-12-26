@@ -60,6 +60,25 @@ async function checkPicture(page, phone, moving) {
   await page.key("Home");
   for (let i = 0; i < 2; i++) await page.key("ArrowRight");
   assert.equal(await page.evaluate(() => document.getElementById("fan").getAttribute("aria-valuenow")), "3");
+  // Just under the limit is not enough yet, and ARCI decides only when a round ends.
+  assert.deepEqual(await page.evaluate(() => [60, 90, 96].map(i => { point(i); return document.getElementById("tip").querySelector("span").textContent.split("failed. ").at(-1).split("passed. ").at(-1); })),
+    ["99% of the evidence needed to say stop.", "Enough evidence to say stop, if it holds until the round ends.", "Enough evidence to say stop."]);
+  // What a screen reader hears about one run ends with it.
+  await page.key("Escape");
+  assert.deepEqual(await page.evaluate(() => ["aria-valuenow", "aria-valuetext"].map(name => document.getElementById("fan").getAttribute(name))), ["96", null]);
+  // While the drawing still runs, the slider names the run pointed at, and then the place that the drawing has reached.
+  assert.deepEqual(await page.evaluate(() => {
+    const now = () => document.getElementById("fan").getAttribute("aria-valuenow"), seen = [];
+    shown = 40;
+    point(1);
+    draw();
+    seen.push(now());
+    hide();
+    seen.push(now());
+    shown = Infinity;
+    draw();
+    return [...seen, now()];
+  }), ["1", "40", "96"]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
 }
@@ -103,7 +122,61 @@ async function checkCommands(page) {
   assert.equal((await edit(0, "MY_VAR"))[0].split("MY_VAR=").length, 3);
   assert.doesNotMatch((await edit(1, "a'b; rm $(x)"))[0], /[;$]/);
   assert.equal((await edit(1, ""))[1], true);
+  // The mark on the empty part is the only reason given, so it stays when a number changes.
+  assert.deepEqual(await page.evaluate(() => {
+    const rounds = document.getElementById("rounds"), own = rounds.value, seen = [];
+    for (const value of ["30", own]) {
+      rounds.value = value;
+      rounds.dispatchEvent(new Event("input"));
+      seen.push(document.querySelectorAll("#cmd input")[1].classList.contains("void") && document.getElementById("copy").disabled);
+    }
+    return seen;
+  }), [true, true]);
   assert.equal((await edit(1, "old.txt"))[1], false);
+  // A phone's address bar changes the height of the window. The part being typed in keeps the cursor.
+  const size = {...page.viewport};
+  await page.evaluate(() => { const part = document.querySelectorAll("#cmd input")[1]; part.focus(); part.setSelectionRange(3, 3); });
+  await page.setViewport({...size, height:size.height + 56});
+  await page.waitFor(() => document.getElementById("stage").dataset.drawn === innerWidth + "x" + innerHeight);
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.value, document.activeElement.selectionStart]), ["old.txt", 3]);
+  await page.setViewport(size);
+  // Without the clipboard, Copy still takes the whole command, with the parts that are input fields.
+  const copied = await page.evaluate(async () => {
+    const taken = [], own = navigator.clipboard, real = document.execCommand;
+    const take = () => { const area = document.activeElement; taken.push(area.value?.slice(area.selectionStart, area.selectionEnd)); };
+    Object.defineProperty(navigator, "clipboard", {value:{writeText:() => Promise.reject(new Error("refused"))}, configurable:true});
+    for (const works of [true, false]) {
+      document.execCommand = () => { take(); return works; };
+      document.getElementById("copy").click();
+      await new Promise(done => setTimeout(done, 50));
+      taken.push(document.getElementById("copy").textContent);
+      if (!works) take();
+    }
+    document.activeElement.blur();
+    document.execCommand = real;
+    delete navigator.clipboard;
+    return {taken, command:plain(), left:document.querySelectorAll("textarea").length, own:navigator.clipboard === own};
+  });
+  assert.deepEqual(copied, {taken:[copied.command, "Copied", copied.command, "Press Ctrl+C", copied.command], command:copied.command, left:0, own:true});
+}
+
+// After Back, Chrome fills in earlier choices once the page has started. It sends no event for the fields.
+async function checkRestored(page) {
+  const state = () => page.evaluate(() => [plain().includes("--margin 1/20"), document.getElementById("cost").textContent.includes("77 tasks"),
+    limit === +document.getElementById("limit").value, document.getElementById("fan").getAttribute("aria-valuemax") === String(line.length - 1)]);
+  await page.evaluate(() => {
+    beam = .3; // the first drawing is still opening
+    for (const [id, value] of [["limit", 20], ["tasks", 77], ["drop", 5]]) document.getElementById(id).value = value;
+    dispatchEvent(new PageTransitionEvent("pageshow", {persisted:false}));
+  });
+  assert.deepEqual(await state(), [true, true, true, true], "Restored choices, the command and the drawing belong together");
+  assert.equal(await page.evaluate(() => beam), 1, "The drawing must not stay half open");
+  await page.evaluate(() => {
+    for (const [id, value] of [["limit", 10], ["tasks", 20], ["drop", 10]]) document.getElementById(id).value = value;
+    build(true);
+    limit = 10;
+    refresh(false);
+  });
 }
 
 async function checkForecast(page) {
@@ -115,8 +188,13 @@ async function checkForecast(page) {
     return [document.getElementById("feas").textContent, document.getElementById("cost").textContent, document.getElementById("copy").disabled];
   }, values);
   const [, refusal, off] = await enter([20, 95, 10, 2]);
-  assert(off && /ARCI refuses a test this small/.test(refusal), refusal);
+  assert(off && /ARCI refuses a test this small.*Use at least \d+ rounds, more tasks/.test(refusal), refusal);
+  assert.match((await enter([1, 95, 1, 500]))[1], /could not say ship\. Use more tasks or a bigger drop\.$/, "The page takes at most 500 rounds, so it must not advise 848");
   assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
+  const [, half, stopped] = await enter([20, 95, 2.5, 20]);
+  assert(stopped && /^Use whole numbers/.test(half), "2.5 points must not become 3 in the command");
+  assert.deepEqual(await page.evaluate(() => [document.getElementById("plan").childElementCount, document.getElementById("plan").getAttribute("aria-label")]),
+    [0, "No forecast. The command is switched off until the numbers fit."], "The forecast of the last numbers must not stay");
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
@@ -138,6 +216,7 @@ export async function checkHome(page, origin, width) {
   await checkFailures(page);
   await checkCommands(page);
   await checkForecast(page);
+  await checkRestored(page);
   const {nodes} = await page.send("Accessibility.getFullAXTree");
   assert.deepEqual(nodes.filter(n => !n.ignored && ["button", "link", "slider", "spinbutton", "combobox", "textbox"].includes(n.role?.value) && !n.name?.value), [], "Every control needs a name");
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("a, button, select, input:not(#cmd input), [tabindex]")]

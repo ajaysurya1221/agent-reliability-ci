@@ -256,6 +256,16 @@ arci compare old.jsonl new.jsonl</code></pre>
 <p>You can also <a href="/compare/">open the two files in your browser</a>. They stay on your computer.</p>
 <p>ARCI’s care has a price: it misses more real gains. In 1,000 made-up comparisons with 60 graded tests and a true gain of 20 points, it named the winner ${price[0]} times, a simple script ${price[1]} times.</p>
 </div></section>
+<section class="detail" id="earlier-work">
+<div><h2>Earlier work</h2></div>
+<div><p>We are not the first to count missing results both ways.</p>
+<ul>
+<li><a href="https://doi.org/10.1145/1277741.1277806">Moffat, Webber and Zobel (2007)</a> compared search engines in pairs. They showed how many pairs are clearly apart, and how many still are if every missing judgment goes against the better one.</li>
+<li><a href="https://github.com/raj200501/noise-floor/blob/1c11d97f7ed8828fb57d2932c1db6381148f9a7e/docs/leaderboards/tb2.md">noise-floor</a> compared the Terminal-Bench 2.0 submissions that are next to each other in its ranking, 65 pairs. It counts every run that ended in an error or a timeout both ways, even if the run has a grade. Two pairs had a clear winner. With those runs counted both ways and luck included, neither does.</li>
+<li><a href="https://github.com/h-a-forster/trialnoise/blob/486d760bcc6fb53034de441f214e915a3c0f2637/REPORT.md#infrastructure-errors">trialnoise</a> found before us that runs without a grade are rare but uneven on this leaderboard.</li>
+</ul>
+<p>This page adds the count over all ${n(saved.pairs)} pairs. It leaves open only the runs without a grade.</p>
+</div></section>
 <section class="detail" id="data">
 <div><h2>Count it again, or cite it</h2></div>
 <div><p>The grades come from the <a href="${dataset}">public Terminal-Bench 2.0 leaderboard</a> (Apache-2.0). Two programs count the pairs separately, one in Python and one in JavaScript, and this page is only built when they agree on every pair. To run the first one, clone <a href="${github}">the repository</a>, install it with <code>pip install .</code> and run:</p>

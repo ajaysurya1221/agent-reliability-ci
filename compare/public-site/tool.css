@@ -396,7 +396,12 @@ dialog p { margin: 12px 0; }
   #switchPrint h3:first-child { border-top: 3pt solid; padding-top: 12pt; font-size: 16pt; }
   #switchPrint h3:nth-of-type(4) { break-before: page; }
   #switchPrint :is(p, code) { margin: 4pt 0; break-inside: avoid; overflow-wrap: anywhere; font-size: 10pt; }
-  body:has(#landing:not([hidden])) :is(#printout, #switchPrint) { display: none !important; }
+  body:has(#landing:not([hidden]), #plan:not([hidden])) :is(#printout, #switchPrint) { display: none !important; }
+  body:has(#plan:not([hidden])) #main { display: block !important; padding: 0; min-height: 0; }
+  #main:has(#plan:not([hidden])) > *:not(#plan) { display: none !important; }
+  #plan { print-color-adjust: exact; padding: 0 2px; } /* room for the outlines at the edge of the paper */
+  #rk-report { max-height: none; }
+  #rk-selection, label:has(> #sw-group) { display: none; } /* names from a visitor's own files */
   body:has(#landing:not([hidden])) :is(#main, #landing) { display: block !important; padding: 0; min-height: 0; }
   #main:has(#landing:not([hidden])) > *:not(#landing), #landing .s-shell > *:not(#memo), #memo > *:not(#paper) { display: none !important; }
   #memo, #paper { max-width: none; padding: 0; margin: 0; border: 0; }

@@ -1180,13 +1180,15 @@ const ArciCompare = (() => {
   }
   const compare = (files, options) => describe(prepare(files, options));
 
+  // Runs of one test with a different task or check. Neither side can be compared then.
+  const differs = test => !!(test.old.missing["different check"] || test.new.missing["different check"]);
   // The runs that count as JSONL texts for the view of single tasks. Scores have no such view.
   function rows(table) {
     if (table.old.grade !== "pass") return null;
     const tests = new Map(table.tests.map(test => [test.name, test]));
     return ["old", "new"].map((label, i) => table[label].runs.filter(one => {
       const test = tests.get(one.test);
-      return test && !test[label].missing["different check"] && (one.grade !== null || one.why === "crashed") &&
+      return test && !differs(test) && (one.grade !== null || one.why === "crashed") &&
         (table.runs === null || one.number <= table.runs[i]);
     }).map(one => JSON.stringify({task_id: one.test, round: one.number,
       outcome: one.grade === null ? "error" : one.grade ? "pass" : "fail"})).join("\n"));
@@ -1205,7 +1207,7 @@ const ArciCompare = (() => {
     Object.entries(fields).every(([key, check]) => check(get(value, key)));
   const isAnswer = value => shape({answer: word => ["better", "worse", "cannot tell"].includes(word),
     change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))})(value) &&
-    value.answer === (value.range?.[0] > 0 ? "better" : value.range?.[1] < 0 ? "worse" : "cannot tell");
+    value.answer === (value.range?.[0] > 100 * TOUCH ? "better" : value.range?.[1] < -100 * TOUCH ? "worse" : "cannot tell");
   const isSide = shape({name: maybe(isText)});
   const isDocument = shape({
     old: isSide, new: isSide,
@@ -1247,5 +1249,5 @@ const ArciCompare = (() => {
     return [...new Set(names)];
   }
 
-  return {Refusal, compare, describe, limits: {maxBytes: MAX_BYTES}, load, lower, prepare, rangeText, rows};
+  return {Refusal, compare, describe, differs, limits: {maxBytes: MAX_BYTES}, load, lower, prepare, rangeText, rows};
 })();

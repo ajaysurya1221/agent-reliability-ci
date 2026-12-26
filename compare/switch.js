@@ -155,7 +155,10 @@ const ArciSwitch = (() => {
       tasks: totals ? String(totals[index].trials / comparison.roundCount) : '' };
     for (const key of keys) el(key).value = initial[key] ?? '';
     el('tasks').readOnly = !!totals;
+    verified = null;
   }
+  let verified = null; // the cap that the reader checked, and the test that it was checked for
+  const test = plan => plan.command + " " + plan.target;
 
   function showPolicy() {
     text('step', '');
@@ -163,6 +166,7 @@ const ArciSwitch = (() => {
     const {plan, caps} = planning;
     planning.step = SwitchPlans.policy(plan, caps, Number(el('cap').value));
     if (planning.step) el('step').append(node('p', SwitchPlans.instructions), ArciShare.command(planning.step));
+    verified = {test: test(plan), cap: el('cap').value};
   }
 
   function planTest() {
@@ -179,7 +183,7 @@ const ArciSwitch = (() => {
     const suggestion = SwitchPlans.suggest(row.breakEven, row.gridLimit);
     const fields = Object.fromEntries(keys.map(key => [key, el(key).value]));
     const advice = suggestion.error || `Suggested BLOCK ${suggestion.block} and PASS ${suggestion.pass} points. PASS rounds down to the half-point grid. BLOCK starts at half that limit, rounded down. Choose stricter limits if needed.`;
-    text('threshold', 'This group alone, including its share of fixed costs. ' + threshold(row) + ' ' + advice);
+    text('threshold', 'Group ' + (index + 1) + ' alone, including its share of fixed costs. ' + threshold(row) + ' ' + advice);
     el('suggest').hidden = !!suggestion.error;
     el('suggest').onclick = () => {
       if (suggestion.error) return;
@@ -205,6 +209,12 @@ const ArciSwitch = (() => {
       }
     }
     el('plan').classList.toggle('sw-warn', Boolean(planning && plan.error) || plan.affordable === 0);
+    // A decision date or a price does not change the test, so the cap that was checked for it stays.
+    if (planning && verified?.test === test(plan) &&
+        [...el('cap').options].some(option => option.value === verified.cap && !option.disabled)) {
+      el('cap').value = verified.cap;
+      showPolicy();
+    }
   }
 
   function update() {

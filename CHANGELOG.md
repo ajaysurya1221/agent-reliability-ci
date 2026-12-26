@@ -21,6 +21,9 @@
   changes. ARCI Compare prints the same words.
 - ARCI Compare says plainly which grades are missing. ARCI Switch rounds rates to two decimals,
   unless that would hide a difference or a last failure.
+- On the website, updating an unchanged answer keeps what was typed, Plan prints its own page, and
+  the command on the home page refuses numbers that are not whole and fits the form again after Back.
+  The page on missing grades names earlier work that counted missing results both ways.
 - `arci --help` says in plain words what `logs`, `preflight`, `plan`, `check-change`, `verdict` and
   `verdict-rule` are for. The note above the tables of `arci plan change` says which columns give a
   round.

@@ -68,6 +68,11 @@ const words = [
   ["' more / month' : ' saved / month'", "' more a month' : ' a month in projected savings'"],
   ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
 ];
+const excerpt = (file, start, end) => {
+  const text = read(file), at = text.indexOf(start);
+  assert(at > 0 && text.indexOf(end, at) > at, "Expected this part in " + file + ": " + start.trim());
+  return text.slice(at, text.indexOf(end, at));
+};
 // The answer for saved results: the same hooks that ../app.js and ../share.js carry.
 const opinion = [
   ["// User-supplied strings go through text nodes.", read("../second-opinion.js") + read("../second-opinion-view.js") + "// User-supplied strings go through text nodes."],
@@ -85,18 +90,22 @@ const opinion = [
   ["  function summary({comparison: c, record: r, local, counts}) {\n",
     "  function summary({comparison: c, record: r, local, counts, answer}) {\n    if (local && answer) return ArciOpinion.summary(answer);\n"],
   ['"Observed differences alone do not establish a regression."', '"A single task can change by luck."'],
-  ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n  ArciOpinion.init(activate);\n"],
+  ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n" + excerpt("../app.js", "  // The same tasks again", "  function demo(")],
+  ["  function shortcut() {\n    const fragment = location.hash.slice(1);\n    if (fragment === \"main\") return;\n",
+    excerpt("../app.js", "  // The skip link only", "    for (const dialog of document.querySelectorAll(\"dialog[open]\")) dialog.close();\n    if (fragment")],
   ["    if (key === \"replay\" && !record) key = \"overview\";\n", "    const asked = key;\n    if (key === \"replay\" && !record) key = \"overview\";\n"],
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
-// These parts of the page's program come from ../app.js and ../switch-brief.js as they are.
-const own = read("../app.js") + read("../switch-brief.js") + "const ArciSwitch = (() => {\n";
+// These parts of the page's program come from the files next to this folder as they are.
+const own = ["app", "switch-brief", "switch", "switch-plans"].map(name => read("../" + name + ".js")).join("");
 const borrowed = [
   ['  const coverage = c =>', '  let comparison, record,'],
   ['  let single = false, ticket = 0;\n', '  ArciOnboarding.init();\n'],
   ['  function demo(focus = true) {\n', '  const go = key =>'],
-  ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n']
+  ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n'],
+  ['  function resetPlan() {\n', '  function update() {\n'],
+  ['  // Economic starting points only.', '  function plan(input, gridLimit) {\n']
 ];
 function borrow(source, [start, end]) {
   const part = text => {
