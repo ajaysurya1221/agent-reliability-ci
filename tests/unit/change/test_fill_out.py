@@ -37,7 +37,8 @@ SCRIPTS = [
     "mkdir -p {out}.d && echo x > {out}",
     "# don't\necho x > {out}",
     "# don't\necho x > '{out}'",
-    "echo a#b\\ #c > /dev/null # it's\necho x > {out}",
+    "true\n  # don't\n\t# don't\necho x > {out} # {out}\ntrue # done $(date)",
+    "echo a#b\\ #c > /dev/null # its\necho x > {out}",
     'cd "$(pwd)" && T="$(date | cat)" && echo x > {out}',
     'A=a.csv; echo "${A%.csv}" ${A%%.*} $((1 + 1)) $# > {out}',
 ]
@@ -57,6 +58,9 @@ UNCLEAR = [
     'N="$(echo a case in point)"; echo x > "{out}"',
     'N="${HOME#\'"\'}"; echo x > "{out}"',
     "N=$'it\\'s'; echo x > \"{out}\"",
+    "N=$\\\n'it\\'s'; echo x > \"{out}\"",
+    'cat <\\\n<E > /dev/null\n5" wide\nE\necho x > "{out}"',
+    '[[ a =~ ^([^ #]+) ]] && echo "a //\nb" > /dev/null; echo x > "{out}"',
 ]
 
 
@@ -67,7 +71,7 @@ UNCLEAR = [
 def test_a_shell_writes_to_the_whole_path(tmp_path: Path, folder: str, script: str) -> None:
     out = tmp_path / folder / "old.csv"
     out.parent.mkdir()
-    shell = "bash" if "//" in script or "$'" in script else "sh"
+    shell = "bash" if any(part in script for part in ("//", "$'", "$\\\n", "[[")) else "sh"
     if shutil.which(shell) is None:
         pytest.skip(f"needs {shell}")
     done = subprocess.run(fill_out([shell, "-c", script], str(out)), cwd=tmp_path, check=False)
@@ -106,6 +110,9 @@ def test_the_script_is_found(command: str) -> None:
         'python -c \'open("{out}", "w")\'',
         "sh run.sh -c {out}",
         "python agent.py --tool bash -c {out}",
+        "python agent.py --tool bash -c 'out={out} round=1'",
+        "python agent.py --tool=/bin/bash -c 'out={out} round=1'",
+        "python agent.py bash -c out={out}",
         "make test OUT={out}",
     ],
 )
