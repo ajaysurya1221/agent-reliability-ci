@@ -74,7 +74,9 @@ when it cannot tell.
    folder itself is the repository. In a worktree, one to the main checkout counts like one to the
    worktree. A path with a line number, as in a recorded error, does not stop a run. Neither does one in
    a comment or a docstring of Python, or the folder itself if it is as short as `/app`, because that
-   can be the address of a page. ARCI cannot see a path that a program puts together.
+   can be the address of a page. ARCI cannot see a path that a program puts together. If the command
+   writes the file again, ARCI stops only if the times show that it was read before the last change and
+   not after.
 3. **Proof.** After every launch ARCI looks at the modules that Python compiled for it. One that came
    from the user's folder, from the other copy or from another checkout is an error, also if Git does
    not track it: both versions would run that one file. A package in an environment, in a repository of
