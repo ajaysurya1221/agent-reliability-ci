@@ -28,8 +28,9 @@
   a `.gitignore`, so that `git add -A` does not pick up the records. A folder that is already there is
   left as it is.
 - In the script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes the
-  place of `{out}` if it needs them. Before, a folder with a space in its path always gave ERROR. The
-  shell split the path, and the test tool could write its results over a file next to the project.
+  place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you had
+  quoted `{out}` yourself. The shell split the path, and the test tool could write its results over a
+  file next to the project. Commands with quotes of your own work as before.
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.
 - `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
