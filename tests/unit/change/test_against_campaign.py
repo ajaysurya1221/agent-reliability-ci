@@ -260,7 +260,9 @@ def test_a_file_that_git_does_not_track(
         "The command asked for data, which is in neither version. If it is an input, add --copy "
         "data. If it is built from your code, build it inside --command. If the command only "
         "writes there or works without it, make the folder first: sh -c 'mkdir -p data && ...'. "
-        "Otherwise read discovery/baseline.stderr for the first error."
+        "If your agent should make it, do not copy it, because both versions would have it: move "
+        "your own one away and start again. Otherwise read discovery/baseline.stderr for the first "
+        "error."
     ) in shown.out
     assert "could not start" not in report(tmp_path / "out", capsys)
 
@@ -680,6 +682,7 @@ HANDS_IN = {
     "copies": """open(sys.argv[1], "xb").write(open("results/latest.csv", "rb").read())\n""",
     "moves": """os.rename("results/latest.csv", sys.argv[1])\n""",
     "converts": """\
+print(open("metrics.json").read())
 head, *rows = open("results/latest.csv").read().splitlines(True)
 open(sys.argv[1], "x").write(head + "".join(reversed(rows)))
 """,
@@ -698,10 +701,12 @@ def test_old_results_in_any_round(
     check = (repo.path / "check.py").read_text()
     repo.write(
         {
-            "check.py": check.replace('sys.argv[1], "x"', '"results/latest.csv", "w"'),
+            "check.py": check.replace('sys.argv[1], "x"', '"results/latest.csv", "w"')
+            + "\nopen('metrics.json', 'w').write('{}')\n",
             "eval.py": STOPS.replace("START", str(start)).replace("SIDES", str(sides))
             + HANDS_IN[how],
             "results/latest.csv": "",
+            "metrics.json": "",
         }
     )
     subprocess.run([sys.executable, "check.py"], cwd=repo.path, check=True)
@@ -718,7 +723,7 @@ def test_old_results_in_any_round(
         line = (
             "The new version read results/latest.csv and did not write it, although an earlier run "
             "did."
-            + " That is fine for a file that only your agent writes."
+            + " That is fine if only your agent writes it, or if it holds the best run so far."
             * (start == 2)
             + " If it holds the results of your evaluation, that stopped early, and these are old "
             f"ones. Then read {where}candidate.stderr for the first error, and remove the file"
@@ -731,18 +736,33 @@ def test_old_results_in_any_round(
 def test_the_agent_no_longer_writes_a_file(
     repo: Repo, tmp_path: Path, name: str, capsys: Capture
 ) -> None:
-    """Only the good version writes it. This is a loss, and nothing stopped early."""
+    """Only the good version writes it, and it names every task. The loss is a BLOCK."""
     check = (repo.path / "check.py").read_text()
+    tasks = "".join(f"# answer[{n}]\n" for n in range(1, 21))
     writes = (
         f"\nif 'fail' not in open({name!r}).read() + rows:\n    open({name!r}, 'a').write('# 1')\n"
     )
-    repo.write({"check.py": check + writes, name: "# answer[1]\n"})
+    repo.write({"check.py": check + writes, name: tasks})
     repo.commit("Keep the best run")
     repo.git("branch", "-f", "main")
     repo.write({"prompts/system.txt": WORSE})
     assert run(tmp_path / "out") == 1
     said = f"The new version read {name} and did not write it" in capsys.readouterr().out
     assert said == (not name.endswith(".py"))
+
+
+def test_a_line_about_a_copied_file(repo: Repo, tmp_path: Path, capsys: Capture) -> None:
+    """Both versions have the file. Its folder is in neither version as a whole."""
+    check = (repo.path / "check.py").read_text()
+    says = "    else:\n        print(f'answer {n} not found in data/facts.txt')\n"
+    repo.write(
+        {"check.py": check + "\nfor n in range(1, 21):\n    if answer(n):\n        pass\n" + says}
+    )
+    repo.commit("Say which answers are missing")
+    repo.git("branch", "-f", "main")
+    repo.write({"prompts/system.txt": WORSE, "data/facts.txt": "1", "data/more.txt": "2"})
+    assert run(tmp_path / "out", "--copy", "data/facts.txt") == 1
+    assert "The command asked for data" not in capsys.readouterr().out
 
 
 NEEDS = CORE.replace("    return n", "    if n > 15:\n        open('.env').read()\n    return n")

@@ -579,6 +579,7 @@ class Copies:
     _launched: set[Arm] = field(default_factory=set[Arm])
     _unread: set[str] = field(default_factory=set[str])
     _tasks: frozenset[str] = frozenset()
+    _passed: set[str] = field(default_factory=set[str])  # in any launch of the old version
     _said: set[str] = field(default_factory=set[str])  # what is said only once
     _python: bool = False  # the command names a Python, whose imports ARCI expects to see
     _only_old: set[str] = field(default_factory=set[str])  # files that the branch stopped tracking
@@ -1173,7 +1174,8 @@ class Copies:
         side = "old" if arm == "baseline" else "new"
         first = arm not in self._launched
         self._launched.add(arm)
-        same, sure, old = self._reading.old_results(arm, result, first=first)
+        passed = {task for task, outcome in outcomes.items() if outcome == "pass"}
+        same, sure, olds = self._reading.old_results(arm, result, first=first)
         if same:
             near = _relative(same, self._inside)
             text = (
@@ -1186,12 +1188,16 @@ class Copies:
             if sure:
                 raise ValueError(text)
             self._say_once(f"{arm} {same}", text)
-        if old:
+        if olds:
+            whole = [name for name in olds if _names_all(self._copies[arm].path / name, outcomes)]
+            old = (whole or olds)[0]
             near = _relative(old, self._inside)
-            sure = first and _names_all(self._copies[arm].path / old, outcomes)
+            # An agent that does worse may not write the file, and a script may keep the best run.
+            sure = first and bool(whole) and self._passed <= passed
             text = (
                 f"The {side} version read {near} and did not write it, although an earlier run did."
-                + " That is fine for a file that only your agent writes." * (not sure)
+                + " That is fine if only your agent writes it, or if it holds the best run so far."
+                * (not sure)
                 + f" If it holds the results of your evaluation, that stopped early, and these are "
                 f"old ones. Then read {folder.name}/{arm}.stderr for the first error, and remove "
                 f"the file first: sh -c 'rm -f {shlex.quote(near)} && ...'. The command runs in a "
@@ -1200,6 +1206,8 @@ class Copies:
             if sure:
                 raise ValueError(text)
             self._say_once(f"{arm} {old}", text)
+        if arm == "baseline":
+            self._passed |= passed
         error = b"Traceback (most recent call last)" in (folder / f"{arm}.stderr").read_bytes()
         if error:
             self._say_once(
@@ -1335,7 +1343,11 @@ class Copies:
                 for n in (str(copy / name), f"./{near}", near)
             )
             named = re.compile(rf"(?<![\w./-])(\.\.?/)*({names})(?![\w.-])")
-            if any(map(named.search, lines)):
+            # A line about a file that --copy gave both versions names its folder too.
+            given = [shared for shared in self._shared if shared.startswith(entry)]
+            given += [_relative(shared, self._inside) for shared in given]
+            there = re.compile(rf"({'|'.join(map(re.escape, given))})(?![\w.-])")
+            if any(named.search(there.sub("", line) if given else line) for line in lines):
                 return _not_to_copy(self._reading.top, name, near) or (
                     f"The command asked for {near}, which {where}. If it is an "
                     f"input, add --copy {shlex.quote(near)}. If it is built from your code, build "
@@ -1344,7 +1356,6 @@ class Copies:
                     * entry.endswith("/")
                     + " If your agent should make it, do not copy it, because both versions would "
                     "have it: move your own one away and start again."
-                    * (not entry.endswith("/"))
                     + f" Otherwise read {folder.name}/{arm}.stderr for the first error."
                 )
         return None

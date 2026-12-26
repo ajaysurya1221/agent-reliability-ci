@@ -113,7 +113,7 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   any other full path into your repository it prints a line, because both versions share what is there.
   It does not look into the other files of a copied folder, or into a file of 1 MiB or more.
   If the new version fails tasks and its output names an untracked file that it did not find, ARCI
-  prints a line, because that can be the reason. Never copy a file that your agent should make itself.
+  usually prints a line, because that can be the reason. Never copy a file that your agent should make.
   Both versions would have it, and ARCI could not see that the new one no longer makes it.
 - **A file that a tool generates from your code** has to be generated inside `--command`, for example
   with `sh -c 'make schema && python -m pytest ...'`. With `--copy` both versions get the same one, and
@@ -131,10 +131,12 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   use [two checkouts](#two-checkouts).
 - **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
   hand in the results of an earlier run. ARCI looks in every launch for older results in your
-  repository. It stops when they are surely old, and prints a line when they may be, for example after a
-  script converted them. It does not see an older file in another place, such as `/tmp/results.xml`.
-  pytest ends with status 1 when a test fails, and `set -e` then stops the script. So let the test
-  command write to the results path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
+  repository, and stops when a launch surely handed them in. If the script converted them first, ARCI
+  notices this only when an earlier launch wrote the older file, and mostly prints a line. So it notices
+  nothing if the evaluation never worked, for example without an API key. It also does not see an older
+  file in another place, such as `/tmp/results.xml`. pytest ends with status 1 when a test fails, and
+  `set -e` then stops the script. So let the test command write to the results path itself, as the last
+  line, or put `|| [ $? -eq 1 ]` after it.
 - **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
   command itself in `--command`.
 - **A container** that writes into the folder has to run as your own user, for example with

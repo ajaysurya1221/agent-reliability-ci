@@ -104,25 +104,30 @@ when it cannot tell.
 6. **Results of this run.** A script without `set -e` can stop early and then hand in an older results
    file that is in the repository. This can happen in any launch, for example when an API quota ends
    halfway. So after each launch ARCI looks at the files that it did not write.
-   - If the results are the same, byte by byte, as a file that the launch read or moved, ARCI stops in
-     the first launch of a version. Later it stops only if an earlier launch wrote that file, and
-     otherwise prints a line. A command can also compare its results with a file that no launch writes,
-     and one day they are the same.
+   - If the results are the same, byte by byte, as a file that the launch read, or moved to the results
+     path, ARCI stops in the first launch of a version. Later it stops only if an earlier launch wrote
+     that file, and otherwise prints a line. A command can also compare its results with a file that no
+     launch writes, and one day they are the same.
    - A script can convert the older file, and then the bytes differ. ARCI sees this only if the file has
      a name such as `results` or `latest`, is no source file, was written by an earlier launch and only
-     read by this one. In the first launch of the new version ARCI stops if the file names every task.
-     Otherwise it prints a line, because an agent, or a script that keeps the best score, writes some
-     files only now and then.
-   - If a launch printed a Python error and still handed in results, ARCI prints a line.
+     read by this one. In the first launch of the new version ARCI stops if the file names every task
+     and the new version passed every task that the old one had passed. Otherwise it prints a line,
+     because an agent that got worse may not write its file, and a script may keep its best run there.
+   - If a launch printed a Python traceback to stderr and still handed in results, ARCI prints a line.
 
    Each line comes once for each version and file. ARCI does not see older results outside the
-   repository, or a script that changes the older file in place. If the temporary folder does not record
-   access times, ARCI sees only the Python error, and says so.
+   repository, results that every launch only read and converted, or a script that changes the older file
+   in place, or moves it to another name and then copies it. If the temporary folder does not record
+   access times, ARCI sees only such a traceback, and says so. It can also stop a correct script: one
+   that keeps its best run in the format of the results, or one that writes a table only when its text
+   changes. Such a script has to remove the file first.
 7. **A file that only the new version needs.** If the new version fails tasks in its first launch, and
    its output names an untracked file that it did not find, ARCI prints a line that names the file and
    `--copy`, and goes on. It cannot tell a missing input from a file that the agent should have made.
    The old version may have missed the file too: pytest does not show what a passed test printed. ARCI
-   leaves out what the old version made itself in its first launch.
+   leaves out what the old version made in its first launch and left there. If Git tracks nothing in a
+   folder, ARCI looks only at the folder as a whole. Once a version has made it, there is no line about
+   a file in it.
 
 ## Alternatives
 
