@@ -155,19 +155,19 @@ website](https://github.com/harbor-framework/terminal-bench-docs/blob/0e45024155
 counts a run without a grade as a fail after an agent timeout, a grader timeout, a permission error,
 a missing reward file or an agent that exits with an error. It leaves out a run with any other
 error. Of the 659 missing grades, that leaves out 476. 1,336 pairs then have a clear winner, and the
-runs that are left out could undo 98 of them, 1 in 14. With this rule and without the three
-submissions above, it is 37 of 1,208, 1 in 33.
+runs that are left out could undo 98 of them, 1 in 14, again each pair on its own. With this rule
+and without the three submissions above, it is 37 of 1,208, 1 in 33.
 
 The rule was checked against [the scores of 16 July
 2026](https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0),
-saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). Each score was computed
-from all runs of a submission in the public data. For 51 of the 75 submissions the rule gives
-exactly the score and the standard error of a row. For 6 of them neither side has a standard error,
-so only the score is compared. The others fit no row. For 28 submissions the score changes if every
-missing grade counts as a fail instead. With the rule 18 of these fit a row. With every missing
-grade as a fail none does. I added this part on 26 December 2026. Before, this page said only that a
-benchmark can have its own rule. The current version of Terminal-Bench counts a run with an error as
-zero.
+saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). It was applied to all
+runs of each submission in the public data, and the results were compared with the rows. For 51 of
+the 75 submissions the rule gives exactly the score and the standard error of a row. For 6 of them
+neither side has a standard error, so only the score is compared. The others fit no row. For 28
+submissions the score changes if every missing grade counts as a fail instead. With the rule 18 of
+these fit a row. With every missing grade as a fail none does. I added this part on 26 December
+2026. Before, this page said only that a benchmark can have its own rule. The current version of
+Terminal-Bench counts a run with an error as zero.
 
 ## What was seen before, and what changed on the way
 

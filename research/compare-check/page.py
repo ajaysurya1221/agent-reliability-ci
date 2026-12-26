@@ -471,11 +471,11 @@ tests. Here the same rule describes 2,016 pairs that share submissions.
 after an agent timeout, a grader timeout, a permission error, a missing reward file or an agent that
 exits with an error. It leaves out a run with any other error. Of the {pairs["runs without a grade"]} missing grades,
 that leaves out {pairs["website's rule, runs left out"]}. {pairs["website's rule, settled"]:,} pairs then have a clear winner, and the runs that are left out could undo
-{pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}. With this rule and without the three submissions above, it is {pairs["website's rule without the over a tenth, could be undone"]} of {pairs["website's rule without the over a tenth, settled"]:,}, 1 in {round(pairs["website's rule without the over a tenth, settled"] / pairs["website's rule without the over a tenth, could be undone"])}.
+{pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}, again each pair on its own. With this rule and without the three submissions above, it is {pairs["website's rule without the over a tenth, could be undone"]} of {pairs["website's rule without the over a tenth, settled"]:,}, 1 in {round(pairs["website's rule without the over a tenth, settled"] / pairs["website's rule without the over a tenth, could be undone"])}.
 
 The rule was checked against [the scores of 16 July 2026]({ARCHIVE}), saved in
-[a table]({RESEARCH}/{SHOWN.name}). Each score was computed from all runs of a submission in the public
-data. For {pairs["website, shown score rebuilt"]} of the {pairs["website, submissions"]} submissions the rule gives exactly the score and the standard error of a row. For
+[a table]({RESEARCH}/{SHOWN.name}). It was applied to all runs of each submission in the
+public data, and the results were compared with the rows. For {pairs["website, shown score rebuilt"]} of the {pairs["website, submissions"]} submissions the rule gives exactly the score and the standard error of a row. For
 {pairs["website, of these, no standard error"]} of them neither side has a standard error, so only the score is compared. The others fit no row.
 For {pairs["website, missing as a fail gives another score"]} submissions the score changes if every missing grade counts as a fail instead. With the
 rule {pairs["website, of these, shown score rebuilt"]} of these fit a row. With every missing grade as a fail {none_shown} does. I added this part on

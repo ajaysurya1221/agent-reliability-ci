@@ -10,7 +10,7 @@ import {footer, github, header, maintainer, origin, read, theme} from "./shell.m
 export const route = "/research/missing-grades/";
 export const headline = "Missing grades could undo 1 in 9 clear Terminal-Bench wins";
 export const title = headline + " | ARCI";
-export const description = "Just 2.3% of the runs we counted in 64 Terminal-Bench submissions have no grade. In 146 of 1,330 clear wins, they could undo the lead. See all 2,016 pairs.";
+export const description = "Just 2.3% of the runs we counted in 64 Terminal-Bench submissions have no grade. They could make the lead unclear in 146 of 1,330 clear wins. See all 2,016 pairs.";
 export const imageAlt = "1,330 pairs of public Terminal-Bench submissions with a clear winner, one dot each. In 146 of them, marked red, the missing grades could undo the win.";
 export const dataset = "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1";
 const file = path => new URL("../../" + path, import.meta.url);
@@ -294,7 +294,7 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 <section class="detail" id="leaderboard">
 <div><h2>What does the leaderboard do?</h2></div>
 <div><p>It leaves most of these runs out. <a href="${rule}">The rule is in the public code of its website</a>. After an agent timeout, a grader timeout and three other errors, a run without a grade counts as a fail. After any other error, the run does not count at all. Of the ${total} gaps here, that makes ${total - left} fails and leaves out ${left}.</p>
-<p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14. If we also leave out the three submissions with the most gaps, it is ${saved["website's rule without the over a tenth, could be undone"]} of ${n(saved["website's rule without the over a tenth, settled"])}, 1&nbsp;in&nbsp;33. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
+<p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14, again each pair on its own. If we also leave out the three submissions with the most gaps, it is ${saved["website's rule without the over a tenth, could be undone"]} of ${n(saved["website's rule without the over a tenth, settled"])}, 1&nbsp;in&nbsp;33. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
 <p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. The rule counts ${board[0].counted} of the ${board[0].runs} runs of the first one, and ${board[1].counted} of all ${board[1].runs} runs of the second one. With every gap as a fail, all these runs give ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one is slightly ahead. The rule can be fair here: in all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded. But the table does not show how many runs were left out.</p>
 <h3>How we checked the rule</h3>
 <p>We used the rule to compute a score for each of the ${saved["website, submissions"]} submissions in the public data, from all its runs. Then we looked for that score on the leaderboard. ${saved["website, shown score rebuilt"]} submissions fit a row exactly: the score and the standard error are the same. (For ${saved["website, of these, no standard error"]} of them, neither side has a standard error.) For ${saved["website, missing as a fail gives another score"]} submissions, the score changes if every gap counts as a fail instead. With the rule, ${saved["website, of these, shown score rebuilt"]} of these fit a row. With every gap as a fail, none does.</p>
@@ -330,7 +330,7 @@ arci compare jobs/old jobs/new</code></pre>
 <li><a href="https://github.com/raj200501/noise-floor/blob/1c11d97f7ed8828fb57d2932c1db6381148f9a7e/docs/leaderboards/tb2.md">noise-floor</a> compared the Terminal-Bench 2.0 submissions that are next to each other in its ranking, 65 pairs. It counts every run that ended in an error or a timeout both ways, even if the run has a grade. Two pairs had a clear winner. With those runs counted both ways and luck included, neither does.</li>
 <li><a href="https://github.com/h-a-forster/trialnoise/blob/486d760bcc6fb53034de441f214e915a3c0f2637/REPORT.md#infrastructure-errors">trialnoise</a> found before us that runs without a grade are rare but uneven on this leaderboard.</li>
 </ul>
-<p>The last two both write that the leaderboard counts a run without a grade as a fail. The scores that its website showed in July 2026 fit <a href="#leaderboard">the rule above</a> instead.</p>
+<p>The last two both write that the leaderboard counts a run without a grade as a fail. The archived scores support <a href="#leaderboard">the rule above</a> instead.</p>
 <p>This page adds the count over all ${n(saved.pairs)} pairs. It leaves open only the runs without a grade.</p>
 </div></section>
 <section class="detail" id="data">
