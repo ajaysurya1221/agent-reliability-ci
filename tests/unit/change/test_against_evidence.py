@@ -312,7 +312,12 @@ class Sides:
         compiled.touch()
 
     def reads(
-        self, monkeypatch: pytest.MonkeyPatch, arm: Arm, *paths: Path, records: bool = True
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        arm: Arm,
+        *paths: Path,
+        records: bool = True,
+        first: bool = True,
     ) -> None:
         """What the access times would show. test_real_access_times uses the real ones."""
 
@@ -324,7 +329,10 @@ class Sides:
 
         monkeypatch.setattr("arci.change_reading._records_reads", recorded)
         (self.folder / "probe").touch()
-        self.reading.arm(arm)
+        if first:
+            self.reading.arm(arm)
+        else:
+            self.reading.watch(arm)
         monkeypatch.setattr(Reading, "_opened", opened)
 
     def older(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -637,23 +645,63 @@ def test_results_that_the_command_did_not_write(
 ) -> None:
     """A script without set -e copies the committed results after its evaluation stopped early."""
     sides = Sides(tmp_path, ["prompt.txt"], [])
-    copy = sides.copies["baseline"]
-    result = sides.home / "baseline.csv"
+    result = sides.home / "result.csv"
     result.write_text("task_id,outcome\nx,pass\n")
-    for name in ("results.csv", "prompt.txt"):
-        (copy / name).write_text(result.read_text())
-        os.utime(copy / name, (1_600_000_000, 1_600_000_000))
-    sides.reads(monkeypatch, "baseline", copy / "results.csv")
-    assert sides.reading.handed_in("baseline", result) == "results.csv"
-    # Written in this run, and then copied to {out}.
-    (copy / "results.csv").write_text(result.read_text())
-    os.utime(copy / "results.csv")
-    monkeypatch.setitem(sides.reading.began, "baseline", 1_700_000_000 * 10**9)
-    assert sides.reading.handed_in("baseline", result) is None
-    # The same results as last time, written to {out} directly.
-    os.utime(copy / "results.csv", (1_600_000_000, 1_600_000_000))
-    sides.reads(monkeypatch, "baseline")
-    assert sides.reading.handed_in("baseline", result) is None
+    names = ("results.csv", "prompt.txt", "golden.csv", "score.db")
+
+    def launch(arm: Arm, *read: str, wrote: tuple[str, ...] = ()) -> tuple[str | None, str | None]:
+        copy = sides.copies[arm]
+        for name in names:
+            (copy / name).write_text(result.read_text())
+            os.utime(copy / name, (1_600_000_000, 1_600_000_000))
+        first = arm not in sides.reading.began
+        sides.reads(monkeypatch, arm, *(copy / name for name in (*read, *wrote)), first=first)
+        for name in wrote:
+            os.utime(copy / name)
+        return sides.reading.old_results(arm, result, first=first)
+
+    # Written in this run and then copied to {out}. Next, written to {out} directly.
+    assert launch("baseline", "results.csv", wrote=("results.csv", "score.db")) == (None, None)
+    assert launch("baseline") == (None, None)
+    # A later run of either version stops early.
+    assert launch("baseline", "results.csv") == ("results.csv", "results.csv")
+    assert launch("candidate", "results.csv") == ("results.csv", "results.csv")
+    assert launch("candidate", "prompt.txt") == ("prompt.txt", None)
+    # It converts the older file, so its own results differ from that file. A cache is no news.
+    result.write_text('[{"x": true}]')
+    names = ()
+    assert launch("candidate", "results.csv", "score.db") == (None, "results.csv")
+
+
+def test_a_file_that_the_results_are_compared_with(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The agent does as well as the committed results only in the second run."""
+    sides = Sides(tmp_path, ["prompt.txt"], [])
+    golden = sides.copies["baseline"] / "golden.csv"
+    golden.write_text("x,pass\n")
+    result = sides.home / "result.csv"
+    for first, text, records in ((True, "x,fail\n", True), (False, "x,pass\n", True)):
+        result.write_text(text)
+        sides.reads(monkeypatch, "baseline", golden, first=first, records=records)
+        assert sides.reading.old_results("baseline", result, first=first) == (None, None)
+    sides.reads(monkeypatch, "candidate", records=False)
+    assert sides.reading.old_results("candidate", result, first=True) == (None, None)
+    sides.reads(monkeypatch, "candidate", sides.copies["candidate"] / "same.py", first=False)
+    result.write_text((sides.copies["candidate"] / "same.py").read_text())
+    assert sides.reading.old_results("candidate", result, first=False) == (None, None)
+
+
+def test_installed_packages_hold_no_results(tmp_path: Path) -> None:
+    sides = Sides(tmp_path, ["prompt.txt"], [])
+    copy = sides.copies["baseline"]
+    package = copy / "node_modules/x/results.json"
+    package.parent.mkdir(parents=True)
+    package.write_text("[]")
+    sides.reading.arm("baseline")
+    sides.reading.watch("baseline")
+    watched = sides.reading._armed  # pyright: ignore[reportPrivateUsage]
+    assert copy / "same.py" in watched and package not in watched
 
 
 def test_an_installed_module_of_one_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

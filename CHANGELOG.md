@@ -3,7 +3,7 @@
 ## v3.14.0 (2026-12-26)
 
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the
-  commit where the branch left `main` and your files as they are now, runs the same command in both
+  commit where the branch left `main` and your tracked files as they are now, runs the same command in both
   and gives the usual verdict. It makes sure that each side runs its own code: it finds editable
   installs, prompts outside the package, and variables and settings files that hold the full path of
   your folder, and gives no verdict when it cannot tell. `--tests` grades both versions with the new tests, and `--copy` gives both a file that Git

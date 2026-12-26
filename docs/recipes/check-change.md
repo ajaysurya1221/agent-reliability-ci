@@ -93,8 +93,9 @@ someone changed a prompt:
 
 ```text
 Old version: 129857c2c4a4 "First version", from main.
-New version: your files as they are now, with changes in prompts/system.txt that are not committed.
+New version: your tracked files as they are now, with changes in prompts/system.txt that are not committed.
 Changed files: prompts/system.txt.
+Each version runs in a temporary folder, without the Git history and without the files beside your repository.
 First run of the old version: 20 of 20 tasks passed.
 ...
 VERDICT: BLOCK (exit 1)
@@ -122,10 +123,15 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   each counts as a gain and can hide a loss. Leave them out, for example with `--ignore` or
   `--deselect` in the command. If a test file that existed before now imports the new code, use
   `--tests none` together with `--deselect`.
+- **The Git history and the files beside your repository** are not there in the temporary folder. If
+  only the new version needs them, it fails tasks for that reason, and the answer is a wrong BLOCK. Then
+  use [two checkouts](#two-checkouts).
 - **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
-  hand in the results of an earlier run. ARCI notices this only in simple cases. pytest ends with status
-  1 when a test fails, and `set -e` then stops the script. So let the test command write to the results
-  path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
+  hand in the results of an earlier run. ARCI looks for this in every launch. It stops if the results
+  are a copy of a file that the launch only read. If a script converts an older file, ARCI sees it only
+  by the name of the file, such as `results/latest.json`, and only if an earlier launch wrote that file.
+  pytest ends with status 1 when a test fails, and `set -e` then stops the script. So let the test
+  command write to the results path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
 - **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
   command itself in `--command`.
 - **A container** that writes into the folder has to run as your own user, for example with
