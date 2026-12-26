@@ -33,9 +33,9 @@ rule, default or error limit changes, and the form with two commands gives the s
   stops and asks for `--tests`. `--tests PATH` gives both versions the new one, so that they get the
   same grade. `--tests none` says it is part of the change. For a changed `grader.py`, `judge.md` or
   the like, ARCI prints a line and goes on, because such a file is often part of the agent. It does
-  the same for `pyproject.toml`, `setup.cfg`, `tox.ini`, `noxfile.py` and `package.json`, which can
-  hold test settings such as reruns or the test command itself, and for data in a folder that the
-  command moves to, as in `cd benchmarks`. A grader with any other name is only in the list of changed
+  the same for `pyproject.toml`, `setup.cfg`, `tox.ini`, `noxfile.py`, `package.json`, a makefile and
+  a `justfile`, which can hold test settings such as reruns or the test command itself, and for data in
+  a folder that the command moves to, as in `cd benchmarks`. A grader with any other name is only in the list of changed
   files.
 
   What `--tests` names is not under test. So ARCI proposes a changed test, a folder with a name such as
@@ -102,10 +102,19 @@ when it cannot tell.
    passes fewer tasks than the allowed loss, losing them all would still be a PASS, so ARCI stops, unless
    `--floor` sets a limit of its own.
 6. **Results of this run.** A script without `set -e` can stop early and then copy an older results file
-   that is in the repository. If the first launch of a version read such a file, did not write it and
-   handed in the same bytes, ARCI stops. A script that only compares its results with such a file has to
-   remove the file or leave that step out. If the first launch printed a Python error and still handed in
-   results, ARCI prints a line and goes on.
+   that is in the repository. This can happen in any launch, for example when an API quota ends halfway.
+   If a launch read such a file, did not write it and handed in the same bytes, ARCI stops. A script can
+   also compare its results with such a file. If the first launch did that and its results were
+   different, a later launch may have the same ones. If they are the same in the first launch, the script
+   has to remove the file or leave that step out. A script that converts the older file hands in other
+   bytes. ARCI sees this only if the file has a name such as `results` or `latest`, an earlier launch
+   wrote it and this one only read it. In the first launch of the new version that stops the comparison.
+   Later ARCI prints a line, because a command can also write such a file only now and then. If a launch
+   printed a Python error and still handed in results, ARCI prints a line once for each version.
+7. **A file that only the new version needs.** If the new version fails tasks in its first launch and
+   its output names an untracked file that it did not find, ARCI stops and names `--copy`, as it does
+   for the old version. Otherwise a missing file would count as a loss of the agent. It goes on if the
+   old version asked for the same file and passed all its tasks.
 
 ## Alternatives
 
@@ -158,7 +167,9 @@ when it cannot tell.
   checkouts work for them.
 - ARCI keeps the compiled files of Python outside the copy. If a command deletes a folder and writes
   another module of the same size to the same path within one second, Python can run the first one.
-- The copies hold no history, and tools that keep settings for each folder do not know them.
+- The copies hold no history and nothing that lies beside the repository, and tools that keep settings
+  for each folder do not know them. If only the new version needs one of these, it fails tasks for that
+  reason. ARCI cannot see this, so it prints a line before the first launch.
 - Caches in the home folder, running servers and other state outside the copy are not reset. That is
   also so for a folder behind a link with a full path that `--copy` gives to both. ARCI prints a line.
 - A link in the home folder, such as `~/.claude/skills/refund`, can lead to the user's own folder. ARCI
