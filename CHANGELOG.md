@@ -30,7 +30,10 @@
 - In the script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes the
   place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you had
   quoted `{out}` yourself. The shell split the path, and the test tool could write its results over a
-  file next to the project. Commands with quotes of your own work as before.
+  file next to the project. ARCI adds quotes only as long as it is certain what is quoted already. From
+  the first here-document or backtick on, for example, the path goes in as before, so `"{out}"` with
+  quotes is still the safe way to write it.
+  [Recipe](docs/recipes/check-change.md#commands-results-and-errors)
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.
 - `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
