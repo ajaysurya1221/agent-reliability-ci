@@ -8,13 +8,16 @@ Usage: page.py count   counts the public Terminal-Bench pairs again into termina
 # ruff: noqa: E501
 from __future__ import annotations
 
+import csv
+import gzip
 import hashlib
 import json
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from itertools import combinations
+from math import sqrt
 from pathlib import Path
 from textwrap import fill
 from typing import Any
@@ -34,6 +37,20 @@ FEW = 10
 # The counts of the first registered run, on commit 023474b2.
 FIRST_RUN = "9ca8239dc3b89b46e5ad967e9a33037b9df1b6f15308553c00bb9d1793c78dcc"
 METHODS = ("main", "plain", "strict")
+# The website of Terminal-Bench 2.0 scores runs without an error and with these errors. A missing
+# grade is then a fail. It leaves out a run with any other error. The rule is public code:
+WEBSITE = "https://github.com/harbor-framework/terminal-bench-docs/blob/0e45024155b459d1d50fb84f4733e30257bcb9a8/supabase/schema.sql#L878-L887"
+SCORED = (
+    "",
+    "AgentTimeoutError",
+    "VerifierTimeoutError",
+    "PermissionError",
+    "RewardFileNotFoundError",
+    "NonZeroAgentExitCodeError",
+)
+# The scores that the website showed on 16 July 2026.
+SHOWN = HERE / "leaderboard-2026-07-16.csv"
+ARCHIVE = "https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0"
 
 
 # --- public Terminal-Bench pairs
@@ -60,6 +77,22 @@ def _by_chance(changes: Sequence[int]) -> Fraction:
     return Fraction(sum(n for total, n in ways.items() if total >= found), 2 ** len(moved))
 
 
+def _ends(pairs: Sequence[tuple[str, str]]) -> tuple[list[int], list[int]]:
+    """The change of every test when the missing grades go against the second side, or for it."""
+    worst = [new.count("P") - old.count("P") - old.count("E") for old, new in pairs]
+    best = [new.count("P") + new.count("E") - old.count("P") for old, new in pairs]
+    return worst, best
+
+
+def _graded(pairs: Sequence[tuple[str, str]]) -> list[Fraction]:
+    """The change of every test when the missing grades are left out."""
+    return [
+        Fraction(new.count("P"), 5 - new.count("E")) - Fraction(old.count("P"), 5 - old.count("E"))
+        for old, new in pairs
+        if old != "EEEEE" and new != "EEEEE"
+    ]
+
+
 def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
     """What three ways of treating missing grades say about every pair of submissions."""
     counts, decided = Counter[str](), hashlib.sha256()
@@ -73,19 +106,13 @@ def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
         counts["pairs"] += 1
         pairs = [(old, marks[second][name]) for name, old in marks[first].items()]
         complete = all("E" not in old + new for old, new in pairs)
-        worst = [new.count("P") - old.count("P") - old.count("E") for old, new in pairs]
-        best = [new.count("P") + new.count("E") - old.count("P") for old, new in pairs]
+        worst, best = _ends(pairs)
         word = _settled([Fraction(x, 5) for x in worst], [Fraction(x, 5) for x in best])
         counts["counted both ways, settled"] += word != "cannot tell"
         if complete:
             counts["complete pairs"] += 1
             counts["complete pairs, settled"] += word != "cannot tell"
-        graded = [
-            Fraction(new.count("P"), 5 - new.count("E"))
-            - Fraction(old.count("P"), 5 - old.count("E"))
-            for old, new in pairs
-            if old != "EEEEE" and new != "EEEEE"
-        ]
+        graded = _graded(pairs)
         ignored = _settled(graded, graded)
         clear, undone = ignored != "cannot tell", ignored not in ("cannot tell", word)
         counts["ignored, settled"] += clear
@@ -123,6 +150,77 @@ def count(marks: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
     # The website counts again in JavaScript. One number shows that all pairs agree.
     counts["fingerprint of all pairs"] = int(decided.hexdigest()[:12], 16)
     return dict(sorted(counts.items()))
+
+
+def as_the_website(row: Mapping[str, str]) -> str:
+    """The mark that the website's rule gives a run. E is a run that it leaves out."""
+    if row["exception"] not in SCORED:
+        return "E"
+    return "P" if row["outcome"] == "pass" else "F"
+
+
+def _score(tests: Sequence[Sequence[int]]) -> tuple[float, float | None]:
+    """The average over the tests and its standard error, as the website computes them."""
+    rates = [sum(runs) / len(runs) for runs in tests]
+    score = sum(rates) / len(rates)
+    if any(len(runs) < 2 for runs in tests):
+        return score, None
+    spread = (rate * (1 - rate) / (len(runs) - 1) for rate, runs in zip(rates, tests, strict=True))
+    return score, sqrt(sum(spread)) / len(rates)
+
+
+def website() -> dict[str, int]:
+    """Count the pairs by the website's rule, and look for every rebuilt score among those shown."""
+    marks: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    source = run.ROOT / "research/independent-review-2026-12/data/tb2_trials.csv.gz"
+    with gzip.open(source, "rt", encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            test = row["task"].removeprefix("terminal-bench/").replace("3-11", "3.11")
+            # Two marks for each run: the website's rule, and every missing grade as a fail.
+            fail = "P" if row["outcome"] == "pass" else "F"
+            marks[row["submission"]][test].append(as_the_website(row) + fail)
+    with SHOWN.open(encoding="utf-8", newline="") as stream:
+        shown = [
+            (float(row["score"]), float(row["standard_error"]) if row["standard_error"] else None)
+            for row in csv.DictReader(stream)
+        ]
+
+    def found(ours: tuple[float, float | None]) -> bool:
+        return any(
+            abs(score - ours[0]) < 1e-9
+            and (error is None) == (ours[1] is None)
+            and abs((error or 0) - (ours[1] or 0)) < 1e-9
+            for score, error in shown
+        )
+
+    counts = Counter[str]()
+    ruled = run.terminal_bench(as_the_website)
+    left_out = "".join(text for tests in ruled.values() for text in tests.values())
+    counts["website's rule, runs left out"] = left_out.count("E")
+    for first, second in combinations(sorted(ruled), 2):
+        pairs = [(old, ruled[second][name]) for name, old in ruled[first].items()]
+        graded = _graded(pairs)
+        ignored = _settled(graded, graded)
+        if ignored != "cannot tell":
+            worst, best = ([Fraction(x, 5) for x in end] for end in _ends(pairs))
+            counts["website's rule, settled"] += 1
+            counts["website's rule, could be undone"] += _settled(worst, best) != ignored
+    for tests in marks.values():
+        kept = [[mark[0] == "P" for mark in runs if mark[0] != "E"] for runs in tests.values()]
+        by_rule = _score([runs for runs in kept if runs])
+        as_fails = _score([[mark[1] == "P" for mark in runs] for runs in tests.values()])
+        differ = abs(by_rule[0] - as_fails[0]) > 1e-9
+        counts["website, submissions"] += 1
+        counts["website, shown score rebuilt"] += found(by_rule)
+        counts["website, missing as a fail gives another score"] += differ
+        counts["website, of these, shown score rebuilt"] += differ and found(by_rule)
+        counts["website, of these, shown score is missing as a fail"] += differ and found(as_fails)
+    return dict(counts)
+
+
+def everything() -> dict[str, int]:
+    """Every count that is saved."""
+    return dict(sorted({**count(run.terminal_bench()), **website()}.items()))
 
 
 # --- the page
@@ -238,6 +336,7 @@ def render(results: Mapping[str, Any], pairs: Mapping[str, int]) -> str:
     )
     over = {3: "Three"}[pairs["over a tenth missing"]]
     none = {0: "none"}[pairs["undone, other winner"]]
+    none_shown = {0: "none"}[pairs["website, of these, shown score is missing as a fail"]]
     uneven = _table(
         ["Submissions compared", "Pairs", "Clear winners, gaps left out", "Could be undone"],
         [
@@ -350,8 +449,22 @@ tell". I added this and the table above after the run, on 25 December 2026.
 
 The counts of pairs in the first table were known before the registration. They describe the submissions as published, and they
 are not a ranking of the agents. The 95% is meant for one comparison, planned in advance, of independent
-tests. Here the same rule describes 2,016 pairs that share submissions. A benchmark can have its own rule for runs without a grade, such as
-counting them as fails.
+tests. Here the same rule describes 2,016 pairs that share submissions.
+
+**The leaderboard has its own rule.** [Its website]({WEBSITE}) counts a run without a grade as a fail
+after an agent timeout, a grader timeout, a permission error, a missing reward file or an agent that
+exits with an error. It leaves out a run with any other error. Of the {pairs["runs without a grade"]} missing grades,
+that leaves out {pairs["website's rule, runs left out"]}. {pairs["website's rule, settled"]:,} pairs then have a clear winner, and the runs that are left out could undo
+{pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}.
+
+The rule was checked against [the scores of 16 July 2026]({ARCHIVE}), saved in
+[a table]({RESEARCH}/{SHOWN.name}). Each score was rebuilt from all runs of a submission. For
+{pairs["website, shown score rebuilt"]} of the {pairs["website, submissions"]} submissions the rule gives exactly the score and the standard error of a row, or
+the score alone where the row has no standard error. The others are not on that leaderboard or have
+another score there. In {pairs["website, missing as a fail gives another score"]} submissions the rule and "every missing grade is a fail" give different
+scores. The rule gives a shown score for {pairs["website, of these, shown score rebuilt"]} of them, the other way for {none_shown}. I added this part on
+26 December 2026. Before, this page said only that a benchmark can have its own rule. The current
+version of Terminal-Bench counts a run with an error as zero.
 
 ## What was seen before, and what changed on the way
 
@@ -389,7 +502,7 @@ def main(argv: Sequence[str]) -> int:
     counts = HERE / "terminal-bench.json"
     if list(argv) == ["count"]:
         counts.write_text(
-            json.dumps(count(run.terminal_bench()), indent=1) + "\n", encoding="utf-8", newline="\n"
+            json.dumps(everything(), indent=1) + "\n", encoding="utf-8", newline="\n"
         )
         return 0
     if list(argv) == ["write"]:

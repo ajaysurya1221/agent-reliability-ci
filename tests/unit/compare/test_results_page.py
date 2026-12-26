@@ -38,7 +38,32 @@ def test_the_page_is_made_from_the_whole_registered_run(page: ModuleType) -> Non
 
 
 def test_the_saved_counts_of_the_public_pairs_are_what_the_script_counts(page: ModuleType) -> None:
-    assert page.count(page.run.terminal_bench()) == _read("terminal-bench.json")
+    assert page.everything() == _read("terminal-bench.json")
+
+
+@pytest.mark.parametrize(
+    ("exception", "outcome", "mark"),
+    [
+        ("", "pass", "P"),
+        ("", "fail", "F"),
+        ("AgentTimeoutError", "pass", "P"),
+        ("AgentTimeoutError", "error", "F"),
+        ("VerifierTimeoutError", "error", "F"),
+        ("RuntimeError", "error", "E"),
+        ("InfraBootstrapFailure", "fail", "E"),
+    ],
+)
+def test_the_rule_of_the_leaderboard(
+    page: ModuleType, exception: str, outcome: str, mark: str
+) -> None:
+    assert page.as_the_website({"exception": exception, "outcome": outcome}) == mark
+
+
+def test_a_score_has_no_standard_error_when_a_test_ran_once(page: ModuleType) -> None:
+    score, error = page._score([[True, False], [True, True]])
+    assert score == 0.75
+    assert error == pytest.approx(0.25)
+    assert page._score([[True, False], [True]]) == (0.75, None)
 
 
 @pytest.mark.parametrize("order", ["ab", "ba"])

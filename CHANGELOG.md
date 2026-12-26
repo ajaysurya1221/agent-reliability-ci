@@ -33,6 +33,9 @@
   [its own page](https://arcievals.com/research/missing-grades/) with all 2,016 pairs. New counts
   show how uneven the gaps are: three of the 64 submissions hold almost half of them, and without
   those three it is 1 in 15. If every gap counts as a fail, 122 of the 146 winners stay the same.
+- That page now says how the leaderboard itself counts such runs. Its public code leaves most of them
+  out, and rebuilding the scores confirms it. With that rule it is 1 in 14. Before, the page said only
+  that the leaderboard may have its own rule.
 - Correction: the page on neighbouring tools said that none of 27 tools reads another tool's files and
   tells whether missing grades could change the answer. That search missed two that do: evalstats
   (part of noise-floor) and nullgrade. The page now credits both.
