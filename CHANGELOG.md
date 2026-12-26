@@ -27,12 +27,12 @@
 - Without `--out-dir`, `arci check-change` writes to `arci-changes/`. When it makes that folder, it adds
   a `.gitignore`, so that `git add -A` does not pick up the records. A folder that is already there is
   left as it is.
-- In the script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes the
-  place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you had
-  quoted `{out}` yourself. The shell split the path, and the test tool could write its results over a
-  file next to the project. ARCI adds quotes only as long as it is certain what is quoted already. From
-  the first here-document or backtick on, for example, the path goes in as before, so `"{out}"` with
-  quotes is still the safe way to write it.
+- In a simple script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes
+  the place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you
+  had quoted `{out}` yourself. The shell split the path, and the test tool could write its results over
+  a file next to the project. Simple means that `{out}` stands once, as an argument or behind `>`, and
+  is certainly not in quotes. All other scripts work as before, so `"{out}"` with quotes is still the
+  safe way to write it.
   [Recipe](docs/recipes/check-change.md#commands-results-and-errors)
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.

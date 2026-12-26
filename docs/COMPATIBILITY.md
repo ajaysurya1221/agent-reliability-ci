@@ -194,10 +194,9 @@ apply to it too.
   and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
   `nohup` the signal is still ignored.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
-- In the script of `sh -c`, the path that takes the place of `{out}` gets quotes, or a backslash
-  inside quotes, if it holds a space or another special character. Quotes that you wrote around `{out}`
-  stay as they are. From the first place on where ARCI is not certain what is quoted, the path goes in
-  as before, and so does every other path.
+- In the script of `sh -c`, the path that takes the place of `{out}` gets quotes if it holds a space or
+  another special character, `{out}` stands once in the script, as an argument or behind `>`, and it is
+  certain that no quote is open there. In all other cases the path goes in as before.
 
 `arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
 some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
