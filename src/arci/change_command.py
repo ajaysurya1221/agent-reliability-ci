@@ -11,15 +11,20 @@ OUT = "{out}"
 _PLAIN = re.compile(r"[\w@%+=:,./-]+")  # a shell takes these as they are
 _SHELLS = {"sh", "ash", "bash", "dash", "ksh", "zsh"}
 _TAKES_A_VALUE = re.compile(r"[-+][A-Za-z]*[oO][A-Za-z]*|--rcfile|--init-file")
-# What a script holds that {out} is put into as it is, or that must not be read as a quote.
-_IN_DOUBLE_QUOTES = re.compile(r"\\(?:\{out\}|[\s\S])|`(?:\\[\s\S]|[^`\\])*`")
-_IN_CODE = re.compile(
-    _IN_DOUBLE_QUOTES.pattern
-    + r"""|'[^']*'|\$'(?:\\[\s\S]|[^'\\])*'"""
-    + r"""|(?:^|(?<=[\s;&|()]))\#[^\n]*"""
-    + r"""|<<<|<<(?P<tabs>-?)[ \t]*(?P<quote>['"\\]?)(?P<end>[\w.-]+)(?P=quote)?|\n"""
+# The parts of a shell script that are easy to tell apart: '...', "...", a backslash with its
+# character, ${...}, a comment and plain text. Left out is all that can hide where a quote begins or
+# ends, such as a here-document, a backtick, $'...' and quotes inside "$(...)" or ${...}.
+_NAME = r"""\$\{(?!out\})[^'"`\\${}]+\}"""
+_OUTPUT = r"""\$\((?![^)]*\bcase\b)(?:[^'"`\\$(){}\#<]|\$(?![({'"]))*\)"""
+_CLEAR = re.compile(
+    rf"""'[^']*'
+    | "(?:[^"\\`$] | \\(?!\{{out\}})[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]))*"
+    | \\(?!\{{out\}}|\n)[\s\S]\#* | \\\n(?!\#)
+    | {_NAME} | \$(?![{{'])
+    | (?:^|(?<=[ \t\n]))\#[^\n]* | (?<=[^\s;&|()<>])\#
+    | [^'"`\\$\#<{{]+ | \{{(?!out\}}) | <(?!<)""",
+    re.VERBOSE,
 )
-_CASE = re.compile(r"(?<![\w$./-])case\s(?=[^\n]*\sin\s)")
 
 
 def fill_out(words: Sequence[str], path: str) -> list[str]:
@@ -42,54 +47,31 @@ def _shell_script(words: Sequence[str]) -> int | None:
         elif word.startswith(("-", "+")):
             command = command or re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", word) is not None
             value = _TAKES_A_VALUE.fullmatch(word) is not None
-        elif command:
-            return index
+        elif command:  # a script is never the results file itself, as in --tool bash -c {out}
+            return None if word == OUT else index
         else:
             shell = PurePath(word).name in _SHELLS  # the last one was the name of something else
     return None
 
 
 def _fill_script(script: str, path: str) -> str:
-    """Each {out} gets the path in the way that its place in the script needs. In a here-document,
-    in backticks and after a backslash it gets the bare path."""
+    """Each {out} gets the path with the quotes that its place needs. From the first place on where
+    only a shell can tell what is quoted, it gets the bare path."""
+    if _PLAIN.fullmatch(path):
+        return script.replace(OUT, path)
     filled: list[str] = []
-    closers: list[str] = []  # what ends each open part, the innermost last
-    documents: list[re.Pattern[str]] = []  # the last lines of the here-documents to come
     index = 0
     while index < len(script):
-        inner = next((closer for closer in reversed(closers) if closer != "}"), "")
         if script.startswith(OUT, index):
-            if inner == '"':
-                filled.append(re.sub(r'([$`"\\])', r"\\\1", path))
-            else:
-                filled.append(path if _PLAIN.fullmatch(path) else shlex.quote(path))
-            index += len(OUT)
-            continue
-        if part := (_IN_DOUBLE_QUOTES if inner == '"' else _IN_CODE).match(script, index):
-            text = part[0]
-            if text == "\n" and documents:
-                last = documents.pop(0).search(script, index + 1)
-                text = script[index : last.end()] if last else text
-            elif part.lastgroup == "end":
-                before = r"^\t*" if part["tabs"] else "^"
-                documents.append(re.compile(before + re.escape(part["end"]) + "$", re.M))
-            index += len(text)
-            single = text.startswith("'")
-            filled.append(text.replace(OUT, path.replace("'", "'\\''") if single else path))
-            continue
-        opened = script[index : index + 2]
-        if closers and script.startswith(closers[-1], index):
-            closers.pop()
-        elif opened in ("$(", "${") and not script.startswith(OUT, index + 1):
-            closers.append(")" if opened == "$(" else "}")
-            filled.append("$")
-            index += 1
-        elif script[index] == '"':
-            closers.append('"')
-        elif inner != '"' and script[index] == "(":
-            closers.append(")")
-        elif inner != '"' and _CASE.match(script, index):
-            closers.append("esac")  # until then, a ) can be the end of a pattern
-        filled.append(script[index])
-        index += 1
-    return "".join(filled)
+            text, value = OUT, shlex.quote(path)
+        elif part := _CLEAR.match(script, index):
+            text, value = part[0], path
+            if text.startswith("'"):
+                value = path.replace("'", "'\\''")
+            elif text.startswith('"'):
+                value = re.sub(r'([$`"\\])', r"\\\1", path)
+        else:
+            break
+        filled.append(text.replace(OUT, value))
+        index += len(text)
+    return "".join(filled) + script[index:].replace(OUT, path)

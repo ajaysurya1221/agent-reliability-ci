@@ -37,28 +37,40 @@ SCRIPTS = [
     "mkdir -p {out}.d && echo x > {out}",
     "# don't\necho x > {out}",
     "# don't\necho x > '{out}'",
-    'mkdir -p "$(dirname "{out}")" && echo x > "{out}"',
-    'P="$(printf %s {out})"; echo "it\'s" > {out}; test -s "$P"',
-    'P="$(case a in a) printf %s "{out}";; esac)"; echo x > "$P"',
-    'P="${NONE:-"{out}"}"; echo $((1 + 1)) > "$P"',
-    "cat <<-'E' && echo x > {out}\n\tit's\n\tE\necho 'a b' > /dev/null",
+    "echo a#b\\ #c > /dev/null # it's\necho x > {out}",
+    'cd "$(pwd)" && T="$(date | cat)" && echo x > {out}',
+    'A=a.csv; echo "${A%.csv}" ${A%%.*} $((1 + 1)) $# > {out}',
 ]
-# The path goes into these as it is, as before 3.14.0.
-BARE = [
+# Only a shell can tell what is quoted in these. The path goes in as it is, as before 3.14.0.
+UNCLEAR = [
+    'mkdir -p "$(dirname "{out}")" && echo x > "{out}"',
+    'P="$(case a in a) printf %s "{out}";; esac)"; echo x > "$P"',
+    'P="${NONE:-"{out}"}"; echo x > "$P"',
     'P="`printf %s "{out}"`"; echo x > "$P"',
     'P="`printf %s \\"{out}\\"`"; echo x > "$P"',
     'P="$(cat <<E\n{out}\nE\n)"; echo x > "$P"',
+    "cat > /dev/null <<!\nit's\n!\necho x > '{out}'",
+    'cat > /dev/null <<"THE END"\n5" wide\nTHE END\necho x > "{out}"',
+    'N=$((8 << 2)); cat > /dev/null <<E\n5" wide\nE\necho x > "{out}"',
+    'N="$(echo ${HOME//(/})"; echo x > "{out}"',
+    'N="$(echo ${HOME%% (*} ${HOME%% #*})"; echo x > "{out}"',
+    'N="$(echo a case in point)"; echo x > "{out}"',
+    'N="${HOME#\'"\'}"; echo x > "{out}"',
+    "N=$'it\\'s'; echo x > \"{out}\"",
 ]
 
 
 @pytest.mark.parametrize(
     ("folder", "script"),
-    [*product(ODD, SCRIPTS), *product(["agent v2", "Jose\u0301"], BARE)],
+    [*product(ODD, SCRIPTS), *product(["agent v2", "Jose\u0301"], UNCLEAR)],
 )
 def test_a_shell_writes_to_the_whole_path(tmp_path: Path, folder: str, script: str) -> None:
     out = tmp_path / folder / "old.csv"
     out.parent.mkdir()
-    done = subprocess.run(fill_out(["sh", "-c", script], str(out)), cwd=tmp_path, check=False)
+    shell = "bash" if "//" in script or "$'" in script else "sh"
+    if shutil.which(shell) is None:
+        pytest.skip(f"needs {shell}")
+    done = subprocess.run(fill_out([shell, "-c", script], str(out)), cwd=tmp_path, check=False)
     assert done.returncode == 0
     assert out.read_text()
     assert {item.name for item in tmp_path.iterdir()} == {folder}
@@ -93,6 +105,7 @@ def test_the_script_is_found(command: str) -> None:
         "python -m pytest tests/agent --junitxml={out}",
         'python -c \'open("{out}", "w")\'',
         "sh run.sh -c {out}",
+        "python agent.py --tool bash -c {out}",
         "make test OUT={out}",
     ],
 )
@@ -102,11 +115,20 @@ def test_other_arguments_get_the_path_as_it_is(command: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "script", [*SCRIPTS, "# don't\nrun {out}", "run \\{out}", "cat <<E\n{out}\nE", *BARE]
+    "script", [*SCRIPTS, "# don't\nrun {out}", "run \\{out}", "cat <<E\n{out}\nE", *UNCLEAR]
 )
 @pytest.mark.parametrize("path", [PLAIN, PLAIN.replace("me", "José")])
 def test_a_plain_path_changes_nothing(script: str, path: str) -> None:
     assert fill_out(["sh", "-c", script], path)[2] == script.replace("{out}", path)
+
+
+@pytest.mark.parametrize("script", UNCLEAR)
+def test_an_unclear_script_gets_the_path_as_it_is(script: str) -> None:
+    path = "/a $b/x.csv"
+    assert fill_out(["sh", "-c", script], path)[2] == script.replace("{out}", path)
+    script = f"run {{out}}\n{script}\nrun {{out}}"
+    old = script.replace("{out}", path)
+    assert fill_out(["sh", "-c", script], path)[2] == old.replace(path, f"'{path}'", 1)
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="needs a shell")
