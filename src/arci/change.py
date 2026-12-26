@@ -744,7 +744,8 @@ class Campaign:
                     raise ValueError(f"{label}: {description}")
                 if code not in accepted:
                     self.failure_status = ("unexpected exit", status)
-                    raise ValueError(f"{label}: exit {code}")
+                    hint = "" if path.exists() else quotes_hint(self.commands[arm], str(path))
+                    raise ValueError(f"{label}: exit {code}{hint}")
                 self.failure_status = ("invalid result", status)
             except (ValueError, _Cancelled):
                 # A failed or timed-out launch can still leave a priced export. Only
