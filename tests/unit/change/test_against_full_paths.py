@@ -49,6 +49,29 @@ def test_a_full_path_in_a_tracked_file(
     assert run(tmp_path / "told", "--tests", "app.json") == 1
 
 
+@pytest.mark.parametrize("first", ["read", "write"])
+def test_a_command_that_writes_the_file_again(
+    repo: Repo, tmp_path: Path, first: str, capsys: Capture
+) -> None:
+    """If it read the full path before, both versions used your file."""
+    read = "core.PROMPT = pathlib.Path(json.loads(settings.read_text())[0])\n"
+    write = "settings.write_text('[\"prompts/system.txt\"]')\n"
+    check = (
+        "import json, pathlib, time\npathlib.Path('prompts/system.txt').read_text()\n"
+        "import shop.core as core\nsettings = pathlib.Path('app.json')\n"
+        + "time.sleep(0.05)\n".join([read, write] if first == "read" else [write, read])
+        + "answer = core.answer\n"
+    )
+    check = FILES["check.py"].replace("from shop.core import answer\n", check)
+    repo.write({"check.py": check, "app.json": f'["{repo.path.as_posix()}/prompts/system.txt"]'})
+    repo.commit("A full path")
+    repo.git("branch", "-f", "main")
+    repo.write(WORSE_PROMPT)
+    code = run(tmp_path / "out")
+    refused = "The old version read app.json, which names" in capsys.readouterr().out
+    assert (code, refused) == ((3, True) if first == "read" else (1, False))
+
+
 @pytest.mark.parametrize("where", ["a tracked file", "a variable", "~", "a longer variable"])
 def test_full_paths_to_the_main_checkout(
     repo: Repo, tmp_path: Path, where: str, capsys: Capture
@@ -184,6 +207,12 @@ def test_a_comment_opens_no_file(tmp_path: Path) -> None:
     assert sorted(_texts(code)) == ["/shop/d/{}", "/shop/e", "\\d /shop/b"]
     code.write_bytes(b"  # or /shop/a\nprint '/shop/b#c'  # /shop/d\n")  # no code of this Python
     assert "".join(_texts(code)).split() == ["print", "'/shop/b#c'"]
+    code.write_text(
+        "print 'Item #1', '/shop/a'  # /shop/b\nx = f\"{r[\"#\"]}\", '/shop/c'\n"
+        '\t# \'/shop/d\'\ny = """issue#42 /shop/e\n"""\n'
+    )
+    found = "".join(_texts(code))
+    assert [p for p in "abcde" if f"/shop/{p}" in found] == ["a", "c", "e"]
 
 
 @pytest.mark.parametrize(
