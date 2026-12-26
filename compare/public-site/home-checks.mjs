@@ -66,6 +66,19 @@ async function checkPicture(page, phone, moving) {
   // What a screen reader hears about one run ends with it.
   await page.key("Escape");
   assert.deepEqual(await page.evaluate(() => ["aria-valuenow", "aria-valuetext"].map(name => document.getElementById("fan").getAttribute(name))), ["96", null]);
+  // While the drawing still runs, the slider names the run pointed at, and then the place that the drawing has reached.
+  assert.deepEqual(await page.evaluate(() => {
+    const now = () => document.getElementById("fan").getAttribute("aria-valuenow"), seen = [];
+    shown = 40;
+    point(1);
+    draw();
+    seen.push(now());
+    hide();
+    seen.push(now());
+    shown = Infinity;
+    draw();
+    return [...seen, now()];
+  }), ["1", "40", "96"]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
 }
@@ -146,7 +159,8 @@ async function checkForecast(page) {
     return [document.getElementById("feas").textContent, document.getElementById("cost").textContent, document.getElementById("copy").disabled];
   }, values);
   const [, refusal, off] = await enter([20, 95, 10, 2]);
-  assert(off && /ARCI refuses a test this small/.test(refusal), refusal);
+  assert(off && /ARCI refuses a test this small.*Use at least \d+ rounds, more tasks/.test(refusal), refusal);
+  assert.match((await enter([1, 95, 1, 500]))[1], /could not say ship\. Use more tasks or a bigger drop\.$/, "The page takes at most 500 rounds, so it must not advise 848");
   assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
   const [, half, stopped] = await enter([20, 95, 2.5, 20]);
   assert(stopped && /^Use whole numbers/.test(half), "2.5 points must not become 3 in the command");

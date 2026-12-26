@@ -232,7 +232,7 @@ function hide() {
   $("tip").hidden = true;
   $("seek").setAttribute("visibility", "hidden");
   $("fan").removeAttribute("aria-valuetext");
-  if (spot) $("fan").setAttribute("aria-valuenow", line.length - 1);
+  if (spot) $("fan").setAttribute("aria-valuenow", Math.min(shown, line.length - 1));
   spot = 0;
 }
 function point(i) {
@@ -601,7 +601,7 @@ function refuse(n, m, r) {
   if (Rule.forecast(n, m, r, 0).answer === "ship") return "";
   const need = Rule.smallest(n, m);
   return need
-    ? `ARCI refuses a test this small: even if both versions got the same grade every time, it could not say ship. Use at least ${need.toLocaleString("en")} rounds, more tasks or a bigger drop.`
+    ? `ARCI refuses a test this small: even if both versions got the same grade every time, it could not say ship. Use ${need > 500 ? "" : `at least ${need} rounds, `}more tasks or a bigger drop.`
     : "ARCI refuses this test. Use more tasks or a bigger drop.";
 }
 const plain = () => parts.join("\n").replace(/\[\[(\w+)\]\]/g, (_, k) => MINE[k]);

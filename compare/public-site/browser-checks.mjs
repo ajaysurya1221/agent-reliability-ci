@@ -513,6 +513,7 @@ async function checkKeptWork(page, origin) {
   await type({"plan-differ":"8"});
   await press("opAgain");
   assert.deepEqual(await values("plan-differ"), ["8"]);
+  assert.equal(await page.evaluate(() => document.getElementById("find").checkVisibility()), false, "Scores have no tasks to search");
   // An answer from elsewhere never leaves the previous files in the export.
   const answer = await page.evaluate(() => {
     const side = grade => ({name:"x.csv", text:"task_id,outcome\n" + [..."abcdef"].map(id => id + "," + grade).join("\n")});

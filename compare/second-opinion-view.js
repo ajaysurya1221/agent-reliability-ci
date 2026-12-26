@@ -217,7 +217,7 @@ const ArciOpinion = (() => {
     // The example shows its tasks first. With real files the answer comes first.
     const map = panel.parentNode.querySelector(".comparison");
     if (local) map.before(panel); else map.after(panel);
-    panel.parentNode.classList.toggle("answerOnly", false);
+    panel.parentNode.classList.toggle("answerOnly", !tasks);
   }
 
   async function again() {
