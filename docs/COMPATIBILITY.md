@@ -193,7 +193,9 @@ apply to it too.
 - A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed campaign,
   and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
   `nohup` the signal is still ignored.
-- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
+- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
+- In the script of `sh -c`, the path that takes the place of `{out}` gets quotes, or a backslash
+  inside quotes, if it holds a space or another special character. Other paths go in as before.
 
 `arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
 some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit

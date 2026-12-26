@@ -1077,6 +1077,7 @@ The Markdown and JSON reports use an allowlist. They show the verdict and exit c
 settings and thresholds, counts, rates, round numbers, evidence scores, budget figures and
 task IDs. Shared provenance fields are the ARCI version, Python implementation and version,
 operating system, release and machine, and, on GitHub Actions, `GITHUB_REPOSITORY`,
-`GITHUB_SHA`, `GITHUB_RUN_ID` and `GITHUB_RUN_ATTEMPT`. Use `--redact-task-ids` to replace
-names with labels such as `task-001`. Command templates, file paths, stdout, stderr,
+`GITHUB_SHA`, `GITHUB_RUN_ID` and `GITHUB_RUN_ATTEMPT`. With `--against` the report also has the ids
+of the two commits and the number of files with changes that are not committed. Use
+`--redact-task-ids` to replace names with labels such as `task-001`. Command templates, file paths, stdout, stderr,
 exported prompts and model text stay out of the report.

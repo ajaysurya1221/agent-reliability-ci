@@ -24,8 +24,12 @@
   `arci check-change` campaign, and there is no verdict. The campaign is recorded as cancelled and the
   exit status is 129. Before, ARCI ended at once and the agent went on. A
   campaign started with `nohup` still ignores the signal.
-- When `arci check-change` makes the folder `arci-changes/`, it adds a `.gitignore`, so that
-  `git add -A` does not pick up the records. A folder that is already there is left as it is.
+- Without `--out-dir`, `arci check-change` writes to `arci-changes/`. When it makes that folder, it adds
+  a `.gitignore`, so that `git add -A` does not pick up the records. A folder that is already there is
+  left as it is.
+- In the script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes the
+  place of `{out}` if it needs them. Before, a folder with a space in its path always gave ERROR. The
+  shell split the path, and the test tool could write its results over a file next to the project.
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.
 - `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
