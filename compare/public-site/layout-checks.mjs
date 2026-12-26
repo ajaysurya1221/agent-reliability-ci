@@ -135,7 +135,8 @@ export async function checkLayout(browser, origin, routes) {
             const found = await page.evaluate("0, (() => { const inside = document.getElementById(" + JSON.stringify(inside || "") + ") || document.body; const closed = [...inside.querySelectorAll('details:not([open])')]; closed.forEach(e => e.open = true); const found = (" + wrong + ")(true, inside); closed.forEach(e => e.open = false); return found; })()");
             add(found.map(text => name + ": " + text));
             views++;
-            if (inside) await page.key("Escape");
+            // Not with Escape: Chrome also takes that key as "stop loading" for the tab in front, which is another one.
+            if (inside) await page.evaluate(() => document.getElementById("importer").close());
           }
           await page.evaluate(() => document.querySelector("#local [data-action=demo]").click());
         }
