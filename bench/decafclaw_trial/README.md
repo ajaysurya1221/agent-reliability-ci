@@ -4,9 +4,9 @@ This trial asks one question about a change that another project has already mer
 agent pick the right tool as often as before? The change is not ours, and it was not made to suit
 ARCI.
 
-**State on 2026-12-26: only the practice run with a fake model has run.** No real model was
-called, so nothing here says whether decafclaw's change is good or bad. One
-[real run](#the-real-run) is planned, and its result will be added here, whatever it says.
+**Result of 2026-12-26: PASS with Claude Haiku 5.5.** On these 72 cases, the shorter prompt does not
+cost this model 10 points or more. It is no proof of "no loss": the old version picked the right
+tool 146 times out of 216, the new one 140 times. [The numbers](#the-real-run)
 
 ## The change
 
@@ -107,21 +107,68 @@ Three things came out of it, and of a review of these scripts, before any money 
 
 ## The real run
 
-**The plan.** It was written before the first call:
+It ran on 2026-12-26 and ended by itself, because ARCI stops at the first round that settles the
+answer:
 
-- One run with Claude Haiku 5.5 (`claude-haiku-5-5`), with the cases, the margin and the rounds
-  above. It has to end in PASS, BLOCK or INCONCLUSIVE, and that is the result. If it ends in ERROR
-  for a reason that has nothing to do with the two versions, such as an outage, it can be repeated.
-  Both are then reported.
-- One look at two calls before it, to see the price. This is not part of the run.
-- The model takes its default settings. Eight calls run at a time (`CALLS_AT_ONCE=8`).
-- It runs on a cloud machine, as a user of its own without internet access. A small program outside
-  that user's reach holds the key and passes the calls on to Anthropic's endpoint in the OpenAI
+| | Claude Haiku 5.5 |
+|---|---:|
+| **Verdict** | **PASS after round 3** |
+| Old version, right tool | 146 of 216 |
+| New version, right tool | 140 of 216 |
+| Cases without a grade | 0 |
+| Input tokens per call, old and new | 58,490 and 57,849 |
+| Launches | 7 |
+| Cost | $3.00 |
+
+- **What PASS says.** With this model, the mean loss over these 72 cases is below 10 points. The
+  chance of a wrong PASS is at most 2.5%. We saw a loss of 3 points. This run cannot tell whether
+  that is real or luck, and it says nothing about a margin of 5 points.
+- **Where they differ.** 64 of the 72 cases got the same grade in all six answers. In the other
+  eight, the new version lost the right pick 8 times and won it twice. Each of the 8 times it first
+  looked something up, where the old version went straight to the tool that the case wants:
+
+  | Case | Right tool | Old | New | What the new one picked instead |
+  |---|---|---:|---:|---|
+  | `background-start-vs-shell-long-runner` | `shell_background_start` | 2 of 3 | 0 of 3 | `workspace_glob` |
+  | `vault-replace-lines-anchored` | `vault_replace_lines` | 3 of 3 | 1 of 3 | `vault_read` |
+  | `schedule-turn-vs-wait-long-check` | `schedule_turn` | 3 of 3 | 2 of 3 | `shell_background_list` |
+  | `workspace-edit-in-repo-checkout` | `workspace_edit` | 1 of 3 | 0 of 3 | `workspace_search`, `workspace_read` |
+  | `workspace-edit-multiline-block` | `workspace_edit` | 1 of 3 | 0 of 3 | `workspace_read` |
+
+  To look first is not always wrong, but these cases count it as a miss. We saw this only after the
+  run, and with three answers each no single case proves anything. The first two are the ones to run
+  more often.
+- **Many cases are too hard for this model.** It failed 20 of them every time, with both versions,
+  and such a case cannot show a loss. A loss of 10 points over all 72 is one of 14 points over the
+  other 52.
+- **What was saved.** A call had about 640 input tokens less, which is 1%. Most of a call is the
+  descriptions of 160 tools.
+
+The grades and picks are in [`results/`](results/). ARCI gives the same verdict from them:
+
+```sh
+cd bench/decafclaw_trial/results
+arci verdict rule.yaml --baseline old.csv --candidate new.csv
+```
+
+### The plan
+
+[This plan](https://github.com/ajaysurya1221/agent-reliability-ci/blob/d58c0829bffac0136b9067c726d51bcb275891d6/bench/decafclaw_trial/README.md#the-real-run)
+was public before the first call, and no rule changed after it: one run with Claude Haiku 5.5
+(`claude-haiku-5-5`), with the cases, the margin and the rounds above, and the result is reported,
+whatever it says. Only a run that ended in ERROR for a reason that has nothing to do with the two
+versions could be repeated. There was none.
+
+- The model had its default settings, and eight calls ran at a time (`CALLS_AT_ONCE=8`).
+- It ran on a cloud machine, as a user of its own without internet access. A small program outside
+  that user's reach held the key and passed the calls on to Anthropic's endpoint in the OpenAI
   format, so the records name `127.0.0.1` as the address. decafclaw sets no limit for the length of
-  an answer. This program sets one of 16,000 tokens, which is far more than a tool call needs.
-- The cost: at $0.10 for a million input tokens, all 936 answers take about $4 to read. What the
-  model writes comes on top. Once the run has cost $10, the program refuses every call, and the run
-  ends in ERROR.
+  an answer. This program set one of 16,000 tokens. The longest answer had 1,442.
+- The account may read 2 million tokens in a minute, so the provider put off 2,142 calls. `grade.py`
+  asked again until each case had its answer. The run took 14 minutes.
+- One look at two calls before the run cost 1 cent and is not part of it.
+- The plan said that all 936 answers take about $4 to read. That was too low, because this model
+  counts more tokens than we had estimated. It would have been about $5.50.
 
 ## A run of your own
 
@@ -129,14 +176,13 @@ It costs money, or time on a local model, so first decide:
 
 1. **The model.** It has to take 160 tools in one request. OpenAI's chat API, for one, documents a
    limit of 128. The author's note asks for larger models than the local one.
-2. **The cost.** One call has about 180,000 characters, which is roughly 45,000 tokens at four
-   characters each. 936 answers then take about 42 million input tokens, and the first row above
-   takes about 22 million on average. That is $42 at most for each dollar that a million input
-   tokens cost. What the model writes comes on top, with its reasoning if it has any. So does a call
+2. **The cost.** One call has about 180,000 characters. Claude Haiku 5.5 counts 58,000 tokens. 936
+   answers then take about 54 million input tokens, and the first row above takes about 28 million
+   on average. That is $54 at most for each dollar that a million input tokens cost. What the model writes comes on top, with its reasoning if it has any. So does a call
    that decafclaw gives up after 5 minutes, because it is made a second time. All calls of one
    version start with the same prompt and tools, so a provider that charges less for repeated input
    will cost less. A key with a spending limit is the safest cap.
-3. **The speed.** Four calls run at once. With 45,000 tokens each, that can go over an account's
+3. **The speed.** Four calls run at once. With 58,000 tokens each, that can go over an account's
    limit per minute. The run then waits, but a launch may take two hours at most. So the account
    needs a limit of at least one call a minute. A local model that works on one call at a time has
    to answer within 75 seconds, or within 100 seconds with `CALLS_AT_ONCE=1`.
