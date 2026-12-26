@@ -8,28 +8,29 @@ from collections.abc import Sequence
 from pathlib import PurePath
 
 OUT = "{out}"
-_PLAIN = re.compile(r"[\w@%+=:,./-]+")  # a shell takes these as they are
+_SPECIAL = re.compile(r"""[\s!"#$&'()*;<>?\[\\\]^`{|}~]""")  # what a shell does not take as it is
 _SHELLS = {"sh", "ash", "bash", "dash", "ksh", "zsh"}
 _TAKES_A_VALUE = re.compile(r"[-+][A-Za-z]*[oO][A-Za-z]*|--rcfile|--init-file")
 # The parts of a shell script that are easy to tell apart: '...', "...", a backslash with its
 # character, ${...}, a comment and plain text. Left out is all that can hide where a quote begins or
 # ends, such as a here-document, a backtick, $'...' and quotes inside "$(...)" or ${...}. A # behind
 # other text is not always a comment, as in [[ $a =~ [^ #] ]], so no quote may follow it.
-_NAME = r"""\$\{(?!out\})[^'"`\\${}]+\}"""
+_NAME = r"""\$\{[^'"`\\${}]+\}"""
 _OUTPUT = r"""\$\((?![^)]*\bcase\b)(?:[^'"`\\$(){}\#<]|\$(?![({'"]))*\)"""
 _CLEAR = re.compile(
     rf"""'[^']*'
-    | "(?:[^"\\`$] | \\(?!\{{out\}})[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]|\\\n))*"
-    | \\(?!\{{out\}}|\n)[\s\S]\#* | \\\n(?!\#)
+    | "(?:[^"\\`$] | \\[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]|\\\n))*"
+    | \\[^\n]\#* | \\\n(?!\#)
     | {_NAME} | \$(?![{{']|\\\n)
     | (?:^|\n)[ \t]*\#[^\n]* | (?<=[ \t])\#[^'"`\\<\n]*(?=\n|$) | (?<=[^\s;&|()<>])\#
-    | \n | [^'"`\\$\#<{{\n]+ | \{{(?!out\}}) | <(?!<|\\\n)""",
+    | \n | [^'"`\\$\#<{{\n]+ | \{{ | <(?!<|\\\n)""",
     re.VERBOSE,
 )
+_VARIABLE = re.compile(r"(?:^|[\s;&|()])\w+\+?=$")  # as in OUT={out}, for use later in the script
 
 
 def fill_out(words: Sequence[str], path: str) -> list[str]:
-    """The arguments to start. In a shell script the path gets quotes, or a space would split it."""
+    """The arguments to start. In a simple shell script the path gets quotes if it needs them."""
     script = _shell_script(words)
     return [
         _fill_script(word, path) if index == script else word.replace(OUT, path)
@@ -55,23 +56,17 @@ def _shell_script(words: Sequence[str]) -> int | None:
 
 
 def _fill_script(script: str, path: str) -> str:
-    """Each {out} gets the path with the quotes that its place needs. From the first place on where
-    only a shell can tell what is quoted, it gets the bare path."""
-    if _PLAIN.fullmatch(path):
-        return script.replace(OUT, path)
-    filled: list[str] = []
-    index = 0
-    while index < len(script):
-        if script.startswith(OUT, index):
-            text, value = OUT, shlex.quote(path)
-        elif part := _CLEAR.match(script, index):
-            text, value = part[0], path
-            if text.startswith("'"):
-                value = path.replace("'", "'\\''")
-            elif text.startswith('"'):
-                value = re.sub(r'([$`"\\])', r"\\\1", path)
-        else:
-            break
-        filled.append(text.replace(OUT, value))
-        index += len(text)
-    return "".join(filled) + script[index:].replace(OUT, path)
+    """Quote the path if {out} stands once, as an argument or behind >, and surely not in quotes.
+
+    In all other scripts it goes in as it is. Quotes around some of several {out} would be worse
+    than none: a part of the results could go to another file, and the rest would look complete.
+    """
+    place = script.find(OUT)
+    simple = script.count(OUT) == 1 and not _VARIABLE.search(script[:place])
+    if simple and _SPECIAL.search(path):
+        index = 0
+        while index < place and (part := _CLEAR.match(script, index)):
+            index = part.end()
+        if index == place:
+            path = shlex.quote(path)
+    return script.replace(OUT, path)
