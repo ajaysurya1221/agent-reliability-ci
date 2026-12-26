@@ -5,8 +5,8 @@
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the
   commit where the branch left `main` and your files as they are now, runs the same command in both
   and gives the usual verdict. It makes sure that each side runs its own code: it finds editable
-  installs, variables that hold a path and prompts outside the package, and gives no verdict when it
-  cannot tell. `--tests` grades both versions with the new tests, and `--copy` gives both a file that Git
+  installs, prompts outside the package, and variables and settings files that hold the full path of
+  your folder, and gives no verdict when it cannot tell. `--tests` grades both versions with the new tests, and `--copy` gives both a file that Git
   does not track. Apart from its records in `arci-changes/`, ARCI only reads your repository.
   [Recipe](docs/recipes/check-change.md#check-your-branch-against-main),
   [design record 0047](docs/design/0047-check-against-a-branch.md)
