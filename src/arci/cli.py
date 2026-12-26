@@ -10,7 +10,7 @@ import sys
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Literal, NoReturn, Protocol, cast
+from typing import TYPE_CHECKING, Literal, NoReturn, Protocol, cast
 
 from pydantic import JsonValue
 
@@ -81,6 +81,9 @@ from arci.suite_runner import run_suite
 from arci.suite_schema import SUITE_SCHEMA_VERSION, SuiteDecision, SuiteManifest
 from arci.suite_storage import load_suite_run, manifest_schema_version
 from arci.trace_check import check_traces, render_trace_check
+
+if TYPE_CHECKING:
+    from arci.change_against import Against
 
 
 class CliError(ValueError):
@@ -1272,6 +1275,34 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         help="label files from at least three judge runs of the same frozen outputs; "
         "no run starts unless arci check-judge answers PASS",
     )
+    change.add_argument(
+        "--against",
+        action=_Once,
+        metavar="REF",
+        help="compare your files with the commit where your branch left REF, such as main",
+    )
+    change.add_argument(
+        "--command",
+        action=_Once,
+        dest="both_command",
+        metavar="COMMAND",
+        help="with --against: the test command for both versions, containing {out}",
+    )
+    # No default here: --against and its companions count as given only when they are.
+    change.add_argument(
+        "--tests",
+        action="append",
+        metavar="PATH",
+        help="with --against: both versions use your new tests at PATH; 'none' if the changed "
+        "tests are part of your change",
+    )
+    change.add_argument(
+        "--copy",
+        action="append",
+        metavar="PATH",
+        help="with --against: copy this file or folder, which Git does not track, into both "
+        "versions",
+    )
 
     report_change = commands.add_parser(
         "change-report",
@@ -1371,6 +1402,20 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     return parser
 
 
+def _against(values: dict[str, object]) -> Against | None:
+    if all(values[name] is None for name in ("against", "both_command", "tests", "copy")):
+        return None
+    from arci.change_against import Against
+
+    tests = cast(list[str] | None, values["tests"])
+    return Against(
+        cast(str | None, values["against"]),
+        cast(str | None, values["both_command"]),
+        None if tests is None else () if tests == ["none"] else tuple(tests),
+        tuple(cast(list[str] | None, values["copy"]) or ()),
+    )
+
+
 def _dispatch(values: dict[str, object]) -> int:
     command = cast(str, values["command"])
     if command == "audit":
@@ -1427,7 +1472,7 @@ def _dispatch(values: dict[str, object]) -> int:
             allowed = {"resume", "out_dir", "pause_after", "max_launches", "max_minutes"}
             allowed |= {"max_cost_usd", "command"}
             given = [
-                "--" + name.replace("_", "-")
+                "--" + name.removeprefix("both_").replace("_", "-")
                 for name, value in values.items()
                 if name not in allowed and value is not None and value is not False
             ]
@@ -1468,6 +1513,7 @@ def _dispatch(values: dict[str, object]) -> int:
             timeout_seconds=600 if timeout is None else timeout,
             out_dir=cast(str | None, values["out_dir"]),
             plan_only=cast(bool, values["plan_only"]),
+            against=_against(values),
             cluster=cast(Cluster | None, values["cluster"]),
             floor=cast(str | None, values["floor"]),
             critical=cast(list[str] | None, values["critical"]) or [],

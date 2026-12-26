@@ -179,6 +179,20 @@ changes.
   with a number are now reserved at the top of a campaign directory. A campaign of any release
   that has a `manifest.json` and whose own command left a file under such a name no longer verifies.
 
+`arci check-change` can compare your files with the commit where your branch left another one. See
+[record 0047](design/0047-check-against-a-branch.md). No rule, threshold or error limit changes. The
+form with `--baseline` and `--candidate` gives the same verdicts and records. The last two points below
+apply to it too.
+
+- New options: `--against REF`, `--command COMMAND`, `--tests PATH` and `--copy PATH`.
+- Such a campaign has the object `against` in `plan.json` and in `provenance.json`, and `baseline` and
+  `candidate` are `null` in its `plan.json`. `arci change-report` shows the two commits. It is a sealed
+  campaign with `manifest.json`, as with `--provenance`. `--pause-after` and `--resume` refuse it.
+- A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed campaign,
+  and there is no verdict. If the output goes to a file, the campaign is recorded as cancelled and the
+  exit status is 129. Under `nohup` the signal is still ignored.
+- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
+
 ## 3.13.0
 
 Release record: [0045](design/0045-v3.13.0-release.md).

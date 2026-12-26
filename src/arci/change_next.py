@@ -63,7 +63,7 @@ class Standing:
     interval: bool = False
     pause: Pause | None = None
     over: str = ""  # the line for a continued campaign that ended in ERROR
-    ci: bool = False  # it ran in GitHub Actions
+    ci: bool = False  # it cannot be paused: it ran in GitHub Actions, or with --against
 
 
 Line = tuple[Literal["text", "item", "command"], str]
