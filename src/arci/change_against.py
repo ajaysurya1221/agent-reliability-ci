@@ -7,6 +7,7 @@ removes the copies, holds a cancellation back, so that a signal leaves neither b
 
 from __future__ import annotations
 
+import ast
 import fnmatch
 import html
 import os
@@ -18,7 +19,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
+import warnings
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import nullcontext, suppress
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -93,6 +95,7 @@ _ABSENT = re.compile(
     re.I,
 )
 _KEPT = frozenset({"HOME", "PWD", "TMPDIR", "TMP", "TEMP", "_"})
+_LINE_NUMBER = re.compile(r"\\?['\"]?(, line |:)\d")  # after a path in a recorded error
 _TOOLS = frozenset({"PATH", "VIRTUAL_ENV", "CONDA_PREFIX"})  # both versions use the same ones
 # A folder given in one of these holds the code, and not the cases or the grader.
 _CODE_OPTIONS = frozenset(
@@ -224,9 +227,13 @@ def _below(file: str, path: str) -> bool:
 
 
 def _linked_git(file: Path) -> str | None:
-    """The folder of another repository that a .git file leads to by a full path. A relative one
-    leads nowhere from a copy."""
+    """The folder of another repository that a .git file or link leads to by a full path. A
+    relative one leads nowhere from a copy."""
+    if file.is_symlink() and os.path.isabs(target := os.readlink(file)):
+        return target
     with suppress(OSError):
+        if not file.is_file():
+            return None
         target = file.read_text(errors="replace").removeprefix("gitdir:").strip()
         if os.path.isabs(target) and os.path.exists(target):
             return target
@@ -440,11 +447,50 @@ def own_tops(user: Repository) -> list[str]:
     return sorted(tops)
 
 
-def _paths_below(top: str, text: str) -> list[str]:
-    """Not https://example.com/app or ../app if top is /app. A pattern such as prompts/*.txt or
-    prompts/{name}.md counts as its folder."""
-    there = r"(?<![a-z0-9_.~}])" + re.escape(top) + r"(?![\w.-])"
-    return [m[0] for m in re.finditer(there + r"(/[^\s'\":;,|&()*?{}<>\[\]]*)?", text)]
+def _spellings(user: Repository) -> dict[str, str]:
+    """How a text can name the user's folder or the main checkout, each with the full path. A
+    shell, an editor and an MCP client also take ~ and $HOME for the home folder."""
+    main = [str(user.main_checkout)] if user.main_checkout else []
+    found = {top: top for top in (*own_tops(user), *main)}
+    home = os.environ.get("HOME", "")
+    for place in {home, os.path.realpath(home)} if os.path.isabs(home) else ():
+        for top in list(found):
+            if top.startswith(place.rstrip("/") + "/"):
+                inner = top[len(place.rstrip("/")) :]
+                found |= {name + inner: top for name in ("~", "$HOME", "${HOME}", "${env:HOME}")}
+    return found
+
+
+def _mentions(
+    text: str, user: Repository, copies: Collection[Path]
+) -> Iterator[tuple[re.Match[str], Path, PurePosixPath]]:
+    """Every path in text that leads to the user's folder or to the main checkout, which of the two
+    it is, and where from its top the path leads."""
+    for name, top in _spellings(user).items():
+        if name not in text:
+            continue
+        # Not https://example.com/app or ../app if the repository is /app. A pattern such as
+        # prompts/*.txt or prompts/{name}.md counts as its folder.
+        there = r"(?<![a-z0-9_.~}])" + re.escape(name) + r"(?![\w.-])"
+        # In JSON a quote is \" and a new line \n, but the name of a file can hold a \ too.
+        for end in (r"\\", ""):
+            for found in re.finditer(rf"{there}(/[^\s\0'\":;,|&()*?{{}}<>\[\]{end}]*)?", text):
+                inner = found[1] or ""
+                if place := user.place(top + inner):
+                    exists = (os.path.lexists(p / place[1]) for p in (place[0], *copies))
+                    if end or ("\\" in inner and any(exists)):
+                        yield found, *place
+
+
+def _opens(found: re.Match[str], top: Path, path: PurePosixPath) -> bool:
+    """Whether a program can open the path that _mentions() found. Not the one in a recorded error
+    such as core.py", line 9. In a container the folder can be /app, and so can the page of a
+    website, also as /app/. In /app/*.txt it is the folder."""
+    text, end = found.string, found.end()
+    if _LINE_NUMBER.match(text, end):
+        return False
+    pattern = found[1] and text.startswith(("*", "?", "[", "{"), end)
+    return bool(path.parts or len(top.parts) > 2 or pattern)
 
 
 def own_paths(
@@ -452,13 +498,37 @@ def own_paths(
 ) -> Iterator[tuple[str, str]]:
     """Every path in text that leads to a file of a version in the user's own folder, as it is
     written and from the top of the repository. With untracked, also to any other file there."""
-    for top in own_tops(user):
-        for found in _paths_below(top, text):
-            path = original(found, user.top)
-            if path is not None and (
-                untracked or any(os.path.lexists(copy / path) for copy in copies)
-            ):
-                yield found, path.as_posix()
+    for found, _, path in _mentions(text, user, copies):
+        if untracked or any(os.path.lexists(copy / path) for copy in copies):
+            yield found[0], path.as_posix()
+
+
+def _texts(file: Path) -> Iterable[str]:
+    """The text of a file. Of Python code only the strings that it uses, because a comment or a
+    docstring opens nothing."""
+    data = file.read_bytes()
+    if file.suffix != ".py":
+        return [os.fsdecode(data)]
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            nodes = [*ast.walk(ast.parse(data))]
+    except (SyntaxError, ValueError, RecursionError):  # such as code for a newer Python
+        return [os.fsdecode(re.sub(rb"(?m)(^|[ \t])#.*", b"", data))]
+    unused = {id(node.value) for node in nodes if isinstance(node, ast.Expr)}
+    found: list[str] = []
+    for node in nodes:
+        if isinstance(node, ast.JoinedStr):  # f"/app/{name}" is /app/{}
+            parts = [part.value if isinstance(part, ast.Constant) else "{}" for part in node.values]
+            found.append("".join(map(str, parts)))
+            unused.update(map(id, node.values))
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str | bytes)
+            and id(node) not in unused
+        ):
+            found.append(os.fsdecode(node.value))
+    return found
 
 
 @dataclass
@@ -478,6 +548,8 @@ class Copies:
     _shared: list[str] = field(default_factory=list[str])
     _left_out: list[str] = field(default_factory=list[str])
     _outside: list[str] = field(default_factory=list[str])  # links in _shared that lead out
+    # Tracked files with a full path to something that changed, and that path
+    _leads: dict[tuple[Arm, str], str] = field(default_factory=dict[tuple[Arm, str], str])
     _named: dict[str, None] = field(default_factory=dict[str, None])  # with the user's own paths
     _reading: Reading | None = None
     _allowed: Fraction | None = None
@@ -684,7 +756,7 @@ class Copies:
                 "still runs the code in your own folder."
             )
         lines += self._still_named(user, [*evidence, *graders])
-        lines += self._full_paths(user)
+        lines += self._full_paths(user, [*evidence, *graders])
         lines += self._unseen_imports()
         self._notes = lines
         self.record = {
@@ -760,13 +832,14 @@ class Copies:
                     self._named[near] = None
 
     def _check_links(self, top: Path, entry: str) -> None:
-        if (top / entry).is_symlink():
-            self._check_link(top, entry)
-            return
-        for folder, folders, names in os.walk(top / entry):
+        named = top / entry
+        whole = named.is_dir() and not named.is_symlink()
+        for folder, folders, names in (
+            os.walk(named) if whole else [(str(named.parent), list[str](), [named.name])]
+        ):
             for name in (*folders, *names):
                 path = Path(folder, name)
-                if name == ".git" and name in names and (git := _linked_git(path)):
+                if name == ".git" and (git := _linked_git(path)):
                     near = _relative(path.parent.relative_to(top).as_posix(), self._inside)
                     raise ValueError(
                         f"--copy: {near} is a Git worktree or submodule that belongs to {git}. "
@@ -921,8 +994,10 @@ class Copies:
     def _own_paths(
         self, text: str, user: Repository, *, untracked: bool = False
     ) -> Iterator[tuple[str, str]]:
-        copies = [copy.path for copy in self._copies.values()]
-        return own_paths(text, user, copies, untracked=untracked)
+        return own_paths(text, user, self._folders(), untracked=untracked)
+
+    def _folders(self) -> list[Path]:
+        return [copy.path for copy in self._copies.values()]
 
     def _check_command(self, user: Repository) -> None:
         for word in self.argv:
@@ -936,14 +1011,15 @@ class Copies:
         """The user's variables, but a path to a file of either version leads to this copy."""
 
         def moved(part: str) -> str:
-            if not os.path.isabs(part) or part.startswith("//"):  # the end of file:///...
+            full = os.path.expanduser(part) if part.startswith("~/") else part
+            if not os.path.isabs(full) or full.startswith("//"):  # the end of file:///...
                 return part
-            path = original(part, user.top)
-            if path is None or not any(
-                os.path.lexists(either.path / path) for either in self._copies.values()
+            place = user.place(full)
+            if place is None or not any(
+                os.path.lexists(either.path / place[1]) for either in self._copies.values()
             ):
                 return part
-            return str(copy.path / path)
+            return str(copy.path / place[1])
 
         env = {
             key: value if key in _KEPT else os.pathsep.join(map(moved, value.split(os.pathsep)))
@@ -960,15 +1036,13 @@ class Copies:
         for key, value in self.places["baseline"].env.items():
             if key in _KEPT:
                 continue
-            for found, path in self._own_paths(value, user, untracked=True):
-                if any(_below(name, path) for name in changed):
+            for found, top, path in _mentions(value, user, self._folders()):
+                if any(_below(name, path.as_posix()) for name in changed):
                     raise ValueError(
-                        f"The variable {key} names {found} in your own folder, so both versions "
+                        f"The variable {key} names {found[0]} in your own folder, so both versions "
                         "would use the same file. Use a relative path."
                     )
-                if key not in _TOOLS or (
-                    key == "PATH" and not in_packages(user.top / path, user.top)
-                ):
+                if key not in _TOOLS or (key == "PATH" and not in_packages(top / path, top)):
                     names[key] = None
         if not names:
             return []
@@ -977,24 +1051,25 @@ class Copies:
             "agent reads or writes files through it: both versions then share them."
         ]
 
-    def _full_paths(self, user: Repository) -> list[str]:
-        """A tracked file such as .mcp.json can hold a path that leads out of both copies."""
-        tops = own_tops(user)
-        if main := user.main_checkout():
-            tops.append(str(main))
+    def _full_paths(self, user: Repository, changed: Sequence[str]) -> list[str]:
+        """A tracked file such as .mcp.json can hold a path that leads out of both copies. A
+        document may only mention it, so ARCI prints a line, and after() stops if a version read a
+        file whose path leads to something that changed."""
         names: set[str] = set()
-        words = [word for top in tops for word in ("-e", top)]
+        words = [word for name in _spellings(user) for word in ("-e", name)]
         args = ("grep", "--cached", "-l", "-z", "-I", "--fixed-strings", *words)
-        for copy in self._copies.values():
+        for arm, copy in self._copies.items():
             for raw in user.git(*args, cwd=copy.path, ok=(0, 1)).split(b"\0")[:-1]:
                 name = os.fsdecode(raw)
                 file = copy.path / name
-                if file.is_file() and any(
-                    not in_packages(Path(os.path.normpath(found)), Path(top))
-                    for top in tops
-                    for found in _paths_below(top, file.read_text(errors="replace"))
-                ):
-                    names.add(name)
+                for text in _texts(file) if file.is_file() else ():
+                    for found, top, path in _mentions(text, user, self._folders()):
+                        there = path.as_posix()
+                        leads = there == "." or any(_below(n, there) for n in changed)
+                        if leads or not in_packages(top / path, top):
+                            names.add(name)
+                        if leads and _opens(found, top, path):
+                            self._leads[arm, name] = found[0]
         if not names:
             return []
         near = some([_relative(name, self._inside) for name in names])
@@ -1084,7 +1159,24 @@ class Copies:
                 f"The command went on after a Python error, see {folder.name}/{arm}.stderr. If its "
                 "evaluation stopped early, these results can be from an earlier run."
             )
+        for (where, name), found in self._leads.items() if first else ():
+            if where == arm and self._reading.opened(arm, name):
+                near = _relative(name, self._inside)
+                raise ValueError(
+                    f"The {'old' if arm == 'baseline' else 'new'} version read {near}, which names "
+                    f"{found} in your own folder, so both versions would use the same file. Use a "
+                    "relative path there. If the old version has the full path too, add --tests "
+                    f"{shlex.quote(near)}, so that both versions use your new file."
+                    + f" That hides any other change in {near}. To test such a change: "
+                    f"{TWO_CHECKOUTS}" * (name in self._reading.changed)
+                )
         if not number:
+            if beside := [p.name for p in folder.iterdir() if p.name.split(".")[0] != arm]:
+                self.say(
+                    f"The command wrote {some(beside)} next to its results. Both versions share "
+                    "that folder in each round, so one can find the answers of the other. Use a "
+                    "relative path, or {out}.d for a folder."
+                )
             self._first_run(arm, folder, outcomes)
             self._tasks = frozenset(outcomes)
         elif first and (gone := self._tasks - outcomes.keys()):

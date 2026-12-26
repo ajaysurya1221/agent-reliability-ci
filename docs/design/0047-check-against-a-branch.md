@@ -66,24 +66,31 @@ when it cannot tell.
    the command or a file given with `--copy` names a file of the repository by its full path, ARCI
    refuses. In a folder given with `--copy` it looks only at files with `.env` in their name. If a
    variable or such a file leads to any other file or folder in the repository, such as a cache, ARCI
-   prints its name, because both versions share what is there. For a tracked file that holds a full
-   path into the repository, such as `.mcp.json`, it prints a line too. It cannot know whether the
-   agent uses that path.
+   prints its name, because both versions share what is there. For a tracked file that holds a full path
+   into the repository, such as `.mcp.json`, it prints a line too. If that path leads to something that
+   changed, or to the repository itself, and the first launch of a version read the file, ARCI stops. It
+   cannot know whether the agent uses the path, but if it does, both versions share one file and the
+   change is not tested. A path that starts with `~` or `$HOME` counts as a full path, unless the home
+   folder itself is the repository. In a worktree, one to the main checkout counts like one to the
+   worktree. A path with a line number, as in a recorded error, does not stop a run. Neither does one in
+   a comment or a docstring of Python, or the folder itself if it is as short as `/app`, because that
+   can be the address of a page. ARCI cannot see a path that a program puts together.
 3. **Proof.** After every launch ARCI looks at the modules that Python compiled for it. One that came
    from the user's folder, from the other copy or from another checkout is an error, also if Git does
    not track it: both versions would run that one file. A package in an environment, in a repository of
    its own or in a folder that `pip install --target` made is none, and neither is a file that `--copy`
-   gave to both, unless the version has made one of its own since. After the first
-   launch of each version, an installed copy of a changed file is an error too, unless it has the same
-   content as the version's own file. The access times then show whether the version read at least one
-   changed file. A file that the command deleted or wrote again shows nothing, because the command may
-   have read its own text. If neither shows anything, there is no verdict, and the message says which
-   of these it was. ARCI names the changed files that it did not see read, because one
-   file is enough for the proof and says nothing about the others.
+   gave to both, unless the version has made one of its own since. After the first launch of each
+   version, an installed copy of a changed file is an error too, unless it has the same content as the
+   version's own file. That also holds for a prompt in an installed package that ran in the place of the
+   package in the copy, which a linter or a build opened. The access times then show whether the version
+   read at least one changed file. A file that the command deleted or wrote again shows nothing, because
+   the command may have read its own text. If neither shows anything, there is no verdict, and the
+   message says which of these it was. ARCI names the changed files that it did not see read, because
+   one file is enough for the proof and says nothing about the others.
 4. **Same start.** Before every launch ARCI puts the copy back as it was: tracked files, Git's own
    settings and branches, files from `--copy`, and nothing else. Size and time do not show that a file
-   from `--copy` is the same, because `cp -p` keeps both, so ARCI also looks at the time of the last
-   change of any kind, and at the content if that differs. An agent that finds its own work from
+   is the same, because `cp -p` keeps both, so ARCI also looks at the time of the last change of any
+   kind, and at the content and the permissions if that differs. An agent that finds its own work from
    the round before is not a fresh run. In a simulation the new version was worse by exactly the
    allowed loss (20 tasks, 95% against 85%, at most 20 rounds, 3,000 campaigns). Answers kept from the
    first round raised the rate of a wrong PASS from 1.2% to 27.7%. The script is not kept in this
@@ -125,8 +132,7 @@ when it cannot tell.
   mistake itself if a linter or a coverage tool also reads the changed file.
 - ARCI does not see the import of a compiled extension such as `_json.cpython-313.so`. If Git does not
   track it and it lies in the user's folder, both versions can load that one.
-- A tracked file is not put back if the command writes other text of the same size and then gives it
-  the old time again. A Git clone in a folder given with `--copy` keeps its remote, so a push from there
+- A Git clone in a folder given with `--copy` keeps its remote, so a push from there
   leaves the copy.
 - With an editable install, Python joins a folder without an `__init__.py` with the same folder of the
   user's checkout. If the agent lists such a folder with `importlib.resources`, the old version also
@@ -153,8 +159,14 @@ when it cannot tell.
 - The copies hold no history, and tools that keep settings for each folder do not know them.
 - Caches in the home folder, running servers and other state outside the copy are not reset. That is
   also so for a folder behind a link with a full path that `--copy` gives to both. ARCI prints a line.
-- A socket, a named pipe and changed permissions of a tracked file stay from one launch to the next. A
-  command that leaves them and then fails on them ends with ERROR.
+- A link in the home folder, such as `~/.claude/skills/refund`, can lead to the user's own folder. ARCI
+  does not look there. If something else in the command reads the changed file of the copy, such as a
+  linter, nothing shows that both versions used the user's file.
+- The files next to `{out}` are not in a copy. Both versions share that folder within a round, so a
+  runner that goes on from the answers it finds there takes those of the other version. ARCI prints a
+  line if the first run writes a file with a name of its own there. `{out}.d` is a folder for one launch.
+- A socket and a named pipe stay from one launch to the next. A command that leaves one and then fails
+  on it ends with ERROR.
 - Not supported yet, and refused: submodules, Git LFS and other smudge filters, partial clones without
   the files, an unfinished merge.
 - A process that is killed with SIGKILL leaves its `arci-` folder in the temporary folder, and the

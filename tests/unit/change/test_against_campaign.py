@@ -316,20 +316,27 @@ def test_a_command_that_ignores_the_change_gets_no_verdict(
     )
 
 
+@pytest.mark.parametrize("written", [True, False])
 def test_a_command_that_leaves_its_folder_gets_no_verdict(
-    repo: Repo, tmp_path: Path, capsys: Capture
+    repo: Repo, tmp_path: Path, written: bool, capsys: Capture
 ) -> None:
-    """The path is made up inside the command, where ARCI cannot see it before the launch."""
+    """The path is in a tracked file, or made up inside the command, where nothing shows it."""
     source = str(repo.path / "src")
+    code = repr(source) if written else f"{source[:-6]!r} + {source[-6:]!r}"
     check = (repo.path / "check.py").read_text()
-    check = check.replace('sys.path.append("src")', f"sys.path.insert(0, {source!r})")
+    check = check.replace('sys.path.append("src")', f"sys.path.insert(0, {code})")
     repo.write({"check.py": check})
     repo.commit("A fixed path")
     repo.git("branch", "-f", "main")
     repo.write({"src/shop/core.py": CORE + "\n# changed\n"})
     assert run(tmp_path / "out") == 3
     shown = capsys.readouterr().out.replace("\\\\", "/")
-    assert re.search(r"The old version used \S+ and not its own src/shop/\w+\.py\.", shown), shown
+    if written:
+        assert f"The old version read check.py, which names {source} in your own folder" in shown
+        assert "add --tests check.py, so that both versions use your new file." in shown
+    else:
+        reason = r"The old version used \S+ and not its own src/shop/\w+\.py\."
+        assert re.search(reason, shown), shown
     report(tmp_path / "out", capsys)
 
 
