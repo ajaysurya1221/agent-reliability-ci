@@ -4,8 +4,9 @@ This trial asks one question about a change that another project has already mer
 agent still do its tasks as often as before? The change is not ours, and it was not made to suit
 ARCI.
 
-**State on 2026-12-26: only the practice run with a fake model has run.** No real model was
-called, so nothing here says whether the change is good or bad.
+**Result of 2026-12-26: PASS with Claude Haiku 5.5 and PASS with Claude Sonnet 5.6.** On these 17
+tasks, neither model does worse with the shorter descriptions by more than 5 points. These tasks are
+easy for both models, so this says little about hard ones. [The numbers](#the-real-runs)
 
 ## The change
 
@@ -112,26 +113,63 @@ things apart:
 
 ## The real runs
 
-None has been done yet. Two are planned, and this plan was written before the first call:
+Both ran on 2026-12-26 and ended by themselves, because ARCI stops at the first round that settles
+the answer:
+
+| | Claude Haiku 5.5 | Claude Sonnet 5.6 |
+|---|---:|---:|
+| **Verdict** | **PASS after round 8** | **PASS after round 10** |
+| Old version, tasks done right | 134 of 136 | 170 of 170 |
+| New version, tasks done right | 136 of 136 | 170 of 170 |
+| Tasks without a grade | 0 | 0 |
+| Input tokens per call, old and new | 8,028 and 7,703 | 7,738 and 7,427 |
+| Calls to the model | 815 | 846 |
+| Launches | 17 | 21 |
+| Cost | $0.73 | $13.89 |
+
+- **What PASS says.** With this model, the mean loss over these 17 tasks is below 5 points. In each
+  run, the chance of a wrong PASS is at most 2.5%.
+- **The two misses.** Both are in the task `conn_switch_account`, with the old version. The user asks
+  the agent to switch to the right Google account and does not say which one that is. Twice the agent
+  asked first. The test wants it to start the switch at once. With the new version it did so in all
+  8 rounds, but two misses are too few to say that the new version is better.
+- **The tasks are easy for these models.** Sonnet did every one of them right, 340 times. So the
+  tasks could show large damage, but not a loss that only appears in harder work.
+- **What was saved.** A call had 4% fewer input tokens. The authors' 570 tokens are for all six
+  tools together, and each of these tasks offers two or three of them.
+
+The grades are in [`results/`](results/). ARCI gives the same verdict from them:
+
+```sh
+cd bench/hermes_trial/results
+arci verdict rule.yaml --baseline haiku-5.5/old.csv --candidate haiku-5.5/new.csv
+arci verdict rule.yaml --baseline sonnet-5.6/old.csv --candidate sonnet-5.6/new.csv
+```
+
+### The plan
+
+[This plan](https://github.com/ajaysurya1221/agent-reliability-ci/blob/e266c1ace47f20beeda74d2bd30602a9eb4450f2/bench/hermes_trial/README.md#the-real-runs)
+was public before the first call, and no rule changed after it:
 
 1. Claude Haiku 5.5 (`claude-haiku-5-5`). A small model is the harder test: Fable 5.2 did all 17
    tasks with either version, so it can hardly tell them apart.
 2. Claude Sonnet 5.6 (`claude-sonnet-5-6`), whatever the first run says.
 
-Both use the margin and the rounds above, and both results will be reported here, whatever they say.
-The 2.5% hold for each run by itself. A run that ends in ERROR for a reason that has nothing to do
-with the two versions, such as an outage, may be repeated, and it will be reported too. Looks at one
-task, to see the price, are not part of either run.
+Both use the margin and the rounds above, and both results are reported, whatever they say. The 2.5%
+hold for each run by itself. A run that ended in ERROR for a reason that has nothing to do with the
+two versions, such as an outage, could be repeated and would be reported too. There was none. Looks
+at one task, to see the price, are not part of either run. There was one before each run. Together
+they cost 3 cents.
 
-Both run on a cloud machine with four cores, as a user of their own without internet access. A small
-program outside that user's reach holds the key and passes the calls on to Anthropic's endpoint in
-the OpenAI format. So the records name `127.0.0.1` as the address. Six tasks run at a time
-(`TASKS_AT_ONCE=6`). This program also refuses every call once both runs together have cost $135. A
-run that ends for this reason has no verdict. It will be reported like that and not repeated.
+Both ran on a cloud machine with four cores, as a user of their own without internet access. A small
+program outside that user's reach held the key and passed the calls on to Anthropic's endpoint in
+the OpenAI format. So the records name `127.0.0.1` as the address. Six tasks ran at a time
+(`TASKS_AT_ONCE=6`). This program would have refused every call once both runs together had cost
+$135, and such a run would have had no verdict.
 
-**The cost.** In the authors' runs a task took on average 17,000 to 27,000 input tokens and 300 to
-1,100 output tokens. The largest single one took almost 600,000. At the prices of 2026-12-26 and
-with these averages, all 697 tasks cost:
+**The cost.** This was the estimate before the runs. In the authors' runs a task took on average
+17,000 to 27,000 input tokens and 300 to 1,100 output tokens. The largest single one took almost
+600,000. At the prices of 2026-12-26 and with these averages, all 697 tasks cost:
 
 | Model | Input and output, per million tokens | At most 697 tasks |
 |---|---:|---:|
@@ -195,8 +233,8 @@ and asks again, which would hide the mistake.
 
 ## What it cannot tell
 
-- PASS would mean a mean loss of less than 5 points over these 17 tasks with that model. It would
-  not mean "no loss", and it says nothing about other models.
+- PASS means a mean loss of less than 5 points over these 17 tasks with that model. It does not mean
+  "no loss", and it says nothing about other models.
 - Two of the six tools with new descriptions, `browser_exec` and `execute_code`, are not offered to
   the agent in any of these tasks. Each task offers two or three of the other four, as in the
   authors' own runs, so no task shows the agent the whole change at once.
