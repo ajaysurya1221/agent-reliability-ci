@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.14.0 (2026-12-26)
+## v3.14.0 (2026-12-27)
 
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the
   commit where the branch left `main` and your tracked files as they are now, runs the same command in both
