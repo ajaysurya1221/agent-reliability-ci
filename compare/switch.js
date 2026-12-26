@@ -155,7 +155,10 @@ const ArciSwitch = (() => {
       tasks: totals ? String(totals[index].trials / comparison.roundCount) : '' };
     for (const key of keys) el(key).value = initial[key] ?? '';
     el('tasks').readOnly = !!totals;
+    verified = null;
   }
+  let verified = null; // the cap that the reader checked, and the test that it was checked for
+  const test = plan => plan.command + " " + plan.target;
 
   function showPolicy() {
     text('step', '');
@@ -163,6 +166,7 @@ const ArciSwitch = (() => {
     const {plan, caps} = planning;
     planning.step = SwitchPlans.policy(plan, caps, Number(el('cap').value));
     if (planning.step) el('step').append(node('p', SwitchPlans.instructions), ArciShare.command(planning.step));
+    verified = {test: test(plan), cap: el('cap').value};
   }
 
   function planTest() {
@@ -205,6 +209,12 @@ const ArciSwitch = (() => {
       }
     }
     el('plan').classList.toggle('sw-warn', Boolean(planning && plan.error) || plan.affordable === 0);
+    // A decision date or a price does not change the test, so the cap that was checked for it stays.
+    if (planning && verified?.test === test(plan) &&
+        [...el('cap').options].some(option => option.value === verified.cap && !option.disabled)) {
+      el('cap').value = verified.cap;
+      showPolicy();
+    }
   }
 
   function update() {

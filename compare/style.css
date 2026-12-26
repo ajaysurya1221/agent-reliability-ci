@@ -267,4 +267,9 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  #printout{display:block!important;color:#142231}
  #printout h2{border-top:3px solid #165dd8;padding-top:18pt;margin:20pt 0}
  #printout p{margin:11pt 0}
+ body:has(#plan:not([hidden])) #printout{display:none!important}
+ body:has(#plan:not([hidden])) #main{display:block!important}
+ #main:has(#plan:not([hidden]))>*:not(#plan){display:none!important}
+ #plan{print-color-adjust:exact}
+ #rk-selection,label:has(>#sw-group){display:none} /* names from a visitor's own files */
 }

@@ -205,6 +205,11 @@ test("summary distinguishes economic ties, quality changes and the limits of reg
   assert.match(lines(result(4,3,1)),/current successes.*break-even/);
   assert.match(lines(result(4,4,1)),/breaks the tie/);
   assert.match(lines(result(4,0,10)),/No single observed grade/);
+  // A required group that passes again does not lift a hold that the costs keep.
+  const one = (current, candidate) => lines(math.compute({current, candidate, groups:[{volume:100,failure:1,trials:2,oldPass:0,newPass:1,critical:true}]}));
+  assert.match(one(1,3),/replacement successes from 1\/2 to 2\/2.*would then pass, but the switch stays on hold/);
+  assert.doesNotMatch(one(1,3),/would then be lifted/);
+  assert.match(one(1,1.7),/The hold would then be lifted/);
   const s = math.compute({current:1,candidate:1.1,groups:[brief.row("hidden",100,2,60,70)]});
   assert.match(brief.tippingPoint(s,"GBP").detail,/£1 per failure.*below/);
 });

@@ -37,11 +37,17 @@ function failures() {
   const folder = "docs/results/order-desk-study/run-1/", [name] = readdirSync(new URL("../../../" + folder, import.meta.url));
   const trials = lines(folder + name + "/trials.jsonl").map(line => JSON.parse(line));
   const find = (arm, id) => trials.find(t => t.arm === arm && t.task_id + "/" + t.condition_id === id);
+  // The models name the arguments in any order. The page shows them in the order of the tool's own definition.
+  const named = Object.fromEntries([...read("../../examples/langchain_quickstart/tools.py").matchAll(/^    def (\w+)\((\w.*?)\) ->/gm)]
+    .map(([, tool, list]) => [tool, list.split(", ").map(argument => argument.split(":")[0])]));
   // [tool, arguments, worked, what came back, was this our planted fault]
   function steps(trial) {
     const calls = [];
     for (const {kind, payload} of trial.events) {
-      if (kind === "tool_start") calls.push([payload.tool, payload.tool === "add_note" ? [payload.arguments.note] : Object.values(payload.arguments)]);
+      if (kind === "tool_start") {
+        assert.deepEqual(Object.keys(payload.arguments).sort(), [...named[payload.tool]].sort(), trial.trial_id);
+        calls.push([payload.tool, named[payload.tool].map(name => payload.arguments[name])]);
+      }
       if (kind === "tool_finish") {
         const value = payload.value;
         calls.at(-1).push(payload.ok ? 1 : 0, value && typeof value === "object" ? [value.sku, value.total_cents] : value ?? null, conditions.includes(payload.injected_by) ? 1 : 0);
@@ -67,4 +73,5 @@ assert(!/\+/.test(data.first.join("") + data.again.join("")), "The old version p
 assert.equal(lost(data.first), 26); assert.equal(96 - 26, 70); assert.equal(Math.round(26 / 96 * 100), 27);
 assert.equal(lost(data.again), 52); assert.equal(480 - 52, 428); assert.equal((52 / 480 * 100).toFixed(1), "10.8");
 assert.deepEqual(data.fails.map(f => f[0]), [...data.first[0]].flatMap((c, i) => c === "-" ? [i] : []));
+assert.deepEqual(data.fails.flatMap(f => [f[1], f[2]].flat()).filter(call => call[0] === "issue_refund").map(call => call[1])[0], ["ORD-101", 12841]);
 assert.deepEqual(["check_stock", "issue_refund", "add_note"].map(tool => data.fails.filter(f => f[2].at(-1)[0] === tool).length), [23, 2, 1]);

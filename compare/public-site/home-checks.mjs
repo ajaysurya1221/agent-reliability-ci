@@ -60,6 +60,12 @@ async function checkPicture(page, phone, moving) {
   await page.key("Home");
   for (let i = 0; i < 2; i++) await page.key("ArrowRight");
   assert.equal(await page.evaluate(() => document.getElementById("fan").getAttribute("aria-valuenow")), "3");
+  // Just under the limit is not enough yet, and ARCI decides only when a round ends.
+  assert.deepEqual(await page.evaluate(() => [60, 90, 96].map(i => { point(i); return document.getElementById("tip").querySelector("span").textContent.split("failed. ").at(-1).split("passed. ").at(-1); })),
+    ["99% of the evidence needed to say stop.", "Enough evidence to say stop, if it holds until the round ends.", "Enough evidence to say stop."]);
+  // What a screen reader hears about one run ends with it.
+  await page.key("Escape");
+  assert.deepEqual(await page.evaluate(() => ["aria-valuenow", "aria-valuetext"].map(name => document.getElementById("fan").getAttribute(name))), ["96", null]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
 }
@@ -104,6 +110,31 @@ async function checkCommands(page) {
   assert.doesNotMatch((await edit(1, "a'b; rm $(x)"))[0], /[;$]/);
   assert.equal((await edit(1, ""))[1], true);
   assert.equal((await edit(1, "old.txt"))[1], false);
+  // A phone's address bar changes the height of the window. The part being typed in keeps the cursor.
+  const size = {...page.viewport};
+  await page.evaluate(() => { const part = document.querySelectorAll("#cmd input")[1]; part.focus(); part.setSelectionRange(3, 3); });
+  await page.setViewport({...size, height:size.height + 56});
+  await page.waitFor(() => document.getElementById("stage").dataset.drawn === innerWidth + "x" + innerHeight);
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.value, document.activeElement.selectionStart]), ["old.txt", 3]);
+  await page.setViewport(size);
+  // Without the clipboard, Copy still takes the whole command, with the parts that are input fields.
+  const copied = await page.evaluate(async () => {
+    const taken = [], own = navigator.clipboard, real = document.execCommand;
+    const take = () => { const area = document.activeElement; taken.push(area.value?.slice(area.selectionStart, area.selectionEnd)); };
+    Object.defineProperty(navigator, "clipboard", {value:{writeText:() => Promise.reject(new Error("refused"))}, configurable:true});
+    for (const works of [true, false]) {
+      document.execCommand = () => { take(); return works; };
+      document.getElementById("copy").click();
+      await new Promise(done => setTimeout(done, 50));
+      taken.push(document.getElementById("copy").textContent);
+      if (!works) take();
+    }
+    document.activeElement.blur();
+    document.execCommand = real;
+    delete navigator.clipboard;
+    return {taken, command:plain(), left:document.querySelectorAll("textarea").length, own:navigator.clipboard === own};
+  });
+  assert.deepEqual(copied, {taken:[copied.command, "Copied", copied.command, "Press Ctrl+C", copied.command], command:copied.command, left:0, own:true});
 }
 
 async function checkForecast(page) {
@@ -117,6 +148,10 @@ async function checkForecast(page) {
   const [, refusal, off] = await enter([20, 95, 10, 2]);
   assert(off && /ARCI refuses a test this small/.test(refusal), refusal);
   assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
+  const [, half, stopped] = await enter([20, 95, 2.5, 20]);
+  assert(stopped && /^Use whole numbers/.test(half), "2.5 points must not become 3 in the command");
+  assert.deepEqual(await page.evaluate(() => [document.getElementById("plan").childElementCount, document.getElementById("plan").getAttribute("aria-label")]),
+    [0, "No forecast. The command is switched off until the numbers fit."], "The forecast of the last numbers must not stay");
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);

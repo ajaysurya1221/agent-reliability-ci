@@ -451,6 +451,111 @@ async function checkResearchNavigation(page, origin) {
   console.log("Verified same-tab Research navigation and protected local sessions.");
 }
 
+// Nothing that a visitor typed or chose may disappear by itself, and each view keeps its address and its print.
+async function checkKeptWork(page, origin) {
+  const load = (id, name, text) => page.evaluate((id, name, text) => {
+    const field = document.getElementById(id), data = new DataTransfer();
+    data.items.add(new File([text], name));
+    field.files = data.files;
+    field.dispatchEvent(new Event("change"));
+  }, id, name, text);
+  const type = values => page.evaluate(values => {
+    for (const [id, value] of Object.entries(values)) {
+      const field = document.getElementById(id);
+      field.value = value;
+      field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input"));
+    }
+  }, values);
+  const press = id => page.evaluate(id => document.getElementById(id).onclick(), id);
+  const values = (...ids) => page.evaluate(ids => ids.map(id => document.getElementById(id).value), ids);
+  const words = id => page.evaluate(id => document.getElementById(id).textContent, id);
+  const importer = () => page.evaluate(() => document.querySelector(".band [data-action=import]").click());
+  const csv = rows => "task_id,outcome\n" + rows.join("\n");
+  await page.goto(origin + tool);
+  await importer();
+  await load("oldFile", "old.csv", csv(["a,pass", "b,pass"]));
+  await load("newFile", "new.csv", csv(["a,fail", "b,fail"]));
+  await press("two");
+  assert.equal(await page.evaluate(() => document.getElementById("oldFile").files.length), 1, "The chosen mode keeps its files");
+  await press("openFile");
+  await page.evaluate(() => document.querySelector("#invRows input[type=checkbox]").click());
+  // Plan prints itself, without the names from the files.
+  const printed = async () => {
+    await page.send("Emulation.setEmulatedMedia", {media:"print"});
+    const seen = await page.evaluate(() => ["plan", "rk-selection", "sw-group", "printout", "switchPrint"].filter(id => document.getElementById(id).checkVisibility()));
+    await page.send("Emulation.setEmulatedMedia", {media:""});
+    return seen;
+  };
+  await page.evaluate(() => { document.getElementById("plan-selected-button").click(); document.getElementById("rk-selection").open = true; });
+  await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Plan").click());
+  assert(await page.evaluate(() => document.getElementById("rk-list").checkVisibility() && document.getElementById("rk-list").textContent.includes("a")));
+  assert.deepEqual(await printed(), ["plan"]);
+  await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Compare").click());
+  await type({"sw-current":"42", "plan-differ":"8"});
+  const work = async () => [await page.evaluate(() => document.querySelectorAll("#invRows input:checked").length), ...await values("sw-current", "plan-differ")];
+  const before = await work();
+  await press("opAgain");
+  assert.deepEqual([before.slice(1), await work()], [["42", "8"], before], "The same answer again keeps the work");
+  // A plan that leaves out a test: the export counts only what was planned.
+  await load("opTests", "plan.txt", "a");
+  await press("opAgain");
+  assert.match(await words("printout"), /OLD 100\.0% {3}→ {3}NEW 0\.0%[\s\S]*1 test, each run once/);
+  // More planned tests than the view of single tasks can hold.
+  await load("opTests", "plan.txt", ["a", ...Array.from({length:10000}, (_, i) => "extra-" + i)].join("\n"));
+  await press("opAgain");
+  assert.match(await words("opNotes"), /The view of single tasks is not available/);
+  // Scores have no view of single tasks. The same answer again keeps the plan too.
+  await importer();
+  const scores = score => "task_id,score\n" + [..."abcdef"].map(id => id + "," + score).join("\n");
+  await load("oldFile", "old.csv", scores(.2));
+  await load("newFile", "new.csv", scores(.8));
+  await press("openFile");
+  await type({"plan-differ":"8"});
+  await press("opAgain");
+  assert.deepEqual(await values("plan-differ"), ["8"]);
+  // An answer from elsewhere never leaves the previous files in the export.
+  const answer = await page.evaluate(() => {
+    const side = grade => ({name:"x.csv", text:"task_id,outcome\n" + [..."abcdef"].map(id => id + "," + grade).join("\n")});
+    const found = ArciCompare.compare([side("pass"), side("pass")]);
+    return JSON.stringify({...found, arci_version:"3.13.0", plan:{...found.plan, extra_runs:0}});
+  });
+  await importer();
+  await load("oldFile", "answer.json", answer);
+  await press("openFile");
+  assert.match(await words("printout"), /Imported answer, not checked/);
+  // One file with two sides of unknown order: the first choice stays while the second is missing.
+  await page.goto(origin + tool);
+  await importer();
+  const [both] = JSON.parse(readFileSync(new URL("../../tests/unit/compare/vectors.json", import.meta.url), "utf8")).find(item => item.name === "skill-creator, unknown sides").files;
+  await load("oldFile", both.name, both.text);
+  await press("openFile");
+  await type({askOld:"mpx"});
+  await press("openFile");
+  assert.deepEqual([await values("askOld", "askNew"), await page.evaluate(() => document.activeElement.id)], [["mpx", ""], "askNew"]);
+  // The skip link moves the focus. The address, Back and a reload still belong to Plan.
+  const seen = () => page.evaluate(() => [location.pathname + location.hash, document.getElementById("plan").hidden]);
+  await page.goto(origin + "/plan/");
+  await page.evaluate(() => document.querySelector(".skip").click());
+  assert.deepEqual([await seen(), await page.evaluate(() => document.activeElement.id)], [["/plan/", false], "main"]);
+  await page.goto("about:blank");
+  await page.goto(origin + "/plan/#main");
+  assert.deepEqual(await seen(), ["/plan/#main", false]);
+  // A decision date does not change the test, so the checked cap stays. Another number of tasks removes it.
+  await page.goto(origin + "/switch/");
+  await type({"sw-source":"support"});
+  await type({"sw-tasks":"96", "sw-differ":"10", "sw-loss":"3", "sw-block":"1", "sw-pass":"2", "sw-caps":"5,10,11"});
+  await type({"sw-cap":"11"});
+  await type({"sw-deadline":"2027-01-19"});
+  assert.deepEqual([await values("sw-cap"), (await words("sw-step")).includes("max-rounds: '11'")], [["11"], true]);
+  for (const change of [{"sw-tasks":"97"}, {"sw-target":"90"}]) {
+    await type({"sw-tasks":"96", "sw-target":"80", "sw-loss":"0"});
+    await type({"sw-cap":"11"});
+    await type(change);
+    assert.deepEqual([await values("sw-cap"), await words("sw-step")], [[""], ""], JSON.stringify(change));
+  }
+  console.log("Verified that choices, addresses and prints stay with their view.");
+}
+
 async function recorded(page, origin) {
   const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
     document.getElementById(id).textContent));
@@ -725,6 +830,7 @@ try {
   assert.deepEqual(links.sort(),files.map(file => new URL(file,offline).href).sort());
   console.log("Verified offline audit controls and sibling downloads.");
   await checkResearchNavigation(page, origin);
+  await checkKeptWork(page, origin);
   await checkPaper(page,origin,routes);
   await checkLayout(browser,origin,routes);
 } finally {

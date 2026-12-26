@@ -30,7 +30,7 @@
   "inside": "Failed after 2.2 seconds"
  },
  "ol": {
-  "inside": "<li class=\"\"><b>Looks up order <span class=\"nb\">ORD-103</span></b><em>Product <span class=\"nb\">SKU-5297</span>, paid $27.11</em><code>lookup_order(\"ORD-103\")</code></li><li class=\"\"><b>Checks the stock of <span class=\"nb\">SKU-5297</span></b><em>5 left</em><code>check_stock(\"SKU-5297\")</code></li><li class=\"\"><b>Adds the note “stock: 5”</b><em>Saved</em><code>add_note(\"stock: 5\")</code></li>"
+  "inside": "<li class=\"\"><b>Looks up order <span class=\"nb\">ORD-103</span></b><em>Product <span class=\"nb\">SKU-5297</span>, paid $27.11</em><code>lookup_order(\"ORD-103\")</code></li><li class=\"\"><b>Checks the stock of <span class=\"nb\">SKU-5297</span></b><em>5 left</em><code>check_stock(\"SKU-5297\")</code></li><li class=\"\"><b>Adds the note “stock: 5”</b><em>Saved</em><code>add_note(\"ORD-103\", \"stock: 5\")</code></li>"
  },
  "nl": {
   "inside": "<li class=\"bad\"><b>Checks the stock of <span class=\"nb\">ORD-103</span></b><em>There is no product called <span class=\"nb\">ORD-103</span></em><code>check_stock(\"ORD-103\")</code></li><li class=\"note\" style=\"grid-column:span 2\">It used the order number where a product code belongs, and the tool refused.</li>"

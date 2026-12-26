@@ -49,6 +49,7 @@ test("suggested limits fit the interval grid and never round break-even upward",
   for (const n of [null, NaN, Infinity, -1, 0, .1, .499999, 100, 101]) {
     assert.ok(suggest(n).error, String(n));
   }
+  for (const n of [-1, 0]) assert.match(suggest(n).error, /^No PASS limit fits/);
   assert.deepEqual({...suggest(.5)}, {block: "0", pass: "0.5"});
   for (let step = 1; step < 200; step++) {
     const points = step / 2 + .499999;

@@ -4,9 +4,10 @@ const SwitchPlans = (() => {
   // Economic starting points only. The interval rule accepts half-point
   // increments, 0 <= BLOCK < PASS < 100. Never round a tolerance up.
   function suggest(breakEven, gridLimit = Math.floor(2 * breakEven) / 2) {
-    if (!Number.isFinite(breakEven) || breakEven <= 0 || breakEven >= 100) {
-      return { error: 'Choose a quality limit manually. Break-even must be above 0 and below 100 points.' };
+    if (!Number.isFinite(breakEven) || breakEven >= 100) {
+      return { error: 'Choose a PASS limit below 100 points yourself.' };
     }
+    if (breakEven <= 0) return { error: 'No PASS limit fits, because PASS always accepts some loss.' };
     if (gridLimit < .5) {
       return { error: 'The smallest interval PASS limit is 0.5 points, above this break-even loss. Keep your tighter limit. Check the single-margin planner or design a fixed-size test before collecting results.' };
     }

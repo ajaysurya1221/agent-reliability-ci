@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8dbvBhYzsw/dkeB1LVhXpp1dhv2jtBvjvocj1rNGDOM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-725dO6F6kb2IMsnCg5ssduZn2ffxAJ2Z/HUXoNf2Akk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -385,6 +385,11 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  #printout{display:block!important;color:#142231}
  #printout h2{border-top:3px solid #165dd8;padding-top:18pt;margin:20pt 0}
  #printout p{margin:11pt 0}
+ body:has(#plan:not([hidden])) #printout{display:none!important}
+ body:has(#plan:not([hidden])) #main{display:block!important}
+ #main:has(#plan:not([hidden]))>*:not(#plan){display:none!important}
+ #plan{print-color-adjust:exact}
+ #rk-selection,label:has(>#sw-group){display:none} /* names from a visitor's own files */
 }
 
 /* The public comparison is entirely static. Native radio controls switch cohorts. */
@@ -2687,9 +2692,10 @@ const SwitchPlans = (() => {
   // Economic starting points only. The interval rule accepts half-point
   // increments, 0 <= BLOCK < PASS < 100. Never round a tolerance up.
   function suggest(breakEven, gridLimit = Math.floor(2 * breakEven) / 2) {
-    if (!Number.isFinite(breakEven) || breakEven <= 0 || breakEven >= 100) {
-      return { error: 'Choose a quality limit manually. Break-even must be above 0 and below 100 points.' };
+    if (!Number.isFinite(breakEven) || breakEven >= 100) {
+      return { error: 'Choose a PASS limit below 100 points yourself.' };
     }
+    if (breakEven <= 0) return { error: 'No PASS limit fits, because PASS always accepts some loss.' };
     if (gridLimit < .5) {
       return { error: 'The smallest interval PASS limit is 0.5 points, above this break-even loss. Keep your tighter limit. Check the single-margin planner or design a fixed-size test before collecting results.' };
     }
@@ -2879,7 +2885,8 @@ const SwitchBrief = (() => {
       const outcome = edit.reversal ? 'reverses the savings estimate' : edit.net === 0 ? 'reaches break-even' :
         s.net === 0 ? 'breaks the tie' : 'leaves the cost ranking unchanged';
       let hold = '';
-      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' : ' The hold would then be lifted.';
+      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' :
+        edit.net > 0 && !edit.zeroGroup ? ' The hold would then be lifted.' : ' The required group would then pass, but the switch stays on hold.';
       else if (s.critical) hold = ' The switch stays on hold, because a required group fails.';
       if (edit.zeroGroup && !edit.critical) hold += ' A group still needs evidence of success.';
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
@@ -3118,7 +3125,10 @@ const ArciSwitch = (() => {
       tasks: totals ? String(totals[index].trials / comparison.roundCount) : '' };
     for (const key of keys) el(key).value = initial[key] ?? '';
     el('tasks').readOnly = !!totals;
+    verified = null;
   }
+  let verified = null; // the cap that the reader checked, and the test that it was checked for
+  const test = plan => plan.command + " " + plan.target;
 
   function showPolicy() {
     text('step', '');
@@ -3126,6 +3136,7 @@ const ArciSwitch = (() => {
     const {plan, caps} = planning;
     planning.step = SwitchPlans.policy(plan, caps, Number(el('cap').value));
     if (planning.step) el('step').append(node('p', SwitchPlans.instructions), ArciShare.command(planning.step));
+    verified = {test: test(plan), cap: el('cap').value};
   }
 
   function planTest() {
@@ -3168,6 +3179,12 @@ const ArciSwitch = (() => {
       }
     }
     el('plan').classList.toggle('sw-warn', Boolean(planning && plan.error) || plan.affordable === 0);
+    // A decision date or a price does not change the test, so the cap that was checked for it stays.
+    if (planning && verified?.test === test(plan) &&
+        [...el('cap').options].some(option => option.value === verified.cap && !option.disabled)) {
+      el('cap').value = verified.cap;
+      showPolicy();
+    }
   }
 
   function update() {
@@ -4946,13 +4963,15 @@ const ArciCompare = (() => {
   }
   const compare = (files, options) => describe(prepare(files, options));
 
+  // Runs of one test with a different task or check. Neither side can be compared then.
+  const differs = test => !!(test.old.missing["different check"] || test.new.missing["different check"]);
   // The runs that count as JSONL texts for the view of single tasks. Scores have no such view.
   function rows(table) {
     if (table.old.grade !== "pass") return null;
     const tests = new Map(table.tests.map(test => [test.name, test]));
     return ["old", "new"].map((label, i) => table[label].runs.filter(one => {
       const test = tests.get(one.test);
-      return test && !test[label].missing["different check"] && (one.grade !== null || one.why === "crashed") &&
+      return test && !differs(test) && (one.grade !== null || one.why === "crashed") &&
         (table.runs === null || one.number <= table.runs[i]);
     }).map(one => JSON.stringify({task_id: one.test, round: one.number,
       outcome: one.grade === null ? "error" : one.grade ? "pass" : "fail"})).join("\n"));
@@ -4971,7 +4990,7 @@ const ArciCompare = (() => {
     Object.entries(fields).every(([key, check]) => check(get(value, key)));
   const isAnswer = value => shape({answer: word => ["better", "worse", "cannot tell"].includes(word),
     change: listOf(isPoint, 2), range: maybe(listOf(isPoint, 2))})(value) &&
-    value.answer === (value.range?.[0] > 0 ? "better" : value.range?.[1] < 0 ? "worse" : "cannot tell");
+    value.answer === (value.range?.[0] > 100 * TOUCH ? "better" : value.range?.[1] < -100 * TOUCH ? "worse" : "cannot tell");
   const isSide = shape({name: maybe(isText)});
   const isDocument = shape({
     old: isSide, new: isSide,
@@ -5013,7 +5032,7 @@ const ArciCompare = (() => {
     return [...new Set(names)];
   }
 
-  return {Refusal, compare, describe, limits: {maxBytes: MAX_BYTES}, load, lower, prepare, rangeText, rows};
+  return {Refusal, compare, describe, differs, limits: {maxBytes: MAX_BYTES}, load, lower, prepare, rangeText, rows};
 })();
 
 // Shows the answer of second-opinion.js. Text from files only ever enters text nodes.
@@ -5060,12 +5079,13 @@ const ArciOpinion = (() => {
   function withPlanned(c, table) {
     if (table.runs.some(runs => runs !== c.roundCount)) return null;
     const seen = new Set(c.tasks.map(task => task.id)), n = c.roundCount;
-    const differs = test => test.old.missing["different check"] || test.new.missing["different check"];
-    const lost = table.tests.filter(test => !seen.has(test.name) && !differs(test)).map(({name}) => ({
+    const absent = table.tests.filter(test => !seen.has(test.name) && !ArciCompare.differs(test));
+    if (!absent.length) return c;
+    const more = absent.length * n;
+    if (c.taskCount + absent.length > ArciData.limits.maxTasks || c.pairs + more > ArciData.limits.maxPairs) return null;
+    const lost = absent.map(({name}) => ({
       id: name, old: Array(n).fill(null), new: Array(n).fill(null), losses: 0, wins: 0, ties: 0, errors: n,
       oldPass: 0, newPass: 0, oldMissing: n, newMissing: n, oldErrors: 0, newErrors: 0}));
-    if (!lost.length) return c;
-    const more = lost.length * n;
     return {...c, tasks: [...c.tasks, ...lost].sort((a, b) => a.id < b.id ? -1 : 1), taskCount: c.taskCount + lost.length,
       pairs: c.pairs + more, errors: c.errors + more, oldMissing: c.oldMissing + more, newMissing: c.newMissing + more,
       oldRate: null, newRate: null, loss: null};
@@ -5080,7 +5100,11 @@ const ArciOpinion = (() => {
     $("askGrade").closest("label").hidden = !grade;
     for (const [id, side] of [["askOld", "OLD"], ["askNew", "NEW"]]) {
       const here = sides && (!refusal.side || refusal.side === side);
-      if (here) $(id).replaceChildren(new Option("Choose", ""), ...refusal.options.map(name => new Option(name, name)));
+      if (here) {
+        const chosen = $(id).value;
+        $(id).replaceChildren(new Option("Choose", ""), ...refusal.options.map(name => new Option(name, name)));
+        if (refusal.options.includes(chosen)) $(id).value = chosen;
+      }
       $(id).closest("label").hidden = !here && !$(id).value;
     }
     [...$("ask").querySelectorAll("label:not([hidden]) select")].find(select => !select.value)?.focus();
@@ -5259,13 +5283,15 @@ const ArciOpinion = (() => {
   // The aggregate lines for exports. They hold counts only, never a name from a file.
   function summary(answer) {
     const {main, sentences} = answer, [word, rest] = split(sentences.answer);
-    // The tests and runs that the answer is about, not whatever else the files hold.
-    const line = answer.lines.find(({name}) => name === "shared") ?? answer.lines[0];
     const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
     const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
     if (!opened) return {title: capital(main.answer), score: "Imported answer, not checked by the page that exported it",
       counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+    // The tests and runs that the answer is about, not whatever else the files hold.
+    // The first line counts whole files. When a plan leaves tests out, only its rates hold for the rest too.
+    const shared = answer.lines.find(({name}) => name === "shared"), whole = answer.plan.left_out || answer.plan.extra_runs?.some(Boolean);
+    const line = shared ?? {shown: answer.lines[0].shown.map(text => whole ? text.split("  ").at(-1) : text)};
     const lost = answer.missing.reduce((all, {runs}) => all + runs, 0);
     return {
       title: word.split(",")[0],
@@ -5821,8 +5847,8 @@ const ArciOpinion = (() => {
     $("one").setAttribute("aria-pressed", String(one));
     set("openFile", one ? "Inspect decision" : "Compare locally");
   }
-  $("two").onclick = () => mode(false);
-  $("one").onclick = () => mode(true);
+  $("two").onclick = () => { if (single) mode(false); };
+  $("one").onclick = () => { if (!single) mode(true); };
   // The event comes a moment after closing. By then the dialog can be open again with new files.
   $("importer").onclose = () => { if (!$("importer").open) clearFiles(); };
   for (const input of inputs) {
@@ -5870,7 +5896,14 @@ const ArciOpinion = (() => {
     }
   };
   ArciOnboarding.init();
-  ArciOpinion.init(activate);
+  // The same tasks again: keep the selection and what was typed in Switch and Plan.
+  ArciOpinion.init((c, r, privateMode, focus, answer) => {
+    const same = c ? JSON.stringify(c) === JSON.stringify(comparison) : !comparison && opinion?.plan.tests === answer.plan.tests;
+    if (!same) return activate(c, r, privateMode, focus, answer);
+    opinion = answer;
+    ArciOpinion.show(answer, local, c);
+    ArciShare.prepare({comparison, record, local, counts, answer});
+  });
   function demo(focus = true) {
     clearFiles();
     ArciOpinion.clear();
@@ -5925,9 +5958,14 @@ const ArciOpinion = (() => {
     });
   }
   demo(false);
+  // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
+  document.querySelector(".skip").onclick = event => {
+    event.preventDefault();
+    $("main").focus({preventScroll: true});
+    $("main").scrollIntoView();
+  };
   function shortcut() {
     const fragment = location.hash.slice(1);
-    if (fragment === "main") return;
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     if (fragment === "review") return review();
     if (site && stories.includes(fragment)) return view(fragment);

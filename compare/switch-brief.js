@@ -123,7 +123,8 @@ const SwitchBrief = (() => {
       const outcome = edit.reversal ? 'reverses the savings estimate' : edit.net === 0 ? 'reaches break-even' :
         s.net === 0 ? 'breaks the tie' : 'leaves the cost ranking unchanged';
       let hold = '';
-      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' : ' The hold would then be lifted.';
+      if (edit.critical !== s.critical) hold = edit.critical ? ' A required group would then fail, which puts the switch on hold.' :
+        edit.net > 0 && !edit.zeroGroup ? ' The hold would then be lifted.' : ' The required group would then pass, but the switch stays on hold.';
       else if (s.critical) hold = ' The switch stays on hold, because a required group fails.';
       if (edit.zeroGroup && !edit.critical) hold += ' A group still needs evidence of success.';
       return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +

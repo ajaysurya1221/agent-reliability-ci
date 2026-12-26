@@ -513,8 +513,8 @@
     $("one").setAttribute("aria-pressed", String(one));
     set("openFile", one ? "Inspect decision" : "Compare locally");
   }
-  $("two").onclick = () => mode(false);
-  $("one").onclick = () => mode(true);
+  $("two").onclick = () => { if (single) mode(false); };
+  $("one").onclick = () => { if (!single) mode(true); };
   // The event comes a moment after closing. By then the dialog can be open again with new files.
   $("importer").onclose = () => { if (!$("importer").open) clearFiles(); };
   for (const input of inputs) {
@@ -562,7 +562,14 @@
     }
   };
   ArciOnboarding.init();
-  ArciOpinion.init(activate);
+  // The same tasks again: keep the selection and what was typed in Switch and Plan.
+  ArciOpinion.init((c, r, privateMode, focus, answer) => {
+    const same = c ? JSON.stringify(c) === JSON.stringify(comparison) : !comparison && opinion?.plan.tests === answer.plan.tests;
+    if (!same) return activate(c, r, privateMode, focus, answer);
+    opinion = answer;
+    ArciOpinion.show(answer, local, c);
+    ArciShare.prepare({comparison, record, local, counts, answer});
+  });
   function demo(focus = true) {
     clearFiles();
     ArciOpinion.clear();
@@ -617,9 +624,14 @@
     });
   }
   demo(false);
+  // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
+  document.querySelector(".skip").onclick = event => {
+    event.preventDefault();
+    $("main").focus({preventScroll: true});
+    $("main").scrollIntoView();
+  };
   function shortcut() {
     const fragment = location.hash.slice(1);
-    if (fragment === "main") return;
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
     if (fragment === "review") return review();
     if (site && stories.includes(fragment)) return view(fragment);

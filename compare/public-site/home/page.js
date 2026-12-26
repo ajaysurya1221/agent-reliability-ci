@@ -126,7 +126,7 @@ function draw() {
   $("nd").classList.toggle("off", !high);
   ran = Math.max(1, Math.ceil(n / 96));
   glide(Math.max(-1, Math.min(1, line[n])));
-  $("fan").setAttribute("aria-valuenow", n);
+  if (!spot) $("fan").setAttribute("aria-valuenow", n);
   if (done) say();
 }
 let gliding = 0;
@@ -231,6 +231,8 @@ function refresh(animate) {
 function hide() {
   $("tip").hidden = true;
   $("seek").setAttribute("visibility", "hidden");
+  $("fan").removeAttribute("aria-valuetext");
+  if (spot) $("fan").setAttribute("aria-valuenow", line.length - 1);
   spot = 0;
 }
 function point(i) {
@@ -240,15 +242,15 @@ function point(i) {
   const [x, y] = at(far(i), bend(line[i])),
     e = line[i],
     fail = flat[i - 1] < 0,
-    share = Math.round(Math.abs(e) * 100);
+    share = Math.min(99, Math.round(Math.abs(e) * 100));
   $("seek").setAttribute("cx", x);
   $("seek").setAttribute("cy", y);
   $("seek").setAttribute("visibility", "visible");
   const way =
     share < 1
       ? "No evidence either way so far."
-      : share >= 100
-        ? `Enough evidence to say ${e < 0 ? "stop" : "ship"}.`
+      : Math.abs(e) >= 1
+        ? `Enough evidence to say ${e < 0 ? "stop" : "ship"}${i % 96 ? ", if it holds until the round ends" : ""}.`
         : `${share}% of the evidence needed to say ${e < 0 ? "stop" : "ship"}.`;
   $("tip").innerHTML =
     `<b>${DATA.ask[((i - 1) % 96) >> 2]}</b><span>Round ${Math.ceil(i / 96)}. ${fail ? "The old version passed, the new one failed." : "Both versions passed."} ${way}</span>${fail && !run ? '<button type="button" tabindex="-1">See the steps</button>' : ""}`;
@@ -354,11 +356,8 @@ function words([tool, arg, ok, val, forced]) {
           : "Not found",
     ];
   if (tool === "check_stock") return [`Checks the stock of ${arg[0]}`, ok ? `${val} left` : `There is no product called ${arg[0]}`];
-  if (tool === "issue_refund") {
-    const [id, c] = typeof arg[0] === "string" ? arg : [arg[1], arg[0]];
-    return [`Refunds ${money(c)}`, ok ? "Refunded" : "Refused: that is not what was paid"];
-  }
-  return [`Adds the note “${arg[0]}”`, ok ? "Saved" : "Not saved"];
+  if (tool === "issue_refund") return [`Refunds ${money(arg[1])}`, ok ? "Refunded" : "Refused: that is not what was paid"];
+  return [`Adds the note “${arg[1]}”`, ok ? "Saved" : "Not saved"];
 }
 const call = ([tool, arg]) => `${tool}(${arg.map((a) => (typeof a === "string" ? `"${a}"` : a)).join(", ")})`;
 const KIND = [
@@ -545,8 +544,8 @@ const pen = document.createElement("canvas").getContext("2d"),
     }
   };
 const whole = (id, lo, hi) => {
-    const v = Math.round(+$(id).value);
-    return $(id).value !== "" && v >= lo && v <= hi ? v : null;
+    const v = +$(id).value;
+    return $(id).value !== "" && Number.isInteger(v) && v >= lo && v <= hi ? v : null;
   },
   gcd = (a, b) => (b ? gcd(b, a % b) : a),
   esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
@@ -555,12 +554,15 @@ let parts = [];
 function command(m, r) {
   const [fmt, a, b, must] = TOOLS[$("tool").value][$("what").value],
     g = gcd(m, 100);
-  parts = [
+  const next = [
     `arci check-change${fmt ? " --format " + fmt : ""} \\`,
     `  --baseline ${a} \\`,
     `  --candidate ${b} \\`,
     `  --margin ${m / g}/${100 / g} --max-rounds ${r} --out-dir my-comparison`,
   ];
+  // Drawing the same command again would throw the reader out of the part they are typing in.
+  if (next.join() === parts.join()) return;
+  parts = next;
   const seen = {};
   $("cmd").innerHTML = parts
     .map(
@@ -666,6 +668,12 @@ function preview(n, m, r, p) {
   $("plan").setAttribute("aria-label", "Simulated tries with these numbers. " + $("feas").textContent);
 }
 let later;
+// Numbers that do not fit have no forecast. The one of the last numbers must not stay.
+function noForecast() {
+  $("feas").textContent = "The command is switched off until the numbers fit.";
+  $("plan").innerHTML = "";
+  $("plan").setAttribute("aria-label", "No forecast. " + $("feas").textContent);
+}
 function build(now) {
   const n = whole("tasks", 1, 5000),
     m = whole("drop", 1, 50),
@@ -686,6 +694,7 @@ function build(now) {
   clearTimeout(later);
   if (!good) {
     ready();
+    noForecast();
     $("cost").innerHTML =
       "<strong>Use whole numbers: 1 to 5,000 tasks, a pass rate of 1 to 100, a drop of 1 to 50 points, and 1 to 500 rounds.</strong>";
     return;
@@ -701,33 +710,38 @@ function build(now) {
     ready();
     $("cost").innerHTML = `<strong>${refused}</strong>`;
     $("feas").innerHTML = "The command is switched off until the numbers fit.";
-    if (n * r > 100000) {
-      $("plan").innerHTML = "";
-      return;
-    }
+    if (n * r > 100000) return noForecast();
   }
   if (now === true) preview(n, m, r, p);
   else later = setTimeout(() => preview(n, m, r, p), 140);
 }
 for (const id of ["tasks", "drop", "rounds", "rate"]) $(id).addEventListener("input", build);
 for (const id of ["tool", "what"]) $(id).addEventListener("change", build);
-async function copy(b, t, sel) {
+async function copy(b, t) {
   let done = false;
   try {
     await navigator.clipboard.writeText(t);
     done = true;
   } catch {
-    const s = getSelection(),
-      q = document.createRange();
-    q.selectNodeContents(sel);
-    s.removeAllRanges();
-    s.addRange(q);
+    // Selecting the command on the page would lose the parts that are input fields.
+    const area = document.createElement("textarea");
+    area.value = t;
+    area.readOnly = true;
+    area.setAttribute("aria-label", "Command to copy");
+    area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.append(area);
+    area.select();
+    done = document.execCommand("copy");
+    if (done) {
+      area.remove();
+      b.focus({preventScroll: true});
+    } else area.onblur = () => area.remove();
   }
   b.textContent = done ? "Copied" : "Press Ctrl+C";
   setTimeout(() => (b.textContent = "Copy"), 1800);
 }
-$("copy").onclick = () => copy($("copy"), plain(), $("cmd"));
-for (const b of document.querySelectorAll("[data-copy]")) b.onclick = () => copy(b, $(b.dataset.copy).textContent, $(b.dataset.copy));
+$("copy").onclick = () => copy($("copy"), plain());
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = () => copy(b, $(b.dataset.copy).textContent);
 if (navigator.share && matchMedia("(pointer:coarse)").matches) {
   $("share").hidden = false;
   $("share").onclick = () => navigator.share({title: "Set up a test with ARCI", url: location.origin + "/#setup"}).catch(() => {});

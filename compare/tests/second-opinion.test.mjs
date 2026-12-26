@@ -63,6 +63,19 @@ test("the guide states the answer of its own two files", () => {
   assert(sentences.answer.startsWith("Answer: cannot tell. 4 tests are too few."), sentences.answer);
 });
 
+test("an answer that the calculation calls zero opens again", () => {
+  const side = score => ({name: "x.csv", text: "task_id,score\n" + [..."abcdef"].map(id => id + "," + score).join("\n")});
+  const document = {...ArciCompare.compare([side(0), side(0.849311195)]), arci_version: "3.13.0"};
+  assert(document.main.answer === "cannot tell" && document.main.range[0] > 0);
+  assert(ArciCompare.load(JSON.stringify(document)));
+});
+
+test("a test whose check changed is left out on both sides, even when one side crashed", () => {
+  const side = (grade, check) => ({name: "x.csv", text: "task_id,outcome,task_checksum\na,pass,same\nb," + grade + "," + check});
+  const rows = ArciCompare.rows(ArciCompare.prepare([side("pass", "v1"), side("error", "v2")]));
+  assert.deepEqual(Array.from(rows, text => text.split("\n").map(row => JSON.parse(row).task_id)), [["a"], ["a"]]);
+});
+
 test("a run of gains cannot overflow and the order does not matter", () => {
   const gains = [...Array(1100).fill(1), ...Array(1100).fill(-1)];
   const mixed = gains.map((_, i) => i % 2 ? -1 : 1);

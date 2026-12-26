@@ -42,12 +42,13 @@ const ArciOpinion = (() => {
   function withPlanned(c, table) {
     if (table.runs.some(runs => runs !== c.roundCount)) return null;
     const seen = new Set(c.tasks.map(task => task.id)), n = c.roundCount;
-    const differs = test => test.old.missing["different check"] || test.new.missing["different check"];
-    const lost = table.tests.filter(test => !seen.has(test.name) && !differs(test)).map(({name}) => ({
+    const absent = table.tests.filter(test => !seen.has(test.name) && !ArciCompare.differs(test));
+    if (!absent.length) return c;
+    const more = absent.length * n;
+    if (c.taskCount + absent.length > ArciData.limits.maxTasks || c.pairs + more > ArciData.limits.maxPairs) return null;
+    const lost = absent.map(({name}) => ({
       id: name, old: Array(n).fill(null), new: Array(n).fill(null), losses: 0, wins: 0, ties: 0, errors: n,
       oldPass: 0, newPass: 0, oldMissing: n, newMissing: n, oldErrors: 0, newErrors: 0}));
-    if (!lost.length) return c;
-    const more = lost.length * n;
     return {...c, tasks: [...c.tasks, ...lost].sort((a, b) => a.id < b.id ? -1 : 1), taskCount: c.taskCount + lost.length,
       pairs: c.pairs + more, errors: c.errors + more, oldMissing: c.oldMissing + more, newMissing: c.newMissing + more,
       oldRate: null, newRate: null, loss: null};
@@ -62,7 +63,11 @@ const ArciOpinion = (() => {
     $("askGrade").closest("label").hidden = !grade;
     for (const [id, side] of [["askOld", "OLD"], ["askNew", "NEW"]]) {
       const here = sides && (!refusal.side || refusal.side === side);
-      if (here) $(id).replaceChildren(new Option("Choose", ""), ...refusal.options.map(name => new Option(name, name)));
+      if (here) {
+        const chosen = $(id).value;
+        $(id).replaceChildren(new Option("Choose", ""), ...refusal.options.map(name => new Option(name, name)));
+        if (refusal.options.includes(chosen)) $(id).value = chosen;
+      }
       $(id).closest("label").hidden = !here && !$(id).value;
     }
     [...$("ask").querySelectorAll("label:not([hidden]) select")].find(select => !select.value)?.focus();
@@ -241,13 +246,15 @@ const ArciOpinion = (() => {
   // The aggregate lines for exports. They hold counts only, never a name from a file.
   function summary(answer) {
     const {main, sentences} = answer, [word, rest] = split(sentences.answer);
-    // The tests and runs that the answer is about, not whatever else the files hold.
-    const line = answer.lines.find(({name}) => name === "shared") ?? answer.lines[0];
     const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
     const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
     if (!opened) return {title: capital(main.answer), score: "Imported answer, not checked by the page that exported it",
       counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+    // The tests and runs that the answer is about, not whatever else the files hold.
+    // The first line counts whole files. When a plan leaves tests out, only its rates hold for the rest too.
+    const shared = answer.lines.find(({name}) => name === "shared"), whole = answer.plan.left_out || answer.plan.extra_runs?.some(Boolean);
+    const line = shared ?? {shown: answer.lines[0].shown.map(text => whole ? text.split("  ").at(-1) : text)};
     const lost = answer.missing.reduce((all, {runs}) => all + runs, 0);
     return {
       title: word.split(",")[0],
