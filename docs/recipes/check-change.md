@@ -77,7 +77,7 @@ arci verdict prompt-comparison/rule.yaml \
 
 ## Check your branch against `main`
 
-*Not in 3.13.0. It comes with the next release.*
+In 3.14.0 and later.
 
 Did your branch make the agent worse? Give the test command once, from the folder where you
 usually run it:
@@ -351,7 +351,7 @@ printed, not sealed, and they change no verdict.
 
 ## Pause and continue a campaign
 
-*Not in 3.13.0. It comes with the next release.*
+In 3.14.0 and later.
 
 Without a clear answer, a comparison can take many rounds. Register the most rounds you would
 really run, and pause on the way:

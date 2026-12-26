@@ -67,7 +67,7 @@ ${header("/research/")}
 <div>
 <h1>How reliable are AI agent tests?</h1>
 <p>How often does the same agent get a different grade on the same task? We compared the graded attempts at each task two at a time. In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in <strong>14.58%</strong> of these pairs.</p>
-<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.13.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
+<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.14.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
 <a href="${audit}paper.pdf">Read the paper (PDF)</a>
@@ -186,16 +186,16 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time. K10, the check of the agentstats package with ten runs per version, did so 42.33% of the time. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
 <p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, K10 with fitted thresholds missed its error targets. The confirmation study and an independent check on real agents have not been done.</p>
 <p>Bellman averaged over 20 launches in 11 settings. A separate experimental ledger caps any <em>K</em> consecutive admitted campaigns at <strong>20K + 60</strong> outer command launches on one trusted, persistent POSIX runner with serialized campaigns. It counts failed attempts. It cannot cap model calls or dollars inside a command.</p>
-<p>ARCI 3.13.0 includes the experimental ledger as an option for <code>check-change</code>. The <a href="${repo}/blob/v3.13.0/docs/recipes/low-disagreement-shadow.md">Bellman shadow</a> is for synthetic rehearsal. Live use remains on hold. The default decision rule is unchanged.</p>
-<p><a href="${repo}/blob/v3.13.0/docs/recipes/launch-ledger.md#what-gets-charged">Launch accounting</a> · <a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
+<p>ARCI 3.14.0 includes the experimental ledger as an option for <code>check-change</code>. The <a href="${repo}/blob/v3.14.0/docs/recipes/low-disagreement-shadow.md">Bellman shadow</a> is for synthetic rehearsal. Live use remains on hold. The default decision rule is unchanged.</p>
+<p><a href="${repo}/blob/v3.14.0/docs/recipes/launch-ledger.md#what-gets-charged">Launch accounting</a> · <a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
 </section>
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. Expect BLOCK and exit code 1. No model calls are needed.</p>
-<pre>pip install agent-reliability-ci==3.13.0
+<pre>pip install agent-reliability-ci==3.14.0
 arci check-change --example</pre>
-<p><a href="https://pypi.org/project/agent-reliability-ci/3.13.0/">Python package</a> · <a href="${repo}/tree/v3.13.0">Release source</a> · <a href="${repo}/blob/v3.13.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
+<p><a href="https://pypi.org/project/agent-reliability-ci/3.14.0/">Python package</a> · <a href="${repo}/tree/v3.14.0">Release source</a> · <a href="${repo}/blob/v3.14.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>
 </main>${footer("/research/")}
 <script>${script}</script></body></html>`;

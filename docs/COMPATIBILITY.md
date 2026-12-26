@@ -157,7 +157,9 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.13.0
+## 3.14.0
+
+Release record: [0048](design/0048-v3.14.0-release.md).
 
 `arci check-change` can continue a campaign that stopped on its budget. See
 [record 0046](design/0046-continue-a-campaign.md). No rule, threshold, error limit or exit status
@@ -192,6 +194,10 @@ apply to it too.
   and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
   `nohup` the signal is still ignored.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
+
+`arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
+some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
+statuses stay the same.
 
 ## 3.13.0
 

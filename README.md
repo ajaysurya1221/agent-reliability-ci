@@ -50,7 +50,7 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
-To pin [version 3.13.0](https://pypi.org/project/agent-reliability-ci/3.13.0/), install with `python -m pip install agent-reliability-ci==3.13.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
+To pin [version 3.14.0](https://pypi.org/project/agent-reliability-ci/3.14.0/), install with `python -m pip install agent-reliability-ci==3.14.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -109,7 +109,7 @@ arci check-change \
 
 - **Does an AI judge grade your tests?** [Skip a test when its judge breaks](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break). A judge that crashes inside a pytest test counts as a wrong answer, and that can let a worse version PASS. Since 3.12.0 ARCI warns you when it sees such a crash. The verdict and the exit code stay the same, so CI still goes green.
 - `--baseline` is the old version and `--candidate` the new one. `{out}` is where your tests write their results. ARCI fills it in.
-- **Compare your branch with `main`.** After 3.13.0, one command does it: `arci check-change --against main --command 'python -m pytest tests/agent --junitxml={out}' --max-rounds 20`. ARCI makes a copy of each version and checks that each runs its own code. [How it works](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#check-your-branch-against-main)
+- **Compare your branch with `main`.** Since 3.14.0, one command does it: `arci check-change --against main --command 'python -m pytest tests/agent --junitxml={out}' --max-rounds 20`. ARCI makes a copy of each version and checks that each runs its own code. [How it works](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#check-your-branch-against-main)
 - **Cost.** One round runs your whole test set twice, once per version. With `--max-rounds 20` the most it can run is 41 times. ARCI stops at the first round that settles the answer. The [plugin example](#checked-on-real-runs-misses-included) stopped at round 11.
 
 <details>
@@ -133,7 +133,7 @@ If an AI judge grades your tests, first [skip a test when its judge breaks](http
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.13.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.14.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -278,8 +278,8 @@ Of the 452 shared submissions, 450 were marked complete in both reports. Empty p
 Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
 
 ```sh
-python -m pip install agent-reliability-ci==3.13.0
-curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.13.0/examples/audit/attempt-drift.csv
+python -m pip install agent-reliability-ci==3.14.0
+curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.14.0/examples/audit/attempt-drift.csv
 arci audit attempt-drift.csv --margin 1/10
 ```
 
@@ -319,7 +319,7 @@ Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the 
 <details>
 <summary>An experimental rule for agents that usually agree</summary>
 
-Version 3.13.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
+Version 3.14.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
 
 </details>
 
@@ -334,7 +334,7 @@ Stronger gates (3.5 and later):
 - `--critical TASK_ID` adds a statistical veto. With one critical task, zero critical margin and no floor, even a loss every round needs 13 rounds to trigger that veto. The suite can PASS sooner.
 - `--cluster round` allows tasks in the same round to fail together, at the price of 79 independent rounds for an all-ties PASS at a 10-point margin with no floor.
 - `--judge-check RUN1 RUN2 RUN3` (3.7.0 and later) starts no campaign unless `arci check-judge`, with its default settings, answers PASS on the label files you give it: repeated grades of the same frozen outputs. A flaky judge can manufacture both losses and wins. [Judge check](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-judge.md)
-- `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. After 3.13.0, `--pause-after N` pauses a comparison and `--resume DIR` goes on with it, [with the same error bound](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign). [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
+- `--max-launches` or `--max-minutes` budget whole rounds. For Claude plugin eval, `--max-cost-usd` checks observed spend before starting another round. The final round can take spend over budget. Since 3.14.0, `--pause-after N` pauses a comparison and `--resume DIR` goes on with it, [with the same error bound](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign). [Thresholds and budgets](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md)
 
 Opt-in, and never the default:
 

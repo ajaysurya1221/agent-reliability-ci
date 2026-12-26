@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.14.0 (2026-12-26)
 
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the
   commit where the branch left `main` and your files as they are now, runs the same command in both
@@ -10,12 +10,6 @@
   does not track. Apart from its records in `arci-changes/`, ARCI only reads your repository.
   [Recipe](docs/recipes/check-change.md#check-your-branch-against-main),
   [design record 0047](docs/design/0047-check-against-a-branch.md)
-- A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed
-  `arci check-change` campaign, and there is no verdict. The campaign is recorded as cancelled and the
-  exit status is 129. Before, ARCI ended at once and the agent went on. A
-  campaign started with `nohup` still ignores the signal.
-- When `arci check-change` makes the folder `arci-changes/`, it adds a `.gitignore`, so that
-  `git add -A` does not pick up the records. A folder that is already there is left as it is.
 - `arci check-change` can pause and go on. `--max-rounds 60 --pause-after 20` stops after 20 rounds if
   there is no verdict, and `--resume DIR` runs the next registered rounds in a new directory. The
   finished rounds count, and the error limits stay the same, because they hold at every round end up to
@@ -26,6 +20,12 @@
 - After a verdict, `arci check-change` and `arci change-report` say what to do next: the tasks to look
   at first after a BLOCK, the command that continues a paused comparison, or that the registered
   rounds are used up. No verdict, exit code or decision record changes.
+- A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed
+  `arci check-change` campaign, and there is no verdict. The campaign is recorded as cancelled and the
+  exit status is 129. Before, ARCI ended at once and the agent went on. A
+  campaign started with `nohup` still ignores the signal.
+- When `arci check-change` makes the folder `arci-changes/`, it adds a `.gitignore`, so that
+  `git add -A` does not pick up the records. A folder that is already there is left as it is.
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.
 - `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
@@ -56,6 +56,8 @@
   tells whether missing grades could change the answer. That search missed two that do: evalstats
   (part of noise-floor) and nullgrade. The page now credits both.
   [Neighbouring tools](docs/NEIGHBOURS.md)
+
+- [Release record](docs/design/0048-v3.14.0-release.md)
 
 ## v3.13.0 (2026-12-25)
 
