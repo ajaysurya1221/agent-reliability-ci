@@ -468,6 +468,7 @@ class Campaign:
         default_factory=lambda: {"baseline": {}, "candidate": {}}
     )
     unchecked: bool = False  # looking for them failed at least once
+    taken_over: int = 0  # rounds of the campaign that this one continues (record 0046)
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -576,6 +577,12 @@ class Campaign:
         for capture in self.captures:
             capture.verify()
 
+    def verify_taken_over(self) -> None:
+        """The report compares every file taken over with the earlier manifest, so a campaign
+        that it would refuse must not go on and must not get a verdict."""
+        if self.taken_over:
+            verify_copy(self.root, self.taken_over)
+
     def crash_notes(
         self, rule: RegisteredRule, decision: RegisteredDecision | None
     ) -> Sequence[str]:
@@ -609,6 +616,7 @@ class Campaign:
     def save_decision(self, number: int, data: bytes) -> None:
         self.verify()
         self.verify_results()
+        self.verify_taken_over()
         path = self.root / f"round-{number:03d}" / "decision.json"
         with path.open("xb") as file:
             file.write(data)
@@ -1513,7 +1521,6 @@ def _continue(campaign: Campaign, resumed: Resumed, emit: Callable[[str], None])
     _require_exit_observer()
     if campaign.tracker is None:
         raise ValueError("a continued campaign needs a budget record")
-    campaign.tracker.start()
     root, check, rounds = campaign.root, resumed.check, resumed.rounds
     cap = resumed.rule.max_rounds
     emit(f"arci check-change continues a campaign after round {rounds} of {cap}.")
@@ -1533,7 +1540,8 @@ def _continue(campaign: Campaign, resumed: Resumed, emit: Callable[[str], None])
             file.write(data)
         campaign.registration[path] = data
     campaign.register(CONTINUED, resumed.link.encode())
-    verify_copy(root)
+    campaign.taken_over = rounds
+    campaign.verify_taken_over()
     rule_path = root / "rule.yaml"
     rule = load_registered_rule(rule_path)
     if rule != resumed.rule:
@@ -1546,11 +1554,14 @@ def _continue(campaign: Campaign, resumed: Resumed, emit: Callable[[str], None])
     return _evaluate(campaign, resumed.rule, rule_path, order, emit, carried=carried)
 
 
-def _start_directory() -> str | None:
+def _place(campaign: Path) -> tuple[str, str] | None:
+    """Both directories of the command that continues a campaign, if it can name them."""
     try:
-        return str(Path.cwd())
+        place = str(Path.cwd()), str(campaign)
     except OSError:  # removed while the campaign ran: only a printed line needs it
         return None
+    # A name that the terminal shows in another spelling would make a command that fails.
+    return place if all(escape_terminal(p) == p.replace("\\", "\\\\") for p in place) else None
 
 
 def _standing(
@@ -1564,12 +1575,11 @@ def _standing(
         floor = last.floor_block is not None and last.floor_block.crossed
     pause = None
     if campaign.tracker and campaign.tracker.reasons:
-        start = _start_directory()
         pause = Pause(
             campaign.tracker.plan_entry(),
             continued=continued,
             largest=campaign.tracker.largest,
-            place=(start, str(campaign.root)) if start is not None else None,
+            place=_place(campaign.root),
         )
     return Standing(
         decision.verdict,
@@ -1624,6 +1634,7 @@ def _evaluate(
     crash_notes = campaign.crash_notes(rule, decision)
     campaign.verify()
     campaign.verify_results()
+    campaign.verify_taken_over()
     emit("arci check-change verdict")
     if campaign.tracker and campaign.tracker.reasons:
         campaign.stop_reason = (
@@ -1679,7 +1690,7 @@ def _evaluate(
     if not isinstance(decision, TunedDecision) and not in_ledger:
         # Record 0046: printed, never sealed.
         standing = _standing(campaign, decision, rule.max_rounds, continued=carried is not None)
-        for line in next_lines(next_steps(standing, escape_terminal), escape_terminal):
+        for line in next_lines(next_steps(standing, escape_terminal)):
             emit(line)
     if isinstance(decision, OutcomeDecision):
         block_text = render_terminal(decision).rstrip("\n")
@@ -2147,6 +2158,10 @@ def continue_campaign(
     """Run the next registered rounds of a paused campaign in a new directory (record 0046)."""
     from arci.change_resume import NotContinued, load, parse_budget
 
+    begun = time.monotonic()
+    if out_dir is not None and ".." in Path(out_dir).parts:
+        # mkdir would create every folder before a "..", and one of them may lie in the campaign.
+        out_dir = os.path.realpath(out_dir)
     cancellation = _Cancellation()
     try:
         with cancellation.listen_v2():
@@ -2165,32 +2180,37 @@ def continue_campaign(
                 print(f"No command was started and {shown} was not changed.", file=sys.stderr)
                 return 3
             rule = saved.resumed.rule
-            code, _ = _write_campaign(
-                root,
-                BudgetTracker(budget, largest=saved.largest),
-                None,
-                commands={arm: shlex.split(text) for arm, text in saved.commands.items()},
-                fmt=saved.fmt,
-                timeout_seconds=saved.timeout,
-                cancellation=cancellation,
-                baseline=saved.commands["baseline"],
-                candidate=saved.commands["candidate"],
-                margin="",
-                max_rounds=rule.max_rounds,
-                plan_only=False,
-                cluster=rule.cluster,
-                floor=None,
-                critical=(),
-                critical_margin=None,
-                v2=True,
-                interval=(rule.block_above, rule.pass_below)
-                if isinstance(rule, IntervalRule)
-                else None,
-                single_margin=None,
-                environment=saved.environment,
-                example=False,
-                resumed=saved.resumed,
-            )
+            try:
+                code, _ = _write_campaign(
+                    root,
+                    BudgetTracker(budget, largest=saved.largest, begun=begun),
+                    None,
+                    commands={arm: shlex.split(text) for arm, text in saved.commands.items()},
+                    fmt=saved.fmt,
+                    timeout_seconds=saved.timeout,
+                    cancellation=cancellation,
+                    baseline=saved.commands["baseline"],
+                    candidate=saved.commands["candidate"],
+                    margin="",
+                    max_rounds=rule.max_rounds,
+                    plan_only=False,
+                    cluster=rule.cluster,
+                    floor=None,
+                    critical=(),
+                    critical_margin=None,
+                    v2=True,
+                    interval=(rule.block_above, rule.pass_below)
+                    if isinstance(rule, IntervalRule)
+                    else None,
+                    single_margin=None,
+                    environment=saved.environment,
+                    example=False,
+                    resumed=saved.resumed,
+                )
+            except OSError:
+                # The transcript cannot be written, for example on a full disk.
+                print(OVER if cancellation.spawned else UNTOUCHED, file=sys.stderr)
+                raise
     except _Cancelled:
         print("arci check-change interrupted.", file=sys.stderr)
         return 128 + cancellation.signum

@@ -49,6 +49,10 @@ summary record it as `max_launches`, as they do today.
 - A new campaign needs an explicit `--max-rounds` above N. A pause at the last registered round
   would leave nothing to continue.
 - It cannot be combined with `--max-launches` or `--ledger`. N is at least 1.
+- Like every budget option it registers the rule as `arci-change/2`. A command without any option
+  registers `arci-outcomes/1`, which decides the same way. The launch order is drawn from the
+  digest of the rule, so the two commands can run a round in a different order. A paused campaign
+  and one that never pauses have the same order when they register the same rule.
 - A larger cap keeps the 2.5% limits but is not free. The errored pairs a campaign tolerates are 1%
   of the registered pairs, so they grow with the cap. Under the interval rule the stake gets
   smaller, so the same rounds decide less: 20 tasks that all tie PASS at round 8 with a cap of 8,
@@ -64,8 +68,8 @@ Everything that was registered comes from `DIR`: both commands, the format, the 
 the launch order and the time limit per launch. ARCI prints both commands before it starts one,
 because they come from a file and not from the command line. The only other options are `--out-dir`,
 `--pause-after`, `--max-launches`, `--max-minutes` and `--max-cost-usd`. They apply to this command
-alone, so `--max-minutes 60` means 60 more minutes. Any other option is refused, also when it
-repeats the recorded value.
+alone, so `--max-minutes 60` means 60 more minutes. They run from the start of the command and
+include the check of `DIR`. Any other option is refused, also when it repeats the recorded value.
 
 **What can be continued.** A campaign that stopped on a budget with at least one evaluated round,
 no verdict and rounds left, and whose evidence verifies in full with the check that
@@ -73,8 +77,8 @@ no verdict and rounds left, and whose evidence verifies in full with the check t
 exit 3 before it creates a directory or starts a command, and gives the reason. The order below
 makes sure that the reason is the true one and not "does not verify":
 
-1. `DIR` is not a campaign directory. The current directory or the new directory is `DIR` or lies
-   inside it: a file written there would break the seal.
+1. `DIR` is not a campaign directory, or it is a symbolic link. The current directory or the new
+   directory is `DIR` or lies inside it: a file written there would break the seal.
 2. It has no manifest: it had no budget and so no pause, or it did not finish.
 3. It reached a verdict, used all its registered rounds, ended in ERROR, was cancelled, holds only a
    plan, or has no evaluated round. A launch that failed or was stopped belongs to a registered
@@ -135,6 +139,10 @@ The new directory is complete. It can be verified, replayed and archived without
   launch and checked with the other registration files.
 - `verdict.txt`, `provenance.json` and `manifest.json` are those of the new command.
 
+After every new round, and before it prints a verdict, a continued campaign compares everything it
+took over with the earlier manifest again. If something was changed or added there, the campaign
+ends in ERROR and names the file, because `arci change-report` would refuse the directory.
+
 `arci change-report` checks the directory from the newest part back to the first. For the part
 before, it rebuilds the verified inventory from the files of the directory and then runs the full
 check on it, which does the same for the part before that. The comparisons are:
@@ -165,8 +173,9 @@ reseals the last part, or every part, can still make a false campaign, as before
 ### 4. What to do next
 
 `arci check-change` prints a few lines after the pass counts, and the Markdown of
-`arci change-report` has them under the explanation. They are printed, never sealed. No record,
-reason, digest or JSON field holds them, and they change no verdict.
+`arci change-report` has them under the explanation. They are printed, never sealed: no decision
+record, reason or JSON field holds them, and the only digest that covers them is that of
+`verdict.txt` in the manifest. They change no verdict.
 
 - **Tasks.** For BLOCK, up to three tasks with their losses and wins: first a critical task that
   decided the BLOCK, then the largest net losses among tasks that lost at least two rounds. If there
@@ -175,10 +184,12 @@ reason, digest or JSON field holds them, and they change no verdict.
   identical versions some task nearly always has more losses than wins.
 - **Paused.** For a campaign that can be continued: how far it got, the command with the same kind
   of budget as before, the launches that this can add, and that a directory is continued only once.
-  A cost cap below the estimate of one round is raised to that estimate, and the text says why.
-  The transcript has the full command with both directories. The report never prints a path (record
-  0026), so it says `DIR`. For a run in GitHub Actions it says that the Action cannot continue a
-  campaign, and that a new job is a new comparison.
+  A cost cap below the estimate of one round is raised to that estimate, and the text says why. The
+  transcript has the full command with both directories. If `arci-changes/` is itself a campaign,
+  the command also names a new directory, because the default one would lie inside it. A path with a
+  character that a terminal cannot show is left out, and the command says `DIR`. The report never
+  prints a path (record 0026), so it says `DIR` too. For a run in GitHub Actions it says that the
+  Action cannot continue a campaign, and that a new job is a new comparison.
 - **At the cap.** That the registered rounds are used up and this is the answer, how a new
   comparison can register more rounds and pause on the way, and that each new comparison has its
   own chance of a wrong verdict and these add up. No `arci plan change` command is printed. For
@@ -188,8 +199,9 @@ reason, digest or JSON field holds them, and they change no verdict.
   started: that the campaign is over, and that continuing the earlier directory again would replace
   rounds. If none was, for example because the command was not found: that nothing is lost and the
   earlier directory can be continued again. The launch budget counts a launch before the command
-  starts, so the count of launches cannot tell the two apart. The transcript says which it was. The
-  report repeats it for an ERROR. A cancelled campaign has no report, as before.
+  starts, so the count of launches cannot tell the two apart. The transcript says which it was, or
+  stderr if the transcript cannot be written, for example on a full disk. The report repeats it for
+  an ERROR. A cancelled campaign has no report, as before.
 
 Nothing is added for a plain ERROR, for the research rules or for a ledger campaign. In the report
 every task name goes through the redaction and the escaping that its other names do.
@@ -252,3 +264,6 @@ input for the GitHub Action, and continuing a ledger campaign.
 8. The report prints no path and no task name that `--redact-task-ids` hides.
 9. A campaign that a released version paused can be continued.
 10. A second campaign in a clean checkout still refuses another commit.
+11. A command that changes a finished round of a continued campaign ends it in ERROR. The check of
+    the campaign counts towards `--max-minutes`. A new directory that is reached through the old
+    one leaves nothing in it. A full disk does not hide what to do next.

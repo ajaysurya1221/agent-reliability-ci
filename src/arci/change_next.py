@@ -6,10 +6,12 @@ they change no verdict. The transcript and the Markdown report build them from t
 
 from __future__ import annotations
 
+import os
 import shlex
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
+from itertools import pairwise
 from typing import Literal
 
 from arci.per_task import TaskCounts, warning
@@ -25,6 +27,7 @@ UNTOUCHED = (
     "No command of this part was started, so nothing is lost. Continue the earlier directory again."
 )
 _RESUME = "arci check-change --resume"
+_GO_ON = "To go on with the same comparison:"
 
 
 @dataclass(frozen=True)
@@ -105,8 +108,9 @@ def _block(s: Standing, out: _Lines) -> None:
         return
     out.text("Look at these tasks first:")
     out.tasks(shown, s.critical)
-    if len(first) < len(shown):
-        out.text("The other tasks count too. A task in this list did not necessarily get worse.")
+    if len(first) < len(shown) and len(s.counts) > 1:
+        rest = "The other tasks count too. " if len(shown) < len(s.counts) else ""
+        out.text(f"{rest}A task in this list did not necessarily get worse.")
 
 
 def _paused(s: Standing, pause: Pause, out: _Lines) -> None:
@@ -137,11 +141,14 @@ def _paused(s: Standing, pause: Pause, out: _Lines) -> None:
                 "the cost cap in this command is larger than before."
             )
     if pause.place:
-        start, campaign = map(shlex.quote, pause.place)
-        command = f"cd {start} && {_RESUME} {campaign}"
+        start, campaign = pause.place
+        command = f"cd {shlex.quote(start)} && {_RESUME} {shlex.quote(campaign)}"
+        if os.path.exists(os.path.join(start, "arci-changes", "verdict.txt")):
+            # The default folder is itself a campaign, and a new directory there breaks its seal.
+            options += ["--out-dir", shlex.quote(f"{campaign}-next")]
     else:
         command = f"{_RESUME} DIR"
-    out.text(f"{where} To go on with the same comparison:")
+    out.text(f"{where} {_GO_ON}")
     out.lines.append(("command", " ".join([command, *options])))
     out.text(
         f"This adds at most {2 * rounds} launches. Continue a directory only once. If the next "
@@ -203,12 +210,9 @@ def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
     return out.lines
 
 
-def terminal(lines: Iterable[Line], escape: Callable[[str], str]) -> list[str]:
-    # Only a command holds a path. Task names are escaped by the label function.
-    return [
-        value if kind == "text" else "  " + (escape(value) if kind == "command" else value)
-        for kind, value in lines
-    ]
+def terminal(lines: Iterable[Line]) -> list[str]:
+    # Task names are escaped by the label function, and a command holds no path that needs it.
+    return [value if kind == "text" else f"  {value}" for kind, value in lines]
 
 
 def markdown(lines: Iterable[Line]) -> list[str]:
@@ -230,8 +234,9 @@ def markdown(lines: Iterable[Line]) -> list[str]:
 
 def started_in(transcript: Sequence[str]) -> str | None:
     """The start directory in the continue command of a transcript, if it has that line."""
-    for line in transcript:
-        if line.startswith("  cd ") and f" && {_RESUME} " in line:
+    # Only in its own place: a task name above it may look the same.
+    for text, line in pairwise(transcript):
+        if text.endswith(_GO_ON) and line.startswith("  cd ") and f" && {_RESUME} " in line:
             try:
                 return shlex.split(line)[1]
             except ValueError:

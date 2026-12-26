@@ -34,13 +34,15 @@ class BudgetTracker:
         *,
         before_launch: Callable[[], None] | None = None,
         largest: Fraction | None = None,
+        begun: float | None = None,
     ):
-        # A continued campaign estimates from the launches of its earlier parts too (0046).
+        # Record 0046: a continued campaign estimates from the launches of its earlier parts too,
+        # and its time runs from the start of the command, before those parts are verified.
         self.opening: Opening | None = None
         self.budget = budget
         self._before_launch = before_launch
         self._clock = clock
-        self._start: Fraction | None = None
+        self._start = None if begun is None else Fraction(str(begun))
         self._launches = 0
         self._spent = Fraction(0)
         self._priced = 0

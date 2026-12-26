@@ -174,7 +174,9 @@ changes.
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, where ARCI itself
   writes campaigns.
 - Campaigns of earlier releases still verify. One made by 3.5.0 or later that stopped on a budget
-  after at least one evaluated round can be continued.
+  after at least one evaluated round can be continued. The names `continued.json` and `earlier-`
+  with a number are now reserved at the top of a campaign directory. A campaign of any release whose
+  own command left a file under such a name there no longer verifies.
 
 ## 3.13.0
 

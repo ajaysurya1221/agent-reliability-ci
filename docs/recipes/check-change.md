@@ -255,11 +255,12 @@ This adds at most 40 launches. Continue a directory only once. If the next part 
 
 `--resume` runs the next registered rounds and keeps the finished ones. The result is the same
 as if the campaign had never paused, and the [error bound](#when-the-error-bound-applies) stays the
-same: it holds at every round end up to the registered cap. Without `--pause-after` the campaign
-runs on until it has a verdict or reaches the cap.
+same: it holds at every round end up to the registered cap. Without `--pause-after` or another
+budget option the campaign runs on until it has a verdict or reaches the cap.
 
 - **It writes a new directory.** Choose it with `--out-dir`. The old one stays as it is. The new one
-  is complete, so you can move it, share it or continue it without the old one.
+  is complete, so you can move it, share it or continue it without the old one. Your commands must
+  not write into the folders of finished rounds: ARCI then ends the campaign with an ERROR.
 - **The settings come from the campaign**, with both commands. ARCI prints the commands before
   it starts one. Continue only a directory you trust, because its commands run with your
   permissions. The only other options are `--out-dir`, `--pause-after`, `--max-launches`,
@@ -275,6 +276,9 @@ runs on until it has a verdict or reaches the cap.
   that ran without a budget option. For promptfoo and `claude plugin eval` the directory must still
   hold their original `.json` exports. The GitHub Action has no input for this, and campaigns in a
   [launch ledger](launch-ledger.md) cannot go on.
+- **Only the last list counts.** The list of [tasks that got worse on their
+  own](#tasks-that-got-worse-on-their-own) is made anew at every stop. Read the one of the last
+  part, and do not add up the lists of several stops.
 - **Do not pick among campaigns.** Each new comparison has its own chance of a wrong verdict, and
   these add up. In a simulation, keeping only the paused campaigns that looked good gave a wrong
   PASS in up to 5.6% of runs with up to five starts, and in 20% with up to twenty. Continuing the

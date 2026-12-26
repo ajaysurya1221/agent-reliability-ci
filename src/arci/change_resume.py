@@ -101,7 +101,7 @@ def parse_budget(
 
 def _inside(path: Path, campaign: Path) -> bool:
     """Whether a path is the campaign directory or would lie in it, under any spelling."""
-    resolved = path.resolve()
+    resolved = Path(os.path.realpath(path))  # Path.resolve raises on a link that loops
     return any(
         entry == campaign or (entry.exists() and entry.samefile(campaign))
         for entry in (resolved, *resolved.parents)
@@ -114,8 +114,8 @@ def _finished(root: Path) -> None:
         plan = registered_plan(root)
         if plan is not None and "budget" not in plan:
             raise NotContinued(
-                "it ran without a budget, so it has no pause to continue from. Register more "
-                "rounds and use --pause-after next time"
+                "it ran without a budget option, so it never paused: it went on to a verdict, its "
+                "last round or an error. A new comparison can pause with --pause-after"
             )
         if plan is None and not (root / "verdict.txt").exists():
             raise NotContinued("this is not a campaign directory")
@@ -245,7 +245,9 @@ def _start_directory(check: ManifestCheck, here: Path) -> None:
 
 def load(source: Path, out_dir: str | None, budget: Budget) -> Saved:
     """Verify a campaign and return what continues it, or refuse with the reason."""
-    if source.is_symlink() or not source.is_dir():
+    if source.is_symlink():
+        raise NotContinued("this is a symbolic link. Give the directory that it points to")
+    if not source.is_dir():
         raise NotContinued("this is not a campaign directory")
     root, here = source.resolve(), Path.cwd()
     target = Path(out_dir).absolute() if out_dir is not None else here / "arci-changes"
@@ -254,7 +256,10 @@ def load(source: Path, out_dir: str | None, budget: Budget) -> Saved:
             "the current directory is inside it, and a file written there would break its seal"
         )
     if _inside(target, root):
-        raise NotContinued("the new directory would lie inside it and break its seal")
+        raise NotContinued(
+            "the new directory would lie inside it and break its seal. Choose another one with "
+            "--out-dir"
+        )
     _finished(root)
     found, check, rule = _verified(root)
     plan, rounds = found.plan, found.report.rounds

@@ -415,8 +415,10 @@ def previous_part(check: ManifestCheck) -> tuple[Continuation, ManifestCheck] | 
         for name, entry in check.files.items()
         if carried(name, link.rounds) or (EARLIER.fullmatch(name) and not name.startswith(folder))
     }
-    if not {"verdict.txt", *own} <= evidence.keys() or not kept.items() <= files.items():
+    if not {"verdict.txt", *own} <= evidence.keys():
         raise ValueError("earlier part differs from its manifest")
+    if changed := sorted(name for name, entry in kept.items() if files.get(name) != entry):
+        raise ValueError(f"earlier part differs from its manifest: {changed[0]}")
     cost_fields, costs = _recorded_costs(entries, evidence)
     # An older inventory without amounts: the outer one has read them from the exports.
     for name, amount in check.costs.items():
@@ -430,16 +432,21 @@ def previous_part(check: ManifestCheck) -> tuple[Continuation, ManifestCheck] | 
 _NEW = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
 
 
-def verify_copy(campaign: Path) -> None:
-    """Check the copied part of an unfinished continued campaign against the earlier manifest."""
+def verify_copy(campaign: Path, rounds: int) -> None:
+    """Check what an unfinished continued campaign took over against the earlier manifest."""
     evidence: dict[str, bytes] = {}
     files: dict[str, tuple[int, str]] = {}
     for name in _names(campaign):
-        if _kind(name) != "evidence" or name in ("verdict.txt", "provenance.json"):
+        if name in ("verdict.txt", "provenance.json"):
             continue
-        with _open_file(campaign, name) as stream:
-            evidence[name] = stream.read()
-        files[name] = len(evidence[name]), hash_bytes(evidence[name])
+        if _kind(name) == "evidence":
+            with _open_file(campaign, name) as stream:
+                evidence[name] = stream.read()
+            files[name] = len(evidence[name]), hash_bytes(evidence[name])
+        elif carried(name, rounds):
+            with _open_file(campaign, name) as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                files[name] = os.fstat(stream.fileno()).st_size, digest
     if previous_part(ManifestCheck("", "", {}, {}, evidence, files=files)) is None:
         raise ValueError("incomplete earlier parts")
 

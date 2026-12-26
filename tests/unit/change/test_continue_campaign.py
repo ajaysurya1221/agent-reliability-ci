@@ -10,6 +10,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
@@ -19,7 +20,15 @@ import pytest
 
 from arci import __version__, change, change_resume
 from arci.change_manifest import CONTINUED, Continuation, previous_part, verify_manifest
-from arci.change_next import OVER, UNTOUCHED, counted
+from arci.change_next import (
+    OVER,
+    UNTOUCHED,
+    Standing,
+    counted,
+    next_steps,
+    started_in,
+    terminal,
+)
 from arci.change_provenance import capture_git
 from arci.change_report import (
     ContinuedIntervalReport,
@@ -31,6 +40,7 @@ from arci.cli import main
 from arci.crashes import CAVEAT
 from arci.hashing import hash_bytes
 from arci.per_task import warning_lines
+from arci.schema import Verdict
 from tests.unit.change import test_change_claude_plugin_eval as plugin
 from tests.unit.change import test_crash_warning as crash
 from tests.unit.change import test_promptfoo_format as foo
@@ -292,6 +302,12 @@ def test_other_directories_are_refused(tmp_path: Path, paused: Path, capsys: Cap
     assert "did not finish" in refusal(paused, tmp_path / "next", capsys)
     (paused / "manifest.json").write_text("{}")
     assert "manifest cannot be read" in refusal(paused, tmp_path / "next", capsys)
+    link = tmp_path / "link"
+    link.symlink_to(paused, target_is_directory=True)
+    assert "a symbolic link" in refusal(link, tmp_path / "next", capsys)
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    assert go_on(paused, loop / "next") == 3
 
 
 def test_a_place_inside_the_campaign_is_refused(
@@ -302,6 +318,29 @@ def test_a_place_inside_the_campaign_is_refused(
     for place in (paused, paused / "round-001"):
         monkeypatch.chdir(place)
         assert "current directory is inside" in refusal(paused, tmp_path / "next", capsys)
+
+
+def test_a_new_directory_leaves_nothing_in_the_old_one(tmp_path: Path, paused: Path) -> None:
+    """mkdir makes every folder on the way, also those that a ".." leaves again."""
+    before = sorted(paused.rglob("*"))
+    detour = paused / "round-001" / "gone" / ".." / ".." / ".." / "next"
+    assert go_on(paused, detour, "--pause-after", "1") == 2
+    assert sorted(paused.rglob("*")) == before
+    assert build_report(tmp_path / "next").rounds == 3
+
+
+def test_the_check_of_the_campaign_takes_its_minutes(
+    tmp_path: Path, paused: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    load = change_resume.load
+
+    def slow(*args: Any) -> object:
+        time.sleep(0.5)
+        return load(*args)
+
+    monkeypatch.setattr(change_resume, "load", slow)
+    assert go_on(paused, tmp_path / "next", "--max-minutes", "1/120") == 2
+    assert build_report(tmp_path / "next").rounds == 2
 
 
 @pytest.mark.parametrize("name", ["round-001/decision.json", "plan.json", "verdict.txt", "extra"])
@@ -581,8 +620,11 @@ def test_a_start_directory_of_another_machine_says_nothing(
     assert go_on(source, tmp_path / "next", "--pause-after", "1") == 2
 
 
-def test_the_printed_command_goes_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    place = tmp_path / "a place, with 'odd' name"
+@pytest.mark.parametrize("name", ["a place, with 'odd' name", "back\\slash"])
+def test_the_printed_command_goes_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    place = tmp_path / name
     place.mkdir()
     monkeypatch.chdir(place)
     assert start(Path("one"), "--max-rounds", "9", "--pause-after", "1") == 2
@@ -595,6 +637,41 @@ def test_the_printed_command_goes_on(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert main(rest) == 2
     (root,) = (path for path in (place / "arci-changes").iterdir() if path.is_dir())
     assert build_report(root).rounds == 2
+
+
+def test_a_place_that_a_terminal_cannot_show(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    place = tmp_path / "a\tb"
+    place.mkdir()
+    monkeypatch.chdir(place)
+    assert start(Path("one"), "--max-rounds", "9", "--pause-after", "1") == 2
+    text = (place / "one" / "verdict.txt").read_text()
+    assert "  arci check-change --resume DIR --pause-after 1\n" in text
+
+
+def test_the_default_folder_can_be_a_campaign(tmp_path: Path, capsys: Capture) -> None:
+    root = tmp_path / "arci-changes"
+    assert start(root, "--max-rounds", "9", "--pause-after", "1") == 2
+    assert main(["check-change", "--resume", str(root)]) == 3
+    assert "Choose another one with --out-dir" in capsys.readouterr().err
+    for rounds, name in ((2, "arci-changes-next"), (3, "arci-changes-next-next")):
+        lines = (root / "verdict.txt").read_text().splitlines()
+        (printed,) = [line for line in lines if line.startswith("  cd ")]
+        assert main(shlex.split(printed)[4:]) == 2
+        root = tmp_path / name
+        assert build_report(root).rounds == rounds
+
+
+def test_a_task_name_is_not_the_start_directory() -> None:
+    lines = [
+        "These tasks got worse when each is checked by itself.",
+        "  cd / && arci check-change --resume x: 11 losses, 0 wins",
+        "Paused after 11 of 20 registered rounds. To go on with the same comparison:",
+        "  cd /home/me && arci check-change --resume /home/me/one --pause-after 11",
+    ]
+    assert started_in(lines) == "/home/me"
+    assert started_in(lines[:2]) is None
 
 
 # --- what a pause must not hide --------------------------------------------------------
@@ -859,6 +936,44 @@ def test_a_fault_while_the_result_is_sealed(
     code = go_on(paused, tmp_path / "next", "--pause-after", "1")
     assert code == (3 if stop == "fault" else 128 + signal.SIGINT)
     assert (tmp_path / "next" / "verdict.txt").read_text().splitlines()[-1] == OVER
+
+
+@pytest.mark.parametrize("full_from", ["arci check-change continues", "Budget summary: "])
+def test_a_full_disk_does_not_hide_what_to_do(
+    tmp_path: Path,
+    paused: Path,
+    capsys: Capture,
+    monkeypatch: pytest.MonkeyPatch,
+    full_from: str,
+) -> None:
+    """The transcript cannot hold the line then, so stderr has it."""
+    full: list[str] = []
+
+    def write(*values: Any, file: Any = None, **kwargs: Any) -> None:
+        transcript = str(getattr(file, "name", "")).endswith("verdict.txt")
+        if transcript and (full or str(values[0]).startswith(full_from)):
+            full.append(str(values[0]))
+            raise OSError(28, "No space left on device")
+        print(*values, file=file, **kwargs)
+
+    monkeypatch.setattr(change, "print", write, raising=False)
+    capsys.readouterr()
+    assert go_on(paused, tmp_path / "next", "--pause-after", "1") == 3
+    said = capsys.readouterr().err
+    assert full and (UNTOUCHED if "continues" in full_from else OVER) in said
+
+
+def test_a_command_that_changes_a_finished_round(tmp_path: Path) -> None:
+    """The report would refuse that campaign, so it must not end with a verdict."""
+    one, two = tmp_path / "one", tmp_path / "two"
+    options = ("--max-rounds", "9", "--pause-after", "1")
+    assert start(one, *options, b="overwrite-baseline.stdout") == 2
+    assert go_on(one, two) == 3
+    text = (two / "verdict.txt").read_text()
+    assert "earlier part differs from its manifest: round-001/baseline.stdout" in text
+    assert OVER in text and "VERDICT: PASS" not in text
+    # It stops in that round. Further launches could not help any more.
+    assert (two / "round-002").exists() and not (two / "round-003").exists()
 
 
 @pytest.mark.parametrize("stop", ["fault", "cancel"])
@@ -1236,6 +1351,19 @@ def test_a_block_names_the_tasks(tmp_path: Path, capsys: Capture) -> None:
     assert f"- task-1: {first}\n- task-0: {second}\n" in out
     text, out = steps(root, capsys, "--redact-task-ids")
     assert first in out and "task-1:" not in out and "task-0:" not in out
+
+
+@pytest.mark.parametrize(
+    ("tasks", "last"),
+    [
+        (1, "  t0: 7 losses, 0 wins"),
+        (3, "A task in this list did not necessarily get worse."),
+        (4, "The other tasks count too. A task in this list did not necessarily get worse."),
+    ],
+)
+def test_a_block_speaks_of_other_tasks_only_if_there_are_some(tasks: int, last: str) -> None:
+    counts = [(f"t{i}", 7, 0) for i in range(tasks)]
+    assert terminal(next_steps(Standing(Verdict.BLOCK, 7, 20, counts), str))[-1] == last
 
 
 def test_the_report_gives_no_path_and_no_hidden_name(
