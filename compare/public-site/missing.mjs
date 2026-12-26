@@ -10,7 +10,7 @@ import {footer, github, header, maintainer, origin, read, theme} from "./shell.m
 export const route = "/research/missing-grades/";
 export const headline = "Missing grades could undo 1 in 9 clear Terminal-Bench wins";
 export const title = headline + " | ARCI";
-export const description = "Just 2.3% of the runs we counted in 64 Terminal-Bench submissions have no grade. They could make the lead unclear in 146 of 1,330 clear wins. See all 2,016 pairs.";
+export const description = "Just 2.3% of the runs we counted in 64 Terminal-Bench submissions have no grade. They could make the lead unclear in 146 of 1,330 clear wins. See all pairs.";
 export const imageAlt = "1,330 pairs of public Terminal-Bench submissions with a clear winner, one dot each. In 146 of them, marked red, the missing grades could undo the win.";
 export const dataset = "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/tree/572b2614be2c0cb2527e14f5b1e4026f1072e6c1";
 const file = path => new URL("../../" + path, import.meta.url);
