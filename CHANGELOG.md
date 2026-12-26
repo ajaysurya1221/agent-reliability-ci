@@ -30,6 +30,10 @@
   [its own page](https://arcievals.com/research/missing-grades/) with all 2,016 pairs. New counts
   show how uneven the gaps are: three of the 64 submissions hold almost half of them, and without
   those three it is 1 in 15. If every gap counts as a fail, 122 of the 146 winners stay the same.
+- Correction: the page on neighbouring tools said that none of 27 tools reads another tool's files and
+  tells whether missing grades could change the answer. That search missed two that do: evalstats
+  (part of noise-floor) and nullgrade. The page now credits both.
+  [Neighbouring tools](docs/NEIGHBOURS.md)
 
 ## v3.13.0 (2026-12-25)
 
