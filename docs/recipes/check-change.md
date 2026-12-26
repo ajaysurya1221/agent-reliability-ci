@@ -226,8 +226,10 @@ a warning.
 
 Each template must contain `{out}`. ARCI splits the template using POSIX quoting, replaces
 every `{out}` inside each argument with a fresh absolute path, then starts the program directly
-in your current directory. Paths containing spaces work. Shell operators need an explicit
-shell such as `sh -c '...'`. Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
+in your current directory. Shell operators need an explicit shell such as `sh -c '...'`. The path may
+contain spaces: in the script of `sh -c`, ARCI adds the quotes that it needs. Only if that script
+starts a second `sh -c`, or has `{out}` inside `"$(...)"`, use a folder without spaces.
+Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
 and `ARCI_CHANGE_ROUND` (0 for discovery, then 1, 2 and so on).
 The timeout defaults to 600 seconds per launch. Use `--timeout-seconds` to change it.
 Each launch has its own process group. When the command exits or times out, ARCI stops any
