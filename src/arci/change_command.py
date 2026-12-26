@@ -12,21 +12,21 @@ _SPECIAL = re.compile(r"""[\s!"#$&'()*;<>?\[\\\]^`{|}~]""")  # what a shell does
 _SHELLS = {"sh", "ash", "bash", "dash", "ksh", "zsh"}
 _TAKES_A_VALUE = re.compile(r"[-+][A-Za-z]*[oO][A-Za-z]*|--rcfile|--init-file")
 # The parts of a shell script that are easy to tell apart: '...', "...", a backslash with its
-# character, ${...}, a comment and plain text. Left out is all that can hide where a quote begins or
-# ends, such as a here-document, a backtick, $'...' and quotes inside "$(...)" or ${...}. A # behind
-# other text is not always a comment, as in [[ $a =~ [^ #] ]], so no quote may follow it.
-_NAME = r"""\$\{[^'"`\\${}]+\}"""
+# character, a comment and plain text. Left out is all that can hide where a quote begins or ends,
+# such as a here-document, a backtick, $'...' and quotes inside "$(...)". A # behind other text is
+# not always a comment, as in [[ a =~ [^ #] ]], so no quote may follow it.
 _OUTPUT = r"""\$\((?![^)]*\bcase\b)(?:[^'"`\\$(){}\#<]|\$(?![({'"]))*\)"""
 _CLEAR = re.compile(
     rf"""'[^']*'
-    | "(?:[^"\\`$] | \\[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]|\\\n))*"
+    | "(?:[^"\\`$] | \\[\s\S] | {_OUTPUT} | \$(?![({{]|\\\n))*"
     | \\[^\n]\#* | \\\n(?!\#)
-    | {_NAME} | \$(?![{{']|\\\n)
+    | \$(?![{{']|\\\n)
     | (?:^|\n)[ \t]*\#[^\n]* | (?<=[ \t])\#[^'"`\\<\n]*(?=\n|$) | (?<=[^\s;&|()<>])\#
     | \n | [^'"`\\$\#<{{\n]+ | \{{ | <(?!<|\\\n)""",
     re.VERBOSE,
 )
-_VARIABLE = re.compile(r"(?:^|[\s;&|()])\w+\+?=$")  # as in OUT={out}, for use later in the script
+_VARIABLE = re.compile(r"\$[\w{@*]")
+_ASSIGNED = re.compile(r"(?:^|[\s;&|()])\w+\+?=[^\s;&|()<>]*$")  # as in OUT={out} make eval
 
 
 def fill_out(words: Sequence[str], path: str) -> list[str]:
@@ -58,11 +58,14 @@ def _shell_script(words: Sequence[str]) -> int | None:
 def _fill_script(script: str, path: str) -> str:
     """Quote the path if {out} stands once, as an argument or behind >, and surely not in quotes.
 
-    In all other scripts it goes in as it is. Quotes around some of several {out} would be worse
-    than none: a part of the results could go to another file, and the rest would look complete.
+    In all other scripts it goes in as it is. If the path arrives whole in some places and in pieces
+    in others, a part of the results goes to another file, and the rest looks complete. This happens
+    with several {out}, and with a variable that holds the path and is not always in quotes.
     """
     place = script.find(OUT)
-    simple = script.count(OUT) == 1 and not _VARIABLE.search(script[:place])
+    simple = script.count(OUT) == 1 and not (
+        _VARIABLE.search(script) or _ASSIGNED.search(script[:place])
+    )
     if simple and _SPECIAL.search(path):
         index = 0
         while index < place and (part := _CLEAR.match(script, index)):
@@ -70,3 +73,18 @@ def _fill_script(script: str, path: str) -> str:
         if index == place:
             path = shlex.quote(path)
     return script.replace(OUT, path)
+
+
+def quotes_hint(words: Sequence[str], path: str) -> str:
+    """What to say if there are no results, and the path went into a shell script as it is."""
+    index = _shell_script(words)
+    if index is None or not _SPECIAL.search(path):
+        return ""
+    script = words[index]
+    if OUT not in script or _fill_script(script, path) != script.replace(OUT, path):
+        return ""
+    return (
+        ". The path of this folder holds a space or another character with a meaning for a shell. "
+        'If the script does not have quotes around every "{out}", and around every variable that '
+        "holds it, add them"
+    )
