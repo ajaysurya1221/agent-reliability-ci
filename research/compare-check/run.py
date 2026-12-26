@@ -476,9 +476,7 @@ def terminal_bench(rule: Callable[[Mapping[str, str]], str] = mark) -> dict[str,
             continue
         first = {name: sorted(tests[name])[:5] for name in names}
         checks[submission] = tuple(first[name][0][2] for name in names)
-        kept[submission] = {
-            name: "".join(run[3] for run in runs) for name, runs in first.items()
-        }
+        kept[submission] = {name: "".join(run[3] for run in runs) for name, runs in first.items()}
     usual = Counter(checks.values()).most_common(1)[0][0]
     return {name: marks for name, marks in kept.items() if checks[name] == usual}
 

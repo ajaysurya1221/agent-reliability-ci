@@ -501,9 +501,7 @@ change.
 def main(argv: Sequence[str]) -> int:
     counts = HERE / "terminal-bench.json"
     if list(argv) == ["count"]:
-        counts.write_text(
-            json.dumps(everything(), indent=1) + "\n", encoding="utf-8", newline="\n"
-        )
+        counts.write_text(json.dumps(everything(), indent=1) + "\n", encoding="utf-8", newline="\n")
         return 0
     if list(argv) == ["write"]:
         results = json.loads((HERE / "results.json").read_text("utf-8"))
