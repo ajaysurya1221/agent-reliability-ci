@@ -26,23 +26,31 @@ ODD = [
     "José",
     "-n (1)",
 ]
+# {out} stands once, as an argument or behind >. The path gets the quotes that it needs.
 SCRIPTS = [
     "echo 'x y' > {out}",
-    'echo "x y" > "{out}"',
-    "echo 'x y' > '{out}'",
     'echo "it\'s" > {out}',
-    "echo it\\'s > {out}",
-    'P={out}; echo x > "$P"',
-    'test -n "a\\"b" && echo x > {out}',
-    "mkdir -p {out}.d && echo x > {out}",
+    "echo it\\'s | tee {out} > /dev/null",
+    'test -n "a\\"b" && echo x > {out} # it\'s done',
     "# don't\necho x > {out}",
-    "# don't\necho x > '{out}'",
-    "true\n  # don't\n\t# don't\necho x > {out} # {out}\ntrue # done $(date)",
+    "true\n  # don't\n\t# don't\necho x > {out}\ntrue # done $(date)",
     "echo a#b\\ #c > /dev/null # its\necho x > {out}",
     'cd "$(pwd)" && T="$(date | cat)" && echo x > {out}',
     'A=a.csv; echo "${A%.csv}" ${A%%.*} $((1 + 1)) $# > {out}',
+    "echo x \\\n> \\\n{out}",
+    "for N in 1 2; do echo $N >> {out}; done",
+    'echo x > {out}\ncat > /dev/null <<E\n5" wide\nE',
 ]
-# Only a shell can tell what is quoted in these. The path goes in as it is, as before 3.14.0.
+# The path goes in as it is, as before 3.14.0, because the script has quotes around {out}.
+QUOTED = [
+    'echo "x y" > "{out}"',
+    "echo 'x y' > '{out}'",
+    "# don't\necho x > '{out}'",
+    'P="{out}"; echo x > "$P"',
+    "printf 'echo x > \"{out}\"' | sh",
+    'mkdir -p "{out}.d" && echo x > "{out}"',
+]
+# The same, because only a shell can tell what is quoted.
 UNCLEAR = [
     'mkdir -p "$(dirname "{out}")" && echo x > "{out}"',
     'P="$(case a in a) printf %s "{out}";; esac)"; echo x > "$P"',
@@ -64,9 +72,26 @@ UNCLEAR = [
 ]
 
 
+# The same, because quotes around some {out} and not around others could lose a part of the results.
+# The path of a variable can be split later in the script.
+MIXED = [
+    "echo x > {out}; echo y >> {out}",
+    'echo x > "{out}"; echo y >> {out}',
+    'echo x > {out}; echo "it is $(date "+%H:%M")"; echo y >> {out}',
+    "echo x > {out}; echo `date`; echo y >> {out}",
+    "echo x > {out} # it isn't all\necho y >> {out}",
+    'echo x > {out}; sh -c "echo y >> {out}"',
+    "echo x > {out}; eval echo y '>>' {out}",
+    'P={out}; echo x > "$P"; sh -c "echo y >> $P"',
+    'export N=1 P={out}; echo x > "$P"; echo y | tee -a $P',
+    "echo x > ${out}",
+    "echo x > \\{out}",
+]
+
+
 @pytest.mark.parametrize(
     ("folder", "script"),
-    [*product(ODD, SCRIPTS), *product(["agent v2", "Jose\u0301"], UNCLEAR)],
+    [*product(ODD, SCRIPTS), *product(["agent v2", "Jose\u0301"], [*QUOTED, *UNCLEAR])],
 )
 def test_a_shell_writes_to_the_whole_path(tmp_path: Path, folder: str, script: str) -> None:
     out = tmp_path / folder / "old.csv"
@@ -121,21 +146,16 @@ def test_other_arguments_get_the_path_as_it_is(command: str) -> None:
     assert fill_out(words, "/a b/x.csv") == [w.replace("{out}", "/a b/x.csv") for w in words]
 
 
-@pytest.mark.parametrize(
-    "script", [*SCRIPTS, "# don't\nrun {out}", "run \\{out}", "cat <<E\n{out}\nE", *UNCLEAR]
-)
-@pytest.mark.parametrize("path", [PLAIN, PLAIN.replace("me", "José")])
+@pytest.mark.parametrize("script", [*SCRIPTS, "cat <<E\n{out}\nE", *QUOTED, *UNCLEAR, *MIXED])
+@pytest.mark.parametrize("path", [PLAIN, *(PLAIN.replace("me", x) for x in ("José", "Jose\u0301"))])
 def test_a_plain_path_changes_nothing(script: str, path: str) -> None:
     assert fill_out(["sh", "-c", script], path)[2] == script.replace("{out}", path)
 
 
-@pytest.mark.parametrize("script", UNCLEAR)
-def test_an_unclear_script_gets_the_path_as_it_is(script: str) -> None:
+@pytest.mark.parametrize("script", [*QUOTED, *UNCLEAR, *MIXED, "# {out}\ntrue"])
+def test_other_scripts_get_the_path_as_it_is(script: str) -> None:
     path = "/a $b/x.csv"
     assert fill_out(["sh", "-c", script], path)[2] == script.replace("{out}", path)
-    script = f"run {{out}}\n{script}\nrun {{out}}"
-    old = script.replace("{out}", path)
-    assert fill_out(["sh", "-c", script], path)[2] == old.replace(path, f"'{path}'", 1)
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="needs a shell")
@@ -152,3 +172,32 @@ def test_a_comparison_in_a_folder_with_a_space_leaves_the_neighbour_alone(
     command = shlex.join(["sh", "-c", script])
     code = main(["check-change", "--baseline", command, "--candidate", command, "--format", "csv"])
     assert (code, (tmp_path / "agent").read_text()) == (0, "my notes"), capsys.readouterr().out
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@pytest.mark.parametrize(
+    "script",
+    [
+        "{one} > {out}; {two} >> {out}",
+        '{one} > {out}; echo "done at $(date "+%H:%M")"; {two} >> {out}',
+        "{one} > {out} # the header isn't in part two\n{two} >> {out}",
+        '{one} > {out} && timeout 60 sh -c "{two} >> {out}"',
+        'P={out}; {one} > "$P"; sh -c "{two} >> $P"',
+    ],
+)
+def test_a_part_of_the_results_never_passes(
+    script: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The second suite fails for the candidate. If its rows land elsewhere, there is no PASS."""
+    folder = tmp_path / "agent v2"
+    folder.mkdir()
+    monkeypatch.chdir(folder)
+    for name, start, grades in (("one", 0, "pass pass"), ("two", 20, "pass fail")):
+        for side, grade in zip(("baseline", "candidate"), grades.split(), strict=True):
+            rows = "".join(f"t{start + number},{grade}\n" for number in range(20))
+            head = "task_id,outcome\n" if name == "one" else ""
+            (folder / f"{name}-{side}").write_text(head + rows)
+        script = script.replace(f"{{{name}}}", f"cat {name}-$ARCI_CHANGE_ARM")
+    command = shlex.join(["bash", "-c", script])
+    code = main(["check-change", "--baseline", command, "--candidate", command, "--format", "csv"])
+    assert code == 3, capsys.readouterr().out
