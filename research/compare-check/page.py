@@ -14,7 +14,7 @@ import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from fractions import Fraction
 from itertools import combinations
 from math import sqrt
@@ -176,9 +176,10 @@ def website() -> dict[str, int]:
     with gzip.open(source, "rt", encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
             test = row["task"].removeprefix("terminal-bench/").replace("3-11", "3.11")
-            # Two marks for each run: the website's rule, and every missing grade as a fail.
-            fail = "P" if row["outcome"] == "pass" else "F"
-            marks[row["submission"]][test].append(as_the_website(row) + fail)
+            # Two marks: by the website's rule, and by it with every missing grade as a fail.
+            ruling = as_the_website(row)
+            fail = "F" if run.mark(row) == "E" else ruling
+            marks[row["submission"]][test].append(ruling + fail)
     with SHOWN.open(encoding="utf-8", newline="") as stream:
         shown = [
             (float(row["score"]), float(row["standard_error"]) if row["standard_error"] else None)
@@ -193,6 +194,10 @@ def website() -> dict[str, int]:
             for score, error in shown
         )
 
+    def scored(tests: Iterable[Sequence[str]], which: int) -> tuple[float, float | None]:
+        kept = ([mark[which] == "P" for mark in runs if mark[which] != "E"] for runs in tests)
+        return _score([runs for runs in kept if runs])
+
     counts = Counter[str]()
     ruled = run.terminal_bench(as_the_website)
     left_out = "".join(text for tests in ruled.values() for text in tests.values())
@@ -206,9 +211,7 @@ def website() -> dict[str, int]:
             counts["website's rule, settled"] += 1
             counts["website's rule, could be undone"] += _settled(worst, best) != ignored
     for tests in marks.values():
-        kept = [[mark[0] == "P" for mark in runs if mark[0] != "E"] for runs in tests.values()]
-        by_rule = _score([runs for runs in kept if runs])
-        as_fails = _score([[mark[1] == "P" for mark in runs] for runs in tests.values()])
+        by_rule, as_fails = scored(tests.values(), 0), scored(tests.values(), 1)
         differ = abs(by_rule[0] - as_fails[0]) > 1e-9
         counts["website, submissions"] += 1
         counts["website, shown score rebuilt"] += found(by_rule)
@@ -426,7 +429,7 @@ at most {pairs["ignored, most tests left out"]} of the 89.
 
 **Only {gaps} of these runs have no grade, and they could undo {undone} of the
 {pairs["ignored, settled"]:,} clear winners that you get when you leave them out. That is 1 in
-{round(pairs["ignored, settled"] / undone)}.** Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use
+{round(pairs["ignored, settled"] / undone)}.** Each pair was tried on its own, so the {undone} cases cannot all happen at once. Only {pairs["complete pairs"]} pairs have every grade. "Settled" means better or worse. All three rows use
 the range of `arci compare`. No other tool was run.
 
 {real}
@@ -459,11 +462,11 @@ that leaves out {pairs["website's rule, runs left out"]}. {pairs["website's rule
 {pairs["website's rule, could be undone"]} of them, 1 in {round(pairs["website's rule, settled"] / pairs["website's rule, could be undone"])}.
 
 The rule was checked against [the scores of 16 July 2026]({ARCHIVE}), saved in
-[a table]({RESEARCH}/{SHOWN.name}). Each score was rebuilt from all runs of a submission. For
-{pairs["website, shown score rebuilt"]} of the {pairs["website, submissions"]} submissions the rule gives exactly the score and the standard error of a row. For
+[a table]({RESEARCH}/{SHOWN.name}). Each score was computed from all runs of a submission in the public
+data. For {pairs["website, shown score rebuilt"]} of the {pairs["website, submissions"]} submissions the rule gives exactly the score and the standard error of a row. For
 {pairs["website, of these, no standard error"]} of them neither side has a standard error, so only the score is compared. The others fit no row.
-For {pairs["website, missing as a fail gives another score"]} submissions the rule and "every missing grade is a fail" give different scores. With the
-rule {pairs["website, of these, shown score rebuilt"]} of these fit a row. The other way {none_shown} does. I added this part on
+For {pairs["website, missing as a fail gives another score"]} submissions the score changes if every missing grade counts as a fail instead. With the
+rule {pairs["website, of these, shown score rebuilt"]} of these fit a row. With every missing grade as a fail {none_shown} does. I added this part on
 26 December 2026. Before, this page said only that a benchmark can have its own rule. The current
 version of Terminal-Bench counts a run with an error as zero.
 

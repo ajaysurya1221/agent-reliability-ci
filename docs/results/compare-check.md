@@ -112,8 +112,9 @@ first five count. When missing grades are ignored, a test that one side has no g
 out. That is at most 2 of the 89.
 
 **Only 2.3% of these runs have no grade, and they could undo 146 of the 1,330 clear winners that you
-get when you leave them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means
-better or worse. All three rows use the range of `arci compare`. No other tool was run.
+get when you leave them out. That is 1 in 9.** Each pair was tried on its own, so the 146 cases
+cannot all happen at once. Only 55 pairs have every grade. "Settled" means better or worse. All
+three rows use the range of `arci compare`. No other tool was run.
 
 | Missing grades are | Settled |
 | --- | ---: |
@@ -157,13 +158,14 @@ runs that are left out could undo 98 of them, 1 in 14.
 
 The rule was checked against [the scores of 16 July
 2026](https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0),
-saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). Each score was rebuilt
-from all runs of a submission. For 51 of the 75 submissions the rule gives exactly the score and the
-standard error of a row. For 6 of them neither side has a standard error, so only the score is
-compared. The others fit no row. For 29 submissions the rule and "every missing grade is a fail"
-give different scores. With the rule 18 of these fit a row. The other way none does. I added this
-part on 26 December 2026. Before, this page said only that a benchmark can have its own rule. The
-current version of Terminal-Bench counts a run with an error as zero.
+saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). Each score was computed
+from all runs of a submission in the public data. For 51 of the 75 submissions the rule gives
+exactly the score and the standard error of a row. For 6 of them neither side has a standard error,
+so only the score is compared. The others fit no row. For 28 submissions the score changes if every
+missing grade counts as a fail instead. With the rule 18 of these fit a row. With every missing
+grade as a fail none does. I added this part on 26 December 2026. Before, this page said only that a
+benchmark can have its own rule. The current version of Terminal-Bench counts a run with an error as
+zero.
 
 ## What was seen before, and what changed on the way
 
