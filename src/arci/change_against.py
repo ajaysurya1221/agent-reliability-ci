@@ -7,6 +7,7 @@ removes the copies, holds a cancellation back, so that a signal leaves neither b
 
 from __future__ import annotations
 
+import fnmatch
 import html
 import os
 import re
@@ -31,7 +32,15 @@ from arci.change import (
     require_exit_observer,
     signal_group,
 )
-from arci.change_imports import Imports, fallback, interpreters, with_roots
+from arci.change_imports import (
+    PYTHON,
+    Imports,
+    fallback,
+    hides_imports,
+    interpreters,
+    untracked_modules,
+    with_roots,
+)
 from arci.change_reading import (
     Reading,
     is_project_file,
@@ -47,6 +56,7 @@ from arci.change_versions import (
     Repository,
     check_link,
     drop,
+    in_packages,
     mirror,
     original,
     unlock,
@@ -63,7 +73,20 @@ _CACHES = re.compile(
     r"|[^/]*\.egg-info|[^/]*\.pyc|arci-changes)(/.*)?"
 )
 _SETTINGS = re.compile(r"conftest\.py|\.?pytest\.(ini|toml)")
-_TEST_SETTINGS = frozenset({"pyproject.toml", "setup.cfg", "tox.ini"})  # among other things
+# These hold test settings or the test command, among other things.
+_TEST_SETTINGS = frozenset(["pyproject.toml", "setup.cfg", "tox.ini", "noxfile.py", "package.json"])
+_MODULE = re.compile(r"-[bBdEiIOPqRsSuvx]+m")
+_OPTIONS = 10  # of one kind in a message
+_FULL_PATH = (
+    "The name of a test holds the full path of its folder. Each version runs in a folder of its "
+    "own, so ARCI cannot match such names. Make the name relative, for example with ids= in "
+    "pytest.mark.parametrize."
+)
+_UNSEEN = (
+    "ARCI sees an import only by the compiled file that Python writes for it, in a folder that "
+    "PYTHONPYCACHEPREFIX names. This command leaves none there, as with python -B, -E or -I, so "
+    "ARCI cannot check that each version imported its own code."
+)
 _ABSENT = re.compile(
     r"no such file|not found|(cannot|can't|could not|unable to) (find|open|read)"
     r"|do(es)?( not|n't) exist|missing|ENOENT",
@@ -85,6 +108,28 @@ _CODE_OPTIONS = frozenset(
         "pythonpath",
         "NODE_PATH",
     ]
+)
+# What follows runs in the folder given with one of these, or can do so. Not --dir, which often
+# names the folder of the cases.
+_MOVES = frozenset(
+    [
+        "cd",
+        "pushd",
+        "-C",
+        "--directory",
+        "--cwd",
+        "--chdir",
+        "--prefix",
+        "-w",  # npm
+        "--workspace",
+    ]
+)
+_ADDS = frozenset(["--with", "--group", "--extra"])  # uv run --with pytest does not run pytest
+_HERE = re.compile(r"\$(PWD|\{PWD\}|\(pwd\))/")
+_SOURCE = re.compile(
+    r".+\.(pyi?|ipynb|[cm]?[jt]sx?|vue|svelte|go|rs|java|kts?|rb|php|cs|c|cc|cpp|h|hpp|swift|scala"
+    r"|ex|exs|lua|pl|r|jl|sh|bash)",
+    re.I,
 )
 _SHELL = frozenset({"&&", "||", "|", ";", ">"})
 
@@ -178,6 +223,16 @@ def _below(file: str, path: str) -> bool:
     return file == path or file.startswith(path + "/")
 
 
+def _linked_git(file: Path) -> str | None:
+    """The folder of another repository that a .git file leads to by a full path. A relative one
+    leads nowhere from a copy."""
+    with suppress(OSError):
+        target = file.read_text(errors="replace").removeprefix("gitdir:").strip()
+        if os.path.isabs(target) and os.path.exists(target):
+            return target
+    return None
+
+
 def _make(near: str) -> str:
     return f"make the folder first: sh -c 'mkdir -p {shlex.quote(near)} && ...'."
 
@@ -198,61 +253,198 @@ def _not_to_copy(top: Path, entry: str, near: str) -> str | None:
     return None
 
 
-def _pieces(argv: Sequence[str]) -> list[tuple[str, bool]]:
-    """Words of a command that can be paths, and whether a folder there holds the code.
-
-    That is so in --cov=src and in PYTHONPATH=src, but not in --cases=cases or CASES=cases.
-    """
-    found: list[tuple[str, bool]] = []
+def _pieces(argv: Sequence[str]) -> list[tuple[str, str]]:
+    """Words of a command that can be paths, each with the option or variable it belongs to:
+    src with --cov in --cov=src and in --cov src, cases with CASES in CASES=cases."""
+    found: list[tuple[str, str]] = []
     last = ""
-    for word in argv:
-        for piece in re.split(r"[\s'\";&|()]+", word):
+    pytest = False
+    words = [(word, " " in word) for word in reversed(argv)]
+    while words:
+        word, several = words.pop()
+        if pytest and last in ("-k", "-m"):  # names of tests or markers
+            last = ""
+            continue
+        if several:
+            with suppress(ValueError):  # sh -c 'python -m pytest -m "smoke and fast"'
+                words += [(part, False) for part in reversed(shlex.split(word))]
+                continue
+        program = word.rpartition("/")[2]
+        if program in ("pytest", "py.test"):
+            pytest = pytest or last not in _ADDS
+        elif PYTHON.fullmatch(program) or re.search("[;&|]", word):
+            pytest = False
+        for piece in re.split(r"[\s'\";&|()<>]+", _HERE.sub("", word)):
             name, equals, value = piece.partition("=")
-            code = (name if equals else last) in _CODE_OPTIONS
-            found.append((value if equals else name, code))
-            last = piece
-    return [(piece.split("::")[0], code) for piece, code in found if piece]
+            value, option = (value, name) if equals else (name, last)
+            found.append((value, option))
+            if "," in value:
+                found += [(part, option) for part in value.split(",")]
+            # python -um module, but not the -m of a tool that ARCI does not know
+            module = _MODULE.fullmatch(piece) or piece == "--module"  # of uv
+            last = "-m" if module and not pytest else piece
+    return [(piece.split("::")[0], option) for piece, option in found if piece]
+
+
+def _run_folders(
+    argv: Sequence[str],
+    pieces: Collection[tuple[str, str]],
+    paths: Collection[str],
+    start: PurePosixPath,
+) -> tuple[list[str], list[str]]:
+    """The folders where a part of the command can run, and those where a test runner without a
+    path would look: only the folder that the whole command moves to, if ARCI can tell."""
+    found = [str(start)]
+    moves = [piece for piece, option in pieces if option in _MOVES]
+    for move in moves:
+        for place in tuple(found):
+            path = _normal(PurePosixPath(place), move)
+            if path in paths and path not in found:
+                found.append(path)
+    text = " ".join(argv)
+    first = any(re.match(r"\s*cd\s", word) for word in argv)
+    alone = (first and "(" not in text) or not re.search(r"[;&|]", text)
+    if len(moves) == 1 and len(found) == 2 and alone:
+        return found[1:] if first else found, found[1:]
+    return found, found
+
+
+def _modules(name: str, places: Collection[str], paths: Collection[str]) -> set[str]:
+    """What `python -m name` runs: a file, or a folder with a __main__.py."""
+    if not all(part.isidentifier() for part in name.split(".")):
+        return set()
+    tail = name.replace(".", "/")
+    found: dict[str, set[str]] = {}
+    for end in (f"{tail}.py", f"{tail}/__main__.py"):
+        for path in paths:
+            if path == end or path.endswith("/" + end):
+                root = path[: -len(end)].rstrip("/") or "."
+                found.setdefault(root, set()).add(path.removesuffix("/__main__.py"))
+    # Python looks in the folder where it runs and on its search path. Without a match there,
+    # every folder counts that is no package itself, such as src with an editable install.
+    roots = [root for root in found if root in places] or [
+        root for root in found if root == "." or f"{root}/__init__.py" not in paths
+    ]
+    return {path for root in roots for path in found[root]}
+
+
+def _to_name(file: str, path: str, changed: Collection[str], paths: Collection[str]) -> str:
+    """What to give to --tests for a changed file that the command names with path.
+
+    A folder only if it has the name of a test folder, or holds files of a single kind that are no
+    code: --tests takes a change out of the comparison, so a folder that also holds the agent, or
+    its prompt, would hide its change. Empty for a file in another folder that does not look like a
+    test.
+    """
+    if file == f"{path}/__main__.py":  # python runs it when it gets the folder
+        return file
+    if file == path or looks_like_test(path + "/x"):
+        return path
+    if looks_like_test(file):
+        parts = PurePosixPath(file).parts
+        folders = ("/".join(parts[:i]) for i in range(1, len(parts)))
+        return next((folder for folder in folders if looks_like_test(folder + "/x")), file)
+    if any(_below(other, path) and looks_like_test(other) for other in changed):
+        return ""
+    inner = [p for p in paths if _below(p, path)]
+    code = any(_SOURCE.fullmatch(p) and not looks_like_test(p) for p in inner)
+    kinds = {end for p in inner if (end := PurePosixPath(p).suffix)}
+    return "" if code or len(kinds) > 1 else path
 
 
 def grading_changes(
     changed: Sequence[str], argv: Sequence[str], paths: Collection[str], start: PurePosixPath
 ) -> dict[str, str]:
-    """Changed files that may grade the agent, each with the path to give to --tests.
+    """Changed files that may grade the agent, each with the path to give to --tests, or with an
+    empty text if only the user can tell whether it does.
 
     paths holds every file and folder of either version.
     """
+    pieces = _pieces(argv)
+    places, bare = _run_folders(argv, pieces, paths, start)
+
+    def at(path: str) -> list[str]:
+        return [_normal(PurePosixPath(place), path) for place in places]
+
     # A test that the command leaves out grades nothing.
-    left = re.findall(r"--ignore[= ]([^\s'\";&|()]+)", " ".join(argv))
-    ignored = [_normal(start, path) for path in left]
+    ignored = {path for piece, option in pieces if option == "--ignore" for path in at(piece)}
     changed = [f for f in changed if not any(_below(f, path) for path in ignored)]
     named: set[str] = set()
-    for piece, code in _pieces(argv):
-        path = _normal(start, piece)
-        if path not in paths or path in (".", str(start), *ignored):
-            continue
-        folder = any(name.startswith(path + "/") for name in paths)
-        if not (code and folder) or looks_like_test(path + "/x"):
-            named.add(path)
+    for piece, option in pieces:
+        found_at = at(piece)
+        if re.search(r"[*?\[]", piece):
+            found_at += [file for pattern in found_at for file in fnmatch.filter(changed, pattern)]
+        for path in found_at:
+            if path not in paths or path in (".", str(start), *ignored):
+                continue
+            folder = any(name.startswith(path + "/") for name in paths)
+            code = option in _CODE_OPTIONS or option in _MOVES
+            if not (code and folder) or looks_like_test(path + "/x"):
+                named.add(path)
+    search = [
+        path
+        for piece, option in pieces
+        if option.upper() == "PYTHONPATH"
+        for part in piece.split(":")
+        for path in at(part)
+    ]
+    # Kept apart from named: the -m of pytest takes a marker, and then no path is given.
+    modules = {
+        piece.removeprefix("-m"): _modules(piece.removeprefix("-m"), [*places, *search], paths)
+        for piece, option in pieces
+        if option == "-m" or re.fullmatch(r"-m[a-zA-Z_][\w.]*", piece)
+    }
+    # python -m evals.run is a path too. A marker of pytest has no dot.
+    path_given = named or any("." in name and found_at for name, found_at in modules.items())
     found: dict[str, str] = {}
     for file in changed:
         folder, _, name = file.rpartition("/")
-        for path in sorted(named, key=len):
+        for path in sorted(named.union(*modules.values()), key=lambda p: (p != file, len(p), p)):
             if _below(file, path):
-                found[file] = path
+                found[file] = _to_name(file, path, changed, paths)
                 break
             if _SETTINGS.fullmatch(name) and (not folder or path.startswith(folder + "/")):
                 found[file] = file  # pytest reads these above the tests that it runs
-        # Without a path, pytest and others look for tests in the start folder.
-        above = _SETTINGS.fullmatch(name) and (not folder or _below(str(start), folder))
-        near = above or str(start) == "." or _below(file, str(start))
-        if not named and near and looks_like_test(file):
-            parts = PurePosixPath(file).parts
-            depths = range(1, len(parts))
-            tops = (
-                "/".join(parts[:i]) for i in depths if looks_like_test("/".join(parts[:i]) + "/x")
-            )
-            found[file] = next(tops, file)
+        # Without a path, pytest and others look for tests in the folder where they start.
+        above = _SETTINGS.fullmatch(name) and (
+            not folder or any(_below(place, folder) for place in bare)
+        )
+        near = above or any(place == "." or _below(file, place) for place in bare)
+        if not path_given and near and looks_like_test(file) and not found.get(file):
+            found[file] = _to_name(file, "", changed, paths)
     return found
+
+
+def data_where_it_runs(
+    changed: Sequence[str], argv: Sequence[str], paths: Collection[str], start: PurePosixPath
+) -> list[str]:
+    """Changed files that are no code, in a folder that the command moves to. After
+    `cd benchmarks` or `make -C benchmarks`, ARCI cannot tell the cases from the agent."""
+    places, _ = _run_folders(argv, _pieces(argv), paths, start)
+    moved = [place for place in places if place != str(start)]
+    return [
+        file
+        for file in changed
+        if not _SOURCE.fullmatch(file) and any(_below(file, place) for place in moved)
+    ]
+
+
+def own_tops(user: Repository) -> list[str]:
+    """The top of the user's repository, as Git and as the shell name it."""
+    tops = {str(user.top)}
+    # The shell may have come here through a link. Then PWD has the name that the user types.
+    typed = Path(os.environ.get("PWD", ""))
+    depth = len(user.inside.parts)
+    if original(str(typed), user.top) == user.inside and len(typed.parts) > depth:
+        tops.add(str(typed.parents[depth - 1] if depth else typed))
+    return sorted(tops)
+
+
+def _paths_below(top: str, text: str) -> list[str]:
+    """Not https://example.com/app or ../app if top is /app. A pattern such as prompts/*.txt or
+    prompts/{name}.md counts as its folder."""
+    there = r"(?<![a-z0-9_.~}])" + re.escape(top) + r"(?![\w.-])"
+    return [m[0] for m in re.finditer(there + r"(/[^\s'\":;,|&()*?{}<>\[\]]*)?", text)]
 
 
 def own_paths(
@@ -260,22 +452,13 @@ def own_paths(
 ) -> Iterator[tuple[str, str]]:
     """Every path in text that leads to a file of a version in the user's own folder, as it is
     written and from the top of the repository. With untracked, also to any other file there."""
-    tops = {str(user.top)}
-    # The shell may have come here through a link. Then PWD has the name that the user types.
-    typed = Path(os.environ.get("PWD", ""))
-    depth = len(user.inside.parts)
-    if original(str(typed), user.top) == user.inside and len(typed.parts) > depth:
-        tops.add(str(typed.parents[depth - 1] if depth else typed))
-    for top in sorted(tops):
-        # Not https://example.com/app or ../app if the repository is /app. A pattern such as
-        # prompts/*.txt or prompts/{name}.md counts as its folder.
-        path_there = r"(?<![a-z0-9_.~}])" + re.escape(top) + r"(?![\w.-])"
-        for found in re.finditer(path_there + r"(/[^\s'\":;,|&()*?{}<>\[\]]*)?", text):
-            path = original(found[0], user.top)
+    for top in own_tops(user):
+        for found in _paths_below(top, text):
+            path = original(found, user.top)
             if path is not None and (
                 untracked or any(os.path.lexists(copy / path) for copy in copies)
             ):
-                yield found[0], path.as_posix()
+                yield found, path.as_posix()
 
 
 @dataclass
@@ -294,12 +477,15 @@ class Copies:
     _copies: dict[Arm, Copy] = field(default_factory=dict[Arm, Copy])
     _shared: list[str] = field(default_factory=list[str])
     _left_out: list[str] = field(default_factory=list[str])
+    _outside: list[str] = field(default_factory=list[str])  # links in _shared that lead out
     _named: dict[str, None] = field(default_factory=dict[str, None])  # with the user's own paths
     _reading: Reading | None = None
     _allowed: Fraction | None = None
     _launched: set[Arm] = field(default_factory=set[Arm])
     _unread: set[str] = field(default_factory=set[str])
     _tasks: frozenset[str] = frozenset()
+    _python: bool = False  # the command names a Python, whose imports ARCI expects to see
+    _only_old: set[str] = field(default_factory=set[str])  # files that the branch stopped tracking
 
     def command(
         self,
@@ -369,7 +555,8 @@ class Copies:
         user = Repository(Path.cwd().resolve(), run, os.environ)
         self._inside = user.inside
         old, lines = user.old_version(self.request.ref or "")
-        self._left_out = [name for name in user.left_out() if not _CACHES.fullmatch(name)]
+        left_out = user.left_out()
+        self._left_out = [name for name in left_out if not _CACHES.fullmatch(name)]
         self._shared = self._to_share(user)
         root = self._create(user.top)
         store = root / "store"
@@ -411,6 +598,20 @@ class Copies:
                 f"If {near} grades the agent, each version gets its own grader. Name it with "
                 "--tests to use the new one for both."
             )
+        if not own_tests and (
+            data := data_where_it_runs(
+                [name for name in evidence if not may_grade(name)],
+                argv,
+                self._all_paths(user, run_tree, new_tree),
+                self._inside,
+            )
+        ):
+            near = some([_relative(name, self._inside) for name in data])
+            lines.append(
+                f"The command runs in the folder of {near}, and each version uses its own. If it "
+                "grades the agent or holds its tasks, name it with --tests to use the new one for "
+                "both."
+            )
         if packages:
             lines.append(
                 f"{some(packages)} changed. ARCI installs nothing. Unless your command installs "
@@ -422,8 +623,8 @@ class Copies:
         if settings and not own_tests:
             near = some([_relative(name, self._inside) for name in settings])
             lines.append(
-                f"Each version uses its own {near}. If a test setting changed there, such as "
-                "reruns, name it with --tests to use the new one for both."
+                f"Each version uses its own {near}. If a test setting or the test command changed "
+                "there, such as reruns, name it with --tests to use the new one for both."
             )
         name = user.top.name or "copy"
         files: dict[Arm, list[str]] = {}
@@ -439,7 +640,7 @@ class Copies:
         shutil.rmtree(store)
         self._share(user.top, root / "shared")
         self._check_shared(user)
-        lines += self._left_out_lines(user.top)
+        lines += self._left_out_lines(user.top, {*files["baseline"]} - {*files["candidate"]})
         self._reading = Reading(
             root,
             user.top,
@@ -447,10 +648,15 @@ class Copies:
             evidence,
             graders,
             {*files["baseline"], *files["candidate"]},
+            self._shared,
+            [entry.rstrip("/") for entry in left_out],
+            user.inside,
         )
         self.argv = self._program(user, argv)
         self._check_command(user)
         roots: dict[str, None] = {}
+        aside = False  # a Python without PYTHONPATH takes the code from another place
+        loose = untracked_modules(user.top, left_out)
         for arm, copy in self._copies.items():
             other = files["candidate" if arm == "baseline" else "baseline"]
             imports = Imports(
@@ -460,21 +666,26 @@ class Copies:
                 files=files[arm],
                 others=other,
                 changed=[*evidence, *graders],
+                untracked=loose,
             )
             env = self._environment(user, copy)
             cwd = copy.path / self._inside
             found = self._roots(imports, cwd, env)
+            aside = aside or bool(found) or self._elsewhere(imports, cwd, env)
             roots.update(dict.fromkeys(_relative(r, PurePosixPath(copy.path)) for r in found))
             env = self._reading.environment(arm, with_roots(env, found))
             self.places[arm] = Place(str(cwd), env)
         if roots:
             places = ", ".join("top folder" if r == "." else r for r in roots)
             lines.append(f"Python looks first in each version's own {places}.")
+        if aside:
             lines.append(
                 "A program that your command starts without PYTHONPATH, such as an MCP server, "
                 "still runs the code in your own folder."
             )
         lines += self._still_named(user, [*evidence, *graders])
+        lines += self._full_paths(user)
+        lines += self._unseen_imports()
         self._notes = lines
         self.record = {
             "old_commit": old,
@@ -521,8 +732,15 @@ class Copies:
                         f"--copy: a folder of {_relative(entry, self._inside)} is a link in one "
                         "version."
                     )
-                mirror(shared / entry, target)
+                mirror(shared / entry, target, copy.seen)
             copy.prepared = copy.untracked()
+        for entry in self._shared:
+            link = top / entry
+            if link.exists() and not any((c.path / entry).exists() for c in self._copies.values()):
+                raise ValueError(
+                    f"--copy: {_relative(entry, self._inside)} is a link to {os.readlink(link)}, "
+                    "which is in neither version. Add --copy for that one too."
+                )
 
     def _check_shared(self, user: Repository) -> None:
         """A path in a copied .env would send both versions to the user's own files."""
@@ -543,36 +761,67 @@ class Copies:
 
     def _check_links(self, top: Path, entry: str) -> None:
         if (top / entry).is_symlink():
-            check_link(top, entry, os.readlink(top / entry))
+            self._check_link(top, entry)
             return
         for folder, folders, names in os.walk(top / entry):
             for name in (*folders, *names):
                 path = Path(folder, name)
+                if name == ".git" and name in names and (git := _linked_git(path)):
+                    near = _relative(path.parent.relative_to(top).as_posix(), self._inside)
+                    raise ValueError(
+                        f"--copy: {near} is a Git worktree or submodule that belongs to {git}. "
+                        "Git commands in a copy of it would change that repository, so leave this "
+                        "folder out."
+                    )
                 if path.is_symlink():
-                    check_link(top, path.relative_to(top).as_posix(), os.readlink(path))
+                    self._check_link(top, path.relative_to(top).as_posix())
+
+    def _check_link(self, top: Path, path: str) -> None:
+        target = os.readlink(top / path)
+        check_link(top, path, target)
+        if os.path.isabs(target):
+            self._outside.append(_relative(path, self._inside))
+
+    @staticmethod
+    def _all_paths(user: Repository, *trees: str) -> frozenset[str]:
+        """Every file and folder of these trees."""
+        return frozenset(
+            str(p)
+            for tree in trees
+            for file in user.tree(tree)
+            for p in (PurePosixPath(file), *PurePosixPath(file).parents)
+        )
 
     def _with_new_tests(
         self, user: Repository, old: str, new: str, argv: Sequence[str], lines: list[str]
     ) -> str:
         """The old version with the tests of the new one, so that both get the same grade."""
         tests = self.request.tests
-        paths = frozenset(
-            str(p)
-            for tree in (old, new)
-            for file in user.tree(tree)
-            for p in (PurePosixPath(file), *PurePosixPath(file).parents)
-        )
+        paths = self._all_paths(user, old, new)
         if tests is None and (
             grading := grading_changes(user.difference(old, new), argv, paths, self._inside)
         ):
-            wanted = dict.fromkeys(_relative(p, self._inside) for p in grading.values())
-            options = " ".join(f"--tests {shlex.quote(p)}" for p in list(wanted)[:3])
+            wanted = dict.fromkeys(_relative(p, self._inside) for p in grading.values() if p)
+            options = " ".join(f"--tests {shlex.quote(p)}" for p in list(wanted)[:_OPTIONS])
+            if len(wanted) > _OPTIONS:
+                options += f" and the same for the {len(wanted) - _OPTIONS} others"
+            unsure = [_relative(name, self._inside) for name, path in grading.items() if not path]
+            only = " If only some of these files grade the agent, name only those."
+            if not wanted:
+                raise ValueError(
+                    f"{some(unsure)} changed, in a folder that the command names. If it is part "
+                    "of your change, add --tests none. If it grades the agent, name that file with "
+                    "--tests, and both versions use the new one." + only * (len(unsure) > 1)
+                )
+            sure = [_relative(name, self._inside) for name, path in grading.items() if path]
             raise ValueError(
-                f"{some(grading)} changed, and the command may use it to grade the agent. If it is "
+                f"{some(sure)} changed, and the command may use it to grade the agent. If it is "
                 f"part of your change, add --tests none. If it grades the agent, add {options}, "
                 "and both versions use the new one."
-                + " If only some of these files grade the agent, name only those."
-                * (len(wanted) > 1)
+                + only
+                * (len(sure) > 1)
+                + f" {some(unsure)} changed too. If your tests read it, name it as well. If it is "
+                "part of the agent, leave it out." * bool(unsure)
             )
         if not tests:
             return old
@@ -602,26 +851,53 @@ class Copies:
             )
         return tree
 
-    def _left_out_lines(self, top: Path) -> list[str]:
+    def _left_out_lines(self, top: Path, old: Collection[str]) -> list[str]:
+        """old lists the files that only the old version has."""
         lines: list[str] = []
         if self._shared:
             shared = [_relative(entry, self._inside) for entry in self._shared]
             lines.append(f"Both versions use a copy of your {some(shared)}.")
+        if self._outside:
+            lines.append(
+                f"ARCI does not copy what lies behind {some(self._outside)}, a link that leads out "
+                "of your repository. Both versions and every launch share it."
+            )
         self._left_out = [e for e in self._left_out if e.rstrip("/") not in self._shared]
         shown: list[str] = []
         for entry in self._left_out:
+            name = entry.rstrip("/")
+            self._only_old |= {f for f in old if _below(f, name) and os.path.lexists(top / f)}
+        if self._only_old:
+            near = some([_relative(file, self._inside) for file in self._only_old])
+            lines.append(
+                f"Only the old version has {near}, because Git no longer tracks it on your branch. "
+                "If both versions need it, add --copy for it."
+            )
+        for entry in self._left_out:
+            untracked = any(_below(file, entry.rstrip("/")) for file in self._only_old)
+            if untracked and not self._holds_more(top, entry):
+                continue
             if (top / entry / "pyvenv.cfg").is_file():
                 continue  # ARCI uses it from its place
             near = _relative(entry, self._inside) + "/" * entry.endswith("/")
-            part = any(shared.startswith(entry) for shared in self._shared)
+            part = untracked or any(shared.startswith(entry) for shared in self._shared)
             shown.append(f"the rest of {near}" if part else near)
         if shown:
             lines.append(
                 f"In neither version, because Git does not track them: {some(shown, 10)}. Use "
                 "git add for a file that is part of your change, and --copy PATH for a file that "
-                "both versions need."
+                "both versions need. What a tool makes from your code has to be made inside "
+                "--command."
             )
         return lines
+
+    def _holds_more(self, top: Path, entry: str) -> bool:
+        """Whether a folder also holds files that are in neither version."""
+        return any(
+            Path(folder, name).relative_to(top).as_posix() not in self._only_old
+            for folder, _, names in os.walk(top / entry)
+            for name in names
+        )
 
     def _program(self, user: Repository, argv: Sequence[str]) -> list[str]:
         """The command, with a program from the user's virtual environment by its full path."""
@@ -690,7 +966,9 @@ class Copies:
                         f"The variable {key} names {found} in your own folder, so both versions "
                         "would use the same file. Use a relative path."
                     )
-                if key not in _TOOLS:
+                if key not in _TOOLS or (
+                    key == "PATH" and not in_packages(user.top / path, user.top)
+                ):
                     names[key] = None
         if not names:
             return []
@@ -698,6 +976,55 @@ class Copies:
             f"Both versions still see your own folder in {some(names)}. This matters only if the "
             "agent reads or writes files through it: both versions then share them."
         ]
+
+    def _full_paths(self, user: Repository) -> list[str]:
+        """A tracked file such as .mcp.json can hold a path that leads out of both copies."""
+        tops = own_tops(user)
+        if main := user.main_checkout():
+            tops.append(str(main))
+        names: set[str] = set()
+        words = [word for top in tops for word in ("-e", top)]
+        args = ("grep", "--cached", "-l", "-z", "-I", "--fixed-strings", *words)
+        for copy in self._copies.values():
+            for raw in user.git(*args, cwd=copy.path, ok=(0, 1)).split(b"\0")[:-1]:
+                name = os.fsdecode(raw)
+                file = copy.path / name
+                if file.is_file() and any(
+                    not in_packages(Path(os.path.normpath(found)), Path(top))
+                    for top in tops
+                    for found in _paths_below(top, file.read_text(errors="replace"))
+                ):
+                    names.add(name)
+        if not names:
+            return []
+        near = some([_relative(name, self._inside) for name in names])
+        return [
+            f"The full path of your own folder is written in {near}. If the command uses it, both "
+            "versions run or read your own files there, and a change to them is not tested. Use a "
+            "relative path."
+        ]
+
+    def _unseen_imports(self) -> list[str]:
+        named = interpreters(self.argv, self.places["baseline"].env.get("PATH"), Path.cwd())
+        self._python = bool(named)
+        if any(map(hides_imports, named)) or any(
+            "PYTHONDONTWRITEBYTECODE=" in w for w in self.argv
+        ):
+            self._python = False  # said once
+            return [_UNSEEN]
+        return []
+
+    def _elsewhere(self, imports: Imports, cwd: Path, env: Mapping[str, str]) -> bool:
+        """Whether PYTHONPATH, as the user set it, is what leads Python to this copy."""
+        if not env.get("PYTHONPATH"):
+            return False
+        bare = {key: value for key, value in env.items() if key != "PYTHONPATH"}
+        path = env.get("PATH")
+        for python in interpreters(self.argv, path, cwd) or fallback(path):
+            with suppress(ValueError, OSError):  # only for a line that ARCI prints
+                if imports.elsewhere(python, cwd, bare):
+                    return True
+        return False
 
     def _roots(self, imports: Imports, cwd: Path, env: Mapping[str, str]) -> list[str]:
         roots: list[str] = []
@@ -719,6 +1046,7 @@ class Copies:
         """Before every launch: the version as it was registered, without what a launch left."""
         assert self._root is not None and self._reading is not None
         copy = self._copies[arm]
+        self._check_places()
         for path in copy.path.parent.iterdir():  # such as a Git worktree beside the copy
             if path != copy.path:
                 drop(path)
@@ -727,7 +1055,7 @@ class Copies:
         # an agent can put a link in the place of a folder. A --copy file that only the other
         # version tracks is not in prepared.
         for entry in (*copy.prepared, *self._shared):
-            mirror(self._root / "shared" / entry, copy.path / entry)
+            mirror(self._root / "shared" / entry, copy.path / entry, copy.seen)
         self._reading.forget(arm)
         if arm not in self._launched:
             self._reading.arm(arm)
@@ -735,9 +1063,7 @@ class Copies:
     def after(self, arm: Arm, number: int, result: Path, outcomes: Mapping[str, object]) -> None:
         """Check a finished launch. A ValueError becomes its recorded launch failure."""
         assert self._reading is not None
-        for copy in self._copies.values():
-            if copy.path.resolve() != copy.path:  # now a link, perhaps to the user's own folder
-                raise ValueError(f"The command put a link in the place of {copy.path}")
+        self._check_places()
         folder = result.parent
         first = arm not in self._launched
         self._launched.add(arm)
@@ -767,6 +1093,9 @@ class Copies:
                 "removed such a test, use --tests PATH, or leave it out of both versions."
             )
         unread = {*self._reading.check(arm, first=first)} - self._unread
+        if first and self._python and not self._reading.imported(arm):
+            self._python = False
+            self.say(_UNSEEN)
         self._unread |= unread
         if unread:
             side = "old" if arm == "baseline" else "new"
@@ -775,7 +1104,14 @@ class Copies:
                 f"{some(unread, 50)}. A change there may not be tested."
             )
 
+    def _check_places(self) -> None:
+        for copy in self._copies.values():
+            if copy.path.resolve() != copy.path:  # now a link, perhaps to the user's own folder
+                raise ValueError(f"The command put a link in the place of {copy.path}")
+
     def _first_run(self, arm: Arm, folder: Path, outcomes: Mapping[str, object]) -> None:
+        if held := [task for task in outcomes if self._holds_copy(task)]:
+            raise ValueError(f"{_FULL_PATH} This one does: {some(held, 1)}.")
         failed = sorted(task for task, outcome in outcomes.items() if outcome != "pass")
         passed = len(outcomes) - len(failed)
         self.say(
@@ -801,6 +1137,9 @@ class Copies:
                 "nothing. Check for missing files or keys."
             )
 
+    def _holds_copy(self, text: str) -> bool:
+        return self._root is not None and self._root.name in text
+
     def missing(self, arm: Arm, folder: Path) -> str | None:
         """Look in the output of a launch for a file that is in neither version."""
         assert self._reading is not None
@@ -812,6 +1151,8 @@ class Copies:
                 text = html.unescape(path.read_bytes()[-(1 << 22) :].decode(errors="replace"))
                 lines += filter(_ABSENT.search, text.splitlines())
                 modules.update(re.findall(r"No module named '([\w.]+)'", text))
+                found = re.findall(r"cannot import name '(\w+)' from '([\w.]+)'", text)
+                modules.update(f"{package}.{name}" for name, package in found)
         for entry in self._left_out:
             name = entry.rstrip("/")
             part = any(shared.startswith(entry) for shared in self._shared)
@@ -820,10 +1161,14 @@ class Copies:
             near = _relative(name, self._inside)
             module = "." + name.removesuffix(".py").replace("/", ".")
             code = name.endswith(".py") or entry.endswith("/")
+            only_old = any(_below(file, name) for file in self._only_old)
+            where = "the new version does not have" if only_old else "is in neither version"
             if code and any(module.endswith("." + wanted) for wanted in modules):
                 return (
-                    f"The command imports {near}, which is in neither version. If it is part of "
-                    f"your change, run git add {shlex.quote(near)}. If a tool generates it, add "
+                    f"The command imports {near}, which {where}. If it is part of your change, "
+                    f"run git add {shlex.quote(near)}. If a tool generates it, run that tool "
+                    "inside --command, for example with sh -c, so that each version gets its own. "
+                    "If it is a file of your own that both versions need as it is, add "
                     f"--copy {shlex.quote(near)}."
                 )
             # A plain word such as data counts only where it is written as a path.
@@ -834,7 +1179,7 @@ class Copies:
             named = re.compile(rf"(?<![\w./-])(\.\.?/)*({names})(?![\w.-])")
             if any(map(named.search, lines)):
                 return _not_to_copy(self._reading.top, name, near) or (
-                    f"The command asked for {near}, which is in neither version. If it is an "
+                    f"The command asked for {near}, which {where}. If it is an "
                     f"input, add --copy {shlex.quote(near)}. If it is built from your code, build "
                     "it inside --command."
                     + f" If the command only writes there or works without it, {_make(near)}"
@@ -847,6 +1192,8 @@ class Copies:
         """Add to the error of a failed launch what is likely behind it with --against."""
         if missing := self.missing(arm, folder):
             return f"{error}. {missing}"
+        if arm == "candidate" and "unknown task id" in error and self._holds_copy(error):
+            return f"{error}. {_FULL_PATH}"
         if arm == "candidate" and "unknown task id" in error:
             return (
                 f"{error}. The old version does not have this test. Leave new tests out of both "
@@ -900,6 +1247,9 @@ class Copies:
 
 
 def _delete(root: Path) -> bool:
+    if root.is_symlink():  # the command put it there, and what it leads to is not ARCI's
+        root.unlink()
+        return True
     for attempt in range(5):
         shutil.rmtree(root, ignore_errors=True)
         if not os.path.lexists(root):

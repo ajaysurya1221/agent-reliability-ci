@@ -189,8 +189,8 @@ apply to it too.
   `candidate` are `null` in its `plan.json`. `arci change-report` shows the two commits. It is a sealed
   campaign with `manifest.json`, as with `--provenance`. `--pause-after` and `--resume` refuse it.
 - A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed campaign,
-  and there is no verdict. If the output goes to a file, the campaign is recorded as cancelled and the
-  exit status is 129. Under `nohup` the signal is still ignored.
+  and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
+  `nohup` the signal is still ignored.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
 
 ## 3.13.0

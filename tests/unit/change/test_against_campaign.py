@@ -572,8 +572,8 @@ def test_what_arci_says_before_the_first_launch(
         "an environment of its own, both versions run with the packages that you have now. If the "
         "old version does not work with them, it fails tasks for that reason, and this can hide a "
         "loss. A plain pip install would change yours.",
-        "Each version uses its own pyproject.toml. If a test setting changed there, such as "
-        "reruns, name it with --tests to use the new one for both.",
+        "Each version uses its own pyproject.toml. If a test setting or the test command changed "
+        "there, such as reruns, name it with --tests to use the new one for both.",
         "A program that your command starts without PYTHONPATH, such as an MCP server, still runs "
         "the code in your own folder.",
         "Both versions still see your own folder in .env, ANSWERS, DIRENV_DIR. This matters only "
@@ -614,8 +614,8 @@ def test_a_new_module_without_git_add(repo: Repo, tmp_path: Path, capsys: Captur
     assert run(tmp_path / "out") == 3
     assert (
         "The command imports src/shop/router.py, which is in neither version. If it is part of "
-        "your change, run git add src/shop/router.py. If a tool generates it, add --copy "
-        "src/shop/router.py."
+        "your change, run git add src/shop/router.py. If a tool generates it, run that tool inside "
+        "--command, for example with sh -c, so that each version gets its own."
     ) in capsys.readouterr().out
 
 

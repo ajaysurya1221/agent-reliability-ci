@@ -467,6 +467,27 @@ def test_mirror(tmp_path: Path) -> None:
     assert (target / "a").stat().st_ino == same
 
 
+def test_mirror_a_file_with_the_same_size_and_times(tmp_path: Path) -> None:
+    """As after `cp -p`. The second call reads only a file that something touched."""
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    (source / "a").write_text("old")
+    seen: dict[Path, tuple[int, int]] = {}
+    mirror(source, target, seen)
+    before = (target / "a").stat()
+    (target / "a").write_text("new")
+    os.utime(target / "a", ns=(before.st_atime_ns, before.st_mtime_ns))
+    mirror(source, target, seen)
+    assert (target / "a").read_text() == "old"
+    (target / "a").rename(target / "b")
+    mirror(source, target, seen)
+    assert content(target) == {"a": b"old"}
+    if os.name == "posix":
+        target.chmod(0o711)
+        mirror(source, target, seen)
+        assert target.stat().st_mode == source.stat().st_mode
+
+
 def test_original(tmp_path: Path) -> None:
     top = tmp_path / "top"
     (top / "a").mkdir(parents=True)

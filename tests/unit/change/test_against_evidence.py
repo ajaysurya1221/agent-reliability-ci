@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from arci.change_against import grading_changes
-from arci.change_imports import Imports, interpreters, with_roots
+from arci.change_imports import Imports, hides_imports, interpreters, with_roots
 from arci.change_reading import Reading, is_project_file, looks_like_test, may_grade, some
 from arci.suite_schedule import Arm
 
@@ -125,6 +125,9 @@ def test_which_python_a_command_starts(tmp_path: Path) -> None:
     assert found(["python3", "-m", "pytest"]) == [(expected,)]
     assert found(["python3", "-I", "-B", "x.py", "-s"]) == [(expected, "-I", "-B")]
     assert found(["bash", "-c", "cd app && python3 -s run.py"]) == [(expected, "-s")]
+    assert found(["python3", "-X", "dev", "-W", "ignore", "-B", "x.py"]) == [
+        (expected, "-X", "dev", "-W", "ignore", "-B")
+    ]
     assert found(["node", "run.js"]) == []
     if os.name == "nt":
         return
@@ -157,10 +160,10 @@ CHANGED = ["src/a.py", "tests/unit/test_a.py", "tests/agent/test_b.py", "conftes
         ("pytest --cov src tests/agent", {"tests/agent/test_b.py": "tests/agent"}),
         ("pytest --ignore=tests/unit", {"tests/agent/test_b.py": "tests"}),
         ("pytest tests --ignore tests/agent/test_b.py", {"tests/unit/test_a.py": "tests"}),
-        ("python run.py src {out}", {"src/a.py": "src"}),
+        ("python run.py src {out}", {"src/a.py": ""}),
         ("node run.js --suite=tests/agent", {"tests/agent/test_b.py": "tests/agent"}),
-        ("python run.py --cases=src {out}", {"src/a.py": "src"}),
-        ("env CASES=src python run.py {out}", {"src/a.py": "src"}),
+        ("python run.py --cases=src {out}", {"src/a.py": ""}),
+        ("env CASES=src python run.py {out}", {"src/a.py": ""}),
         ("pytest -o pythonpath=src tests/agent", {"tests/agent/test_b.py": "tests/agent"}),
         ("npm test --prefix=src tests/agent", {"tests/agent/test_b.py": "tests/agent"}),
         ("sh -c 'PYTHONPATH=src pytest tests/agent'", {"tests/agent/test_b.py": "tests/agent"}),
@@ -172,6 +175,85 @@ def test_changes_that_may_grade_the_agent(command: str, expected: dict[str, str]
     paths = {str(p) for f in CHANGED for p in (PurePosixPath(f), *PurePosixPath(f).parents)}
     found = grading_changes(CHANGED, shlex.split(command), paths, NOWHERE)
     assert found == {**expected, "conftest.py": "conftest.py"}
+
+
+HOME = "services/agent"
+MONOREPO = [
+    f"{HOME}/core.py",
+    f"{HOME}/prompt.txt",
+    f"{HOME}/tests/unit/test_a.py",
+    "tests/test_top.py",
+    "bench/run.py",
+    "bench/__main__.py",
+    "cases/1.json",
+]
+CODE = {f"{HOME}/core.py": "", f"{HOME}/prompt.txt": ""}  # changed, but nothing to propose
+TEST = {f"{HOME}/tests/unit/test_a.py": f"{HOME}/tests"}
+TOP = {"tests/test_top.py": "tests"}
+BENCH = {"bench/run.py": "bench/run.py"}
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("sh -c 'cd services/agent && pytest'", TEST),
+        ("make -C services/agent eval", TEST),
+        ("npm --prefix services/agent test", TEST),
+        # Only the first part runs in that folder.
+        ("sh -c '(cd services/agent && make) && pytest'", TEST | TOP),
+        ("sh -c 'npm --prefix services/agent run build && pytest'", TEST | TOP),
+        ("pytest services/agent", CODE | TEST),
+        ("sh -c 'pip install ./services/agent && pytest tests'", CODE | TEST | TOP),
+        # A name of tests or a marker is no folder.
+        ("pytest -k cases tests", TOP),
+        ("python -m pytest -m 'bench and cases' tests", TOP),
+        ("sh -c 'python -m pytest -m \"bench and cases\" tests'", TOP),
+        ("python -um bench.run {out}", BENCH),
+        ("python -mbench.run {out}", BENCH),
+        ("coverage run -m bench.run {out}", BENCH),
+        ("python bench {out}", {"bench/__main__.py": "bench/__main__.py", "bench/run.py": ""}),
+        ("python bench/run.py --cases cases", BENCH | {"cases/1.json": "cases"}),
+        # Other ways to write a path.
+        ("python bench/run.py --dir cases", BENCH | {"cases/1.json": "cases"}),
+        ("python bench/run.py --cases 'cases/*.json'", BENCH | {"cases/1.json": "cases/1.json"}),
+        ("python bench/run.py cases/0.json,cases/1.json", BENCH | {"cases/1.json": "cases/1.json"}),
+        ("sh -c 'python bench/run.py $PWD/cases'", BENCH | {"cases/1.json": "cases"}),
+        ("sh -c 'python bench/run.py <cases/1.json'", BENCH | {"cases/1.json": "cases/1.json"}),
+        # pytest as a package that uv adds, or as an earlier part of the command.
+        ("uv run --with pytest -m bench.run {out}", BENCH),
+        ("uv run --module bench.run {out}", BENCH),
+        ("sh -c 'pytest -q tests && uv run -m bench.run {out}'", BENCH | TOP),
+    ],
+)
+def test_what_to_name_in_a_monorepo(command: str, expected: dict[str, str]) -> None:
+    """--tests hides what it names, so ARCI never proposes a folder that also holds code."""
+    import shlex
+
+    paths = {str(p) for f in MONOREPO for p in (PurePosixPath(f), *PurePosixPath(f).parents)}
+    assert grading_changes(MONOREPO, shlex.split(command), paths, NOWHERE) == expected
+
+
+@pytest.mark.parametrize(
+    ("command", "changed"),
+    [
+        ("pytest tests/agent", "README.md"),
+        ("pytest tests/agent", "tests/unit/test_text.py"),
+        ("pytest -m smoke tests/agent", "smoke.py"),  # a script with the name of the marker
+        ("pytest -m smoke", "smoke.py"),
+        ("sh -c 'cd agent && pytest tests'", "agent/core.py"),
+        ("python -m bench.run {out}", "bench/plot.py"),
+        ("python -m bench.run {out}", "tools/run.py"),
+        ("python -m bench.run {out}", "run.py"),
+        ("python bench/run.py {out}", "bench/plot.py"),
+        ("env PYTHONPATH=src python -m bench.run {out}", "src/shop/log.py"),
+    ],
+)
+def test_other_changed_files_do_not_stop_the_command(command: str, changed: str) -> None:
+    import shlex
+
+    files = [changed, "bench/run.py", "tests/agent/test_a.py", "agent/tests/test_b.py"]
+    paths = {str(p) for f in files for p in (PurePosixPath(f), *PurePosixPath(f).parents)}
+    assert grading_changes([changed], shlex.split(command), paths, NOWHERE) == {}
 
 
 def test_a_changed_test_elsewhere_does_not_stop_the_command() -> None:
@@ -296,6 +378,12 @@ def test_whose_code_ran(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
         sides.reading.check("candidate", first=False)
 
 
+def test_options_that_hide_imports() -> None:
+    hidden = ["-B", "-E", "-I", "-uB", "-X dev -B", "-X pycache_prefix=/x", "-Xpycache_prefix=/x"]
+    assert all(hides_imports(["python", *text.split()]) for text in hidden)
+    assert not any(hides_imports(["python", *text.split()]) for text in ["", "-u", "-X dev -W B"])
+
+
 def test_a_script_that_no_log_shows_may_have_read_a_changed_test(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -324,6 +412,33 @@ def test_another_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, most:
             sides.reading.check("baseline", first=True)
     else:
         assert sides.reading.check("baseline", first=True) == []
+
+
+def test_a_sibling_from_the_same_template(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every project has a README.md and a pyproject.toml, so they do not make a checkout."""
+    sides = Sides(tmp_path, ["prompt.txt"], [])
+    sides.older(monkeypatch)
+    same = ["README.md", "pyproject.toml", "uv.lock", ".gitignore", ".python-version", "LICENSE"]
+    sides.reading.files = [*sides.reading.files, *same]
+    library = sides.home / "common"
+    for name in (".git/HEAD", *same, "src/common/__init__.py"):
+        (library / name).parent.mkdir(parents=True, exist_ok=True)
+        (library / name).touch()
+    sides.reads(monkeypatch, "baseline", sides.copies["baseline"] / "prompt.txt")
+    sides.imported("baseline", library / "src/common/__init__.py")
+    assert sides.reading.check("baseline", first=True) == []
+
+
+def test_a_changed_file_that_the_command_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The command may have read its own text there. ARCI says that it cannot tell."""
+    sides = Sides(tmp_path, ["prompt.txt"], [])
+    own = sides.copies["baseline"] / "prompt.txt"
+    sides.reads(monkeypatch, "baseline", own)
+    own.write_text("written by the command")
+    with pytest.raises(ValueError, match=r"It wrote, moved or deleted prompt\.txt, and this hides"):
+        sides.reading.check("baseline", first=True)
 
 
 def test_code_it_made(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -394,7 +509,7 @@ def test_left_by_the_other(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
         sides.reading.check("candidate", first=True)
 
 
-@pytest.mark.parametrize("mark", ["__init__.py", "os.py"], ids=["a", "b"])
+@pytest.mark.parametrize("mark", ["__init__.py", "encodings/__init__.py"], ids=["a", "b"])
 def test_a_namesake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mark: str) -> None:
     """v/shop/core.py belongs to another package or to Python. It is no proof and no error."""
     sides = Sides(tmp_path, CORE_ONLY, [])
@@ -402,6 +517,7 @@ def test_a_namesake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mark: str) 
     vendor = sides.home / "site-packages/v"
     (vendor / "shop").mkdir(parents=True)
     for name in (mark, "shop/__init__.py", "shop/core.py"):
+        (vendor / name).parent.mkdir(exist_ok=True)
         (vendor / name).write_text("other")
     sides.reads(monkeypatch, "baseline")
     sides.imported("baseline", vendor / "shop/core.py")

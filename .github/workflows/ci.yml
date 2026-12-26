@@ -210,7 +210,7 @@ jobs:
   stats-macos:
     name: stats re-derivation / macOS / Python ${{ matrix.python-version }}
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

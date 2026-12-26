@@ -1490,6 +1490,7 @@ def _next(
         pause=pause,
         over=over,
         ci=any(key in r.provenance for key in (*CI_FIELDS, "old_commit")),
+        against="old_commit" in r.provenance,
     )
     return next_markdown(next_steps(standing, markdown_label))
 

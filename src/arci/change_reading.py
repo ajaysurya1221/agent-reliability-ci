@@ -11,11 +11,12 @@ from __future__ import annotations
 import filecmp
 import os
 import re
+import shlex
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath
 
-from arci.change_versions import TWO_CHECKOUTS, drop
+from arci.change_versions import TWO_CHECKOUTS, drop, in_packages, is_standard_library
 from arci.suite_schedule import Arm
 
 _HOUR = 3600 * 10**9
@@ -31,6 +32,8 @@ _TEST_FOLDERS = frozenset(
         "evals",
         "evaluation",
         "evaluations",
+        "benchmark",
+        "benchmarks",
     ]
 )
 _TEST_NAME = re.compile(
@@ -102,8 +105,33 @@ def _rewind(path: Path) -> int:
     return path.stat().st_atime_ns
 
 
+def _identity(path: Path) -> tuple[int, ...]:
+    """Another value for a file that was removed, replaced or written. Not after a chmod."""
+    try:
+        found = path.lstat()
+    except OSError:
+        return ()
+    return found.st_ino, found.st_size, found.st_mtime_ns
+
+
+def _differ(first: Path, second: Path) -> bool:
+    try:
+        return not filecmp.cmp(first, second, shallow=False)
+    except OSError:
+        return False
+
+
+def _single(path: Path) -> bool:
+    """Whether no other name leads to this file, perhaps one outside the copy."""
+    try:
+        return path.lstat().st_nlink == 1
+    except OSError:
+        return False
+
+
 def _records_reads(probe: Path) -> bool:
     try:
+        probe.unlink(missing_ok=True)  # never write through a link that the command put there
         probe.write_bytes(b"x")
         armed = _rewind(probe)
         quiet = probe.stat().st_atime_ns == armed
@@ -123,8 +151,13 @@ class Reading:
     changed: Collection[str]  # differs between the copies and can show that the change ran
     graders: Collection[str]  # differs, looks like a test and was not named by --tests
     files: Collection[str]  # every tracked file of either version
+    shared: Collection[str] = ()  # what --copy gave to both versions
+    left_out: Collection[str] = ()  # what Git does not track, as Git lists it
+    inside: PurePosixPath = field(default_factory=PurePosixPath)  # the folder the user is in
     began: dict[Arm, int] = field(default_factory=dict[Arm, int])  # before its first launch
     _armed: dict[Path, int] = field(default_factory=dict[Path, int])
+    _files: dict[Path, tuple[int, ...]] = field(default_factory=dict[Path, tuple[int, ...]])
+    _added: set[str] = field(default_factory=set[str])  # changed files that the old one lacks
     _records: bool = False
     _used: dict[Arm, set[str]] = field(default_factory=dict[Arm, set[str]])
     _checkouts: dict[Path, bool] = field(default_factory=dict[Path, bool])
@@ -139,13 +172,21 @@ class Reading:
     def forget(self, arm: Arm) -> None:
         """Drop what Python compiled in the folder of this version. It takes such a file for
         current if the source has the same size and second, also when an agent edited it."""
-        folder = self.copies[arm].parent
-        drop(self._compiled(arm) / folder.relative_to(folder.anchor))
+        path = self.folder
+        for part in (self._compiled(arm).name, *self.copies[arm].parent.parts[1:]):
+            path /= part
+            if path.is_symlink():  # made by the command: what it leads to is not ARCI's
+                break
+        drop(path)
 
     def arm(self, arm: Arm) -> None:
         """Call this directly before the first launch of a version."""
+        if not self.began:  # later, a launch can have removed one
+            old = self.copies["baseline"]
+            self._added = {name for name in self.changed if not os.path.lexists(old / name)}
         probe = self.folder / "probe"
         self._armed.clear()
+        self._files.clear()
         self._records = _records_reads(probe)
         # By the clock of the file system, and later than everything that the other version wrote.
         self.began[arm] = probe.stat().st_mtime_ns
@@ -154,9 +195,12 @@ class Reading:
             self._armed[probe] = _rewind(probe)
         changed = (*self.changed, *self.graders)
         others = [copy / n for a, copy in self.copies.items() if a != arm for n in changed]
+        # The other version already ran, and may have put a link in the place of a file or folder.
+        others = [p for p in others if os.path.realpath(p) == str(p) and _single(p)]
         for path in (*_files(self.copies[arm]), *others):
             if path.is_file() and not path.is_symlink():
                 self._armed[path] = _rewind(path)
+                self._files[path] = _identity(path)
 
     def _opened(self, path: Path) -> bool:
         try:
@@ -173,6 +217,10 @@ class Reading:
                 if name.endswith(".pyc"):
                     yield Path(os.path.realpath(source / (name.split(".", 1)[0] + ".py")))
 
+    def imported(self, arm: Arm) -> bool:
+        """Whether Python left any compiled file, also of its own library."""
+        return next(self._imports(arm), None) is not None
+
     def check(self, arm: Arm, *, first: bool) -> list[str]:
         """Raise ValueError if this version ran the files of another one.
 
@@ -180,8 +228,12 @@ class Reading:
         """
         imports = set(self._imports(arm))
         for source in sorted(imports):
-            if name := self._in_checkout(arm, source):
-                self._foreign(arm, name, source)
+            if found := self._in_checkout(arm, source):
+                place, name = found
+                if name in self.files:
+                    self._foreign(arm, name, source)
+                if self._is_untracked_code(arm, place, source):
+                    self._refuse_untracked(arm, place, source)
         if not first:
             return []
         copy = self.copies[arm]
@@ -190,6 +242,7 @@ class Reading:
         used: set[str] = set()
         unknown: set[str] = set()
         unused: set[str] = set()
+        rewritten: set[str] = set()
         for name in (*self.changed, *self.graders):
             if records and self._opened(other / name):
                 self._foreign(arm, name, other / name)  # the other version did not run since arm()
@@ -198,11 +251,20 @@ class Reading:
             installed = self._installed(arm, name, imports)
             if not files:
                 continue  # not in this version
-            opened = records and any(map(self._opened, files))
+            # A file that the command removed, or wrote again, is no longer the one that ARCI
+            # watched, and shows no reading: the command may have read what it wrote. For a test
+            # this is still worth a question.
+            opened = records and any(
+                self._opened(file)
+                and (name in self.graders or _identity(file) == self._files[file])
+                for file in files
+            )
             if installed or opened or not imports.isdisjoint(files):
                 used.add(name)
             else:
                 (unused if records else unknown).add(name)
+                if any(_identity(file) != self._files[file] for file in files):
+                    rewritten.add(name)
         # Without access times, the program that a script starts is in no import log either.
         if graders := (used | unknown) & set(self.graders):
             how = "was" if graders <= used else "may have been"
@@ -213,7 +275,7 @@ class Reading:
             )
         unused.difference_update(self.graders)
         self._used[arm] = used
-        self._judge(arm, used, unused, unknown)
+        self._judge(arm, used, unused, unknown, rewritten - set(self.graders))
         return sorted(unused | unknown)
 
     def _behind(self, path: Path) -> list[Path]:
@@ -223,7 +285,9 @@ class Reading:
             return [real]
         return [p for p in self._armed if p.is_relative_to(real)] if path.is_symlink() else []
 
-    def _judge(self, arm: Arm, used: set[str], unused: set[str], unknown: set[str]) -> None:
+    def _judge(
+        self, arm: Arm, used: set[str], unused: set[str], unknown: set[str], rewritten: set[str]
+    ) -> None:
         side = "old" if arm == "baseline" else "new"
         if unknown and not used:
             raise ValueError(
@@ -236,7 +300,15 @@ class Reading:
             f"({some(unused or self.changed)}). Either the command does not use them, or it runs "
             "code from another folder."
         )
-        added = {n for n in self.changed if not os.path.lexists(self.copies["baseline"] / n)}
+        if rewritten:
+            nothing = (
+                f"ARCI did not see the first run of the {side} version read any of the changed "
+                f"files ({some(unused)}). It wrote, moved or deleted {some(rewritten)}, and this "
+                "hides whether it read the file before. If it did, let the command work on a copy "
+                "of that file. If not, the command does not use the changed files, or it runs code "
+                "from another folder."
+            )
+        added = self._added
         if arm == "baseline":
             # With an added file, the new version still has to show that it is what changed.
             if unused and not used and not added:
@@ -254,25 +326,71 @@ class Reading:
         side = "old" if arm == "baseline" else "new"
         raise ValueError(f"The {side} version used {path} and not its own {name}. {TWO_CHECKOUTS}")
 
-    def _in_checkout(self, arm: Arm, source: Path) -> str | None:
-        """The tracked name of a source that lies in the user's folder, in the other copy or in
-        another checkout of this project, such as the main one of a worktree."""
+    def _in_checkout(self, arm: Arm, source: Path) -> tuple[Path, str] | None:
+        """The checkout that holds a source, and its name there: the user's folder, the other copy
+        or another checkout of this project, such as the main one of a worktree."""
         if source.is_relative_to(self.copies[arm].parent):
             return None  # its own, or a worktree that the agent made next to it
         for place in source.parents:
             ours = place == self.top or place in self.copies.values()
             if ours or (self._is_checkout(place) and not self._made(arm, source)):
-                name = source.relative_to(place).as_posix()
-                return name if name in self.files else None
+                return place, source.relative_to(place).as_posix()
         return None
+
+    def _is_untracked_code(self, arm: Arm, place: Path, source: Path) -> bool:
+        """Whether a module that Git does not track is code of the project. A package is not, and
+        neither is what tools keep in a folder such as .cache."""
+        name = source.relative_to(place)
+        if self._made(arm, source) or in_packages(source, place):
+            return False
+        if any(part.startswith(".") for part in name.parts):
+            return False
+        if not self._is_shared(name):
+            return True
+        # With --copy, the user has said that both versions use this same file. Not if a tool
+        # generates it anew in each version.
+        own = self.copies[arm] / name
+        return not own.is_file() or _differ(source, own)
+
+    def _is_shared(self, name: PurePath) -> bool:
+        return any(name.is_relative_to(entry) for entry in self.shared)
+
+    def _refuse_untracked(self, arm: Arm, place: Path, source: Path) -> None:
+        side = "old" if arm == "baseline" else "new"
+        text = (
+            f"The {side} version imported {source}, which Git does not track, so both versions "
+            "would run the same file. "
+        )
+        name = source.relative_to(place)
+        if self._is_shared(name):
+            raise ValueError(
+                f"{text}Each version has a copy of it from --copy, but Python found yours first. "
+                "Put the folder that holds it first on PYTHONPATH inside --command, as a relative "
+                "path."
+            )
+        if place != self.top:
+            raise ValueError(text + TWO_CHECKOUTS)
+        # The whole folder, if Git tracks nothing in it. One module would leave out the others.
+        entry = next((e for e in self.left_out if name.is_relative_to(e)), name.as_posix())
+        near, whole = (
+            shlex.quote(os.path.relpath(path, str(self.inside)).replace(os.sep, "/"))
+            for path in (name.as_posix(), entry)
+        )
+        raise ValueError(
+            f"{text}If it is part of your change, run git add {near}, with -f if Git ignores it. "
+            "If a tool generates it, run that tool inside --command. If both versions need it as "
+            f"it is, add --copy {whole}."
+        )
 
     def _is_checkout(self, place: Path) -> bool:
         """An agent can work in small repositories that hold a file of the same name, so this one
         has to hold most of the project."""
         if place not in self._checkouts:
+            # Every project has a README.md, and many a pyproject.toml.
+            own = [name for name in self.files if not is_project_file(name)]
             self._checkouts[place] = (place / ".git").exists() and 2 * sum(
-                (place / name).exists() for name in self.files
-            ) > len(self.files)
+                (place / name).exists() for name in own
+            ) > len(own)
         return self._checkouts[place]
 
     def _made(self, arm: Arm, source: Path) -> bool:
@@ -298,7 +416,7 @@ class Reading:
                 continue
             # The same path below a folder that is no package on either side. A single name such
             # as utils.py proves nothing.
-            for size in range(2, len(parts) + 1):
+            for size in range(2, min(len(parts), len(source.parents)) + 1):
                 place = source.parents[size - 1]
                 if (
                     source.parts[-size:] != parts[-size:]
@@ -306,14 +424,15 @@ class Reading:
                     or (packaged and place.name not in _PACKAGE_FOLDERS)
                     or "/".join([*parts[:-size], "__init__.py"]) in self.files
                     or (place / "__init__.py").exists()
-                    or (place / "os.py").exists()  # the standard library
+                    or is_standard_library(place)
                 ):
                     continue
                 own = self.copies[arm] / name
                 if not own.parents[size - 2].is_dir():
                     continue  # this version takes the whole package from elsewhere
                 package = "/".join(parts[: len(parts) - size + 1])
-                if own in imports and not self._mostly(package, source.parents[size - 2]):
+                uses_own = any(p.is_relative_to(own.parents[size - 2]) for p in imports)
+                if uses_own and not self._mostly(package, source.parents[size - 2]):
                     continue  # the agents package of an SDK next to app/agents
                 if not own.is_file() or not filecmp.cmp(source, own, shallow=False):
                     self._foreign(arm, name, source)

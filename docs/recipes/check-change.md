@@ -110,10 +110,14 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   one, such as a data file or `.env`, add `--copy PATH`. Both versions then get a copy. If the copied
   file, or a `.env` in a copied folder, holds the full path of a file that Git tracks, ARCI refuses. For
   any other full path into your repository it prints a line, because both versions share what is there.
-  It does not look into the other files of a copied folder.
+  It does not look into the other files of a copied folder, or into a file of 1 MiB or more.
+- **A file that a tool generates from your code** has to be generated inside `--command`, for example
+  with `sh -c 'make schema && python -m pytest ...'`. With `--copy` both versions get the same one, and
+  this hides a change to its source.
 - **If you changed tests too,** choose. `--tests tests/agent` uses the new tests for both versions, so
   that both get the same grade. `--tests none` says that the changed test files are part of what you
-  want to compare. ARCI stops and asks for this only when the command may use a changed test.
+  want to compare. ARCI stops and asks for this only when the command may use a changed test. What
+  `--tests` names is not under test, so never give it a folder that also holds your agent.
 - **Tests for a new feature** do not belong in this comparison. The old version cannot pass them, so
   each counts as a gain and can hide a loss. Leave them out, for example with `--ignore` or
   `--deselect` in the command. If a test file that existed before now imports the new code, use
@@ -130,7 +134,12 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
 - **Your Python environment** is used from its place, also with an editable install. ARCI makes Python
   look in each version's own folder first, through `PYTHONPATH`. If your agent starts a program with a
   small environment of its own, such as an MCP server, pass `PYTHONPATH` on to it. Without it, that
-  program runs the code in your own folder for both versions.
+  program runs the code in your own folder for both versions. The same happens with a full path in a
+  tracked file such as `.mcp.json`. ARCI prints a line about both. If a program such as `conda run`
+  chooses the environment, activate that environment first, because ARCI asks the Python on `PATH`
+  where it finds your code.
+- **Names of tests** must not hold a full path, as in `test_answer[/home/me/shop/cases/1.txt]`. Each
+  version runs in a folder of its own, so ARCI could not match them. Use relative paths or `ids=`.
 - **New package versions** are tested only if your command installs them, because ARCI installs
   nothing. Without that, both versions run with the packages that you have now. If the old version does
   not work with them, it fails tasks for that reason, and this can hide a loss. Use an environment of

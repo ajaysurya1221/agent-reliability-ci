@@ -15,7 +15,7 @@ import shutil
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path, PurePath, PurePosixPath
 
-from arci.change_versions import TWO_CHECKOUTS, Run
+from arci.change_versions import TWO_CHECKOUTS, Run, holds_packages, one_line
 
 # Runs in the user's Python. It finds modules and imports none of them. The current directory is
 # dropped first: `python -m pytest` searches it, `pytest` and other scripts do not.
@@ -46,7 +46,7 @@ for name in json.load(sys.stdin):
     found[name] = rows or [['standard', '']]
 print(json.dumps(found))
 """
-_PYTHON = re.compile(r"(python|pypy)[\d.]*(\.exe)?", re.I)
+PYTHON = re.compile(r"(python|pypy)[\d.]*(\.exe)?", re.I)
 _FLAG = re.compile(r"-[bBdEiIOPqRsSuvx]+")
 _Found = dict[str, list[tuple[str, Path]]]
 
@@ -67,13 +67,34 @@ def _offered(files: Iterable[str]) -> dict[str, list[PurePosixPath]]:
     return {n: sorted(f, key=lambda p: (-len(p.parts), str(p))) for n, f in names.items()}
 
 
+def untracked_modules(top: Path, entries: Iterable[str]) -> list[str]:
+    """The Python files below these entries, but none of an installed package."""
+    found: list[str] = []
+    for entry in entries:
+        path = top / entry
+        if entry.endswith(".py"):
+            found.append(entry)
+        if path.is_symlink() or holds_packages(path):
+            continue
+        for folder, folders, names in os.walk(path):
+            folders[:] = [
+                name
+                for name in folders
+                if not name.startswith(".") and not holds_packages(Path(folder, name))
+            ]
+            near = PurePosixPath(Path(folder).relative_to(top).as_posix())
+            found += [str(near / name) for name in names if name.endswith(".py")]
+    return found
+
+
 def _ask(
     run: Run, python: Sequence[str], names: Iterable[str], cwd: Path, env: Mapping[str, str]
 ) -> _Found:
     data = json.dumps(sorted(names)).encode()
-    code, out, err = run([*python, "-c", _PROBE], cwd=cwd, env=env, data=data)
+    # -B: a .pth file can import a module, and Python would write its compiled file next to it.
+    code, out, err = run([*python, "-B", "-c", _PROBE], cwd=cwd, env=env, data=data)
     if code:
-        last = err.decode(errors="replace").strip()[-300:]
+        last = one_line(err)[-300:]
         raise ValueError(f"{shlex.join(python)} does not start in a copy of your files: {last}")
     rows = json.loads(out.splitlines()[-1])  # a .pth file can print something first
     return {name: [(kind, Path(path)) for kind, path in found] for name, found in rows.items()}
@@ -99,17 +120,20 @@ class Imports:
         files: Collection[str],
         others: Collection[str],
         changed: Iterable[str],
+        untracked: Iterable[str] = (),
     ) -> None:
-        """files and others list the two versions, changed the paths that differ."""
+        """files and others list the two versions, changed the paths that differ. untracked lists
+        modules in the user's folder that the command may generate anew in each copy."""
         self.run = run
         self.top = top
         self.copy = copy
         self.tree = _offered(files)
         # Also the names of the other version: if the change renames a package, the user's Python
         # finds only the new name, and that shows where the old one has to be found.
-        self.either = {**_offered(others), **self.tree}
+        self.either = {**_offered(untracked), **_offered(others), **self.tree}
         self.files = {*files, *others}
-        self.paths = {str(q) for f in self.files for q in (PurePosixPath(f), *_parents(f))}
+        everything = {*self.files, *untracked}
+        self.paths = {str(q) for f in everything for q in (PurePosixPath(f), *_parents(f))}
         self.touched = {
             str(q) for f in changed for q in (PurePosixPath(f).with_suffix(""), *_parents(f))
         }
@@ -187,6 +211,13 @@ class Imports:
                 )
         return roots
 
+    def elsewhere(self, python: Sequence[str], cwd: Path, env: Mapping[str, str]) -> bool:
+        """Whether this Python finds a module of the project outside this copy."""
+        found = _ask(self.run, python, self.either, cwd, env)
+        return any(
+            self._outside(name, *place) for name, places in found.items() for place in places
+        )
+
 
 def _parents(file: str) -> Sequence[PurePosixPath]:
     return PurePosixPath(file).parents
@@ -206,16 +237,31 @@ def interpreters(command: Sequence[str], path: str | None, cwd: Path) -> list[tu
         program = shutil.which(str(cwd / word) if "/" in word else word, path=path)
         if program is None:
             continue
-        if _PYTHON.fullmatch(PurePath(program).name):
-            flags: list[str] = []
-            for flag in words[i + 1 :]:
-                if not _FLAG.fullmatch(flag):
-                    break
-                flags.append(flag)
-            found[(program, *flags)] = None
+        if PYTHON.fullmatch(PurePath(program).name):
+            found[(program, *_options(words[i + 1 :]))] = None
         elif named := _script_python(Path(program)):
             found[named] = None
     return list(found)
+
+
+def _options(words: Sequence[str]) -> list[str]:
+    """The options of Python itself, before its script or -m. -X and -W take a value."""
+    found: list[str] = []
+    for word in words:
+        value = bool(found) and found[-1] in ("-X", "-W")
+        if not value and not _FLAG.fullmatch(word) and not re.match("-[XW]", word):
+            break
+        found.append(word)
+    return found
+
+
+def hides_imports(python: Sequence[str]) -> bool:
+    """Whether these options keep compiled files out of the folder where ARCI looks for them:
+    -B writes none, and -E and -I ignore the variable that names the folder."""
+    return any(
+        "pycache_prefix" in word or (_FLAG.fullmatch(word) and {*"BEI"} & {*word})
+        for word in python[1:]
+    )
 
 
 def _script_python(script: Path) -> tuple[str, ...] | None:
@@ -236,7 +282,7 @@ def _script_python(script: Path) -> tuple[str, ...] | None:
             return None
         if words and "$(" in words[0]:  # uv, relocatable: the Python next to the script
             words = [str(script.resolve().parent / PurePath(words[-1]).name)]
-    if words and _PYTHON.fullmatch(PurePath(words[0]).name):
+    if words and PYTHON.fullmatch(PurePath(words[0]).name):
         return tuple(words)
     return None
 

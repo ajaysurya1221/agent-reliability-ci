@@ -23,6 +23,7 @@ TWO_CHECKOUTS = (
     "untracked files that your tests need, such as .env."
 )
 _HOUR = 3600 * 10**9
+Seen = dict[Path, tuple[int, int]]
 _ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 # Safe directories and the user's global ignore file come from here, so these stay.
 _CONFIG = re.compile(
@@ -85,6 +86,11 @@ class Run(Protocol):
 
 def _split(raw: bytes) -> list[str]:
     return [os.fsdecode(item) for item in raw.split(b"\0") if item]
+
+
+def one_line(raw: bytes) -> str:
+    """What a program wrote about its error. Several lines would be shown with \\x0a in them."""
+    return " ".join(raw.decode(errors="replace").split())
 
 
 def _join(items: Sequence[str]) -> bytes:
@@ -169,7 +175,7 @@ class Repository:
             data=data,
         )
         if code not in ok:
-            raise ValueError(f"git {args[0]}: {err.decode(errors='replace').strip()}")
+            raise ValueError(f"git {args[0]}: {one_line(err)}")
         return out
 
     def _line(self, *args: str, ok: Sequence[int] = (0,)) -> str:
@@ -234,6 +240,11 @@ class Repository:
 
     def _base_is_older(self, old: str, new: str) -> bool:
         return self._line("merge-base", "--all", old, new, ok=(0, 1)) == old
+
+    def main_checkout(self) -> Path | None:
+        """The other checkout that a worktree belongs to."""
+        git = Path(os.path.realpath(self.top / self._line("rev-parse", "--git-common-dir")))
+        return git.parent if git.name == ".git" and git.parent != self.top else None
 
     def left_out(self) -> list[str]:
         """What Git does not track. A folder without tracked files is one entry, ending in /."""
@@ -478,6 +489,26 @@ def check_link(top: Path, path: str, target: str) -> None:
         )
 
 
+def holds_packages(folder: Path) -> bool:
+    """A folder of installed packages or of a Python, or a repository of its own. What lies there
+    is no part of the project, although it can be inside its folder."""
+    if folder.name in ("site-packages", "dist-packages", "node_modules", "__pypackages__"):
+        return True
+    if any((folder / name).exists() for name in ("pyvenv.cfg", "conda-meta", ".git")):
+        return True
+    # pip install --target puts packages into any folder. A project can have an os.py of its own.
+    return is_standard_library(folder) or any(folder.glob("*.dist-info"))
+
+
+def is_standard_library(folder: Path) -> bool:
+    return (folder / "encodings" / "__init__.py").exists()
+
+
+def in_packages(path: Path, top: Path) -> bool:
+    """Whether path, which lies below top, belongs to such a folder."""
+    return any(holds_packages(p) for p in (path, *path.parents) if top in p.parents)
+
+
 def original(path: str, top: Path) -> PurePosixPath | None:
     """The part of an absolute path below top, also when it reaches top through a link."""
     full = Path(os.path.normpath(path))
@@ -502,6 +533,9 @@ class Copy:
     repository: Repository
     kept: Path
     prepared: frozenset[str] = frozenset()  # untracked entries that belong to the copy
+    # The files that mirror() wrote or compared, each with its inode and the time of its last
+    # change of any kind, which no program can set.
+    seen: Seen = field(default_factory=dict[Path, tuple[int, int]])
     # Every folder with tracked files and its mode, parents first.
     folders: dict[PurePosixPath, int] = field(default_factory=dict[PurePosixPath, int])
 
@@ -541,7 +575,7 @@ class Copy:
             path = self._own(folder)
             if path is not None and _mode(path) != mode:
                 path.chmod(mode)
-        mirror(self.kept, self.path / ".git")
+        mirror(self.kept, self.path / ".git", self.seen)
         for name in self.untracked() - self.prepared:
             drop(self.path / name)
         for folder in self.folders:
@@ -563,6 +597,8 @@ def _mode(path: Path) -> int:
 
 def unlock(root: Path) -> None:
     """Open every folder that a launch closed, as Go does with its module cache."""
+    if root.is_symlink():
+        return  # os.walk would enter it
     _open(root)
     for folder, names, _ in os.walk(root):
         for name in names:  # before os.walk enters it
@@ -587,13 +623,18 @@ def drop(path: Path) -> None:
         path.unlink(missing_ok=True)
 
 
-def mirror(source: Path, target: Path) -> None:
-    """Make target equal to source. A file with the same size and time is left as it is."""
+def mirror(source: Path, target: Path, seen: Seen | None = None) -> None:
+    """Make target equal to source. A file with the same content, mode and time is left as it is.
+
+    seen saves the next call from reading the files that nothing has touched since.
+    """
+    seen = {} if seen is None else seen
     if source.is_symlink() or not source.is_dir():
-        if not _same(source, target):
+        if not _same(source, target, seen):
             drop(target)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target, follow_symlinks=False)
+            seen[target] = _mark(target)
         return
     if target.is_symlink() or not target.is_dir():
         drop(target)
@@ -604,10 +645,17 @@ def mirror(source: Path, target: Path) -> None:
     for name in set(os.listdir(target)) - names:
         drop(target / name)
     for name in names:
-        mirror(source / name, target / name)
+        mirror(source / name, target / name, seen)
+    if _mode(target) != _mode(source):
+        target.chmod(_mode(source))
 
 
-def _same(source: Path, target: Path) -> bool:
+def _mark(path: Path) -> tuple[int, int]:
+    found = path.lstat()
+    return found.st_ino, found.st_ctime_ns
+
+
+def _same(source: Path, target: Path, seen: Seen) -> bool:
     try:
         first, second = source.lstat(), target.lstat()
     except OSError:
@@ -616,8 +664,27 @@ def _same(source: Path, target: Path) -> bool:
         return False
     if stat.S_ISLNK(first.st_mode):
         return os.readlink(source) == os.readlink(target)
-    return (first.st_size, first.st_mtime_ns, first.st_mode) == (
+    if (first.st_size, first.st_mtime_ns, first.st_mode) != (
         second.st_size,
         second.st_mtime_ns,
         second.st_mode,
-    )
+    ):
+        return False
+    # `cp -p` gives a file the time of another one, and files of one archive can share theirs.
+    if seen.get(target) != _mark(target):
+        if not _equal(source, target):
+            return False
+        seen[target] = _mark(target)
+    return True
+
+
+def _equal(first: Path, second: Path) -> bool:
+    """Not filecmp: it remembers its answer for files that have the same size and time."""
+    try:
+        with first.open("rb") as one, second.open("rb") as two:
+            while block := one.read(1 << 20):
+                if two.read(1 << 20) != block:
+                    return False
+            return not two.read(1)
+    except OSError:
+        return False

@@ -11,8 +11,8 @@
   [Recipe](docs/recipes/check-change.md#check-your-branch-against-main),
   [design record 0047](docs/design/0047-check-against-a-branch.md)
 - A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed
-  `arci check-change` campaign, and there is no verdict. If the output goes to a file, the campaign is
-  recorded as cancelled and the exit status is 129. Before, ARCI ended at once and the agent went on. A
+  `arci check-change` campaign, and there is no verdict. The campaign is recorded as cancelled and the
+  exit status is 129. Before, ARCI ended at once and the agent went on. A
   campaign started with `nohup` still ignores the signal.
 - When `arci check-change` makes the folder `arci-changes/`, it adds a `.gitignore`, so that
   `git add -A` does not pick up the records. A folder that is already there is left as it is.

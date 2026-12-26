@@ -26,7 +26,7 @@ from functools import partial
 from io import BufferedReader
 from pathlib import Path
 from types import FrameType
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal, TextIO, overload
 from xml.etree import ElementTree
 
 import yaml
@@ -162,13 +162,23 @@ class _Cancellation:
     signum: int = 0
     launch_active: bool = False
     spawned: bool = False  # a command was started, whatever became of it
+    terminals: tuple[int, ...] = ()  # those of stdout and stderr that are one
 
     def request(self, signum: int, frame: FrameType | None) -> None:
+        if signum == signal.SIGHUP:
+            self._hang_up()
         if not self.signum:
             self.signum = signum
             # During spawn and cleanup, leave ownership of the group with _execute.
             if not self.launch_active:
                 raise _Cancelled
+
+    def _hang_up(self) -> None:
+        """A closed terminal refuses every write. The error would replace the exit status of the
+        signal, and 1 means BLOCK."""
+        with suppress(OSError), open(os.devnull, "wb") as sink:
+            for descriptor in self.terminals:
+                os.dup2(sink.fileno(), descriptor)
 
     @contextmanager
     def listen(self) -> Generator[None, None, None]:
@@ -183,6 +193,7 @@ class _Cancellation:
         signals = {signal.SIGINT, signal.SIGTERM}
         if signal.getsignal(signal.SIGHUP) == signal.SIG_DFL:  # a closed terminal, without nohup
             signals.add(signal.SIGHUP)
+            self.terminals = tuple(fd for fd in (1, 2) if os.isatty(fd))
         original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, signals)
         try:
             with ExitStack() as restore:
@@ -204,10 +215,11 @@ class _Cancellation:
             signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
 
 
-def silence_broken_pipe() -> None:
-    """Keep a failed buffered stdout write from being retried at interpreter shutdown."""
+def silence_broken_pipe(stream: TextIO | None = None) -> None:
+    """Keep a failed buffered write, to stdout by default, from being retried at interpreter
+    shutdown."""
     with suppress(OSError, ValueError), open(os.devnull, "wb") as sink:
-        os.dup2(sink.fileno(), sys.stdout.fileno())
+        os.dup2(sink.fileno(), (stream or sys.stdout).fileno())
 
 
 def _has_waitid() -> bool:
@@ -1627,6 +1639,7 @@ def _standing(
         pause=pause,
         over=OVER if continued else "",
         ci=os.environ.get("GITHUB_ACTIONS") == "true" or campaign.copies is not None,
+        against=campaign.copies is not None,
     )
 
 
@@ -2030,7 +2043,10 @@ def _launch_campaign(
     except _Cancelled:
         if not v2:
             raise
-        print("arci check-change interrupted.", file=sys.stderr)
+        try:
+            print("arci check-change interrupted.", file=sys.stderr, flush=True)
+        except BrokenPipeError:  # 2>&1 | tee, and the same signal ended tee
+            silence_broken_pipe(sys.stderr)
         return 128 + cancellation.signum
     if v2 and cancellation.signum:
         return 128 + cancellation.signum
@@ -2340,7 +2356,12 @@ def _write_campaign(
         def emit(line: str) -> None:
             print(line, file=transcript, flush=True)
             if destination is None:
-                print(stream_text(line, sys.stdout), flush=True)
+                try:
+                    print(stream_text(line, sys.stdout), flush=True)
+                except BrokenPipeError:
+                    if not cancellation.signum:
+                        raise
+                    silence_broken_pipe()  # such as tee, which the same signal ended
 
         told = False
 
