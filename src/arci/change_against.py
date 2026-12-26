@@ -44,6 +44,7 @@ from arci.change_imports import (
     with_roots,
 )
 from arci.change_reading import (
+    SOURCE,
     Reading,
     is_project_file,
     looks_like_test,
@@ -101,6 +102,10 @@ _UNSEEN = (
     "PYTHONPYCACHEPREFIX names. This command leaves none there, as with python -B, -E or -I, so "
     "ARCI cannot check that each version imported its own code."
 )
+_NO_TIMES = (
+    "ARCI cannot see here which files a command reads, so it does not notice when the results are "
+    "from an earlier run. Set TMPDIR to a folder on a file system that records access times."
+)
 _ABSENT = re.compile(
     r"no such file|not found|(cannot|can't|could not|unable to) (find|open|read)"
     r"|do(es)?( not|n't) exist|missing|ENOENT",
@@ -141,11 +146,6 @@ _MOVES = frozenset(
 )
 _ADDS = frozenset(["--with", "--group", "--extra"])  # uv run --with pytest does not run pytest
 _HERE = re.compile(r"\$(PWD|\{PWD\}|\(pwd\))/")
-_SOURCE = re.compile(
-    r".+\.(pyi?|ipynb|[cm]?[jt]sx?|vue|svelte|go|rs|java|kts?|rb|php|cs|c|cc|cpp|h|hpp|swift|scala"
-    r"|ex|exs|lua|pl|r|jl|sh|bash)",
-    re.I,
-)
 _SHELL = frozenset({"&&", "||", "|", ";", ">"})
 
 
@@ -272,6 +272,16 @@ def _not_to_copy(top: Path, entry: str, near: str) -> str | None:
     return None
 
 
+def _names_all(path: Path, tasks: Iterable[str]) -> bool:
+    """Whether a file names every task, as the results of a whole run do."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    names = {task.rpartition("::")[2] for task in tasks}
+    return all(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) for name in names)
+
+
 def _pieces(argv: Sequence[str]) -> list[tuple[str, str]]:
     """Words of a command that can be paths, each with the option or variable it belongs to:
     src with --cov in --cov=src and in --cov src, cases with CASES in CASES=cases."""
@@ -366,7 +376,7 @@ def _to_name(file: str, path: str, changed: Collection[str], paths: Collection[s
     if any(_below(other, path) and looks_like_test(other) for other in changed):
         return ""
     inner = [p for p in paths if _below(p, path)]
-    code = any(_SOURCE.fullmatch(p) and not looks_like_test(p) for p in inner)
+    code = any(SOURCE.fullmatch(p) and not looks_like_test(p) for p in inner)
     kinds = {end for p in inner if (end := PurePosixPath(p).suffix)}
     return "" if code or len(kinds) > 1 else path
 
@@ -444,7 +454,7 @@ def data_where_it_runs(
     return [
         file
         for file in changed
-        if not _SOURCE.fullmatch(file) and any(_below(file, place) for place in moved)
+        if not SOURCE.fullmatch(file) and any(_below(file, place) for place in moved)
     ]
 
 
@@ -569,7 +579,6 @@ class Copies:
     _launched: set[Arm] = field(default_factory=set[Arm])
     _unread: set[str] = field(default_factory=set[str])
     _tasks: frozenset[str] = frozenset()
-    _asked: frozenset[str] = frozenset()  # untracked files that the old version passes without
     _said: set[str] = field(default_factory=set[str])  # what is said only once
     _python: bool = False  # the command names a Python, whose imports ARCI expects to see
     _only_old: set[str] = field(default_factory=set[str])  # files that the branch stopped tracking
@@ -1164,35 +1173,39 @@ class Copies:
         side = "old" if arm == "baseline" else "new"
         first = arm not in self._launched
         self._launched.add(arm)
-        same, old = self._reading.old_results(arm, result, first=first)
+        same, sure, old = self._reading.old_results(arm, result, first=first)
         if same:
             near = _relative(same, self._inside)
-            raise ValueError(
-                f"The results are the same as {near}, which the command read and did not write. If "
-                f"the evaluation stopped early, read {folder.name}/{arm}.stderr for the first "
-                "error. If it only compares itself with that file, leave that step out, or remove "
-                f"the file first: sh -c 'rm {shlex.quote(near)} && ...'. The command runs in a "
+            text = (
+                f"The results are the same as {near}, which the command did not write. If the "
+                f"evaluation stopped early, read {folder.name}/{arm}.stderr for the first error. "
+                "If it only compares itself with that file, leave that step out, or remove the "
+                f"file first: sh -c 'rm -f {shlex.quote(near)} && ...'. The command runs in a "
                 "copy, so your file stays."
             )
-        if old and old not in self._said:
-            self._said.add(old)
-            near = _relative(old, self._inside)
-            text = (
-                f"The {side} version read {near} and did not write it, although an earlier run "
-                f"did. If it holds results, the evaluation of the {side} version stopped early and "
-                f"these are old ones. Read {folder.name}/{arm}.stderr for the first error. To be "
-                f"sure, remove the file first: sh -c 'rm {shlex.quote(near)} && ...'. The command "
-                "runs in a copy, so your file stays."
-            )
-            if first:
+            if sure:
                 raise ValueError(text)
-            self.say(text)  # a command can also write such a file only now and then
+            self._say_once(f"{arm} {same}", text)
+        if old:
+            near = _relative(old, self._inside)
+            sure = first and _names_all(self._copies[arm].path / old, outcomes)
+            text = (
+                f"The {side} version read {near} and did not write it, although an earlier run did."
+                + " That is fine for a file that only your agent writes." * (not sure)
+                + f" If it holds the results of your evaluation, that stopped early, and these are "
+                f"old ones. Then read {folder.name}/{arm}.stderr for the first error, and remove "
+                f"the file first: sh -c 'rm -f {shlex.quote(near)} && ...'. The command runs in a "
+                "copy, so your file stays."
+            )
+            if sure:
+                raise ValueError(text)
+            self._say_once(f"{arm} {old}", text)
         error = b"Traceback (most recent call last)" in (folder / f"{arm}.stderr").read_bytes()
-        if error and f"error {arm}" not in self._said:
-            self._said.add(f"error {arm}")
-            self.say(
+        if error:
+            self._say_once(
+                f"{arm} error",
                 f"The command went on after a Python error, see {folder.name}/{arm}.stderr. If its "
-                "evaluation stopped early, these results can be from an earlier run."
+                "evaluation stopped early, these results can be from an earlier run.",
             )
         for (where, name), found in self._leads.items() if first else ():
             if where == arm and self._reading.opened(arm, name):
@@ -1220,20 +1233,26 @@ class Copies:
                     f"The first run of the new version did not report {some(gone)}. If your branch "
                     "removed such a test, use --tests PATH, or leave it out of both versions."
                 )
-            if any(outcome != "pass" for outcome in outcomes.values()):
-                for name, text in self._absent(arm, folder):
-                    if name not in self._asked:
-                        raise ValueError(text)
+            failed = any(outcome != "pass" for outcome in outcomes.values())
+            if failed and (missing := self.missing(arm, folder)):
+                self.say(f"The new version failed tasks, and this can be the reason. {missing}")
         unread = {*self._reading.check(arm, first=first)} - self._unread
         if first and self._python and not self._reading.imported(arm):
             self._python = False
             self.say(_UNSEEN)
+        if not number and not self._reading.records:
+            self.say(_NO_TIMES)
         self._unread |= unread
         if unread:
             self.say(
                 f"ARCI did not see the first run of the {side} version read "
                 f"{some(unread, 50)}. A change there may not be tested."
             )
+
+    def _say_once(self, key: str, text: str) -> None:
+        if key not in self._said:
+            self._said.add(key)
+            self.say(text)
 
     def _check_places(self) -> None:
         for copy in self._copies.values():
@@ -1254,10 +1273,16 @@ class Copies:
                 "A test that only the new version can pass counts as a gain and can hide a loss. "
                 "Leave such tests out, for example with --ignore or --deselect."
             )
-        absent = dict(self._absent(arm, folder))
-        if failed and absent:
-            raise ValueError(next(iter(absent.values())))
-        self._asked = frozenset(absent)
+        if failed and (missing := self.missing(arm, folder)):
+            raise ValueError(missing)
+        # What the old version makes itself is no input that the new one lacks.
+        given = (*self._shared, *self._only_old)
+        self._left_out = [
+            name
+            for name in self._left_out
+            if not os.path.lexists(self._copies[arm].path / name)
+            or any(_below(file, name.rstrip("/")) for file in given)
+        ]
         if not passed:
             raise ValueError(
                 f"The old version passed none of the {len(outcomes)} tasks, so no task could show "
@@ -1274,11 +1299,7 @@ class Copies:
         return self._root is not None and self._root.name in text
 
     def missing(self, arm: Arm, folder: Path) -> str | None:
-        return next((text for _, text in self._absent(arm, folder)), None)
-
-    def _absent(self, arm: Arm, folder: Path) -> Iterator[tuple[str, str]]:
-        """The files that a launch asked for, by its output, and that are in neither version, each
-        with what to do about it."""
+        """Look in the output of a launch for a file that is in neither version."""
         assert self._reading is not None
         copy = self._copies[arm].path
         lines: list[str] = []
@@ -1301,15 +1322,13 @@ class Copies:
             only_old = any(_below(file, name) for file in self._only_old)
             where = "the new version does not have" if only_old else "is in neither version"
             if code and any(module.endswith("." + wanted) for wanted in modules):
-                yield (
-                    near,
+                return (
                     f"The command imports {near}, which {where}. If it is part of your change, "
                     f"run git add {shlex.quote(near)}. If a tool generates it, run that tool "
                     "inside --command, for example with sh -c, so that each version gets its own. "
                     "If it is a file of your own that both versions need as it is, add "
-                    f"--copy {shlex.quote(near)}.",
+                    f"--copy {shlex.quote(near)}."
                 )
-                continue
             # A plain word such as data counts only where it is written as a path.
             names = "|".join(
                 re.escape(n) + ("" if re.search(r"[./]", n) else r"(?=[/'\"`:\\])")
@@ -1317,15 +1336,18 @@ class Copies:
             )
             named = re.compile(rf"(?<![\w./-])(\.\.?/)*({names})(?![\w.-])")
             if any(map(named.search, lines)):
-                text = _not_to_copy(self._reading.top, name, near) or (
+                return _not_to_copy(self._reading.top, name, near) or (
                     f"The command asked for {near}, which {where}. If it is an "
                     f"input, add --copy {shlex.quote(near)}. If it is built from your code, build "
                     "it inside --command."
                     + f" If the command only writes there or works without it, {_make(near)}"
                     * entry.endswith("/")
+                    + " If your agent should make it, do not copy it, because both versions would "
+                    "have it: move your own one away and start again."
+                    * (not entry.endswith("/"))
                     + f" Otherwise read {folder.name}/{arm}.stderr for the first error."
                 )
-                yield near, text
+        return None
 
     def explain(self, arm: Arm, number: int, folder: Path, error: str) -> str:
         """Add to the error of a failed launch what is likely behind it with --against."""

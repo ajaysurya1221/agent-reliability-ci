@@ -112,6 +112,9 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   file, or a `.env` in a copied folder, holds the full path of a file that Git tracks, ARCI refuses. For
   any other full path into your repository it prints a line, because both versions share what is there.
   It does not look into the other files of a copied folder, or into a file of 1 MiB or more.
+  If the new version fails tasks and its output names an untracked file that it did not find, ARCI
+  prints a line, because that can be the reason. Never copy a file that your agent should make itself.
+  Both versions would have it, and ARCI could not see that the new one no longer makes it.
 - **A file that a tool generates from your code** has to be generated inside `--command`, for example
   with `sh -c 'make schema && python -m pytest ...'`. With `--copy` both versions get the same one, and
   this hides a change to its source.
@@ -127,9 +130,9 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   only the new version needs them, it fails tasks for that reason, and the answer is a wrong BLOCK. Then
   use [two checkouts](#two-checkouts).
 - **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
-  hand in the results of an earlier run. ARCI looks for this in every launch. It stops if the results
-  are a copy of a file that the launch only read. If a script converts an older file, ARCI sees it only
-  by the name of the file, such as `results/latest.json`, and only if an earlier launch wrote that file.
+  hand in the results of an earlier run. ARCI looks in every launch for older results in your
+  repository. It stops when they are surely old, and prints a line when they may be, for example after a
+  script converted them. It does not see an older file in another place, such as `/tmp/results.xml`.
   pytest ends with status 1 when a test fails, and `set -e` then stops the script. So let the test
   command write to the results path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
 - **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
@@ -238,9 +241,10 @@ in your current directory. Shell operators need an explicit shell such as `sh -c
 In its script, write every `"{out}"` with quotes if the path can contain a space, and also every
 variable that you store it in. Without them, ARCI adds the quotes itself in the simple case: `{out}`
 stands once in the script, as an argument or behind `>`, the script uses no variable, and it is certain
-that no quote is open there. Everywhere else the bare path goes in. Examples are `OUT={out}`, a second
-`{out}`, a `$NAME` or `$1` anywhere in the script, a here-document or a backtick before `{out}`, and an
-option right before the name of the shell, as in `uv run --frozen sh -c`.
+that no quote is open there. Everywhere else the bare path goes in. Examples are `OUT={out}`, also as
+an argument as in `make eval OUT={out}`, a second `{out}`, a `$NAME` or `$1` anywhere in the script, a
+here-document or a backtick before `{out}`, and an option right before the name of the shell, as in
+`uv run --frozen sh -c`.
 Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
 and `ARCI_CHANGE_ROUND` (0 for discovery, then 1, 2 and so on).
 The timeout defaults to 600 seconds per launch. Use `--timeout-seconds` to change it.

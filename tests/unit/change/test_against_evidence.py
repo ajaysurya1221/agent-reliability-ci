@@ -640,56 +640,85 @@ def test_forget(tmp_path: Path) -> None:
     assert sides.compiled("candidate", own).exists()
 
 
-def test_results_that_the_command_did_not_write(
+class Launches:
+    """Launches that read, write and move files, and what ARCI says about their results."""
+
+    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.sides = Sides(tmp_path, ["prompt.txt"], [])
+        self.monkeypatch = monkeypatch
+        self.result = self.sides.home / "result.csv"
+        self.committed = dict.fromkeys(
+            ("results.csv", "golden.csv", "score.db", "src/report.py"), "x,pass\n"
+        )
+
+    def run(
+        self, arm: Arm, *read: str, gives: str, wrote: str = "", moved: str = ""
+    ) -> tuple[str | None, bool, str | None]:
+        copy = self.sides.copies[arm]
+        for name, text in self.committed.items():
+            (copy / name).parent.mkdir(exist_ok=True)
+            (copy / name).write_text(text)
+            os.utime(copy / name, (1_600_000_000, 1_600_000_000))
+        first = arm not in self.sides.reading.began
+        self.sides.reads(self.monkeypatch, arm, *(copy / name for name in read), first=first)
+        self.result.unlink(missing_ok=True)
+        if moved:
+            (copy / moved).rename(self.result)
+        else:
+            self.result.write_text(gives)
+        if wrote:
+            (copy / wrote).write_text(gives)
+        return self.sides.reading.old_results(arm, self.result, first=first)
+
+
+def test_results_of_an_earlier_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A script without set -e copies the committed results after its evaluation stopped early."""
+    runs = Launches(tmp_path, monkeypatch)
+    nothing = (None, False, None)
+    # Written in this run and then copied to {out}. Next, written to {out} directly.
+    assert runs.run("baseline", "results.csv", gives="x,fail\n", wrote="results.csv") == nothing
+    assert runs.run("baseline", gives="x,pass\n") == nothing
+    # A later run of either version stops early.
+    old = ("results.csv", True, "results.csv")
+    assert runs.run("baseline", "results.csv", gives="x,pass\n") == old
+    assert runs.run("candidate", "results.csv", gives="x,pass\n") == old
+    # It converts the older file, so its own results differ from that file.
+    converted = (None, False, "results.csv")
+    assert runs.run("candidate", "results.csv", gives='[{"x": true}]') == converted
+    # A launch moves the file: the new one, and then the older one.
+    assert runs.run("baseline", gives="", moved="results.csv") == ("results.csv", True, None)
+
+
+def test_the_first_run_hands_in_an_older_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A script without set -e copies the committed results after its evaluation stopped early."""
-    sides = Sides(tmp_path, ["prompt.txt"], [])
-    result = sides.home / "result.csv"
-    result.write_text("task_id,outcome\nx,pass\n")
-    names = ("results.csv", "prompt.txt", "golden.csv", "score.db")
-
-    def launch(arm: Arm, *read: str, wrote: tuple[str, ...] = ()) -> tuple[str | None, str | None]:
-        copy = sides.copies[arm]
-        for name in names:
-            (copy / name).write_text(result.read_text())
-            os.utime(copy / name, (1_600_000_000, 1_600_000_000))
-        first = arm not in sides.reading.began
-        sides.reads(monkeypatch, arm, *(copy / name for name in (*read, *wrote)), first=first)
-        for name in wrote:
-            os.utime(copy / name)
-        return sides.reading.old_results(arm, result, first=first)
-
-    # Written in this run and then copied to {out}. Next, written to {out} directly.
-    assert launch("baseline", "results.csv", wrote=("results.csv", "score.db")) == (None, None)
-    assert launch("baseline") == (None, None)
-    # A later run of either version stops early.
-    assert launch("baseline", "results.csv") == ("results.csv", "results.csv")
-    assert launch("candidate", "results.csv") == ("results.csv", "results.csv")
-    assert launch("candidate", "prompt.txt") == ("prompt.txt", None)
-    # It converts the older file, so its own results differ from that file. A cache is no news.
-    result.write_text('[{"x": true}]')
-    names = ()
-    assert launch("candidate", "results.csv", "score.db") == (None, "results.csv")
+    for number, (read, moved) in enumerate((("golden.csv", ""), ("", "golden.csv"))):
+        (tmp_path / str(number)).mkdir()
+        runs = Launches(tmp_path / str(number), monkeypatch)
+        reads = [read] if read else []
+        given = runs.run("baseline", *reads, gives="x,pass\n", moved=moved)
+        assert given == ("golden.csv", True, None)
 
 
 def test_a_file_that_the_results_are_compared_with(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The agent does as well as the committed results only in the second run."""
-    sides = Sides(tmp_path, ["prompt.txt"], [])
-    golden = sides.copies["baseline"] / "golden.csv"
-    golden.write_text("x,pass\n")
-    result = sides.home / "result.csv"
-    for first, text, records in ((True, "x,fail\n", True), (False, "x,pass\n", True)):
-        result.write_text(text)
-        sides.reads(monkeypatch, "baseline", golden, first=first, records=records)
-        assert sides.reading.old_results("baseline", result, first=first) == (None, None)
-    sides.reads(monkeypatch, "candidate", records=False)
-    assert sides.reading.old_results("candidate", result, first=True) == (None, None)
-    sides.reads(monkeypatch, "candidate", sides.copies["candidate"] / "same.py", first=False)
-    result.write_text((sides.copies["candidate"] / "same.py").read_text())
-    assert sides.reading.old_results("candidate", result, first=False) == (None, None)
+    """No launch writes it. `cmp` does not even read it if the sizes differ."""
+    runs = Launches(tmp_path, monkeypatch)
+    assert runs.run("baseline", gives="x,not\n1") == (None, False, None)
+    assert runs.run("baseline", "golden.csv", gives="x,fail\n") == (None, False, None)
+    assert runs.run("baseline", "golden.csv", gives="x,pass\n") == ("golden.csv", False, None)
+
+
+def test_a_file_that_the_agent_writes_now_and_then(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Code is no results file, whatever its name. For a score, ARCI prints a line."""
+    runs = Launches(tmp_path, monkeypatch)
+    for name in ("score.db", "src/report.py"):
+        runs.run("baseline", gives="x,fail\n", wrote=name)
+    read = ("score.db", "src/report.py")
+    assert runs.run("candidate", *read, gives="x,fail\n") == (None, False, "score.db")
 
 
 def test_installed_packages_hold_no_results(tmp_path: Path) -> None:

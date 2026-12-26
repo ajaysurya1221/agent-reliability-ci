@@ -659,8 +659,7 @@ def test_results_of_an_earlier_run_get_no_verdict(
     assert run(tmp_path / "out", command=command) == 3
     shown = capsys.readouterr().out
     assert (
-        "The results are the same as results.csv, which the command read and did not write."
-        in shown
+        "The results are the same as results.csv, which the command did not write." in shown
     ) or "ARCI cannot see here which files a command reads" in shown
     # A script that also converts them hands in other bytes. ARCI can only point at the error.
     repo.write({"eval.py": script.replace(".read())", ".read().replace(b'answer', b'task'))")})
@@ -672,30 +671,36 @@ def test_results_of_an_earlier_run_get_no_verdict(
 STOPS = """\
 import os, subprocess, sys
 late = int(os.environ["ARCI_CHANGE_ROUND"]) >= START
-if late and os.environ["ARCI_CHANGE_ARM"] == "candidate":
+if late and os.environ["ARCI_CHANGE_ARM"] in SIDES:
     print("agent: 429 quota exceeded", file=sys.stderr)
 else:
     subprocess.run([sys.executable, "check.py"], check=True)
-open(sys.argv[1], "xb").write(open("results/latest.csv", "rb").read())
 """
+HANDS_IN = {
+    "copies": """open(sys.argv[1], "xb").write(open("results/latest.csv", "rb").read())\n""",
+    "moves": """os.rename("results/latest.csv", sys.argv[1])\n""",
+    "converts": """\
+head, *rows = open("results/latest.csv").read().splitlines(True)
+open(sys.argv[1], "x").write(head + "".join(reversed(rows)))
+""",
+}
 
 
-@pytest.mark.parametrize("converts", [False, True])
+@pytest.mark.parametrize("how", HANDS_IN)
 @pytest.mark.parametrize("start", [1, 2])
+@pytest.mark.parametrize("sides", [("candidate",), ("baseline", "candidate")])
 def test_old_results_in_any_round(
-    repo: Repo, tmp_path: Path, start: int, converts: bool, capsys: Capture
+    repo: Repo, tmp_path: Path, how: str, start: int, sides: tuple[str, ...], capsys: Capture
 ) -> None:
-    """The new agent stops from some round on, and the script hands in the committed results."""
+    """The agent stops from some round on, and the script hands in the committed results."""
     if not os.access("/proc/self", os.R_OK):
         pytest.skip("needs a system that is known to record access times")
     check = (repo.path / "check.py").read_text()
-    script = STOPS.replace("START", str(start))
-    if converts:
-        script = script.replace(".read())", ".read().replace(b'answer', b'task'))")
     repo.write(
         {
             "check.py": check.replace('sys.argv[1], "x"', '"results/latest.csv", "w"'),
-            "eval.py": script,
+            "eval.py": STOPS.replace("START", str(start)).replace("SIDES", str(sides))
+            + HANDS_IN[how],
             "results/latest.csv": "",
         }
     )
@@ -703,68 +708,100 @@ def test_old_results_in_any_round(
     repo.commit("With the results of the last run")
     repo.git("branch", "-f", "main")
     repo.write({"prompts/system.txt": "0 1\n"})
-    command = shlex.join([sys.executable, "eval.py", "{out}"])
-    code = run(tmp_path / "out", command=command)
+    code = run(tmp_path / "out", command=shlex.join([sys.executable, "eval.py", "{out}"]))
     shown = capsys.readouterr().out
-    where = f"round-{start:03d}/candidate.stderr for the first error."
-    if converts:
-        assert (
-            "The new version read results/latest.csv and did not write it, although an earlier run "
-            "did. If it holds results, the evaluation of the new version stopped early and these "
-            f"are old ones. Read {where}"
-        ) in shown
-        assert shown.count("although an earlier run did") == 1
+    where = f"round-{start:03d}/"
+    if how != "converts":
+        assert "The results are the same as results/latest.csv, which the command did not" in shown
+        assert f"stopped early, read {where}" in shown
     else:
-        assert "The results are the same as results/latest.csv, which the command read" in shown
-        assert f"read {where}" in shown
-    assert code == (0 if converts and start == 2 else 3)
-
-
-@pytest.mark.parametrize("caught", [False, True])
-def test_only_the_new_version_needs_an_untracked_file(
-    repo: Repo, tmp_path: Path, caught: bool, capsys: Capture
-) -> None:
-    """Without the file it fails tasks, and this is no loss of the agent."""
-    asks = CORE.replace(
-        "    return n",
-        "    if n > 15:\n"
-        + (
-            "        try:\n            open('.env').read()\n"
-            "        except OSError as error:\n            print(error)\n            return False\n"
-            if caught
-            else "        open('.env').read()\n"
+        line = (
+            "The new version read results/latest.csv and did not write it, although an earlier run "
+            "did."
+            + " That is fine for a file that only your agent writes."
+            * (start == 2)
+            + " If it holds the results of your evaluation, that stopped early, and these are old "
+            f"ones. Then read {where}candidate.stderr for the first error, and remove the file"
         )
-        + "    return n",
-    )
+        assert shown.count(line) == 1
+    assert code == (0 if how == "converts" and start == 2 else 3)
+
+
+@pytest.mark.parametrize("name", ["results/best.csv", "docs/report.md", "src/shop/report.py"])
+def test_the_agent_no_longer_writes_a_file(
+    repo: Repo, tmp_path: Path, name: str, capsys: Capture
+) -> None:
+    """Only the good version writes it. This is a loss, and nothing stopped early."""
     check = (repo.path / "check.py").read_text()
-    grade = (
-        "def grade(n):\n    try:\n        return answer(n)\n    except Exception as error:\n"
-        "        print(error)\n        return False\n\n\nrows ="
+    writes = (
+        f"\nif 'fail' not in open({name!r}).read() + rows:\n    open({name!r}, 'a').write('# 1')\n"
     )
-    repo.write(
-        {"check.py": check.replace("rows =", grade, 1).replace("if answer(n)", "if grade(n)")}
-    )
+    repo.write({"check.py": check + writes, name: "# answer[1]\n"})
+    repo.commit("Keep the best run")
+    repo.git("branch", "-f", "main")
+    repo.write({"prompts/system.txt": WORSE})
+    assert run(tmp_path / "out") == 1
+    said = f"The new version read {name} and did not write it" in capsys.readouterr().out
+    assert said == (not name.endswith(".py"))
+
+
+NEEDS = CORE.replace("    return n", "    if n > 15:\n        open('.env').read()\n    return n")
+GRADE = """\
+def grade(n):
+    try:
+        return answer(n)
+    except Exception as error:
+        print(error)
+        return False
+
+
+rows ="""
+
+
+def test_only_the_new_version_needs_an_untracked_file(
+    repo: Repo, tmp_path: Path, capsys: Capture
+) -> None:
+    """Without the file it fails tasks, and only the user can tell that this is no loss."""
+    check = (repo.path / "check.py").read_text()
+    check = check.replace("rows =", GRADE, 1).replace("if answer(n)", "if grade(n)")
+    repo.write({"check.py": check})
     repo.commit("A test runner that goes on after an error")
     repo.git("branch", "-f", "main")
-    repo.write({"src/shop/core.py": asks, ".env": "KEY=1\n"})
-    assert run(tmp_path / "out") == 3
-    shown = capsys.readouterr().out
-    assert "First run of the old version: 20 of 20 tasks passed." in shown
+    repo.write({"src/shop/core.py": NEEDS, ".env": "KEY=1\n"})
+    assert run(tmp_path / "out") == 1
     assert (
-        "The command asked for .env, which is in neither version. If it is an input, add "
-        "--copy .env."
-    ) in shown
+        "The new version failed tasks, and this can be the reason. The command asked for .env, "
+        "which is in neither version. If it is an input, add --copy .env."
+    ) in capsys.readouterr().out
     assert run(tmp_path / "copy", "--copy", ".env") == 0
 
 
-def test_a_file_that_the_old_version_passes_without(repo: Repo, tmp_path: Path) -> None:
-    """Both versions look for it and go on. The loss has another reason."""
+def test_a_file_that_the_agent_should_have_made(
+    repo: Repo, tmp_path: Path, capsys: Capture
+) -> None:
+    """It is in the user's folder from an earlier run. With --copy, both versions would have it."""
     check = (repo.path / "check.py").read_text()
-    repo.write({"check.py": "print('.env not found, using defaults')\n" + check})
-    repo.commit("Say so")
+    drafts = """\
+os.makedirs("data", exist_ok=True)
+for n in range(1, 21):
+    if answer(n):
+        open(f"data/{n}.txt", "w").close()
+
+
+def answer(n):
+    if not os.path.exists(f"data/{n}.txt"):
+        print(f"data/{n}.txt not found")
+    return os.path.exists(f"data/{n}.txt")
+
+
+rows ="""
+    repo.write({"check.py": check.replace("rows =", drafts, 1), "data/.gitkeep": ""})
+    repo.git("add", "-f", "data/.gitkeep")
+    repo.commit("Save a draft for each answer")
     repo.git("branch", "-f", "main")
-    repo.write({"prompts/system.txt": WORSE, ".env": "KEY=1\n"})
+    repo.write({"prompts/system.txt": WORSE, "data/3.txt": "", "data/4.txt": ""})
     assert run(tmp_path / "out") == 1
+    assert "in neither version" not in capsys.readouterr().out.replace("is in neither version:", "")
 
 
 @pytest.mark.parametrize("number", [1, 4])

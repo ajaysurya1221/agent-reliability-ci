@@ -101,20 +101,28 @@ when it cannot tell.
    but ARCI now prints how many tasks passed. If none passed, ARCI always stops. If the old version
    passes fewer tasks than the allowed loss, losing them all would still be a PASS, so ARCI stops, unless
    `--floor` sets a limit of its own.
-6. **Results of this run.** A script without `set -e` can stop early and then copy an older results file
-   that is in the repository. This can happen in any launch, for example when an API quota ends halfway.
-   If a launch read such a file, did not write it and handed in the same bytes, ARCI stops. A script can
-   also compare its results with such a file. If the first launch did that and its results were
-   different, a later launch may have the same ones. If they are the same in the first launch, the script
-   has to remove the file or leave that step out. A script that converts the older file hands in other
-   bytes. ARCI sees this only if the file has a name such as `results` or `latest`, an earlier launch
-   wrote it and this one only read it. In the first launch of the new version that stops the comparison.
-   Later ARCI prints a line, because a command can also write such a file only now and then. If a launch
-   printed a Python error and still handed in results, ARCI prints a line once for each version.
-7. **A file that only the new version needs.** If the new version fails tasks in its first launch and
-   its output names an untracked file that it did not find, ARCI stops and names `--copy`, as it does
-   for the old version. Otherwise a missing file would count as a loss of the agent. It goes on if the
-   old version asked for the same file and passed all its tasks.
+6. **Results of this run.** A script without `set -e` can stop early and then hand in an older results
+   file that is in the repository. This can happen in any launch, for example when an API quota ends
+   halfway. So after each launch ARCI looks at the files that it did not write.
+   - If the results are the same, byte by byte, as a file that the launch read or moved, ARCI stops in
+     the first launch of a version. Later it stops only if an earlier launch wrote that file, and
+     otherwise prints a line. A command can also compare its results with a file that no launch writes,
+     and one day they are the same.
+   - A script can convert the older file, and then the bytes differ. ARCI sees this only if the file has
+     a name such as `results` or `latest`, is no source file, was written by an earlier launch and only
+     read by this one. In the first launch of the new version ARCI stops if the file names every task.
+     Otherwise it prints a line, because an agent, or a script that keeps the best score, writes some
+     files only now and then.
+   - If a launch printed a Python error and still handed in results, ARCI prints a line.
+
+   Each line comes once for each version and file. ARCI does not see older results outside the
+   repository, or a script that changes the older file in place. If the temporary folder does not record
+   access times, ARCI sees only the Python error, and says so.
+7. **A file that only the new version needs.** If the new version fails tasks in its first launch, and
+   its output names an untracked file that it did not find, ARCI prints a line that names the file and
+   `--copy`, and goes on. It cannot tell a missing input from a file that the agent should have made.
+   The old version may have missed the file too: pytest does not show what a passed test printed. ARCI
+   leaves out what the old version made itself in its first launch.
 
 ## Alternatives
 

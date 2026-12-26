@@ -76,6 +76,11 @@ _RESULTS_NAME = re.compile(
     r"|answers?|responses?|completions?)([-_./].*)?",
     re.I,
 )
+SOURCE = re.compile(
+    r".+\.(pyi?|ipynb|[cm]?[jt]sx?|vue|svelte|go|rs|java|kts?|rb|php|cs|c|cc|cpp|h|hpp|swift|scala"
+    r"|ex|exs|lua|pl|r|jl|sh|bash)",
+    re.I,
+)
 _LARGE = 1 << 26  # bytes. No results file is larger, and to compare such a file takes long.
 
 
@@ -182,8 +187,6 @@ class Reading:
     _records: bool = False
     _used: dict[Arm, set[str]] = field(default_factory=dict[Arm, set[str]])
     _written: set[str] = field(default_factory=set[str])  # by any launch until now
-    # What the first launch read and left alone, although its results were different
-    _compared: dict[Arm, set[str]] = field(default_factory=dict[Arm, set[str]])
     _checkouts: dict[Path, bool] = field(default_factory=dict[Path, bool])
 
     def _compiled(self, arm: Arm) -> Path:
@@ -524,38 +527,50 @@ class Reading:
         modules = [name for name in names if name.endswith(".py") and name != "__init__.py"]
         return not modules or 2 * sum((place / n).exists() for n in modules) > len(modules)
 
-    def old_results(self, arm: Arm, result: Path, *, first: bool) -> tuple[str | None, str | None]:
-        """Two files that this launch read and did not write: one that it handed in as its results,
-        byte by byte, and one that looks like results and that an earlier launch did write.
+    @property
+    def records(self) -> bool:
+        """Whether the last launch could show what it read."""
+        return self._records
+
+    def old_results(
+        self, arm: Arm, result: Path, *, first: bool
+    ) -> tuple[str | None, bool, str | None]:
+        """Look for a file that this launch did not write and handed in as its results, or that
+        looks like results and that an earlier launch did write.
 
         A script without `set -e` does that when its evaluation stops early and an older results
-        file is there. If it converts that file first, only the second sign is left.
+        file is there. The flag says that this is the likely reason for equal results. Later in a
+        comparison it is so only if an earlier launch wrote the file. A command can also compare
+        its results with a file that it never writes, and one day they are the same.
         """
         if not self._records:
-            return None, None
+            return None, False, None
         read: set[str] = set()
         written: set[str] = set()
         same: set[str] = set()
-        size = result.stat().st_size
+        done = result.stat()
         top = self.copies[arm]
         for path, before in self._files.items():
             if not path.is_relative_to(top):
                 continue
             name = path.relative_to(top).as_posix()
-            if _identity(path) != before:
+            now = _identity(path)
+            if now != before:
                 written.add(name)
+                if not now and before[1:] == (done.st_size, done.st_mtime_ns):
+                    same.add(name)  # moved, which keeps the size and the time
             elif self._opened(path):
                 read.add(name)
-                if before[1] == size and _equal(path, result):
+                if before[1] == done.st_size and _equal(path, result):
                     same.add(name)
-        if first:
-            self._compared[arm] = read - same
-        else:
-            # A command can also compare its results with a file, and one day they are the same.
-            same -= self._compared.get(arm, same)
-        old = {name for name in read & self._written if _RESULTS_NAME.fullmatch(name)}
+        sure = same if first else same & self._written
+        old = {
+            name
+            for name in read & self._written
+            if _RESULTS_NAME.fullmatch(name) and not SOURCE.fullmatch(name)
+        }
         self._written |= written
-        return min(same, default=None), min(old, default=None)
+        return min(sure or same, default=None), bool(sure), min(old, default=None)
 
 
 def _any_below(paths: Iterable[Path], place: Path) -> bool:

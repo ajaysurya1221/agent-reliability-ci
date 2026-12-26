@@ -218,6 +218,21 @@ def test_a_part_of_the_results_never_passes(
     assert "does not have quotes around every" in shown or "missing results file" not in shown
 
 
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a shell")
+@pytest.mark.parametrize("folder", ["agent v2", "agent"])
+def test_the_hint_after_an_error_status(
+    folder: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Many programs, such as pytest, end so when a part of the path is one argument too many."""
+    (tmp_path / folder).mkdir()
+    monkeypatch.chdir(tmp_path / folder)
+    command = shlex.join(["sh", "-c", 'A=4; test -f {out} || exit "$A"'])
+    assert main(["check-change", "--baseline", command, "--candidate", command]) == 3
+    shown = capsys.readouterr().out
+    assert "discovery/baseline: exit 4" in shown
+    assert ("does not have quotes around every" in shown) == (folder == "agent v2")
+
+
 @pytest.mark.parametrize("path", ["/a b/x.csv", "/a/x.csv"])
 def test_the_hint_about_quotes(path: str) -> None:
     for script in [*SCRIPTS, *QUOTED, *UNCLEAR, *MIXED]:
