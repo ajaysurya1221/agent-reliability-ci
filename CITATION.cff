@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/ajaysurya1221/agent-reliability-ci"
 url: "https://arcievals.com/"
 license: Apache-2.0
-version: "3.13.0"
-date-released: "2026-12-25"
+version: "3.14.0"
+date-released: "2026-12-26"
 keywords:
   - ai-agents
   - regression-testing

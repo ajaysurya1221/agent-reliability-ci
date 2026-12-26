@@ -74,7 +74,9 @@ when it cannot tell.
    folder itself is the repository. In a worktree, one to the main checkout counts like one to the
    worktree. A path with a line number, as in a recorded error, does not stop a run. Neither does one in
    a comment or a docstring of Python, or the folder itself if it is as short as `/app`, because that
-   can be the address of a page. ARCI cannot see a path that a program puts together.
+   can be the address of a page. ARCI cannot see a path that a program puts together. If the command
+   writes the file again, ARCI stops only if the times show that it was read before the last change and
+   not after.
 3. **Proof.** After every launch ARCI looks at the modules that Python compiled for it. One that came
    from the user's folder, from the other copy or from another checkout is an error, also if Git does
    not track it: both versions would run that one file. A package in an environment, in a repository of
@@ -147,6 +149,11 @@ when it cannot tell.
   the first launch and asks for a relative one.
 - If Git turns CRLF into LF for a file, as with `eol=lf`, the new version gets LF. That is what a commit
   would hold, and not exactly the file as it is now.
+- ARCI finds a full path in a file only as plain text. It misses one in a file that `.gitattributes`
+  marks as binary or `-diff`, one with an accent written as `\u00e9`, and one to another linked
+  worktree. If the home folder is a link, it can miss one with the other name of that folder. ARCI
+  does not follow a tracked link on the way to a changed file, and does not know what `$name` or `%s`
+  stands for. With a relative path there is no such problem.
 - ARCI does not search a file given with `--copy` for full paths if it has 1 MiB or more. A folder given
   with `--copy` must not hold a worktree or submodule of another repository, and ARCI refuses it.
 - With `--tests PATH`, a test that only the new version can pass counts as a gain and can hide a loss.

@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from arci.change_against import _opens, _texts  # pyright: ignore[reportPrivateUsage]
+from arci.change_versions import in_packages
 from tests.unit.change.against_repo import CORE, FILES, WORSE, Repo, run
 
 Capture = pytest.CaptureFixture[str]
@@ -47,6 +48,29 @@ def test_a_full_path_in_a_tracked_file(
     assert f"The old version read app.json, which names {prompt} in your own folder" in shown
     repo.write({"app.json": f'["{name.replace("~", ".")}"]'})
     assert run(tmp_path / "told", "--tests", "app.json") == 1
+
+
+@pytest.mark.parametrize("first", ["read", "write"])
+def test_a_command_that_writes_the_file_again(
+    repo: Repo, tmp_path: Path, first: str, capsys: Capture
+) -> None:
+    """If it read the full path before, both versions used your file."""
+    read = "core.PROMPT = pathlib.Path(json.loads(settings.read_text())[0])\n"
+    write = "settings.write_text('[\"prompts/system.txt\"]')\n"
+    check = (
+        "import json, pathlib, time\npathlib.Path('prompts/system.txt').read_text()\n"
+        "import shop.core as core\nsettings = pathlib.Path('app.json')\n"
+        + "time.sleep(0.05)\n".join([read, write] if first == "read" else [write, read])
+        + "answer = core.answer\n"
+    )
+    check = FILES["check.py"].replace("from shop.core import answer\n", check)
+    repo.write({"check.py": check, "app.json": f'["{repo.path.as_posix()}/prompts/system.txt"]'})
+    repo.commit("A full path")
+    repo.git("branch", "-f", "main")
+    repo.write(WORSE_PROMPT)
+    code = run(tmp_path / "out")
+    refused = "The old version read app.json, which names" in capsys.readouterr().out
+    assert (code, refused) == ((3, True) if first == "read" else (1, False))
 
 
 @pytest.mark.parametrize("where", ["a tracked file", "a variable", "~", "a longer variable"])
@@ -133,6 +157,24 @@ def test_a_recorded_error_leads_nowhere(repo: Repo, tmp_path: Path) -> None:
     assert run(tmp_path / "out") == 1
 
 
+def test_a_long_list_of_full_paths(repo: Repo, tmp_path: Path, capsys: Capture) -> None:
+    """Such as the images of a data set. One look per version is enough for the line."""
+    looked: list[Path] = []
+
+    def look(path: Path, top: Path) -> bool:
+        looked.append(path)
+        return in_packages(path, top)
+
+    repo.monkeypatch.setattr("arci.change_against.in_packages", look)
+    repo.write({"images.csv": "".join(f"{repo.path}/images/{n}.png\n" for n in range(50))})
+    repo.commit("A list")
+    repo.git("branch", "-f", "main")
+    repo.write(WORSE_PROMPT)
+    assert run(tmp_path / "out", "--plan-only") == 0
+    assert "The full path of your own folder is written in images.csv." in capsys.readouterr().out
+    assert len([path for path in looked if path.suffix == ".png"]) <= 2
+
+
 @pytest.mark.parametrize("copied", ["data", "data/tree", "data/tree/.git"])
 @pytest.mark.parametrize("relative", [False, True])
 def test_a_worktree_in_a_copied_folder(
@@ -184,6 +226,12 @@ def test_a_comment_opens_no_file(tmp_path: Path) -> None:
     assert sorted(_texts(code)) == ["/shop/d/{}", "/shop/e", "\\d /shop/b"]
     code.write_bytes(b"  # or /shop/a\nprint '/shop/b#c'  # /shop/d\n")  # no code of this Python
     assert "".join(_texts(code)).split() == ["print", "'/shop/b#c'"]
+    code.write_text(
+        "print 'Item #1', '/shop/a'  # /shop/b\nx = f\"{r[\"#\"]}\", '/shop/c'\n"
+        '\t# \'/shop/d\'\ny = """issue#42 /shop/e\n"""\n'
+    )
+    found = "".join(_texts(code))
+    assert [p for p in "abcde" if f"/shop/{p}" in found] == ["a", "c", "e"]
 
 
 @pytest.mark.parametrize(

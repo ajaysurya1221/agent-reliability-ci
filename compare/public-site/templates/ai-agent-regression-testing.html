@@ -123,7 +123,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <p>Already ran your tests? <a href="/guides/compare-llm-evals/">Inspect saved scores by task</a> or <a href="/guides/compare-deepeval-results/">compare DeepEval reports</a> first. A rule chosen after either run gives a descriptive verdict with no error guarantee.</p>
 <h2>Check that CI catches a known failure</h2>
 <p>Use Python 3.11 or newer on macOS or Linux. In an active virtual environment, install the release used in this example and run its offline check.</p>
-<pre><code>python -m pip install agent-reliability-ci==3.13.0
+<pre><code>python -m pip install agent-reliability-ci==3.14.0
 arci check-change --example</code></pre>
 <p>Expect <strong>BLOCK</strong> and exit code 1. The old version passes 18 of 20 tasks and the new version passes 4. A CI job running this example should turn red. The example uses simulated outcomes and needs no API key.</p>
 
@@ -151,7 +151,7 @@ arci check-change --example</code></pre>
 <h2>Run the same pytest check in GitHub Actions</h2>
 <p>Add this step to a Linux job with read access to repository contents. Use one trusted checkout containing both prompts. Set up Python and install your test dependencies first. Never give untrusted pull request code access to credentials.</p>
 <pre><code>- name: Compare the two prompts
-  uses: ajaysurya1221/agent-reliability-ci@v3.13.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.14.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -160,7 +160,7 @@ arci check-change --example</code></pre>
     out-dir: prompt-comparison
     redact-task-ids: 'true'
     upload-evidence: 'false'</code></pre>
-<p>Start with an optional check in branch protection. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.13.0/action.yml">Action</a> posts a job summary with task IDs redacted here. PASS turns the step green. BLOCK, INCONCLUSIVE and ERROR fail the step even when the check is optional.</p>
+<p>Start with an optional check in branch protection. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.14.0/action.yml">Action</a> posts a job summary with task IDs redacted here. PASS turns the step green. BLOCK, INCONCLUSIVE and ERROR fail the step even when the check is optional.</p>
 
 <a class="cta" href="/plan/">Plan a regression test →</a>
 </article><section class="reading" aria-label="ARCI guides"><h2>Further reading</h2>

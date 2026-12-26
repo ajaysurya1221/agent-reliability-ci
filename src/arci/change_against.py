@@ -514,7 +514,8 @@ def _texts(file: Path) -> Iterable[str]:
             warnings.simplefilter("ignore")
             nodes = [*ast.walk(ast.parse(data))]
     except (SyntaxError, ValueError, RecursionError):  # such as code for a newer Python
-        return [os.fsdecode(re.sub(rb"(?m)(^|[ \t])#.*", b"", data))]
+        # If a quote follows later in the line, the # can be in a string with a real path.
+        return [os.fsdecode(re.sub(rb"(?m)^[ \t]*#.*|[ \t]#[^'\"\n]*$", b"", data))]
     unused = {id(node.value) for node in nodes if isinstance(node, ast.Expr)}
     found: list[str] = []
     for node in nodes:
@@ -1066,7 +1067,7 @@ class Copies:
                     for found, top, path in _mentions(text, user, self._folders()):
                         there = path.as_posix()
                         leads = there == "." or any(_below(n, there) for n in changed)
-                        if leads or not in_packages(top / path, top):
+                        if leads or (name not in names and not in_packages(top / path, top)):
                             names.add(name)
                         if leads and _opens(found, top, path):
                             self._leads[arm, name] = found[0]

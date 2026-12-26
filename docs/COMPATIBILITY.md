@@ -157,7 +157,9 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.13.0
+## 3.14.0
+
+Release record: [0048](design/0048-v3.14.0-release.md).
 
 `arci check-change` can continue a campaign that stopped on its budget. See
 [record 0046](design/0046-continue-a-campaign.md). No rule, threshold, error limit or exit status
@@ -191,7 +193,14 @@ apply to it too.
 - A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed campaign,
   and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
   `nohup` the signal is still ignored.
-- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
+- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
+- In the script of `sh -c`, the path that takes the place of `{out}` gets quotes, or a backslash
+  inside quotes, if it holds a space or another special character. Quotes that you wrote around `{out}`
+  stay as they are, and other paths go in as before.
+
+`arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
+some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
+statuses stay the same.
 
 ## 3.13.0
 

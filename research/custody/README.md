@@ -80,12 +80,12 @@ compressed bytes. The data manifests hash sorted lines of the form
 `<sha256>  <relative path>\n` with UTF-8 and LF. The ordinary shallow-checkout
 verification uses the archived bytes and requires no encoder match.
 
-## Replaying 3.10.0 source registrations from 3.13.0
+## Replaying 3.10.0 source registrations from 3.14.0
 
 The release changes the package version. Historical registrations include the literal bytes of `src/arci/__init__.py`. Running historical checks directly against a different initializer correctly rejects the mismatch. Keep all recorded hashes and original readers intact.
 
 From a full checkout with the project environment active, use `python -B -m research.custody.registered --suite` for the full CI suite. The runner first executes the seven historical test modules listed in [registered.py](registered.py) in a temporary directory. It runs all remaining tests on the actual release source. Both steps must pass. A bare `pytest` invocation does not perform the historical reconstruction.
 
-For a manual replay choose a new directory outside the checkout. Run `python -B -m research.custody.registered --stage /path/to/new-directory`, enter it and set `PYTHONPATH=src:.` (`src;.` on Windows). Use the registered numerical environment for any study that requires it. The staging command preserves the current research inputs, including unexpected files, and gives Git read access to the original object store for historical reads. It accepts the initializer if reversing its single 3.13.0 version literal reproduces the exact registered SHA-256 after normalizing line endings. Missing or altered inputs must still fail. Never build a package from this directory.
+For a manual replay choose a new directory outside the checkout. Run `python -B -m research.custody.registered --stage /path/to/new-directory`, enter it and set `PYTHONPATH=src:.` (`src;.` on Windows). Use the registered numerical environment for any study that requires it. The staging command preserves the current research inputs, including unexpected files, and gives Git read access to the original object store for historical reads. It accepts the initializer if reversing its single 3.14.0 version literal reproduces the exact registered SHA-256 after normalizing line endings. Missing or altered inputs must still fail. Never build a package from this directory.
 
 The `--test` and `--validator` archive commands above create their own temporary source views and supply a separate isolated Git object store. They still work without the original side branches.
