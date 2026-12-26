@@ -534,7 +534,7 @@ class Reading:
 
     def old_results(
         self, arm: Arm, result: Path, *, first: bool
-    ) -> tuple[str | None, bool, str | None]:
+    ) -> tuple[str | None, bool, list[str]]:
         """Look for a file that this launch did not write and handed in as its results, or that
         looks like results and that an earlier launch did write.
 
@@ -544,7 +544,7 @@ class Reading:
         its results with a file that it never writes, and one day they are the same.
         """
         if not self._records:
-            return None, False, None
+            return None, False, []
         read: set[str] = set()
         written: set[str] = set()
         same: set[str] = set()
@@ -570,7 +570,7 @@ class Reading:
             if _RESULTS_NAME.fullmatch(name) and not SOURCE.fullmatch(name)
         }
         self._written |= written
-        return min(sure or same, default=None), bool(sure), min(old, default=None)
+        return min(sure or same, default=None), bool(sure), sorted(old)
 
 
 def _any_below(paths: Iterable[Path], place: Path) -> bool:

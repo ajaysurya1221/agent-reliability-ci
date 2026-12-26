@@ -653,7 +653,7 @@ class Launches:
 
     def run(
         self, arm: Arm, *read: str, gives: str, wrote: str = "", moved: str = ""
-    ) -> tuple[str | None, bool, str | None]:
+    ) -> tuple[str | None, bool, list[str]]:
         copy = self.sides.copies[arm]
         for name, text in self.committed.items():
             (copy / name).parent.mkdir(exist_ok=True)
@@ -674,19 +674,19 @@ class Launches:
 def test_results_of_an_earlier_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A script without set -e copies the committed results after its evaluation stopped early."""
     runs = Launches(tmp_path, monkeypatch)
-    nothing = (None, False, None)
+    nothing = (None, False, [])
     # Written in this run and then copied to {out}. Next, written to {out} directly.
     assert runs.run("baseline", "results.csv", gives="x,fail\n", wrote="results.csv") == nothing
     assert runs.run("baseline", gives="x,pass\n") == nothing
     # A later run of either version stops early.
-    old = ("results.csv", True, "results.csv")
+    old = ("results.csv", True, ["results.csv"])
     assert runs.run("baseline", "results.csv", gives="x,pass\n") == old
     assert runs.run("candidate", "results.csv", gives="x,pass\n") == old
     # It converts the older file, so its own results differ from that file.
-    converted = (None, False, "results.csv")
+    converted = (None, False, ["results.csv"])
     assert runs.run("candidate", "results.csv", gives='[{"x": true}]') == converted
     # A launch moves the file: the new one, and then the older one.
-    assert runs.run("baseline", gives="", moved="results.csv") == ("results.csv", True, None)
+    assert runs.run("baseline", gives="", moved="results.csv") == ("results.csv", True, [])
 
 
 def test_the_first_run_hands_in_an_older_file(
@@ -697,7 +697,7 @@ def test_the_first_run_hands_in_an_older_file(
         runs = Launches(tmp_path / str(number), monkeypatch)
         reads = [read] if read else []
         given = runs.run("baseline", *reads, gives="x,pass\n", moved=moved)
-        assert given == ("golden.csv", True, None)
+        assert given == ("golden.csv", True, [])
 
 
 def test_a_file_that_the_results_are_compared_with(
@@ -705,20 +705,21 @@ def test_a_file_that_the_results_are_compared_with(
 ) -> None:
     """No launch writes it. `cmp` does not even read it if the sizes differ."""
     runs = Launches(tmp_path, monkeypatch)
-    assert runs.run("baseline", gives="x,not\n1") == (None, False, None)
-    assert runs.run("baseline", "golden.csv", gives="x,fail\n") == (None, False, None)
-    assert runs.run("baseline", "golden.csv", gives="x,pass\n") == ("golden.csv", False, None)
+    assert runs.run("baseline", gives="x,not\n1") == (None, False, [])
+    assert runs.run("baseline", "golden.csv", gives="x,fail\n") == (None, False, [])
+    assert runs.run("baseline", "golden.csv", gives="x,pass\n") == ("golden.csv", False, [])
 
 
-def test_a_file_that_the_agent_writes_now_and_then(
+def test_files_that_the_agent_writes_now_and_then(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Code is no results file, whatever its name. For a score, ARCI prints a line."""
+    """Code is no results file, whatever its name. ARCI names all others, in a fixed order."""
     runs = Launches(tmp_path, monkeypatch)
-    for name in ("score.db", "src/report.py"):
+    written = ("score.db", "src/report.py", "results.csv")
+    for name in written:
         runs.run("baseline", gives="x,fail\n", wrote=name)
-    read = ("score.db", "src/report.py")
-    assert runs.run("candidate", *read, gives="x,fail\n") == (None, False, "score.db")
+    seen = runs.run("candidate", *written, gives="x,fail\n")
+    assert seen == (None, False, ["results.csv", "score.db"])
 
 
 def test_installed_packages_hold_no_results(tmp_path: Path) -> None:
