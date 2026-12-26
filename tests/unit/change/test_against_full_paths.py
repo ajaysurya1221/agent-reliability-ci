@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from arci.change_against import _opens, _texts  # pyright: ignore[reportPrivateUsage]
+from arci.change_versions import in_packages
 from tests.unit.change.against_repo import CORE, FILES, WORSE, Repo, run
 
 Capture = pytest.CaptureFixture[str]
@@ -131,6 +132,24 @@ def test_a_recorded_error_leads_nowhere(repo: Repo, tmp_path: Path) -> None:
     repo.git("branch", "-f", "main")
     repo.write(WORSE_PROMPT)
     assert run(tmp_path / "out") == 1
+
+
+def test_a_long_list_of_full_paths(repo: Repo, tmp_path: Path, capsys: Capture) -> None:
+    """Such as the images of a data set. One look per version is enough for the line."""
+    looked: list[Path] = []
+
+    def look(path: Path, top: Path) -> bool:
+        looked.append(path)
+        return in_packages(path, top)
+
+    repo.monkeypatch.setattr("arci.change_against.in_packages", look)
+    repo.write({"images.csv": "".join(f"{repo.path}/images/{n}.png\n" for n in range(50))})
+    repo.commit("A list")
+    repo.git("branch", "-f", "main")
+    repo.write(WORSE_PROMPT)
+    assert run(tmp_path / "out", "--plan-only") == 0
+    assert "The full path of your own folder is written in images.csv." in capsys.readouterr().out
+    assert len([path for path in looked if path.suffix == ".png"]) <= 2
 
 
 @pytest.mark.parametrize("copied", ["data", "data/tree", "data/tree/.git"])
