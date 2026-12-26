@@ -71,7 +71,14 @@ def test_an_unexpected_request_is_refused_and_noted(body: bytes) -> None:
     assert len(fake.refused) == 1
 
 
-def test_an_empty_account_refuses_every_later_call() -> None:
+def test_the_account_runs_out_in_the_middle_of_a_task_and_stays_empty() -> None:
     fake = FakeModel({"old": 1.0, "new": 1.0}, limit=1)
-    body = request("old", "search_count")
-    assert [fake.reply(body)[0] for _ in range(3)] == [200, 402, 402]
+    first, second = (request("old", "search_count", done) for done in (0, 1))
+    assert [fake.reply(body)[0] for body in (first, first, second)] == [200, 200, 402]
+    assert [fake.reply(body)[0] for body in (first, second)] == [402, 402]
+
+
+def test_the_account_is_not_empty_before_the_limit() -> None:
+    fake = FakeModel({"old": 1.0, "new": 1.0}, limit=2)
+    second = request("old", "search_count", 1)
+    assert [fake.reply(second)[0] for _ in range(3)] == [200, 200, 402]

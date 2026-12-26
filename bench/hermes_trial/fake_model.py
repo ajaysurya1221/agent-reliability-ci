@@ -173,11 +173,12 @@ TASKS = {
 class FakeModel:
     rates: Mapping[str, float]  # the chance of doing a task right, for old and new
     seed: int = 1
-    limit: int | None = None  # the number of calls before the account is empty
+    limit: int | None = None  # after this many calls, the account is empty in the next started task
     runs: Counter[tuple[str, str]] = field(default_factory=Counter[tuple[str, str]])
     solved: Counter[tuple[str, str]] = field(default_factory=Counter[tuple[str, str]])
     refused: list[str] = field(default_factory=list[str])
     calls: int = 0
+    empty: bool = False
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def answer(self, request: Mapping[str, Any]) -> dict[str, Any]:
@@ -216,14 +217,20 @@ class FakeModel:
             "tool_calls": [{**call, "function": {"name": name, "arguments": text}}],
         }
 
-    def reply(self, body: bytes) -> tuple[int, str, bytes]:
+    def _out_of_credit(self, request: Mapping[str, Any]) -> bool:
+        """The first call refused is always one in the middle of a task, whatever the order."""
+        started = any(m["role"] == "assistant" for m in request.get("messages", ()))
         with self._lock:
             self.calls += 1
-            empty = self.limit is not None and self.calls > self.limit
-        if empty:
-            return 402, "application/json", b'{"error": {"message": "no credit left"}}'
+            if started and self.limit is not None and self.calls > self.limit:
+                self.empty = True
+            return self.empty
+
+    def reply(self, body: bytes) -> tuple[int, str, bytes]:
         try:
             request = json.loads(body)
+            if self._out_of_credit(request):
+                return 402, "application/json", b'{"error": {"message": "no credit left"}}'
             message = self.answer(request)
         except (Refused, ValueError, KeyError, TypeError, StopIteration) as error:
             with self._lock:

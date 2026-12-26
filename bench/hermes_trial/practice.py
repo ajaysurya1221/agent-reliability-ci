@@ -33,7 +33,7 @@ class Practice:
     new: float
     verdict: str
     exit_code: int
-    answers: int | None = None  # it refuses every call after this many
+    answers: int | None = None  # after this many, the credit runs out in the next started task
 
 
 PRACTICES = (

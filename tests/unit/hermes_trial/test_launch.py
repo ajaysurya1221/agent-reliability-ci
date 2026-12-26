@@ -55,10 +55,10 @@ def work(folder: Path, *tasks: str) -> Path:
 
 
 def launch(
-    folder: Path, *options: str, limit: int | None = None
+    folder: Path, *options: str, empty: bool = False
 ) -> tuple[subprocess.CompletedProcess[str], Path]:
     out = folder / "out.csv"
-    with FakeModel({"old": 1.0, "new": 1.0}, limit=limit).serve() as url:
+    with FakeModel({"old": 1.0, "new": 1.0}, empty=empty).serve() as url:
         done = subprocess.run(
             [
                 *(sys.executable, "-m", "bench.hermes_trial.launch"),
@@ -100,7 +100,7 @@ def test_a_task_that_the_provider_failed_is_an_error(tmp_path: Path) -> None:
 
 
 def test_an_account_without_credit_ends_the_launch(tmp_path: Path) -> None:
-    done, out = launch(work(tmp_path, "asks", "right"), limit=0)
+    done, out = launch(work(tmp_path, "asks", "right"), empty=True)
     assert done.returncode != 0
     assert "no credit left" in done.stderr
     assert not out.exists()
