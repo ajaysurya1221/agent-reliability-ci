@@ -1192,15 +1192,24 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         help="test a change to an agent with fresh runs of both versions",
         allow_abbrev=False,
     )
+    change.add_argument(
+        "--resume",
+        type=Path,
+        action=_Once,
+        metavar="DIR",
+        help="run the next registered rounds of a campaign that paused on its budget, in a new "
+        "directory. Only --out-dir and the budget options can be added",
+    )
     change.add_argument("--baseline", help="baseline command containing {out}")
     change.add_argument("--candidate", help="candidate command containing {out}")
     change.add_argument(
         "--format",
         choices=("junit", "csv", "jsonl", "promptfoo", "claude-plugin-eval"),
-        default="junit",
+        help="format of the results (default junit)",
     )
-    # No parser default: check-change applies 1/10 itself, so that an explicit --margin can
-    # be refused together with --rule interval (record 0030).
+    # No parser defaults: --resume refuses every option that was given, and check-change applies
+    # 1/10 itself, so that an explicit --margin can be refused together with --rule interval
+    # (record 0030).
     change.add_argument("--margin", help="allowed mean loss as a rational")
     change.add_argument(
         "--rule",
@@ -1222,7 +1231,17 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         "--same", action="store_true", help="compare the example baseline to itself"
     )
     change.add_argument("--provenance", action="store_true", help="capture campaign provenance")
-    change.add_argument("--max-launches", type=int, help="launch cap including discovery")
+    change.add_argument(
+        "--pause-after",
+        type=int,
+        action=_Once,
+        metavar="ROUNDS",
+        help="pause after this many rounds without a verdict, and go on later with --resume, where "
+        "it counts only the new rounds. Set --max-rounds to the most rounds you would really run",
+    )
+    change.add_argument(
+        "--max-launches", type=int, help="launch cap. A new campaign counts discovery"
+    )
     change.add_argument(
         "--ledger",
         type=Path,
@@ -1237,10 +1256,10 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument("--max-minutes", help="elapsed minutes allowed before starting a round")
     change.add_argument("--max-cost-usd", help="observed cost budget for claude-plugin-eval")
     change.add_argument("--floor", help="minimum candidate pass rate")
-    change.add_argument("--critical", action="append", default=[], metavar="TASK_ID")
+    change.add_argument("--critical", action="append", metavar="TASK_ID")
     change.add_argument("--critical-margin", help="allowed mean loss per critical task (default 0)")
     change.add_argument("--max-rounds", type=int, help="cap on evaluated rounds")
-    change.add_argument("--timeout-seconds", type=float, default=600, help="per launch")
+    change.add_argument("--timeout-seconds", type=float, help="per launch (default 600)")
     change.add_argument("--out-dir", help="create this new campaign directory")
     change.add_argument(
         "--plan-only", action="store_true", help="stop after discovery and registration"
@@ -1401,9 +1420,33 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(Path | None, values["registration"]),
         )
     if command == "check-change":
-        from arci.change import ChangeFormat, check_change
+        from arci.change import ChangeFormat, check_change, continue_campaign
         from arci.change_rule import Cluster
 
+        if (resume := cast(Path | None, values["resume"])) is not None:
+            allowed = {"resume", "out_dir", "pause_after", "max_launches", "max_minutes"}
+            allowed |= {"max_cost_usd", "command"}
+            given = [
+                "--" + name.replace("_", "-")
+                for name, value in values.items()
+                if name not in allowed and value is not None and value is not False
+            ]
+            if given:
+                print(
+                    f"Not continued: the settings come from the campaign, so --resume cannot be "
+                    f"combined with {', '.join(given)}.\nNo command was started.",
+                    file=sys.stderr,
+                )
+                return 3
+            return continue_campaign(
+                resume=resume,
+                out_dir=cast(str | None, values["out_dir"]),
+                pause_after=cast(int | None, values["pause_after"]),
+                max_launches=cast(int | None, values["max_launches"]),
+                max_minutes=cast(str | None, values["max_minutes"]),
+                max_cost_usd=cast(str | None, values["max_cost_usd"]),
+            )
+        timeout = cast(float | None, values["timeout_seconds"])
         return check_change(
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
@@ -1415,18 +1458,19 @@ def _dispatch(values: dict[str, object]) -> int:
             provenance=cast(bool, values["provenance"]),
             example=cast(bool, values["example"]),
             same=cast(bool, values["same"]),
-            fmt=cast(ChangeFormat, values["format"]),
+            pause_after=cast(int | None, values["pause_after"]),
+            fmt=cast(ChangeFormat, values["format"] or "junit"),
             margin=cast(str | None, values["margin"]),
             rule=cast(str | None, values["rule"]),
             block_above=cast(str | None, values["block_above"]),
             pass_below=cast(str | None, values["pass_below"]),
             max_rounds=cast(int | None, values["max_rounds"]),
-            timeout_seconds=cast(float, values["timeout_seconds"]),
+            timeout_seconds=600 if timeout is None else timeout,
             out_dir=cast(str | None, values["out_dir"]),
             plan_only=cast(bool, values["plan_only"]),
             cluster=cast(Cluster | None, values["cluster"]),
             floor=cast(str | None, values["floor"]),
-            critical=cast(list[str], values["critical"]),
+            critical=cast(list[str] | None, values["critical"]) or [],
             critical_margin=cast(str | None, values["critical_margin"]),
             judge_check=cast(list[str] | None, values["judge_check"]),
         )

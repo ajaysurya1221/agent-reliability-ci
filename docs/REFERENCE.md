@@ -88,7 +88,7 @@ Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/b
 | `--pass-below R` | `pass-below` | PASS when the upper limit of the mean loss reaches `R`. Default `1/20` (5 points). Below 1. |
 | `--max-rounds K` | `max-rounds` | Required with this rule. The planned number of rounds, from 1 to 100000, with at most 100000 pairs (tasks times rounds). It is part of the rule: with the number of tasks it fixes the stake. |
 
-`R` is a fraction or a decimal and a whole multiple of `1/200` (half a point). `--block-above` and `--pass-below` are refused without `--rule interval`. Every refusal exits 3 before any evaluated launch. Allowed with this rule, with their usual meaning: `--plan-only`, `--provenance`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
+`R` is a fraction or a decimal and a whole multiple of `1/200` (half a point). `--block-above` and `--pass-below` are refused without `--rule interval`. Every refusal exits 3 before any evaluated launch. Allowed with this rule, with their usual meaning: `--plan-only`, `--provenance`, `--pause-after`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
 
 The mean loss is the old pass rate minus the new pass rate over the registered tasks. At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first decision. If neither limit has reached its margin after round `K`, or a budget option stops the campaign earlier, the verdict is INCONCLUSIVE. Before any evaluated launch, a plan that cannot reach PASS when every pair ties is refused, and the message names the smallest `--max-rounds` that can, if one exists within 100000 pairs. The plan check does not look at budget options. At the default `--pass-below` that takes 143 pairs.
 
@@ -133,7 +133,7 @@ Each entry of `history` is one round end:
 
 ### JSON report: `arci-change-report/2`
 
-`arci change-report DIR --json FILE` writes this schema for a campaign of this rule. A report of any other campaign stays `arci-change-report/1`. Version 2 has every field of version 1 in the same order, plus these after `margin`:
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule that was not continued. A report of any other campaign stays `arci-change-report/1`, except for [continued campaigns](#paused-and-continued-campaigns). Version 2 has every field of version 1 in the same order, plus these after `margin`:
 
 | Field | Meaning |
 |---|---|
@@ -154,6 +154,34 @@ Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `erro
 | `lower_points_now`, `upper_points_now`, `lower_points`, `upper_points` | The same four limits as strings in percentage points, such as `"4.0"`. `null` means no limit yet. |
 
 To plot the limits, use the point strings, or halve the grid numbers and skip `-200` and `200`. The Markdown report prints the limits in points and writes `none yet` for a missing limit.
+
+## Paused and continued campaigns
+
+*Not in 3.13.0. It comes with the next release.* The
+[recipe](recipes/check-change.md#pause-and-continue-a-campaign) shows how to use them.
+[Record 0046](design/0046-continue-a-campaign.md) gives the reasons.
+
+| Option of `arci check-change` | Meaning |
+|---|---|
+| `--pause-after N` | Stop after N rounds if there is no verdict. A new campaign needs a larger `--max-rounds`. With `--resume`, N counts only the new rounds, and `--max-rounds` is refused. It is recorded as `max_launches`: `1 + 2N` for a new campaign and `2N` for a continued one. Refused with `--max-launches` and `--ledger`. |
+| `--resume DIR` | Run the next registered rounds of the campaign in `DIR` and write a new directory. Takes only `--out-dir`, `--pause-after`, `--max-launches`, `--max-minutes` and `--max-cost-usd`. |
+
+A campaign that cannot be continued is refused with exit 3 and two lines on stderr. The first starts with `Not continued:` and gives the reason. The second says that no command was started.
+
+The new directory holds everything a campaign holds, with the finished rounds, plus:
+
+| File | Content |
+|---|---|
+| `continued.json` | `schema` (`arci-continuation/1`), `manifest_sha256` (the SHA-256 of the manifest that was continued), `rounds` (the number of rounds taken over) and `budget` (the budget of this part). |
+| `earlier-001/`, `earlier-002/`, ... | `manifest.json`, `verdict.txt` and `provenance.json` of each earlier part, oldest first. From the second on also its `continued.json`. |
+
+`plan.json` stays that of the first part, so its `budget` is the first part's.
+
+### JSON reports: `arci-change-report/8` and `arci-change-report/9`
+
+`arci change-report DIR --json FILE` writes `arci-change-report/8` for a continued campaign, and `arci-change-report/9` for a continued campaign of the interval rule. They have every field of version 1 or 2, plus `parts` at the end. All other campaigns keep their schema.
+
+`budget` covers the last part alone, and `cost_fields` counts the launches of all parts. Each entry of `parts` holds `rounds`, the number of evaluated rounds when that part ended, `budget`, with the same fields as the top-level one, and `manifest_sha256`, the digest of that part's manifest.
 
 ## New in 2.4: compare the setting you use now
 

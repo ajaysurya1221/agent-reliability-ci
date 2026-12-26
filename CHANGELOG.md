@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- `arci check-change` can pause and go on. `--max-rounds 60 --pause-after 20` stops after 20 rounds if
+  there is no verdict, and `--resume DIR` runs the next registered rounds in a new directory. The
+  finished rounds count, and the error limits stay the same, because they hold at every round end up to
+  the registered cap. A campaign that `--max-launches`, `--max-minutes` or `--max-cost-usd` stopped
+  after at least one evaluated round can go on too, also one made by 3.5.0 or later.
+  [Recipe](docs/recipes/check-change.md#pause-and-continue-a-campaign),
+  [design record 0046](docs/design/0046-continue-a-campaign.md)
+- After a verdict, `arci check-change` and `arci change-report` say what to do next: the tasks to look
+  at first after a BLOCK, the command that continues a paused comparison, or that the registered
+  rounds are used up. No verdict, exit code or decision record changes.
+- `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
+  ARCI itself writes campaigns.
 - `arci compare` words five lines more clearly. "5 tests have a missing grade: ..." no longer reads
   as a list of numbers when tests are named by number, two crashes are "both crashes", one planned
   run is "1 run per test", a file that holds one side asks for a second file, and the advice after

@@ -7,7 +7,7 @@ import os
 import re
 import sys
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import cache
@@ -37,7 +37,15 @@ from arci.change_interval import (
     rule_text,
 )
 from arci.change_interval import assumptions as interval_assumptions
-from arci.change_manifest import ManifestCheck, verify_manifest
+from arci.change_manifest import (
+    EXPORT,
+    Continuation,
+    ManifestCheck,
+    previous_part,
+    verify_manifest,
+)
+from arci.change_next import OVER, UNTOUCHED, Pause, Standing, next_steps
+from arci.change_next import markdown as next_markdown
 from arci.change_provenance import CI_FIELDS
 from arci.change_rule import (
     ChangeDecision,
@@ -199,6 +207,7 @@ def _replay(
     *,
     redact_task_ids: bool,
     research: bool,
+    boundaries: Sequence[int] = (),
 ) -> tuple[
     RegisteredRule,
     RegisteredDecision | None,
@@ -322,6 +331,9 @@ def _replay(
             raise ValueError("invalid replay")
         # A downloaded artifact may have moved. Recorded names are compared as text
         # only. All reads above, including the actual predecessor, are from this root.
+        # Record 0046: each part of a continued campaign was scored in its own directory.
+        if number - 1 in boundaries:
+            original_root = None
         for local, recorded in zip(replay.inputs, stored.inputs, strict=True):
             if original_root is None:
                 original_root = Path(recorded.path).parent.parent
@@ -393,7 +405,13 @@ def replay_spend(
     paths: Sequence[str],
     manifest: ManifestCheck,
     failure: LaunchFailure | None,
+    link: Continuation | None = None,
+    prior: Mapping[str, Fraction] | None = None,
 ) -> Spend | None:
+    """Check the budget summary against the launches of this part (all of them without a link).
+
+    prior holds the costs that the verified earlier part gives for the launches before.
+    """
     # Integration emits one BudgetTracker.summary() JSON object after the last admission.
     entries = [
         s.removeprefix("Budget summary: ") for s in lines if s.startswith("Budget summary: ")
@@ -408,10 +426,18 @@ def replay_spend(
     caps = data.get("caps")
     if (
         not isinstance(caps, dict)
-        or caps != plan.get("budget", {})
+        or caps != (link.budget if link else plan.get("budget", {}))
         or set(caps) - {"max_launches", "max_minutes", "max_cost_usd"}
     ):
         raise ValueError("inconsistent budget registration")
+    if manifest.costs.keys() - {path + ".json" for path in paths}:
+        raise ValueError("cost for an unrecorded launch")
+    # A continued campaign launches no discovery, and earlier launches are not its own.
+    discovery = 0 if link else 1
+    before = 1 + 2 * link.rounds if link else 0
+    known = prior or {}
+    earlier = [known[p + ".json"] for p in paths[:before] if p + ".json" in known]
+    paths = paths[before:]
     launches = data.get("launches")
     if type(launches) is not int or launches != len(paths):
         raise ValueError("inconsistent launch count")
@@ -432,16 +458,14 @@ def replay_spend(
         [_amount(v) for v in estimates],
         reasons,
     )
-    admitted = failure.round if failure else rounds
+    admitted = (failure.round if failure else rounds) - (link.rounds if link else 0)
     if "max_launches" in caps and (
         not caps["max_launches"].isdigit()
-        or max(launches, 1 + 2 * admitted) > int(caps["max_launches"])
+        or max(launches, discovery + 2 * admitted) > int(caps["max_launches"])
     ):
         raise ValueError("launch cap exceeded")
     if admitted and "max_minutes" in caps and Fraction(caps["max_minutes"]) == 0:
         raise ValueError("round admitted with zero time budget")
-    if manifest.costs.keys() - {path + ".json" for path in paths}:
-        raise ValueError("cost for an unrecorded launch")
     prices = [manifest.costs.get(path + ".json") for path in paths]
     if failure and failure.reason == "cleanup failed":
         # The manifest may observe a price after the tracker stopped. That export
@@ -458,16 +482,20 @@ def replay_spend(
             or (summary.cost_usd is None and failure is None)
         ):
             raise ValueError("incomplete cost accounting")
-        spent_before = largest = Fraction(0)
-        for index, price in enumerate(prices):
-            if price is None:
-                if failure is not None and index == launches - 1:
-                    break
-                raise ValueError("missing launch cost")
-            spent_before += price
-            largest = max(largest, price)
-            look = index // 2
-            if index % 2 == 0 and look < len(estimates):
+        spent_before = Fraction(0)
+        largest = max(earlier, default=Fraction(0))
+        for count in range(launches + 1):
+            if count:
+                price = prices[count - 1]
+                if price is None:
+                    if failure is not None and count == launches:
+                        break
+                    raise ValueError("missing launch cost")
+                spent_before += price
+                largest = max(largest, price)
+            # Rounds are admitted after discovery, if there is one, and after each round.
+            look, partial = divmod(count - discovery, 2)
+            if not partial and 0 <= look < len(estimates):
                 if Fraction(estimates[look]) != 2 * largest:
                     raise ValueError("inconsistent admission estimate")
                 if look < admitted and spent_before + 2 * largest > Fraction(caps["max_cost_usd"]):
@@ -713,6 +741,78 @@ class IntervalReport:
     replay: str
 
 
+@dataclass(frozen=True)
+class Part:
+    """One command of a campaign that was continued (record 0046)."""
+
+    rounds: int  # completed when this part stopped, those of earlier parts included
+    budget: Spend
+    manifest_sha256: str
+
+
+@dataclass(frozen=True)
+class ContinuedReport(Report):
+    """arci-change-report/8 (record 0046): version 1 and the parts. budget is the last part's."""
+
+    parts: list[Part]
+
+
+@dataclass(frozen=True)
+class ContinuedIntervalReport(IntervalReport):
+    """arci-change-report/9 (record 0046): version 2 and the parts. budget is the last part's."""
+
+    parts: list[Part]
+
+
+@dataclass(frozen=True)
+class Verified:
+    """A verified campaign: its report and what record 0046 needs to continue it."""
+
+    report: Report | IntervalReport
+    counts: tuple[TaskCounts, ...]
+    manifest: ManifestCheck | None = None
+    plan: Mapping[str, object] = field(default_factory=dict[str, object])
+    rule: RegisteredRule | None = None
+    recorded: Path | None = None  # where the last round was scored
+    parts: tuple[Part, ...] = ()
+
+    @property
+    def paused(self) -> bool:
+        """Stopped on a budget after a complete round, with rounds left and no verdict."""
+        return (
+            isinstance(self.rule, ChangeRule | IntervalRule)
+            and self.report.rounds > 0
+            and self.report.stop_reason.startswith("stopped by budget (")
+        )
+
+    @property
+    def in_ledger(self) -> bool:
+        # Nothing in a campaign names its ledger. It was scored in the ledger's staging folder.
+        return self.recorded is not None and self.recorded.name.startswith(".arci-pending-")
+
+    @property
+    def missing_exports(self) -> bool:
+        """The original exports show what a repeated result would repeat."""
+        return self.plan.get("format") in FOREIGN_READERS and any(
+            EXPORT.fullmatch(name) for name in (self.manifest.missing if self.manifest else ())
+        )
+
+    def pause(self) -> Pause | None:
+        spend = self.report.budget
+        if not self.paused or self.in_ledger or self.missing_exports or spend is None:
+            return None
+        costs = self.manifest.costs.values() if self.manifest else ()
+        return Pause(spend.caps, continued=len(self.parts) > 1, largest=max(costs, default=None))
+
+    @property
+    def over(self) -> str:
+        """What the transcript says about the earlier directory after an ERROR."""
+        if len(self.parts) < 2 or self.manifest is None:
+            return ""
+        lines = self.manifest.evidence["verdict.txt"].decode().splitlines()
+        return UNTOUCHED if UNTOUCHED in lines else OVER
+
+
 def _points_or_none(j: int) -> str | None:
     return None if j in (NO_LOWER, NO_UPPER) else points(j)
 
@@ -815,15 +915,58 @@ def _verified_report(
     research: bool,
     crashes: list[str] | None = None,
 ) -> tuple[Report | IntervalReport, tuple[TaskCounts, ...]]:
+    found = verify_campaign(
+        campaign, redact_task_ids=redact_task_ids, research=research, crashes=crashes
+    )
+    return found.report, found.counts
+
+
+def verify_campaign(
+    campaign: Path,
+    *,
+    redact_task_ids: bool = False,
+    research: bool = False,
+    crashes: list[str] | None = None,
+) -> Verified:
     if campaign.is_symlink():
         raise ValueError("expected campaign directory")
     root = campaign.resolve(strict=True)
-    manifest: ManifestCheck | None = None
+    manifest = verify_manifest(root) if os.path.lexists(root / "manifest.json") else None
+    return _verify(root, manifest, redact_task_ids, research, crashes)
+
+
+def _earlier_part(
+    root: Path, manifest: ManifestCheck, redact_task_ids: bool
+) -> tuple[Continuation, Verified] | None:
+    """Verify the campaign that this one continues, and so the one before it (record 0046)."""
+    found = previous_part(manifest)
+    if found is None:
+        return None
+    link, check = found
+    earlier = _verify(root, check, redact_task_ids, False, None)
+    if not earlier.paused or earlier.in_ledger or earlier.report.rounds != link.rounds:
+        raise ValueError("the earlier part did not pause where this one goes on")
+    return link, earlier
+
+
+def _verify(
+    root: Path,
+    manifest: ManifestCheck | None,
+    redact_task_ids: bool,
+    research: bool,
+    crashes: list[str] | None,
+) -> Verified:
     provenance: dict[str, str] = {}
     read: Callable[[Path], bytes] = cache(_read_file)
-    if os.path.lexists(root / "manifest.json"):
-        manifest = verify_manifest(root)
+    link: Continuation | None = None
+    before: tuple[Part, ...] = ()
+    prior: Mapping[str, Fraction] = {}
+    if manifest:
         evidence = manifest.evidence
+        if found := _earlier_part(root, manifest, redact_task_ids):
+            link, before = found[0], found[1].parts
+            # A price in the last manifest could contradict the sealed one.
+            prior = found[1].manifest.costs if found[1].manifest else {}
 
         def read_verified(path: Path) -> bytes:
             try:
@@ -910,7 +1053,7 @@ def _verified_report(
             provenance=provenance,
             replay="Run `arci change-report .` to verify the discovery failure.",
         )
-        return report, ()
+        return Verified(report, (), manifest)
     plan = _object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
@@ -921,18 +1064,56 @@ def _verified_report(
             raise ValueError("low-disagreement requires sealed provenance")
         from arci.low_campaign import report as low_report
 
-        return low_report(
-            manifest, plan, lines, paths, completed, failure, coverage, provenance, redact_task_ids
+        return Verified(
+            *low_report(
+                manifest,
+                plan,
+                lines,
+                paths,
+                completed,
+                failure,
+                coverage,
+                provenance,
+                redact_task_ids,
+            ),
+            manifest,
+            plan,
         )
     rule, decision, original, history = _replay(
-        root, plan, completed, read, redact_task_ids=redact_task_ids, research=research
+        root,
+        plan,
+        completed,
+        read,
+        redact_task_ids=redact_task_ids,
+        research=research,
+        boundaries=[part.rounds for part in before],
     )
     if isinstance(rule, ChangeRule | IntervalRule | TunedRule) and (
         not manifest or not provenance or "budget" not in plan
     ):
         raise ValueError("incomplete version-2 campaign")
     rounds = decision.last_round_evaluated if decision else 0
-    spend = replay_spend(lines, plan, rounds, paths, manifest, failure) if manifest else None
+    if link and rounds < link.rounds:
+        raise ValueError("missing rounds of an earlier part")
+    spend = (
+        replay_spend(lines, plan, rounds, paths, manifest, failure, link, prior)
+        if manifest
+        else None
+    )
+    parts = (*before, Part(rounds, spend, manifest.digest)) if manifest and spend else ()
+
+    def verified(report: Report | IntervalReport, labels: Mapping[str, str]) -> Verified:
+        if link and isinstance(report, IntervalReport):
+            report = ContinuedIntervalReport(
+                **vars(replace(report, schema="arci-change-report/9")), parts=list(parts)
+            )
+        elif link and isinstance(report, Report):
+            report = ContinuedReport(
+                **vars(replace(report, schema="arci-change-report/8")), parts=list(parts)
+            )
+        counts = _task_counts(tasks, labels)
+        return Verified(report, counts, manifest, plan, rule, original, parts)
+
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
     early_stop = decision.stop_reason if isinstance(decision, TunedDecision) else None
@@ -1041,7 +1222,7 @@ def _verified_report(
             else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
             "in round order. Exclude discovery.",
         )
-        return interval_report, _task_counts(tasks, labels)
+        return verified(interval_report, labels)
     if isinstance(rule, TunedRule):
         if (
             not manifest
@@ -1116,7 +1297,7 @@ def _verified_report(
             provenance=provenance,
             replay="Run `python -m bench.research change-report .` to verify the campaign.",
         )
-        return tuned_report, _task_counts(tasks, labels)
+        return verified(tuned_report, labels)
     explanation = {
         Verdict.ERROR: (
             f"At round {rounds}, {sum(t.counts.errored for t in tasks)} errored pairs "
@@ -1185,7 +1366,7 @@ def _verified_report(
         else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
     )
-    return report, _task_counts(tasks, labels)
+    return verified(report, labels)
 
 
 def _task_counts(
@@ -1257,15 +1438,78 @@ def _warning(r: Report | IntervalReport, tasks: Sequence[TaskCounts]) -> list[st
     return ["", *warning_markdown(tasks, r.rounds, label=markdown_label)]
 
 
+def _next(
+    r: Report | IntervalReport,
+    tasks: Sequence[TaskCounts],
+    pause: Pause | None,
+    in_ledger: bool,
+    over: str,
+) -> list[str]:
+    """The next steps under the explanation (record 0046); never in the JSON."""
+    if isinstance(r, TunedReport | ShadowReport) or r.cap is None or in_ledger:
+        return []
+    critical: list[str] = []
+    floor = False
+    if isinstance(r, Report) and r.history:
+        last = r.history[-1]
+        critical = [task for task, c in last.critical_block.items() if c.crossed]
+        floor = "Floor BLOCK" in last.components and last.components["Floor BLOCK"].crossed
+    standing = Standing(
+        Verdict(r.verdict),
+        r.rounds,
+        r.cap,
+        tasks,
+        critical=critical,
+        floor=floor,
+        interval=isinstance(r, IntervalReport),
+        pause=pause,
+        over=over,
+        ci=any(key in r.provenance for key in CI_FIELDS),
+    )
+    return next_markdown(next_steps(standing, markdown_label))
+
+
+def _parts_table(parts: Sequence[Part], stop_reason: str) -> list[str]:
+    lines = [
+        "",
+        "### Parts",
+        "",
+        "This campaign was paused and continued. The launches, minutes, USD and caps above are "
+        "those of the last part. A reported cost source counts the launches of all parts. Every "
+        "part is verified.",
+        "",
+        "| Part | Rounds | Launches | Minutes | USD | Caps | Stop |",
+        "|---:|---|---:|---:|---:|---|---|",
+    ]
+    done = 0
+    for number, part in enumerate(parts, 1):
+        b = part.budget
+        rounds = f"{done + 1} to {part.rounds}" if part.rounds > done else "none"
+        caps = ", ".join(f"{k} = {v}" for k, v in b.caps.items()) or "none"
+        stop = stop_reason if number == len(parts) else f"budget ({', '.join(b.reasons)})"
+        lines.append(
+            f"| {number} | {rounds} | {b.launches} | {b.elapsed_minutes} | "
+            f"{'not reported' if b.cost_usd is None else b.cost_usd} | {caps} | {stop} |"
+        )
+        done = part.rounds
+    return lines
+
+
 def markdown(
     r: Report | IntervalReport,
     tasks: Sequence[TaskCounts] = (),
     crashes: Sequence[str] = (),
+    pause: Pause | None = None,
+    *,
+    in_ledger: bool = False,
+    over: str = "",
 ) -> str:
     """The report as Markdown. tasks, from verified_report, adds the per-task warning.
 
     crashes, from verified_report too, adds the warning of record 0041 under the explanation, where
-    a shortened pull request comment still shows it. The JSON report never holds either.
+    a shortened pull request comment still shows it. pause adds how to continue the campaign, and
+    over what an ERROR means for the campaign that this one continued. The JSON report never holds
+    any of them.
     """
     heading = f"## VERDICT: {r.verdict} (exit {r.exit_code})"
     if isinstance(r, TunedReport):
@@ -1285,6 +1529,7 @@ def markdown(
         else r.explanation,
         "",
         *crashes,
+        *_next(r, tasks, pause, in_ledger, over),
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
         "|---:|---:|---:|---:|---|",
         f"| {r.baseline_passes} | {r.candidate_passes} | {r.pairs} | "
@@ -1328,8 +1573,11 @@ def markdown(
             lines.append("Admission estimates (USD): " + ", ".join(b.admission_estimates_usd) + ".")
         if b.reasons:
             lines.append("Exhausted: " + ", ".join(b.reasons) + ".")
-    for field, launches in r.cost_fields.items():
-        lines.append(f"Reported cost source: `{field}` ({launches} launches).")
+    for source, launches in r.cost_fields.items():
+        which = " in all parts" if isinstance(r, ContinuedReport | ContinuedIntervalReport) else ""
+        lines.append(f"Reported cost source: `{source}` ({launches} launches{which}).")
+    if isinstance(r, ContinuedReport | ContinuedIntervalReport):
+        lines.extend(_parts_table(r.parts, r.stop_reason))
     lines += ["", "### Evidence by round", ""]
     if isinstance(r, IntervalReport):
         lines.extend(_interval_evidence(r))
@@ -1435,10 +1683,22 @@ def change_report(
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
         crashes: list[str] = []
-        report, tasks = verified_report(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
+        found = verify_campaign(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
+        report = found.report
+
+        def rendered() -> str:
+            return markdown(
+                report,
+                found.counts,
+                crashes,
+                found.pause(),
+                in_ledger=found.in_ledger,
+                over=found.over,
+            )
+
         for path in paths:
             content = (
-                markdown(report, tasks, crashes)
+                rendered()
                 if path == markdown_path
                 else json.dumps(asdict(report), indent=2)
                 .replace("&", "\\u0026")
@@ -1458,7 +1718,7 @@ def change_report(
                 finally:
                     tmp.unlink(missing_ok=True)
         if not paths:
-            sys.stdout.write(markdown(report, tasks, crashes))
+            sys.stdout.write(rendered())
             sys.stdout.flush()
         return report.exit_code
     except BrokenPipeError:

@@ -13,7 +13,13 @@ from arci import __version__
 CI_FIELDS = ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")
 
 
-def capture_git(cwd: Path) -> dict[str, object] | None:
+def capture_git(cwd: Path, ignore: Sequence[Path] = ()) -> dict[str, object] | None:
+    """The commit of cwd and whether it has changes.
+
+    Untracked files below an ignored directory are no changes. A continued campaign ignores the
+    campaign directories, which ARCI itself wrote (record 0046).
+    """
+
     def git(*args: str) -> str:
         return subprocess.run(
             ["git", "--no-optional-locks", *args],
@@ -24,8 +30,21 @@ def capture_git(cwd: Path) -> dict[str, object] | None:
             errors="replace",
         ).stdout.strip()
 
+    def untracked_only_in(folders: Sequence[Path]) -> bool:
+        top = Path(git("rev-parse", "--show-toplevel")).resolve()
+        for entry in git("status", "--porcelain", "-z", "--untracked-files=all").split("\0"):
+            if entry and not (
+                entry.startswith("?? ")
+                and any((top / entry[3:]).is_relative_to(folder) for folder in folders)
+            ):
+                return False
+        return True
+
     try:
         commit = git("rev-parse", "--verify", "HEAD")
+        if ignore:
+            clean = untracked_only_in([folder.resolve() for folder in ignore])
+            return {"commit": commit, "dirty": not clean}
         return {
             "commit": commit,
             "dirty": bool(git("status", "--porcelain", "--untracked-files=normal")),

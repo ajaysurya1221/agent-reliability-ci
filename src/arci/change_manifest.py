@@ -8,13 +8,14 @@ import os
 import re
 import shutil
 import stat
-from collections.abc import Generator, Iterator
+from collections.abc import Generator, Iterable, Iterator, Mapping
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from io import BufferedReader
 from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile
+from typing import cast
 
 from arci.hashing import hash_bytes
 from arci.importers import loads_json
@@ -28,10 +29,28 @@ class ManifestCheck:
     cost_fields: dict[str, int]
     costs: dict[str, Fraction]
     evidence: dict[str, bytes]
+    raw: bytes = b""
+    # Every inventoried file, launch output included, as (size, sha256).
+    files: dict[str, tuple[int, str]] = field(default_factory=dict[str, tuple[int, str]])
+    missing: frozenset[str] = frozenset()  # launch output that was left out of the directory
+
+    @property
+    def digest(self) -> str:
+        return hash_bytes(self.raw)
+
+
+# Record 0046: a continued campaign keeps these files of each part before the last one.
+CONTINUED = "continued.json"
+EARLIER = re.compile(
+    r"earlier-([0-9]{3,})/(manifest\.json|verdict\.txt|provenance\.json|continued\.json)"
+)
+REGISTRATION = ("rule.yaml", "rule.sha256", "plan.json")
 
 
 def _kind(name: str) -> str:
-    if name in {"rule.yaml", "rule.sha256", "plan.json", "verdict.txt", "provenance.json"}:
+    if name in {*REGISTRATION, "verdict.txt", "provenance.json", CONTINUED}:
+        return "evidence"
+    if EARLIER.fullmatch(name):
         return "evidence"
     if re.fullmatch(
         r"(?:round-[0-9]+|discovery)/(?:(?:baseline|candidate)\.(?:snapshot\.(?:xml|csv|jsonl)|exit)|decision\.json|launch-failure\.json)",
@@ -103,7 +122,7 @@ def _campaign_reports_cost(campaign: Path) -> bool:
             return False
 
 
-_EXPORT = re.compile(r"(?:discovery|round-[0-9]+)/(?:baseline|candidate)\.json")
+EXPORT = re.compile(r"(?:discovery|round-[0-9]+)/(?:baseline|candidate)\.json")
 
 
 def _metadata(name: str, size: int, digest: str) -> dict[str, object]:
@@ -112,7 +131,7 @@ def _metadata(name: str, size: int, digest: str) -> dict[str, object]:
 
 def _entry(campaign: Path, name: str, reports_cost: bool) -> dict[str, object]:
     with _open_file(campaign, name) as stream:
-        if reports_cost and _EXPORT.fullmatch(name):
+        if reports_cost and EXPORT.fullmatch(name):
             raw = stream.read()
             entry = _metadata(name, len(raw), hash_bytes(raw))
             if cost := reported_cost(raw):
@@ -155,60 +174,60 @@ def write_manifest(campaign: Path, *, verdict_line: str, stop_reason: str) -> st
     return hash_bytes(raw)
 
 
-def verify_manifest(campaign: Path, expected_sha256: str | None = None) -> ManifestCheck:
-    with _open_file(campaign, "manifest.json") as stream:
-        raw = stream.read()
-    digest = hash_bytes(raw)
-    if expected_sha256 is not None and digest != expected_sha256:
-        raise ValueError("manifest digest mismatch")
+def _inventory(raw: bytes) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
+    """Validate a manifest by itself: its schema, conclusion, names, kinds and file metadata."""
     doc = loads_json(raw.decode())
     if (
         not isinstance(doc, dict)
         or doc.get("schema") != "arci-change-manifest/1"
-        or not isinstance(doc.get("files"), list)
+        or not isinstance(files := doc.get("files"), list)
     ):
         raise ValueError("invalid campaign manifest")
-    seen: set[str] = set()
-    evidence: dict[str, bytes] = {}
-    outputs: list[tuple[str, dict[str, object]]] = []
-    present = set(_names(campaign)) - {"manifest.json"}
-    for entry in doc["files"]:
+    entries: dict[str, dict[str, object]] = {}
+    for entry in files:
         if not isinstance(entry, dict) or not isinstance(name := entry.get("path"), str):
             raise ValueError("invalid manifest entry")
         _parts(name)
-        if name in seen or name == "manifest.json" or entry.get("kind") != _kind(name):
+        if name in entries or name == "manifest.json" or entry.get("kind") != _kind(name):
             raise ValueError("invalid manifest inventory")
-        seen.add(name)
         if (
-            type(entry.get("size")) is not int
-            or entry["size"] < 0
+            type(size := entry.get("size")) is not int
+            or size < 0
             or not re.fullmatch("[a-f0-9]{64}", str(entry.get("sha256")))
         ):
             raise ValueError("invalid manifest file metadata")
-        if _kind(name) == "launch-output":
-            outputs.append((name, entry))
-            continue
-        with _open_file(campaign, name) as stream:
-            data = stream.read()
-        if name == "verdict.txt":
-            footer = (digest + "\n").encode()
-            if not data.endswith(b"\n" + footer):
-                raise ValueError("missing manifest digest line")
-            data = data[: -len(footer)]
-        if _metadata(name, len(data), hash_bytes(data)) != entry:
-            raise ValueError("campaign file differs from manifest")
-        evidence[name] = data
-    if present - seen or "verdict.txt" not in evidence:
-        raise ValueError("incomplete manifest inventory")
+        entries[name] = entry
+    if not isinstance(doc.get("verdict_line"), str) or not isinstance(doc.get("stop_reason"), str):
+        raise ValueError("invalid manifest conclusion")
+    return doc, entries
+
+
+def _files(entries: Mapping[str, Mapping[str, object]]) -> dict[str, tuple[int, str]]:
+    return {name: (cast(int, e["size"]), str(e["sha256"])) for name, e in entries.items()}
+
+
+def _transcript(data: bytes, digest: str) -> bytes:
+    """verdict.txt without its footer, the digest of the manifest that covers it."""
+    footer = (digest + "\n").encode()
+    if not data.endswith(b"\n" + footer):
+        raise ValueError("missing manifest digest line")
+    return data[: -len(footer)]
+
+
+def _recorded_costs(
+    entries: Mapping[str, Mapping[str, object]], evidence: Mapping[str, bytes]
+) -> tuple[dict[str, int], dict[str, Fraction]]:
     reports_cost = _reports_cost(evidence.get("plan.json", evidence.get("provenance.json", b"{}")))
     cost_fields: dict[str, int] = {}
     costs: dict[str, Fraction] = {}
-    for name, entry in outputs:
+    for name, entry in entries.items():
+        if _kind(name) != "launch-output":
+            continue
         field = entry.get("cost_field")
         if field is not None:
             if (
                 not reports_cost
-                or not _EXPORT.fullmatch(name)
+                or not EXPORT.fullmatch(name)
                 or not isinstance(field, str)
                 or field not in ("costUsd", "runs[].costUsd")
             ):
@@ -223,6 +242,35 @@ def verify_manifest(campaign: Path, expected_sha256: str | None = None) -> Manif
             ):
                 raise ValueError("invalid launch cost")
             costs[name] = Fraction(amount)
+    return cost_fields, costs
+
+
+def verify_manifest(campaign: Path, expected_sha256: str | None = None) -> ManifestCheck:
+    with _open_file(campaign, "manifest.json") as stream:
+        raw = stream.read()
+    digest = hash_bytes(raw)
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError("manifest digest mismatch")
+    doc, entries = _inventory(raw)
+    present = set(_names(campaign)) - {"manifest.json"}
+    evidence: dict[str, bytes] = {}
+    for name, entry in entries.items():
+        if _kind(name) == "launch-output":
+            continue
+        with _open_file(campaign, name) as stream:
+            data = stream.read()
+        if name == "verdict.txt":
+            data = _transcript(data, digest)
+        if _metadata(name, len(data), hash_bytes(data)) != entry:
+            raise ValueError("campaign file differs from manifest")
+        evidence[name] = data
+    if present - entries.keys() or "verdict.txt" not in evidence:
+        raise ValueError("incomplete manifest inventory")
+    cost_fields, costs = _recorded_costs(entries, evidence)
+    reports_cost = _reports_cost(evidence.get("plan.json", evidence.get("provenance.json", b"{}")))
+    for name, entry in entries.items():
+        if _kind(name) != "launch-output":
+            continue
         if name not in present:
             if (campaign / name).exists():
                 raise ValueError("launch output replaced by a directory")
@@ -230,13 +278,237 @@ def verify_manifest(campaign: Path, expected_sha256: str | None = None) -> Manif
         actual = _entry(campaign, name, reports_cost)
         # Older inventories retained only the cost source. Recover the amount
         # from the verified export when the artifact includes it.
-        if amount is None and "cost_usd" in actual:
+        if entry.get("cost_usd") is None and "cost_usd" in actual:
             costs[name] = Fraction(str(actual.pop("cost_usd")))
         if actual != entry:
             raise ValueError("campaign file differs from manifest")
-    if not isinstance(doc.get("verdict_line"), str) or not isinstance(doc.get("stop_reason"), str):
-        raise ValueError("invalid manifest conclusion")
-    return ManifestCheck(doc["verdict_line"], doc["stop_reason"], cost_fields, costs, evidence)
+    return ManifestCheck(
+        str(doc["verdict_line"]),
+        str(doc["stop_reason"]),
+        cost_fields,
+        costs,
+        evidence,
+        raw,
+        _files(entries),
+        frozenset(entries.keys() - present),
+    )
+
+
+def conclusion(campaign: Path) -> tuple[str, str]:
+    """The verdict line and stop reason that a manifest gives, before anything is verified."""
+    with _open_file(campaign, "manifest.json") as stream:
+        doc, _ = _inventory(stream.read())
+    return str(doc["verdict_line"]), str(doc["stop_reason"])
+
+
+def read_unverified(campaign: Path, name: str) -> str:
+    """A text file before anything is verified, or "" when it cannot be read."""
+    try:
+        with _open_file(campaign, name) as stream:
+            return stream.read().decode()
+    except (OSError, ValueError):
+        return ""
+
+
+def registered_plan(campaign: Path) -> dict[str, object] | None:
+    """plan.json before anything is verified, or None when it cannot be read."""
+    try:
+        plan = loads_json(read_unverified(campaign, "plan.json"))
+    except (ValueError, RecursionError):
+        return None
+    return cast("dict[str, object]", plan) if isinstance(plan, dict) else None
+
+
+@dataclass(frozen=True)
+class Continuation:
+    """What continued.json says about the part of a campaign that it belongs to."""
+
+    manifest_sha256: str
+    rounds: int
+    budget: dict[str, str]
+
+    def encode(self) -> str:
+        return json.dumps({"schema": "arci-continuation/1", **vars(self)}, indent=2) + "\n"
+
+    @staticmethod
+    def decode(data: bytes) -> Continuation:
+        doc = loads_json(data.decode())
+        if not isinstance(doc, dict) or set(doc) != {
+            "schema",
+            "manifest_sha256",
+            "rounds",
+            "budget",
+        }:
+            raise ValueError("invalid continuation record")
+        digest, rounds, budget = doc["manifest_sha256"], doc["rounds"], doc["budget"]
+        if (
+            doc["schema"] != "arci-continuation/1"
+            or not isinstance(digest, str)
+            or type(rounds) is not int
+            or rounds < 1
+            or not isinstance(budget, dict)
+            or not all(isinstance(value, str) for value in budget.values())
+        ):
+            raise ValueError("invalid continuation record")
+        return Continuation(digest, rounds, cast("dict[str, str]", budget))
+
+
+_RESERVED = re.compile(r"earlier-[0-9]+(/|$)")
+
+
+def carried(name: str, rounds: int) -> bool:
+    """Whether a file belongs to the registration, discovery or the first rounds."""
+    if name in REGISTRATION:
+        return True
+    folder, _, leaf = name.partition("/")
+    match = re.fullmatch(r"round-([0-9]+)", folder)
+    return bool(leaf) and (folder == "discovery" or bool(match and 1 <= int(match[1]) <= rounds))
+
+
+def earlier_parts(names: Iterable[str]) -> int:
+    """Count the earlier-NNN folders of a continued campaign and check what they hold."""
+    held: dict[int, set[str]] = {}
+    others: set[str] = set()
+    for name in names:
+        if match := EARLIER.fullmatch(name):
+            held.setdefault(int(match[1]), set()).add(match[2])
+            if f"earlier-{int(match[1]):03d}" != name.partition("/")[0]:
+                raise ValueError("invalid earlier part")
+        elif _RESERVED.match(name):
+            raise ValueError(f"unexpected file in an earlier part: {name}")
+        else:
+            others.add(name)
+    count = len(held)
+    first = {"manifest.json", "verdict.txt", "provenance.json"}
+    if (
+        held.keys() != set(range(1, count + 1))
+        or any(held[n] != first | ({CONTINUED} if n > 1 else set[str]()) for n in held)
+        or (CONTINUED in others) != bool(count)
+    ):
+        raise ValueError("incomplete earlier parts")
+    return count
+
+
+def previous_part(check: ManifestCheck) -> tuple[Continuation, ManifestCheck] | None:
+    """Rebuild the verified inventory of the campaign that this one continues (record 0046).
+
+    Every byte comes from check, which has verified it. The result passes the same full report
+    check as a campaign directory, and may itself be a continued campaign.
+    """
+    count = earlier_parts(check.files)
+    if not count:
+        return None
+    link = Continuation.decode(check.evidence[CONTINUED])
+    folder = f"earlier-{count:03d}/"
+    raw = check.evidence[folder + "manifest.json"]
+    if hash_bytes(raw) != link.manifest_sha256:
+        raise ValueError("continued manifest digest mismatch")
+    doc, entries = _inventory(raw)
+    files = _files(entries)
+    own = {"provenance.json"} | ({CONTINUED} if count > 1 else set[str]())
+    evidence: dict[str, bytes] = {}
+    for name, (size, digest) in files.items():
+        if _kind(name) == "launch-output":
+            continue
+        if name == "verdict.txt":
+            data = _transcript(check.evidence[folder + name], link.manifest_sha256)
+        elif name in own:
+            data = check.evidence[folder + name]
+        elif carried(name, link.rounds) or EARLIER.fullmatch(name):
+            data = check.evidence.get(name)
+        else:
+            raise ValueError("unexpected evidence in an earlier part")
+        if data is None or (len(data), hash_bytes(data)) != (size, digest):
+            raise ValueError(f"earlier part differs from its manifest: {name}")
+        evidence[name] = data
+    kept = {
+        name: entry
+        for name, entry in check.files.items()
+        if carried(name, link.rounds) or (EARLIER.fullmatch(name) and not name.startswith(folder))
+    }
+    if not {"verdict.txt", *own} <= evidence.keys():
+        raise ValueError("earlier part differs from its manifest")
+    if changed := sorted(name for name, entry in kept.items() if files.get(name) != entry):
+        raise ValueError(f"earlier part differs from its manifest: {changed[0]}")
+    cost_fields, costs = _recorded_costs(entries, evidence)
+    # An older inventory without amounts: the outer one has read them from the exports.
+    for name, amount in check.costs.items():
+        if carried(name, link.rounds):
+            costs.setdefault(name, amount)
+    return link, ManifestCheck(
+        str(doc["verdict_line"]), str(doc["stop_reason"]), cost_fields, costs, evidence, raw, files
+    )
+
+
+_NEW = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+
+
+def verify_copy(campaign: Path, rounds: int) -> None:
+    """Check what an unfinished continued campaign took over against the earlier manifest."""
+    evidence: dict[str, bytes] = {}
+    files: dict[str, tuple[int, str]] = {}
+    for name in _names(campaign):
+        if name in ("verdict.txt", "provenance.json"):
+            continue
+        if _kind(name) == "evidence":
+            with _open_file(campaign, name) as stream:
+                evidence[name] = stream.read()
+            files[name] = len(evidence[name]), hash_bytes(evidence[name])
+        elif carried(name, rounds) or _RESERVED.match(name):
+            with _open_file(campaign, name) as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                files[name] = os.fstat(stream.fileno()).st_size, digest
+    if previous_part(ManifestCheck("", "", {}, {}, evidence, files=files)) is None:
+        raise ValueError("incomplete earlier parts")
+
+
+def copy_campaign(source: Path, check: ManifestCheck, rounds: int, root: Path) -> None:
+    """Write the part of a verified campaign that a continued one takes over.
+
+    Evidence is written from the verified bytes. Launch output is copied when it is there and
+    must match its recorded size and digest.
+    """
+    for name, (size, digest) in check.files.items():
+        if not carried(name, rounds):
+            continue
+        if name in check.missing:
+            continue
+        target = root / name
+        # A folder is as private as the one it is copied from, and so is what it holds.
+        for folder in reversed(PurePosixPath(name).parents[:-1]):
+            if not (root / folder).is_dir():
+                mode = stat.S_IMODE((source / folder).lstat().st_mode)
+                (root / folder).mkdir(mode & 0o777 | 0o700)
+        if name in check.evidence:
+            # A snapshot is as private as the one it is copied from.
+            mode = 0o600 if ".snapshot." in name else 0o666
+            with os.fdopen(os.open(target, _NEW, mode), "wb") as out:
+                out.write(check.evidence[name])
+            continue
+        with _open_file(source, name) as stream:
+            # The copy is as private as the original.
+            mode = stat.S_IMODE(os.fstat(stream.fileno()).st_mode) & 0o666
+            with os.fdopen(os.open(target, _NEW, mode), "wb") as out:
+                shutil.copyfileobj(stream, out)
+        with target.open("rb") as copy:
+            if (
+                os.fstat(copy.fileno()).st_size != size
+                or hashlib.file_digest(copy, "sha256").hexdigest() != digest
+            ):
+                raise ValueError(f"campaign file changed while it was copied: {name}")
+
+
+def earlier_files(check: ManifestCheck) -> dict[str, bytes]:
+    """The earlier-NNN files that a campaign continuing this one holds."""
+    count = earlier_parts(check.files)
+    files = {name: data for name, data in check.evidence.items() if EARLIER.fullmatch(name)}
+    folder = f"earlier-{count + 1:03d}/"
+    files[folder + "manifest.json"] = check.raw
+    files[folder + "verdict.txt"] = check.evidence["verdict.txt"] + (check.digest + "\n").encode()
+    files[folder + "provenance.json"] = check.evidence["provenance.json"]
+    if count:
+        files[folder + CONTINUED] = check.evidence[CONTINUED]
+    return files
 
 
 def stage_evidence(campaign: Path, destination: Path, *, include_launch_output: bool) -> None:

@@ -33,16 +33,20 @@ class BudgetTracker:
         clock: Callable[[], float] = time.monotonic,
         *,
         before_launch: Callable[[], None] | None = None,
+        largest: Fraction | None = None,
+        begun: float | None = None,
     ):
+        # Record 0046: a continued campaign estimates from the launches of its earlier parts too,
+        # and its time runs from the start of the command, before those parts are verified.
         self.opening: Opening | None = None
         self.budget = budget
         self._before_launch = before_launch
         self._clock = clock
-        self._start: Fraction | None = None
+        self._start = None if begun is None else Fraction(str(begun))
         self._launches = 0
         self._spent = Fraction(0)
         self._priced = 0
-        self._largest = Fraction(0)
+        self._largest = largest or Fraction(0)
         self._estimates: list[str] = []
         self._reasons: tuple[str, ...] = ()
 
@@ -64,6 +68,11 @@ class BudgetTracker:
     def launches(self) -> int:
         """Count attempts without sampling the clock, including failure before discovery."""
         return self._launches
+
+    @property
+    def largest(self) -> Fraction:
+        """The most expensive launch so far, those of earlier parts included."""
+        return self._largest
 
     @property
     def reasons(self) -> tuple[str, ...]:
