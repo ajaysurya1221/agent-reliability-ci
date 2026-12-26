@@ -159,11 +159,11 @@ The rule was checked against [the scores of 16 July
 2026](https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0),
 saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). Each score was rebuilt
 from all runs of a submission. For 51 of the 75 submissions the rule gives exactly the score and the
-standard error of a row, or the score alone where the row has no standard error. The others are not
-on that leaderboard or have another score there. In 29 submissions the rule and "every missing grade
-is a fail" give different scores. The rule gives a shown score for 18 of them, the other way for
-none. I added this part on 26 December 2026. Before, this page said only that a benchmark can have
-its own rule. The current version of Terminal-Bench counts a run with an error as zero.
+standard error of a row. For 6 of them neither side has a standard error, so only the score is
+compared. The others fit no row. For 29 submissions the rule and "every missing grade is a fail"
+give different scores. With the rule 18 of these fit a row. The other way none does. I added this
+part on 26 December 2026. Before, this page said only that a benchmark can have its own rule. The
+current version of Terminal-Bench counts a run with an error as zero.
 
 ## What was seen before, and what changed on the way
 

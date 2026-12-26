@@ -161,7 +161,7 @@ export function missingGrades() {
   const board = [example.first, example.second].map(({name}, i) => {
     const runs = [...trials.get(name).values()].flat(), rebuilt = score(name, website);
     assert(Math.abs(rebuilt - listed[i]) < 1e-9, "The rule does not give the score that was shown");
-    return {listed:listed[i], fails:score(name, run => website(run) === "P" ? "P" : "F"), gaps:runs.filter(run => recorded(run) === "E").length,
+    return {listed:listed[i], fails:score(name, run => website(run) === "P" ? "P" : "F"), runs:runs.length, gaps:runs.filter(run => recorded(run) === "E").length,
       started:runs.filter(run => recorded(run) === "E" && run[5]).length};
   });
   return {saved, csv, example, board, sides, tests,
@@ -212,8 +212,8 @@ export function missingPage({saved, example, board, causes, sides, tests}, day) 
   assert(Math.abs(saved["over a tenth missing, runs without a grade"] / total - .47) < .01);
   const left = saved["website's rule, runs left out"], percent = value => (100 * value).toFixed(1) + "%";
   assert.equal(one(saved["website's rule, could be undone"], saved["website's rule, settled"]), "1 in 14");
-  assert.deepEqual([saved["website, submissions"], saved["website, shown score rebuilt"], saved["website, missing as a fail gives another score"],
-    saved["website, of these, shown score rebuilt"], saved["website, of these, shown score is missing as a fail"]], [75, 51, 29, 18, 0]);
+  assert.deepEqual([saved["website, submissions"], saved["website, shown score rebuilt"], saved["website, of these, no standard error"], saved["website, missing as a fail gives another score"],
+    saved["website, of these, shown score rebuilt"], saved["website, of these, shown score is missing as a fail"]], [75, 51, 6, 29, 18, 0]);
   assert(board[1].gaps === 163 && board[1].started === 0 && board[1].listed > board[0].listed && board[1].fails < board[0].fails);
   const row = (label, pairs, wins, lost) => `<tr><th scope="row">${label}</th><td>${n(pairs)}</td><td>${n(wins)}</td><td>${lost} (${one(lost, wins).replaceAll(" ", "&nbsp;")})</td></tr>`;
   const name = side => side.name.replaceAll("__", " · ");
@@ -276,7 +276,7 @@ ${key(saved)}
 </div></section>
 <section class="detail" id="crashed-runs">
 <div><h2>Should a crashed run count as a fail?</h2></div>
-<div><p>It depends on the cause. If the agent did not finish the task, count a fail. If the grader broke or a service was down, nobody knows the result. If you cannot tell which it was, show the score both ways. Keep every grade that was recorded, even after a timeout. And choose the rule before you see the scores.</p>
+<div><p>It depends on the cause. If the agent did not finish the task, count a fail. If the grader broke or a service was down, nobody knows the result. If you cannot tell which it was, show the score both ways. Keep a grade that the grader gave, even after a timeout. But look at the zeros: some programs write one when a run crashes. And choose the rule before you see the scores.</p>
 <p>Here, counting every gap as a fail keeps the winner in ${same} of the ${undone} pairs. The other ${undone - same} become “cannot tell”. However we fill the gaps, the other side never becomes the clear winner.</p>
 <h3>The error recorded for each of the ${total} gaps</h3>
 <div class="bars causes" role="group" aria-label="Recorded errors of the ${total} runs without a grade">
@@ -286,22 +286,22 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 <section class="detail" id="leaderboard">
 <div><h2>What does the leaderboard do?</h2></div>
 <div><p>It leaves most of these runs out. <a href="${rule}">The rule is in the public code of its website</a>. After an agent timeout, a grader timeout and three other errors, a run without a grade counts as a fail. After any other error, the run does not count at all. Of the ${total} gaps here, that makes ${total - left} fails and leaves out ${left}.</p>
-<p>With this rule, ${n(saved["website's rule, settled"])} of the ${n(saved.pairs)} pairs have a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14.</p>
-<p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. With every gap as a fail, they would have ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one would be slightly ahead. That does not make the leaderboard wrong. In all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded, so leaving them out can be fair. But the table does not show how many runs were left out.</p>
+<p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
+<p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. It uses all their runs, ${board[0].runs} and ${board[1].runs}. With every gap as a fail, these would give ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one would be slightly ahead. That does not make the leaderboard wrong. In all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded, so leaving them out can be fair. But the table does not show how many runs were left out.</p>
 <h3>How we checked the rule</h3>
-<p>We rebuilt the scores of all ${saved["website, submissions"]} public submissions from all their runs and compared them with that leaderboard. For ${saved["website, shown score rebuilt"]} submissions, the rule gives exactly the score and the standard error of one of its rows. For ${saved["website, missing as a fail gives another score"]} submissions, it matters whether you use this rule or count every gap as a fail. The rule gives a score from the leaderboard for ${saved["website, of these, shown score rebuilt"]} of them, the other way for none.</p>
-<p>The other ${saved["website, submissions"] - saved["website, shown score rebuilt"]} submissions are not on that leaderboard, or have another score there. <a href="${mixed}">Someone else found</a> that two of its rows mix the runs of two submissions.</p>
+<p>We rebuilt the scores of all ${saved["website, submissions"]} public submissions from all their runs and looked for each one on that leaderboard. With the rule, ${saved["website, shown score rebuilt"]} submissions fit a row exactly: the score and the standard error are the same. (For ${saved["website, of these, no standard error"]} of them, neither side has a standard error.) For ${saved["website, missing as a fail gives another score"]} submissions, the rule and “every gap is a fail” give different scores. With the rule, ${saved["website, of these, shown score rebuilt"]} of these fit a row. The other way, none does.</p>
+<p>The other ${saved["website, submissions"] - saved["website, shown score rebuilt"]} submissions fit no row. Two rows fit the runs of two submissions taken together, as <a href="${mixed}">someone else had found</a>.</p>
 <p>Version 2.0 is old and takes no new submissions. For the current version, <a href="${today}">the guide for submissions</a> says that a run with an error counts as zero and is not left out.</p>
 </div></section>
 <section class="detail" id="method">
 <div><h2>When is a win clear?</h2></div>
 <div><p>Every submission ran the same ${tests} tests, and we count the first five runs of each. Every test has the same weight. For each pair we take the average difference over the tests and its 95% range, also called a confidence interval. If the whole range lies on one side of zero, we call it a clear win. Others call it statistically significant.</p>
-<p>“Could be undone” means that the range reaches zero when we fill the gaps in the worst way for the winner. It does not mean that the win is wrong.</p>
+<p>“Could be undone” means that the range reaches zero when we fill the gaps in the worst way for the winner. It does not mean that the win is wrong. We do this for each pair on its own, so the ${undone} cases cannot all happen at once.</p>
 <ul>
 <li>The 95% is meant for one comparison, planned in advance, of tests that do not affect each other, in files that hide no failed run. We could not check the last two. Here it is a yardstick for ${n(saved.pairs)} pairs that share submissions, and we did not correct for their number.</li>
 <li>This is not a ranking of the agents. We ran none of them.</li>
 <li>If one side has no grade at all for a test, leaving out the gaps leaves out the test. That is at most ${saved["ignored, most tests left out"]} of the ${tests}. When we fill the gaps, all ${tests} count.</li>
-<li>Another 11 public submissions are left out. Three ran each test only once. In eight, the recorded version of at least one test differs from the usual one.</li>
+<li>Another 11 public submissions are left out. Three ran each test only once. In eight, the files of at least one test have another checksum, so it may not be the same test.</li>
 <li>We knew the 1&nbsp;in&nbsp;9 first. We added the 1&nbsp;in&nbsp;15, the 1&nbsp;in&nbsp;23, the ${saved["undone, other side could be ahead"]} and the count with gaps as fails later, and the 1&nbsp;in&nbsp;14 on 26 December 2026. Until then, this page said only that the leaderboard may have its own rule.</li>
 </ul></div></section>
 <section class="detail" id="your-results">
@@ -327,7 +327,7 @@ arci compare jobs/old jobs/new</code></pre>
 </div></section>
 <section class="detail" id="data">
 <div><h2>Count it again, or cite it</h2></div>
-<div><p>The grades come from the <a href="${dataset}">public Terminal-Bench 2.0 leaderboard</a> (Apache-2.0). Two programs count the pairs separately, one in Python and one in JavaScript, and this page is only built when they agree on every pair. To run the first one, clone <a href="${github}">the repository</a>, install it with <code>pip install .</code> and run:</p>
+<div><p>The grades come from the <a href="${dataset}">public Terminal-Bench 2.0 leaderboard</a> (Apache-2.0). Two programs count the pairs separately, one in Python and one in JavaScript, and this page is only built when they agree on every pair in the table and on the totals for the leaderboard’s rule. To run the first one, clone <a href="${github}">the repository</a>, install it with <code>pip install .</code> and run:</p>
 <pre class="wrap"><code>python -B research/compare-check/page.py count
 git diff --stat</code></pre>
 <p>If git prints nothing, you got the same counts. <a href="${github}/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions">The full report</a> also shows where <code>arci compare</code> fails.</p>

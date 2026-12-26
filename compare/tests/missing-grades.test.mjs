@@ -29,7 +29,7 @@ test("the downloaded pairs give every number on the page", () => {
   assert.equal(undone.filter(row => row[at("winner_gaps_counted_as_fails")] === row[at("winner_gaps_left_out")]).length, 122);
   assert(undone.every(row => ["cannot tell", row[at("winner_gaps_left_out")]].includes(row[at("winner_gaps_counted_as_fails")])));
   for (const text of ["146 of them", "1 in 15", "80 (1 in 15)", "34 (1 in 23)", "122 of the 146", "311 of the 659", "2.3%",
-    "183 fails and leaves out 476", "1,336 of the 2,016 pairs", "98 of them, 1 in 14", "have 43.2% and 57.3%", "have 42.5% and 41.5%", "For 51 submissions", "for 18 of them, the other way for none"]) assert(html.includes(text), text);
+    "183 fails and leaves out 476", "we count 1,336 pairs with a clear winner", "98 of them, 1 in 14", "have 43.2% and 57.3%", "445 and 496", "give 42.5% and 41.5%", "51 submissions fit a row exactly", "For 6 of them", "18 of these fit a row. The other way, none does", "the 146 cases cannot all happen at once"]) assert(html.includes(text), text);
   assert(html.includes(`<h1>${headline}</h1>`) && html.includes(`<title>${title}</title>`));
   assert(title.length <= 65 && description.length <= 160 && !/<script/.test(html));
   assert(!/\b(?:first|only) tool\b|guarantee|proves?\b/i.test(html.replace(/<style>[\s\S]*?<\/style>/, "")));
