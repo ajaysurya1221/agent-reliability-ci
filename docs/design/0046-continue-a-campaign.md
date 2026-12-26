@@ -49,7 +49,7 @@ summary record it as `max_launches`, as they do today.
 - A new campaign needs an explicit `--max-rounds` above N. A pause at the last registered round
   would leave nothing to continue.
 - It cannot be combined with `--max-launches` or `--ledger`. N is at least 1.
-- Like every budget option it registers the rule as `arci-change/2`. A command without any option
+- With the default rule it registers `arci-change/2`, like every budget option. The plain command
   registers `arci-outcomes/1`, which decides the same way. The launch order is drawn from the
   digest of the rule, so the two commands can run a round in a different order. A paused campaign
   and one that never pauses have the same order when they register the same rule.
@@ -77,12 +77,16 @@ no verdict and rounds left, and whose evidence verifies in full with the check t
 exit 3 before it creates a directory or starts a command, and gives the reason. The order below
 makes sure that the reason is the true one and not "does not verify":
 
-1. `DIR` is not a campaign directory, or it is a symbolic link. The current directory or the new
-   directory is `DIR` or lies inside it: a file written there would break the seal.
-2. It has no manifest: it had no budget and so no pause, or it did not finish.
-3. It reached a verdict, used all its registered rounds, ended in ERROR, was cancelled, holds only a
+1. `DIR` does not exist, is a symbolic link or is not a campaign directory. If it holds campaigns,
+   the reason says so. Or the current directory or the new directory is `DIR` or lies inside it: a
+   file written there would break the seal.
+2. It reached a verdict, used all its registered rounds, ended in ERROR, was cancelled, holds only a
    plan, or has no evaluated round. A launch that failed or was stopped belongs to a registered
-   round, and running that round again would replace it.
+   round, and running that round again would replace it. The plain command writes no
+   manifest, so there the reason comes from the transcript.
+3. It did not finish, so its manifest is missing. If it continued an earlier directory, this reason
+   and those for ERROR and a cancelled campaign also say whether that one can be continued again.
+   After a killed command ARCI cannot always tell, and then advises against it.
 4. It belongs to a research rule.
 5. Its evidence does not verify.
 6. It belongs to a launch ledger. No file says so, but the sealed snapshot paths of such a campaign
@@ -128,9 +132,9 @@ The new directory is complete. It can be verified, replayed and archived without
 
 - `rule.yaml`, `rule.sha256`, `plan.json`, `discovery/` and the finished `round-NNN/` folders are
   written from the bytes that were verified. Launch output in those folders is copied when it is
-  there and checked against its recorded digest on the way. The new rounds follow in `round-NNN/`
-  with the next numbers. Each new decision names the seal of the decision before it, also across
-  the pause.
+  there and checked against its recorded digest on the way. Launch output elsewhere in the old
+  directory stays behind, with a warning. The new rounds follow in `round-NNN/` with the
+  next numbers. Each new decision names the seal of the decision before it, also across the pause.
 - `earlier-001/` holds `manifest.json`, `verdict.txt` and `provenance.json` of the campaign that was
   continued. After a second pause `earlier-002/` holds those of the second one, together with its
   `continued.json`.
@@ -179,22 +183,28 @@ record, reason or JSON field holds them, and the only digest that covers them is
 
 - **Tasks.** For BLOCK, up to three tasks with their losses and wins: first a critical task that
   decided the BLOCK, then the largest net losses among tasks that lost at least two rounds. If there
-  are none, the line says so and points to the candidate results. For PASS and INCONCLUSIVE, only
-  tasks that the check of record 0038 flags. Naming the largest losses there would mislead: in two
-  identical versions some task nearly always has more losses than wins.
+  are none, the line says so and points to the candidate results. When the pass-rate floor blocked,
+  tasks that both versions fail count too, and they have no loss. So the text points to the
+  candidate results and does not say that the listed tasks come first. For PASS and INCONCLUSIVE,
+  only tasks that the check of record 0038 flags. Naming the largest losses there would mislead: in
+  two identical versions some task nearly always has more losses than wins.
 - **Paused.** For a campaign that can be continued: how far it got, the command with the same kind
   of budget as before, the launches that this can add, and that a directory is continued only once.
-  A cost cap below the estimate of one round is raised to that estimate, and the text says why. The
-  transcript has the full command with both directories. If `arci-changes/` is itself a campaign,
-  the command also names a new directory, because the default one would lie inside it. A path with a
-  character that a terminal cannot show is left out, and the command says `DIR`. The report never
-  prints a path (record 0026), so it says `DIR` too. For a run in GitHub Actions it says that the
-  Action cannot continue a campaign, and that a new job is a new comparison.
+  A cost cap below the estimate of one round is raised to that estimate, rounded up to a short
+  decimal, and the text says why. The transcript has the full command with both directories. If
+  `arci-changes/` is itself a campaign, the command also names a new directory, because the default
+  one would lie inside it. A path with a character that a terminal cannot show is left out, and the
+  command says `DIR`. The report never prints a path (record 0026), so it says `DIR` too. For a run
+  in GitHub Actions it says that the Action cannot continue a campaign, and that a new job is a new
+  comparison.
 - **At the cap.** That the registered rounds are used up and this is the answer, how a new
   comparison can register more rounds and pause on the way, and that each new comparison has its
   own chance of a wrong verdict and these add up. No `arci plan change` command is printed. For
   small suites it often cannot compute a larger cap, and most rules need rates that only the user
   can give.
+- **No round.** For a campaign whose budget ended before the first evaluated round: that there is
+  nothing to continue and a new comparison needs a larger budget. Without a round the report cannot
+  see that a campaign belongs to a ledger, so it gives this line there too.
 - **Over.** For a continued campaign that ends in ERROR or is cancelled. If one of its commands was
   started: that the campaign is over, and that continuing the earlier directory again would replace
   rounds. If none was, for example because the command was not found: that nothing is lost and the
@@ -209,10 +219,13 @@ every task name goes through the redaction and the escaping that its other names
 ## What this does not prevent
 
 - **Choosing between campaigns.** Pausing a campaign, leaving it because it looks bad and starting
-  another is starting again. Each start has its own chance. In the simulation above, registering 60
-  rounds, pausing after 4 and keeping only a campaign that looked good gave a wrong PASS in up to
-  5.6% of runs with up to five starts, and 20% with up to twenty (10,000 runs). Continue a
-  campaign or stop it. Do not pick among several.
+  another is starting again. Each start has its own chance. In a second simulation (20 tasks, 60
+  rounds, the default rule, a true loss exactly at the margin, 400,000 runs of each of three outcome
+  laws with a loss, tie and win chance of 10/90/0, 30/50/20 and 55/0/45 percent), one campaign gave
+  a wrong PASS in up to 1.5% of runs. Starting again until one passed gave it in up to 7% with five
+  starts and in up to 26% with twenty. Taking the verdict of the first campaign that still looked
+  good after 4 rounds gave up to 4% and 12%. This script is not kept either. Continue a campaign or
+  stop it. Do not pick among several.
 - Continuing the same directory twice and keeping the better result is the same thing. Two copies of
   a sealed directory look alike, so ARCI cannot see it.
 - Continuing the earlier directory again after a continued run ended in ERROR replaces rounds.

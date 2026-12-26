@@ -259,8 +259,10 @@ same: it holds at every round end up to the registered cap. Without `--pause-aft
 budget option the campaign runs on until it has a verdict or reaches the cap.
 
 - **It writes a new directory.** Choose it with `--out-dir`. The old one stays as it is. The new one
-  is complete, so you can move it, share it or continue it without the old one. Your commands must
-  not write into the folders of finished rounds: ARCI then ends the campaign with an ERROR.
+  is complete, so you can move it, share it or continue it without the old one. It takes over
+  `discovery/` and the finished rounds. Other files that a command left in the old directory stay
+  behind, with a warning. Your commands must not write into the folders that were taken over: ARCI
+  then ends the campaign with an ERROR.
 - **The settings come from the campaign**, with both commands. ARCI prints the commands before
   it starts one. Continue only a directory you trust, because its commands run with your
   permissions. The only other options are `--out-dir`, `--pause-after`, `--max-launches`,
@@ -280,9 +282,10 @@ budget option the campaign runs on until it has a verdict or reaches the cap.
   own](#tasks-that-got-worse-on-their-own) is made anew at every stop. Read the one of the last
   part, and do not add up the lists of several stops.
 - **Do not pick among campaigns.** Each new comparison has its own chance of a wrong verdict, and
-  these add up. In a simulation, keeping only the paused campaigns that looked good gave a wrong
-  PASS in up to 5.6% of runs with up to five starts, and in 20% with up to twenty. Continuing the
-  same directory twice and keeping the better result is the same mistake.
+  these add up. In a simulation of campaigns with 60 rounds and a true loss right at the margin, one
+  campaign gave a wrong PASS in up to 1.5% of runs. Starting again until one passed gave it in up to
+  7% with five starts, and in up to 26% with twenty. Continuing the same directory twice and keeping
+  the better result is the same mistake.
 
 A larger cap has a price. ARCI allows errors on 1% of the registered pairs, so it tolerates more
 of them. With `--rule interval` the same rounds also decide less: when all pairs tie on 20 tasks,

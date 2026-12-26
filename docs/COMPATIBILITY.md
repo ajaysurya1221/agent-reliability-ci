@@ -167,16 +167,17 @@ changes.
   `earlier-NNN/` to its directory, and its JSON report is `arci-change-report/8`, or
   `arci-change-report/9` for the interval rule. ARCI 3.13.0 and earlier refuse such a directory.
 - After BLOCK or INCONCLUSIVE, and after a PASS with flagged tasks, a campaign prints a few lines
-  after the pass counts that say what to do next: the tasks to look at, how to continue, or that the
-  cap was reached. They are on stdout, in `verdict.txt` and in the `arci change-report` Markdown.
+  after the pass counts that say what to do next: the tasks to look at, how to continue, that the
+  cap was reached, or that no round was evaluated. They are on stdout, in `verdict.txt` and in the
+  `arci change-report` Markdown.
   They are printed, not sealed. A campaign that is not continued keeps every other file, except the
-  digest of `verdict.txt` in `manifest.json`, and its JSON report.
+  size and digest of `verdict.txt` in `manifest.json`, and its JSON report.
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, where ARCI itself
   writes campaigns.
 - Campaigns of earlier releases still verify. One made by 3.5.0 or later that stopped on a budget
   after at least one evaluated round can be continued. The names `continued.json` and `earlier-`
-  with a number are now reserved at the top of a campaign directory. A campaign of any release whose
-  own command left a file under such a name there no longer verifies.
+  with a number are now reserved at the top of a campaign directory. A campaign of any release
+  that has a `manifest.json` and whose own command left a file under such a name no longer verifies.
 
 ## 3.13.0
 

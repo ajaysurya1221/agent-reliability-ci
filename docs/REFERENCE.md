@@ -166,7 +166,7 @@ To plot the limits, use the point strings, or halve the grid numbers and skip `-
 | `--pause-after N` | Stop after N rounds if there is no verdict. A new campaign needs a larger `--max-rounds`. With `--resume`, N counts only the new rounds, and `--max-rounds` is refused. It is recorded as `max_launches`: `1 + 2N` for a new campaign and `2N` for a continued one. Refused with `--max-launches` and `--ledger`. |
 | `--resume DIR` | Run the next registered rounds of the campaign in `DIR` and write a new directory. Takes only `--out-dir`, `--pause-after`, `--max-launches`, `--max-minutes` and `--max-cost-usd`. |
 
-A campaign that cannot be continued is refused with exit 3 and one line on stderr that starts with `Not continued:`. Nothing was started or written then.
+A campaign that cannot be continued is refused with exit 3 and two lines on stderr. The first starts with `Not continued:` and gives the reason. The second says that no command was started.
 
 The new directory holds everything a campaign holds, with the finished rounds, plus:
 

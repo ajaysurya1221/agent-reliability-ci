@@ -57,7 +57,7 @@ from arci.change_manifest import (
     verify_copy,
     write_manifest,
 )
-from arci.change_next import OVER, UNTOUCHED, Pause, Standing, next_steps
+from arci.change_next import NO_ROUND, OVER, UNTOUCHED, Pause, Standing, next_steps
 from arci.change_next import terminal as next_lines
 from arci.change_provenance import build_provenance, capture_git
 from arci.change_rule import (
@@ -1651,6 +1651,8 @@ def _evaluate(
             Verdict.ERROR: "error",
         }[decision.verdict]
     if decision is None:
+        if not isinstance(rule, TunedRule) and not in_ledger:
+            emit(NO_ROUND)
         emit("VERDICT: INCONCLUSIVE (exit 2)")
         _launch_record(campaign, emit)
         return 2

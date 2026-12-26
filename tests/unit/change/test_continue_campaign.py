@@ -21,13 +21,16 @@ import pytest
 from arci import __version__, change, change_resume
 from arci.change_manifest import CONTINUED, Continuation, previous_part, verify_manifest
 from arci.change_next import (
+    NO_ROUND,
     OVER,
     UNTOUCHED,
+    Pause,
     Standing,
     counted,
     next_steps,
     started_in,
     terminal,
+    usd,
 )
 from arci.change_provenance import capture_git
 from arci.change_report import (
@@ -273,7 +276,11 @@ def paused(tmp_path: Path) -> Path:
     [
         (("--max-rounds", "9", *V2), "pass", "pass", 0, "already has a verdict"),
         (("--max-rounds", "4", *V2), "pass", "lose2", 2, "used all its registered rounds"),
-        (("--max-rounds", "4"), "pass", "lose2", 2, "ran without a budget"),
+        # The same reasons without a budget option, which leaves no manifest.
+        (("--max-rounds", "20"), "pass", "pass", 0, "already has a verdict"),
+        (("--max-rounds", "4"), "pass", "lose2", 2, "used all its registered rounds"),
+        (("--max-rounds", "9"), "exit7", "exit7", 3, "ended in ERROR"),
+        (("--max-rounds", "9", "--plan-only"), "pass", "pass", 0, "only a plan"),
         (("--max-rounds", "9", *V2), "exit7", "exit7", 3, "ended in ERROR"),
         (("--max-rounds", "9", *V2, "--plan-only"), "pass", "pass", 0, "only a plan"),
         (("--max-rounds", "9", "--max-launches", "1"), "pass", "pass", 2, "no evaluated round"),
@@ -294,20 +301,52 @@ def test_a_finished_campaign_is_refused(
 
 
 def test_other_directories_are_refused(tmp_path: Path, paused: Path, capsys: Capture) -> None:
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    assert go_on(paused, loop / "next") == 3
+    loop.unlink()
     empty = tmp_path / "empty"
     empty.mkdir()
-    for missing in (tmp_path / "missing", empty, paused / "plan.json"):
-        assert "not a campaign directory" in refusal(missing, tmp_path / "next", capsys)
+    assert "no such directory" in refusal(tmp_path / "missing", tmp_path / "next", capsys)
+    for other in (empty, paused / "plan.json"):
+        assert refusal(other, tmp_path / "next", capsys) == "this is not a campaign directory"
+    # The folder of the campaigns, which is also the current directory.
+    assert "It holds campaigns" in refusal(tmp_path, tmp_path / "next", capsys)
     (paused / "manifest.json").unlink()
     assert "did not finish" in refusal(paused, tmp_path / "next", capsys)
     (paused / "manifest.json").write_text("{}")
     assert "manifest cannot be read" in refusal(paused, tmp_path / "next", capsys)
+    (paused / "manifest.json").write_text("[" * 200_000)
+    assert "manifest cannot be read" in refusal(paused, tmp_path / "next", capsys)
     link = tmp_path / "link"
     link.symlink_to(paused, target_is_directory=True)
     assert "a symbolic link" in refusal(link, tmp_path / "next", capsys)
-    loop = tmp_path / "loop"
-    loop.symlink_to(loop)
-    assert go_on(paused, loop / "next") == 3
+
+
+@pytest.mark.parametrize(
+    ("options", "line"),
+    [(("--pause-after", "1"), "may have run"), (("--max-minutes", "1/1000000000"), UNTOUCHED)],
+)
+def test_without_a_manifest_the_folders_say_what_ran(
+    tmp_path: Path, paused: Path, capsys: Capture, options: tuple[str, ...], line: str
+) -> None:
+    """What a killed command leaves: no manifest and no last line about the earlier directory."""
+    killed = tmp_path / "killed"
+    assert go_on(paused, killed, *options) == 2
+    (killed / "manifest.json").unlink()
+    reason = refusal(killed, tmp_path / "next", capsys)
+    assert reason.startswith("it did not finish: its manifest is missing. ") and line in reason
+
+
+def test_a_command_that_quotes_the_advice(tmp_path: Path, capsys: Capture) -> None:
+    """Only a whole line of the transcript counts, not a command that it repeats."""
+    one, two = tmp_path / "one", tmp_path / "two"
+    cmds = [command(mode, 20, UNTOUCHED) for mode in ("pass", "exit7")]
+    options = ("--format", "csv", "--max-rounds", "9", "--pause-after", "1", "--out-dir", str(one))
+    assert main(["check-change", "--baseline", cmds[0], "--candidate", cmds[1], *options]) == 2
+    assert go_on(one, two) == 3
+    reason = refusal(two, tmp_path / "next", capsys)
+    assert OVER in reason and UNTOUCHED not in reason
 
 
 def test_a_place_inside_the_campaign_is_refused(
@@ -379,7 +418,7 @@ def test_a_ledger_campaign_is_refused(tmp_path: Path, capsys: Capture) -> None:
         (("--pause-after", "0"), "at least 1"),
         (("--pause-after", "1", "--max-launches", "2"), "use one of them"),
         (("--max-launches", "1"), "at least 2"),
-        (("--max-launches", "0"), "not valid"),
+        (("--max-launches", "0"), "at least 2"),
         (("--max-minutes", "0"), "allows no round"),
         (("--max-minutes", "1/0"), "not valid"),
         (("--max-minutes", "-1"), "not valid"),
@@ -918,6 +957,8 @@ def test_a_command_that_cannot_start_loses_nothing(tmp_path: Path, capsys: Captu
     assert main(["change-report", str(two)]) == 3
     out = capsys.readouterr().out
     assert UNTOUCHED in out and OVER not in out
+    reason = refusal(two, tmp_path / "no", capsys)
+    assert "ended in ERROR" in reason and UNTOUCHED in reason and OVER not in reason
     tool.write_text(launcher)
     tool.chmod(0o755)
     assert go_on(one, three, "--pause-after", "1") == 2
@@ -963,14 +1004,23 @@ def test_a_full_disk_does_not_hide_what_to_do(
     assert full and (UNTOUCHED if "continues" in full_from else OVER) in said
 
 
-def test_a_command_that_changes_a_finished_round(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [
+        ("baseline.stdout", "earlier part differs from its manifest: round-001/baseline.stdout"),
+        ("baseline.exit", "earlier part differs from its manifest: round-001/baseline.exit"),
+        ("notes.txt", "earlier part differs from its manifest: round-001/notes.txt"),
+        ("../earlier-001/notes.txt", "unexpected file in an earlier part: earlier-001/notes.txt"),
+    ],
+)
+def test_a_command_that_changes_a_finished_round(tmp_path: Path, name: str, message: str) -> None:
     """The report would refuse that campaign, so it must not end with a verdict."""
     one, two = tmp_path / "one", tmp_path / "two"
     options = ("--max-rounds", "9", "--pause-after", "1")
-    assert start(one, *options, b="overwrite-baseline.stdout") == 2
+    assert start(one, *options, b=f"overwrite-{name}") == 2
     assert go_on(one, two) == 3
     text = (two / "verdict.txt").read_text()
-    assert "earlier part differs from its manifest: round-001/baseline.stdout" in text
+    assert message in text
     assert OVER in text and "VERDICT: PASS" not in text
     # It stops in that round. Further launches could not help any more.
     assert (two / "round-002").exists() and not (two / "round-003").exists()
@@ -1060,7 +1110,7 @@ def test_modes_and_pipes(tmp_path: Path, paused: Path, capsys: Capture) -> None:
         copied = (tmp_path / "next" / name).stat().st_mode
         assert copied & 0o777 == (paused / name).stat().st_mode & 0o777, name
     # A pipe in place of a file is refused and never waited for.
-    for name in ("plan.json", "manifest.json"):
+    for name in ("verdict.txt", "plan.json", "manifest.json"):
         (paused / name).unlink()
         os.mkfifo(paused / name)
         capsys.readouterr()
@@ -1366,6 +1416,41 @@ def test_a_block_speaks_of_other_tasks_only_if_there_are_some(tasks: int, last: 
     assert terminal(next_steps(Standing(Verdict.BLOCK, 7, 20, counts), str))[-1] == last
 
 
+def test_a_block_by_the_floor_alone() -> None:
+    """A task that both versions fail has no loss, so the losses do not say where to look first."""
+    standing = Standing(Verdict.BLOCK, 2, 20, [("t0", 0, 0), ("t1", 2, 0)], floor=True)
+    first, second, *_ = terminal(next_steps(standing, str))
+    assert "below your floor" in first and first.endswith("of each round show them.")
+    assert second == "These tasks lost against the old version:"
+
+
+def test_no_evaluated_round(tmp_path: Path, capsys: Capture) -> None:
+    root = tmp_path / "campaign"
+    assert start(root, "--max-rounds", "9", "--max-launches", "2") == 2
+    for shown in steps(root, capsys):
+        assert NO_ROUND in shown
+
+
+def test_amounts_are_decimals() -> None:
+    cost = Fraction("0.011893360000000002")
+    for value, shown in (
+        (2 * cost, "0.0238"),
+        (Fraction(6), "6"),
+        (Fraction(1, 10**7), "0.0000001"),
+    ):
+        assert usd(value) == shown and Fraction(shown) >= value
+    for cap, option in (("1/50", "0.0238"), ("1/20", "0.05"), ("15/2", "7.5"), ("100", "100")):
+        pause = Pause({"max_minutes": "15/2", "max_cost_usd": cap}, largest=cost)
+        lines = terminal(
+            next_steps(Standing(Verdict.INCONCLUSIVE, 1, 9, [("t0", 1, 0)], pause=pause), str)
+        )
+        assert lines[1].endswith(f" --max-minutes 7.5 --max-cost-usd {option}")
+        assert ("One more round may cost 0.0238 USD" in lines[2]) == (cap == "1/50")
+    third = Pause({"max_minutes": "1/3"})
+    lines = terminal(next_steps(Standing(Verdict.INCONCLUSIVE, 1, 9, [], pause=third), str))
+    assert lines[1].endswith(" --max-minutes 1/3")
+
+
 def test_the_report_gives_no_path_and_no_hidden_name(
     three_parts: Path, tmp_path: Path, capsys: Capture
 ) -> None:
@@ -1463,6 +1548,8 @@ def test_other_files_of_a_command_may_be_named_earlier(tmp_path: Path) -> None:
     assert (one / "earlier-notes.txt").exists() and build_report(one).rounds == 1
     assert go_on(one, two, "--pause-after", "1") == 2
     assert build_report(two).rounds == 2
+    warning = "These files are not in the new directory: earlier-notes.txt."
+    assert warning in (two / "verdict.txt").read_text()
 
 
 def test_no_option_leaves_no_new_file(tmp_path: Path) -> None:

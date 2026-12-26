@@ -9,8 +9,9 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shlex
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from fractions import Fraction
@@ -18,17 +19,20 @@ from pathlib import Path
 from typing import cast
 
 from arci import __version__
-from arci.change import FOREIGN_READERS, Campaign, ChangeFormat, Resumed
+from arci.change import CANCELLATION_LINE, FOREIGN_READERS, Campaign, ChangeFormat, Resumed
 from arci.change_budget import Budget, BudgetTracker
 from arci.change_interval import IntervalRule
 from arci.change_manifest import (
+    CONTINUED,
     EARLIER,
     Continuation,
     ManifestCheck,
+    carried,
     conclusion,
+    read_unverified,
     registered_plan,
 )
-from arci.change_next import started_in
+from arci.change_next import OVER, UNTOUCHED, started_in, usd
 from arci.change_provenance import build_provenance, capture_git
 from arci.change_report import Verified, verify_campaign
 from arci.change_rule import ChangeRule
@@ -43,14 +47,19 @@ _RESEARCH = ("tuned", "bellman", "sparse", "centered", "centered-v2", "low-disag
 _STOPPED = {
     "crossing": "it already has a verdict",
     "cap": "it used all its registered rounds, and its cap cannot be raised afterwards",
-    "error": "it ended in ERROR. A failed launch belongs to a registered round, and running it "
-    "again would replace that round",
-    "cancelled": "it was cancelled. The stopped launch belongs to a registered round, and running "
-    "it again would replace that round",
+    "error": "it ended in ERROR, and a campaign that ended cannot go on. Its verdict.txt says why",
+    "cancelled": "it was cancelled, and a campaign that ended cannot go on",
     "plan only": "it holds only a plan and no evaluated round",
     "stopped by budget before any evaluated round": "it has no evaluated round. Start a new "
     "comparison with a larger budget",
 }
+
+
+_PERHAPS = (
+    "It may have run part of the next round, so do not continue the earlier directory again. "
+    "Start a new comparison instead."
+)
+_VERDICTS = {"PASS": "crossing", "BLOCK": "crossing", "INCONCLUSIVE": "cap", "ERROR": "error"}
 
 
 class NotContinued(ValueError):
@@ -84,6 +93,8 @@ def parse_budget(
         if pause_after < 1:
             raise NotContinued("--pause-after must be at least 1")
         max_launches = 2 * pause_after
+    if max_launches is not None and max_launches < 2:
+        raise NotContinued("one round needs 2 launches, so --max-launches must be at least 2")
     try:
         budget = Budget(
             max_launches,
@@ -92,8 +103,6 @@ def parse_budget(
         )
     except (ValueError, ZeroDivisionError) as exc:
         raise NotContinued(f"the budget is not valid: {exc}") from exc
-    if budget.max_launches is not None and budget.max_launches < 2:
-        raise NotContinued("one round needs 2 launches, so --max-launches must be at least 2")
     if budget.max_minutes == 0:
         raise NotContinued("--max-minutes 0 allows no round")
     return budget
@@ -108,24 +117,55 @@ def _inside(path: Path, campaign: Path) -> bool:
     )
 
 
+def _is_campaign(source: Path) -> None:
+    if not os.path.lexists(source):
+        raise NotContinued("there is no such directory")
+    if source.is_symlink():
+        raise NotContinued("this is a symbolic link. Give the directory that it points to")
+    names = ("manifest.json", "plan.json", "verdict.txt")
+    if not any(os.path.lexists(source / name) for name in names):
+        inside = any(source.glob("*/verdict.txt"))
+        hint = ". It holds campaigns, so give the directory of one of them" if inside else ""
+        raise NotContinued(f"this is not a campaign directory{hint}")
+
+
+def _the_one_before(root: Path, lines: Sequence[str]) -> str:
+    """For a continued campaign that ended: whether the directory before it can go on instead."""
+    for line in (OVER, UNTOUCHED):
+        if line in lines:
+            return f". {line}"
+    try:
+        rounds = Continuation.decode(read_unverified(root, CONTINUED).encode()).rounds
+    except (ValueError, RecursionError):
+        return ""
+    # It was killed. The folder of a round is made just before its first command starts.
+    return f". {_PERHAPS if (root / f'round-{rounds + 1:03d}').exists() else UNTOUCHED}"
+
+
 def _finished(root: Path) -> None:
     """Refuse by the recorded conclusion, before the evidence is verified."""
+    lines = read_unverified(root, "verdict.txt").splitlines()
+    before = _the_one_before(root, lines)
     if not os.path.lexists(root / "manifest.json"):
+        # The plain command never writes a manifest, so its transcript has to do.
         plan = registered_plan(root)
-        if plan is not None and "budget" not in plan:
-            raise NotContinued(
-                "it ran without a budget option, so it never paused: it went on to a verdict, its "
-                "last round or an error. A new comparison can pause with --pause-after"
-            )
-        if plan is None and not (root / "verdict.txt").exists():
-            raise NotContinued("this is not a campaign directory")
-        raise NotContinued("it did not finish: its manifest is missing")
+        plain = plan is not None and "budget" not in plan
+        verdicts = [m[1] for line in lines if (m := re.match(r"VERDICT: ([A-Z]+) ", line))]
+        stop = _VERDICTS.get(verdicts[-1]) if verdicts else None
+        if stop is None and CANCELLATION_LINE in lines:
+            stop = "cancelled"
+        if stop in ("error", "cancelled") or (stop and plain):
+            raise NotContinued(_STOPPED[stop] + before)
+        if plain:
+            ran = (root / "round-001").exists()
+            raise NotContinued("it did not finish" if ran else _STOPPED["plan only"])
+        raise NotContinued(f"it did not finish: its manifest is missing{before}")
     try:
         _, stop = conclusion(root)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise NotContinued("its manifest cannot be read") from exc
     if reason := _STOPPED.get(stop):
-        raise NotContinued(reason)
+        raise NotContinued(reason + (before if stop in ("error", "cancelled") else ""))
 
 
 def _verified(root: Path) -> tuple[Verified, ManifestCheck, ChangeRule | IntervalRule]:
@@ -228,6 +268,21 @@ def _environment_notices(records: list[dict[str, object]]) -> tuple[str, ...]:
     return tuple(notices)
 
 
+def _left_behind(check: ManifestCheck, rounds: int) -> tuple[str, ...]:
+    names = sorted(
+        name
+        for name in check.files
+        if name not in check.evidence and name not in check.missing and not carried(name, rounds)
+    )
+    if not names:
+        return ()
+    more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+    return (
+        "Warning: only discovery/ and the finished rounds are taken over. These files are not in "
+        f"the new directory: {', '.join(names[:3])}{more}. A command that needs one will fail.",
+    )
+
+
 def _start_directory(check: ManifestCheck, here: Path) -> None:
     recorded = started_in(check.evidence["verdict.txt"].decode().splitlines())
     if recorded is None:
@@ -245,10 +300,7 @@ def _start_directory(check: ManifestCheck, here: Path) -> None:
 
 def load(source: Path, out_dir: str | None, budget: Budget) -> Saved:
     """Verify a campaign and return what continues it, or refuse with the reason."""
-    if source.is_symlink():
-        raise NotContinued("this is a symbolic link. Give the directory that it points to")
-    if not source.is_dir():
-        raise NotContinued("this is not a campaign directory")
+    _is_campaign(source)
     root, here = source.resolve(), Path.cwd()
     target = Path(out_dir).absolute() if out_dir is not None else here / "arci-changes"
     if _inside(here, root):
@@ -293,8 +345,8 @@ def load(source: Path, out_dir: str | None, budget: Budget) -> Saved:
             raise NotContinued("--max-cost-usd needs the recorded cost of an earlier launch")
         if 2 * largest > budget.max_cost_usd:
             raise NotContinued(
-                f"one more round may cost {2 * largest} USD, twice the most expensive launch so "
-                "far, and --max-cost-usd is below that"
+                f"one more round may cost {usd(2 * largest)} USD, twice the most expensive launch "
+                "so far, and --max-cost-usd is below that"
             )
     tracker = BudgetTracker(budget)
     return Saved(
@@ -304,7 +356,12 @@ def load(source: Path, out_dir: str | None, budget: Budget) -> Saved:
             rule=rule,
             rounds=rounds,
             link=Continuation(check.digest, rounds, tracker.plan_entry()),
-            notices=(*notices, *_environment_notices(records), UNSEEN),
+            notices=(
+                *notices,
+                *_environment_notices(records),
+                *_left_behind(check, rounds),
+                UNSEEN,
+            ),
         ),
         commands,
         fmt,

@@ -301,12 +301,20 @@ def conclusion(campaign: Path) -> tuple[str, str]:
     return str(doc["verdict_line"]), str(doc["stop_reason"])
 
 
+def read_unverified(campaign: Path, name: str) -> str:
+    """A text file before anything is verified, or "" when it cannot be read."""
+    try:
+        with _open_file(campaign, name) as stream:
+            return stream.read().decode()
+    except (OSError, ValueError):
+        return ""
+
+
 def registered_plan(campaign: Path) -> dict[str, object] | None:
     """plan.json before anything is verified, or None when it cannot be read."""
     try:
-        with _open_file(campaign, "plan.json") as stream:
-            plan = loads_json(stream.read().decode())
-    except (OSError, ValueError):
+        plan = loads_json(read_unverified(campaign, "plan.json"))
+    except (ValueError, RecursionError):
         return None
     return cast("dict[str, object]", plan) if isinstance(plan, dict) else None
 
@@ -345,6 +353,9 @@ class Continuation:
         return Continuation(digest, rounds, cast("dict[str, str]", budget))
 
 
+_RESERVED = re.compile(r"earlier-[0-9]+(/|$)")
+
+
 def carried(name: str, rounds: int) -> bool:
     """Whether a file belongs to the registration, discovery or the first rounds."""
     if name in REGISTRATION:
@@ -363,8 +374,8 @@ def earlier_parts(names: Iterable[str]) -> int:
             held.setdefault(int(match[1]), set()).add(match[2])
             if f"earlier-{int(match[1]):03d}" != name.partition("/")[0]:
                 raise ValueError("invalid earlier part")
-        elif re.match(r"earlier-[0-9]+(/|$)", name):
-            raise ValueError("unexpected file in an earlier part")
+        elif _RESERVED.match(name):
+            raise ValueError(f"unexpected file in an earlier part: {name}")
         else:
             others.add(name)
     count = len(held)
@@ -408,7 +419,7 @@ def previous_part(check: ManifestCheck) -> tuple[Continuation, ManifestCheck] | 
         else:
             raise ValueError("unexpected evidence in an earlier part")
         if data is None or (len(data), hash_bytes(data)) != (size, digest):
-            raise ValueError("earlier part differs from its manifest")
+            raise ValueError(f"earlier part differs from its manifest: {name}")
         evidence[name] = data
     kept = {
         name: entry
@@ -443,7 +454,7 @@ def verify_copy(campaign: Path, rounds: int) -> None:
             with _open_file(campaign, name) as stream:
                 evidence[name] = stream.read()
             files[name] = len(evidence[name]), hash_bytes(evidence[name])
-        elif carried(name, rounds):
+        elif carried(name, rounds) or _RESERVED.match(name):
             with _open_file(campaign, name) as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
                 files[name] = os.fstat(stream.fileno()).st_size, digest

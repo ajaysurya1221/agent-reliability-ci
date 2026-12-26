@@ -10,8 +10,10 @@ import os
 import shlex
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from fractions import Fraction
 from itertools import pairwise
+from math import ceil
 from typing import Literal
 
 from arci.per_task import TaskCounts, warning
@@ -25,6 +27,10 @@ OVER = (
 )
 UNTOUCHED = (
     "No command of this part was started, so nothing is lost. Continue the earlier directory again."
+)
+NO_ROUND = (
+    "No round was evaluated, so there is nothing to continue. Start a new comparison with a "
+    "larger budget."
 )
 _RESUME = "arci check-change --resume"
 _GO_ON = "To go on with the same comparison:"
@@ -63,6 +69,21 @@ class Standing:
 Line = tuple[Literal["text", "item", "command"], str]
 
 
+def usd(value: Fraction) -> str:
+    """A short amount that is never below the value, so that as a cost cap it admits a round."""
+    places = 4
+    while value and value * 10**places < 100:
+        places += 1
+    whole, rest = divmod(ceil(value * 10**places), 10**places)
+    return f"{whole}.{rest:0{places}d}".rstrip("0").rstrip(".")
+
+
+def _same(value: Fraction) -> str:
+    """The same number as a decimal, if it has one. 1/3 stays a fraction."""
+    number = Decimal(value.numerator) / Decimal(value.denominator)
+    return f"{number.normalize():f}" if Fraction(number) == value else str(value)
+
+
 def counted(losses: int, gains: int) -> str:
     """The words of the warning list. Registered studies pin per_task.py, so it stays as it is."""
     lost = "1 loss" if losses == 1 else f"{losses} losses"
@@ -98,7 +119,8 @@ def _block(s: Standing, out: _Lines) -> None:
     if s.floor:
         out.text(
             "The new version's pass rate is below your floor. Tasks that both versions fail "
-            "count against it too."
+            "count against it too"
+            + (". The candidate results of each round show them." if shown else ".")
         )
     if not shown:
         out.text(
@@ -106,7 +128,10 @@ def _block(s: Standing, out: _Lines) -> None:
             "of each round show what failed."
         )
         return
-    out.text("Look at these tasks first:")
+    # Below the floor, a task that both versions fail can matter as much as any of these.
+    out.text(
+        "These tasks lost against the old version:" if s.floor else "Look at these tasks first:"
+    )
     out.tasks(shown, s.critical)
     if len(first) < len(shown) and len(s.counts) > 1:
         rest = "The other tasks count too. " if len(shown) < len(s.counts) else ""
@@ -129,16 +154,16 @@ def _paused(s: Standing, pause: Pause, out: _Lines) -> None:
         rounds = min(left, (int(pause.caps["max_launches"]) - (not pause.continued)) // 2)
         options += ["--pause-after", str(rounds)]
     if "max_minutes" in pause.caps:
-        options += ["--max-minutes", pause.caps["max_minutes"]]
+        options += ["--max-minutes", _same(Fraction(pause.caps["max_minutes"]))]
     price = ""
     if "max_cost_usd" in pause.caps:
         # --resume refuses a cost cap that admits no round.
-        cap, need = Fraction(pause.caps["max_cost_usd"]), 2 * (pause.largest or 0)
-        options += ["--max-cost-usd", str(max(cap, need))]
+        cap, need = Fraction(pause.caps["max_cost_usd"]), 2 * (pause.largest or Fraction(0))
+        options += ["--max-cost-usd", usd(need) if need > cap else _same(cap)]
         if need > cap:
             price = (
-                f" One more round may cost {need} USD, twice the most expensive launch so far, so "
-                "the cost cap in this command is larger than before."
+                f" One more round may cost {usd(need)} USD, twice the most expensive launch so "
+                "far, so the cost cap in this command is larger than before."
             )
     if pause.place:
         start, campaign = pause.place
@@ -192,6 +217,7 @@ def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
             out.text(s.over)
         return out.lines
     if not s.rounds:
+        out.text(NO_ROUND)
         return out.lines
     if s.verdict is Verdict.BLOCK:
         if s.counts:
