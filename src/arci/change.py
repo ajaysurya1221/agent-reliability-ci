@@ -35,7 +35,7 @@ from arci import centered, centered_v2
 from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change_budget import Budget, BudgetTracker
-from arci.change_command import fill_out
+from arci.change_command import fill_out, quotes_hint
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
     DEFAULT_PASS_BELOW,
@@ -784,7 +784,8 @@ class Campaign:
                     target.write(content)
                 capture = CapturedResult(path, snapshot, snapshot_digest, original_digest)
             except FileNotFoundError as exc:
-                raise ValueError(f"missing results file: {exc.filename}") from exc
+                hint = quotes_hint(self.commands[arm], str(path))
+                raise ValueError(f"missing results file: {exc.filename}{hint}") from exc
 
         self.captures.append(capture)
         capture.verify()

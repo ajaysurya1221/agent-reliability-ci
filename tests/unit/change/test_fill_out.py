@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from arci.change_command import fill_out
+from arci.change_command import fill_out, quotes_hint
 from arci.cli import main
 
 PLAIN = "/home/me/shop/arci-changes/tmp1/round-001/baseline.csv"
@@ -36,9 +36,9 @@ SCRIPTS = [
     "true\n  # don't\n\t# don't\necho x > {out}\ntrue # done $(date)",
     "echo a#b\\ #c > /dev/null # its\necho x > {out}",
     'cd "$(pwd)" && T="$(date | cat)" && echo x > {out}',
-    'A=a.csv; echo "${A%.csv}" ${A%%.*} $((1 + 1)) $# > {out}',
+    "echo $((1 + 1)) $# > {out} || [ $? -eq 1 ]",
     "echo x \\\n> \\\n{out}",
-    "for N in 1 2; do echo $N >> {out}; done",
+    "for N in 1 2; do echo x >> {out}; done",
     'echo x > {out}\ncat > /dev/null <<E\n5" wide\nE',
 ]
 # The path goes in as it is, as before 3.14.0, because the script has quotes around {out}.
@@ -73,7 +73,7 @@ UNCLEAR = [
 
 
 # The same, because quotes around some {out} and not around others could lose a part of the results.
-# The path of a variable can be split later in the script.
+# The path of a variable can be split later in the script, or in a program that gets the variable.
 MIXED = [
     "echo x > {out}; echo y >> {out}",
     'echo x > "{out}"; echo y >> {out}',
@@ -84,6 +84,15 @@ MIXED = [
     "echo x > {out}; eval echo y '>>' {out}",
     'P={out}; echo x > "$P"; sh -c "echo y >> $P"',
     'export N=1 P={out}; echo x > "$P"; echo y | tee -a $P',
+    "P={out} sh rows.sh",
+    "A=--out={out} sh rows.sh",
+    'P="$(realpath {out})"; echo x > "$P"; echo y | tee -a $P',
+    'for P in {out}; do echo x > "$P"; echo y | tee -a $P; done',
+    'w() { echo x > "$1"; echo y | tee -a $1; }; w {out}',
+    'w() { echo x > "$@"; echo y | tee -a $@; }; w {out}',
+    'set -- {out}; echo x > "$*"; echo y | tee -a $*',
+    'A=1; echo "${A%.csv}" > {out}',
+    "awk '{print $1}' /dev/null > {out}",
     "echo x > ${out}",
     "echo x > \\{out}",
 ]
@@ -183,6 +192,8 @@ def test_a_comparison_in_a_folder_with_a_space_leaves_the_neighbour_alone(
         "{one} > {out} # the header isn't in part two\n{two} >> {out}",
         '{one} > {out} && timeout 60 sh -c "{two} >> {out}"',
         'P={out}; {one} > "$P"; sh -c "{two} >> $P"',
+        'for P in {out}; do {one} > "$P"; {two} | tee -a $P; done',
+        'w() { {one} > "$1"; {two} | tee -a $1; }; w {out}',
     ],
 )
 def test_a_part_of_the_results_never_passes(
@@ -192,12 +203,25 @@ def test_a_part_of_the_results_never_passes(
     folder = tmp_path / "agent v2"
     folder.mkdir()
     monkeypatch.chdir(folder)
-    for name, start, grades in (("one", 0, "pass pass"), ("two", 20, "pass fail")):
-        for side, grade in zip(("baseline", "candidate"), grades.split(), strict=True):
-            rows = "".join(f"t{start + number},{grade}\n" for number in range(20))
+    command = ["check-change", "--format", "csv"]
+    for side, grade in (("baseline", "pass"), ("candidate", "fail")):
+        filled = script
+        for name, start, result in (("one", 0, "pass"), ("two", 20, grade)):
+            rows = "".join(f"t{start + number},{result}\n" for number in range(20))
             head = "task_id,outcome\n" if name == "one" else ""
             (folder / f"{name}-{side}").write_text(head + rows)
-        script = script.replace(f"{{{name}}}", f"cat {name}-$ARCI_CHANGE_ARM")
-    command = shlex.join(["bash", "-c", script])
-    code = main(["check-change", "--baseline", command, "--candidate", command, "--format", "csv"])
-    assert code == 3, capsys.readouterr().out
+            filled = filled.replace(f"{{{name}}}", f"cat {name}-{side}")
+        command += [f"--{side}", shlex.join(["bash", "-c", filled])]
+    code = main(command)
+    shown = capsys.readouterr().out
+    assert code == 3, shown
+    assert "does not have quotes around every" in shown or "missing results file" not in shown
+
+
+@pytest.mark.parametrize("path", ["/a b/x.csv", "/a/x.csv"])
+def test_the_hint_about_quotes(path: str) -> None:
+    for script in [*SCRIPTS, *QUOTED, *UNCLEAR, *MIXED]:
+        said = quotes_hint(["sh", "-c", script], path)
+        assert bool(said) == (path == "/a b/x.csv" and script not in SCRIPTS), script
+    assert quotes_hint(["python", "run.py", "{out}"], path) == ""
+    assert quotes_hint(["sh", "-c", "run it", "{out}"], path) == ""
