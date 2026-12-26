@@ -57,6 +57,9 @@ def read_cases(folder: Path) -> dict[str, Case]:
 class FakeModel:
     cases: Mapping[str, Case]
     rates: Mapping[str, float]  # the chance of the right tool, for old and new
+    silent: Mapping[str, float] = field(
+        default_factory=dict[str, float]
+    )  # the share of empty replies
     seed: int = 1
     limit: int | None = None  # the number of requests before the account is empty
     requests: Counter[str] = field(default_factory=Counter[str])
@@ -81,13 +84,17 @@ class FakeModel:
                 raise Refused("the prompt and the tools are from different versions")
         raise Refused("the system prompt is from neither version")
 
-    def pick(self, version: str, case: Case) -> str:
-        """The same picks in every run with one seed, whatever the order of the requests."""
+    def pick(self, version: str, case: Case) -> str | None:
+        """A tool, or None for an empty reply.
+
+        One seed gives the same picks in every run, whatever the order of the requests.
+        """
         with self._lock:
             self._asked[version, case.name] += 1
             count = self._asked[version, case.name]
-        draw = random.Random(f"{self.seed}/{version}/{case.name}/{count}").random()
-        return case.expected if draw < self.rates[version] else case.wrong
+        chance = random.Random(f"{self.seed}/{version}/{case.name}/{count}")
+        tool = case.expected if chance.random() < self.rates[version] else case.wrong
+        return None if chance.random() < self.silent.get(version, 0) else tool
 
     def answer(self, body: bytes) -> dict[str, Any]:
         request = json.loads(body)
@@ -102,13 +109,14 @@ class FakeModel:
         with self._lock:
             self.requests[version] += 1
             self.characters[version] += len(body.decode())
-        message: dict[str, Any] = {"role": "assistant", "content": None}
+        # Some providers send null here when the model picked no tool, and others leave it out.
+        message: dict[str, Any] = {"role": "assistant", "content": None, "tool_calls": None}
         if tool == NO_TOOL:
             message["content"] = "Hello!"
-        else:
+        elif tool is not None:
             call = {"name": tool, "arguments": "{}"}
             message["tool_calls"] = [{"id": "call_1", "type": "function", "function": call}]
-        reason = "stop" if tool == NO_TOOL else "tool_calls"
+        reason = "tool_calls" if message["tool_calls"] else "stop"
         return {
             "id": "fake",
             "object": "chat.completion",

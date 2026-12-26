@@ -1,4 +1,4 @@
-"""Practise the comparison with a fake model: three runs with a known right answer, at no cost.
+"""Practise the comparison with a fake model: four runs with a known right answer, at no cost.
 
     python -m bench.decafclaw_trial.practice --work WORK --out OUT
 
@@ -33,12 +33,14 @@ class Practice:
     new: float
     verdict: str
     exit_code: int
+    silent: float = 0  # the share of empty replies to the new version
     answers: int | None = None  # it refuses every request after this many
 
 
 PRACTICES = (
     Practice("no-loss", "The new version is as good as the old one", 0.9, 0.9, "PASS", 0),
     Practice("loss", "The new version picks the right tool less often", 0.9, 0.6, "BLOCK", 1),
+    Practice("silence", "The new version often answers with nothing", 0.9, 0.9, "BLOCK", 1, 0.4),
     Practice("no-credit", "The account runs out in round 1", 0.9, 0.9, "ERROR", 3, answers=100),
 )
 
@@ -105,7 +107,12 @@ def run(practice: Practice, work: Path, out: Path) -> Outcome:
     cases = read_cases(work / "new" / "evals" / "tool_choice")
     if len(cases) != CASES or cases != read_cases(work / "old" / "evals" / "tool_choice"):
         raise SystemExit(f"expected the same {CASES} cases in both versions")
-    model = FakeModel(cases, {"old": practice.old, "new": practice.new}, limit=practice.answers)
+    model = FakeModel(
+        cases,
+        {"old": practice.old, "new": practice.new},
+        silent={"new": practice.silent},
+        limit=practice.answers,
+    )
     campaign = out / practice.name
     with model.serve() as url:
         done = subprocess.run(
@@ -145,9 +152,14 @@ def report(outcomes: Sequence[Outcome]) -> str:
         )
     model = outcomes[0].model
     lines += ["", "| Version | Characters in one call |", "|---|---:|"]
-    lines += [f"| {v} | {model.characters[v] // model.requests[v]:,} |" for v in ("old", "new")]
+    for version in ("old", "new"):
+        count = model.requests[version]
+        lines.append(f"| {version} | {model.characters[version] // count if count else 0:,} |")
     for outcome in outcomes:
-        lines += ["", *(f"- {outcome.practice.name}: {problem}" for problem in outcome.problems)]
+        name = outcome.practice.name
+        lines += ["", *(f"- {name}: {problem}" for problem in outcome.problems)]
+        if outcome.problems:
+            lines.append(f"- {name}: see {name}.txt and the .stderr files in {name}/")
     return "\n".join(lines).rstrip() + "\n"
 
 

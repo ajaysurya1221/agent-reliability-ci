@@ -40,8 +40,8 @@ def model(old: float = 1.0, new: float = 1.0, **options: Any) -> FakeModel:
 
 
 def picked(answer: dict[str, Any]) -> str | None:
-    message = answer["choices"][0]["message"]
-    return message["tool_calls"][0]["function"]["name"] if "tool_calls" in message else None
+    calls = answer["choices"][0]["message"]["tool_calls"]
+    return calls[0]["function"]["name"] if calls else None
 
 
 def test_each_version_gets_its_own_rate() -> None:
@@ -55,6 +55,15 @@ def test_no_tool_is_an_answer_in_words() -> None:
     status, answer = model().reply(request("old", "hi there"))
     assert (status, picked(answer)) == (200, None)
     assert answer["choices"][0]["message"]["content"]
+
+
+def test_one_version_can_answer_with_nothing() -> None:
+    fake = model(silent={"new": 1.0})
+    assert picked(fake.reply(request("old"))[1]) == "notes_append"
+    choice = fake.reply(request("new"))[1]["choices"][0]
+    assert choice["message"] == {"role": "assistant", "content": None, "tool_calls": None}
+    assert choice["finish_reason"] == "stop"
+    assert fake.requests == {"old": 1, "new": 1}
 
 
 def test_the_picks_do_not_depend_on_the_order_of_the_requests() -> None:
