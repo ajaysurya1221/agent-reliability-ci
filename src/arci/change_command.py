@@ -13,16 +13,17 @@ _SHELLS = {"sh", "ash", "bash", "dash", "ksh", "zsh"}
 _TAKES_A_VALUE = re.compile(r"[-+][A-Za-z]*[oO][A-Za-z]*|--rcfile|--init-file")
 # The parts of a shell script that are easy to tell apart: '...', "...", a backslash with its
 # character, ${...}, a comment and plain text. Left out is all that can hide where a quote begins or
-# ends, such as a here-document, a backtick, $'...' and quotes inside "$(...)" or ${...}.
+# ends, such as a here-document, a backtick, $'...' and quotes inside "$(...)" or ${...}. A # behind
+# other text is not always a comment, as in [[ $a =~ [^ #] ]], so no quote may follow it.
 _NAME = r"""\$\{(?!out\})[^'"`\\${}]+\}"""
 _OUTPUT = r"""\$\((?![^)]*\bcase\b)(?:[^'"`\\$(){}\#<]|\$(?![({'"]))*\)"""
 _CLEAR = re.compile(
     rf"""'[^']*'
-    | "(?:[^"\\`$] | \\(?!\{{out\}})[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]))*"
+    | "(?:[^"\\`$] | \\(?!\{{out\}})[\s\S] | {_NAME} | {_OUTPUT} | \$(?![({{]|\\\n))*"
     | \\(?!\{{out\}}|\n)[\s\S]\#* | \\\n(?!\#)
-    | {_NAME} | \$(?![{{'])
-    | (?:^|(?<=[ \t\n]))\#[^\n]* | (?<=[^\s;&|()<>])\#
-    | [^'"`\\$\#<{{]+ | \{{(?!out\}}) | <(?!<)""",
+    | {_NAME} | \$(?![{{']|\\\n)
+    | (?:^|\n)[ \t]*\#[^\n]* | (?<=[ \t])\#[^'"`\\<\n]*(?=\n|$) | (?<=[^\s;&|()<>])\#
+    | \n | [^'"`\\$\#<{{\n]+ | \{{(?!out\}}) | <(?!<|\\\n)""",
     re.VERBOSE,
 )
 
@@ -42,15 +43,14 @@ def _shell_script(words: Sequence[str]) -> int | None:
     for index, word in enumerate(words):
         if value:  # such as pipefail after -o
             value = False
-        elif not shell:
-            shell = PurePath(word).name in _SHELLS
-        elif word.startswith(("-", "+")):
+        elif shell and word.startswith(("-", "+")):
             command = command or re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", word) is not None
             value = _TAKES_A_VALUE.fullmatch(word) is not None
-        elif command:  # a script is never the results file itself, as in --tool bash -c {out}
-            return None if word == OUT else index
-        else:
-            shell = PurePath(word).name in _SHELLS  # the last one was the name of something else
+        elif command:
+            return index if re.search(r"[\s;&|<>()]", word) else None
+        else:  # not in --tool bash or --tool=/bin/bash, where it can be a value of another program
+            option = word.startswith("-") or (index > 0 and words[index - 1].startswith("-"))
+            shell = PurePath(word).name in _SHELLS and not option
     return None
 
 
