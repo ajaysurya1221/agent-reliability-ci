@@ -63,7 +63,8 @@ class Standing:
     interval: bool = False
     pause: Pause | None = None
     over: str = ""  # the line for a continued campaign that ended in ERROR
-    ci: bool = False  # it ran in GitHub Actions
+    ci: bool = False  # it cannot be paused: it ran in GitHub Actions, or with --against
+    against: bool = False  # the copies of both versions are gone
 
 
 Line = tuple[Literal["text", "item", "command"], str]
@@ -231,6 +232,12 @@ def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
         out.tasks(flagged)
     if s.pause:
         _paused(s, s.pause, out)
+    elif s.against and s.verdict is Verdict.INCONCLUSIVE and s.rounds < s.cap:
+        out.text(
+            f"Stopped after {s.rounds} of {s.cap} registered rounds. A comparison with --against "
+            "cannot be continued. Start a new one with a larger budget. It has its own chance of "
+            "a wrong verdict."
+        )
     elif s.verdict is Verdict.INCONCLUSIVE and s.rounds == s.cap:
         _cap(s, out)
     return out.lines

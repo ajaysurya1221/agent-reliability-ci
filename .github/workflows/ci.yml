@@ -210,7 +210,7 @@ jobs:
   stats-macos:
     name: stats re-derivation / macOS / Python ${{ matrix.python-version }}
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -235,6 +235,9 @@ jobs:
           .venv/bin/pytest -p no:cacheprovider \
             tests/unit/stats \
             tests/unit/examples/test_guardrail_results.py
+      # Record 0047: file times, links, process groups and temporary folders differ on macOS.
+      - name: Tests of check-change --against
+        run: .venv/bin/pytest -p no:cacheprovider tests/unit/change/test_against_*.py
 
   build-realornoise:
     name: build realornoise once

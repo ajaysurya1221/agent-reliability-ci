@@ -169,7 +169,10 @@ def _finished(root: Path) -> None:
 
 
 def _verified(root: Path) -> tuple[Verified, ManifestCheck, ChangeRule | IntervalRule]:
-    if (registered_plan(root) or {}).get("rule") in _RESEARCH:
+    plan = registered_plan(root) or {}
+    if "against" in plan:
+        raise NotContinued("it used --against, and its copies of the two versions are gone")
+    if plan.get("rule") in _RESEARCH:
         raise NotContinued("it belongs to a research rule, and those cannot be continued")
     try:
         found = verify_campaign(root)

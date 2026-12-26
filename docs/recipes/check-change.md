@@ -75,6 +75,123 @@ arci verdict prompt-comparison/rule.yaml \
   --candidate prompt-comparison/round-001/candidate.snapshot.xml
 ```
 
+## Check your branch against `main`
+
+*Not in 3.13.0. It comes with the next release.*
+
+Did your branch make the agent worse? Give the test command once, from the folder where you
+usually run it:
+
+```sh
+arci check-change --against main \
+  --command 'python -m pytest tests/agent --junitxml={out}' --max-rounds 20
+```
+
+ARCI copies both versions to a temporary folder, runs the command in each and removes the copies at
+the end. Apart from its records in `arci-changes/`, ARCI only reads your repository. In this example
+someone changed a prompt:
+
+```text
+Old version: 129857c2c4a4 "First version", from main.
+New version: your files as they are now, with changes in prompts/system.txt that are not committed.
+Changed files: prompts/system.txt.
+First run of the old version: 20 of 20 tasks passed.
+...
+VERDICT: BLOCK (exit 1)
+...
+Old version passed 40 of 40 task runs. New version passed 24 of 40.
+```
+
+- **The old version** is the commit where your branch left `main`. What others merged later does not
+  count. To test only your last commit, use `--against HEAD~1`.
+- **The new version** is your files as they are now, committed or not. Git must know them, so use
+  `git add` for a new file.
+- **Files that Git does not track** are in neither version, and ARCI lists them. If your tests need
+  one, such as a data file or `.env`, add `--copy PATH`. Both versions then get a copy. If the copied
+  file, or a `.env` in a copied folder, holds the full path of a file that Git tracks, ARCI refuses. For
+  any other full path into your repository it prints a line, because both versions share what is there.
+  It does not look into the other files of a copied folder, or into a file of 1 MiB or more.
+- **A file that a tool generates from your code** has to be generated inside `--command`, for example
+  with `sh -c 'make schema && python -m pytest ...'`. With `--copy` both versions get the same one, and
+  this hides a change to its source.
+- **If you changed tests too,** choose. `--tests tests/agent` uses the new tests for both versions, so
+  that both get the same grade. `--tests none` says that the changed test files are part of what you
+  want to compare. ARCI stops and asks for this only when the command may use a changed test. What
+  `--tests` names is not under test, so never give it a folder that also holds your agent.
+- **Tests for a new feature** do not belong in this comparison. The old version cannot pass them, so
+  each counts as a gain and can hide a loss. Leave them out, for example with `--ignore` or
+  `--deselect` in the command. If a test file that existed before now imports the new code, use
+  `--tests none` together with `--deselect`.
+- **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
+  hand in the results of an earlier run. ARCI notices this only in simple cases. pytest ends with status
+  1 when a test fails, and `set -e` then stops the script. So let the test command write to the results
+  path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
+- **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
+  command itself in `--command`.
+- **A container** that writes into the folder has to run as your own user, for example with
+  `docker run --user "$(id -u):$(id -g)"` inside `sh -c`. ARCI cannot remove files that belong to root,
+  and stops with `Permission denied`.
+- **Your Python environment** is used from its place, also with an editable install. ARCI makes Python
+  look in each version's own folder first, through `PYTHONPATH`. If your agent starts a program with a
+  small environment of its own, such as an MCP server, pass `PYTHONPATH` on to it. Without it, that
+  program runs the code in your own folder for both versions. The same happens with a full path in a
+  tracked file such as `.mcp.json`. ARCI prints a line about both. If a program such as `conda run`
+  chooses the environment, activate that environment first, because ARCI asks the Python on `PATH`
+  where it finds your code.
+- **Names of tests** must not hold a full path, as in `test_answer[/home/me/shop/cases/1.txt]`. Each
+  version runs in a folder of its own, so ARCI could not match them. Use relative paths or `ids=`.
+- **New package versions** are tested only if your command installs them, because ARCI installs
+  nothing. Without that, both versions run with the packages that you have now. If the old version does
+  not work with them, it fails tasks for that reason, and this can hide a loss. Use an environment of
+  its own to install them. A plain `pip install` would change yours:
+
+  ```sh
+  arci check-change --against main --max-rounds 20 --command "sh -c 'python -m venv .t &&
+    .t/bin/pip install -q . pytest && .t/bin/python -m pytest tests/agent --junitxml={out}'"
+  ```
+
+  ARCI removes `.t` before the next launch. If the branch changes only package versions, use
+  [two checkouts](#two-checkouts).
+
+Each round starts from the same files. ARCI undoes what the agent wrote, committed or changed in its
+folder. It cannot reset a cache in your home folder, a database or a server that keeps running, and a
+server that was started from your folder runs the same code for both versions.
+
+There is no verdict when ARCI cannot tell the two versions apart, for example when the command reads
+none of the changed files or loads your code from another folder. The message says which file it was.
+Then use [two checkouts](#two-checkouts). If only some changed files were not read, ARCI names them and
+goes on. Look at that line before you trust a PASS. It is in the output and in `verdict.txt`, and
+`arci change-report` does not repeat it.
+
+Such a comparison cannot be paused and continued. If `--max-launches` or `--max-minutes` stops it, start
+a new one.
+
+In GitHub Actions, set `fetch-depth: 0` on `actions/checkout` and run the command in a step of its own.
+The ARCI Action has no input for `--against` yet. `--copy` takes a path from the folder you are in and
+can be repeated, and so can `--tests`. Submodules and Git LFS files are not supported yet. The reasons
+are in [record 0047](../design/0047-check-against-a-branch.md).
+
+### Two checkouts
+
+Where `--against` cannot help, prepare the two folders yourself, starting in the top folder of the
+repository. Make a checkout of the old version with
+`git worktree add --detach ../old "$(git merge-base HEAD main)"`. With submodules, also run
+`git submodule update --init` in it. Make an environment in each folder and install the project there.
+Copy the files that Git does not track and your tests need, such as `.env` or a data file, into `../old`.
+Without them the old version fails, and this hides a loss. Then run:
+
+```sh
+arci check-change --max-rounds 20 \
+  --baseline "sh -c 'cd ../old && .venv/bin/python -m pytest tests/agent --junitxml={out}'" \
+  --candidate '.venv/bin/python -m pytest tests/agent --junitxml={out}'
+```
+
+If your tests run in a subfolder, start ARCI there and let `cd` lead to the same folder of the old
+checkout, such as `cd ../../../old/services/agent`.
+
+Do not use one environment for both. With an editable install in it, both sides run the same code, and
+the answer is PASS.
+
 ## Budget before running
 
 One launch runs your whole test command, including its model calls and setup. One evaluated
@@ -118,7 +235,9 @@ remaining processes in that group before it reads the result or starts another l
 If you press Ctrl-C during a launch, ARCI stops its process group, records the cancellation
 in `verdict.txt` and exits with status 130. If you press it while a finished verdict is being
 printed, the lines already printed stay above the cancellation line. The exit status and the
-last line that starts with `ERROR:` or `VERDICT:` are the result.
+last line that starts with `ERROR:` or `VERDICT:` are the result. In a campaign that is sealed with a
+`manifest.json`, a closed terminal or a lost connection also stops the running launch, and there is no
+verdict. If the output goes to a file, the campaign is recorded as cancelled with status 129.
 
 A helper that starts its own session leaves the process group, so ARCI cannot stop it
 during clean-up. Process-group clean-up is tested in CI on Linux and by hand on macOS.
@@ -207,7 +326,7 @@ The launcher runs the command with a new log folder, converts its one log to JSO
 - **BLOCK (1)** means the evidence puts the mean loss above the margin on these tasks.
 - **INCONCLUSIVE (2)** means there was too little evidence in either direction when the cap or a
   budget stopped the campaign. After a budget, you can
-  [continue the same campaign](#pause-and-continue-a-campaign).
+  [continue the same campaign](#pause-and-continue-a-campaign), except with `--against`.
 - **ERROR (3)** means the campaign could not give a usable verdict.
 
 Directly under the `VERDICT:` line, ARCI says which tasks the answer covers, for example
@@ -276,8 +395,8 @@ budget option the campaign runs on until it has a verdict or reaches the cap.
   `--max-cost-usd` stopped after at least one evaluated round, also one made by 3.5.0 or later. A
   campaign with a verdict, at its cap, with an ERROR or that was cancelled is finished. So is one
   that ran without a budget option. For promptfoo and `claude plugin eval` the directory must still
-  hold their original `.json` exports. The GitHub Action has no input for this, and campaigns in a
-  [launch ledger](launch-ledger.md) cannot go on.
+  hold their original `.json` exports. The GitHub Action has no input for this. Campaigns with
+  `--against` and campaigns in a [launch ledger](launch-ledger.md) cannot go on.
 - **Only the last list counts.** The list of [tasks that got worse on their
   own](#tasks-that-got-worse-on-their-own) is made anew at every stop. Read the one of the last
   part, and do not add up the lists of several stops.
@@ -334,8 +453,8 @@ and [can flag tasks that got worse when each is checked by itself](#tasks-that-g
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out
-versions, run launches in parallel, repeat a round that failed or was cancelled, or add new
-statistics to the verdict.
+versions (except with [`--against`](#check-your-branch-against-main)), run launches in parallel,
+repeat a round that failed or was cancelled, or add new statistics to the verdict.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
 

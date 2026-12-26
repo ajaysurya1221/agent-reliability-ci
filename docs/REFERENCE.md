@@ -55,6 +55,33 @@ admissions. Count discovery and failures. Internal retries, API calls and
 dollars fall outside this limit. Small suites may never accumulate enough
 credit to PASS with all ties. See [operation, verification and recovery](recipes/launch-ledger.md).
 
+## One command for two versions
+
+*Not in 3.13.0. It comes with the next release.* The
+[recipe](recipes/check-change.md#check-your-branch-against-main) shows how to use it.
+[Record 0047](design/0047-check-against-a-branch.md) gives the reasons.
+
+| Option of `arci check-change` | Meaning |
+|---|---|
+| `--against REF` | Compare your files with the commit where your branch left `REF`: a branch, a tag or a commit. |
+| `--command COMMAND` | The test command for both versions. It must contain `{out}`. It takes the place of `--baseline` and `--candidate`. |
+| `--tests PATH` | Both versions use the new version of this file or folder. Can be repeated. `--tests none` says that changed tests are part of the change. |
+| `--copy PATH` | Give both versions a copy of a file or folder that Git does not track. Can be repeated. |
+
+Paths start at the folder you are in. `--ledger`, `--example`, `--same`, `--rule low-disagreement`,
+`--pause-after` and `--resume` cannot be combined with `--against`. Every other option has its usual
+meaning.
+
+ARCI writes `against` to two files. In `plan.json` it holds `ref`, `command`, `tests` (`null` without
+`--tests`, an empty list for `none`) and `copy`. In `provenance.json` it holds:
+
+| Field | Content |
+|---|---|
+| `old_commit` | The commit where the branch left `REF`. |
+| `head_commit` | The commit that is checked out. |
+| `old_tree`, `new_tree` | The Git trees that ran. `old_tree` holds the new tests if `--tests` named some. |
+| `uncommitted_files` | How many files in the new version differ from `head_commit`. |
+
 ## The check-change interval rule
 
 **Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. The only other value of `--rule` is `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)

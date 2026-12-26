@@ -48,7 +48,8 @@ summary record it as `max_launches`, as they do today.
 
 - A new campaign needs an explicit `--max-rounds` above N. A pause at the last registered round
   would leave nothing to continue.
-- It cannot be combined with `--max-launches` or `--ledger`. N is at least 1.
+- It cannot be combined with `--max-launches`, `--ledger` or `--against`
+  ([record 0047](0047-check-against-a-branch.md)). N is at least 1.
 - With the default rule it registers `arci-change/2`, like every budget option. The plain command
   registers `arci-outcomes/1`, which decides the same way. The launch order is drawn from the
   digest of the rule, so the two commands can run a round in a different order. A paused campaign
@@ -87,7 +88,7 @@ makes sure that the reason is the true one and not "does not verify":
 3. It did not finish, so its manifest is missing. If it continued an earlier directory, this reason
    and those for ERROR and a cancelled campaign also say whether that one can be continued again.
    After a killed command ARCI cannot always tell, and then advises against it.
-4. It belongs to a research rule.
+4. It used `--against`, and its copies of the two versions are gone. Or it belongs to a research rule.
 5. Its evidence does not verify.
 6. It belongs to a launch ledger. No file says so, but the sealed snapshot paths of such a campaign
    lie in a staging folder whose name starts with `.arci-pending-`.

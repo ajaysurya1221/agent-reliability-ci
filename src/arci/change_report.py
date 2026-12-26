@@ -99,6 +99,26 @@ def _object(data: bytes) -> dict[str, object]:
     return value
 
 
+def _against_fields(record: object) -> dict[str, str]:
+    """What a report shows of an --against campaign: commits and a count, no name and no path."""
+    if record is None:
+        return {}
+    if not isinstance(record, dict):
+        raise ValueError("invalid against record")
+    found = cast("dict[str, object]", record)
+    ids = [found.get(key) for key in ("old_commit", "head_commit", "old_tree", "new_tree")]
+    count = found.get("uncommitted_files")
+    if not all(isinstance(v, str) and re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", v) for v in ids):
+        raise ValueError("invalid against record")
+    if type(count) is not int or count < 0 or ids[2] == ids[3]:
+        raise ValueError("invalid against record")
+    return {
+        "old_commit": str(ids[0]),
+        "head_commit": str(ids[1]),
+        "uncommitted_files": str(count),
+    }
+
+
 def _provenance(data: bytes) -> dict[str, str]:
     record = _object(data)
     if record.get("schema") != "arci-provenance/1":
@@ -125,7 +145,7 @@ def _provenance(data: bytes) -> dict[str, str]:
             if not isinstance(ci[key], str):
                 raise ValueError("invalid CI field")
             result[key] = ci[key]
-    return result
+    return result | _against_fields(record.get("against"))
 
 
 @dataclass(frozen=True)
@@ -139,6 +159,8 @@ class LaunchFailure:
         when = f"Round {self.round}" if self.round else "Discovery"
         if self.reason == "unexpected exit":
             detail = f"unexpected exit {self.status}"
+        elif self.reason == "not comparable":
+            detail = "ARCI could not compare the versions. verdict.txt has the reason"
         elif self.reason in {"invalid result", "cleanup failed"}:
             detail = f"{self.reason} (exit {self.status})"
         else:
@@ -180,9 +202,10 @@ def launch_history(
                 ):
                     raise ValueError("invalid failed launch")
                 numeric = re.fullmatch(r"-?[0-9]+", status)
+                finished = reason in ("invalid result", "not comparable")
                 if not (
                     (reason == "unexpected exit" and numeric and int(status) not in accepted)
-                    or (reason == "invalid result" and numeric and int(status) in accepted)
+                    or (finished and numeric and int(status) in accepted)
                     or (reason == "cleanup failed" and numeric)
                     or (reason == "could not start" and status == reason)
                     or (reason == "timeout" and re.fullmatch(r"timeout \(exit -?[0-9]+\)", status))
@@ -798,6 +821,8 @@ class Verified:
         )
 
     def pause(self) -> Pause | None:
+        if "against" in self.plan:  # its copies of the two versions are gone
+            return None
         spend = self.report.budget
         if not self.paused or self.in_ledger or self.missing_exports or spend is None:
             return None
@@ -1464,7 +1489,8 @@ def _next(
         interval=isinstance(r, IntervalReport),
         pause=pause,
         over=over,
-        ci=any(key in r.provenance for key in CI_FIELDS),
+        ci=any(key in r.provenance for key in (*CI_FIELDS, "old_commit")),
+        against="old_commit" in r.provenance,
     )
     return next_markdown(next_steps(standing, markdown_label))
 

@@ -26,7 +26,7 @@ from functools import partial
 from io import BufferedReader
 from pathlib import Path
 from types import FrameType
-from typing import Literal, overload
+from typing import TYPE_CHECKING, Literal, TextIO, overload
 from xml.etree import ElementTree
 
 import yaml
@@ -115,6 +115,9 @@ from arci.suite_stats import (
     never_differs_pass_round,
 )
 
+if TYPE_CHECKING:
+    from arci.change_against import Against, Copies, Place
+
 ScoredFormat = Literal["junit", "csv", "jsonl"]
 ResearchRule = Literal["tuned", "bellman", "sparse", "centered", "centered-v2"]
 RegisteredRule = OutcomeRule | ChangeRule | IntervalRule | TunedRule
@@ -159,13 +162,23 @@ class _Cancellation:
     signum: int = 0
     launch_active: bool = False
     spawned: bool = False  # a command was started, whatever became of it
+    terminals: tuple[int, ...] = ()  # those of stdout and stderr that are one
 
     def request(self, signum: int, frame: FrameType | None) -> None:
+        if signum == signal.SIGHUP:
+            self._hang_up()
         if not self.signum:
             self.signum = signum
             # During spawn and cleanup, leave ownership of the group with _execute.
             if not self.launch_active:
                 raise _Cancelled
+
+    def _hang_up(self) -> None:
+        """A closed terminal refuses every write. The error would replace the exit status of the
+        signal, and 1 means BLOCK."""
+        with suppress(OSError), open(os.devnull, "wb") as sink:
+            for descriptor in self.terminals:
+                os.dup2(sink.fileno(), descriptor)
 
     @contextmanager
     def listen(self) -> Generator[None, None, None]:
@@ -178,6 +191,9 @@ class _Cancellation:
     @contextmanager
     def listen_v2(self) -> Generator[None, None, None]:
         signals = {signal.SIGINT, signal.SIGTERM}
+        if signal.getsignal(signal.SIGHUP) == signal.SIG_DFL:  # a closed terminal, without nohup
+            signals.add(signal.SIGHUP)
+            self.terminals = tuple(fd for fd in (1, 2) if os.isatty(fd))
         original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, signals)
         try:
             with ExitStack() as restore:
@@ -199,10 +215,11 @@ class _Cancellation:
             signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
 
 
-def silence_broken_pipe() -> None:
-    """Keep a failed buffered stdout write from being retried at interpreter shutdown."""
+def silence_broken_pipe(stream: TextIO | None = None) -> None:
+    """Keep a failed buffered write, to stdout by default, from being retried at interpreter
+    shutdown."""
     with suppress(OSError, ValueError), open(os.devnull, "wb") as sink:
-        os.dup2(sink.fileno(), sys.stdout.fileno())
+        os.dup2(sink.fileno(), (stream or sys.stdout).fileno())
 
 
 def _has_waitid() -> bool:
@@ -306,6 +323,7 @@ def _confirm_group_stopped(pgid: int) -> None:
 
 # POSIX supervision shared with the experimental paired runner.
 LaunchCancellation = _Cancellation
+LaunchCancelled = _Cancelled
 require_exit_observer = _require_exit_observer
 leader_exited = _exited
 signal_group = _signal_group
@@ -320,13 +338,15 @@ def _execute(
     timeout: float,
     cancellation: _Cancellation,
     fmt: ChangeFormat,
+    place: Place | None = None,
 ) -> tuple[int, bool, str | None]:
     def new_file(name: str, flags: int) -> int:
         return os.open(name, flags, 0o666, dir_fd=directory)
 
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise ValueError("launch cleanup requires the default SIGCHLD disposition")
-    env = {**os.environ, "ARCI_CHANGE_ARM": arm, "ARCI_CHANGE_ROUND": str(number)}
+    inherited = os.environ if place is None else place.env
+    env = {**inherited, "ARCI_CHANGE_ARM": arm, "ARCI_CHANGE_ROUND": str(number)}
     if reader := FOREIGN_READERS.get(fmt):
         env.update(reader.env)
     with (
@@ -336,6 +356,7 @@ def _execute(
             argv,
             stdout=stdout,
             stderr=stderr,
+            cwd=None if place is None else place.cwd,
             env=env,
             start_new_session=True,
         ) as child,
@@ -469,6 +490,7 @@ class Campaign:
     )
     unchecked: bool = False  # looking for them failed at least once
     taken_over: int = 0  # rounds of the campaign that this one continues (record 0046)
+    copies: Copies | None = None  # --against, record 0047
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -630,7 +652,17 @@ class Campaign:
 
     def launch(self, arm: Arm, number: int) -> LaunchResult:
         try:
-            return self._launch(arm, number)
+            if self.copies is None:
+                return self._launch(arm, number)
+            folder = self.root / (f"round-{number:03d}" if number else "discovery")
+            try:
+                result = self._launch(arm, number)
+            except ValueError as exc:
+                raise ValueError(self.copies.explain(arm, number, folder, str(exc))) from exc
+            if self.failure_status is not None:
+                self.failure_status = ("not comparable", self.failure_status[1])
+            self.copies.after(arm, number, result[0].path, result[1])
+            return result
         except (OSError, ValueError):
             if self.tracker and self.failure_status is not None:
                 reason, status = self.failure_status
@@ -673,8 +705,18 @@ class Campaign:
                         if self.cancellation.signum:
                             raise _Cancelled
                         self.failure_status = ("could not start", status)
+                    if self.copies is not None:
+                        self.copies.before(arm)
+                        self.cancellation.launch_active = True  # its helpers end the hold
                     code, timed_out, cleanup_error = _execute(
-                        argv, arm, number, fd, self.timeout, self.cancellation, self.fmt
+                        argv,
+                        arm,
+                        number,
+                        fd,
+                        self.timeout,
+                        self.cancellation,
+                        self.fmt,
+                        None if self.copies is None else self.copies.places[arm],
                     )
                     status = str(code)
                     group_stopped = cleanup_error is None
@@ -1335,6 +1377,8 @@ def _run(
     _require_exit_observer()
     if campaign.tracker:
         campaign.tracker.start()
+    if campaign.copies is not None:
+        campaign.copies.start(emit)
     discovery = campaign.launch("baseline", 0)
     if campaign.tracker and campaign.tracker.opening is not None:
         from arci.low_campaign import run
@@ -1443,6 +1487,8 @@ def _run(
         rule_sha256=digest,
         arm_order=order,
     )
+    if campaign.copies is not None:
+        plan.update(campaign.copies.plan())
     if campaign.tracker:
         plan["budget"] = campaign.tracker.plan_entry()
     reader = FOREIGN_READERS.get(campaign.fmt)
@@ -1574,7 +1620,8 @@ def _standing(
         critical = [c.task_id for c in last.critical_block if c.crossed]
         floor = last.floor_block is not None and last.floor_block.crossed
     pause = None
-    if campaign.tracker and campaign.tracker.reasons:
+    # Record 0047: with --against the copies are gone, so there is nothing to continue.
+    if campaign.tracker and campaign.tracker.reasons and campaign.copies is None:
         pause = Pause(
             campaign.tracker.plan_entry(),
             continued=continued,
@@ -1591,7 +1638,8 @@ def _standing(
         interval=isinstance(decision, IntervalDecision),
         pause=pause,
         over=OVER if continued else "",
-        ci=os.environ.get("GITHUB_ACTIONS") == "true",
+        ci=os.environ.get("GITHUB_ACTIONS") == "true" or campaign.copies is not None,
+        against=campaign.copies is not None,
     )
 
 
@@ -1806,6 +1854,7 @@ def check_change(
     rule: str | None = None,
     block_above: str | None = None,
     pass_below: str | None = None,
+    against: Against | None = None,
     ledger: Path | None = None,
     campaign_id: str | None = None,
     pause_after: int | None = None,
@@ -1814,7 +1863,7 @@ def check_change(
     if rule not in (None, "interval", "low-disagreement"):
         problem = "--rule must be interval or low-disagreement"
     elif pause_after is not None:
-        problem = _pause_problem(pause_after, max_rounds, max_launches, ledger)
+        problem = _pause_problem(pause_after, max_rounds, max_launches, ledger, against)
         max_launches = 1 + 2 * pause_after
     if problem:
         print("arci check-change verdict")
@@ -1846,16 +1895,23 @@ def check_change(
         pass_below=pass_below,
         ledger=ledger,
         campaign_id=campaign_id,
+        against=against,
     )
 
 
 def _pause_problem(
-    rounds: int, cap: int | None, max_launches: int | None, ledger: Path | None
+    rounds: int,
+    cap: int | None,
+    max_launches: int | None,
+    ledger: Path | None,
+    against: Against | None,
 ) -> str | None:
     if max_launches is not None:
         return "--pause-after and --max-launches set the same budget: use one of them"
     if ledger is not None:
         return "--pause-after cannot be combined with --ledger: that campaign cannot be continued"
+    if against is not None:
+        return "--pause-after cannot be combined with --against: that campaign cannot be continued"
     if rounds < 1:
         return "--pause-after must be at least 1"
     if cap is None or cap <= rounds:
@@ -1892,6 +1948,7 @@ def _launch_campaign(
     pass_below: str | None = None,
     ledger: Path | None = None,
     campaign_id: str | None = None,
+    against: Against | None = None,
 ) -> int:
     if rule == "low-disagreement":
         if (
@@ -1947,11 +2004,16 @@ def _launch_campaign(
         provenance,
     )
     # Opt-in rules and ledger campaigns require sealed version-2 evidence.
-    v2 = v2 or rule is not None or ledger is not None
+    v2 = v2 or rule is not None or ledger is not None or against is not None
     cancellation = _Cancellation()
+    check = _check_change
+    if against is not None:
+        from arci.change_against import with_copies
+
+        check = with_copies(_check_change, against, cancellation)
     try:
         with cancellation.listen_v2() if v2 else nullcontext():
-            code = _check_change(
+            code = check(
                 baseline=baseline,
                 candidate=candidate,
                 fmt=fmt,
@@ -1981,7 +2043,10 @@ def _launch_campaign(
     except _Cancelled:
         if not v2:
             raise
-        print("arci check-change interrupted.", file=sys.stderr)
+        try:
+            print("arci check-change interrupted.", file=sys.stderr, flush=True)
+        except BrokenPipeError:  # 2>&1 | tee, and the same signal ended tee
+            silence_broken_pipe(sys.stderr)
         return 128 + cancellation.signum
     if v2 and cancellation.signum:
         return 128 + cancellation.signum
@@ -2034,8 +2099,17 @@ def _check_change(
     pass_below: str | None = None,
     ledger: Path | None = None,
     campaign_id: str | None = None,
+    copies: Copies | None = None,
 ) -> int:
     try:
+        if copies is not None:
+            baseline = candidate = copies.command(
+                baseline=baseline,
+                candidate=candidate,
+                example=example,
+                same=same,
+                ledger=ledger,
+            )
         low = rule == "low-disagreement"
         if low and (
             margin is None or parse_rational(margin) not in (Fraction(1, 50), Fraction(3, 100))
@@ -2069,7 +2143,7 @@ def _check_change(
         elif same:
             raise ValueError("--same requires --example")
         if baseline is None or candidate is None:
-            raise ValueError("--baseline and --candidate are required")
+            raise ValueError("--baseline and --candidate are required, or --against with --command")
         budget = None
         environment = None
         if v2:
@@ -2104,14 +2178,22 @@ def _check_change(
         single_margin: ResearchRule | None = (
             rule if rule in ("tuned", "bellman", "sparse", "centered", "centered-v2") else None
         )
-        if (judge_check or ledger is not None) and interval is None and single_margin is None:
+        early = judge_check or ledger is not None or copies is not None
+        if early and interval is None and single_margin is None:
             _check_margin_and_cap(margin, max_rounds)
         if judge_check:
             refused = _refuse_on_judge(judge_check)
             if refused is not None:
                 return refused
+        if copies is not None and environment is not None:
+            # Record 0047: a PASS is worth something only if the old version can lose this much.
+            loss = Fraction(interval[1] if interval else margin) if floor is None else None
+            copies.prepare(loss)
+            environment["against"] = copies.record
+            commands = {"baseline": copies.argv, "candidate": copies.argv}
         execute = partial(
             _write_campaign,
+            copies=copies,
             commands=commands,
             fmt=fmt,
             timeout_seconds=timeout_seconds,
@@ -2222,7 +2304,10 @@ def continue_campaign(
 def campaign_directory(out_dir: str | None) -> Path:
     if out_dir is None:
         parent = Path.cwd() / "arci-changes"
+        new = not parent.exists()
         parent.mkdir(exist_ok=True)
+        if new:  # git add -A must not add the records
+            (parent / ".gitignore").write_text("*\n")
         return Path(tempfile.mkdtemp(dir=parent))
     root = Path(out_dir).absolute()
     root.mkdir(parents=True)
@@ -2234,6 +2319,7 @@ def _write_campaign(
     tracker: BudgetTracker | None,
     destination: Path | None,
     *,
+    copies: Copies | None = None,
     commands: dict[Arm, list[str]],
     fmt: ChangeFormat,
     timeout_seconds: float,
@@ -2256,7 +2342,13 @@ def _write_campaign(
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
     campaign = Campaign(
-        root, commands, fmt, timeout_seconds, tracker=tracker, cancellation=cancellation
+        root,
+        commands,
+        fmt,
+        timeout_seconds,
+        copies=copies,
+        tracker=tracker,
+        cancellation=cancellation,
     )
     digest: str | None = None
     with (root / "verdict.txt").open("x", encoding="utf-8") as transcript:
@@ -2264,7 +2356,12 @@ def _write_campaign(
         def emit(line: str) -> None:
             print(line, file=transcript, flush=True)
             if destination is None:
-                print(stream_text(line, sys.stdout), flush=True)
+                try:
+                    print(stream_text(line, sys.stdout), flush=True)
+                except BrokenPipeError:
+                    if not cancellation.signum:
+                        raise
+                    silence_broken_pipe()  # such as tee, which the same signal ended
 
         told = False
 
