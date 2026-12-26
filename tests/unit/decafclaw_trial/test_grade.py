@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from arci.suite_stats import default_max_errored_pairs
 from bench.decafclaw_trial import grade
 
 HTTPX = """
@@ -336,7 +337,7 @@ def test_an_outage_of_some_minutes_costs_nothing() -> None:
     assert 300 < clock.now < grade.PATIENCE
 
 
-def test_a_case_is_given_up_after_ten_minutes_and_the_launch_after_five_such_cases() -> None:
+def test_a_case_is_given_up_after_ten_minutes_and_the_launch_after_six_such_cases() -> None:
     model, clock = model_of(Failure(503, "overloaded"))
     for _ in range(grade.MOST_ERRORS):
         clock.now = 0
@@ -345,7 +346,7 @@ def test_a_case_is_given_up_after_ten_minutes_and_the_launch_after_five_such_cas
         assert not model.stopped
     clock.now = 0
     assert isinstance(ask(model), Failure)
-    assert "5 cases got no answer" in model.stopped
+    assert f"{grade.MOST_ERRORS + 1} cases got no answer" in model.stopped
     assert "overloaded" in model.stopped
     calls = model.calls
     assert isinstance(ask(model), grade.Stopped)
@@ -370,3 +371,7 @@ def test_the_reason_of_the_provider_is_kept() -> None:
     model, _ = model_of(Failure(400, "at most 128 tools"))
     ask(model)
     assert "at most 128 tools" in model.stopped
+
+
+def test_a_launch_stops_at_the_number_of_errors_that_arci_does_not_allow() -> None:
+    assert default_max_errored_pairs(72, 6) == grade.MOST_ERRORS

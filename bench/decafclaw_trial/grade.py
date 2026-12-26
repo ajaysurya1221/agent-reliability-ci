@@ -27,7 +27,7 @@ from urllib.parse import urlsplit
 
 PATIENCE = 600.0  # how many seconds to go on asking for one case while the provider does not answer
 LONGEST_WAIT = 60.0
-MOST_ERRORS = 4  # with more, ARCI ends in ERROR anyway: that is 1% of the 6 x 72 planned pairs
+MOST_ERRORS = 5  # ARCI allows this many in all, 1% of the 6 x 72 planned pairs, rounded up
 UNUSABLE = "<nothing usable>"
 Call = Callable[..., Awaitable[dict[str, Any]]]
 

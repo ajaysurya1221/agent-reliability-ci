@@ -97,8 +97,8 @@ Three things came out of it, and of a review of these scripts, before any money 
   `compare.sh` sets a placeholder, which is never used because no tool runs.
 - decafclaw counts a failed call as a wrong answer. `grade.py` asks again for up to ten minutes if
   the provider is down, is too busy or drops the connection. A case that still has no answer is an
-  error. Five such cases end the run in ERROR, and so does the first refusal, for example because
-  of the key.
+  error. ARCI allows five of them in the whole run, so a launch with six ends it in ERROR. So
+  does the first refusal, for example because of the key.
 - decafclaw reads an empty reply as "no tool", and it fails on the `"tool_calls": null` that some
   providers send with an answer in words. `grade.py` counts an answer in words as "no tool". A reply
   that is empty, cut off or filtered is a wrong answer. Neither is asked again, because that would
