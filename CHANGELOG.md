@@ -6,8 +6,10 @@
   commit where the branch left `main` and your tracked files as they are now, runs the same command in both
   and gives the usual verdict. It makes sure that each side runs its own code: it finds editable
   installs, prompts outside the package, and variables and settings files that hold the full path of
-  your folder, and gives no verdict when it cannot tell. `--tests` grades both versions with the new tests, and `--copy` gives both a file that Git
-  does not track. Apart from its records in `arci-changes/`, ARCI only reads your repository.
+  your folder, and gives no verdict when it cannot tell. It also stops when a script surely handed in
+  the results of an earlier run. `--tests` grades both versions with the new tests, and `--copy` gives
+  both a file that Git does not track. Apart from its records in `arci-changes/`, ARCI only reads your
+  repository.
   [Recipe](docs/recipes/check-change.md#check-your-branch-against-main),
   [design record 0047](docs/design/0047-check-against-a-branch.md)
 - `arci check-change` can pause and go on. `--max-rounds 60 --pause-after 20` stops after 20 rounds if
@@ -30,10 +32,10 @@
 - In a simple script of `sh -c '...'`, `arci check-change` now puts quotes around the path that takes
   the place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you
   had quoted `{out}` yourself. The shell split the path, and the test tool could write its results over
-  a file next to the project. Simple means that `{out}` stands once, as an argument or behind `>`, that
-  it is certainly not in quotes, and that the script uses no variable. All other scripts work as before,
-  so `"{out}"` with quotes is still the safe way to write it. If there are no results then, the message
-  says so.
+  a file next to the project. Simple means that `{out}` stands once, as an argument or behind `>` and
+  not behind `NAME=`, that it is certainly not in quotes, and that the script uses no variable. All other
+  scripts work as before, so `"{out}"` with quotes is still the safe way to write it. If such a script
+  leaves no results, the message usually has a hint about quotes.
   [Recipe](docs/recipes/check-change.md#commands-results-and-errors)
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.

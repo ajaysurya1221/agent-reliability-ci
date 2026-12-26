@@ -183,8 +183,8 @@ changes.
 
 `arci check-change` can compare your files with the commit where your branch left another one. See
 [record 0047](design/0047-check-against-a-branch.md). No rule, threshold or error limit changes. The
-form with `--baseline` and `--candidate` gives the same verdicts and records. The last two points below
-apply to it too.
+form with `--baseline` and `--candidate` gives the same verdicts and records. The last three points
+below apply to it too.
 
 - New options: `--against REF`, `--command COMMAND`, `--tests PATH` and `--copy PATH`.
 - Such a campaign has the object `against` in `plan.json` and in `provenance.json`, and `baseline` and
@@ -195,9 +195,10 @@ apply to it too.
   `nohup` the signal is still ignored.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
 - In the script of `sh -c`, the path that takes the place of `{out}` gets quotes if it holds a space or
-  another special character, `{out}` stands once in the script, as an argument or behind `>`, the script
-  uses no variable, and it is certain that no quote is open there. In all other cases the path goes in
-  as before. If there are no results then, the message "missing results file" ends with a hint.
+  another special character, `{out}` stands once in the script, as an argument or behind `>` and not
+  behind `NAME=`, the script uses no variable, and it is certain that no quote is open there. In all
+  other cases the path goes in as before. If the command then leaves no results, the message "missing
+  results file" or "exit N" ends with a hint, unless an option stands right before the name of the shell.
 
 `arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
 some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
