@@ -228,7 +228,7 @@ Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals
 
 ## Compare saved results
 
-**Your new score may be up because tests crashed.** We compared 2,016 pairs of public Terminal-Bench submissions. Just 2.3% of the runs we counted had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In 146 of them, 1 in 9, the missing grades could undo it. Three submissions hold almost half of the gaps. Without them it is 1 in 15. [Read the finding](https://arcievals.com/research/missing-grades/) or [how we counted](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions)
+**Your new score may be up because tests crashed.** We compared 2,016 pairs of public Terminal-Bench submissions. Just 2.3% of the runs we counted had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In 146 of them, 1 in 9, the missing grades could undo it. Three submissions hold almost half of the gaps. Without them it is 1 in 15. With the leaderboard's own rule for such runs it is 1 in 14, and with both 1 in 33. [Read the finding](https://arcievals.com/research/missing-grades/) or [how we counted](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions)
 
 `arci compare` reads one or two result files and says better, worse or cannot tell. It tries every missing grade both ways and gives a 95% range.
 

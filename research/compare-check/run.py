@@ -19,7 +19,7 @@ import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -448,7 +448,12 @@ def public() -> list[dict[str, Any]]:
 # --- hidden grades
 
 
-def terminal_bench() -> dict[str, dict[str, str]]:
+def mark(row: Mapping[str, str]) -> str:
+    """P passed, F failed, E has no grade."""
+    return {"pass": "P", "fail": "F"}.get(row["outcome"], "E")
+
+
+def terminal_bench(rule: Callable[[Mapping[str, str]], str] = mark) -> dict[str, dict[str, str]]:
     """Every submission whose tests carry the most common checks, as five marks per test."""
     source = ROOT / "research/independent-review-2026-12/data/tb2_trials.csv.gz"
     trials: dict[str, dict[str, list[tuple[datetime, str, str, str]]]] = defaultdict(
@@ -461,7 +466,7 @@ def terminal_bench() -> dict[str, dict[str, str]]:
             test = row["task"].removeprefix("terminal-bench/")
             test = "install-windows-3.11" if test == "install-windows-3-11" else test
             trials[row["submission"]][test].append(
-                (started, row["trial"], row["task_checksum"], row["outcome"])
+                (started, row["trial"], row["task_checksum"], rule(row))
             )
     names = sorted({test for tests in trials.values() for test in tests})
     kept: dict[str, dict[str, str]] = {}
@@ -471,10 +476,7 @@ def terminal_bench() -> dict[str, dict[str, str]]:
             continue
         first = {name: sorted(tests[name])[:5] for name in names}
         checks[submission] = tuple(first[name][0][2] for name in names)
-        kept[submission] = {
-            name: "".join({"pass": "P", "fail": "F"}.get(run[3], "E") for run in runs)
-            for name, runs in first.items()
-        }
+        kept[submission] = {name: "".join(run[3] for run in runs) for name, runs in first.items()}
     usual = Counter(checks.values()).most_common(1)[0][0]
     return {name: marks for name, marks in kept.items() if checks[name] == usual}
 

@@ -112,8 +112,9 @@ first five count. When missing grades are ignored, a test that one side has no g
 out. That is at most 2 of the 89.
 
 **Only 2.3% of these runs have no grade, and they could undo 146 of the 1,330 clear winners that you
-get when you leave them out. That is 1 in 9.** Only 55 pairs have every grade. "Settled" means
-better or worse. All three rows use the range of `arci compare`. No other tool was run.
+get when you leave them out. That is 1 in 9.** Each pair was tried on its own, so the 146 cases
+cannot all happen at once. Only 55 pairs have every grade. "Settled" means better or worse. All
+three rows use the range of `arci compare`. No other tool was run.
 
 | Missing grades are | Settled |
 | --- | ---: |
@@ -129,7 +130,8 @@ better or worse. All three rows use the range of `arci compare`. No other tool w
   others got worse.
 
 **The gaps are uneven.** Three of the 64 submissions each lack more than a tenth of their grades.
-Together they hold 311 of the 659 missing grades. Without them, fewer winners could be undone:
+Together they hold 311 of the 659 missing grades. Without them, fewer winners could be undone, and
+in none of those pairs could the other side be ahead:
 
 | Submissions compared | Pairs | Clear winners, gaps left out | Could be undone |
 | --- | ---: | ---: | ---: |
@@ -146,8 +148,26 @@ this and the table above after the run, on 25 December 2026.
 The counts of pairs in the first table were known before the registration. They describe the
 submissions as published, and they are not a ranking of the agents. The 95% is meant for one
 comparison, planned in advance, of independent tests. Here the same rule describes 2,016 pairs that
-share submissions. A benchmark can have its own rule for runs without a grade, such as counting them
-as fails.
+share submissions.
+
+**The leaderboard has its own rule.** [Its
+website](https://github.com/harbor-framework/terminal-bench-docs/blob/0e45024155b459d1d50fb84f4733e30257bcb9a8/supabase/schema.sql#L878-L887)
+counts a run without a grade as a fail after an agent timeout, a grader timeout, a permission error,
+a missing reward file or an agent that exits with an error. It leaves out a run with any other
+error. Of the 659 missing grades, that leaves out 476. 1,336 pairs then have a clear winner, and the
+runs that are left out could undo 98 of them, 1 in 14, again each pair on its own. With this rule
+and without the three submissions above, it is 37 of 1,208, 1 in 33.
+
+The rule was checked against [the scores of 16 July
+2026](https://web.archive.org/web/20260716155918/https://www.tbench.ai/leaderboard/terminal-bench/2.0),
+saved in [a table](../../research/compare-check/leaderboard-2026-07-16.csv). It was applied to all
+runs of each submission in the public data, and the results were compared with the rows. For 51 of
+the 75 submissions the rule gives exactly the score and the standard error of a row. For 6 of them
+neither side has a standard error, so only the score is compared. The others fit no row. For 28
+submissions the score changes if every missing grade counts as a fail instead. With the rule 18 of
+these fit a row. With every missing grade as a fail none does. I added this part on 26 December
+2026. Before, this page said only that a benchmark can have its own rule. The current version of
+Terminal-Bench counts a run with an error as zero.
 
 ## What was seen before, and what changed on the way
 
