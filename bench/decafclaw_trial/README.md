@@ -135,6 +135,10 @@ answer:
   | `workspace-edit-in-repo-checkout` | `workspace_edit` | 1 of 3 | 0 of 3 | `workspace_search`, `workspace_read` |
   | `workspace-edit-multiline-block` | `workspace_edit` | 1 of 3 | 0 of 3 | `workspace_read` |
 
+  These five make 7 of the 8. The other one is in `vault-vs-notes-remember-preference`, where the new
+  version also won once, so both end at 2 of 3. The second win is in
+  `tabstack-research-vs-automate-multi-source`.
+
   To look first is not always wrong, but these cases count it as a miss. We saw this only after the
   run, and with three answers each no single case proves anything. The first two are the ones to run
   more often.
