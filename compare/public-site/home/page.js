@@ -826,7 +826,7 @@ addEventListener("pageshow", (e) => {
   if (e.persisted || choices() === started) return;
   build(true);
   limit = +$("limit").value;
-  refresh(true);
+  refresh(false);
 });
 // Paper gets the finished answer, not a moment of the animation.
 addEventListener("beforeprint", () => refresh(false));

@@ -501,20 +501,14 @@ async function checkKeptWork(page, origin) {
   const before = await work();
   await press("opAgain");
   assert.deepEqual([before.slice(1), await work()], [["42", "8"], before], "The same answer again keeps the work");
-  // Other runs of the same tests: prices and test settings do not depend on them.
+  // Another comparison starts afresh. The prices of an example must never reach the reader's own runs.
+  await type({"sw-source":"invoices"});
+  const example = await values("sw-current");
   for (const runs of ["2", "1"]) {
     await type({opRuns:runs});
     await press("opAgain");
-    assert.deepEqual(await values("sw-current", "plan-differ"), ["42", "8"], "Kept with " + runs + " runs per test");
   }
-  // The prices of an example stay with the example.
-  await type({"sw-source":"support"});
-  const example = await values("sw-current");
-  await type({opRuns:"2"});
-  await press("opAgain");
-  await type({opRuns:"1"});
-  await press("opAgain");
-  assert.deepEqual([example[0] !== "", await values("sw-source", "sw-current")], [true, ["runs", ""]]);
+  assert.deepEqual([example[0] !== "", await values("sw-source", "sw-current", "plan-differ")], [true, ["runs", "", ""]]);
   // A file that changed after it was chosen cannot be read. Its encoding is not the reason.
   await page.evaluate(() => { File.prototype.arrayBuffer = () => Promise.reject(new DOMException("changed", "NotReadableError")); });
   await load("opTests", "plan.txt", "a");

@@ -165,10 +165,12 @@ async function checkRestored(page) {
   const state = () => page.evaluate(() => [plain().includes("--margin 1/20"), document.getElementById("cost").textContent.includes("77 tasks"),
     limit === +document.getElementById("limit").value, document.getElementById("fan").getAttribute("aria-valuemax") === String(line.length - 1)]);
   await page.evaluate(() => {
+    beam = .3; // the first drawing is still opening
     for (const [id, value] of [["limit", 20], ["tasks", 77], ["drop", 5]]) document.getElementById(id).value = value;
     dispatchEvent(new PageTransitionEvent("pageshow", {persisted:false}));
   });
   assert.deepEqual(await state(), [true, true, true, true], "Restored choices, the command and the drawing belong together");
+  assert.equal(await page.evaluate(() => beam), 1, "The drawing must not stay half open");
   await page.evaluate(() => {
     for (const [id, value] of [["limit", 10], ["tasks", 20], ["drop", 10]]) document.getElementById(id).value = value;
     build(true);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ez/Iruz4w8qaECJfVlefskE5ACIJrAnmUu+zWPHl1pU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADRGO24RbdNpTXFpmXmjeXhfxV3NZgSPGLBIlBXVCM0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -5896,22 +5896,9 @@ const ArciOpinion = (() => {
   };
   ArciOnboarding.init();
   // The same tasks again: keep the selection and what was typed in Switch and Plan.
-  // As many tests with other runs: keep what does not depend on the runs. The prices of an example never move to other files.
   ArciOpinion.init((c, r, privateMode, focus, answer) => {
     const same = c ? JSON.stringify(c) === JSON.stringify(comparison) : !comparison && opinion?.plan.tests === answer.plan.tests;
-    if (!same) {
-      const typed = opinion?.plan.tests !== answer.plan.tests ? [] :
-        ["differ", "loss", "target", "caps", "block", "pass", "old", "next", "failure", "volume", "budget", "price"].map(key => "plan-" + key)
-          .concat($("sw-source").value === "support" ? [] : ["unit", "current", "candidate", "overhead", "setup", "months", "deadline"].map(key => "sw-" + key))
-          .map(id => [$(id), $(id).value]);
-      activate(c, r, privateMode, focus, answer);
-      for (const [field, value] of typed) {
-        if (field.value === value) continue;
-        field.value = value;
-        field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input"));
-      }
-      return;
-    }
+    if (!same) return activate(c, r, privateMode, focus, answer);
     opinion = answer;
     ArciOpinion.show(answer, local, c);
     ArciShare.prepare({comparison, record, local, counts, answer});
