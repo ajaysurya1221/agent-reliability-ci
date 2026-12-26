@@ -122,6 +122,16 @@ async function checkCommands(page) {
   assert.equal((await edit(0, "MY_VAR"))[0].split("MY_VAR=").length, 3);
   assert.doesNotMatch((await edit(1, "a'b; rm $(x)"))[0], /[;$]/);
   assert.equal((await edit(1, ""))[1], true);
+  // The mark on the empty part is the only reason given, so it stays when a number changes.
+  assert.deepEqual(await page.evaluate(() => {
+    const rounds = document.getElementById("rounds"), own = rounds.value, seen = [];
+    for (const value of ["30", own]) {
+      rounds.value = value;
+      rounds.dispatchEvent(new Event("input"));
+      seen.push(document.querySelectorAll("#cmd input")[1].classList.contains("void") && document.getElementById("copy").disabled);
+    }
+    return seen;
+  }), [true, true]);
   assert.equal((await edit(1, "old.txt"))[1], false);
   // A phone's address bar changes the height of the window. The part being typed in keeps the cursor.
   const size = {...page.viewport};
@@ -148,6 +158,23 @@ async function checkCommands(page) {
     return {taken, command:plain(), left:document.querySelectorAll("textarea").length, own:navigator.clipboard === own};
   });
   assert.deepEqual(copied, {taken:[copied.command, "Copied", copied.command, "Press Ctrl+C", copied.command], command:copied.command, left:0, own:true});
+}
+
+// After Back, Chrome fills in earlier choices once the page has started. It sends no event for the fields.
+async function checkRestored(page) {
+  const state = () => page.evaluate(() => [plain().includes("--margin 1/20"), document.getElementById("cost").textContent.includes("77 tasks"),
+    limit === +document.getElementById("limit").value, document.getElementById("fan").getAttribute("aria-valuemax") === String(line.length - 1)]);
+  await page.evaluate(() => {
+    for (const [id, value] of [["limit", 20], ["tasks", 77], ["drop", 5]]) document.getElementById(id).value = value;
+    dispatchEvent(new PageTransitionEvent("pageshow", {persisted:false}));
+  });
+  assert.deepEqual(await state(), [true, true, true, true], "Restored choices, the command and the drawing belong together");
+  await page.evaluate(() => {
+    for (const [id, value] of [["limit", 10], ["tasks", 20], ["drop", 10]]) document.getElementById(id).value = value;
+    build(true);
+    limit = 10;
+    refresh(false);
+  });
 }
 
 async function checkForecast(page) {
@@ -187,6 +214,7 @@ export async function checkHome(page, origin, width) {
   await checkFailures(page);
   await checkCommands(page);
   await checkForecast(page);
+  await checkRestored(page);
   const {nodes} = await page.send("Accessibility.getFullAXTree");
   assert.deepEqual(nodes.filter(n => !n.ignored && ["button", "link", "slider", "spinbutton", "combobox", "textbox"].includes(n.role?.value) && !n.name?.value), [], "Every control needs a name");
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("a, button, select, input:not(#cmd input), [tabindex]")]

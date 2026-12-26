@@ -569,7 +569,7 @@ function command(m, r) {
       (l) =>
         `<div>${esc(l).replace(/\[\[(\w+)\]\]/g, (_, k) => {
           seen[k] = (seen[k] || 0) + 1;
-          return `<input data-k="${k}" value="${esc(MINE[k]).replace(/"/g, "&quot;")}" style="width:${Math.max(2, MINE[k].length)}ch" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${LABEL[k]}${seen[k] > 1 ? ", new version" : ""}">`;
+          return `<input data-k="${k}"${MINE[k].trim() ? "" : ' class="void"'} value="${esc(MINE[k]).replace(/"/g, "&quot;")}" style="width:${Math.max(2, MINE[k].length)}ch" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${LABEL[k]}${seen[k] > 1 ? ", new version" : ""}">`;
         })}</div>`,
     )
     .join("");
@@ -819,6 +819,15 @@ reserve();
 build(true);
 stills();
 refresh(true);
+// After Back, the browser can fill in earlier choices when all of this has already run, and it does not say so.
+const choices = () => ["limit", "tasks", "rate", "drop", "rounds", "tool", "what"].map((id) => $(id).value).join();
+const started = choices();
+addEventListener("pageshow", (e) => {
+  if (e.persisted || choices() === started) return;
+  build(true);
+  limit = +$("limit").value;
+  refresh(true);
+});
 // Paper gets the finished answer, not a moment of the animation.
 addEventListener("beforeprint", () => refresh(false));
 let timer;

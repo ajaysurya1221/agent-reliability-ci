@@ -563,9 +563,22 @@
   };
   ArciOnboarding.init();
   // The same tasks again: keep the selection and what was typed in Switch and Plan.
+  // As many tests with other runs: keep what does not depend on the runs. The prices of an example never move to other files.
   ArciOpinion.init((c, r, privateMode, focus, answer) => {
     const same = c ? JSON.stringify(c) === JSON.stringify(comparison) : !comparison && opinion?.plan.tests === answer.plan.tests;
-    if (!same) return activate(c, r, privateMode, focus, answer);
+    if (!same) {
+      const typed = opinion?.plan.tests !== answer.plan.tests ? [] :
+        ["differ", "loss", "target", "caps", "block", "pass", "old", "next", "failure", "volume", "budget", "price"].map(key => "plan-" + key)
+          .concat($("sw-source").value === "support" ? [] : ["unit", "current", "candidate", "overhead", "setup", "months", "deadline"].map(key => "sw-" + key))
+          .map(id => [$(id), $(id).value]);
+      activate(c, r, privateMode, focus, answer);
+      for (const [field, value] of typed) {
+        if (field.value === value) continue;
+        field.value = value;
+        field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input"));
+      }
+      return;
+    }
     opinion = answer;
     ArciOpinion.show(answer, local, c);
     ArciShare.prepare({comparison, record, local, counts, answer});

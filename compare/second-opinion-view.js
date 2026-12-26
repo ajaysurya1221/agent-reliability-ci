@@ -15,10 +15,14 @@ const ArciOpinion = (() => {
   let opened = null, choices = {}, asked = 0, activate;
 
   async function decode(file) {
+    let bytes;
+    try { bytes = await file.arrayBuffer(); } catch {
+      throw new Error("Cannot read the file. If it changed after you chose it, choose it again.");
+    }
     try {
-      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
+      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
     } catch {
-      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
+      throw new Error("Cannot read the file as UTF-8. Check its encoding.");
     }
   }
 

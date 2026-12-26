@@ -490,12 +490,37 @@ async function checkKeptWork(page, origin) {
   await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Plan").click());
   assert(await page.evaluate(() => document.getElementById("rk-list").checkVisibility() && document.getElementById("rk-list").textContent.includes("a")));
   assert.deepEqual(await printed(), ["plan"]);
+  // Paper cannot be scrolled, so an open preview is printed whole.
+  await page.evaluate(() => document.getElementById("rk-preview").click());
+  await page.send("Emulation.setEmulatedMedia", {media:"print"});
+  assert(await page.evaluate(() => { const box = document.getElementById("rk-report"); return box.checkVisibility() && box.textContent && box.scrollHeight <= box.clientHeight + 1; }));
+  await page.send("Emulation.setEmulatedMedia", {media:""});
   await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Compare").click());
   await type({"sw-current":"42", "plan-differ":"8"});
   const work = async () => [await page.evaluate(() => document.querySelectorAll("#invRows input:checked").length), ...await values("sw-current", "plan-differ")];
   const before = await work();
   await press("opAgain");
   assert.deepEqual([before.slice(1), await work()], [["42", "8"], before], "The same answer again keeps the work");
+  // Other runs of the same tests: prices and test settings do not depend on them.
+  for (const runs of ["2", "1"]) {
+    await type({opRuns:runs});
+    await press("opAgain");
+    assert.deepEqual(await values("sw-current", "plan-differ"), ["42", "8"], "Kept with " + runs + " runs per test");
+  }
+  // The prices of an example stay with the example.
+  await type({"sw-source":"support"});
+  const example = await values("sw-current");
+  await type({opRuns:"2"});
+  await press("opAgain");
+  await type({opRuns:"1"});
+  await press("opAgain");
+  assert.deepEqual([example[0] !== "", await values("sw-source", "sw-current")], [true, ["runs", ""]]);
+  // A file that changed after it was chosen cannot be read. Its encoding is not the reason.
+  await page.evaluate(() => { File.prototype.arrayBuffer = () => Promise.reject(new DOMException("changed", "NotReadableError")); });
+  await load("opTests", "plan.txt", "a");
+  await press("opAgain");
+  assert.match(await words("opError"), /^Cannot read the file\. If it changed after you chose it, choose it again\.$/);
+  await page.evaluate(() => { delete File.prototype.arrayBuffer; });
   // A plan that leaves out a test: the export counts only what was planned.
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
@@ -547,6 +572,7 @@ async function checkKeptWork(page, origin) {
   await type({"sw-tasks":"96", "sw-differ":"10", "sw-loss":"3", "sw-block":"1", "sw-pass":"2", "sw-caps":"5,10,11"});
   await type({"sw-cap":"11"});
   await type({"sw-deadline":"2027-01-19"});
+  assert.match(await words("sw-threshold"), /^Group 1 alone/, "The printed plan names its group by number");
   assert.deepEqual([await values("sw-cap"), (await words("sw-step")).includes("max-rounds: '11'")], [["11"], true]);
   for (const change of [{"sw-tasks":"97"}, {"sw-target":"90"}]) {
     await type({"sw-tasks":"96", "sw-target":"80", "sw-loss":"0"});

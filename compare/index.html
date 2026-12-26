@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zRvJCDFILpcOZRnmRFSRKzlxmJc12UkXOEQ/6902Q9g='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ez/Iruz4w8qaECJfVlefskE5ACIJrAnmUu+zWPHl1pU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -3148,7 +3148,7 @@ const ArciSwitch = (() => {
     const suggestion = SwitchPlans.suggest(row.breakEven, row.gridLimit);
     const fields = Object.fromEntries(keys.map(key => [key, el(key).value]));
     const advice = suggestion.error || `Suggested BLOCK ${suggestion.block} and PASS ${suggestion.pass} points. PASS rounds down to the half-point grid. BLOCK starts at half that limit, rounded down. Choose stricter limits if needed.`;
-    text('threshold', 'This group alone, including its share of fixed costs. ' + threshold(row) + ' ' + advice);
+    text('threshold', 'Group ' + (index + 1) + ' alone, including its share of fixed costs. ' + threshold(row) + ' ' + advice);
     el('suggest').hidden = !!suggestion.error;
     el('suggest').onclick = () => {
       if (suggestion.error) return;
@@ -5047,10 +5047,14 @@ const ArciOpinion = (() => {
   let opened = null, choices = {}, asked = 0, activate;
 
   async function decode(file) {
+    let bytes;
+    try { bytes = await file.arrayBuffer(); } catch {
+      throw new Error("Cannot read the file. If it changed after you chose it, choose it again.");
+    }
     try {
-      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(await file.arrayBuffer());
+      return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
     } catch {
-      throw new Error("Cannot read the file as UTF-8. Check its encoding and permissions.");
+      throw new Error("Cannot read the file as UTF-8. Check its encoding.");
     }
   }
 
@@ -5892,9 +5896,22 @@ const ArciOpinion = (() => {
   };
   ArciOnboarding.init();
   // The same tasks again: keep the selection and what was typed in Switch and Plan.
+  // As many tests with other runs: keep what does not depend on the runs. The prices of an example never move to other files.
   ArciOpinion.init((c, r, privateMode, focus, answer) => {
     const same = c ? JSON.stringify(c) === JSON.stringify(comparison) : !comparison && opinion?.plan.tests === answer.plan.tests;
-    if (!same) return activate(c, r, privateMode, focus, answer);
+    if (!same) {
+      const typed = opinion?.plan.tests !== answer.plan.tests ? [] :
+        ["differ", "loss", "target", "caps", "block", "pass", "old", "next", "failure", "volume", "budget", "price"].map(key => "plan-" + key)
+          .concat($("sw-source").value === "support" ? [] : ["unit", "current", "candidate", "overhead", "setup", "months", "deadline"].map(key => "sw-" + key))
+          .map(id => [$(id), $(id).value]);
+      activate(c, r, privateMode, focus, answer);
+      for (const [field, value] of typed) {
+        if (field.value === value) continue;
+        field.value = value;
+        field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input"));
+      }
+      return;
+    }
     opinion = answer;
     ArciOpinion.show(answer, local, c);
     ArciShare.prepare({comparison, record, local, counts, answer});
