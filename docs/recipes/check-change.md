@@ -132,11 +132,12 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
 - **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
   hand in the results of an earlier run. ARCI looks in every launch for older results in your
   repository, and stops when a launch surely handed them in. If the script converted them first, ARCI
-  notices this only when an earlier launch wrote the older file, and mostly prints a line. So it notices
-  nothing if the evaluation never worked, for example without an API key. It also does not see an older
-  file in another place, such as `/tmp/results.xml`. pytest ends with status 1 when a test fails, and
-  `set -e` then stops the script. So let the test command write to the results path itself, as the last
-  line, or put `|| [ $? -eq 1 ]` after it.
+  notices this only when an earlier launch wrote the older file, and mostly prints a line. So if the
+  evaluation never worked, for example without an API key, ARCI may notice nothing. It prints a line if
+  there is a Python traceback on stderr. It does not see an older file in another place, such as
+  `/tmp/results.xml`. pytest ends with status 1 when a test fails, and `set -e` then stops the script. So
+  let the test command write to the results path itself, as the last line, or put `|| [ $? -eq 1 ]`
+  after it.
 - **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
   command itself in `--command`.
 - **A container** that writes into the folder has to run as your own user, for example with
