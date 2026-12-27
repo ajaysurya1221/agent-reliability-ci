@@ -111,8 +111,9 @@ when it cannot tell.
    - A script can convert the older file, and then the bytes differ. ARCI sees this only if the file has
      a name such as `results` or `latest`, is no source file, was written by an earlier launch and only
      read by this one. In the first launch of the new version ARCI stops if the file names every task
-     and the new version passed every task that the old one had passed. Otherwise it prints a line,
-     because an agent that got worse may not write its file, and a script may keep its best run there.
+     in plain UTF-8 text and the new version passed every task that the old one had passed. Otherwise it
+     prints a line, because an agent that got worse may not write its file, and a script may keep its
+     best run there.
    - If a launch printed a Python traceback to stderr and still handed in results, ARCI prints a line.
 
    Each line comes once for each version and file. ARCI does not see older results outside the
@@ -127,7 +128,7 @@ when it cannot tell.
    The old version may have missed the file too: pytest does not show what a passed test printed. ARCI
    leaves out what the old version made in its first launch and left there. If Git tracks nothing in a
    folder, ARCI looks only at the folder as a whole. Once a version has made it, there is no line about
-   a file in it.
+   a file in it. If `--copy` gave only a part of the folder, there can be a line about any file in it.
 
 ## Alternatives
 

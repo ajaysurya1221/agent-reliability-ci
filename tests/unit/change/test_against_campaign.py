@@ -751,18 +751,26 @@ def test_the_agent_no_longer_writes_a_file(
     assert said == (not name.endswith(".py"))
 
 
-def test_a_line_about_a_copied_file(repo: Repo, tmp_path: Path, capsys: Capture) -> None:
-    """Both versions have the file. Its folder is in neither version as a whole."""
-    check = (repo.path / "check.py").read_text()
-    says = "    else:\n        print(f'answer {n} not found in data/facts.txt')\n"
-    repo.write(
-        {"check.py": check + "\nfor n in range(1, 21):\n    if answer(n):\n        pass\n" + says}
-    )
-    repo.commit("Say which answers are missing")
+@pytest.mark.parametrize("fails", ["the old version", "the new version"])
+@pytest.mark.parametrize("asked", ["data/facts.txt", "data/facts.txt/../more.txt"])
+def test_a_line_about_a_copied_file(
+    repo: Repo, tmp_path: Path, asked: str, fails: str, capsys: Capture
+) -> None:
+    """Both versions have the file, but it can lead to another one that they do not have."""
+    good = (repo.path / "prompts/system.txt").read_text()
+    says = f"\nif 'fail' in rows:\n    print('{asked} not found')\n"
+    repo.write({"check.py": (repo.path / "check.py").read_text() + says})
+    repo.write({"prompts/system.txt": WORSE if fails == "the old version" else good})
+    repo.commit("Say which file has no answer")
     repo.git("branch", "-f", "main")
-    repo.write({"prompts/system.txt": WORSE, "data/facts.txt": "1", "data/more.txt": "2"})
-    assert run(tmp_path / "out", "--copy", "data/facts.txt") == 1
-    assert "The command asked for data" not in capsys.readouterr().out
+    repo.write({"prompts/system.txt": good if fails == "the old version" else WORSE})
+    repo.write({"data/facts.txt": "1", "data/more.txt": "2"})
+    code = run(tmp_path / "out", "--copy", "data/facts.txt")
+    assert code == (3 if fails == "the old version" else 1)
+    assert (
+        "The command asked for data, which is in both versions only in part, as --copy gave it. If "
+        "it is an input, add --copy data."
+    ) in capsys.readouterr().out
 
 
 NEEDS = CORE.replace("    return n", "    if n > 15:\n        open('.env').read()\n    return n")

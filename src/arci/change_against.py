@@ -1329,6 +1329,8 @@ class Copies:
             code = name.endswith(".py") or entry.endswith("/")
             only_old = any(_below(file, name) for file in self._only_old)
             where = "the new version does not have" if only_old else "is in neither version"
+            if part:  # a line about the copied file itself names its folder too
+                where = "is in both versions only in part, as --copy gave it"
             if code and any(module.endswith("." + wanted) for wanted in modules):
                 return (
                     f"The command imports {near}, which {where}. If it is part of your change, "
@@ -1343,11 +1345,7 @@ class Copies:
                 for n in (str(copy / name), f"./{near}", near)
             )
             named = re.compile(rf"(?<![\w./-])(\.\.?/)*({names})(?![\w.-])")
-            # A line about a file that --copy gave both versions names its folder too.
-            given = [shared for shared in self._shared if shared.startswith(entry)]
-            given += [_relative(shared, self._inside) for shared in given]
-            there = re.compile(rf"({'|'.join(map(re.escape, given))})(?![\w.-])")
-            if any(named.search(there.sub("", line) if given else line) for line in lines):
+            if any(map(named.search, lines)):
                 return _not_to_copy(self._reading.top, name, near) or (
                     f"The command asked for {near}, which {where}. If it is an "
                     f"input, add --copy {shlex.quote(near)}. If it is built from your code, build "
