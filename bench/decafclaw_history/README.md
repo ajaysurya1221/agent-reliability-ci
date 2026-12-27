@@ -106,6 +106,10 @@ rounds. If the money ends there, we use the rounds that both versions have, and 
 10, we give no loss. If it ends in another run, we name what is missing. Run 8 comes last. If the judge
 does not finish, we show the samples that it graded in full and name the others.
 
+**One change of the order.** On 27 December 2026 at 10:25 UTC, the judge started before runs 7 and 9
+were over, with the answers that were already there. That saves time. No other run uses its grades, and
+it grades the same answers in the same way.
+
 **Every run is reported.** A run that ends without a verdict because the service, the account, the
 machine or one of our scripts failed is made again in full, with the same command and `.2` at the end of
 its name. That includes an ERROR because too many calls got no answer. If the second one fails too,
