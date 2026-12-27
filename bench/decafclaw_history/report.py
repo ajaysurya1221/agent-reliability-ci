@@ -1,11 +1,15 @@
-"""Turn the records of the runs into results/, and results/ into the tables of the README.
+"""Turn the records of the runs into results/, and results/ into tables.
 
     python -m bench.decafclaw_history.report collect RUNS SAMPLES [MORE]
     python -m bench.decafclaw_history.report show
+    python -m bench.decafclaw_history.report together NAME...
 
 `collect` reads the campaigns of compare.sh and switch.sh in RUNS and the answers of sample.sh in
 SAMPLES, with the grades of judge.py, and replaces the files in results/. MORE is the folder with
-the grades of judge_more.py. `show` needs only results/.
+the grades of judge_more.py. `show` needs only results/ and prints all tables. The study keeps its
+output as results/TABLES.md.
+`together` looks closer at the hardest point of a sample: it plays ten times as many runs, and then
+as many again with every case drawn by itself.
 """
 
 from __future__ import annotations
@@ -16,9 +20,10 @@ import math
 import random
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 from statistics import fmean, stdev
 
@@ -42,6 +47,7 @@ SWITCHES = {
         for commit in ("cb0e7dce", "38a7a7e8", "9072e8e8")
     },
 }
+TO_LUNA = "-haiku-to-luna"  # at the end of a switch between the providers, added later
 JUDGES = ("opinion", "key")
 MORE = ("pair", "long-key", "older-opinion", "older-key")  # added later, see judge_more.py
 # Student's t for a 95% interval with 9 to 29 degrees of freedom, so for 10 to 30 rounds.
@@ -146,23 +152,35 @@ def decide(rule: SuiteRule, rounds: Iterable[tuple[str, str]]) -> tuple[str, int
     return last.verdict.value, last.round
 
 
-def replay(run: Run, seed: str, margin: Fraction = MARGIN) -> tuple[dict[str, float], float]:
+def apart(chance: random.Random, grades: Grades) -> str:
+    """A launch whose cases come from different launches, so they do not depend on each other."""
+    return "".join(map(chance.choice, grades.values()))
+
+
+def replay(
+    run: Run, seed: str, margin: Fraction = MARGIN, times: int = 1, together: bool = True
+) -> tuple[dict[str, float], float]:
     """The share of each verdict, and the launches it takes, if these answers are the truth.
 
     Every replay draws whole launches of each version at random, and the same one can come again.
-    So the true loss is the mean loss of the run, exactly.
+    So the true loss is the mean loss of the run, exactly. That is also so if every case comes from
+    a launch of its own, and not `together` with the others.
     """
     chance = random.Random(seed)
     old, new = run.rounds(run.old), run.rounds(run.new)
     rule = standard_rule(len(run.cases), margin)
     count: Counter[str] = Counter()
     launches = 0
-    for _ in range(REPLAYS):
-        drawn = ((chance.choice(old), chance.choice(new)) for _ in range(ROUNDS))
+    for _ in range(times * REPLAYS):
+        if together:
+            drawn = ((chance.choice(old), chance.choice(new)) for _ in range(ROUNDS))
+        else:
+            drawn = ((apart(chance, run.old), apart(chance, run.new)) for _ in range(ROUNDS))
         verdict, rounds = decide(rule, drawn)
         count[verdict] += 1
         launches += 1 + 2 * rounds
-    return {name: n / REPLAYS for name, n in count.items()}, launches / REPLAYS
+    total = times * REPLAYS
+    return {name: n / total for name, n in count.items()}, launches / total
 
 
 def wrong(shares: Mapping[str, float], true: Fraction, margin: Fraction = MARGIN) -> float:
@@ -249,8 +267,8 @@ def collect(runs: Path, samples: Path, more: Path | None = None) -> None:
     _write("samples.csv", ("sample", "version", "case", "rounds"), sampled)
     _write("judged.csv", ("sample", "version", "case", "rounds"), judged)
     _write("broken.csv", ("sample", "launches"), broken)
-    later = _more(more, samples) if more else []
-    _write("judged-more.csv", ("sample", "version", "case", "rounds"), later)
+    others = _more(more, samples) if more else []
+    _write("judged-more.csv", ("sample", "version", "case", "rounds"), others)
 
 
 def sides(name: str) -> tuple[tuple[str, str], tuple[str, str]]:
@@ -258,6 +276,9 @@ def sides(name: str) -> tuple[tuple[str, str], tuple[str, str]]:
     if name in SWITCHES:
         before, after = SWITCHES[name]
         return (before, "new"), (after, "new")
+    if name.endswith(TO_LUNA):
+        commit = name.removesuffix(TO_LUNA)
+        return (commit, "new"), (commit + OTHER, "new")
     return (name, "old"), (name, "new")
 
 
@@ -265,7 +286,7 @@ def _more(folder: Path, samples: Path) -> list[Sequence[object]]:
     """The grades of judge_more.py. It leaves out what the judge did not grade in full."""
     rows: list[Sequence[object]] = []
     names = sorted(path.name for path in samples.iterdir() if path.is_dir())
-    for name in [*names, *SWITCHES]:
+    for name in [*names, *SWITCHES, *later()]:
         launches = {
             version: [
                 file.name[:3]
@@ -315,11 +336,28 @@ def commits() -> list[str]:
         return [row["commit"][:8] for row in csv.DictReader(stream)]
 
 
+def later() -> list[str]:
+    """The switches between the providers: every change that OpenAI can take."""
+    with (HERE / "changes.csv").open(encoding="utf-8", newline="") as stream:
+        few = [row for row in csv.DictReader(stream) if int(row["tools"]) <= 128]
+    return [row["commit"][:8] + TO_LUNA for row in few]
+
+
 def references(judge_: str = "", file: str = "judged") -> dict[str, Run]:
     """The samples by the name of the run that they check, with the exact grades or a judge's.
 
     They have the rounds that both sides have. With fewer than 10, a sample says nothing.
     """
+    names = [commit + model for model in ("", OTHER) for commit in commits()]
+    return _compared([*names, *SWITCHES], judge_, file)
+
+
+def providers(judge_: str = "", file: str = "judged") -> dict[str, Run]:
+    """The same for the switches between the providers. They came later, so they stand apart."""
+    return _compared(later(), judge_, file)
+
+
+def _compared(names: Iterable[str], judge_: str, file: str) -> dict[str, Run]:
     samples = load("samples")
     if judge_:
         samples = {
@@ -327,26 +365,16 @@ def references(judge_: str = "", file: str = "judged") -> dict[str, Run]:
             for name, run in load(file).items()
             if name.endswith(f" {judge_}")
         }
-    names = [commit + model for model in ("", OTHER) for commit in commits()]
-    found = {name: samples[name] for name in names if name in samples}
-    for name, (before, after) in SWITCHES.items():
-        if name in samples:  # judge_more.py compares the two sides itself
+    found: dict[str, Run] = {}
+    for name in names:
+        (before, old), (after, _) = sides(name)
+        if name in samples:
             found[name] = samples[name]
+        elif judge_ == "pair":  # its grades are only about the two sides that it compared
+            continue
         elif before in samples and after in samples:
-            found[name] = Run(samples[before].new, samples[after].new)
+            found[name] = Run(getattr(samples[before], old), samples[after].new)
     return _whole(found)
-
-
-def providers() -> dict[str, Run]:
-    """The new versions with the small models of both providers. ARCI has no run of these."""
-    samples = load("samples")
-    return _whole(
-        {
-            f"{commit} haiku to luna": Run(samples[commit].new, samples[commit + OTHER].new)
-            for commit in commits()
-            if commit in samples and commit + OTHER in samples
-        }
-    )
 
 
 def _whole(found: dict[str, Run]) -> dict[str, Run]:
@@ -362,13 +390,13 @@ def _whole(found: dict[str, Run]) -> dict[str, Run]:
 # ---- the tables --------------------------------------------------------------------------------
 
 
-def verdict_table() -> list[str]:
+def verdict_table(samples: Mapping[str, Run] | None = None) -> list[str]:
     said, answers = verdicts(), load("runs")
     lines = [
         "| Change | Cases | Verdict | Rounds | Old | New | Loss in the sample | The verdict is |",
         "|---|---:|---|---:|---:|---:|---:|---|",
     ]
-    for name, sample in references().items():
+    for name, sample in (references() if samples is None else samples).items():
         true = loss(sample)
         interval = f"{true.mean:+.1f} ({true.low:+.1f} to {true.high:+.1f})"
         old, new = (fmean(map(percent, sample.rounds(g))) for g in (sample.old, sample.new))
@@ -383,6 +411,30 @@ def verdict_table() -> list[str]:
                 f"| `{run}` | {len(sample.cases)} | {verdict} | {said[run]['rounds']} "
                 f"| {old:.1f}%{weak} | {new:.1f}% | {interval} | {judge(verdict, true)} |"
             )
+    return lines
+
+
+def later_table() -> list[str]:
+    """The switches that came later, checked in the same way.
+
+    The first 10 rounds of the samples gave the idea for these runs, so the last column leaves them
+    out.
+    """
+    samples = providers()
+    lines = verdict_table(samples)
+    if len(lines) == 2:
+        return []
+    lines[0] += " Loss without the first 10 rounds |"
+    lines[1] += "---:|"
+    for number, line in enumerate(lines[2:], start=2):
+        run = samples[line.split("`")[1].split(".")[0]]
+        old, new = ({c: x[10:] for c, x in side.items()} for side in (run.old, run.new))
+        rest = Run(old, new)
+        true = loss(rest) if len(rest.rounds(old)) >= 10 else None
+        seen = f"{true.mean:+.1f} ({true.low:+.1f} to {true.high:+.1f})" if true else ""
+        lines[number] += f" {seen} |"
+    if missing := [name for name in later() if not runs_of(name)]:
+        lines += ["", f"Not run: {', '.join(f'`{name}`' for name in missing)}."]
     return lines
 
 
@@ -429,6 +481,29 @@ def margin_table() -> list[str]:
     return lines
 
 
+def together_table(names: Sequence[str]) -> list[str]:
+    """How much of the wrong verdicts at the hardest point comes from cases that change together."""
+    lines = [
+        "| Replays of | Old varies | New varies | Drawn as | Wrong PASS | Wrong BLOCK |",
+        "|---|---:|---:|---|---:|---:|",
+    ]
+    samples = references() | providers()
+    for name in names:
+        run = samples[name]
+        if not exact_loss(run):
+            raise SystemExit(f"{name} has no loss, so there is no hardest point")
+        if exact_loss(run) < 0:
+            name, run = f"{name} undone", run.undone
+        varies = " | ".join(f"{spread(run, side):.2f}" for side in (run.old, run.new))
+        for together, drawn in ((True, "whole launches"), (False, "single cases")):
+            shares, _ = replay(run, f"{name}, {drawn}", exact_loss(run), 10, together)
+            lines.append(
+                f"| `{name}` | {varies} | {drawn} "
+                f"| {shares.get('PASS', 0):.2%} | {shares.get('BLOCK', 0):.2%} |"
+            )
+    return lines
+
+
 def agreement(exact: Run, judged: Run) -> Counter[tuple[str, str]]:
     """How often each pair of an exact grade and a judge's grade comes up."""
     return Counter(
@@ -439,9 +514,9 @@ def agreement(exact: Run, judged: Run) -> Counter[tuple[str, str]]:
     )
 
 
-def judge_table() -> list[str]:
+def judge_table(compared: Callable[..., dict[str, Run]] = references) -> list[str]:
     """What the loss and ARCI's verdict would be with the grades of the two judges."""
-    exact, judged = references(), {judge_: references(judge_) for judge_ in JUDGES}
+    exact, judged = compared(), {judge_: compared(judge_) for judge_ in JUDGES}
     lines = [
         "| Sample | Loss | with `opinion` | with `key` | Verdict | with `opinion` | with `key` |",
         "|---|---:|---:|---:|---|---|---|",
@@ -459,7 +534,7 @@ def judge_table() -> list[str]:
         lines.append(f"| `{name}` | {' | '.join([*losses, *said])} |")
     for judge_, count in totals.items():
         right, wrong_ = (sum(count[letter, other] for other in "Pf") for letter in "Pf")
-        if right and wrong_:
+        if right and wrong_ and compared is references:  # the switches have the same answers
             lines += [
                 "",
                 f"`{judge_}` calls {count['P', 'P'] / right:.1%} of the right picks right and "
@@ -477,21 +552,21 @@ def sample_verdict(run: Run) -> str:
     return "too short" if verdict == "INCONCLUSIVE" and len(first) < ROUNDS else verdict
 
 
-def ways_table() -> list[str]:
+def ways_table(compared: Callable[..., dict[str, Run]] = references) -> list[str]:
     """All ways to judge in one table, with the four that came later.
 
     `pair` compares two answers and grades none of them, so it cannot agree with an exact grade.
     """
     if not load("judged-more"):
         return []
-    exact = references()
+    exact = compared()
     lines = [
         "| Way | Samples | Right called right | Wrong called wrong | Distance of the loss "
         "| Same verdict | PASS in place of BLOCK | BLOCK in place of PASS |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for way in (*JUDGES, *MORE):
-        judged = references(way, "judged" if way in JUDGES else "judged-more")
+        judged = compared(way, "judged" if way in JUDGES else "judged-more")
         both = {
             name: (run, judged[name])
             for name, run in exact.items()
@@ -516,7 +591,7 @@ def ways_table() -> list[str]:
 
 
 def other_table() -> list[str]:
-    said, runs, checked = verdicts(), load("runs"), references()
+    said, runs, checked = verdicts(), load("runs"), references() | providers()
     lines = ["| Run | Margin | Verdict | Rounds | Old | New |", "|---|---:|---|---:|---:|---:|"]
     for name, row in said.items():
         if name.split(".")[0] in checked:
@@ -525,8 +600,10 @@ def other_table() -> list[str]:
         if name in runs:
             run = runs[name]
             shares = [f"{fmean(map(percent, run.rounds(g))):.1f}%" for g in (run.old, run.new)]
+        margin = f"{float(100 * Fraction(row['margin'])):g} points" if row["margin"] else ""
         lines.append(
-            f"| `{name}` | {row['margin']} | {row['verdict']} | {row['rounds']} "
+            f"| `{name}` | {margin} | {row['verdict']} "
+            f"| {row['rounds']} "
             f"| {shares[0]} | {shares[1]} |"
         )
     return lines
@@ -556,21 +633,33 @@ def conditions() -> list[str]:
     return lines
 
 
+TABLES = {
+    "Verdicts that a sample can check": verdict_table,
+    "The switches between the providers, added later": later_table,
+    "Runs without a sample": other_table,
+    "The conditions": conditions,
+    "Replays of each change as it was, and undone": replay_table,
+    "Replays at the hardest point": margin_table,
+    "The two ways to judge": judge_table,
+    "The two ways to judge, for the switches between the providers": partial(
+        judge_table, providers
+    ),
+    "All ways to judge": ways_table,
+    "All ways to judge, for the switches between the providers": partial(ways_table, providers),
+}
+
+
 def main(argv: Sequence[str]) -> None:
     if len(argv) in (3, 4) and argv[0] == "collect":
         collect(*map(Path, argv[1:]))
     elif list(argv) == ["show"]:
-        for table in (
-            verdict_table,
-            other_table,
-            conditions,
-            replay_table,
-            margin_table,
-            judge_table,
-            ways_table,
-        ):
+        print("# All tables of the study\n")
+        print("`report.py show` makes this page from the files next to it.")
+        for title, table in TABLES.items():
             if lines := table():
-                print("\n".join(lines), end="\n\n", flush=True)
+                print(f"\n## {title}\n", *lines, sep="\n", flush=True)
+    elif argv[1:] and argv[0] == "together":
+        print("\n".join(together_table(argv[1:])))
     else:
         raise SystemExit(__doc__)
 

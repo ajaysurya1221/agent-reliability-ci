@@ -40,7 +40,7 @@ from bench.decafclaw_history.judge import (
     picks,
     scenarios,
 )
-from bench.decafclaw_history.report import SWITCHES, sides
+from bench.decafclaw_history.report import SWITCHES, later, sides
 
 OLDER = "jev-1.14.0"
 WAYS = ("pair", "long-key", "older-opinion", "older-key")
@@ -201,7 +201,7 @@ class Work:
                             self.by_key(launch, way, key)  # no question, so it is done at once
                     if not (self.out / name / f"{launch.stem}.older-opinion.csv").exists():
                         yield lambda launch=launch: self.by_opinion(launch)
-        for sample in [*names, *SWITCHES]:
+        for sample in [*names, *SWITCHES, *later()]:
             (one, old), (two, new) = sides(sample)
             before, after = self.launches(one, old), self.launches(two, new)
             for number in sorted(before.keys() & after.keys()):

@@ -24,7 +24,10 @@ only the model changes. And another model grades the answers of the 30 extra rou
 ARCI's rule would come to the same verdict with its grades.
 
 **This page is the plan.** It was public before the first call of the eight runs below, and no rule
-changes after that. The results will be added to it, and the history of this file shows what changed.
+changes after that. Two parts came later, and both say so: [13 more runs of
+ARCI](#added-later-thirteen-switches-from-haiku-to-luna) and [four more ways to
+judge](#added-later-four-more-ways-to-judge). The numbers in the plan do not count them. The results
+will be added too, and the history of this file shows what changed.
 
 ## The changes
 
@@ -167,6 +170,33 @@ runs is known exactly.
 would give. We also compare the right picks of a run with those of its sample, because the model could
 change in between. These numbers are only for information and change no verdict.
 
+### Added later: thirteen switches from Haiku to Luna
+
+We added this part on 27 December 2026 at 07:30 UTC, after runs 1 to 6 and the first 10 rounds of run 7.
+Nothing in the plan above changes. None of the 45 comparisons so far ended in BLOCK, and in none of the
+38 samples the mean loss was 5 points or more. So with answers of a real model, BLOCK had come up only
+in replays. But the same samples show that Luna picks the right tool less often than Haiku, by 3.4 to
+12.3 points, depending on the version. So we let ARCI look at this switch for real.
+
+**Run 9** is `switch.sh` with Claude Haiku 5.5 against GPT-6 Luna, for the new versions of the 13
+changes in run 5. We take all 13, not only the ones with a large loss. The margin is 5 points and there
+are at most 20 rounds. By 2,000 replays of each with the first 10 rounds, we expect BLOCK in about 6 of
+the 13, INCONCLUSIVE in the others, and hardly ever a PASS.
+
+It asks both models again and uses no answer of run 3 or 7. Those samples then check each verdict, with
+the same rules as above. Their first 10 rounds gave us the idea, so they may show the loss a little too
+large. For that reason we also give each loss without these 10. With run 9, up to 51 verdicts are
+checked. If each of them were wrong with a chance of exactly 2.5%, one or more would be wrong with a
+chance of 73%.
+
+The run starts after run 7, with the oldest change first. The calls to Haiku are paid from what the runs
+with Claude have left, $4.31. The calls to Luna, at most about $2.30, come from the money for GPT.
+Before each comparison we check that the $4.31 covers the most that its calls to Haiku can cost, by the
+mean price of a launch in the sample, with a little to spare. With the first one that does not fit, run
+9 is over. The results get a table of their own, apart from the 38 of the plan, and we name the switches
+that did not run. The judge's grades of the samples are used for this switch too, also in tables of
+their own, and `pair` below gets questions about it.
+
 ## The judge
 
 Most agents have no test with one right tool for each message. Many teams ask another model for a grade.
@@ -286,7 +316,15 @@ cd bench/decafclaw_history
 For OpenAI, take a change with at most 128 tools, such as `9072e8e8`. `LLM_URL` is
 `https://api.openai.com/v1` and `LLM_MODEL` is `gpt-6-luna`. The evaluation knows the runs by the names
 of their folders. They are `COMMIT` for Haiku and `COMMIT-luna` for Luna, the same for the samples.
-`SWITCHES` in `report.py` has the names of the four switches.
+`SWITCHES` in `report.py` has the names of the four switches of the plan.
+
+For the thirteen that came later, `LLM_URL` and `LLM_API_KEY` are those of Anthropic again. OpenAI gets
+its own address and key, only for this command. It costs up to about $1.10:
+
+```sh
+OTHER_LLM_URL=https://api.openai.com/v1 OTHER_LLM_API_KEY=... \
+  ./switch.sh ~/history-work 9072e8e8 claude-haiku-5-5 gpt-6-luna ~/history-runs/9072e8e8-haiku-to-luna
+```
 
 Then, back in the folder of this repository, this prints the tables. The first command is for the judge
 and needs `TYPESAFE_API_KEY`. You can leave it out. The second one replaces the files in `results/`:
@@ -309,7 +347,8 @@ folder to `collect`:
 
 - It is one project, one kind of test and four models from two providers. The 21 changes build on each
   other, so they are not 21 independent examples. The 13 verdicts of run 5 are about the same changes as
-  those of run 1.
+  those of run 1. The 13 switches of run 9 are all between the same two models, so they are closer to
+  one example than to 13.
 - It looks at the first tool only, and all tools are offered at once. In real use decafclaw sends a part
   of them and leaves the rest to a search.
 - The author may have thrown away worse changes before.

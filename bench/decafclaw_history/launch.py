@@ -45,6 +45,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, required=True, help="the file for the grades")
     parser.add_argument("--skip", action="append", default=[], help="the name of a case")
     parser.add_argument("--model", help="another model than LLM_MODEL")
+    parser.add_argument(
+        "--other", action="store_true", help="ask at OTHER_LLM_URL, with OTHER_LLM_API_KEY"
+    )
     parser.add_argument("--tools", type=Path, help="write the descriptions of the tools here")
     parser.add_argument("--calls-at-once", type=int, default=8)
     parser.add_argument("--complete", action="store_true", help="fail if a call got no answer")
@@ -52,8 +55,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     source = args.source.resolve()
     if args.model:
         os.environ["LLM_MODEL"] = args.model
-    address = os.environ["LLM_URL"]
-    relay = Relay(sender(address, os.environ["LLM_API_KEY"]))
+    provider = "OTHER_LLM" if args.other else "LLM"
+    address = os.environ[f"{provider}_URL"]
+    relay = Relay(sender(address, os.environ[f"{provider}_API_KEY"]))
     os.environ["DECACLAW_LOAD_DOTENV"] = "0"  # decafclaw spells it this way
     os.environ["TABSTACK_API_KEY"] = "unused"  # it loads these tools only with a key
     with tempfile.TemporaryDirectory() as home, relay.serve() as url:
