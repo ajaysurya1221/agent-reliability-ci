@@ -1,5 +1,9 @@
 # Twenty-one real changes: is ARCI's answer right?
 
+**Result of 27 December 2026: none of the 39 verdicts that we could check was wrong.** 33 were PASS and
+6 were BLOCK. All six BLOCKs come from a part that we added later. In 12 more comparisons ARCI could not
+decide, and some of those hide a large loss. [All results](#the-results)
+
 ARCI compares two versions of an AI agent. Both get the same cases, round after round, until the answer
 is clear. You say how large a loss you accept. That is the margin, here 5 points: from 80% right answers
 down to 75%, for example.
@@ -23,11 +27,141 @@ On top of that, 13 of the changes go through the same test with a model of anoth
 only the model changes. And another model grades the answers of the 30 extra rounds, to see whether
 ARCI's rule would come to the same verdict with its grades.
 
-**This page is the plan.** It was public before the first call of the eight runs below, and no rule
-changes after that. Two parts came later, and both say so: [13 more runs of
+The results come first. **Everything from [The changes](#the-changes) on is the plan.** It was public
+before the first call of the eight runs in it. One rule changed after that: [the judge started
+earlier](#the-runs). Two parts came later: [13 more runs of
 ARCI](#added-later-thirteen-switches-from-haiku-to-luna) and [four more ways to
-judge](#added-later-four-more-ways-to-judge). The numbers in the plan do not count them. The results
-will be added too, and the history of this file shows what changed.
+judge](#added-later-four-more-ways-to-judge). The numbers in the plan do not count them. The history of
+this file shows what changed.
+
+## The results
+
+**None of the 39 verdicts that we could check was wrong.** 33 were PASS and 6 were BLOCK. Each time, the
+extra rounds put the whole 95% interval of the loss on the side that ARCI had named. In 12 more
+comparisons it said INCONCLUSIVE, so there was no verdict to check. Nothing checks the seven PASSes of
+run 4.
+
+This does not prove that a verdict is wrong in at most 2.5% of the runs. The 33 PASSes come from the
+plan, and none was a hard case: the loss in the sample was 2.4 points or less each time. The 6 BLOCKs
+come from run 9, which we added later. And many verdicts are about the same changes, so they do not
+count as 39 separate tests.
+
+| Run | What | Comparisons | PASS | BLOCK | INCONCLUSIVE | Right | Wrong | Open |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | the changes, Claude Haiku 5.5 | 21 | 20 | 0 | 1 | 20 | 0 | 0 |
+| 2 | Sonnet to Haiku | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
+| 4 | the newest changes, Claude Sonnet 5.6 | 7 | 7 | 0 | 0 |  |  |  |
+| 5 | 13 changes, GPT-6 Luna | 13 | 10 | 0 | 3 | 10 | 0 | 0 |
+| 6 | Terra to Luna | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
+| 9 | Haiku to Luna, added later | 13 | 0 | 6 | 7 | 6 | 0 | 0 |
+
+Run 3 and 7 are the extra rounds, and in run 8 the other model graded them.
+[`results/TABLES.md`](results/TABLES.md) has every run, the loss in each sample and all the other
+tables.
+
+Three words come up below. A **launch** is one version answering every case once. A **sample** is the 30
+extra launches of each version. A **replay** is a run of ARCI that we play with answers from a sample,
+without new calls.
+
+### What we learned
+
+**Changes with little or no loss came through.** In 34 comparisons with extra rounds, only the prompt
+and the tools changed (runs 1 and 5). ARCI said PASS in 30 of them, more than half of the time after 6
+rounds or fewer. The samples show a loss of at most 2.4 points there. PASS does not mean "no loss": in
+three of the 30, the new version is clearly a little worse, by 1.4 to 2.4 points. In the other four
+comparisons the loss is 2.4 to 3.6 points. That was too close to 5 for 20 rounds, and ARCI said
+INCONCLUSIVE.
+
+**But none of the 21 changes did much harm.** In none of the 38 samples of the plan the mean loss was 5
+points or more. In three the interval reaches a little above 5, and ARCI said INCONCLUSIVE there. So the
+plan alone shows only that ARCI lets good changes through.
+
+**ARCI stopped half of the switches that did harm.** Run 9 came later to test this side. In 12 of its 13
+switches from Haiku to Luna, the sample shows a loss of 5 points or more, and in 11 the whole interval
+is above 5. ARCI said BLOCK 6 times, with losses of 7.2 to 12.7 points. It never said PASS. That is what
+we had expected: BLOCK in about 6 of the 13, and hardly ever a PASS. The first 10 rounds of the samples
+had given us the idea. Without them it is 9 instead of 11, and all six BLOCKs are still right.
+
+**INCONCLUSIVE does not mean "no harm".** In 6 of the 7 switches that ended this way, the loss is 5
+points or more too. Two of them lost a lot: 10.6 points with 12 cases, and 9.1 points with 39 cases. In
+the replays, ARCI says BLOCK there in 49% and 74% of the runs. The other four lost 6.5 to 7 points, and
+there 20 rounds are seldom enough: BLOCK comes in about 5% of the replays, or fewer. The BLOCK of
+`d119b5a1-haiku-to-luna` was such a rare case, and it came in the last round. To see such a loss, a test
+needs more cases or more rounds.
+
+**One run of a test says little.** Many projects run it once for each version and look whether the share
+of right answers went down. In 17 of the 34 comparisons the new version was as good as the old one, or
+better. The share still goes down in 24% of the tries there.
+
+**A cheaper model can be worse, or better.** From Sonnet to Haiku, the agent lost 4.9 points (4.2 to
+5.5), so ARCI could not decide with a margin of 5. But Luna picked the right tool more often than Terra,
+the larger model, by 2.3 to 7.3 points. This holds only for this test.
+
+**At the hardest point, ARCI kept its limit on average, but not in every sample.** There the margin is
+exactly the real loss, so PASS and BLOCK are both wrong, and each should come out in at most 2.5% of the
+runs. Over the samples of the plan it was 0.5% for each. Two samples were above the limit with 2,000
+replays, `999a09cd` and `38a7a7e8-luna` undone. So we played 20,000 of each, which was not in the plan
+(`report.py together 999a09cd 38a7a7e8-luna`). A wrong PASS still came in 2.9% and 3.1% of them, a wrong
+BLOCK in 2.1% and 1.8%. That is below the 5% where we had to look for a fault, but it is not chance. If
+we draw single cases instead of whole launches, all four stay below 0.8%. So in these two samples the
+cases of a launch go up and down together a little. ARCI's limit is only promised for independent
+answers.
+
+**The models did not visibly change in between.** The runs of the plan with a verdict have 0.2 points
+fewer right picks than the samples, on average, and in run 9 there is no difference. Single versions
+differ more, by up to 9.8 points in a run of 3 rounds with 18 cases. The launches of a version vary as
+much as independent cases would.
+
+### What the judge did to the verdicts
+
+Jev is a small, cheap model that grades answers. With `opinion` it says whether the agent called the
+best tool. With `key` it picks a tool itself, and we compare. [The judge](#the-judge) has the details.
+
+We gave ARCI's rule the first 20 rounds of each sample, once with the exact grades and once with those
+of Jev. A PASS never became a BLOCK, or the other way round. But the verdict often changed to
+INCONCLUSIVE or away from it. In the 38 samples of the plan, 32 verdicts stayed the same with `opinion`
+and 29 with `key`. In the 13 switches from Haiku to Luna it was 8 and 5: with the exact grades seven are
+BLOCK, and `opinion` turned five of them into INCONCLUSIVE, `key` four.
+
+- **It hides a part of a small loss.** In the 18 samples of the plan where the new version was worse, 1
+  point of loss shows as 0.57 with `opinion` and as 0.82 with `key`. We chose this measure after the
+  grades were in. In the larger losses from Haiku to Luna, both show nearly all of it on average. But
+  with `key` a single loss there is 3.9 points off on average, up or down: 12.7 points look like 3.2,
+  and 6.6 look like 12.6.
+- **It overlooks many wrong picks.** `opinion` calls 95% of the right picks right, but only 52% of the
+  wrong ones wrong. For `key` it is 95% and 70%. Both are close to what we saw in the earlier trial.
+- **It can point the wrong way.** On `38a7a7e8`, Luna was 2.8 points better than Terra. With `key` it
+  looked 6.1 points worse.
+- **The four added ways are not clearly better.** With the older version of Jev more verdicts stayed the
+  same in the samples of the plan: 34 of 38 in both ways. But its losses were not always closer. `pair`
+  kept the fewest, 28.
+
+If you have to use a judge, check some of its grades by hand first.
+
+### What went wrong
+
+- **The machine restarted** at 03:08 UTC on 27 December and cut off seven runs of ARCI. They were made
+  again in full, as the plan says, and all of them ran to the end. Their names end in `.2`.
+- **One run ended in ERROR.** OpenAI refused a single call of `cb0e7dce-luna` ("Request blocked"). The
+  run was made again too.
+- **Run 4 got to 7 of the 18 changes.** Then the money did not cover the next one, as the plan allows.
+- **The judge did not know one tool.** The old version of `d119b5a1` has `delegate_tasks`, but the judge
+  gets the tools of the new version.
+- No launch of the samples broke off. One tiny call before run 9 only checked that a key still worked.
+  It is part of no run.
+
+### What it cost
+
+| | Calls with an answer | Cost |
+|---|---:|---:|
+| Claude Haiku 5.5 | 89,665 | $52.39 |
+| Claude Sonnet 5.6 | 9,165 | $71.56 |
+| GPT-6 Luna | 48,831 | $11.63 |
+| GPT-6.1 Terra | 4,818 | $7.25 |
+| Jev 1.16 and 1.14 | | at most $4.04 |
+| All | | about $147 |
+
+A single comparison with a small model and at most 20 rounds costs much less: up to about $2.50.
 
 ## The changes
 
@@ -106,7 +240,7 @@ rounds. If the money ends there, we use the rounds that both versions have, and 
 10, we give no loss. If it ends in another run, we name what is missing. Run 8 comes last. If the judge
 does not finish, we show the samples that it graded in full and name the others.
 
-**One change of the order.** On 27 December 2026 at 10:25 UTC, the judge started before runs 7 and 9
+**One change of the order.** On 27 December 2026 at 10:21 UTC, the judge started before runs 7 and 9
 were over, with the answers that were already there. That saves time. No other run uses its grades, and
 it grades the same answers in the same way.
 

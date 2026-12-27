@@ -495,21 +495,23 @@ def replay_table() -> list[str]:
 def margin_table() -> list[str]:
     """The hardest test: the loss is the margin, so PASS and BLOCK are both wrong."""
     lines = ["| Replays of | Loss and margin | Wrong PASS | Wrong BLOCK |", "|---|---:|---:|---:|"]
-    passes: list[float] = []
-    blocks: list[float] = []
-    for name, run in (references() | providers()).items():
-        if exact_loss(run) < 0:
-            name, run = f"{name} undone", run.undone
-        if not (margin := exact_loss(run)):
-            lines.append(f"| `{name}` | 0 | | |")
-            continue
-        shares, _ = replay(run, f"{name} at its own loss", margin)
-        passes.append(shares.get("PASS", 0))
-        blocks.append(shares.get("BLOCK", 0))
-        points = float(100 * margin)
-        lines.append(f"| `{name}` | {points:.2f} | {passes[-1]:.1%} | {blocks[-1]:.1%} |")
-    if passes:
-        lines.append(f"| Average | | {fmean(passes):.2%} | {fmean(blocks):.2%} |")
+    for title, samples in (("the plan", references()), ("the later switches", providers())):
+        passes: list[float] = []
+        blocks: list[float] = []
+        for name, run in samples.items():
+            if exact_loss(run) < 0:
+                name, run = f"{name} undone", run.undone
+            if not (margin := exact_loss(run)):
+                lines.append(f"| `{name}` | 0 | | |")
+                continue
+            shares, _ = replay(run, f"{name} at its own loss", margin)
+            passes.append(shares.get("PASS", 0))
+            blocks.append(shares.get("BLOCK", 0))
+            points = float(100 * margin)
+            lines.append(f"| `{name}` | {points:.2f} | {passes[-1]:.1%} | {blocks[-1]:.1%} |")
+        if passes:
+            means = f"{fmean(passes):.2%} | {fmean(blocks):.2%}"
+            lines.append(f"| Average of {title} | | {means} |")
     return lines
 
 
@@ -588,14 +590,15 @@ def ways_table(compared: Callable[..., dict[str, Run]] = references) -> list[str
     """All ways to judge in one table, with the four that came later.
 
     `pair` compares two answers and grades none of them, so it cannot agree with an exact grade.
+    "1 point shows as" is the slope of the line through 0 that lies closest to the losses.
     """
     if not load("judged-more"):
         return []
     exact = compared()
     lines = [
         "| Way | Samples | Right called right | Wrong called wrong | Distance of the loss "
-        "| Same verdict | PASS in place of BLOCK | BLOCK in place of PASS |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| 1 point shows as | Same verdict | PASS in place of BLOCK | BLOCK in place of PASS |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for way in (*JUDGES, *MORE):
         judged = compared(way, "judged" if way in JUDGES else "judged-more")
@@ -612,12 +615,15 @@ def ways_table(compared: Callable[..., dict[str, Run]] = references) -> list[str
         shares = ["", ""]
         if way != "pair" and right and wrong_:
             shares = [f"{count['P', 'P'] / right:.1%}", f"{count['f', 'f'] / wrong_:.1%}"]
-        away = fmean(abs(loss(run).mean - loss(other).mean) for run, other in both.values())
+        seen = [(loss(run).mean, loss(other).mean) for run, other in both.values()]
+        away = fmean(abs(true - other) for true, other in seen)
+        size = sum(true * true for true, _ in seen)
+        slope = f"{sum(true * other for true, other in seen) / size:.2f}" if size else ""
         said = Counter((sample_verdict(run), sample_verdict(other)) for run, other in both.values())
         same = sum(n for (ours, theirs), n in said.items() if ours == theirs)
         lines.append(
-            f"| `{way}` | {len(both)} | {' | '.join(shares)} | {away:.1f} | {same} "
-            f"| {said['BLOCK', 'PASS']} | {said['PASS', 'BLOCK']} |"
+            f"| `{way}` | {len(both)} | {' | '.join(shares)} | {away:.1f} | {slope} "
+            f"| {same} | {said['BLOCK', 'PASS']} | {said['PASS', 'BLOCK']} |"
         )
     return lines
 
@@ -641,29 +647,44 @@ def other_table() -> list[str]:
     return lines
 
 
-def conditions() -> list[str]:
-    """Whether the answers look like the ones that ARCI's promise is made for."""
-    checked, runs, said = references(), load("runs"), verdicts()
-    spreads = [spread(run, side) for run in checked.values() for side in (run.old, run.new)]
-    drift: list[float] = []
-    for name, sample in checked.items():
+def drift(samples: Mapping[str, Run]) -> list[float]:
+    """How many points more right picks each version has in its run than in its sample."""
+    runs, said, found = load("runs"), verdicts(), list[float]()
+    for name, sample in samples.items():
         for run in [run for run in runs_of(name) if said[run]["verdict"] in VERDICTS][:1]:
             for ours, theirs in ((runs[run].old, sample.old), (runs[run].new, sample.new)):
                 shares = (runs[run].rounds(ours), sample.rounds(theirs))
-                drift.append(fmean(map(percent, shares[0])) - fmean(map(percent, shares[1])))
-    lines = [f"{broken()} launches of the samples broke off and were made again."]
+                found.append(fmean(map(percent, shares[0])) - fmean(map(percent, shares[1])))
+    return found
+
+
+def conditions() -> list[str]:
+    """Whether the answers look like the ones that ARCI's promise is made for."""
+    checked = references()
+    spreads = [spread(run, side) for run in checked.values() for side in (run.old, run.new)]
+    lines = [f"- {broken()} launches of the samples broke off and were made again."]
     if spreads:
         lines.append(
-            f"The launches of a version vary {fmean(spreads):.2f} times as much as independent "
+            f"- The launches of a version vary {fmean(spreads):.2f} times as much as independent "
             f"cases would, from {min(spreads):.2f} to {max(spreads):.2f}."
         )
-    if drift:
-        lines.append(
-            f"The runs with a verdict have {fmean(drift):+.2f} points more right picks than the "
-            f"samples on average, from {min(drift):+.1f} to {max(drift):+.1f}."
-        )
+    for title, samples in (("the plan", checked), ("run 9", providers())):
+        if points := drift(samples):
+            lines.append(
+                f"- The runs of {title} with a verdict have {fmean(points):+.2f} points more right "
+                f"picks than the samples on average, from {min(points):+.1f} to {max(points):+.1f}."
+            )
     return lines
 
+
+WORDS = """\
+- Losses are in points, with their 95% interval. A minus means that the new version was better.
+- **Lower, over 5:** how often one launch of each version shows a lower share of right picks for the
+  new version, and how often one that is more than 5 points lower.
+- **Launches:** how many ARCI needs on average, for both versions together.
+- **Distance of the loss:** how far the judge's loss is from the exact one on average, in points.
+- **1 point shows as:** the slope of the straight line through 0 that lies closest to the judge's
+  losses, drawn over the exact ones. Gains count too."""
 
 TABLES = {
     "In short": summary_table,
@@ -687,7 +708,8 @@ def main(argv: Sequence[str]) -> None:
         collect(*map(Path, argv[1:]))
     elif list(argv) == ["show"]:
         print("# All tables of the study\n")
-        print("`report.py show` makes this page from the files next to it.")
+        print("`report.py show` makes this page from the files next to it.\n")
+        print(WORDS)
         for title, table in TABLES.items():
             if lines := table():
                 print(f"\n## {title}\n", *lines, sep="\n", flush=True)

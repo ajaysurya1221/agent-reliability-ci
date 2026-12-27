@@ -120,7 +120,7 @@ def test_the_hardest_point(monkeypatch: pytest.MonkeyPatch) -> None:
         ["`y undone`", "5.00"],
         ["`z`", "0"],
         ["`tiny`", "1.00"],
-        ["Average", ""],
+        ["Average of the plan", ""],
     ]
     assert rows[2][2:] == ["", ""]
     shown = [[float(cell.rstrip("%")) for cell in rows[n][2:]] for n in (0, 1, 3, 4)]

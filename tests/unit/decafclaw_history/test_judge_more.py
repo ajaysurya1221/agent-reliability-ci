@@ -151,9 +151,9 @@ def test_all_ways_from_the_answers_to_the_table(
     rows = {line.split("`")[1]: line for line in report.ways_table()[2:]}
     assert list(rows) == list(judge_more.WAYS) == list(report.MORE)
     # The switch has no loss, the change has 100 points, and every way sees both.
-    assert rows["pair"] == "| `pair` | 2 |  |  | 0.0 | 2 | 0 | 0 |"
+    assert rows["pair"] == "| `pair` | 2 |  |  | 0.0 | 1.00 | 2 | 0 | 0 |"
     for way in ("long-key", "older-opinion", "older-key"):
-        assert rows[way] == f"| `{way}` | 2 | 100.0% | 100.0% | 0.0 | 2 | 0 | 0 |"
+        assert rows[way] == f"| `{way}` | 2 | 100.0% | 100.0% | 0.0 | 1.00 | 2 | 0 | 0 |"
 
 
 def test_only_full_grades_count(
@@ -204,3 +204,22 @@ def test_no_later_grades_and_no_old_ones(
     # Another study in the same folder, without judge_more.py: its table must not use old grades.
     report.main(["collect", str(tmp_path / "runs"), str(samples)])
     assert report.ways_table() == []
+
+
+def test_how_much_of_a_loss_a_way_shows(monkeypatch: pytest.MonkeyPatch) -> None:
+    cases = [f"c{n:02}" for n in range(20)]
+
+    def lost(count: int) -> report.Run:
+        new = {case: ("f" if n < count else "P") * 10 for n, case in enumerate(cases)}
+        return report.Run(dict.fromkeys(cases, "P" * 10), new)
+
+    def compared(judge_: str = "", file: str = "judged") -> dict[str, report.Run]:
+        # Losses of 20 and 40 points. The judge shows 10 and 30: (20 * 10 + 40 * 30) / 2000.
+        return {"a": lost(2 if judge_ else 4), "b": lost(6 if judge_ else 8), "c": lost(0)}
+
+    def some(name: str) -> dict[str, report.Run]:
+        return {name: lost(0)}
+
+    monkeypatch.setattr(report, "load", some)
+    row = report.ways_table(compared)[2]
+    assert [cell.strip() for cell in row.split("|")][5:7] == ["6.7", "0.70"]
