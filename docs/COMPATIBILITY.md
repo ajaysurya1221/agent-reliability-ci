@@ -196,10 +196,10 @@ below apply to it too.
 - ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
 - In the script of `sh -c`, the path that takes the place of `{out}` gets quotes if it holds a space or
   another special character, `{out}` stands once in the script, as an argument or behind `>` and not
-  behind `NAME=`, the script uses no variable, and it is certain that no quote is open there. In all
-  other cases the path goes in as before. If such a path holds a special character and the command
-  leaves no results, the message "missing results file" or "exit N" has a hint about quotes, unless an
-  option stands right before the name of the shell.
+  behind `NAME=`, the script uses no variable, it is certain that no quote is open there, and no option
+  stands right before the name of the shell, as in `uv run --frozen sh -c`. In all other cases the path
+  goes in as before. If such a path holds a special character and the command leaves no results, the
+  message "missing results file" or "exit N" has a hint about quotes, but not after such an option.
 
 `arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
 some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit

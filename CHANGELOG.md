@@ -33,9 +33,10 @@
   the place of `{out}` if it needs them. Before, a folder with a space in its path gave ERROR unless you
   had quoted `{out}` yourself. The shell split the path, and the test tool could write its results over
   a file next to the project. Simple means that `{out}` stands once, as an argument or behind `>` and
-  not behind `NAME=`, that it is certainly not in quotes, and that the script uses no variable. All other
-  scripts work as before, so `"{out}"` with quotes is still the safe way to write it. If such a script
-  leaves no results, the message usually has a hint about quotes.
+  not behind `NAME=`, that it is certainly not in quotes, that the script uses no variable, and that no
+  option stands right before the name of the shell. All other scripts work as before, so `"{out}"` with
+  quotes is still the safe way to write it. If such a script leaves no results, the message usually has a
+  hint about quotes.
   [Recipe](docs/recipes/check-change.md#commands-results-and-errors)
 - `dirty` in `provenance.json` no longer counts untracked files in `arci-changes/`, the folder where
   ARCI itself writes campaigns.
