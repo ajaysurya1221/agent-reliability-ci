@@ -33,9 +33,9 @@ rule, default or error limit changes, and the form with two commands gives the s
   stops and asks for `--tests`. `--tests PATH` gives both versions the new one, so that they get the
   same grade. `--tests none` says it is part of the change. For a changed `grader.py`, `judge.md` or
   the like, ARCI prints a line and goes on, because such a file is often part of the agent. It does
-  the same for `pyproject.toml`, `setup.cfg`, `tox.ini`, `noxfile.py` and `package.json`, which can
-  hold test settings such as reruns or the test command itself, and for data in a folder that the
-  command moves to, as in `cd benchmarks`. A grader with any other name is only in the list of changed
+  the same for `pyproject.toml`, `setup.cfg`, `tox.ini`, `noxfile.py`, `package.json`, a makefile and
+  a `justfile`, which can hold test settings such as reruns or the test command itself, and for data in
+  a folder that the command moves to, as in `cd benchmarks`. A grader with any other name is only in the list of changed
   files.
 
   What `--tests` names is not under test. So ARCI proposes a changed test, a folder with a name such as
@@ -101,11 +101,34 @@ when it cannot tell.
    but ARCI now prints how many tasks passed. If none passed, ARCI always stops. If the old version
    passes fewer tasks than the allowed loss, losing them all would still be a PASS, so ARCI stops, unless
    `--floor` sets a limit of its own.
-6. **Results of this run.** A script without `set -e` can stop early and then copy an older results file
-   that is in the repository. If the first launch of a version read such a file, did not write it and
-   handed in the same bytes, ARCI stops. A script that only compares its results with such a file has to
-   remove the file or leave that step out. If the first launch printed a Python error and still handed in
-   results, ARCI prints a line and goes on.
+6. **Results of this run.** A script without `set -e` can stop early and then hand in an older results
+   file that is in the repository. This can happen in any launch, for example when an API quota ends
+   halfway. So after each launch ARCI looks at the files that it did not write.
+   - If the results are the same, byte by byte, as a file that the launch read, or moved to the results
+     path, ARCI stops in the first launch of a version. Later it stops only if an earlier launch wrote
+     that file, and otherwise prints a line. A command can also compare its results with a file that no
+     launch writes, and one day they are the same.
+   - A script can convert the older file, and then the bytes differ. ARCI sees this only if the file has
+     a name such as `results` or `latest`, is no source file, was written by an earlier launch and only
+     read by this one. In the first launch of the new version ARCI stops if the file names every task
+     in plain UTF-8 text and the new version passed every task that the old one had passed. Otherwise it
+     prints a line, because an agent that got worse may not write its file, and a script may keep its
+     best run there.
+   - If a launch printed a Python traceback to stderr and still handed in results, ARCI prints a line.
+
+   Each line comes once for each version and file. ARCI does not see older results outside the
+   repository, results that every launch only read and converted, or a script that changes the older file
+   in place, or moves it to another name and then copies it. If the temporary folder does not record
+   access times, ARCI sees only such a traceback, and says so. It can also stop a correct script: one
+   that keeps its best run in the format of the results, or one that writes a table only when its text
+   changes. Such a script has to remove the file first.
+7. **A file that only the new version needs.** If the new version fails tasks in its first launch, and
+   its output names an untracked file that it did not find, ARCI prints a line that names the file and
+   `--copy`, and goes on. It cannot tell a missing input from a file that the agent should have made.
+   The old version may have missed the file too: pytest does not show what a passed test printed. ARCI
+   leaves out what the old version made in its first launch and left there. If Git tracks nothing in a
+   folder, ARCI looks only at the folder as a whole. Once a version has made it, there is no line about
+   a file in it. If `--copy` gave only a part of the folder, there can be a line about any file in it.
 
 ## Alternatives
 
@@ -158,7 +181,9 @@ when it cannot tell.
   checkouts work for them.
 - ARCI keeps the compiled files of Python outside the copy. If a command deletes a folder and writes
   another module of the same size to the same path within one second, Python can run the first one.
-- The copies hold no history, and tools that keep settings for each folder do not know them.
+- The copies hold no history and nothing that lies beside the repository, and tools that keep settings
+  for each folder do not know them. If only the new version needs one of these, it fails tasks for that
+  reason. ARCI cannot see this, so it prints a line before the first launch.
 - Caches in the home folder, running servers and other state outside the copy are not reset. That is
   also so for a folder behind a link with a full path that `--copy` gives to both. ARCI prints a line.
 - A link in the home folder, such as `~/.claude/skills/refund`, can lead to the user's own folder. ARCI

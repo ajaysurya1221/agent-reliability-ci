@@ -93,8 +93,9 @@ someone changed a prompt:
 
 ```text
 Old version: 129857c2c4a4 "First version", from main.
-New version: your files as they are now, with changes in prompts/system.txt that are not committed.
+New version: your tracked files as they are now, with changes in prompts/system.txt that are not committed.
 Changed files: prompts/system.txt.
+Each version runs in a temporary folder, without the Git history and without the files beside your repository.
 First run of the old version: 20 of 20 tasks passed.
 ...
 VERDICT: BLOCK (exit 1)
@@ -111,6 +112,9 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   file, or a `.env` in a copied folder, holds the full path of a file that Git tracks, ARCI refuses. For
   any other full path into your repository it prints a line, because both versions share what is there.
   It does not look into the other files of a copied folder, or into a file of 1 MiB or more.
+  If the new version fails tasks and its output names an untracked file that it did not find, ARCI
+  usually prints a line, because that can be the reason. Never copy a file that your agent should make.
+  Both versions would have it, and ARCI could not see that the new one no longer makes it.
 - **A file that a tool generates from your code** has to be generated inside `--command`, for example
   with `sh -c 'make schema && python -m pytest ...'`. With `--copy` both versions get the same one, and
   this hides a change to its source.
@@ -122,10 +126,18 @@ Old version passed 40 of 40 task runs. New version passed 24 of 40.
   each counts as a gain and can hide a loss. Leave them out, for example with `--ignore` or
   `--deselect` in the command. If a test file that existed before now imports the new code, use
   `--tests none` together with `--deselect`.
+- **The Git history and the files beside your repository** are not there in the temporary folder. If
+  only the new version needs them, it fails tasks for that reason, and the answer is a wrong BLOCK. Then
+  use [two checkouts](#two-checkouts).
 - **Your own script** needs `set -e` at the top. Without it, the script goes on after an error and can
-  hand in the results of an earlier run. ARCI notices this only in simple cases. pytest ends with status
-  1 when a test fails, and `set -e` then stops the script. So let the test command write to the results
-  path itself, as the last line, or put `|| [ $? -eq 1 ]` after it.
+  hand in the results of an earlier run. ARCI looks in every launch for older results in your
+  repository, and stops when a launch surely handed them in. If the script converted them first, ARCI
+  notices this only when an earlier launch wrote the older file, and mostly prints a line. So if the
+  evaluation never worked, for example without an API key, ARCI may notice nothing. It prints a line if
+  there is a Python traceback on stderr. It does not see an older file in another place, such as
+  `/tmp/results.xml`. pytest ends with status 1 when a test fails, and `set -e` then stops the script. So
+  let the test command write to the results path itself, as the last line, or put `|| [ $? -eq 1 ]`
+  after it.
 - **`make`** ends with status 2 when a test fails, and ARCI takes that for an error. Put the test
   command itself in `--command`.
 - **A container** that writes into the folder has to run as your own user, for example with

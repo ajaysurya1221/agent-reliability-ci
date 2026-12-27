@@ -12,11 +12,18 @@ import filecmp
 import os
 import re
 import shlex
+import stat
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath, PurePosixPath
 
-from arci.change_versions import TWO_CHECKOUTS, drop, in_packages, is_standard_library
+from arci.change_versions import (
+    TWO_CHECKOUTS,
+    drop,
+    holds_packages,
+    in_packages,
+    is_standard_library,
+)
 from arci.suite_schedule import Arm
 
 _HOUR = 3600 * 10**9
@@ -63,6 +70,18 @@ _PACKAGES_NAME = re.compile(
     r"|.*\.lock|.*-lock\.(json|yaml)|bun\.lockb|go\.(mod|sum)",
     re.I,
 )
+# A file that an evaluation writes and a later step of the command grades or converts.
+_RESULTS_NAME = re.compile(
+    r"(.*[-_./])?(results?|outputs?|reports?|latest|junit|scores?|grades?|metrics|predictions?"
+    r"|answers?|responses?|completions?)([-_./].*)?",
+    re.I,
+)
+SOURCE = re.compile(
+    r".+\.(pyi?|ipynb|[cm]?[jt]sx?|vue|svelte|go|rs|java|kts?|rb|php|cs|c|cc|cpp|h|hpp|swift|scala"
+    r"|ex|exs|lua|pl|r|jl|sh|bash)",
+    re.I,
+)
+_LARGE = 1 << 26  # bytes. No results file is larger, and to compare such a file takes long.
 
 
 def looks_like_test(path: str) -> bool:
@@ -121,6 +140,13 @@ def _differ(first: Path, second: Path) -> bool:
         return False
 
 
+def _equal(first: Path, second: Path) -> bool:
+    try:
+        return filecmp.cmp(first, second, shallow=False)
+    except OSError:
+        return False
+
+
 def _single(path: Path) -> bool:
     """Whether no other name leads to this file, perhaps one outside the copy."""
     try:
@@ -143,7 +169,7 @@ def _records_reads(probe: Path) -> bool:
 
 @dataclass
 class Reading:
-    """Watches the first launch of each version."""
+    """Watches the launches of both versions, and most of all the first one of each."""
 
     folder: Path  # private and resolved
     top: Path  # the user's repository
@@ -160,6 +186,7 @@ class Reading:
     _added: set[str] = field(default_factory=set[str])  # changed files that the old one lacks
     _records: bool = False
     _used: dict[Arm, set[str]] = field(default_factory=dict[Arm, set[str]])
+    _written: set[str] = field(default_factory=set[str])  # by any launch until now
     _checkouts: dict[Path, bool] = field(default_factory=dict[Path, bool])
 
     def _compiled(self, arm: Arm) -> Path:
@@ -199,6 +226,17 @@ class Reading:
         others = [p for p in others if os.path.realpath(p) == str(p) and _single(p)]
         for path in (*_files(self.copies[arm]), *others):
             if path.is_file() and not path.is_symlink():
+                self._armed[path] = _rewind(path)
+                self._files[path] = _identity(path)
+
+    def watch(self, arm: Arm) -> None:
+        """Call this directly before every later launch of a version, for old_results()."""
+        self._records = _records_reads(self.folder / "probe")
+        self._armed.clear()
+        self._files.clear()
+        for path in _files(self.copies[arm], packages=False):
+            found = path.lstat()
+            if stat.S_ISREG(found.st_mode) and found.st_size < _LARGE:
                 self._armed[path] = _rewind(path)
                 self._files[path] = _identity(path)
 
@@ -489,35 +527,61 @@ class Reading:
         modules = [name for name in names if name.endswith(".py") and name != "__init__.py"]
         return not modules or 2 * sum((place / n).exists() for n in modules) > len(modules)
 
-    def handed_in(self, arm: Arm, result: Path) -> str | None:
-        """A file that the first launch read, did not write and handed in as its results.
+    @property
+    def records(self) -> bool:
+        """Whether the last launch could show what it read."""
+        return self._records
+
+    def old_results(
+        self, arm: Arm, result: Path, *, first: bool
+    ) -> tuple[str | None, bool, list[str]]:
+        """Look for a file that this launch did not write and handed in as its results, or that
+        looks like results and that an earlier launch did write.
 
         A script without `set -e` does that when its evaluation stops early and an older results
-        file is there.
+        file is there. The flag says that this is the likely reason for equal results. Later in a
+        comparison it is so only if an earlier launch wrote the file. A command can also compare
+        its results with a file that it never writes, and one day they are the same.
         """
         if not self._records:
-            return None
-        size = result.stat().st_size
-        for path in self._armed:
-            if path.is_relative_to(self.copies[arm]) and path.is_file():
-                found = path.stat()
-                if (
-                    found.st_size == size
-                    and found.st_mtime_ns < self.began[arm]
-                    and self._opened(path)
-                    and filecmp.cmp(path, result, shallow=False)
-                ):
-                    return path.relative_to(self.copies[arm]).as_posix()
-        return None
+            return None, False, []
+        read: set[str] = set()
+        written: set[str] = set()
+        same: set[str] = set()
+        done = result.stat()
+        top = self.copies[arm]
+        for path, before in self._files.items():
+            if not path.is_relative_to(top):
+                continue
+            name = path.relative_to(top).as_posix()
+            now = _identity(path)
+            if now != before:
+                written.add(name)
+                if not now and before[1:] == (done.st_size, done.st_mtime_ns):
+                    same.add(name)  # moved, which keeps the size and the time
+            elif self._opened(path):
+                read.add(name)
+                if before[1] == done.st_size and _equal(path, result):
+                    same.add(name)
+        sure = same if first else same & self._written
+        old = {
+            name
+            for name in read & self._written
+            if _RESULTS_NAME.fullmatch(name) and not SOURCE.fullmatch(name)
+        }
+        self._written |= written
+        return min(sure or same, default=None), bool(sure), sorted(old)
 
 
 def _any_below(paths: Iterable[Path], place: Path) -> bool:
     return any(path.is_relative_to(place) for path in paths)
 
 
-def _files(copy: Path) -> Iterator[Path]:
+def _files(copy: Path, *, packages: bool = True) -> Iterator[Path]:
     """Every file of a copy, but not Git's own."""
     for folder, folders, names in os.walk(copy):
         if Path(folder) == copy:
             folders[:] = [name for name in folders if name != ".git"]
+        if not packages:
+            folders[:] = [name for name in folders if not holds_packages(Path(folder, name))]
         yield from (Path(folder, name) for name in names)
