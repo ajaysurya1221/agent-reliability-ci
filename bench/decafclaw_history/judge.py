@@ -46,9 +46,20 @@ MESSAGE = "A user sent this message to an AI agent"
 
 
 class Jev:
-    def __init__(self, key: str, at_most: float, tokens: int = 0) -> None:
-        self.key, self.at_most, self.tokens = key, at_most, tokens
+    """The judge. FILE keeps the tokens so far, for the limit over all starts."""
+
+    def __init__(self, key: str, at_most: float, file: Path) -> None:
+        self.key, self.at_most, self.file = key, at_most, file
+        self.tokens = int(file.read_text(encoding="utf-8")) if file.exists() else 0
         self._lock = threading.Lock()
+
+    def _count(self, tokens: int) -> None:
+        """After every answer, because a process that is killed cannot do it at its end."""
+        with self._lock:
+            self.tokens += tokens
+            part = self.file.with_suffix(".part")
+            part.write_text(f"{self.tokens}\n", encoding="utf-8")
+            part.rename(self.file)
 
     @property
     def dollars(self) -> float:
@@ -85,8 +96,7 @@ class Jev:
             except (OSError, http.client.HTTPException, json.JSONDecodeError):
                 pass  # a lost connection, also in the middle of an answer
             else:
-                with self._lock:
-                    self.tokens += reply["usage"]["input_tokens"]
+                self._count(reply["usage"]["input_tokens"])
                 if reply["model"] != model or set(reply["answers"]) != set(questions):
                     raise SystemExit(f"an unexpected answer of the judge: {str(reply)[:300]}")
                 return reply["answers"]
@@ -195,13 +205,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--at-most", type=float, default=20.0, help="dollars")
     parser.add_argument("--at-once", type=int, default=6)
     args = parser.parse_args(argv)
-    spent = args.samples / "judge-tokens.txt"
-    before = int(spent.read_text(encoding="utf-8")) if spent.exists() else 0
-    jev = Jev(os.environ["TYPESAFE_API_KEY"], args.at_most, before)
-    try:
-        done = judge_all(jev.ask, args.samples, args.at_once)
-    finally:
-        spent.write_text(f"{jev.tokens}\n", encoding="utf-8")
+    jev = Jev(os.environ["TYPESAFE_API_KEY"], args.at_most, args.samples / "judge-tokens.txt")
+    done = judge_all(jev.ask, args.samples, args.at_once)
     print(f"{done} launches judged, {jev.tokens} tokens in all, at most {jev.dollars:.2f} dollars")
 
 

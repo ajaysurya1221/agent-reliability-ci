@@ -7,7 +7,8 @@ key for it.
 
 - `pair` sees what the old and the new version did first with the same message, and says which one
   is better, or that they are equal. It gets each question twice, with the two in both orders. If
-  both did the same, or if one answer had nothing usable in it, there is no question to ask.
+  both did the same, they are equal. If only one answer had nothing usable in it, the other one is
+  better. Neither needs a question.
 - `long-key` is the `key` of judge.py, but with the full description of every tool.
 - `older-opinion` and `older-key` are the two ways of judge.py with an older version of Jev.
 
@@ -39,7 +40,7 @@ from bench.decafclaw_history.judge import (
     picks,
     scenarios,
 )
-from bench.decafclaw_history.report import SWITCHES
+from bench.decafclaw_history.report import SWITCHES, sides
 
 OLDER = "jev-1.14.0"
 WAYS = ("pair", "long-key", "older-opinion", "older-key")
@@ -61,13 +62,17 @@ def pair_question(message: str, one: str, two: str) -> dict[str, Any]:
 
 
 def better(there: Mapping[str, float], back: Mapping[str, float]) -> str:
-    """The most probable answer over both orders. `back` has the two agents the other way round."""
-    chances = {
-        "old": there["one"] + back["two"],
-        "new": there["two"] + back["one"],
-        "equal": there["equal"] + back["equal"],
-    }
-    return max(chances, key=lambda name: chances[name])
+    """The most probable answer over both orders. `back` has the two agents the other way round.
+
+    A judge that follows only the order gives the old and the new one the same chance. So a tie
+    means that they are equal. Jev's chances have two decimals.
+    """
+    old = round(there["one"] + back["two"], 6)
+    new = round(there["two"] + back["one"], 6)
+    equal = round(there["equal"] + back["equal"], 6)
+    if old == new or equal >= max(old, new):
+        return "equal"
+    return "old" if old > new else "new"
 
 
 def pairs(
@@ -122,14 +127,6 @@ def make_long_key(
             choice = answers[q]["choice"]
             found[case] = NO_TOOL if choice == NONE else choice
     return found
-
-
-def sides(sample: str) -> tuple[tuple[str, str], tuple[str, str]]:
-    """The folder and the version of the two sides of a comparison."""
-    if sample in SWITCHES:
-        before, after = SWITCHES[sample]
-        return (before, "new"), (after, "new")
-    return (sample, "old"), (sample, "new")
 
 
 def write(path: Path, grades: Grades) -> None:
@@ -233,13 +230,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--at-once", type=int, default=6)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    spent = args.out / "judge-tokens.txt"
-    before = int(spent.read_text(encoding="utf-8")) if spent.exists() else 0
-    jev = Jev(os.environ["TYPESAFE_API_KEY"], args.at_most, before)
-    try:
-        done = run(Work(jev.ask, jev.older(OLDER), args.samples, args.out), args.at_once)
-    finally:
-        spent.write_text(f"{jev.tokens}\n", encoding="utf-8")
+    jev = Jev(os.environ["TYPESAFE_API_KEY"], args.at_most, args.out / "judge-tokens.txt")
+    done = run(Work(jev.ask, jev.older(OLDER), args.samples, args.out), args.at_once)
     print(f"{done} jobs done, {jev.tokens} tokens in all, at most {jev.dollars:.2f} dollars")
 
 

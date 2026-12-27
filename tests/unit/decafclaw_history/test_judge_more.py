@@ -66,7 +66,22 @@ def test_the_order_alone_decides_nothing() -> None:
     # It prefers the first one both times, and only a little more often the new one.
     there, back = {"one": 0.6, "two": 0.3, "equal": 0.1}, {"one": 0.7, "two": 0.2, "equal": 0.1}
     assert better(there, back) == "new"
-    assert pairs(Judge(first=True), old, new, {"a": "Hi"}, TOOLS)[0] == {"a": True}
+    # The same chance for both, also if the sums differ in the last digit.
+    assert better(there, there) == "equal"
+    assert 0.1 + 0.7 != 0.5 + 0.3
+    there, back = {"one": 0.1, "two": 0.5, "equal": 0.2}, {"one": 0.3, "two": 0.7, "equal": 0.2}
+    assert better(there, back) == "equal"
+    for one, two in ((old, new), (new, old)):
+        both = {"a": True}
+        assert pairs(Judge(first=True), one, two, {"a": "Hi"}, TOOLS) == (both, both)
+
+
+def test_changing_the_sides_changes_only_the_sides() -> None:
+    old = {"a": "send", "b": "look", "c": "look", "d": UNUSABLE, "e": "look"}
+    new = {"a": "look", "b": "send", "c": "look", "d": "look", "e": UNUSABLE}
+    messages = {case: f"Message {case}" for case in old}
+    before, after = pairs(Judge(), old, new, messages, TOOLS)
+    assert pairs(Judge(), new, old, messages, TOOLS) == (after, before)
 
 
 def test_nothing_to_ask() -> None:
@@ -141,21 +156,51 @@ def test_all_ways_from_the_answers_to_the_table(
         assert rows[way] == f"| `{way}` | 2 | 100.0% | 100.0% | 0.0 | 2 | 0 | 0 |"
 
 
-def test_a_sample_without_all_grades_is_left_out(
-    samples: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_only_full_grades_count(
+    samples: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """The old side has a round more, and a grade in the middle is missing."""
+    monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
+    (tmp_path / "runs").mkdir()
+    for kind in ("csv", "stdout"):
+        first = (samples / "999a09cd" / f"001-old.{kind}").read_text()
+        (samples / "999a09cd" / f"011-old.{kind}").write_text(first)
     out = tmp_path / "more"
     out.mkdir()
     judge_more.run(Work(Judge(), Judge(), samples, out), 2)
-    for version in ("old", "new"):
-        (out / "999a09cd" / f"004-{version}.pair.csv").unlink()
+    collect = ["collect", str(tmp_path / "runs"), str(samples), str(out)]
+    report.main(collect)
+    assert capsys.readouterr().out == ""
+    counts = {line.split("`")[1]: line.split("|")[2].strip() for line in report.ways_table()[2:]}
+    assert counts == dict.fromkeys(judge_more.WAYS, "2")
+
+    (out / "999a09cd" / "003-old.older-opinion.csv").unlink()
+    (out / "999a09cd" / "004-new.pair.csv").unlink()
+    for file in (out / "999a09cd").glob("*-new.long-key.csv"):
+        file.unlink()  # one whole side
+    report.main(collect)
+    left_out = [line.split(" did not")[0] for line in capsys.readouterr().out.splitlines()]
+    assert left_out == ["999a09cd: `pair`", "999a09cd: `long-key`", "999a09cd: `older-opinion`"]
+    counts = {line.split("`")[1]: line.split("|")[2].strip() for line in report.ways_table()[2:]}
+    assert counts == {
+        "pair": "1",
+        "older-key": "2",
+    }  # the switch needs the change for its other side
+
+
+def test_no_later_grades_and_no_old_ones(
+    samples: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
     (tmp_path / "runs").mkdir()
+    out = tmp_path / "more"
+    out.mkdir()
+    judge_more.run(Work(Judge(), Judge(), samples, out), 2)
     report.main(["collect", str(tmp_path / "runs"), str(samples), str(out)])
-    counts = {line.split("`")[1]: line.split("|")[2].strip() for line in report.ways_table()[2:]}
-    assert counts == {"pair": "1", "long-key": "2", "older-opinion": "2", "older-key": "2"}
-
-
-def test_the_table_needs_the_later_grades(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(report, "RESULTS", tmp_path)
+    assert report.ways_table()
+    # Another study in the same folder, without judge_more.py: its table must not use old grades.
+    report.main(["collect", str(tmp_path / "runs"), str(samples)])
     assert report.ways_table() == []

@@ -196,13 +196,15 @@ so not every difference is a mistake of the judge.
 ### Added later: four more ways to judge
 
 We added this part on 27 December 2026 at 03:15 UTC. The runs with Claude and GPT had begun, but the
-judge had not seen any of their answers. Nothing in the plan above changes.
-[`judge_more.py`](judge_more.py) grades the same answers in four more ways, and has its own limit of
-$40. We expect at most $23.
+judge had not seen any of their answers. Nothing in the plan above changes. At 03:30 UTC, still before
+the judge had seen any answer, we corrected how `pair` counts a tie. [`judge_more.py`](judge_more.py)
+grades the same answers in four more ways, and has its own limit of $40. We expect about $4.
 
 - **`pair`** sees what both versions did first with the same message, and says which one is better, or
-  that they are equal. It gets each question twice, with the two in both orders. The better one counts
-  as right and the other one as wrong. If they are equal, both count as right.
+  that they are equal. It gets each question twice, with the two in both orders. The chances of both
+  orders are added. The better one counts as right and the other one as wrong. If they are equal, or if
+  the old and the new version get the same chance, both count as right. An answer with nothing usable in
+  it loses against any other.
 - **`long-key`** is `key` with the full description of every tool.
 - **`older-opinion`** and **`older-key`** are the two ways of the plan with Jev 1.14.
 

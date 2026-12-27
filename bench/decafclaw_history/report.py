@@ -249,19 +249,40 @@ def collect(runs: Path, samples: Path, more: Path | None = None) -> None:
     _write("samples.csv", ("sample", "version", "case", "rounds"), sampled)
     _write("judged.csv", ("sample", "version", "case", "rounds"), judged)
     _write("broken.csv", ("sample", "launches"), broken)
-    if more:
-        _write("judged-more.csv", ("sample", "version", "case", "rounds"), _more(more))
+    later = _more(more, samples) if more else []
+    _write("judged-more.csv", ("sample", "version", "case", "rounds"), later)
 
 
-def _more(folder: Path) -> list[Sequence[object]]:
-    """The grades of judge_more.py."""
+def sides(name: str) -> tuple[tuple[str, str], tuple[str, str]]:
+    """The folder and the version of the two sides of a comparison."""
+    if name in SWITCHES:
+        before, after = SWITCHES[name]
+        return (before, "new"), (after, "new")
+    return (name, "old"), (name, "new")
+
+
+def _more(folder: Path, samples: Path) -> list[Sequence[object]]:
+    """The grades of judge_more.py. It leaves out what the judge did not grade in full."""
     rows: list[Sequence[object]] = []
-    for sample in sorted(path for path in folder.iterdir() if path.is_dir()):
-        for way in MORE:
-            files = {v: sorted(sample.glob(f"[0-9][0-9][0-9]-{v}.{way}.csv")) for v in SIDES}
-            for version in files:
+    names = sorted(path.name for path in samples.iterdir() if path.is_dir())
+    for name in [*names, *SWITCHES]:
+        launches = {
+            version: [
+                file.name[:3]
+                for file in sorted((samples / sample).glob(f"[0-9][0-9][0-9]-{side}.csv"))
+            ]
+            for version, (sample, side) in zip(SIDES, sides(name), strict=True)
+        }
+        both = [number for number in launches["old"] if number in launches["new"]]
+        for way in MORE if name in names else ("pair",):
+            wanted = dict.fromkeys(SIDES, both) if way == "pair" else launches
+            files = {v: [folder / name / f"{n}-{v}.{way}.csv" for n in wanted[v]] for v in SIDES}
+            if not all(file.exists() for side in files.values() for file in side):
+                print(f"{name}: `{way}` did not finish, so its grades are left out")
+                continue
+            for version in SIDES:
                 for case, letters in sorted(_grades(files[version]).items()):
-                    rows.append((f"{sample.name} {way}", version, case, letters))
+                    rows.append((f"{name} {way}", version, case, letters))
     return rows
 
 
@@ -309,10 +330,10 @@ def references(judge_: str = "", file: str = "judged") -> dict[str, Run]:
     names = [commit + model for model in ("", OTHER) for commit in commits()]
     found = {name: samples[name] for name in names if name in samples}
     for name, (before, after) in SWITCHES.items():
-        if before in samples and after in samples:
-            found[name] = Run(samples[before].new, samples[after].new)
-        elif name in samples:  # judge_more.py compares the two sides itself
+        if name in samples:  # judge_more.py compares the two sides itself
             found[name] = samples[name]
+        elif before in samples and after in samples:
+            found[name] = Run(samples[before].new, samples[after].new)
     return _whole(found)
 
 
@@ -461,7 +482,7 @@ def ways_table() -> list[str]:
 
     `pair` compares two answers and grades none of them, so it cannot agree with an exact grade.
     """
-    if not (RESULTS / "judged-more.csv").exists():
+    if not load("judged-more"):
         return []
     exact = references()
     lines = [
@@ -548,7 +569,8 @@ def main(argv: Sequence[str]) -> None:
             judge_table,
             ways_table,
         ):
-            print("\n".join(table()), end="\n\n", flush=True)
+            if lines := table():
+                print("\n".join(lines), end="\n\n", flush=True)
     else:
         raise SystemExit(__doc__)
 

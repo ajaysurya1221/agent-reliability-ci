@@ -142,12 +142,12 @@ class Service:
 
 
 @pytest.fixture
-def jev(monkeypatch: pytest.MonkeyPatch) -> judge.Jev:
+def jev(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> judge.Jev:
     def sleep(_: float) -> None:
         pass
 
     monkeypatch.setattr(judge.time, "sleep", sleep)
-    return judge.Jev("secret", 0.05)
+    return judge.Jev("secret", 0.05, tmp_path / "judge-tokens.txt")
 
 
 def test_passing_trouble_is_tried_again(monkeypatch: pytest.MonkeyPatch, jev: judge.Jev) -> None:
@@ -167,11 +167,12 @@ def test_the_limit_counts_all_starts(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, jev: judge.Jev
 ) -> None:
     monkeypatch.setattr(judge.urllib.request, "urlopen", Service(None, None))
-    for _ in range(2):  # 0.042 dollars each
+    for tokens in (1_000_000, 2_000_000):  # 0.042 dollars each
         jev.ask({}, {"q0": {}})
+        # At once, because a process that is killed cannot do it at its end.
+        assert (tmp_path / "judge-tokens.txt").read_text() == f"{tokens}\n"
     with pytest.raises(SystemExit, match=r"stopped at 0\.08 dollars"):
         jev.ask({}, {"q0": {}})
-    (tmp_path / "judge-tokens.txt").write_text("2000000\n")
     Sample(tmp_path, 1)
     monkeypatch.setenv("TYPESAFE_API_KEY", "secret")
     with pytest.raises(SystemExit, match=r"stopped at 0\.08 dollars"):
