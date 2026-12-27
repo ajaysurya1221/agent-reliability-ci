@@ -168,12 +168,12 @@ ${views.histogram()}
 <details><summary>Try the local audit with two public files</summary>
 <p>Save the two <a href="${repo}/tree/main/compare/fixture/support">synthetic support files</a> in an empty folder. Download <a href="${examples}/baseline.jsonl">baseline.jsonl</a> and <a href="${examples}/candidate.jsonl">candidate.jsonl</a> with those names.</p>
 <p>From that folder, use a Python 3.11 or newer virtual environment. This example compares two invented support agents.</p>
-<pre>python -m pip install agent-reliability-ci==3.13.0
+<pre>python -m pip install agent-reliability-ci==3.14.0
 arci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 --html audit.html</pre>
-<p>Open <code>audit.html</code> locally. This separate exercise has 20 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.13.0/docs/recipes/audit.md">Audit instructions</a></p></details>
+<p>Open <code>audit.html</code> locally. This separate exercise has 20 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.14.0/docs/recipes/audit.md">Audit instructions</a></p></details>
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} had too few attempts per task. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
-<p class="fine"><a href="${repo}/tree/v3.13.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
+<p class="fine"><a href="${repo}/tree/v3.14.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main>${footer(route)}
 <script>${script}</script></body></html>`;
 }

@@ -157,7 +157,9 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.13.0
+## 3.14.0
+
+Release record: [0048](design/0048-v3.14.0-release.md).
 
 `arci check-change` can continue a campaign that stopped on its budget. See
 [record 0046](design/0046-continue-a-campaign.md). No rule, threshold, error limit or exit status
@@ -181,8 +183,8 @@ changes.
 
 `arci check-change` can compare your files with the commit where your branch left another one. See
 [record 0047](design/0047-check-against-a-branch.md). No rule, threshold or error limit changes. The
-form with `--baseline` and `--candidate` gives the same verdicts and records. The last two points below
-apply to it too.
+form with `--baseline` and `--candidate` gives the same verdicts and records. The last three points
+below apply to it too.
 
 - New options: `--against REF`, `--command COMMAND`, `--tests PATH` and `--copy PATH`.
 - Such a campaign has the object `against` in `plan.json` and in `provenance.json`, and `baseline` and
@@ -191,7 +193,17 @@ apply to it too.
 - A closed terminal or a lost connection (SIGHUP) now stops the running launch of a sealed campaign,
   and there is no verdict. The campaign is recorded as cancelled and the exit status is 129. Under
   `nohup` the signal is still ignored.
-- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself.
+- ARCI puts a `.gitignore` into an `arci-changes/` folder that it makes itself, without `--out-dir`.
+- In the script of `sh -c`, the path that takes the place of `{out}` gets quotes if it holds a space or
+  another special character, `{out}` stands once in the script, as an argument or behind `>` and not
+  behind `NAME=`, the script uses no variable, it is certain that no quote is open there, and no option
+  stands right before the name of the shell, as in `uv run --frozen sh -c`. In all other cases the path
+  goes in as before. If such a path holds a special character and the command leaves no results, the
+  message "missing results file" or "exit N" has a hint about quotes, but not after such an option.
+
+`arci compare`, `arci plan change` and `arci --help` word some lines more clearly. For `arci compare`
+some of these lines are also in `sentences` of the `--json` file. Its answers, ranges and exit
+statuses stay the same.
 
 ## 3.13.0
 

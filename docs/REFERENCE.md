@@ -57,7 +57,7 @@ credit to PASS with all ties. See [operation, verification and recovery](recipes
 
 ## One command for two versions
 
-*Not in 3.13.0. It comes with the next release.* The
+In 3.14.0 and later. The
 [recipe](recipes/check-change.md#check-your-branch-against-main) shows how to use it.
 [Record 0047](design/0047-check-against-a-branch.md) gives the reasons.
 
@@ -184,7 +184,7 @@ To plot the limits, use the point strings, or halve the grid numbers and skip `-
 
 ## Paused and continued campaigns
 
-*Not in 3.13.0. It comes with the next release.* The
+In 3.14.0 and later. The
 [recipe](recipes/check-change.md#pause-and-continue-a-campaign) shows how to use them.
 [Record 0046](design/0046-continue-a-campaign.md) gives the reasons.
 
@@ -779,15 +779,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.13.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.13.0`). See
+This example pins `v3.14.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.14.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.13.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.14.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -945,9 +945,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.13.0 is the current release. Install `agent-reliability-ci==3.13.0` from PyPI
-(`agent-reliability-ci[langchain]==3.13.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.13.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.14.0 is the current release. Install `agent-reliability-ci==3.14.0` from PyPI
+(`agent-reliability-ci[langchain]==3.14.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.14.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main
