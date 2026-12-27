@@ -61,6 +61,7 @@ class Standing:
     critical: Sequence[str] = ()  # critical tasks over their own limit
     floor: bool = False  # the pass-rate floor was crossed
     interval: bool = False
+    most: int | None = None  # the most rounds that the rule allows
     pause: Pause | None = None
     over: str = ""  # the line for a continued campaign that ended in ERROR
     ci: bool = False  # it cannot be paused: it ran in GitHub Actions, or with --against
@@ -188,8 +189,8 @@ def _cap(s: Standing, out: _Lines) -> None:
         if s.cap > 1
         else "The one registered round is used, so this is the answer of this comparison."
     )
-    larger = 3 * s.cap
-    if larger * max(1, len(s.counts)) <= SUITE_MAX_PAIRS:
+    larger = 3 * s.cap if s.most is None else min(3 * s.cap, s.most)
+    if larger > s.cap and larger * max(1, len(s.counts)) <= SUITE_MAX_PAIRS:
         price = (
             " With the interval rule the same rounds then decide less, so a verdict can need many "
             "more of them."

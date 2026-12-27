@@ -19,9 +19,15 @@ from pathlib import Path
 from typing import cast
 
 from arci import __version__
-from arci.change import CANCELLATION_LINE, FOREIGN_READERS, Campaign, ChangeFormat, Resumed
+from arci.change import (
+    CANCELLATION_LINE,
+    FOREIGN_READERS,
+    Campaign,
+    ChangeFormat,
+    PausableRule,
+    Resumed,
+)
 from arci.change_budget import Budget, BudgetTracker
-from arci.change_interval import IntervalRule
 from arci.change_manifest import (
     CONTINUED,
     EARLIER,
@@ -35,7 +41,6 @@ from arci.change_manifest import (
 from arci.change_next import OVER, UNTOUCHED, started_in, usd
 from arci.change_provenance import build_provenance, capture_git
 from arci.change_report import Verified, verify_campaign
-from arci.change_rule import ChangeRule
 from arci.importers import loads_json
 from arci.suite_schedule import Arm
 
@@ -168,7 +173,7 @@ def _finished(root: Path) -> None:
         raise NotContinued(reason + (before if stop in ("error", "cancelled") else ""))
 
 
-def _verified(root: Path) -> tuple[Verified, ManifestCheck, ChangeRule | IntervalRule]:
+def _verified(root: Path) -> tuple[Verified, ManifestCheck, PausableRule]:
     plan = registered_plan(root) or {}
     if "against" in plan:
         raise NotContinued("it used --against, and its copies of the two versions are gone")
@@ -183,7 +188,7 @@ def _verified(root: Path) -> tuple[Verified, ManifestCheck, ChangeRule | Interva
     if found.in_ledger:
         raise NotContinued("it belongs to a launch ledger, which accounts for whole campaigns")
     check, rule = found.manifest, found.rule
-    if not found.paused or check is None or not isinstance(rule, ChangeRule | IntervalRule):
+    if not found.paused or check is None or not isinstance(rule, PausableRule):
         raise NotContinued("it did not pause on a budget with rounds left")
     if found.missing_exports:
         raise NotContinued(

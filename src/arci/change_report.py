@@ -18,14 +18,20 @@ from typing import cast
 from arci._change_history import conditions, effective_limit
 from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
+from arci.case_history_replay import decide_case_history, load_registered_rule
 from arci.change import (
     ASSUMPTIONS,
     CANCELLATION_LINE,
     FOREIGN_READERS,
+    PausableRule,
     RegisteredDecision,
     RegisteredRule,
     silence_broken_pipe,
 )
+from arci.change_case_history import MAX_ROUNDS as CASE_HISTORY_ROUNDS
+from arci.change_case_history import CaseHistoryDecision, CaseHistoryRule, errored_flags
+from arci.change_case_history import assumptions as case_history_assumptions
+from arci.change_case_history import rule_line as case_history_line
 from arci.change_interval import (
     GRID,
     NO_LOWER,
@@ -76,7 +82,6 @@ from arci.outcomes import (
     decide_change,
     decide_interval,
     decide_outcomes,
-    load_registered_rule,
     read_outcome_rows,
     rule_of,
     rule_sha256,
@@ -262,6 +267,13 @@ def _replay(
             and type(plan.get("stake_64ths")) is int
             and plan.get("stake_64ths") == rule.stake_64ths
         )
+    elif isinstance(rule, CaseHistoryRule):
+        digest = rule.digest()
+        terms = (
+            plan.get("rule") == "case-history"
+            and plan.get("margin") == rule.margin
+            and plan.get("stakes") == list(rule.stakes)
+        )
     else:
         digest = rule_sha256(rule)
         terms = plan.get("margin") == rule.margin
@@ -285,7 +297,7 @@ def _replay(
     if not isinstance(fmt, str) or fmt not in ("junit", "jsonl", "csv"):
         raise ValueError("unknown snapshot format")
     ext = "xml" if fmt == "junit" else fmt
-    if isinstance(rule, ChangeRule | IntervalRule | TunedRule):
+    if isinstance(rule, PausableRule | TunedRule):
         discovery = root / "discovery" / f"baseline.snapshot.{ext}"
         parsed = read_outcome_rows(
             read(discovery).decode("utf-8-sig"),
@@ -318,6 +330,8 @@ def _replay(
             if isinstance(rule, TunedRule)
             else IntervalDecision
             if isinstance(rule, IntervalRule)
+            else CaseHistoryDecision
+            if isinstance(rule, CaseHistoryRule)
             else ChangeDecision
             if isinstance(rule, ChangeRule)
             else OutcomeDecision
@@ -334,6 +348,10 @@ def _replay(
                 rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
             )
             if isinstance(rule, IntervalRule)
+            else decide_case_history(
+                rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
+            )
+            if isinstance(rule, CaseHistoryRule)
             else decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, ChangeRule)
             else decide_outcomes(
@@ -572,6 +590,13 @@ class TunedRound(Round):
     flags: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class CaseHistoryRound(Round):
+    """The wealths have the six digits of the decision record. They are cut off, not rounded."""
+
+    errored_pairs: int
+
+
 def _labels(rule: RegisteredRule, redact: bool) -> dict[str, str]:
     return {task: f"task-{i:03d}" if redact else task for i, task in enumerate(rule.tasks, 1)}
 
@@ -580,8 +605,14 @@ def _wealth(value: str) -> str:
     return format(Decimal(value), ".4g")
 
 
+def _crossed(passed: bool, blocked: bool) -> str:
+    names = [name for name, crossed in (("PASS", passed), ("BLOCK", blocked)) if crossed]
+    return ", ".join(names) or "none"
+
+
 def _round(
-    decision: OutcomeDecision | ChangeDecision | TunedDecision, labels: dict[str, str]
+    decision: OutcomeDecision | ChangeDecision | CaseHistoryDecision | TunedDecision,
+    labels: dict[str, str],
 ) -> Round:
     if isinstance(decision, TunedDecision):
         t = decision.history[-1]
@@ -592,12 +623,7 @@ def _round(
             t.gains,
             _wealth(t.pass_wealth),
             _wealth(t.block_wealth),
-            ", ".join(
-                name
-                for name, crossed in (("PASS", t.pass_crossed), ("BLOCK", t.block_crossed))
-                if crossed
-            )
-            or "none",
+            _crossed(t.pass_crossed, t.block_crossed),
             t.verdict.value,
             {},
             {},
@@ -621,6 +647,21 @@ def _round(
             {},
             {},
         )
+    if isinstance(decision, CaseHistoryDecision):
+        c = decision.history[-1]
+        return CaseHistoryRound(
+            c.round,
+            len(decision.tasks) * c.round,
+            sum(t.counts.minus for t in decision.tasks),
+            sum(t.counts.plus for t in decision.tasks),
+            format(Decimal(c.pass_wealth), "g"),
+            format(Decimal(c.block_wealth), "g"),
+            _crossed(c.pass_crossed, c.block_crossed),
+            c.verdict.value,
+            {},
+            {},
+            c.errored_pairs,
+        )
     look = decision.history[-1]
 
     def display(c: Component) -> ReportComponent:
@@ -638,10 +679,7 @@ def _round(
         sum(t.counts.plus for t in decision.tasks),
         _wealth(look.main_pass.wealth),
         _wealth(look.main_block.wealth),
-        ", ".join(
-            name for name, c in (("PASS", look.main_pass), ("BLOCK", look.main_block)) if c.crossed
-        )
-        or "none",
+        _crossed(look.main_pass.crossed, look.main_block.crossed),
         look.verdict.value,
         components,
         {labels[c.task_id]: display(c) for c in look.critical_block},
@@ -694,6 +732,19 @@ class TunedReport(Report):
     rule: str
     stake: str
     max_error_rate: str
+
+
+@dataclass(frozen=True)
+class CaseHistoryReport(Report):
+    """arci-change-report/10 (record 0049): version 1 and the rule. history has the errored pairs.
+
+    terms is the line that names the rule in the transcript.
+    """
+
+    rule: str
+    stakes: list[str]
+    tasks: int
+    terms: str
 
 
 @dataclass(frozen=True)
@@ -788,6 +839,16 @@ class ContinuedIntervalReport(IntervalReport):
 
 
 @dataclass(frozen=True)
+class ContinuedCaseHistoryReport(CaseHistoryReport):
+    """arci-change-report/11 (record 0049): version 10 and the parts. budget is the last part's."""
+
+    parts: list[Part]
+
+
+Continued = ContinuedReport | ContinuedIntervalReport | ContinuedCaseHistoryReport
+
+
+@dataclass(frozen=True)
 class Verified:
     """A verified campaign: its report and what record 0046 needs to continue it."""
 
@@ -803,7 +864,7 @@ class Verified:
     def paused(self) -> bool:
         """Stopped on a budget after a complete round, with rounds left and no verdict."""
         return (
-            isinstance(self.rule, ChangeRule | IntervalRule)
+            isinstance(self.rule, PausableRule)
             and self.report.rounds > 0
             and self.report.stop_reason.startswith("stopped by budget (")
         )
@@ -1113,7 +1174,7 @@ def _verify(
         research=research,
         boundaries=[part.rounds for part in before],
     )
-    if isinstance(rule, ChangeRule | IntervalRule | TunedRule) and (
+    if isinstance(rule, PausableRule | TunedRule) and (
         not manifest or not provenance or "budget" not in plan
     ):
         raise ValueError("incomplete version-2 campaign")
@@ -1131,6 +1192,10 @@ def _verify(
         if link and isinstance(report, IntervalReport):
             report = ContinuedIntervalReport(
                 **vars(replace(report, schema="arci-change-report/9")), parts=list(parts)
+            )
+        elif link and isinstance(report, CaseHistoryReport):
+            report = ContinuedCaseHistoryReport(
+                **vars(replace(report, schema="arci-change-report/11")), parts=list(parts)
             )
         elif link and isinstance(report, Report):
             report = ContinuedReport(
@@ -1335,17 +1400,22 @@ def _verify(
     labels = _labels(rule, redact_task_ids)
     critical_losses: dict[str, int] = {}
     flags: list[str] = []
+    if isinstance(rule, ChangeRule | CaseHistoryRule):
+        if spend is None:
+            raise ValueError("missing version-2 budget summary")
+        if not rounds:
+            explanation = "Stopped by budget before any evaluated round."
     if isinstance(rule, ChangeRule):
         losses = {t.task_id: t.counts.minus for t in tasks}
         critical_losses = {labels[t]: losses.get(t, 0) for t in rule.critical}
-        if spend is None:
-            raise ValueError("missing version-2 budget summary")
         if isinstance(decision, ChangeDecision):
             if verdict != Verdict.ERROR:
                 explanation = " ".join(decision.history[-1].reasons(rule, labels.__getitem__))
             flags = errored_round_flags(decision.history)
-        elif not rounds:
-            explanation = "Stopped by budget before any evaluated round."
+    elif isinstance(rule, CaseHistoryRule) and isinstance(decision, CaseHistoryDecision):
+        if verdict != Verdict.ERROR:
+            explanation = " ".join(decision.history[-1].reasons(rule))
+        flags = errored_flags(decision.history)
     if failure:
         explanation = failure.explain()
     stop_text = stop
@@ -1353,7 +1423,9 @@ def _verify(
         named = ", ".join(spend.reasons) if spend else ""
         base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
         stop_text = f"{base} ({named})" if named else base
-    threshold = "40" if isinstance(rule, ChangeRule) else str(rule_of(rule).threshold)
+    threshold = (
+        "40" if isinstance(rule, ChangeRule | CaseHistoryRule) else str(rule_of(rule).threshold)
+    )
     report = Report(
         schema="arci-change-report/1",
         verdict=verdict.value,
@@ -1372,7 +1444,7 @@ def _verify(
         block_threshold=str(rule.design.block_threshold)
         if isinstance(rule, ChangeRule)
         else threshold,
-        cluster=rule.cluster if isinstance(rule, ChangeRule) else None,
+        cluster=rule.cluster if isinstance(rule, ChangeRule | CaseHistoryRule) else None,
         floor=rule.floor if isinstance(rule, ChangeRule) else None,
         critical_margin=rule.critical_margin
         if critical_losses and isinstance(rule, ChangeRule)
@@ -1381,7 +1453,11 @@ def _verify(
         flags=flags,
         history=history,
         losses={labels[t.task_id]: t.counts.minus for t in tasks if t.counts.minus >= 2},
-        assumptions=assumptions(rule.cluster) if isinstance(rule, ChangeRule) else ASSUMPTIONS,
+        assumptions=assumptions(rule.cluster)
+        if isinstance(rule, ChangeRule)
+        else case_history_assumptions()
+        if isinstance(rule, CaseHistoryRule)
+        else ASSUMPTIONS,
         coverage=coverage,
         provenance=provenance,
         replay="Run `arci change-report .` to verify the failed launch and completed rounds."
@@ -1391,6 +1467,14 @@ def _verify(
         else "Run `arci verdict` with the registered rule and both arms' scored snapshots "
         "in round order. Exclude discovery.",
     )
+    if isinstance(rule, CaseHistoryRule):
+        report = CaseHistoryReport(
+            **vars(replace(report, schema="arci-change-report/10")),
+            rule="case-history",
+            stakes=list(rule.stakes),
+            tasks=len(rule.tasks),
+            terms=case_history_line(rule),
+        )
     return verified(report, labels)
 
 
@@ -1447,6 +1531,26 @@ def _interval_evidence(r: IntervalReport) -> list[str]:
     return lines
 
 
+def _case_history_evidence(r: CaseHistoryReport) -> list[str]:
+    lines = [
+        "| Round | Pairs | Losses | Gains | Errored | PASS wealth | BLOCK wealth | Verdict |",
+        "|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for h in r.history:
+        if not isinstance(h, CaseHistoryRound):
+            raise ValueError("unexpected case history")
+        lines.append(
+            f"| {h.round} | {h.pairs} | {h.losses} | {h.gains} | {h.errored_pairs} | "
+            f"{h.pass_wealth} | {h.block_wealth} | {h.verdict} |"
+        )
+    return [
+        *lines,
+        "",
+        f"Each wealth starts at 1, and a verdict needs {r.threshold}. Counts are totals through "
+        "the round.",
+    ]
+
+
 def _scope(r: Report | IntervalReport) -> list[str]:
     """The scope paragraph under the verdict heading (record 0036); never in the JSON."""
     if r.verdict == Verdict.ERROR.value or not r.rounds:
@@ -1487,6 +1591,7 @@ def _next(
         critical=critical,
         floor=floor,
         interval=isinstance(r, IntervalReport),
+        most=CASE_HISTORY_ROUNDS if isinstance(r, CaseHistoryReport) else None,
         pause=pause,
         over=over,
         ci=any(key in r.provenance for key in (*CI_FIELDS, "old_commit")),
@@ -1566,6 +1671,8 @@ def markdown(
         lines.append(f"Low-disagreement shadow. Ledger deadline {r.deadline} pairs.")
     if isinstance(r, IntervalReport):
         lines.extend(_interval_terms(r))
+    elif isinstance(r, CaseHistoryReport):
+        lines.append(r.terms)
     elif isinstance(r, TunedReport):
         terms = (
             f"{r.rule.capitalize()} rule with margin {r.margin}, cluster {r.cluster}, "
@@ -1600,13 +1707,15 @@ def markdown(
         if b.reasons:
             lines.append("Exhausted: " + ", ".join(b.reasons) + ".")
     for source, launches in r.cost_fields.items():
-        which = " in all parts" if isinstance(r, ContinuedReport | ContinuedIntervalReport) else ""
+        which = " in all parts" if isinstance(r, Continued) else ""
         lines.append(f"Reported cost source: `{source}` ({launches} launches{which}).")
-    if isinstance(r, ContinuedReport | ContinuedIntervalReport):
+    if isinstance(r, Continued):
         lines.extend(_parts_table(r.parts, r.stop_reason))
     lines += ["", "### Evidence by round", ""]
     if isinstance(r, IntervalReport):
         lines.extend(_interval_evidence(r))
+    elif isinstance(r, CaseHistoryReport):
+        lines.extend(_case_history_evidence(r))
     elif isinstance(r, TunedReport):
         lines += [
             "| Round | Pairs | Losses | Gains | Errored arms | Stake | "

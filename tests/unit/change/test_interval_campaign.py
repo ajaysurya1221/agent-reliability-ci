@@ -635,7 +635,7 @@ def test_help_lists_both_opt_in_rules_and_interval_options(capsys: Capture) -> N
     text = capsys.readouterr().out
     assert "--margin MARGIN       allowed mean loss as a rational\n" in text
     for option in (
-        "--rule {interval,low-disagreement}",
+        "--rule {interval,case-history,low-disagreement}",
         "--block-above BLOCK_ABOVE",
         "--pass-below PASS_BELOW",
     ):

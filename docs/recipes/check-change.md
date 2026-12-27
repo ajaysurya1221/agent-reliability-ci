@@ -234,7 +234,8 @@ a different cap before evaluation. The released plan must allow PASS with all ti
 PASS when the error allowance is spent and every other pair is a win. It accepts at most
 100,000 registered pairs. If even that many pairs cannot establish PASS when the sides always
 tie, ARCI refuses the margin before spending a discovery launch. Fewer than three rounds gives
-a warning.
+a warning. If a loss close to your margin matters to you, look at the experimental
+[case-history rule](#case-history-rule).
 
 ## Commands, results and errors
 
@@ -536,11 +537,11 @@ least 2 flagged tasks.`
 The list is a warning. It changes no verdict, exit status, sealed record, digest, manifest,
 plan or JSON report, and an empty list is not evidence that no task got worse. To let a named
 task veto the verdict, register it before the run with `--critical` (not available with
-`--rule interval`). The 1-in-40 bound needs the rounds to be independent of one another given
-what is registered, as for the verdict; within a round the two versions and the tasks may
-depend on each other. The warning is printed on stdout and in `verdict.txt` for every rule,
-by `arci verdict` when it replays an `arci-change/2` or `arci-change/3` rule, and as its own
-section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
+`--rule interval` or `--rule case-history`). The 1-in-40 bound needs the rounds to be
+independent of one another given what is registered, as for the verdict; within a round the
+two versions and the tasks may depend on each other. The warning is printed on stdout and in `verdict.txt` for every rule,
+by `arci verdict` when it replays an `arci-change/2`, `arci-change/3` or `arci-change/9` rule,
+and as its own section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
 was evaluated. See [record 0038](../design/0038-per-task-warning.md).
 
 ### Recheck only some tasks
@@ -1005,6 +1006,171 @@ allow.
 In the studies the rule decided far more often on 500 tasks than on 50. More planned rounds
 are the other likely remedy. The Gate-2 result page has tables for ten rounds. Either must be
 chosen before the campaign starts.
+
+## Case-history rule
+
+**Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never
+the default, and it is not in 3.14.0. A check on fresh answers is still missing. Read
+[the numbers so far](#the-numbers-so-far) before you rely on it.
+
+This rule is for small losses. In [replays](#the-numbers-so-far) it gave the right verdict more often
+than the standard rule when the real loss was a few points away from the margin. It asks the same
+question: is the mean loss above or below `--margin`? The verdicts and exit codes are the same too.
+
+The standard rule has to treat a task that loses in every round as possible luck, in every round again.
+This rule compares each task with its own earlier rounds, so a task that keeps losing is no surprise
+any more. That leaves less noise, and the answer often comes sooner. "Case" in the name of the rule
+means one task on your list.
+
+### When this rule helps
+
+Use it when all of these are true:
+
+- **A small loss matters to you.** For example, you allow 5 points and want to see a loss of 8.
+- **Your tasks differ from each other, but each one behaves alike in every round.** In the study
+  behind this rule, 73% of the tasks never changed in 30 launches of both versions.
+- **You can pay for up to 81 launches** of your whole test command.
+
+Do not use it when one of these is true:
+
+- **Your tasks can fail together,** for example because a service has a bad minute. Wrong verdicts can
+  then be much more frequent than the 2.5% limit. In simulations with 40 tasks that pass about half
+  of the time and a correlation of 0.1 between the tasks of a launch, each side gave about a third wrong
+  verdicts when the loss was exactly the margin. The standard rule has the same problem. Only `--cluster round`
+  [allows such tasks](#choose-a-rule-before-evaluation-35). It needs many more rounds, and ARCI
+  refuses it with this rule.
+- **Many of your tasks flip at random** from one launch to the next. The rule then decides less often
+  than the standard rule. In a simulation with 100 tasks whose pass rate falls from 80% to 70%, a margin
+  of 5 points and 40 rounds, it gave BLOCK in 66% of the campaigns and the standard rule in 75%. With
+  few tasks (12 in our replays) it can also be a little worse, even if most of them never change.
+- **You need `--floor` or `--critical`.** ARCI refuses both with this rule.
+
+### What it costs
+
+One launch runs your whole test command. ARCI needs one launch to list the tasks and two for each
+round, so 40 rounds take at most 81 launches. It stops at the first verdict. In the replays below,
+that was after 26 to 55 launches on average. Set a lower cap with `--max-rounds`, or
+[pause on the way](#pause-and-continue-a-campaign) with `--pause-after`.
+
+### The numbers so far
+
+The rule was replayed on saved answers from a study of 21 real changes: 51 comparisons with 12 to 83
+tasks, each also with the two versions swapped, and 2,000 replays each. The margin was set 2, 3 or 4
+points above or below the real loss. The table shows how often the right verdict came out, and in
+brackets the average number of launches:
+
+| Rule | 2 points away | 3 points | 4 points |
+|---|---:|---:|---:|
+| standard, 20 rounds | 25% (37) | 53% (31) | 77% (26) |
+| standard, 40 rounds | 47% (63) | 82% (44) | 96% (30) |
+| case history, 20 rounds | 35% (36) | 66% (30) | 85% (24) |
+| case history, 40 rounds | 67% (55) | 91% (37) | 99% (26) |
+
+- **The answers were not fresh.** The idea for this rule was found on the same answers. So the numbers
+  may look a little too good, and your own tests can behave differently.
+- **Wrong verdicts.** When the margin is exactly the real loss, PASS and BLOCK are both wrong. We could
+  test that in 34 of the 102 directions. With 40 rounds, PASS came out in 0.7% of the replays on average
+  and BLOCK in 0.8%, and each in 0.4% with the standard rule. The limit is 2.5%. Two of the 34 were
+  above it. The worst had 4.3%, because its tasks go up and down together a little. The standard rule
+  had 3.7% there.
+
+The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. See the
+[statistical contract](../STATISTICS_CASE_HISTORY.md) and
+[record 0049](../design/0049-case-history-rule.md).
+
+### Try it
+
+Save this stand-in for an agent as `agent.py`. The new version always fails four of 50 tasks. Six
+others flip at random in both versions. So the real loss is 8 points:
+
+```python
+"""A stand-in for an agent with 50 cases. It writes one CSV row for each case."""
+
+import os
+import random
+import sys
+
+version, out = sys.argv[1:]
+chance = random.Random(version + os.environ["ARCI_CHANGE_ROUND"])
+with open(out, "w") as file:
+    print("task_id,outcome", file=file)
+    for case in range(1, 51):
+        if case <= 4:
+            passed = version == "old"  # the change broke these four
+        elif case <= 10:
+            passed = chance.random() < 0.5  # these six flip at random
+        else:
+            passed = True
+        print(f"case-{case:02},{'pass' if passed else 'fail'}", file=file)
+```
+
+Allow a loss of 5 points:
+
+```sh
+arci check-change \
+  --baseline 'python agent.py old {out}' \
+  --candidate 'python agent.py new {out}' \
+  --format csv --rule case-history --margin 1/20 \
+  --out-dir small-loss
+```
+
+First ARCI prints the plan:
+
+```text
+arci check-change plan: 50 tasks, 40 rounds, at most 81 launches including discovery.
+Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and 1/2; 50 tasks; 40 planned rounds.
+Earliest BLOCK: round 1 (all losses).
+Earliest PASS: round 1 (all gains).
+PASS with all ties: round 4. These are extremes, not estimates.
+```
+
+Then it runs the rounds. The verdict comes after round 29:
+
+```text
+arci check-change verdict
+VERDICT: BLOCK (exit 1)
+This covers the 50 tasks you gave. Behaviour that no task tests is not covered.
+BLOCK: on these 50 tasks the new version is worse than the old one by more than the allowed loss of 1/20, 5 points.
+Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and 1/2; 50 tasks; 40 planned rounds.
+Mean loss exceeds the registered margin 1/20.
+Rule SHA-256: f5af509c2e23ae5ae15125942122b366b0fd1daf5e73e244636163ddbcdcc434
+Evaluated through round 29 of 40. PASS wealth 2.15624e-06, BLOCK wealth 6.24425e+01. A verdict needs 40.
+Old version passed 1352 of 1450 task runs. New version passed 1248 of 1450.
+```
+
+A **wealth** is the score for one verdict. It starts at 1 and grows when the results speak for that
+verdict. ARCI reads both at the end of each round and stops when one of them has reached 40. Here the
+BLOCK wealth is `6.24425e+01`, which is 62.4425. `arci change-report small-loss` shows both wealths for
+every round.
+
+This took 59 launches. On the same answers, the standard rule with `--max-rounds 40` gives BLOCK too,
+but only at round 39, after 79 launches. This is one made-up agent. It shows how the command works, not
+how good the rule is.
+
+### Options of this rule
+
+- `--margin R` is the allowed mean loss, as with the standard rule. The default is `1/10`.
+- `--max-rounds K` goes from 1 to 40. The default is 40. Tasks times rounds can be at most 100000.
+- In GitHub Actions, set `rule: case-history`. `margin` and `max-rounds` have the same defaults there.
+- `--plan-only`, `--provenance`, `--pause-after`, `--resume`, `--max-launches`, `--max-minutes`,
+  `--max-cost-usd`, `--judge-check`, `--against`, `--format`, `--timeout-seconds` and `--out-dir` work
+  as usual.
+- ARCI refuses `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`,
+  `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id` with this rule. The message names
+  every one that you gave. Nothing is started, and the exit code is 3.
+- ARCI also refuses a plan that could not reach PASS if both versions always agreed, as with the
+  standard rule. This check needs your list of tasks, so it comes after the first launch.
+
+Fix the tasks, the margin and the cap before the first round, and do not change them later. Do not
+repeat a comparison until you get the answer you want. Each new one has its own chance of a wrong
+verdict.
+
+If one side of a pair has an error or no result, the pair counts against both verdicts. ARCI allows
+this for 1% of the planned pairs, rounded up. More of them end the campaign in ERROR. If some
+failures were exceptions, the [warning about them](verdict.md#if-the-judge-can-break) gives their
+number. With this rule it does not say whether the verdict depends on them.
+
+`arci plan change` cannot project this rule. It also refuses a campaign of this rule after `--pilot`.
 
 ## Run the gate in GitHub Actions
 

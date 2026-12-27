@@ -157,6 +157,19 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## After 3.14.0
+
+`arci check-change` has a new experimental rule, `--rule case-history`. It is opt-in and never the
+default. Without it, every command writes the same files and the same bytes as before. See
+[record 0049](design/0049-case-history-rule.md).
+
+- The rule has its own formats: the rule file `arci-change/9`, the decision record
+  `arci-change-decision/9` and the JSON report `arci-change-report/10`, or `arci-change-report/11` for a
+  continued campaign. The earlier formats are unchanged.
+- ARCI 3.14.0 and earlier refuse an `arci-change/9` rule file and a campaign of this rule with exit 3.
+- `arci plan change --pilot` refuses a campaign of this rule.
+- The input `rule` of the GitHub Action also takes `case-history`.
+
 ## 3.14.0
 
 Release record: [0048](design/0048-v3.14.0-release.md).

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- **Experimental and opt-in:** `arci check-change --rule case-history` is for small losses. It compares
+  each case with its own earlier rounds, so a case that always loses no longer looks like noise. The
+  question, the verdicts and the exit codes are those of the standard rule. It runs at most 40 rounds,
+  so at most 81 launches. In replays with a real loss 3 points away from the margin and up to 40 rounds,
+  it gave the right verdict in 91% of the runs after 37 launches on average. The standard rule gave it in
+  82% after 44. These replays use the answers on which the idea was found. A check on fresh answers is
+  still missing. If many cases flip at random, the standard rule is better. Do not use it for cases that
+  fail together: wrong verdicts can then be much more frequent than the limit of 2.5%. The standard rule
+  has the same problem, and only `--cluster round` allows such cases. Without `--rule case-history`, every command writes the same files
+  and gives the same verdicts as before. The Action takes `rule: case-history`.
+  [Recipe](docs/recipes/check-change.md#case-history-rule),
+  [statistical contract](docs/STATISTICS_CASE_HISTORY.md),
+  [design record 0049](docs/design/0049-case-history-rule.md)
+
 ## v3.14.0 (2026-12-27)
 
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the

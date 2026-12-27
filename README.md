@@ -323,6 +323,13 @@ Version 3.14.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya
 
 </details>
 
+<details>
+<summary>An experimental rule for small losses</summary>
+
+The opt-in `--rule case-history` is not in 3.14.0. It compares each task with its own earlier rounds. It asks the same question as the default rule and is for real losses a few points away from your limit. With 3 points between them and up to 40 rounds, it gave the right verdict in 91% of replays, and the default rule in 82%. The replays use the same answers on which the idea was found. A check on fresh answers is still missing, so ARCI does not recommend the rule yet. If many of your tasks flip at random, the default rule is better. Neither rule is safe for tasks that fail together. For those, the default rule has `--cluster round`. [When it helps, what it costs and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#case-history-rule)
+
+</details>
+
 ## Advanced options
 
 <details>
