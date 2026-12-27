@@ -1,11 +1,11 @@
 """Turn the records of the runs into results/, and results/ into the tables of the README.
 
-    python -m bench.decafclaw_history.report collect RUNS SAMPLES
+    python -m bench.decafclaw_history.report collect RUNS SAMPLES [MORE]
     python -m bench.decafclaw_history.report show
 
 `collect` reads the campaigns of compare.sh and switch.sh in RUNS and the answers of sample.sh in
-SAMPLES, with the grades of judge.py, and replaces the files in results/. `show` needs only
-results/.
+SAMPLES, with the grades of judge.py, and replaces the files in results/. MORE is the folder with
+the grades of judge_more.py. `show` needs only results/.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from arci.suite_stats import SuiteRule, default_max_errored_pairs
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
+SIDES = ("old", "new")
 LETTER = {"pass": "P", "fail": "f", "error": "E"}
 MARGIN = Fraction(1, 20)
 ROUNDS = 20
@@ -42,6 +43,7 @@ SWITCHES = {
     },
 }
 JUDGES = ("opinion", "key")
+MORE = ("pair", "long-key", "older-opinion", "older-key")  # added later, see judge_more.py
 # Student's t for a 95% interval with 9 to 29 degrees of freedom, so for 10 to 30 rounds.
 T = dict(
     enumerate(
@@ -206,7 +208,7 @@ def _write(name: str, header: Sequence[str], rows: Iterable[Sequence[object]]) -
         writer.writerows(rows)
 
 
-def collect(runs: Path, samples: Path) -> None:
+def collect(runs: Path, samples: Path, more: Path | None = None) -> None:
     verdicts: list[Sequence[object]] = []
     answers: list[Sequence[object]] = []
     for campaign in sorted(path for path in runs.iterdir() if path.is_dir()):
@@ -231,7 +233,7 @@ def collect(runs: Path, samples: Path) -> None:
     broken: list[Sequence[object]] = []
     for sample in sorted(path for path in samples.iterdir() if path.is_dir()):
         broken.append((sample.name, len(list(sample.glob("*.broken-*.stdout")))))
-        files = {v: sorted(sample.glob(f"[0-9][0-9][0-9]-{v}.csv")) for v in ("old", "new")}
+        files = {v: sorted(sample.glob(f"[0-9][0-9][0-9]-{v}.csv")) for v in SIDES}
         opinions = {v: [f.with_suffix(".judged.csv") for f in files[v]] for v in files}
         graded = [file.exists() for side in opinions.values() for file in side]
         if any(graded) and not all(graded):
@@ -247,6 +249,20 @@ def collect(runs: Path, samples: Path) -> None:
     _write("samples.csv", ("sample", "version", "case", "rounds"), sampled)
     _write("judged.csv", ("sample", "version", "case", "rounds"), judged)
     _write("broken.csv", ("sample", "launches"), broken)
+    if more:
+        _write("judged-more.csv", ("sample", "version", "case", "rounds"), _more(more))
+
+
+def _more(folder: Path) -> list[Sequence[object]]:
+    """The grades of judge_more.py."""
+    rows: list[Sequence[object]] = []
+    for sample in sorted(path for path in folder.iterdir() if path.is_dir()):
+        for way in MORE:
+            files = {v: sorted(sample.glob(f"[0-9][0-9][0-9]-{v}.{way}.csv")) for v in SIDES}
+            for version in files:
+                for case, letters in sorted(_grades(files[version]).items()):
+                    rows.append((f"{sample.name} {way}", version, case, letters))
+    return rows
 
 
 def load(name: str) -> dict[str, Run]:
@@ -278,7 +294,7 @@ def commits() -> list[str]:
         return [row["commit"][:8] for row in csv.DictReader(stream)]
 
 
-def references(judge_: str = "") -> dict[str, Run]:
+def references(judge_: str = "", file: str = "judged") -> dict[str, Run]:
     """The samples by the name of the run that they check, with the exact grades or a judge's.
 
     They have the rounds that both sides have. With fewer than 10, a sample says nothing.
@@ -287,7 +303,7 @@ def references(judge_: str = "") -> dict[str, Run]:
     if judge_:
         samples = {
             name.removesuffix(f" {judge_}"): run
-            for name, run in load("judged").items()
+            for name, run in load(file).items()
             if name.endswith(f" {judge_}")
         }
     names = [commit + model for model in ("", OTHER) for commit in commits()]
@@ -295,6 +311,8 @@ def references(judge_: str = "") -> dict[str, Run]:
     for name, (before, after) in SWITCHES.items():
         if before in samples and after in samples:
             found[name] = Run(samples[before].new, samples[after].new)
+        elif name in samples:  # judge_more.py compares the two sides itself
+            found[name] = samples[name]
     return _whole(found)
 
 
@@ -416,14 +434,7 @@ def judge_table() -> list[str]:
         for judge_ in JUDGES:
             totals[judge_] += agreement(run, judged[judge_][name])
         losses = [f"{loss(one).mean:+.1f}" for one in graded]
-        rule = standard_rule(len(run.cases))
-        said: list[str] = []
-        for one in graded:
-            first = list(zip(one.rounds(one.old), one.rounds(one.new), strict=True))[:ROUNDS]
-            verdict, _ = decide(rule, first)
-            said.append(
-                "too short" if verdict == "INCONCLUSIVE" and len(first) < ROUNDS else verdict
-            )
+        said = [sample_verdict(one) for one in graded]
         lines.append(f"| `{name}` | {' | '.join([*losses, *said])} |")
     for judge_, count in totals.items():
         right, wrong_ = (sum(count[letter, other] for other in "Pf") for letter in "Pf")
@@ -435,6 +446,51 @@ def judge_table() -> list[str]:
             ]
     if missing:
         lines += ["", f"Not graded in full by the judge: {', '.join(missing)}."]
+    return lines
+
+
+def sample_verdict(run: Run) -> str:
+    """ARCI's verdict on the first rounds of a sample."""
+    first = list(zip(run.rounds(run.old), run.rounds(run.new), strict=True))[:ROUNDS]
+    verdict, _ = decide(standard_rule(len(run.cases)), first)
+    return "too short" if verdict == "INCONCLUSIVE" and len(first) < ROUNDS else verdict
+
+
+def ways_table() -> list[str]:
+    """All ways to judge in one table, with the four that came later.
+
+    `pair` compares two answers and grades none of them, so it cannot agree with an exact grade.
+    """
+    if not (RESULTS / "judged-more.csv").exists():
+        return []
+    exact = references()
+    lines = [
+        "| Way | Samples | Right called right | Wrong called wrong | Distance of the loss "
+        "| Same verdict | PASS in place of BLOCK | BLOCK in place of PASS |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for way in (*JUDGES, *MORE):
+        judged = references(way, "judged" if way in JUDGES else "judged-more")
+        both = {
+            name: (run, judged[name])
+            for name, run in exact.items()
+            if name in judged
+            and len(run.rounds(run.old)) == len(judged[name].rounds(judged[name].old))
+        }
+        if not both:
+            continue
+        count = sum((agreement(*pair) for pair in both.values()), Counter[tuple[str, str]]())
+        right, wrong_ = (sum(count[letter, other] for other in "Pf") for letter in "Pf")
+        shares = ["", ""]
+        if way != "pair" and right and wrong_:
+            shares = [f"{count['P', 'P'] / right:.1%}", f"{count['f', 'f'] / wrong_:.1%}"]
+        away = fmean(abs(loss(run).mean - loss(other).mean) for run, other in both.values())
+        said = Counter((sample_verdict(run), sample_verdict(other)) for run, other in both.values())
+        same = sum(n for (ours, theirs), n in said.items() if ours == theirs)
+        lines.append(
+            f"| `{way}` | {len(both)} | {' | '.join(shares)} | {away:.1f} | {same} "
+            f"| {said['BLOCK', 'PASS']} | {said['PASS', 'BLOCK']} |"
+        )
     return lines
 
 
@@ -480,11 +536,18 @@ def conditions() -> list[str]:
 
 
 def main(argv: Sequence[str]) -> None:
-    if len(argv) == 3 and argv[0] == "collect":
-        collect(Path(argv[1]), Path(argv[2]))
+    if len(argv) in (3, 4) and argv[0] == "collect":
+        collect(*map(Path, argv[1:]))
     elif list(argv) == ["show"]:
-        tables = [verdict_table, other_table, conditions, replay_table, margin_table, judge_table]
-        for table in tables:
+        for table in (
+            verdict_table,
+            other_table,
+            conditions,
+            replay_table,
+            margin_table,
+            judge_table,
+            ways_table,
+        ):
             print("\n".join(table()), end="\n\n", flush=True)
     else:
         raise SystemExit(__doc__)

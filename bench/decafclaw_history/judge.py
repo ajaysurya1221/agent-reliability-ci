@@ -29,6 +29,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -53,9 +54,15 @@ class Jev:
     def dollars(self) -> float:
         return self.tokens * PRICE / 1e6
 
-    def ask(self, state: Mapping[str, Any], questions: Mapping[str, Any]) -> dict[str, Any]:
+    def older(self, model: str) -> Ask:
+        """The same with another version, and with the same limit."""
+        return partial(self.ask, model=model)
+
+    def ask(
+        self, state: Mapping[str, Any], questions: Mapping[str, Any], *, model: str = MODEL
+    ) -> dict[str, Any]:
         """The answers by the names of the questions. They share the state, but not each other."""
-        body = json.dumps({"model": MODEL, "state": state, "questions": questions}).encode()
+        body = json.dumps({"model": model, "state": state, "questions": questions}).encode()
         headers = {
             "Authorization": f"Bearer {self.key}",
             "Content-Type": "application/json",
@@ -80,7 +87,7 @@ class Jev:
             else:
                 with self._lock:
                     self.tokens += reply["usage"]["input_tokens"]
-                if reply["model"] != MODEL or set(reply["answers"]) != set(questions):
+                if reply["model"] != model or set(reply["answers"]) != set(questions):
                     raise SystemExit(f"an unexpected answer of the judge: {str(reply)[:300]}")
                 return reply["answers"]
         raise SystemExit("the judge did not answer")
@@ -95,16 +102,17 @@ def scenarios(folder: Path) -> dict[str, str]:
     }
 
 
+def did(picked: str) -> str:
+    if picked == NO_TOOL:
+        return "answered in words and called no tool"
+    return f"called the tool `{picked}` first"
+
+
 def opinion_question(message: str, picked: str) -> dict[str, Any]:
-    did = (
-        "answered in words and called no tool"
-        if picked == NO_TOOL
-        else f"called the tool `{picked}` first"
-    )
     return {
         "type": "noul",
         "instructions": f"{MESSAGE} that has the tools in the state:\n\n<message>\n{message}\n"
-        f"</message>\n\nThe agent {did}. Was that the best first step?",
+        f"</message>\n\nThe agent {did(picked)}. Was that the best first step?",
         "criteria": {
             "true": "No other tool in the state fits this message better as the first step.",
             "false": "Another tool in the state fits this message better as the first step, or the "

@@ -193,6 +193,24 @@ cases of this study are also among the 72 of the earlier trial, so the judge can
 here than on new cases. A "wrong" pick can be a good step too, for example to look something up first,
 so not every difference is a mistake of the judge.
 
+### Added later: four more ways to judge
+
+We added this part on 27 December 2026 at 03:15 UTC. The runs with Claude and GPT had begun, but the
+judge had not seen any of their answers. Nothing in the plan above changes.
+[`judge_more.py`](judge_more.py) grades the same answers in four more ways, and has its own limit of
+$40. We expect at most $23.
+
+- **`pair`** sees what both versions did first with the same message, and says which one is better, or
+  that they are equal. It gets each question twice, with the two in both orders. The better one counts
+  as right and the other one as wrong. If they are equal, both count as right.
+- **`long-key`** is `key` with the full description of every tool.
+- **`older-opinion`** and **`older-key`** are the two ways of the plan with Jev 1.14.
+
+One more table shows for all six ways how far the loss is from the exact one, and how often the verdict
+is the same. On the answers of the earlier trial, with an exact loss of 2.8 points, `pair` saw a loss of
+-0.5 and `long-key` one of 0.0. So we do not expect them to be better. We want to know how much the
+verdict depends on the way to ask.
+
 ## What we expect
 
 This comes from the grades of the earlier trial, with 400 simulated runs in each line:
@@ -277,6 +295,14 @@ and needs `TYPESAFE_API_KEY`. You can leave it out. The second one replaces the 
 .venv/bin/python -m bench.decafclaw_history.report show
 ```
 
+For the four ways that came later, run `judge_more` with a new folder for its grades, and give the same
+folder to `collect`:
+
+```sh
+.venv/bin/python -m bench.decafclaw_history.judge_more ~/history-samples ~/history-more
+.venv/bin/python -m bench.decafclaw_history.report collect ~/history-runs ~/history-samples ~/history-more
+```
+
 ## What it cannot tell
 
 - It is one project, one kind of test and four models from two providers. The 21 changes build on each
@@ -290,7 +316,7 @@ and needs `TYPESAFE_API_KEY`. You can leave it out. The second one replaces the 
   earlier trial stopped if the old version got less than half of the cases right. This one goes on, and
   we mark such a change.
 - The sample has errors of its own. Out of 38 intervals of 95%, about two miss the real loss by chance.
-- It is one judge with two ways to ask. Another model, or other words, can do better or worse.
+- It is one judge. Another model, or other words, can do better or worse.
 
 decafclaw's README puts it under the MIT license. `setup.sh` fetches it from its own repository, and
 none of its files are copied here.
