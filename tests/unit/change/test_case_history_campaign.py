@@ -504,7 +504,10 @@ def test_never_more_than_40_rounds(cap: int, ci: bool, example: str | None) -> N
     assert (example in text) if example else ("--max-rounds" not in text)
 
 
-def test_the_campaign_suggests_at_most_40_rounds(tmp_path: Path) -> None:
+def test_the_campaign_suggests_at_most_40_rounds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)  # the Action cannot pause
     root = tmp_path / "campaign"
     assert run(root, WORSE_CASES, "--max-rounds", "14", "--margin", "1/8") == 2
     text = "\n".join(verdict_section(root))

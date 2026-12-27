@@ -621,8 +621,8 @@ def test_the_action_publishes_the_verified_report(
         ),
         ({"MAX_ROUNDS": "41"}, "--rule case-history requires --max-rounds from 1 to 40", False),
         ({"MARGIN": "2/40"}, "--margin: rational must be in lowest terms", False),
-        # The command-line parser takes this for an option.
-        ({"MARGIN": "-1/20"}, "the value given for --margin is not valid", False),
+        # The command-line parser takes this for an option. Python 3.14 reads -1/20 as a value.
+        ({"MARGIN": "-x"}, "the value given for --margin is not valid", False),
         ({"MAX_ROUNDS": "forty"}, "the value given for --max-rounds is not valid", False),
         (
             {"MAX_ROUNDS": "2"},
