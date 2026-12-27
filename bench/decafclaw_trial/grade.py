@@ -144,9 +144,17 @@ class Model:
         return {**reply, "tool_calls": [{"function": {"name": UNUSABLE}}]}
 
 
+def picks(result: Any) -> list[str]:
+    """decafclaw makes one call for each case here, and lists no pick if that call failed.
+
+    Before 2026-08-08 it had no such list, and a failed call looked like "no tool". So `grade`
+    stops if one of those versions gets no answer.
+    """
+    return result.rep_picks if hasattr(result, "rep_picks") else [result.picked]
+
+
 def outcome(result: Any) -> str:
-    """decafclaw makes one call for each case here, and lists no pick if that call failed."""
-    if not result.rep_picks:
+    if not picks(result):
         return "error"
     return "pass" if result.passed else "fail"
 
@@ -157,6 +165,7 @@ def grade(
     out: Path | None,
     *,
     only: Sequence[str] = (),
+    skip: Sequence[str] = (),
     at_least: int = 0,
     concurrency: int = 4,
 ) -> None:
@@ -171,6 +180,9 @@ def grade(
     import_module("decafclaw.llm").init_providers(config)
     tools = import_module("decafclaw.eval.tool_choice.loadout").build_full_tool_loadout(config)
     loaded = import_module("decafclaw.eval.tool_choice.case").load_cases(cases)
+    if unknown := set(skip) - {case.name for case in loaded}:
+        raise SystemExit(f"no such cases: {sorted(unknown)}")
+    loaded = [case for case in loaded if case.name not in skip]
     if not loaded or len({case.name for case in loaded}) != len(loaded):
         raise SystemExit(f"no cases, or two with one name, in {cases}")
     offered = {tool["function"]["name"] for tool in tools} | {runner.NO_TOOL}
@@ -216,9 +228,11 @@ def grade(
     print(json.dumps(note))
     for result in results:
         row = {"task_id": result.case.name, "outcome": outcome(result)}
-        print(json.dumps({**row, "expected": result.case.expected, "picked": result.rep_picks}))
+        print(json.dumps({**row, "expected": result.case.expected, "picked": picks(result)}))
     if model.stopped:
         raise SystemExit(f"Stopped after {model.calls} calls. {model.stopped}")
+    if model.unanswered and not all(hasattr(result, "rep_picks") for result in results):
+        raise SystemExit(f"{model.unanswered} cases got no answer: {model.failures[-1]}")
     right = sum(outcome(result) == "pass" for result in results)
     if right < at_least:
         raise SystemExit(
