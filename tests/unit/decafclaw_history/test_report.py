@@ -249,6 +249,18 @@ def test_the_table_has_every_run(records: Path) -> None:
     assert "-50.00 points" in report.conditions()[2]
 
 
+def test_the_summary_counts_the_first_verdict(records: Path) -> None:
+    second = records / "runs" / "cb0e7dce.2" / "verdict.txt"
+    report.collect(records / "runs", records / "samples")
+    lines = report.summary_table()
+    head = "| 1 | the changes, Claude Haiku 5.5 |"
+    assert lines[2] == f"{head} 1 | 0 | 1 | 0 | 1 | 0 | 0 |"  # an ERROR does not count
+    assert all(line.endswith("| 0 | 0 | 0 | 0 |  |  |  |") for line in lines[3:])
+    second.write_text("VERDICT: PASS (exit 0)\n")  # wrong, because the loss is 50 points
+    report.collect(records / "runs", records / "samples")
+    assert report.summary_table()[2] == f"{head} 1 | 1 | 0 | 0 | 0 | 1 | 0 |"
+
+
 def test_a_run_and_its_sample_need_the_same_cases(records: Path) -> None:
     for version in ("baseline", "candidate"):
         file = records / "runs" / "cb0e7dce.3" / "round-001" / f"{version}.csv"

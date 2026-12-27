@@ -172,7 +172,7 @@ change in between. These numbers are only for information and change no verdict.
 
 ### Added later: thirteen switches from Haiku to Luna
 
-We added this part on 27 December 2026 at 07:30 UTC, after runs 1 to 6 and the first 10 rounds of run 7.
+We added this part on 27 December 2026 at 07:25 UTC, after runs 1 to 6 and the first 10 rounds of run 7.
 Nothing in the plan above changes. None of the 45 comparisons so far ended in BLOCK, and in none of the
 38 samples the mean loss was 5 points or more. So with answers of a real model, BLOCK had come up only
 in replays. But the same samples show that Luna picks the right tool less often than Haiku, by 3.4 to
@@ -193,9 +193,14 @@ The run starts after run 7, with the oldest change first. The calls to Haiku are
 with Claude have left, $4.31. The calls to Luna, at most about $2.30, come from the money for GPT.
 Before each comparison we check that the $4.31 covers the most that its calls to Haiku can cost, by the
 mean price of a launch in the sample, with a little to spare. With the first one that does not fit, run
-9 is over. The results get a table of their own, apart from the 38 of the plan, and we name the switches
-that did not run. The judge's grades of the samples are used for this switch too, also in tables of
-their own, and `pair` below gets questions about it.
+9 is over.
+
+At 07:50 UTC, still before the first call, $10 more came in for the runs with Claude. So all 13 fit,
+even if each of them takes 20 rounds and some have to be made again. Nothing else changes.
+
+The results get a table of their own, apart from the 38 of the plan, and we name the switches that did
+not run. The judge's grades of the samples are used for this switch too, also in tables of their own,
+and `pair` below gets questions about it.
 
 ## The judge
 

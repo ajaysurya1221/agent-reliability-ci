@@ -390,6 +390,38 @@ def _whole(found: dict[str, Run]) -> dict[str, Run]:
 # ---- the tables --------------------------------------------------------------------------------
 
 
+def summary_table() -> list[str]:
+    """What came out of each run of the README. The first verdict of a comparison counts."""
+    said, samples = verdicts(), references() | providers()
+    luna = [name.removesuffix(TO_LUNA) + OTHER for name in later()]
+    switches = list(SWITCHES)
+    parts = {
+        "1": ("the changes, Claude Haiku 5.5", commits()),
+        "2": ("Sonnet to Haiku", switches[:1]),
+        "4": ("the newest changes, Claude Sonnet 5.6", [f"{c}-sonnet" for c in commits()]),
+        "5": ("13 changes, GPT-6 Luna", luna),
+        "6": ("Terra to Luna", switches[1:]),
+        "9": ("Haiku to Luna, added later", later()),
+    }
+    lines = [
+        "| Run | What | Comparisons | PASS | BLOCK | INCONCLUSIVE | Right | Wrong | Open |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for number, (what, names) in parts.items():
+        found: Counter[str] = Counter()
+        for name in names:
+            first = next((r for r in runs_of(name) if said[r]["verdict"] in VERDICTS), None)
+            if first:
+                verdict = said[first]["verdict"]
+                found.update(["all", verdict])
+                if name in samples:
+                    found.update(["checked", judge(verdict, loss(samples[name]))])
+        cells = [found[key] for key in ("all", *VERDICTS)]
+        checked = [found[key] if found["checked"] else "" for key in ("right", "WRONG", "open")]
+        lines.append(f"| {number} | {what} | {' | '.join(map(str, [*cells, *checked]))} |")
+    return lines
+
+
 def verdict_table(samples: Mapping[str, Run] | None = None) -> list[str]:
     said, answers = verdicts(), load("runs")
     lines = [
@@ -634,6 +666,7 @@ def conditions() -> list[str]:
 
 
 TABLES = {
+    "In short": summary_table,
     "Verdicts that a sample can check": verdict_table,
     "The switches between the providers, added later": later_table,
     "Runs without a sample": other_table,
