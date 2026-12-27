@@ -1067,7 +1067,7 @@ class Copies:
                     for found, top, path in _mentions(text, user, self._folders()):
                         there = path.as_posix()
                         leads = there == "." or any(_below(n, there) for n in changed)
-                        if leads or not in_packages(top / path, top):
+                        if leads or (name not in names and not in_packages(top / path, top)):
                             names.add(name)
                         if leads and _opens(found, top, path):
                             self._leads[arm, name] = found[0]

@@ -35,6 +35,7 @@ from arci import centered, centered_v2
 from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
 from arci.change_budget import Budget, BudgetTracker
+from arci.change_command import fill_out, quotes_hint
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
     DEFAULT_PASS_BELOW,
@@ -682,7 +683,7 @@ class Campaign:
         reader = FOREIGN_READERS.get(self.fmt)
         suffix = reader.suffix if reader else {"junit": "xml"}.get(self.fmt, self.fmt)
         path = directory / f"{arm}.{suffix}"
-        argv = [arg.replace("{out}", str(path)) for arg in self.commands[arm]]
+        argv = fill_out(self.commands[arm], str(path))
         label = f"{directory.name}/{arm}"
         with _directory(directory) as fd:
             try:
@@ -743,7 +744,8 @@ class Campaign:
                     raise ValueError(f"{label}: {description}")
                 if code not in accepted:
                     self.failure_status = ("unexpected exit", status)
-                    raise ValueError(f"{label}: exit {code}")
+                    hint = "" if path.exists() else quotes_hint(self.commands[arm], str(path))
+                    raise ValueError(f"{label}: exit {code}{hint}")
                 self.failure_status = ("invalid result", status)
             except (ValueError, _Cancelled):
                 # A failed or timed-out launch can still leave a priced export. Only
@@ -783,7 +785,8 @@ class Campaign:
                     target.write(content)
                 capture = CapturedResult(path, snapshot, snapshot_digest, original_digest)
             except FileNotFoundError as exc:
-                raise ValueError(f"missing results file: {exc.filename}") from exc
+                hint = quotes_hint(self.commands[arm], str(path))
+                raise ValueError(f"missing results file: {exc.filename}{hint}") from exc
 
         self.captures.append(capture)
         capture.verify()

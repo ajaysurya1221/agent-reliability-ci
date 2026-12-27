@@ -118,7 +118,7 @@ arci check-change \
 - **Why 41.** Budget at most 41 runs for 20 rounds. One run lists the tasks and the other 40 cover the paired rounds.
 - **Plan first.** `arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --max-rounds 20` projects what a budget can decide. For this case, a harmless change on 20 tasks that pass 95% of the time, it projects a PASS almost every time, with about 14 runs on average.
 - **Tighter limit.** `--margin 1/20` sets the limit to 5 points. A PASS then usually needs more tasks or more rounds.
-- **Two checkouts.** To compare two folders that you prepared yourself, wrap each side in a shell and put double quotes outside: `--baseline "sh -c 'cd ../main && python -m pytest tests/agent --junitxml={out}'"`. Give each folder its own environment and start its own Python, such as `.venv/bin/python`. With one editable install, both sides run the same code. Use an output folder without spaces in its path.
+- **Two checkouts.** To compare two folders that you prepared yourself, wrap each side in a shell and put double quotes outside: `--baseline "sh -c 'cd ../main && python -m pytest tests/agent --junitxml={out}'"`. Give each folder its own environment and start its own Python, such as `.venv/bin/python`. With one editable install, both sides run the same code.
 
 </details>
 

@@ -228,8 +228,15 @@ a warning.
 
 Each template must contain `{out}`. ARCI splits the template using POSIX quoting, replaces
 every `{out}` inside each argument with a fresh absolute path, then starts the program directly
-in your current directory. Paths containing spaces work. Shell operators need an explicit
-shell such as `sh -c '...'`. Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
+in your current directory. Shell operators need an explicit shell such as `sh -c '...'`.
+In its script, write every `"{out}"` with quotes if the path can contain a space, and also every
+variable that you store it in. Without them, ARCI adds the quotes itself in the simple case: `{out}`
+stands once in the script, as an argument or behind `>`, the script uses no variable, and it is certain
+that no quote is open there. Everywhere else the bare path goes in. Examples are `OUT={out}`, also as
+an argument as in `make eval OUT={out}`, a second `{out}`, a `$NAME` or `$1` anywhere in the script, a
+here-document or a backtick before `{out}`, and an option right before the name of the shell, as in
+`uv run --frozen sh -c`.
+Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
 and `ARCI_CHANGE_ROUND` (0 for discovery, then 1, 2 and so on).
 The timeout defaults to 600 seconds per launch. Use `--timeout-seconds` to change it.
 Each launch has its own process group. When the command exits or times out, ARCI stops any
