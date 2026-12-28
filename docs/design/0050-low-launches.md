@@ -1,7 +1,7 @@
 # 0050: name launches in which far fewer tasks passed than usual
 
-Record of 2026-12-28. It adds a printed warning. It changes no verdict, no rule, no stored record and no
-exit status. This record sets no version and authorizes no release.
+Record of 2026-12-28. It adds a printed warning. The warning changes no verdict, no rule, no stored record
+and no exit status. This record sets no version and authorizes no release.
 
 ## The problem
 
@@ -43,19 +43,25 @@ service that is down for both versions in 15% of the rounds gave a wrong PASS in
    it under the explanation, so the GitHub Action shows it too:
 
    ```text
-   Warning: in 3 of the 20 rounds used, the baseline passed at most half as many tasks as in its best round.
+   Warning: in at least 3 of the 20 rounds used, the baseline passed at most half as many tasks as in its best round.
      Baseline: round 4 (0 of 100), round 9 (0 of 100), round 17 (0 of 100). Its best round had 100.
    A task that the baseline fails cannot count as a loss, so the PASS can be wrong.
    The numbers do not show why, so look at the logs and the results.
-   If a judge, an API or the test setup was down, repair it, let such results count as errors and not as fails (in pytest, skip the test; with promptfoo, exit 1), and start one new comparison.
+   If a judge, an API or the test setup was down, repair it, let such results count as errors and not as fails (in CSV and JSONL, write error; in pytest, skip the test; with promptfoo, exit 1), and start one new comparison.
    If the agent itself failed, or many tasks depend on one thing that it got wrong, the results are right as they are. Each new comparison has its own chance of a wrong verdict, so do not start one because you dislike the result.
    This warning does not change the verdict or the exit status.
    ```
+
+   "At least", because ARCI counts only the launches that it names. Others may be as low, but did not help
+   the verdict or can be chance.
 
 5. The warning holds round numbers and counts, and no name of a task. There is none for ERROR, before the
    first complete round, or for the research rules.
 6. It is computed apart from the decision, from the same bytes. If that fails, `arci check-change` and
    `arci verdict` say so in one line, and `arci change-report` leaves the warning out.
+7. A cancel during this step, such as Ctrl-C, was taken for a fault in the warning of record 0041. The
+   campaign then still printed a verdict, and with the standard rule it could end with exit 0. It now ends as
+   cancelled, as at any other moment.
 
 ## What was measured
 
@@ -114,10 +120,11 @@ with one version of the software, and passed nearly all of them with another ver
 
 ## What this record supersedes
 
-Earlier records are not edited. On the bytes of stdout, `verdict.txt` and the Markdown of `arci verdict` and
-`arci change-report`, read 0019, 0025, 0026, 0030, 0036, 0038, 0041, 0046 and 0049 as unchanged without such
-a launch, and with this warning added where there is one. Campaigns made before still verify with the same
-exit status and JSON report. Their Markdown gains the warning if their files show such a launch.
+Earlier records are not edited, except that 0049 now names the source of its 29%. On the bytes of stdout,
+`verdict.txt` and the Markdown of `arci verdict` and `arci change-report`, read 0019, 0025, 0026, 0030,
+0036, 0038, 0041, 0046 and 0049 as unchanged without such a launch, and with this warning added where there
+is one. Campaigns made before still verify with the same exit status and JSON report. Their Markdown gains
+the warning if their files show such a launch.
 
 ## What is left open
 

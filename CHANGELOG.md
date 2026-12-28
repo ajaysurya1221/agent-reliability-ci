@@ -5,11 +5,14 @@
 - **New warning if a launch looks broken.** If a judge or an API is down while a launch runs, most tasks
   fail at once. That can hide a loss and lead to a wrong PASS. ARCI now names a launch that passed at
   most half as many tasks as the best round of its version, if it helped the verdict and chance does not
-  explain it. It also warns about a PASS if the old version never passed a task. The verdict and the exit status stay
-  the same. Smaller outages are mostly not seen, so no warning does not mean that nothing was down. You
-  see it with `arci check-change`, `arci verdict` and the GitHub Action.
+  explain it. It also warns about a PASS if the old version never passed a task. The verdict and the
+  exit status stay the same. Smaller outages are mostly not seen, so no warning does not mean that
+  nothing was down. You see it with `arci check-change`, `arci verdict` and the GitHub Action.
   [Recipe](docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed), [how often it
   comes](bench/low_launches/TABLES.md), [design record 0050](docs/design/0050-low-launches.md)
+
+- **Fixed:** If you cancelled `arci check-change`, for example with Ctrl-C, while it looked for exceptions
+  counted as wrong answers, it could still print a verdict and end with exit 0. It now ends as cancelled.
 
 - **Experimental and opt-in:** `arci check-change --rule case-history` is for losses close to your
   margin. It compares each task with its own earlier rounds, so a task that always loses no longer looks

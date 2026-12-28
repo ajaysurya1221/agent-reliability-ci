@@ -488,7 +488,7 @@ command writes them as fails, they count as wrong answers. For the old version, 
 hides a loss and helps PASS. ARCI cannot see the reason, but it can name such launches:
 
 ```text
-Warning: in 3 of the 20 rounds used, the baseline passed at most half as many tasks as in its best round.
+Warning: in at least 3 of the 20 rounds used, the baseline passed at most half as many tasks as in its best round.
   Baseline: round 4 (0 of 100), round 9 (0 of 100), round 17 (0 of 100). Its best round had 100.
 A task that the baseline fails cannot count as a loss, so the PASS can be wrong.
 The numbers do not show why, so look at the logs and the results.
@@ -498,20 +498,21 @@ What to do:
 
 1. **Look at the logs and the results of these launches.** They are in folders such as `round-004/`.
 2. **If something outside the agent broke,** repair it and [let your command report such results as
-   errors](verdict.md#if-the-judge-can-break). With promptfoo, [let it exit 1](promptfoo.md). Then start
-   one new comparison, also if you like the verdict.
+   errors](verdict.md#if-the-judge-can-break). In CSV and JSONL that is [the outcome
+   `error`](#commands-results-and-errors), in pytest a skipped test, and with promptfoo [exit status
+   1](promptfoo.md). Then start one new comparison, also if you like the verdict.
 3. **If the agent itself failed, or many tasks depend on one thing that it got wrong,** the results are
    right as they are. An agent that breaks completely now and then is worse. If you start again after every
    warning, you hide that and can end with a wrong PASS.
 
 ARCI names a launch if it passed at most half as many tasks as the best round of the same version, at
-least 5 fewer, and far fewer than chance explains if the tasks fail on their own. For PASS it looks only at
-the old version, for BLOCK at the new one and for INCONCLUSIVE at both, because the other launches did not
-help the verdict. With a BLOCK, a launch also has to be worse than that of the old version in the same
-round, unless the `--floor` gave the BLOCK. If a PASS has an old version that never passed a task, there is no better
-round, and ARCI says that instead. It does not question a BLOCK in which the new version never passed a
-task, because an agent that fails completely looks the same. If the output says "New version passed 0 of
-100", look at the logs to see which of the two it was.
+least 5 fewer, and far fewer than chance explains if the tasks fail on their own. For PASS it looks only
+at the old version, for BLOCK at the new one and for INCONCLUSIVE at both, because the other launches did
+not help the verdict. With a BLOCK, a launch also has to be worse than that of the old version in the same
+round, unless the `--floor` gave the BLOCK. If a PASS has an old version that never passed a task, there
+is no better round, and ARCI says that instead. It does not question a BLOCK in which the new version
+never passed a task, because an agent that fails completely looks the same. If the output says "New
+version passed 0 of 100", look at the logs to see which of the two it was.
 
 **No warning does not mean that nothing was down.** A launch that lost less than about half of its right
 answers is mostly not named. With few tasks, neither are several dead launches: with 10 tasks and 4 rounds,

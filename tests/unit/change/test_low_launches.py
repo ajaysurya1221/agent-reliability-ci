@@ -236,6 +236,9 @@ def test_a_launch_that_was_down_for_both_versions_does_not_question_a_block(
     assert campaign(tmp_path / "floor", "b2,c2", *options, lost=5) == 1
     assert named(capsys.readouterr().out) == {"candidate": [2]}
     # Here the floor is far away, and the BLOCK comes from the loss.
+    assert campaign(tmp_path / "two", "b2,c2,c4", *RULES["default"], "--max-rounds", "8") == 1
+    out = capsys.readouterr().out
+    assert named(out) == {"candidate": [4]} and "in at least 1 of the 4 rounds used, the" in out
     options = ("--max-rounds", "8", "--margin", "1/20", "--floor", "1/10")
     assert campaign(tmp_path / "far", "b2,c2", *options, lost=12) == 1
     assert len(list((tmp_path / "far").glob("round-*"))) > 2
@@ -391,7 +394,10 @@ def test_a_long_list_is_cut(tmp_path: Path, capsys: Capture) -> None:
     root, odd = tmp_path / "campaign", ",".join(f"b{r},c{r}" for r in range(2, 13, 2))
     assert campaign(root, odd, *RULES["default"], "--max-rounds", "12", lost=10) == 2
     out = capsys.readouterr().out
-    assert "in 6 of the 12 rounds used, the baseline or the candidate passed at most half" in out
+    assert (
+        "in at least 6 of the 12 rounds used, the baseline or the candidate passed at most half"
+        in out
+    )
     shown = ", ".join(f"round {r} (0 of 100)" for r in (2, 4, 6, 8, 10))
     assert f"\n  Baseline: {shown} and 1 more round. Its best round had 100.\n" in out
     assert f"\n  Candidate: {shown} and 1 more round. Its best round had 90.\n" in out
@@ -406,7 +412,7 @@ def test_a_continued_campaign_names_the_launches_of_its_first_part(
     assert campaign(first, "b2,c6", *options, lost=0) == 2
     out = capsys.readouterr().out
     assert named(out) == {"baseline": [2], "candidate": [6]}
-    assert "start one new comparison instead of continuing this one." in out
+    assert "and start one new comparison. Do not continue this one.\n" in out
     assert main(["check-change", "--resume", str(first), "--out-dir", str(second)]) in (0, 1, 2)
     verdict = last_decision(second)["verdict"]
     expected = {

@@ -75,9 +75,11 @@ class LowWarning:
             return f"the baseline passed none of its {self.tasks} tasks in {used} used."
         count = len({number for version in self.named for number, _, _ in version.launches})
         who = " or the ".join(version.arm for version in self.named)
+        # "At least", because other rounds may be as low. They could not help the verdict, or chance
+        # can explain them.
         return (
-            f"in {count} of the {self.rounds} rounds used, the {who} passed at most half as many "
-            "tasks as in its best round."
+            f"in at least {count} of the {self.rounds} rounds used, the {who} passed at most half "
+            "as many tasks as in its best round."
         )
 
     def advice(self) -> list[str]:
@@ -86,13 +88,13 @@ class LowWarning:
             "be wrong.",
             Verdict.BLOCK: "These fails count against the candidate, so the BLOCK can be wrong.",
         }.get(self.verdict, "Such launches can hide a PASS or a BLOCK.")
-        instead = " instead of continuing this one" if self.more else ""
+        stop = " Do not continue this one." if self.more else ""
         return [
             effect,
             LOOK,
             "If a judge, an API or the test setup was down, repair it, let such results count as "
-            "errors and not as fails (in pytest, skip the test; with promptfoo, exit 1), and start "
-            f"one new comparison{instead}.",
+            "errors and not as fails (in CSV and JSONL, write error; in pytest, skip the test; "
+            f"with promptfoo, exit 1), and start one new comparison.{stop}",
             RIGHT,
         ]
 
