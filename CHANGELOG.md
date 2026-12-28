@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- **Experimental and opt-in:** `arci check-change --rule case-history` is for losses close to your
+  margin. It compares each task with its own earlier rounds, so a task that always loses no longer looks
+  like noise. The question, the verdicts and the exit codes are those of the standard rule. It runs from
+  6 to 40 rounds, so at most 81 launches, and PASS or BLOCK takes at least 13. The Action takes
+  `rule: case-history`. Without this rule, every command writes the same files and gives the same verdicts as
+  before. [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
+  contract](docs/STATISTICS_CASE_HISTORY.md), [design record
+  0049](docs/design/0049-case-history-rule.md)
+  - **What it gives:** in [replays](bench/case_history/TABLES.md) with a real loss 3 points away from
+    the margin and up to 40 rounds, it gave the right verdict in 94.5% of the campaigns, after 39
+    launches on average. The standard rule gave it in 81.7%, after 44. In clear cases the standard rule
+    is quicker.
+  - **What can go wrong:** it waits with a verdict if whole launches go up and down together. So a
+    service with short bad moments, or one launch that fails completely, leads to a wrong verdict less
+    often than with the standard rule. That is no guarantee. With rare outages, bad times that last for
+    several launches or a slow drift, wrong verdicts can be much more frequent than the limit of 2.5%,
+    with both rules.
+  - **Why it is experimental:** these replays use the answers with which the rule was chosen. On other
+    answers from the same study it was 91.1% against 71.0%. On [whole launches of another
+    project](bench/case_history/miro/TABLES.md), recorded after the rule was finished, it was 98.9%
+    against 75.4%, and 97% against 92% for the three real changes among them. But those launches hardly
+    went up and down together. So it is still open what the rule does if real launches do that strongly,
+    and ARCI does not recommend the rule yet.
+
 ## v3.14.0 (2026-12-27)
 
 - `arci check-change --against main --command '...'` checks a branch with one command. ARCI copies the

@@ -17,8 +17,11 @@ from typing import TYPE_CHECKING, Literal, NamedTuple, NoReturn
 from pydantic import ValidationError
 
 from arci import centered, centered_v2, change_tuned, plan_change_tuned
+from arci.case_history_replay import load_registered_rule
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
+from arci.change_case_history import CaseHistoryRule
+from arci.change_case_history import invalid_rule_text as invalid_case_history_text
 from arci.change_interval import (
     DEFAULT_BLOCK_ABOVE,
     DEFAULT_PASS_BELOW,
@@ -36,7 +39,7 @@ from arci.change_rule import ChangeRule, Cluster, Design, RoundState, rate
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal, text
 from arci.outcome_schema import OutcomeDecision, OutcomeRule
-from arci.outcomes import decide_outcomes, load_registered_rule, rule_sha256
+from arci.outcomes import decide_outcomes, rule_sha256
 from arci.plan_change_interval import Estimate, Simulator, pair_law, smallest_reaching
 from arci.planning import homogeneous_suite_law, projection_work_limit
 from arci.schema import Verdict
@@ -348,16 +351,20 @@ def _pilot(root: Path) -> OutcomeDecision:
         # Only schema-owned names may reach stderr. YAML diagnostics, extra
         # keys and rejected field values may all contain private input.
         reason = str(exc).removeprefix(text("E15", reason=""))
-        reason = reason.removeprefix(invalid_rule_text(""))
+        for prefix in (invalid_rule_text(""), invalid_case_history_text("")):
+            reason = reason.removeprefix(prefix)
         if reason.startswith("unknown rule fields:"):
             raise ValueError("rule.<extra field>: unknown rule field") from None
         field = reason.partition(" ")[0].removesuffix(":")
-        known = OutcomeRule.model_fields.keys() | IntervalRule.model_fields.keys()
+        models = (OutcomeRule, IntervalRule, CaseHistoryRule)
+        known = {name for model in models for name in model.model_fields}
         location = field if field in known else "<root>"
         raise ValueError(f"rule.{location}: invalid campaign rule") from None
     if isinstance(rule, IntervalRule):
         # Record 0030: projection for the interval rule is not part of that record.
         raise ValueError("pilot projection is not available for the interval rule")
+    if isinstance(rule, CaseHistoryRule):
+        raise ValueError("pilot projection is not available for the case-history rule")
     if isinstance(rule, ChangeRule):
         raise ValueError("pilot projection is not available for rule v2")
     digest = rule_sha256(rule)

@@ -135,8 +135,9 @@ ARCI then counts the pair as errored. More errored pairs than the rule allows (4
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
 
 If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict, unless
-that is ERROR, and says whether a PASS or a BLOCK depends on it. The verdict and the exit code stay the same, so a pipeline that reads
-only the exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
+that is ERROR, and says whether a PASS or a BLOCK depends on it. With `--rule case-history` it only
+says how many there are. The verdict and the exit code stay the same, so a pipeline that reads only the
+exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
 
 If your checks raise an exception class of your own, those failures get the warning as well, even if
 the class is based on `AssertionError`: the file does not say what a class is based on.

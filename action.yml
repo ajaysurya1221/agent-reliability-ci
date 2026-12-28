@@ -21,9 +21,9 @@ inputs:
   margin:
     description: "Allowed mean loss."
   max-rounds:
-    description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds."
+    description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds. With rule: case-history it can be from 6 to 40, and 40 is the default."
   rule:
-    description: "Set to interval for the interval rule (arci-change/3). It is opt-in. Leave unset for the default rule."
+    description: "Set to interval (arci-change/3) or case-history (arci-change/9, not recommended yet) for one of these rules. Both are opt-in. Leave unset for the default rule."
   block-above:
     description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
   pass-below:
@@ -112,8 +112,8 @@ runs:
           exit 3
         }
         if [[ "$MODE" == check-change && -n "${RULE:-}" ]]; then
-          [[ "$RULE" == interval ]] || refuse 'rule must be interval or unset'
-          [[ -n "${MAX_ROUNDS:-}" ]] || refuse 'max-rounds is required with rule: interval (the planned number of rounds)'
+          [[ "$RULE" == interval || "$RULE" == case-history ]] || refuse 'rule must be interval, case-history or unset'
+          [[ "$RULE" != interval || -n "${MAX_ROUNDS:-}" ]] || refuse 'max-rounds is required with rule: interval (the planned number of rounds)'
         fi
         case "$MODE" in
           run) test -n "$MANIFEST" || { echo 'manifest is required in run mode' >&2; exit 3; } ;;
@@ -247,7 +247,7 @@ runs:
         while IFS= read -r task; do
           [[ -z "$task" ]] || args+=(--critical="$task")
         done <<< "$CRITICAL"
-        # With an interval-rule input, keep the output so that a refusal can be shown in the summary.
+        # With an input of an opt-in rule, keep the output so that a refusal can be shown in the summary.
         log=/dev/null
         if [[ -n "${RULE:-}${BLOCK_ABOVE:-}${PASS_BELOW:-}" && -n "${RUNNER_TEMP:-}" ]]; then
           log="$RUNNER_TEMP/arci-check-change.log"
@@ -281,7 +281,7 @@ runs:
           echo "report=$report" >> "$GITHUB_OUTPUT"
         else
           echo '## VERDICT: ERROR (exit 3)' >> "$GITHUB_STEP_SUMMARY"
-          # An interval-rule campaign refused before any evaluated launch has no report to
+          # A campaign of an opt-in rule refused before any evaluated launch has no report to
           # verify. Show the refusal from the kept check-change output. Only a message that
           # starts with an option name is shown: those hold option names and numbers, never
           # task IDs or command output.

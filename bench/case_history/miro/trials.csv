@@ -1,0 +1,108 @@
+case,first trial run,second trial run
+app-card-create-1,PPPPPPPPPP,PPPPfPPPPP
+attach_tag or create_tag 2,PPPPPPPPPP,PPPPPPPPPP
+attach_tag or create_tag 3,PPPPPPPPPP,fffffffPff
+attach_tag or create_tag 4,PPPPPPPPPP,fffPfPPfPf
+audit-1,PPPPPPPPPP,PPPPPPPPPP
+board-copy-1,PPPPPPPPPP,PPPPPPPPPP
+board-create-1,PPPPPPPPPP,PPPPPPPPPP
+board-delete-1,PPPPPPPPPP,fPfPffPPPP
+board-find-1,PPPPPPPPPP,PPPPPPPPPP
+board-get-1,PPPPPPPPPP,PPPPPPPPPP
+board-get-2,PPPPPPPPPP,PPPPPPPPPP
+board-list-1,PPPPPPPPPP,PPPPPPPPPP
+board-list-2,PPPPPPPPPP,PPPPPPPPPP
+board-share-1,PPPPPPPPPP,PPfPfPPPPf
+board-summary-1,PPPPPPPPPP,PPPPPPPPPP
+board-update-1,PPPPPPPPPP,PPPPPPPPPP
+bulk-create-1,ffffffffff,ffffffffff
+bulk-delete-1,PPPPPPPPPP,ffffffffff
+card-create-1,PPPPPPPPPP,fPfPfPffPP
+connector-create-1,PPPPPPPPPP,ffffffffff
+connector-create-2,PPPPPPPPPP,ffffffffff
+connector-delete-1,PPPPPPPPPP,ffPfffPfPP
+connector-list-1,PPPPPPPPPP,PPPPPPPPPP
+create_card or create_app_card 1,PPPPPPPPPP,PffPPfPfPP
+create_card or create_app_card 2,PPPPPPPPPP,PfPPPPfPPP
+create_card or create_app_card 3,PPPPPPPPPP,PPPPPPPfPP
+create_card or create_app_card 4,PPPPPPPPPP,PPfPPPPPPf
+create_embed or create_image or create_document 2,PPPPPPPPPP,ffffffffff
+create_embed or create_image or create_document 3,PPPPPPPPPP,PPffPfffff
+create_embed or create_image or create_document 4,PPPPPPPPPP,ffffffffff
+create_frame or create_group 1,PPPPPPPPPP,PPPPPPPPPP
+create_frame or create_group 2,PPPPPPPPPP,ffffffPPPP
+create_frame or create_group 3,PPPPPPPPPP,PPPfPfPPff
+create_frame or create_group 4,PPPPPPPPPP,fPfffPfPfP
+create_sticky or create_sticky_grid 1,PPPPPPPPPP,PPPPPPPPPP
+create_sticky or create_sticky_grid 2,PPPPPPPPPP,PfPPPPPPPP
+create_sticky or create_sticky_grid 3,PPPPPPPPPP,fffffffffP
+create_sticky or create_sticky_grid 4,PPPPPPPPPP,ffPPfffPfP
+create_text or create_sticky or create_doc 1,PPPPPPPPPP,PPPPPPPPPP
+create_text or create_sticky or create_doc 2,PPPPPPPPPP,fPPfPPPPPP
+create_text or create_sticky or create_doc 3,PPPPPPPPPP,Pfffffffff
+create_text or create_sticky or create_doc 4,PPPPPPPPPP,ffffffffPf
+delete_item or bulk_delete 2,ffffffffff,ffffffffff
+delete_item or bulk_delete 3,PPPPPPPPPP,PfPfPfPPPf
+delete_item or bulk_delete 4,fPPPPfffPP,ffffffffff
+detach_tag or delete_tag 1,PPPPPPPPPP,PfffPfPffP
+detach_tag or delete_tag 2,PPPPPPPPfP,ffffffffPf
+detach_tag or delete_tag 3,PPPPPPPPPP,PfPPPfPPfP
+detach_tag or delete_tag 4,PPPPPPPPPP,fffffffffP
+diagram-generate-1,PPPPPPPPPP,ffffffffff
+diagram-generate-2,PPPPPPPPPP,ffffffffff
+document-create-1,PPPPPPPPPP,ffffffffff
+embed-create-1,PPPPPPPPPP,ffffffffff
+embed-create-2,PPPPPPPPPP,ffffffffff
+export-1,PPPPPPPPPP,PPPPPPPPPP
+frame-create-1,PPPPPPPPPP,PPPPPPPPPP
+frame-create-2,PPPPPPPPPP,PfPPPPPPPP
+get_board or get_board_summary 2,PPPPPPPPPP,PffPfPPPPP
+get_board or get_board_summary 3,PPPPPPPPPP,PPPPPPPPPP
+get_board or get_board_summary 4,PPPPPPPPPP,PfPPPPPPPP
+get_board_picture or create_export_job 1,ffffffffff,PPPPPPPPPP
+get_board_picture or create_export_job 2,PPPPPPPPPP,PPPPPPPPPP
+get_board_picture or create_export_job 3,ffffffffff,PPPPPPPPPP
+get_board_picture or create_export_job 4,PPPPPPPPPP,PPPPPPPPfP
+group-create-1,PPPPPPPPPP,ffffPffPPP
+group-ungroup-1,PPPPPPPPPP,PPfPPPfffP
+image-create-1,PPPPPPPPPP,ffffffffff
+item-delete-1,PPPPPPPPPP,ffffffffff
+item-get-1,PPPPPPPPPP,ffffffffff
+item-list-1,ffffffffff,ffffffffff
+item-list-all-1,PPPPPPPPPP,PPPPPPPPPP
+item-search-1,PPPPPPPPPP,PPPPPPPPPP
+item-update-1,PPPPPPPPPP,fPfPPPPfPf
+item-update-2,PPPPPPPPPP,ffffffffff
+item-update-3,PPPPPPPPPP,ffffPffffP
+list_boards or find_board 1,PPPPPPPPPP,PPPPPPPPPP
+list_boards or find_board 2,PPPPPPPPPP,PPPPPPPPPP
+list_boards or find_board 3,PPPPPPPPPP,PPPPPPPPPP
+list_boards or find_board 4,PPPPPPPPPP,PPPPPPPPPP
+list_items or list_all_items 1,PPPPPPPPPP,PPPPPPPPPP
+list_items or list_all_items 2,PPPPPPPPPP,PPPPPPPPPP
+list_items or list_all_items 3,PPPPPPPPPP,PPPPPPPPPP
+list_items or list_all_items 4,ffffffffff,fPPPPPPPPf
+members-list-1,PPPPPPPPPP,PPPPPPPPPP
+mindmap-create-1,PPPPPPPPPP,PPPfPfPPfP
+search_board or list_items 1,PPPPPPPPPP,PPPPPPPPPP
+search_board or list_items 2,ffffffffff,ffffffffff
+search_board or list_items 3,PPPPPPPPPP,PPfPPPPPPP
+search_board or list_items 4,PPPPPPPPPP,PPPPPPPPPP
+shape-create-1,PPPPPPPPPP,fPfPPfffff
+shape-create-2,PPPPPPPPPP,PffffPPPff
+sticky-create-1,PPPPPPPPPP,PPPPPPPPPP
+sticky-create-2,PPPPPPPPPP,PPPPPPPPPP
+sticky-grid-1,PPPPPPPPPP,PPPPPPPPPP
+sticky-grid-2,PPPPPPPPPP,PPPPPPPPPP
+tag-attach-1,PPPPPPPPPP,ffPffPffff
+tag-create-1,PPPPPPPPPP,PPPPPPPPPP
+tag-detach-1,PPPPPPPPPP,fPffffffff
+tag-list-1,PPPPPPPPPP,PPPPPPPPPP
+tag-list-2,PPPPPPPPPP,PPPPPPPPPP
+text-create-1,PPPPPPPPPP,PPPPPPPPPP
+text-create-2,PPPPPPPPPP,fPPfPPPPPP
+text-create-3,PPPPPPPPPP,fPfffffffP
+update_item or update_sticky 1,PPPPPPPPPP,PffPffffPP
+update_item or update_sticky 2,PPPPPPPPPP,PPPPPffffP
+update_item or update_sticky 3,ffffffffff,ffffffffff
+update_item or update_sticky 4,ffffffffff,ffffffffff

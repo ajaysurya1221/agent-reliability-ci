@@ -168,7 +168,7 @@ def test_kept_output_replaces_an_earlier_file_and_follows_no_link(tmp_path: Path
         ({"RULE": "interval", "MAX_ROUNDS": "8"}, 0, ""),
         ({"RULE": "interval"}, 3, "max-rounds is required with rule: interval"),
         ({"RULE": "interval", "MAX_ROUNDS": ""}, 3, "max-rounds is required with rule: interval"),
-        ({"RULE": "v2", "MAX_ROUNDS": "8"}, 3, "rule must be interval or unset"),
+        ({"RULE": "v2", "MAX_ROUNDS": "8"}, 3, "rule must be interval, case-history or unset"),
     ],
 )
 def test_interval_requires_max_rounds_before_anything_runs(

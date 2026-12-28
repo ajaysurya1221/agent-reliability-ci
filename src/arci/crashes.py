@@ -8,8 +8,10 @@ result into a win for the new version or a tie, and both favour PASS.
 This module changes no outcome, verdict, record or exit status. It counts the crashes in the
 rounds a verdict used, then asks one question of the same rule: had the crashed results of the
 side that matters been right answers, would the verdict be the same? For PASS that side is the
-old version and for BLOCK the new one. Every rule here is monotone in each result, so that
-single replay is the least favourable reading of the crashes for the verdict that was given.
+old version and for BLOCK the new one. Each rule that is replayed is monotone in each result, so
+that single replay is the least favourable reading of the crashes for the verdict that was given.
+With the case-history rule a changed result also changes what later rounds count, so only the
+counts are given (record 0049).
 """
 
 from __future__ import annotations
@@ -21,8 +23,9 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, cast
 
+from arci.change_case_history import CaseHistoryDecision, CaseHistoryRule
 from arci.change_interval import IntervalDecision, IntervalRule, IntervalState
 from arci.change_rule import ChangeDecision, ChangeRule, RoundState
 from arci.hashing import hash_bytes
@@ -37,7 +40,7 @@ from arci.suite_gate import RoundIncrement, walk_rounds
 Results = Mapping[int, Mapping[str, OutcomeValue | None]]
 Crashes = Mapping[Arm, Mapping[int, Mapping[str, str]]]
 Rule = OutcomeRule | ChangeRule | IntervalRule
-Decision = OutcomeDecision | ChangeDecision | IntervalDecision
+Decision = OutcomeDecision | ChangeDecision | IntervalDecision | CaseHistoryDecision
 
 _SHOWN: Final = 3
 KEEP_BYTES: Final = 64 * 2**20
@@ -109,7 +112,8 @@ class CrashWarning:
     baseline: int
     candidate: int
     names: tuple[tuple[str, int], ...]
-    # Whether PASS or BLOCK survives its least favourable reading; None for INCONCLUSIVE.
+    # Whether PASS or BLOCK survives its least favourable reading; None for INCONCLUSIVE and
+    # for the case-history rule.
     holds: bool | None
 
     @property
@@ -228,7 +232,7 @@ def _as_right(results: Results, crashes: Mapping[int, Mapping[str, str]]) -> Res
 
 
 def crash_warning(
-    rule: Rule,
+    rule: Rule | CaseHistoryRule,
     decision: Decision,
     load: Callable[[OutcomeInput], bytes],
     *,
@@ -276,9 +280,11 @@ def crash_warning(
         pass_at_least=rule.pass_at_least,
         read=lambda _: load(next(order)),
     )
-    validate_rounds(data, rule)
+    validate_rounds(data, cast(Rule, rule))  # it only reads max_rounds
     holds = None
-    if decision.verdict is Verdict.PASS:
+    if isinstance(rule, CaseHistoryRule):
+        pass  # one other result would change later rounds too
+    elif decision.verdict is Verdict.PASS:
         holds = verdict_of(rule, _as_right(data.baseline, old), data.candidate, last) == "PASS"
     elif decision.verdict is Verdict.BLOCK:
         holds = verdict_of(rule, data.baseline, _as_right(data.candidate, new), last) == "BLOCK"

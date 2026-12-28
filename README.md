@@ -323,6 +323,13 @@ Version 3.14.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya
 
 </details>
 
+<details>
+<summary>An experimental rule for losses close to your limit</summary>
+
+The opt-in `--rule case-history` is not in 3.14.0. It is made for a new version whose real loss may be close to your limit, a little above it or a little below it. It compares each task with its own earlier rounds. We played both rules many times on saved answers. When the real loss was 3 points away from the limit, this rule gave the right verdict in 94.5% of the runs and the default rule in 81.7%, both with up to 40 rounds ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/TABLES.md)). The rule was chosen with the help of the same answers. On other answers from the same study it was 91.1% against 71.0%, and on whole launches of another project, recorded after the rule was finished, [98.9% against 75.4%](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/miro/TABLES.md). Most of those pairs are versions that do not follow each other. For the three real changes among them it was 97% against 92%. The launches hardly went up and down together, so it is still open what the rule does if real launches do that strongly, and ARCI does not recommend the rule yet. It needs at least 13 launches, and for big differences the default rule is quicker. One launch that failed completely hardly ever leads to a wrong verdict, but it can leave you without one. Rare outages, bad times that last for several launches and a slow drift can still lead to many wrong verdicts, with both rules. [When it helps, what it costs and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#case-history-rule)
+
+</details>
+
 ## Advanced options
 
 <details>

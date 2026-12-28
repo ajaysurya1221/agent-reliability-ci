@@ -1217,8 +1217,9 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--rule",
         action=_Once,
-        choices=("interval", "low-disagreement"),
-        help="opt-in: decide by interval or run the low-disagreement shadow",
+        choices=("interval", "case-history", "low-disagreement"),
+        help="opt-in: decide by interval, compare each task with its own earlier rounds "
+        "(case-history, not recommended yet) or run the low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1261,7 +1262,11 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument("--floor", help="minimum candidate pass rate")
     change.add_argument("--critical", action="append", metavar="TASK_ID")
     change.add_argument("--critical-margin", help="allowed mean loss per critical task (default 0)")
-    change.add_argument("--max-rounds", type=int, help="cap on evaluated rounds")
+    change.add_argument(
+        "--max-rounds",
+        type=int,
+        help="cap on evaluated rounds (with --rule case-history: from 6 to 40, default 40)",
+    )
     change.add_argument("--timeout-seconds", type=float, help="per launch (default 600)")
     change.add_argument("--out-dir", help="create this new campaign directory")
     change.add_argument(
@@ -1749,6 +1754,17 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
+    from arci.case_history_replay import (
+        decide_case_history,
+        invalid_case_history_decision,
+        load_registered_rule,
+    )
+    from arci.change_case_history import (
+        CaseHistoryDecision,
+        CaseHistoryRule,
+        InvalidCaseHistoryRule,
+    )
+    from arci.change_case_history import render_replay as render_case_history_replay
     from arci.change_interval import (
         IntervalDecision,
         IntervalRule,
@@ -1773,7 +1789,6 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         decide_outcomes,
         empty_decision,
         invalid_interval_decision,
-        load_registered_rule,
     )
 
     rule = cast(str | None, values["rule"])
@@ -1811,6 +1826,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             registered = load_registered_rule(rule)
         except InvalidIntervalRule as exc:
             decision = invalid_interval_decision(exc.reason)
+        except InvalidCaseHistoryRule as exc:
+            decision = invalid_case_history_decision(exc.reason)
         except InvalidChangeRule as exc:
             decision = ChangeDecision.create(
                 verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
@@ -1826,6 +1843,10 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             files = Reader()
             if isinstance(registered, IntervalRule):
                 decision = decide_interval(
+                    registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
+                )
+            elif isinstance(registered, CaseHistoryRule):
+                decision = decide_case_history(
                     registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
                 )
             elif isinstance(registered, ChangeRule):
@@ -1858,6 +1879,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     content = decision.model_dump_json(indent=2) + "\n"
                 elif isinstance(decision, IntervalDecision):
                     content = render_interval_replay(decision, markdown=True) + "\n"
+                elif isinstance(decision, CaseHistoryDecision):
+                    content = render_case_history_replay(decision, markdown=True) + "\n"
                 elif isinstance(decision, ChangeDecision):
                     content = render_replay(decision, markdown=True) + "\n"
                 else:
@@ -1872,6 +1895,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         return decision.exit_code
     if isinstance(decision, IntervalDecision):
         report = render_interval_replay(decision)
+    elif isinstance(decision, CaseHistoryDecision):
+        report = render_case_history_replay(decision)
     elif isinstance(decision, ChangeDecision):
         report = render_replay(decision)
     else:

@@ -84,7 +84,7 @@ ARCI writes `against` to two files. In `plan.json` it holds `ref`, `command`, `t
 
 ## The check-change interval rule
 
-**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. The only other value of `--rule` is `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. It is in `agent-reliability-ci` 3.8.0 and later. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. It is in `agent-reliability-ci` 3.8.0 and later. The other values of `--rule` are [`case-history`](#the-check-change-case-history-rule) and `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -110,7 +110,7 @@ Sources: [Gate-0 result](https://github.com/ajaysurya1221/agent-reliability-ci/b
 
 | Option | Action input | Meaning |
 |---|---|---|
-| `--rule interval` | `rule: interval` | Select the interval rule. The Action takes no other value. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
+| `--rule interval` | `rule: interval` | Select the interval rule. Requires `--max-rounds`. Refused with `--margin`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--example` and `--same`. |
 | `--block-above R` | `block-above` | BLOCK when the lower limit of the mean loss reaches `R`. Default `1/50` (2 points). At least 0 and below `--pass-below`. |
 | `--pass-below R` | `pass-below` | PASS when the upper limit of the mean loss reaches `R`. Default `1/20` (5 points). Below 1. |
 | `--max-rounds K` | `max-rounds` | Required with this rule. The planned number of rounds, from 1 to 100000, with at most 100000 pairs (tasks times rounds). It is part of the rule: with the number of tasks it fixes the stake. |
@@ -160,7 +160,7 @@ Each entry of `history` is one round end:
 
 ### JSON report: `arci-change-report/2`
 
-`arci change-report DIR --json FILE` writes this schema for a campaign of this rule that was not continued. A report of any other campaign stays `arci-change-report/1`, except for [continued campaigns](#paused-and-continued-campaigns). Version 2 has every field of version 1 in the same order, plus these after `margin`:
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule that was not continued. A report of any other campaign stays `arci-change-report/1`, except for [continued campaigns](#paused-and-continued-campaigns) and the [case-history rule](#the-check-change-case-history-rule). Version 2 has every field of version 1 in the same order, plus these after `margin`:
 
 | Field | Meaning |
 |---|---|
@@ -181,6 +181,98 @@ Each entry of `history` holds `round`, `pairs`, `losses`, `ties`, `gains`, `erro
 | `lower_points_now`, `upper_points_now`, `lower_points`, `upper_points` | The same four limits as strings in percentage points, such as `"4.0"`. `null` means no limit yet. |
 
 To plot the limits, use the point strings, or halve the grid numbers and skip `-200` and `200`. The Markdown report prints the limits in points and writes `none yet` for a missing limit.
+
+## The check-change case-history rule
+
+**Status: experimental and opt-in.** `arci check-change --rule case-history` selects this rule. It is never the default, it is not in 3.14.0, and ARCI does not recommend it yet. It decides more often than the standard rule when the real loss is a few points away from the margin, and it is slower when the loss is far from it. That was seen in [replays](../bench/case_history/TABLES.md) of the answers with which the rule was chosen, of other answers from the same study, of launches made up from the published answers of another project and of [whole launches of one more project](../bench/case_history/miro/TABLES.md). It is still open what the rule does if real launches go up and down together strongly. [Recipe, with the numbers and an example](recipes/check-change.md#case-history-rule) · [Statistical contract](STATISTICS_CASE_HISTORY.md) · [Design record 0049](design/0049-case-history-rule.md)
+
+```text
+arci check-change ... --rule case-history [--margin R] [--max-rounds K]
+```
+
+The rule asks the same question as the standard rule: is the mean loss above or below the margin? It compares each task with its own earlier rounds. At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first verdict. PASS or BLOCK needs a wealth of 40, and [may have to wait](#why-a-side-has-to-wait) after that. If there is no verdict after round `K`, or a budget stops the campaign earlier, the verdict is INCONCLUSIVE.
+
+### Options of the case-history rule
+
+| Option | Action input | Meaning |
+|---|---|---|
+| `--rule case-history` | `rule: case-history` | Select the rule. |
+| `--margin R` | `margin` | The allowed mean loss, as with the standard rule. Default `1/10`. |
+| `--max-rounds K` | `max-rounds` | From 6 to 40, default 40. That is at most 81 launches. Tasks times rounds can be at most 100000, so at most 16666 tasks fit with 6 rounds. |
+
+PASS or BLOCK comes at round 6 at the earliest, after 13 launches. ERROR can come earlier. A smaller `--max-launches` is not refused, but then neither PASS nor BLOCK comes, unless you [continue the campaign](#paused-and-continued-campaigns). The plan ends with a warning about it.
+
+Refused with this rule: `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`, `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id`. The message names every one that was given. ARCI also checks whether PASS is possible at all if no task ever differs, and refuses the plan if it is not. That check comes after the launch that lists the tasks. Every refusal exits 3 before any evaluated launch.
+
+Allowed, with their usual meaning: `--plan-only`, `--provenance`, `--pause-after`, `--resume`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--against` with its options, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
+
+### Rule file: `arci-change/9`
+
+`rule.yaml` of a campaign with this rule. Unknown fields are refused.
+
+| Field | Value |
+|---|---|
+| `schema_version` | `arci-change/9` |
+| `suite_id` | Name of the suite. |
+| `tasks` | The registered task IDs. |
+| `alpha` | `"1/20"` |
+| `margin` | The allowed mean loss as a fraction, such as `1/20`. |
+| `shares` | `["1/4", "3/4"]`. Each side has two accounts, and this is how its money is split between them at the start. |
+| `smallest_factors` | `["3/10", "1/20"]`. The rule bets less when one result could cut the first account to less than 3/10 or the second one to less than 1/20. |
+| `first_verdict_round` | `6`. No PASS or BLOCK comes before this round. |
+| `max_rounds` | The planned number of rounds, from 6 to 40. |
+| `max_errored_pairs` | 1% of tasks times rounds, rounded up. More errored pairs than this end the campaign in ERROR. A file with another value is refused. |
+| `score`, `pass_at_least` | Optional, as in the earlier rule formats. |
+| `cluster` | `"none"` |
+| `fixed_before_runs` | `true` |
+
+`rule.sha256` holds the digest of the rule. `plan.json` of such a campaign holds `rule: "case-history"`, `margin` and `shares`, and `arci change-report` checks each against the rule. `arci verdict RULE --baseline ... --candidate ...` replays a rule file of this format. ARCI 3.14.0 and earlier refuse it with exit 3.
+
+### Decision record: `arci-change-decision/9`
+
+There is one sealed `decision.json` for each complete round. It has the same fields as the [record of the interval rule](#decision-record-arci-change-decision3). Each entry of `history` is one round end:
+
+| Field | Meaning |
+|---|---|
+| `round` | Round number, from 1. |
+| `errored_pairs` | Errored pairs through this round. Each side counts such a pair as the worst one for its own verdict. |
+| `pass_wealth`, `block_wealth` | The score for each verdict at this round end, as text cut off to six digits, such as `"4.41900e+01"`. It starts at 1. `arci check-change` and `arci verdict` print this one as `44.1900`. |
+| `pass_crossed`, `block_crossed` | `true` when that wealth has reached 40 at this or an earlier round end. |
+| `pass_hold`, `block_hold` | Why a side that has crossed gets no verdict yet: `"round"`, `"lead"` or `"spread"`. `null` if it does not have to wait or has not crossed. |
+| `verdict` | The verdict at this round end. |
+
+#### Why a side has to wait
+
+| Hold | Meaning |
+|---|---|
+| `round` | Fewer than 6 rounds are complete. |
+| `lead` | All rounds together do not show a loss below the margin (for PASS) or above it (for BLOCK). |
+| `spread` | Whole launches went up and down together: the number of passed tasks changed more from launch to launch than we would expect if each task varied on its own. This can be chance. It can also mean that something touches many tasks at once. The rule cannot tell the two apart. |
+
+The record names the first reason that is true, in the order of this table. A side that waits can still get its verdict in a later round. The [recipe](recipes/check-change.md#when-a-side-has-to-wait) says what you can do, and the [contract](STATISTICS_CASE_HISTORY.md#waiting) has the exact rule.
+
+### JSON report: `arci-change-report/10`
+
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule, and `arci-change-report/11` for a [continued one](#paused-and-continued-campaigns). Version 10 has every field of version 1 in the same order, plus these at the end:
+
+| Field | Meaning |
+|---|---|
+| `rule` | `"case-history"` |
+| `shares` | `["1/4", "3/4"]` |
+| `tasks` | Number of registered tasks. |
+| `terms` | The line that names the rule in the output. |
+
+Each entry of `history` also has these fields at the end:
+
+| Field | Meaning |
+|---|---|
+| `errored_pairs` | As in the decision record. |
+| `pass_hold`, `block_hold` | As in the decision record. |
+| `baseline_passes_this_round`, `candidate_passes_this_round` | How many tasks passed with the old and with the new version in this round alone. An errored result counts as not passed. |
+
+All other counts are totals through the round. `crossed` names the verdicts whose wealth has reached 40 so far. That is not a verdict: a side can still have to wait. In the Markdown report, the last two fields are the columns `Old passed, this round` and `New passed, this round`.
+
+`pass_wealth` and `block_wealth` have the same six digits as the decision record, written as text such as `"44.1900"`, or with an exponent such as `"1.60360e-13"` when the number is very small or very large.
 
 ## Paused and continued campaigns
 
@@ -206,7 +298,7 @@ The new directory holds everything a campaign holds, with the finished rounds, p
 
 ### JSON reports: `arci-change-report/8` and `arci-change-report/9`
 
-`arci change-report DIR --json FILE` writes `arci-change-report/8` for a continued campaign, and `arci-change-report/9` for a continued campaign of the interval rule. They have every field of version 1 or 2, plus `parts` at the end. All other campaigns keep their schema.
+`arci change-report DIR --json FILE` writes `arci-change-report/8` for a continued campaign, and `arci-change-report/9` for a continued campaign of the interval rule. They have every field of version 1 or 2, plus `parts` at the end. A continued campaign of the [case-history rule](#the-check-change-case-history-rule) has `arci-change-report/11` in the same way. All other campaigns keep their schema.
 
 `budget` covers the last part alone, and `cost_fields` counts the launches of all parts. Each entry of `parts` holds `rounds`, the number of evaluated rounds when that part ended, `budget`, with the same fields as the top-level one, and `manifest_sha256`, the digest of that part's manifest.
 
