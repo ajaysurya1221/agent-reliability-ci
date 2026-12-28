@@ -184,7 +184,7 @@ To plot the limits, use the point strings, or halve the grid numbers and skip `-
 
 ## The check-change case-history rule
 
-**Status: experimental and opt-in.** `arci check-change --rule case-history` selects this rule. It is never the default, and it is not in 3.14.0. It decides more often than the standard rule when the real loss is a few points away from the margin. That was seen in [replays](../bench/case_history/TABLES.md) of the answers with which the rule was chosen, and of other answers from the same study. A check on another project is still missing. [Recipe, with the numbers and an example](recipes/check-change.md#case-history-rule) · [Statistical contract](STATISTICS_CASE_HISTORY.md) · [Design record 0049](design/0049-case-history-rule.md)
+**Status: experimental and opt-in.** `arci check-change --rule case-history` selects this rule. It is never the default, and it is not in 3.14.0. ARCI does not recommend it yet. It decides more often than the standard rule when the real loss is a few points away from the margin, and it is slower when the loss is far from it. That was seen in [replays](../bench/case_history/TABLES.md) of the answers with which the rule was chosen, of other answers from the same study and of launches made up from the published answers of another project. A check with whole launches of another project is still missing. [Recipe, with the numbers and an example](recipes/check-change.md#case-history-rule) · [Statistical contract](STATISTICS_CASE_HISTORY.md) · [Design record 0049](design/0049-case-history-rule.md)
 
 ```text
 arci check-change ... --rule case-history [--margin R] [--max-rounds K]
@@ -202,7 +202,7 @@ The rule asks the same question as the standard rule: is the mean loss above or 
 
 PASS or BLOCK comes at round 6 at the earliest, after 13 launches. ERROR can come earlier. A smaller `--max-launches` is not refused, but then neither PASS nor BLOCK comes, unless you [continue the campaign](#paused-and-continued-campaigns). The plan ends with a warning about it.
 
-Refused with this rule: `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`, `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id`. The message names every one that was given. ARCI also refuses a plan that could not reach PASS if both versions always agreed. To find out, it plays that campaign with the rule. That check comes after the launch that lists the tasks. Every refusal exits 3 before any evaluated launch.
+Refused with this rule: `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`, `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id`. The message names every one that was given. ARCI also checks whether PASS is possible at all if no task ever differs, and refuses the plan if it is not. That check comes after the launch that lists the tasks. Every refusal exits 3 before any evaluated launch.
 
 Allowed, with their usual meaning: `--plan-only`, `--provenance`, `--pause-after`, `--resume`, `--max-launches`, `--max-minutes`, `--max-cost-usd`, `--against` with its options, `--judge-check`, `--format`, `--timeout-seconds` and `--out-dir`.
 

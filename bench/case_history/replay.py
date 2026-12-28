@@ -3,10 +3,11 @@
     python -m bench.case_history.replay [--runs 150] [--jobs 2]
 
 It prints the tables of TABLES.md. The rule is played by the module that ARCI itself uses, on the
-answers of the study of 21 changes (bench/decafclaw_history). Each campaign draws whole launches of
-the old and of the new version at random, and the same launch can come again. So the true loss of a
-row is known exactly. The draws depend only on the names of the rows, so the same command always
-prints the same tables, with any number of jobs.
+answers of the study of 21 changes (bench/decafclaw_history). In table 7, it is played on launches
+that we made up from the answers of another project.
+Each campaign draws whole launches of the old and of the new version at random, and the same launch
+can come again. So the true loss of a row is known exactly. The draws depend only on the names of
+the rows, so the same command always prints the same tables, with any number of jobs.
 """
 
 from __future__ import annotations
@@ -27,6 +28,13 @@ from zlib import crc32
 from arci.change_case_history import CaseHistoryRule, CaseHistoryState, build_rule
 from arci.schema import Verdict
 from arci.suite_stats import SuiteRule, default_max_errored_pairs
+from bench.case_history.other_project import (
+    DRAWS,
+    LAUNCHES,
+    made_up,
+    other_project,
+    with_rates,
+)
 from bench.decafclaw_history.report import (
     Run,
     decide,
@@ -159,7 +167,7 @@ class Moments:
     stays: float = 0.5
 
 
-def made_up(panel: Panel, moments: Moments, chance: Random) -> Rounds:
+def with_moments(panel: Panel, moments: Moments, chance: Random) -> Rounds:
     def launches(passes: float, together: float) -> list[str]:
         shift = math.sqrt(together * passes * (1 - passes))
         sign = chance.choice((-1, 1))
@@ -282,6 +290,29 @@ def unseen() -> dict[str, Run]:
     return found
 
 
+def known_and_estimated(
+    rows: Mapping[str, Run], few: int = 5
+) -> tuple[dict[str, Run], dict[str, Run]]:
+    """Is the estimate of table 7 fair? Launches with the pass rates of all recorded launches.
+
+    And launches with the rates that the estimate gives if it sees only the first few of them.
+    """
+
+    def share(letters: str) -> float:
+        return letters.count("P") / len(letters)
+
+    known: dict[str, Run] = {}
+    estimated: dict[str, Run] = {}
+    for name, run in rows.items():
+        rates = ((case, (share(run.old[case]), share(run.new[case]))) for case in run.old)
+        known[name] = with_rates(rates, Random(crc32(f"{name}, known".encode())))
+        old, new = (
+            {case: letters[:few] for case, letters in x.items()} for x in (run.old, run.new)
+        )
+        estimated[name] = made_up(old, new, Random(crc32(f"{name}, estimated".encode())))
+    return known, estimated
+
+
 def recorded(
     name: str,
     run: Run,
@@ -306,7 +337,10 @@ def at_the_margin(rows: Mapping[str, Run]) -> dict[str, tuple[Run, Fraction]]:
     return {name: (run, exact_loss(run)) for name, run in rows.items() if allowed(exact_loss(run))}
 
 
-def right_table(rows: Mapping[str, Run], runs: int, play_all: Play) -> list[str]:
+def right_table(
+    rows: Mapping[str, Run], runs: int, play_all: Play, *, short: bool = False
+) -> list[str]:
+    """Table 1. The short form has no lines of its own for PASS and for BLOCK."""
     keys: list[tuple[int, str]] = []
     cells: list[Cell] = []
     for name, run in rows.items():
@@ -348,8 +382,9 @@ def right_table(rows: Mapping[str, Run], runs: int, play_all: Play) -> list[str]
 
     for distance in DISTANCES:
         add(f"{distance} points away from the loss", distance, ("PASS", "BLOCK"))
-        add(f"{distance} points above it, so PASS is right", distance, ("PASS",))
-        add(f"{distance} points below it, so BLOCK is right", distance, ("BLOCK",))
+        if not short:
+            add(f"{distance} points above it, so PASS is right", distance, ("PASS",))
+            add(f"{distance} points below it, so BLOCK is right", distance, ("BLOCK",))
     add("5 points, nothing changed, so PASS is right", 0, ("PASS",))
     both, single = (
         " and ".join((points(max(shares)), f"{max(costs):.1f} launches"))
@@ -417,7 +452,9 @@ def moments_table(
 ) -> list[str]:
     pairs = [(panel, moment) for panel in panels for moment in moments]
     cells = [
-        Cell(f"{p}; {m}", panels[p].cases, MARGIN, runs, partial(made_up, panels[p], moments[m]))
+        Cell(
+            f"{p}; {m}", panels[p].cases, MARGIN, runs, partial(with_moments, panels[p], moments[m])
+        )
         for p, m in pairs
     ]
     lines = [
@@ -478,7 +515,7 @@ def failed_tables(rows: Mapping[str, Run], runs: int, play_all: Play) -> list[st
     lines = [
         "The margin is the real loss, so both verdicts are wrong:",
         "",
-        f"| One launch failed | This helps | {' | '.join(RULES)} |",
+        f"| One launch failed | Wrong verdict | {' | '.join(RULES)} |",
         f"|---|---|{dashes}",
     ]
     for failed, verdict in helped.items():
@@ -520,15 +557,19 @@ def worse_cells(rows: Mapping[str, Run], what: str, runs: int) -> list[Cell]:
     return cells
 
 
-def worse_table(rows: Mapping[str, Run], runs: int, play_all: Play) -> list[str]:
-    groups = {what: worse_cells(rows, what, runs) for what in WORSE}
-    for failed in ("old", "new"):
-        groups[f"a fifth of one launch failed, {failed} version"] = [
+def part_cells(rows: Mapping[str, Run], runs: int) -> dict[str, list[Cell]]:
+    return {
+        f"a fifth of one launch failed, {failed} version": [
             recorded(
                 f"{name}, own loss, {failed} failed in part", *row, runs, failed=failed, part=PART
             )
             for name, row in at_the_margin(rows).items()
         ]
+        for failed in ("old", "new")
+    }
+
+
+def worse_table(groups: Mapping[str, Sequence[Cell]], runs: int, play_all: Play) -> list[str]:
     played = iter(play_all([cell for cells in groups.values() for cell in cells]))
     lines = [
         "| What happens | Rows | Rule | Wrong PASS | Highest | Wrong BLOCK | Highest |",
@@ -558,55 +599,77 @@ def worse_table(rows: Mapping[str, Run], runs: int, play_all: Play) -> list[str]
 def once_table() -> list[str]:
     """Every run of ARCI in the study that ended with a verdict, played once in its real order."""
     ends, truth = verdicts(), references() | providers()
+    others = unknown = 0
     late: list[tuple[Fraction, str]] = []
-    early: list[tuple[bool, bool | None]] = []  # is the verdict right? None if there is none
+    # The verdict of both rules, and is it right? The second one can have none.
+    ended: list[bool] = []
+    by_then: list[bool] = []
+    before_6 = 0
     for name, run in load("runs").items():
         sample = truth.get(name.split(".")[0])
         said_then = ends[name]["verdict"] if name in ends else ""
-        if sample is None or said_then not in ("PASS", "BLOCK", NONE):
+        if said_then not in ("PASS", "BLOCK", NONE):
+            continue
+        if sample is None:
+            unknown += 1
             continue
         rule = build_rule("replay", run.cases, SHORT, margin=str(MARGIN))
         rounds = list(zip(run.rounds(run.old), run.rounds(run.new), strict=True))
         (now, last), _ = with_history(rule, rounds)
         real = exact_loss(sample)
         right = "PASS" if real < MARGIN else "BLOCK"
+        if now != NONE:
+            by_then.append(now == right)
+        if said_then != NONE:
+            ended.append(said_then == right)
         if len(rounds) < SHORT:
-            early.append((said_then == right, None if now == NONE else now == right))
+            others += 1
+            before_6 += len(rounds) < 6
             continue
         (before, _), (after, _) = sides(name.split(".")[0])
         what = "the prompt" if before == after else "the model"
         now = now if now == NONE else f"{now} after round {last}"
         seen = loss(sample)
         there = f"{seen.mean:.1f} ({seen.low:.1f} to {seen.high:.1f})"
-        cells = after[:8], what, len(run.cases), there, said_then, now
+        cells = name, what, len(run.cases), there, said_then, now
         late.append((real, f"| {' | '.join(map(str, cells))} |"))
-    found = [new for _, new in early if new is not None]
+    runs = len(late)
     return [
-        "| Version | What changed | Cases | Loss in the samples, points | Standard "
-        "| Case history |",
+        "| Run | What changed | Cases | Loss in the samples, points | Standard | Case history |",
         "|---|---|---:|---:|---|---|",
         *(line for _, line in sorted(late, reverse=True)),
         "",
-        f"In {len(early)} other runs, the standard rule had its verdict earlier and the run ended "
-        f"there. {sum(old for old, _ in early)} of these verdicts were right. The case-history "
-        f"rule had {len(found)} verdicts up to the same round, and {sum(found)} of them were "
-        "right.",
+        "This is not a fair race, because ARCI ended each run when the standard rule had its "
+        f"verdict. So these {runs} are the runs in which the standard rule had none before the "
+        "last round, and it looks worse here than it is. The other "
+        f"{others} runs ended where the standard rule was done. {before_6} of them ended before "
+        "round 6, when the case-history rule cannot have a verdict yet. Over all "
+        f"{runs + others} runs, the standard rule had {len(ended)} verdicts, and "
+        f"{sum(ended)} of them were right. The case-history rule had {len(by_then)} by the same "
+        f"rounds, and {sum(by_then)} of them were right. {unknown} short "
+        "runs with one more model are not counted, because the study has no samples of it.",
     ]
 
 
 WORDS = """\
 - **No waiting:** what the rule would say if a side got its verdict as soon as its wealth reaches
   40. It is read from the same campaigns. It is not an option of ARCI.
-- **Row:** one of the 51 comparisons, as it was or with the two versions swapped. A **setting** is
-  a row with one margin.
+- **Row:** one comparison, as it was or with the two versions swapped. The study has 51 of them. A
+  **setting** is a row with one margin.
 - **Launches:** one to find the cases, and two for each round.
 - All rules see the same launches, so a difference between two of them is less noisy than each
   number."""
 
 
 def tables(
-    rows: Mapping[str, Run], fresh: Mapping[str, Run], runs: int, play_all: Play
+    rows: Mapping[str, Run],
+    fresh: Mapping[str, Run],
+    other: tuple[Mapping[str, Run], Mapping[str, Run]],
+    runs: int,
+    play_all: Play,
 ) -> list[tuple[str, list[str]]]:
+    versions, models = other
+    known, estimated = known_and_estimated(rows)
     return [
         (
             "Table 1: how often the right verdict comes",
@@ -669,7 +732,12 @@ def tables(
                 "cases, picked at random, were graded as fails. The others kept their results. The "
                 "promise of the rule does not cover any of this.",
                 "",
-                *worse_table(rows, 2 * runs, play_all),
+                *worse_table(
+                    {what: worse_cells(rows, what, 2 * runs) for what in WORSE}
+                    | part_cells(rows, 2 * runs),
+                    2 * runs,
+                    play_all,
+                ),
             ],
         ),
         (
@@ -677,28 +745,102 @@ def tables(
             [
                 "The study has two sets of answers. The rule was found and tuned with the samples, "
                 "and tables 1, 2, 4 and 5 use them too. The runs of ARCI in the study had other "
-                "answers, to the same cases and about the same changes. They were not used for the "
-                "rule.",
+                "answers, to the same cases and about the same changes. The formula was not chosen "
+                "with them, but their verdicts were the reason to look for a new rule.",
                 "",
                 "First, each run is played once, in its real order, with the margin and the rounds "
-                "that it had: 5 points and at most 20 rounds. These runs used all of them, so they "
-                "show what the case-history rule would have said there. The real loss comes from "
-                "the samples, with its 95% interval in brackets:",
+                "that it had: 5 points and at most 20 rounds. These are the runs that used all 20. "
+                "The real loss comes from the samples, with its 95% interval in brackets:",
                 "",
                 *once_table(),
                 "",
                 "Next, table 1 again. All launches of one version with one model are put together, "
-                f"and a comparison needs at least 10 of both. There are {len(fresh) // 2}, each in "
-                "both directions:",
+                "and both sides of a comparison get the same number, the first ones. It needs at "
+                f"least 10 of both. There are {len(fresh) // 2}, each in both directions:",
                 "",
                 *right_table(fresh, runs, play_all),
+                "",
+                "Do not compare these lines with table 1. Where the standard rule had a quick "
+                "verdict, there are fewer than 10 launches, and the comparison is missing here. "
+                "The others are harder, above all for the standard rule. These are the same "
+                f"{len(fresh) // 2} comparisons with the samples:",
+                "",
+                *right_table({name: rows[name] for name in fresh}, runs, play_all, short=True),
                 "",
                 "And table 2 again, with the margin at the real loss:",
                 "",
                 *margin_table(fresh, 5 * runs, play_all),
+                "",
+                "And the last lines of table 5, where a fifth of one launch failed:",
+                "",
+                *worse_table(part_cells(fresh, 2 * runs), 2 * runs, play_all),
+            ],
+        ),
+        (
+            "Table 7: launches made up from the published answers of another project",
+            [
+                "home-assistant-datasets asks many models to control a made-up home, and publishes "
+                "the answers with their grades. We use three sets of cases. The rule was not "
+                "changed after we saw them.",
+                "",
+                "That project asked each case mostly 4, 5 or 10 times, all in a row. It did not "
+                "run the whole list again and again, so there are no launches that we could draw. "
+                "So we first estimate a pass rate for each case. Then we make up "
+                f"{LAUNCHES} launches of each side with these rates. In these launches, the cases "
+                "do not depend on each other. "
+                "So this table shows nothing about launches that go up or down as a whole. Table 2 "
+                "is not made again here, because the proof of the 2.5% limit covers cases like "
+                "these.",
+                "",
+                "The noise under these tables is only that of the campaigns. With other pairs, the "
+                "numbers could differ by much more, above all for the few pairs of two versions.",
+                "",
+                "**One model, two versions of the software.** These are all "
+                f"{len(versions) // 2 // DRAWS} pairs of two versions with no report of that model "
+                "in between. In two of them, the service failed for the new version, and the loss "
+                "was more than 50 points. No margin up to 30 points fits them, so they count only "
+                f"in the last line. For each pair, the pass rates were drawn {DRAWS} times. All "
+                "pairs are played in both directions:",
+                "",
+                *right_table(versions, max(1, runs // DRAWS), play_all, short=True),
+                "",
+                f"**Two models, the same version.** These are all {len(models) // 2} pairs, also "
+                "in both directions:",
+                "",
+                *right_table(models, max(1, runs // 15), play_all, short=True),
+                "",
+                "**A fifth of one launch failed,** in one of the first 20 rounds, as in the last "
+                "lines of table 5. The margin is the real loss. First two versions, then two "
+                "models:",
+                "",
+                *worse_table(part_cells(versions, runs), runs, play_all),
+                "",
+                *worse_table(part_cells(models, max(1, runs // 5)), max(1, runs // 5), play_all),
+                "",
+                "**Is the estimate fair to both rules?** We tested it with the samples of the "
+                "study, because there we have 30 launches. First we made up launches with the pass "
+                "rates that the cases had in all 30:",
+                "",
+                *right_table(known, max(1, runs // 3), play_all, short=True),
+                "",
+                "Then with the pass rates that the estimate gives if it sees only the first 5:",
+                "",
+                *right_table(estimated, max(1, runs // 3), play_all, short=True),
             ],
         ),
     ]
+
+
+def page(runs: int, play_all: Play) -> str:
+    parts = [
+        "# The case-history rule on recorded answers",
+        f"`python -m bench.case_history.replay --runs {runs}` prints this page.",
+        WORDS,
+    ]
+    for title, lines in tables(comparisons(), unseen(), other_project(), runs, play_all):
+        wrapped = (line if line.startswith("|") else fill(line, 100) for line in lines)
+        parts += [f"## {title}", "\n".join(wrapped)]
+    return "\n\n".join(parts)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -706,15 +848,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--runs", type=int, default=150, help="campaigns for each setting")
     parser.add_argument("--jobs", type=int, default=2, help="processes")
     options = parser.parse_args(argv)
-    print("# The case-history rule on recorded answers\n")
-    print(f"`python -m bench.case_history.replay --runs {options.runs}` prints this page.\n")
-    print(WORDS)
     with ProcessPoolExecutor(options.jobs) as pool:
-        rows, fresh = comparisons(), unseen()
-        found = tables(rows, fresh, options.runs, lambda cells: list(pool.map(play, cells)))
-    for title, lines in found:
-        wrapped = (line if line.startswith("|") else fill(line, 100) for line in lines)
-        print(f"\n## {title}\n", *wrapped, sep="\n")
+        print(page(options.runs, lambda cells: list(pool.map(play, cells))))
 
 
 if __name__ == "__main__":

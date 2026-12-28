@@ -36,6 +36,15 @@ Forge__GPT-5.4/2026-03-07__04-54-03. Each trial's result.json was reduced to
 one row of task id, round and outcome by arci convert --from harbor. The
 example's README gives the provenance and the digest of the files read.
 
+The replays in bench/case_history, which are in the source repository and not
+in the PyPI package, use other_project.csv. It is derived from the reports of
+home-assistant-datasets (https://github.com/allenporter/home-assistant-datasets)
+by Allen Porter, at commit b7bf53d94bc0427a64ebca7a37676f32ced37840, licensed
+under Apache-2.0. Changed: only the reports of the sets assist, assist-mini
+and questions are used, and only the names of the cases, versions and models
+and the grades are kept, one letter for each grade. Models with fewer than 30
+cases are left out.
+
 The MIT License, under which the evalopt-graph and frontier-scout portions
 named above were received:
 

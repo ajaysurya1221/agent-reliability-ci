@@ -26,8 +26,8 @@ Two things hold the rule back:
 [A program](../../bench/case_history/README.md) in the repository plays the rule on the answers of the
 study: 51 comparisons with 12 to 83 cases, each also with the two versions swapped. It uses the same
 module as ARCI. The numbers of this section are from [its tables](../../bench/case_history/TABLES.md),
-apart from one longer run that is named below. The first table shows how often the right verdict came,
-and in brackets the launches on average:
+apart from the runs that are named below. This table shows how often the right verdict came, and in
+brackets the launches on average:
 
 | The margin is | Standard, 20 rounds | Standard, 40 rounds | Case history, 20 rounds | Case history, 40 rounds |
 |---|---:|---:|---:|---:|
@@ -51,17 +51,52 @@ A longer run with another program, not in the repository, played each row 100,00
 little above the limit for BLOCK, with 3.0% and 2.7%. The cases of one recorded launch are not fully
 independent, so the limit has no proof there.
 
-**The choice was made on the same answers.** The idea was found on them, and the formula was picked with
-their help. So the numbers above may look too good.
+**The choice was made on the same answers.** We call them the samples. The idea was found on them, and
+the formula was picked with their help. So the numbers above may look too good.
 
-**Other answers give a similar picture.** The runs of ARCI in the study had answers of their own, which
-were not used for the choice. With 40 rounds, the right verdict came in 68.2%, 91.1% and 98.4% at 2, 3
-and 4 points, and in 31.0%, 71.0% and 93.8% with the standard rule. With the margin at the real loss, a
-wrong PASS came in 1.34% and a wrong BLOCK in 1.07% on average. The highest row had 3.1% and 2.9%, with
-750 campaigns for each row. Played once in their real order, 14 runs had used all of their 20 rounds.
-The standard rule had 2 verdicts there and this rule 5, all of them right. But the cases, the changes
-and the project are the same. A check on another project has to come before any release that recommends
-the rule.
+**Other answers of the study give the same picture.** The runs of ARCI in the study had answers of their
+own. The formula was not chosen with them, but their verdicts were the reason to look for a new rule.
+With 40 rounds, the right verdict came in 68.2%, 91.1% and 98.4% at 2, 3 and 4 points, and in 31.0%,
+71.0% and 93.8% with the standard rule. These are only 30 of the 51 comparisons. Where the standard rule
+had a quick verdict, there are too few launches. So the 30 are harder, above all for the standard rule.
+The same 30 gave 66.4%, 92.0% and 99.0% on the samples, and 31.5%, 72.7% and 93.8% with the standard
+rule. So nothing shows that the rule only fits the samples. With the margin at the real loss, a wrong
+PASS came in 1.34% and a wrong BLOCK in 1.07% on average, and in 0.32% and 0.27% with the standard rule.
+The highest row of this rule had 3.1% and 2.9%, with 750 campaigns for each row.
+
+**In their real order,** 51 runs can be played once. ARCI ended each of them when the standard rule had
+its verdict, so this is no fair race for either rule. In the 14 runs in which the standard rule had no
+verdict before round 20, this rule had 5 and the standard rule 2. In the 37 others the standard rule was
+done earlier. This rule had 15 verdicts by then. 16 of these runs ended before round 6, and this rule
+gives no PASS or BLOCK that early. All verdicts of both rules were right.
+
+**Launches made up from the answers of another project.** The project home-assistant-datasets publishes
+the graded answers of many models. We use all pairs in three of its four sets of cases: 16 with two
+versions of the software and one model, and 470 with two models and one version. With 40 rounds and the
+margin 3 points away from the real loss, this rule gave the right verdict in 97.5% for two versions of
+the software and in 99.0% for two models. The standard rule had 82.4% and 65.4%. At 2 points it was
+84.4% and 92.1% against 52.1% and 37.9%. In two of the 16 pairs, the service failed and the loss was
+more than 50 points, so only 14 count here. Other pairs could give quite different numbers.
+
+That project asked each case mostly 4, 5 or 10 times, all in a row. So we had to estimate the pass
+rates, and to make up the launches from them. In these launches, the cases do not depend on each other.
+So they show nothing about launches that go up or down as a whole. A check with whole launches of
+another project has to come before any release that recommends the rule.
+
+We tested the estimate with the samples of the study. We made up launches with the pass rates of all 30
+recorded launches, and with the rates that it gives if it sees only the first 5. At 2 points, this rule
+had 77.7% with the estimate and 75.8% with the known rates, and the standard rule had 48.6% and 48.5%.
+At 3 points it was 95.5% and 94.7%, and 81.5% and 81.8% with the standard rule. So the estimate looks
+about 2 points too good for this rule at 2 points, and less than 1 at 3. With other choices of 5
+launches, its lead was about 3 points too big with the margin 2 points away, and about 1 with 3 points,
+in a run that is not in the repository. First we had compared the estimate with the 30 launches
+themselves, with the answers of each case shuffled. There, in a run that is not in the repository, this
+rule looked 5 points too good at 2 points. But in only 30 launches, some cases go up and down together
+by chance. So now both sides have 100 made-up launches.
+
+These launches are in table 7, and this is its second version. The first one had only a part of the
+reports, and it estimated each side on its own. A review showed that this was unfair to the standard
+rule. The rule itself was not changed after we saw the answers.
 
 Two older programs, not in the repository, gave the same verdicts as the module on 102 campaigns. One
 more, written from the contract alone, is part of the tests.
@@ -116,8 +151,8 @@ All with at most 40 rounds, against the same rule without waiting:
 ## What still goes wrong
 
 The limit of 2.5% needs independent cases, and waiting does not replace that. The numbers are from
-[tables 3 and 5](../../bench/case_history/TABLES.md), with the margin at the real loss and at most 40
-rounds:
+[tables 3, 5, 6 and 7](../../bench/case_history/TABLES.md), with the margin at the real loss and at most
+40 rounds:
 
 - **New moments in every launch.** Up to 3.7% wrong PASS and up to 3.0% wrong BLOCK. The 3.7% is for
   moments of the new version alone, with 80 cases that all vary.
@@ -132,10 +167,17 @@ rounds:
   the highest row. The standard rule had 44.39% and 93.7%.
 - **One launch that failed in part.** A launch that failed completely is caught, but one in which about
   a fifth of the cases failed is not caught so well. A failed launch of the old version can cause a
-  wrong PASS, and one of the new version a wrong BLOCK. With the bad launch in the first 20 rounds, they
-  came in 2.14% and 2.21% of the campaigns on average, and in up to 6.3% for a single row. The standard
-  rule had 2.96% and 3.23% on average, and up to 32.0%. With the bad launch in rounds 21 to 40, the
-  standard rule was better on average: about 0.8% against 1.8%, in a run that is not in the repository.
+  wrong PASS, and one of the new version a wrong BLOCK. Here it was one of the first 20 rounds. The
+  result depends on the answers. On the samples of the study, this rule was better on average: 2.14%
+  wrong PASS (old version) and 2.21% wrong BLOCK (new version) against 2.96% and 3.23% with the standard
+  rule. But that lead comes from a few comparisons, above all from one with 83 cases. On the other
+  answers of the same study, this rule was worse: 2.49% and 2.47% against 1.67% and 1.86%. On launches
+  made up from the answers of another project, it was 1.94% and 2.36% against 3.33% and 3.01% for two
+  versions of the software, and 0.66% and 0.80% against 3.97% and 3.97% for two models. The highest row
+  had 6.3% on the samples, and 32.0% with the standard rule. In table 6 the highest row had 7.0% with
+  this rule and 7.3% with the standard rule. If the bad launch came later, in rounds 21 to 40, the
+  standard rule was better on average: about 0.8% against 1.8% on the samples, in a run that is not in
+  the repository.
 
 We do not know how often such things happen in practice, or how strong they are.
 
@@ -271,7 +313,9 @@ If item 4 or 5 fails, the rule is not released.
 
 ## Not in this record
 
-- **A check on another project.** It has to come before any release that recommends the rule.
+- **A check with whole launches of another project.** It has to come before any release that recommends
+  the rule. Table 7 cannot replace it, because it shows nothing about launches that go up or down as a
+  whole.
 - **A limit that also holds when cases fail together.** Waiting makes wrong verdicts rarer in some of
   these settings. It proves nothing, and it hardly helps against moments that last or a slow drift.
 - **Leaving out settled cases.** That would save calls, but it needs random draws, a way to tell the

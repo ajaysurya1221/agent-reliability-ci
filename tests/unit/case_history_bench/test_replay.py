@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from itertools import pairwise
 from pathlib import Path
@@ -13,7 +14,7 @@ import pytest
 from arci.outcomes import outcome_rule_from_mapping, rule_of
 from bench.case_history import replay
 from bench.case_history.replay import AT_ONCE, HISTORY, STANDARD, Cell, Ends, Moments, Panel
-from bench.decafclaw_history.report import exact_loss, load, verdicts
+from bench.decafclaw_history.report import Run, exact_loss, load, verdicts
 
 ROWS = replay.comparisons()
 NAME = "d119b5a1"  # 40 cases and a loss of 3.58 points
@@ -111,7 +112,7 @@ def test_the_made_up_cases_lose_exactly_the_margin(panel: Panel) -> None:
 def test_the_moments_of_a_launch_are_shared() -> None:
     panel, chance = Panel(200, 210), Random(3)
     # A correlation of 0.25 moves a chance near a half by about 25 points, up or down.
-    rounds = replay.made_up(panel, Moments(0, 0.25), chance)
+    rounds = replay.with_moments(panel, Moments(0, 0.25), chance)
     assert all(old.endswith("P" * 10) and new.endswith("P" * 10) for old, new in rounds)
     old, new = ([launch.count("P") / 210 for launch in side] for side in zip(*rounds, strict=True))
     assert max(old) - min(old) < 0.25
@@ -120,7 +121,7 @@ def test_the_moments_of_a_launch_are_shared() -> None:
 
 def test_a_lasting_moment_stays_for_most_launches() -> None:
     def turns(stays: float) -> int:
-        rounds = replay.made_up(Panel(200, 200), Moments(0.25, 0, stays), Random(4))
+        rounds = replay.with_moments(Panel(200, 200), Moments(0.25, 0, stays), Random(4))
         high = [old.count("P") > 100 for old, _ in rounds]
         return sum(a != b for a, b in pairwise(high))
 
@@ -171,6 +172,8 @@ def test_table_1() -> None:
     # The loss is 3.58 points, so only a margin 2 points below it is one point or more.
     assert [row[0] for row in rows if "BLOCK" in row[0]] == ["2 points below it, so BLOCK is right"]
     assert [row[1] for row in rows] == ["2"] + ["1"] * 9
+    kept = [row for row in rows if "so BLOCK" not in row[0] and "above it" not in row[0]]
+    assert table(replay.right_table(ONE, 5, play_all, short=True)) == [head, *kept]
     # The seeds are fixed, so this line stays the same as long as the rules do.
     (line,) = [row for row in rows if row[0] == "2 points above it, so PASS is right"]
     assert line[2:] == ["40.0% (32.2)", "60.0% (54.6)", "60.0% (30.2)"] + ["100.0% (46.2)"] * 2
@@ -216,7 +219,8 @@ def test_table_4() -> None:
 
 
 def test_table_5() -> None:
-    lines = replay.worse_table(ONE, 20, play_all)
+    worse = {what: replay.worse_cells(ONE, what, 20) for what in replay.WORSE}
+    lines = replay.worse_table(worse | replay.part_cells(ONE, 20), 20, play_all)
     assert "Each row was played 20 times." in lines[-1]
     rows = table(lines)[1:]
     parts = [f"a fifth of one launch failed, {version} version" for version in ("old", "new")]
@@ -263,7 +267,72 @@ def test_each_run_is_played_once_in_its_real_order() -> None:
         for said in (standard, history):
             assert not said.startswith("PASS") or high < 5
             assert not said.startswith("BLOCK") or low > 5
-    assert lines[-1].startswith("In 37 other runs, the standard rule had its verdict earlier")
+    # ARCI stopped a run when the standard rule had its verdict, and the page must say so.
+    ended = [row for row in verdicts().values() if row["verdict"] in ("PASS", "BLOCK")]
+    done = [row for row in ended if row["max_rounds"] == "20"]
+    assert f"{len(ended) - len(done)} short runs with one more model are not counted" in lines[-1]
+    soon = sum(int(row["rounds"]) < 6 for row in done)
+    assert "The other 37 runs ended where the standard rule was done. " in lines[-1]
+    assert f"{soon} of them ended before round 6" in lines[-1]
+    assert f"the standard rule had {len(done)} verdicts, and {len(done)} of them were" in lines[-1]
+    assert "The case-history rule had 20 by the same rounds, and 20 of them were" in lines[-1]
+
+
+def test_known_and_estimated_rows() -> None:
+    known, estimated = replay.known_and_estimated(ONE)
+    assert known.keys() == estimated.keys() == ONE.keys()
+    for name, run in ONE.items():
+        for made, side in ((known[name].old, run.old), (known[name].new, run.new)):
+            assert made.keys() == side.keys()
+            for case, letters in side.items():
+                right = letters.count("P") / len(letters)
+                assert made[case].count("P") / len(made[case]) == pytest.approx(right, abs=0.2)
+                # A case that always had the same result still has it.
+                assert len(set(letters)) > 1 or set(made[case]) == set(letters)
+        assert estimated[name].cases == run.cases
+        assert replay.known_and_estimated(ONE, 5)[1][name] == estimated[name]
+        assert abs(exact_loss(estimated[name]) - exact_loss(run)) < Fraction(1, 5)
+        # The estimate must not see more than the first launches.
+        short = Run(*({c: x[:5] for c, x in side.items()} for side in (run.old, run.new)))
+        few = replay.known_and_estimated({name: short})
+        assert few[1][name] == estimated[name]
+        assert few[0][name] != known[name]
+        longer = Run(*({c: x[:6] for c, x in side.items()} for side in (run.old, run.new)))
+        assert replay.known_and_estimated({name: longer}, 6)[1][name] != estimated[name]
+
+
+def made(cells: Sequence[Cell]) -> list[Ends]:
+    return [{rule: [("PASS", 6), ("BLOCK", 7)] for rule in replay.ALL_RULES} for _ in cells]
+
+
+def test_table_7_shows_each_kind_in_its_place(monkeypatch: pytest.MonkeyPatch) -> None:
+    hard = list(replay.at_the_margin(ROWS))
+    versions, models, known, estimated = (
+        {name: ROWS[name] for name in hard[:size]} for size in (2, 4, 6, 8)
+    )
+
+    def both(_: Mapping[str, Run]) -> tuple[dict[str, Run], dict[str, Run]]:
+        return known, estimated
+
+    monkeypatch.setattr(replay, "known_and_estimated", both)
+    title, lines = replay.tables(ONE, ONE, (versions, models), 15, made)[-1]
+    assert title.startswith("Table 7: launches made up from")
+    kinds = ["5 points, nothing changed", "a fifth of one launch failed, old version"]
+    rows = [line.split(" | ") for line in lines if any(kind in line for kind in kinds)]
+    assert [int(row[1]) for row in rows] == [2, 4, *[2] * 3, *[4] * 3, 6, 8]
+    played = [line.split(" times.")[0] for line in lines if " was played " in line]
+    assert [int(line.split()[-1]) for line in played] == [3, 1, 15, 3, 5, 5]
+
+
+def test_the_page_is_what_the_program_prints(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A full run takes long, so this compares everything apart from the numbers."""
+    monkeypatch.setattr(replay, "other_project", lambda: (ONE, ONE))
+
+    def words(text: str) -> list[str]:
+        return re.sub(r"\d[\d,.]*\d|\d", "#", text).split()
+
+    page = Path(replay.__file__).with_name("TABLES.md").read_text(encoding="utf-8")
+    assert words(replay.page(150, made)) == words(page)
 
 
 def test_the_page_names_its_command() -> None:
@@ -272,5 +341,5 @@ def test_the_page_names_its_command() -> None:
     command = page.split("`")[1]
     assert command.startswith("python -m bench.case_history.replay --runs ")
     assert command in (folder / "README.md").read_text(encoding="utf-8")
-    for title in ("Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6"):
-        assert f"\n## {title}: " in page
+    for number in range(1, 8):
+        assert f"\n## Table {number}: " in page

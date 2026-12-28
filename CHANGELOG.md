@@ -2,12 +2,12 @@
 
 ## Unreleased
 
-- **Experimental and opt-in:** `arci check-change --rule case-history` is for small losses. It compares
-  each task with its own earlier rounds, so a task that always loses no longer looks like noise. The
-  question, the verdicts and the exit codes are those of the standard rule. It runs from 6 to 40 rounds,
-  so at most 81 launches, and PASS or BLOCK takes at least 13. The Action takes `rule: case-history`.
-  Without this rule, every command writes the same files and gives the same verdicts as before.
-  [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
+- **Experimental and opt-in:** `arci check-change --rule case-history` is for losses close to your
+  margin. It compares each task with its own earlier rounds, so a task that always loses no longer looks
+  like noise. The question, the verdicts and the exit codes are those of the standard rule. It runs from
+  6 to 40 rounds, so at most 81 launches, and PASS or BLOCK takes at least 13. The Action takes
+  `rule: case-history`. Without this rule, every command writes the same files and gives the same verdicts as
+  before. [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
   contract](docs/STATISTICS_CASE_HISTORY.md), [design record
   0049](docs/design/0049-case-history-rule.md)
   - **What it gives:** in [replays](bench/case_history/TABLES.md) with a real loss 3 points away from
@@ -20,7 +20,9 @@
     several launches or a slow drift, wrong verdicts can be much more frequent than the limit of 2.5%,
     with both rules.
   - **Not recommended yet:** these replays use the answers with which the rule was chosen. On other
-    answers from the same study it was 91.1% against 71.0%. A check on another project is still missing.
+    answers from the same study it was 91.1% against 71.0%, and on launches made up from the answers of
+    another project 97.5% against 82.4%, for two versions of the software that it tests. A check with
+    whole launches of another project is still missing.
 
 ## v3.14.0 (2026-12-27)
 

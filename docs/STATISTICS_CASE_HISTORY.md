@@ -17,25 +17,37 @@ made for losses that are a few points away from the margin. It does three things
 The numbers here come from [the tables of the replays](../bench/case_history/TABLES.md), apart from one
 longer run that is named below. They are for at most 40 rounds.
 
-- **Most of these answers were not fresh.** The rule was found and chosen on answers from [21 real
-  changes](../bench/decafclaw_history/README.md), and most numbers here come from the same answers. So
-  they may look too good. Table 6 has other answers, but to the same cases. A check on another project
-  has not been made yet. It has to come before any release that recommends the rule.
-- **It sees smaller losses.** With the margin 3 points away from the real loss, the right verdict came
-  in 94.5% of the campaigns, after 39.2 launches on average. The standard rule had 81.7%, after 43.7
-  launches. At 2 points it was 74.1% against 47.2%. On answers that were not used to choose the rule, it
-  was 91.1% against 71.0% at 3 points, and 68.2% against 31.0% at 2 points.
+- **Most of these answers were also used to choose the rule.** It was found and chosen on answers from
+  [21 real changes](../bench/decafclaw_history/README.md), and most numbers here come from the same
+  answers, which we call the samples. So they may look too good. Tables 6 and 7 do not use them. Table 6
+  has other answers to the same cases. Table 7 has launches that we made up from the published answers
+  of another project. A check with whole launches of another project has not been made yet. It has to
+  come before any release that recommends the rule.
+- **It decides more often if the loss is close to the margin.** With the margin 3 points away from the
+  real loss, the right verdict came in 94.5% of the campaigns, after 39.2 launches on average. The
+  standard rule had 81.7%, after 43.7 launches. At 2 points it was 74.1% against 47.2%.
+- **It does so on other answers too.** At 3 points, it was 91.1% against 71.0% on other answers from the
+  same study. Those were only the 30 comparisons with enough launches, and they are harder than the
+  rest. With the samples, the same 30 gave 92.0% against 72.7%. On launches that we made up from the
+  published answers of another project, it was 97.5% against 82.4% for two versions of the software, and
+  99.0% against 65.4% for two models. In these launches, the cases do not depend on each other.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
   with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
   launches on average and the standard rule 8.3. If nothing had changed and the margin was 5 points, it
   was 21.7 against 17.3.
-- **With the margin at exactly the real loss, both verdicts are wrong.** We could test that in 34 rows.
-  A wrong PASS came in 0.86% of the campaigns on average and a wrong BLOCK in 1.16%. The limit is 2.5%
-  for each. The highest single row had 1.9% for PASS and 2.9% for BLOCK.
+- **It uses more of the allowed error.** If the margin is exactly the real loss, PASS and BLOCK are both
+  wrong. The limit is 2.5% for each. We played the 51 comparisons in both directions, which makes 102
+  rows. In 34 of them the real loss was from 1 to 30 points, so it could be the margin. A wrong PASS
+  came in 0.86% of the campaigns on average and a wrong BLOCK in 1.16%. The standard rule had 0.38% and
+  0.40%. The highest single row of this rule had 1.9% for PASS and 2.9% for BLOCK. In table 6 the
+  averages were 1.34% and 1.07% against 0.32% and 0.27%. There, this rule had three rows above 2.5% for
+  PASS and one for BLOCK, with at most 3.1%. That is within the noise of a single row.
 - **Two rows are a little above the limit for BLOCK.** A longer run with another program, not in the
   repository, played each row 100,000 times. In these two, a wrong BLOCK came in 3.0% and in 2.7% of the
-  campaigns. The cases of one recorded launch are not fully independent, so the limit has no proof
-  there.
+  campaigns. In the saved launches, some cases failed together. The limit is only proven if each case
+  fails on its own.
+- **It is weaker with few rounds.** With 6 to 10 rounds, the standard rule can find a clear loss more
+  often. We saw that in tries that are not in the repository.
 
 If cases fail together, the limit of 2.5% has no proof. [What is not covered](#what-is-not-covered) says
 what the replays show then.
@@ -236,9 +248,9 @@ the rule is new.
 
 ## What is not covered
 
-The numbers of this section are from [tables 3, 4 and 5](../bench/case_history/TABLES.md), for at most
-40 rounds. They are all for a margin of exactly the real loss, so both verdicts are wrong. The standard
-rule has the same problems and does not wait.
+The numbers of this section are from [tables 3 to 7](../bench/case_history/TABLES.md), for at most 40
+rounds, apart from one run that is named below. They are all for a margin of exactly the real loss, so
+both verdicts are wrong. The standard rule has the same problems and does not wait.
 
 **Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
 once. Then A1 does not hold, and the limit of 2.5% has no proof. Waiting helps against some of this, but
@@ -250,10 +262,16 @@ it is no guarantee:
   of the new version a wrong BLOCK. If it was one of the first 20 rounds, that wrong verdict came in at
   most 0.08% of the campaigns, and in 73% with the standard rule.
 - **One launch failed in part.** Here about a fifth of the cases failed in one of the first 20 rounds.
-  The same wrong verdict came in 2.14% of the campaigns on average if it was the old version, and in
-  2.21% if it was the new one. The standard rule had 2.96% and 3.23%. The highest single row had 6.3%,
-  and 32.0% with the standard rule. If the bad launch came later, the standard rule was better on
-  average: about 0.8% against 1.8%, in a run that is not in the repository.
+  The wrong verdicts are the same as above. The result depends on the answers. On the samples of the
+  study, this rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new
+  version) against 2.96% and 3.23% with the standard rule. But that lead comes from a few comparisons,
+  above all from one with 83 cases. On the other answers of the same study, this rule was worse: 2.49%
+  and 2.47% against 1.67% and 1.86%. On launches made up from the answers of another project, it was
+  1.94% and 2.36% against 3.33% and 3.01% for two versions of the software, and 0.66% and 0.80% against
+  3.97% and 3.97% for two models. The highest single row had 6.3% on the samples, and 32.0% with the
+  standard rule. In table 6 the highest row had 7.0% with this rule and 7.3% with the standard rule. If
+  the bad launch came later, in rounds 21 to 40, the standard rule was better on average: about 0.8%
+  against 1.8% on the samples, in a run that is not in the repository.
 - **The moments last.** If a good or bad moment mostly stays for the next launches too, waiting hardly
   helps. Each wrong verdict came in 15.4% to 28.1% of the campaigns. The standard rule had 17.9% to
   40.6%.

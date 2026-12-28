@@ -1,15 +1,15 @@
 # Replays of the case-history rule
 
-`arci check-change --rule case-history` is an opt-in and experimental rule. It is made for small losses.
-[Its contract](../../docs/STATISTICS_CASE_HISTORY.md) says how it decides. This folder plays it many
-times and compares it with the standard rule. It uses the same module as ARCI itself, and it needs no
-network and no key.
+`arci check-change --rule case-history` is an opt-in and experimental rule. It is made for losses close
+to the margin. [Its contract](../../docs/STATISTICS_CASE_HISTORY.md) says how it decides. This folder
+plays it many times and compares it with the standard rule. It uses the same module as ARCI itself, and
+it needs no network and no key.
 
 ```bash
 python -m bench.case_history.replay --runs 150
 ```
 
-This prints [all tables](TABLES.md). It takes about half an hour with 2 processes, and `--jobs` sets
+This prints [all tables](TABLES.md). It takes about 45 minutes with 2 processes, and `--jobs` sets
 another number. The draws are fixed, so everybody gets the same page.
 
 ## What it does
@@ -26,33 +26,78 @@ Table 3 uses made-up answers instead. There, the cases of a launch have good and
 In table 4, one launch in the first 20 rounds failed completely, and all its cases were graded as fails.
 
 In table 5, the old launches play both versions, and then the new version is made worse: by rare
-outages, or a little more in every round. There, the margin is the exact mean loss over all 40 rounds,
-so both verdicts are wrong. The last lines of that table are about one launch in the first 20 rounds in
-which only about a fifth of the cases failed.
+outages, or a little more in every round. There, we set the margin to the average loss of all 40 rounds.
+So neither PASS nor BLOCK is right. The last lines of that table are about one launch in the first 20
+rounds in which only about a fifth of the cases failed.
 
 The rule was found and tuned with the samples of the study, and tables 1, 2, 4 and 5 use the same
-samples. Table 6 uses other answers: those of ARCI's own runs in the study. They were not used to choose
-the rule. First, each run is played once, in its real order. Then tables 1 and 2 are made again from
-these answers, for 30 comparisons in both directions.
+samples. Table 6 uses other answers: those of ARCI's own runs in the study. The formula was not chosen
+with them, but their verdicts were the reason to look for a new rule. First, each run is played once, in
+its real order. Then tables 1 and 2 and the last lines of table 5 are made again from these answers, for
+30 comparisons in both directions. Table 1 is also shown for the same 30 with the samples.
+
+Table 7 has launches that we made up from the answers of another project.
+[home-assistant-datasets](https://github.com/allenporter/home-assistant-datasets/tree/b7bf53d94bc0427a64ebca7a37676f32ced37840/reports)
+by Allen Porter (Apache-2.0) asks many models to control a made-up home, and publishes the answers with
+their grades. [other_project.csv](other_project.csv) has the names of the cases and the grades: `P` for
+"Good" and `f` for all else, one letter for each time the case was asked. If the service failed, that
+counts as a fail, as it does there. [A small program](other_project.py) made this file from the reports.
+It takes the sets `assist`, `assist-mini` and `questions`. The fourth set has only 4 cases, and the
+older reports in the archive do not number their trials.
+
+We play all pairs of two kinds. 16 have one model and two versions of the software, with no report of
+that model in between. 470 have two models and the same version. The first kind is closer to how ARCI is
+used. In two of these 16, the service failed for the new version, and the loss was more than 50 points.
+No margin up to 30 points fits them, so the numbers for close margins come from the other 14.
+
+That project asked each case mostly 4, 5 or 10 times, all in a row. So there are no launches that we
+could draw. Also, a case that fails 1 time in 20 mostly looks perfect in so few answers. If we drew them
+again and again, cases would look steadier than they are, and that would flatter this rule. So we first
+estimate how often each case could really pass, from its own answers and from those of all other cases,
+for both sides together. Then we draw pass rates from this estimate, and make up 100 launches with them.
+
+This is the second version of table 7. The first one had only a part of the reports and a random choice
+of the pairs, and it estimated each side on its own. A review showed that this was unfair to the
+standard rule. We knew the results of the first version when we made the second one. The rule itself was
+not changed after we saw the answers.
 
 ## What it shows
 
 All numbers are for at most 40 rounds.
 
-- **It sees smaller losses.** With the margin 3 points away from the real loss, the right verdict came
-  in 94.5% of the campaigns, after 39 launches on average. The standard rule had 82%, after 44 launches.
-  At 2 points it was 74% against 47%.
-- **On answers that were not used to choose it, it does about as well.** With the margin 3 points away,
-  the right verdict came in 91% of the campaigns, and in 71% with the standard rule. At 2 points it was
-  68% against 31%. With the margin at the real loss, a wrong PASS came in 1.3% and a wrong BLOCK in 1.1%
-  on average, and in at most 3.1% for a single row. In the real order, 14 runs had used all of their 20
-  rounds. The standard rule had 2 verdicts there and this rule 5, all of them right.
+- **It decides more often if the loss is close to the margin.** With the margin 3 points away from the
+  real loss, the right verdict came in 94.5% of the campaigns, after 39 launches on average. The
+  standard rule had 82%, after 44 launches. At 2 points it was 74% against 47%.
+- **On other answers of the same study, it does as well.** With the margin 3 points away, the right
+  verdict came in 91.1% of the campaigns, and in 71.0% with the standard rule. At 2 points it was 68.2%
+  against 31.0%. These are 30 comparisons that are harder than the rest, above all for the standard
+  rule. On the samples, the same 30 gave 92.0% against 72.7%, and 66.4% against 31.5%.
+- **In their real order, all verdicts were right.** In the 14 runs in which the standard rule had no
+  verdict before round 20, this rule had 5 and the standard rule 2. In the 37 others the standard rule
+  was done earlier, and this rule had 15 verdicts by then. ARCI ended each run when the standard rule
+  had its verdict, so this is no fair race for either rule. One of the 5 is less sure: without the first
+  10 launches, which gave us the idea for these runs, the loss of `cb0e7dce-haiku-to-luna` is 4.6 to 8.8
+  points ([results of the study](../decafclaw_history/results/TABLES.md)) and no longer clearly above 5.
+- **On launches made up from the answers of another project, it also decides more often.** With the
+  margin 3 points away, it was 97.5% against 82.4% for two versions of the software, and 99.0% against
+  65.4% for two models. At 2 points it was 84.4% against 52.1% for two versions of the software, and
+  92.1% against 37.9% for two models.
+- **The estimate behind these launches helps this rule a little.** We tested it with the samples: with
+  the pass rates of all 30 launches, and with the rates that it gives if it sees only the first 5. At 2
+  points, this rule had 77.7% with the estimate and 75.8% with the known rates, and the standard rule
+  had 48.6% and 48.5%. At 3 points it was 95.5% and 94.7%, and 81.5% and 81.8% with the standard rule.
+  So the estimate looks about 2 points too good for this rule at 2 points, and less than 1 at 3. With
+  other choices of 5 launches, its lead was about 3 points too big with the margin 2 points away, and
+  about 1 with 3 points, in a run that is not in the repository.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. With the margin 10
   points away, it needed 14 launches and the standard rule 8. If nothing had changed, it was 22 against
   17.
-- **With the margin at exactly the real loss,** a wrong PASS came in 0.9% and a wrong BLOCK in 1.2% of
-  the campaigns on average. The limit is 2.5% for each. The highest single row had 1.9% for PASS and
-  2.9% for BLOCK.
+- **It uses more of the allowed error.** With the margin at exactly the real loss, both verdicts are
+  wrong, and the limit is 2.5% for each. A wrong PASS came in 0.86% and a wrong BLOCK in 1.16% of the
+  campaigns on average. The standard rule had 0.38% and 0.40%. The highest single row of this rule had
+  1.9% for PASS and 2.9% for BLOCK. In table 6 the averages were 1.34% and 1.07% against 0.32% and
+  0.27%. There, this rule had three rows above 2.5% for PASS and one for BLOCK, with at most 3.1%. That
+  is within the noise of a single row.
 - **Two rows are a little above the limit for BLOCK.** A longer run with another program played them
   100,000 times each. This run is not in the repository. A wrong BLOCK came in 3.0% for a row with 83
   cases and in 2.7% for a row with 44. The cases of one recorded launch are not fully independent, and
@@ -69,9 +114,14 @@ All numbers are for at most 40 rounds.
   launch of the new version failed.
 - **A launch that failed only in part is not caught so well.** A failed launch of the old version can
   cause a wrong PASS, and one of the new version a wrong BLOCK. Here about a fifth of the cases failed
-  in one of the first 20 rounds. The wrong PASS came in 2.14% of the campaigns on average (standard
-  rule: 2.96%), and the wrong BLOCK in 2.21% (3.23%). The highest single row had 6.3%, and 32.0% with
-  the standard rule.
+  in one of the first 20 rounds. The result depends on the answers. On the samples of the study, this
+  rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new version) against
+  2.96% and 3.23% with the standard rule. But that lead comes from a few comparisons, above all from one
+  with 83 cases. On the other answers of the same study, this rule was worse: 2.49% and 2.47% against
+  1.67% and 1.86%. On launches made up from the answers of another project, it was 1.94% and 2.36%
+  against 3.33% and 3.01% for two versions of the software, and 0.66% and 0.80% against 3.97% and 3.97%
+  for two models. The highest single row had 6.3% on the samples, and 32.0% with the standard rule. In
+  table 6 the highest row had 7.0% with this rule and 7.3% with the standard rule.
 - **If the bad launch comes later, the standard rule is better on average.** In a run that is not in the
   repository, a launch that failed in part in rounds 21 to 40 gave these wrong verdicts in about 1.8% of
   the campaigns, and in about 0.8% with the standard rule. Over all 40 rounds the two were about equal.
@@ -90,10 +140,21 @@ All numbers are for at most 40 rounds.
 ## What it does not show
 
 - The rule was found and tuned on the samples, so the numbers of tables 1, 2, 4 and 5 may look too good.
-  Table 6 has other answers, but to the same cases, from the same project and about the same changes. A
-  check on another project is still missing. It has to come before any release that recommends the rule.
+  Table 6 has other answers, but to the same cases, from the same project and about the same changes.
+- Table 7 has another project, but no whole launches: each case there was asked several times in a row.
+  So it shows nothing about launches that go up or down as a whole. The pairs share models and cases, so
+  they are not separate tests. The 16 pairs with two versions are few, and most of them have the same
+  set of cases. With other pairs, the lead of this rule could easily be 14 points bigger or smaller at 2
+  points, and 10 at 3. We took that from the spread between the pairs, in a run that is not in the
+  repository. The pairs with two models show how the rule does if many cases change. They are not what
+  ARCI is mostly used for.
+- A check with whole launches of another project is still missing. It has to come before any release
+  that recommends the rule.
+- The noise under the tables comes only from the draws. If the models had answered once more, the
+  numbers would move a bit too. In a run that is not in the repository, that was about 2 points at a
+  distance of 2 points, and about 1 point at 3.
 - The 51 comparisons come from one project and share many cases. They are not 51 separate tests.
-- BLOCK is the right verdict in only a few settings: 13 to 18 for a margin 2, 3 or 4 points away, and
-  one for 10 points.
+- In table 1, BLOCK is the right verdict in only a few settings: 13 to 18 for a margin 2, 3 or 4 points
+  away, and one for 10 points.
 - We do not know how strong shared moments, outages and drifts are in practice. Tables 3 to 5 only show
   what they would do. Stronger or weaker ones give other numbers.

@@ -1010,12 +1010,13 @@ chosen before the campaign starts.
 ## Case-history rule
 
 **Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never the
-default, and it is not in 3.14.0. A check on another project is still missing. Read [the numbers so
-far](#the-numbers-so-far) before you rely on it.
+default, and it is not in 3.14.0. ARCI does not recommend it yet, because a check with whole launches of
+another project is still missing. Read [the numbers so far](#the-numbers-so-far) before you rely on it.
 
-This rule is for small losses. In [replays](#the-numbers-so-far) it gave the right verdict more often
-than the standard rule when the real loss was a few points away from the margin. It asks the same
-question: is the mean loss above or below `--margin`? The verdicts and exit codes are the same too.
+This rule is for losses that are close to your margin. In [replays](#the-numbers-so-far) it gave the
+right verdict more often than the standard rule when the real loss was a few points away from it. It
+asks the same question: is the mean loss above or below `--margin`? The verdicts and exit codes are the
+same too.
 
 What it does differently:
 
@@ -1030,11 +1031,13 @@ What it does differently:
 
 Use it when all of these are true:
 
-- **A small loss matters to you.** For example, you allow 5 points and want to see a loss of 8.
+- **A small loss matters to you, and you set `--margin` to the loss that you still allow.** For example,
+  with `--margin 1/20` you allow 5 points, and BLOCK is right for a loss of 8. The default is 10 points.
+  With it, PASS is right for the same loss.
 - **You can pay for up to 81 launches** of your whole test command.
-- **Your setup is steady.** One launch that goes wrong rarely leads to a wrong verdict, but it can cost
-  you the verdict. A service that is bad for an hour, or a model that slowly changes, can easily lead to
-  a wrong one.
+- **Your setup is steady.** One launch that fails completely rarely leads to a wrong verdict, but it can
+  cost you the verdict. A service that is bad for an hour, or a model that slowly changes, can easily
+  lead to a wrong one.
 
 It helps most when each task behaves alike in every round. In the study behind this rule, 73% of the
 tasks never changed in 30 launches of both versions.
@@ -1070,8 +1073,9 @@ continue the campaign. ARCI warns about such a `--max-launches` in the plan.
 ### The numbers so far
 
 The rule was replayed on saved answers from a study of 21 real changes: 51 comparisons with 12 to 83
-tasks, each also with the two versions swapped. The margin was set above or below the real loss. The
-table shows how often the right verdict came, and in brackets the average number of launches:
+tasks, each also with the two versions swapped. We knew the real loss. So we set the margin a few points
+above it, where PASS is right, or below it, where BLOCK is right. The table shows how often the right
+verdict came, and in brackets the average number of launches:
 
 | The margin is | Standard, 20 rounds | Standard, 40 rounds | Case history, 20 rounds | Case history, 40 rounds |
 |---|---:|---:|---:|---:|
@@ -1079,18 +1083,24 @@ table shows how often the right verdict came, and in brackets the average number
 | 3 points away from the loss | 53.3% (31.3) | 81.7% (43.7) | 72.6% (29.6) | 94.5% (39.2) |
 | 4 points away from the loss | 76.9% (25.3) | 95.9% (29.8) | 89.8% (24.1) | 99.4% (28.4) |
 | 10 points away from the loss | 100.0% (8.3) | 100.0% (8.3) | 100.0% (13.5) | 100.0% (13.6) |
-| 5 points, nothing changed | 95.3% (16.7) | 99.8% (17.3) | 96.3% (19.6) | 99.9% (21.7) |
+| Nothing changed, margin 5 points | 95.3% (16.7) | 99.8% (17.3) | 96.3% (19.6) | 99.9% (21.7) |
 
-- **The answers in this table were not fresh.** The rule was chosen with the help of the same answers.
-  So the numbers may look too good, and your own tests can behave differently.
-- **Other answers from the same study** gave a similar picture: with 40 rounds, 91.1% against 71.0% for
-  the standard rule at 3 points, and 68.2% against 31.0% at 2 points. They were not used to choose the
-  rule, but the tasks are the same.
-- **Wrong verdicts.** When the margin is exactly the real loss, PASS and BLOCK are both wrong. With 40
-  rounds, PASS then came in 0.9% of the replays on average and BLOCK in 1.2%. The limit is 2.5% for
-  each. In a longer run, which is not in the repository, two comparisons were a little above the limit
-  for BLOCK, with 3.0% and 2.7%. The tasks of one recorded launch are not fully independent, so the
-  limit has no proof there.
+- **The answers in this table were also used to choose the rule.** So the numbers may look too good, and
+  your own tests can behave differently.
+- **Other answers from the same study** gave the same picture: with 40 rounds, 91.1% against 71.0% for
+  the standard rule at 3 points, and 68.2% against 31.0% at 2 points. These are 30 comparisons that are
+  harder than the rest. With the answers of the table above, the same 30 gave 92.0% against 72.7% at 3
+  points, and 66.4% against 31.5% at 2 points.
+- **Launches made up from the answers of another project** gave 97.5% against 82.4% for two versions of
+  the software, and 99.0% against 65.4% for two models, at 3 points. At 2 points it was 84.4% against
+  52.1% for two versions of the software, and 92.1% against 37.9% for two models. In these launches the
+  tasks do not depend on each other. So this shows nothing about launches that go up or down as a whole.
+- **Wrong verdicts.** PASS says that the loss is below the margin, and BLOCK says that it is above. If
+  the two are equal, both are wrong. This is the hardest case, and the limit is 2.5% for each. With 40
+  rounds, PASS then came in 0.86% of the replays on average and BLOCK in 1.16%. The standard rule had
+  0.38% and 0.40%, so this rule uses more of the allowed 2.5%. In a longer run, which is not in the
+  repository, two comparisons were a little above the limit for BLOCK, with 3.0% and 2.7%. In the saved
+  launches, some tasks failed together. The limit is only proven if each task fails on its own.
 
 The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. When they do not
 hold, wrong verdicts can be much more frequent. The next numbers show some such cases, again with the
@@ -1104,10 +1114,16 @@ margin at the real loss and up to 40 rounds:
   if it happens to the new one, a wrong BLOCK. With the bad launch in the first 20 rounds, that came in
   at most 0.08% of the campaigns, and in 73% with the standard rule. The price: if nothing had changed and one launch of the
   new version failed completely, half of the campaigns ended without a verdict.
-- **One launch that failed in part.** This is not caught so well. If about a fifth of its tasks failed
-  in one of the first 20 rounds, that wrong verdict came in 2.14% (old version) and 2.21% (new version)
-  of the campaigns on average. The standard rule had 2.96% and 3.23%. If the bad launch came later, the
-  standard rule was better on average.
+- **One launch that failed in part.** This is not caught so well. Here about a fifth of the tasks failed
+  in one of the first 20 rounds. The result depends on the answers. On the answers of the table above,
+  this rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new version)
+  against 2.96% and 3.23% with the standard rule. But that lead comes from a few comparisons, above all
+  from one with 83 cases. On the other answers of the same study, this rule was worse: 2.49% and 2.47%
+  against 1.67% and 1.86%. On launches made up from the answers of another project, it was 1.94% and
+  2.36% against 3.33% and 3.01% for two versions of the software, and 0.66% and 0.80% against 3.97% and
+  3.97% for two models. If the bad launch came later, in rounds 21 to 40, the standard rule was better
+  on average: about 0.8% against 1.8% on the answers of the table above, in a run that is not in the
+  repository.
 - **Rare outages.** In this test, each launch of the new version had a chance of 1 in 10 to lose about
   40% of its right answers. A wrong PASS came in 20.86% of the campaigns on average and in 44.3% for the
   worst comparison. The standard rule had 31.11% and 59.0%.
@@ -1238,7 +1254,8 @@ What to do:
 
 ### Options of this rule
 
-- `--margin R` is the allowed mean loss, as with the standard rule. The default is `1/10`.
+- `--margin R` is the allowed mean loss, as with the standard rule. The default is `1/10`, so 10 points.
+  To see smaller losses, set it lower.
 - `--max-rounds K` goes from 6 to 40. The default is 40. Tasks times rounds can be at most 100000.
 - In GitHub Actions, set `rule: case-history`. `margin` and `max-rounds` have the same defaults there.
 - `--plan-only`, `--provenance`, `--pause-after`, `--resume`, `--max-launches`, `--max-minutes`,
