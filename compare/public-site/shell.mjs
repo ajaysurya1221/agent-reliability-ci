@@ -11,7 +11,7 @@ export const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url
 
 // Embedded, so no page asks another server for a font. Both notices stay with the files.
 const face = (family, file, weight) => `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,` +
-  bytes("art/" + file).toString("base64") + `) format("woff2");font-weight:${weight};font-display:swap}\n`;
+  bytes("art/" + file).toString("base64") + `) format("woff2");font-weight:${weight};font-display:block}\n`;
 export const theme = "/* Red Hat Display and Red Hat Mono, SIL Open Font License 1.1: /art/RedHatFont-LICENSE.txt */\n" +
   face("Red Hat Display", "red-hat-display-latin-wght-normal.woff2", "300 900") +
   face("Red Hat Mono", "red-hat-mono-latin-wght-normal.woff2", "300 700") + read("theme.css");
@@ -28,7 +28,7 @@ const link = (href, text, tools, extra = "") => `<a href="${href}"` +
 
 export function header(path) {
   const tools = Object.hasOwn(views, path);
-  const items = [...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
+  const items = [["/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
   const here = path.startsWith("/research/") || path.startsWith("/evidence/") ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
   return `<header class="top inner">
   ${link("/", logo, tools, ' class="brand"')}
@@ -47,11 +47,12 @@ const columns = [
     ["/guides/llm-switching-costs/", "What switching models costs"]
   ]],
   ["Tools", [
-    ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
+    ["/#setup", "Set up a test"], ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
     ["/plan/calculator/", "How many eval runs?"]
   ]],
   ["Research", [
     ["/research/", "All research"],
+    ["/research/#real-changes", "Is ARCI’s answer right?"],
     ["/research/missing-grades/", "When missing grades undo a win"],
     ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
     ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"],
@@ -69,6 +70,7 @@ export function footer(path) {
     `<a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a>`;
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
+    <p class="by">ARCI is a free, open source tool. It tests whether a change made your AI agent worse.</p>
     <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}

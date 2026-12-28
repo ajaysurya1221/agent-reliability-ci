@@ -1,4 +1,5 @@
 // All plotted values and downloadable rows come from the two checked reports.
+import assert from "node:assert/strict";
 import {pluginRuns} from "./plugin-runs.mjs";
 import {paperTitle,route as audit} from "./audit.mjs";
 import {auditViews} from "./audit-views.mjs";
@@ -15,6 +16,22 @@ export const csv = [
   ...runs.flatMap(({id, rounds}) => rounds.map(r =>
     [id,r.round,r.pairs,r.minus,r.zero,r.plus,r.pass,r.block,r.verdict].join(",")))
 ].join("\n") + "\n";
+
+// The study of 21 real changes. The table counts its published verdicts, and the build stops if the text no longer fits.
+const history = "../../bench/decafclaw_history/";
+const checked = (() => {
+  const rows = [["21 prompt changes, Claude Haiku 5.5", 0, 0, 0], ["13 of them again, <span class=\"nw\">GPT-6 Luna</span>", 0, 0, 0],
+    ["4 switches of the model", 0, 0, 0], ["13 switches from Haiku to Luna, added later", 0, 0, 0]];
+  for (const line of read(history + "results/verdicts.csv").trim().split("\n").slice(1)) {
+    const [run, , , verdict] = line.split(","), at = ["PASS", "BLOCK", "INCONCLUSIVE"].indexOf(verdict);
+    if (at < 0 || /-sonnet$/.test(run)) continue; // cut off and made again, or never checked
+    rows[/haiku-to-luna/.test(run) ? 3 : /-to-/.test(run) ? 2 : /-luna/.test(run) ? 1 : 0][at + 1]++;
+  }
+  rows.push(["All", ...[1, 2, 3].map(at => rows.reduce((sum, row) => sum + row[at], 0))]);
+  assert.deepEqual(rows.map(row => row.slice(1)), [[20, 0, 1], [10, 0, 3], [3, 0, 1], [0, 6, 7], [33, 6, 12]]);
+  assert(read(history + "README.md").includes("none of the 39 verdicts that we could check was wrong"));
+  return rows;
+})();
 
 // The small home plot uses only recorded rounds. The full view also shows the unused budget.
 function trend(rounds, key, horizon, width, height) {
@@ -33,7 +50,7 @@ function rows({id, rounds}, index) {
 
 export function researchPage(submissions) {
   const title = "AI agent regression testing research and recorded runs | ARCI";
-  const description = "Explore 72 Terminal-Bench submissions, replay two Claude Code edits round by round and examine the evidence behind ARCI’s release checks.";
+  const description = "See how ARCI answered on 21 real changes to an AI agent, explore 72 Terminal-Bench submissions and replay two recorded tests round by round.";
   const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js");
   const hash = digest(script);
   const first = runs[0].rounds;
@@ -66,6 +83,7 @@ ${header("/research/")}
 <div class="band">
 <div>
 <h1>How reliable are AI agent tests?</h1>
+<p>These are the studies behind ARCI, a free, open source tool that tests whether a change made an AI agent worse.</p>
 <p>How often does the same agent get a different grade on the same task? We compared the graded attempts at each task two at a time. In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in <strong>14.58%</strong> of these pairs.</p>
 <p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.14.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
@@ -80,6 +98,7 @@ ${auditViews(submissions).histogram()}
 </figure>
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
+<a href="#real-changes">Real changes</a>
 <a href="#missing">Missing grades</a>
 <a href="#recording">Replay a check</a>
 <a href="#method">The stopping rule</a>
@@ -87,6 +106,18 @@ ${auditViews(submissions).histogram()}
 <a href="#simulations">Simulations</a>
 <a href="#run-local">Try it locally</a>
 </div>
+<section class="detail" id="real-changes">
+<div><h2>Is ARCI’s answer right?</h2><p class="kind">Check on real changes</p></div>
+<div><p>decafclaw is an open source agent from another project. From April to December 2026, the main text of its prompt changed 21 times. We asked ARCI about each change, with a limit of 5 points. PASS means ship, BLOCK means stop, and undecided means that ARCI could not tell. We asked about 13 of them again with a second model, and about 17 switches where only the model changed. To measure the real loss, both versions also did every task 30 more times.</p>
+<table><thead><tr><th scope="col">Comparisons</th><th scope="col">PASS</th><th scope="col">BLOCK</th><th scope="col">Undecided</th></tr></thead>
+<tbody>${checked.map(([name, ...counts]) => `<tr><th scope="row">${name}</th>${counts.map(n => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<p><strong>None of the 39 verdicts was wrong.</strong> That is no proof of ARCI’s error limit. The 33 PASSes were easy: the loss was less than 2.5 points each time. All 6 BLOCKs come from a part that we added after the first results.</p>
+<p>Undecided does not mean harmless. In 12 of the 13 switches from Haiku to Luna, the loss was 5 points or more. ARCI stopped 6 of them and could not decide on the other 6. Two of those lost much more than the limit: 10.6 points in a test with 12 tasks, and 9.1 points in a test with 39 tasks. To see such a loss, a test needs more tasks or more rounds.</p>
+<p>This is one project and four models, and the test looks only at the first tool that the agent picks. The 21 changes build on each other, so they are not 21 separate examples. Seven more comparisons with Claude Sonnet 5.6 ended in PASS. Nothing checked them, so the table leaves them out.</p>
+<p>In this study, one comparison with a small model and at most 20 rounds costs up to about $2.50. Here a task is only one call, and the provider keeps the long prompt between calls. A test of your own agent can cost much more. <a href="${repo}/blob/main/bench/decafclaw_history/README.md#the-results">The plan, all results and what went wrong</a></p>
+<p>Two earlier trials, on <a href="${repo}/blob/main/bench/hermes_trial/README.md#the-real-runs">hermes-agent</a> and <a href="${repo}/blob/main/bench/decafclaw_trial/README.md#the-real-run">decafclaw</a>, also ended in PASS. There nobody knew the real loss.</p>
+</div></section>
+
 <section class="detail" id="missing">
 <div><h2>Can missing grades undo a win?</h2><p class="kind">Count of public results</p></div>
 <div><p>Some runs crash and never get a grade. We compared 64 of the Terminal-Bench submissions with each other, 2,016 pairs in all. Just 2.3% of the runs we counted had no grade. Leave those runs out, and 1,330 pairs have a clear winner. In <strong>146 of them, 1&nbsp;in&nbsp;9</strong>, the missing grades could undo the win: the lead would no longer be clear. Three submissions hold almost half of the gaps. Without them it is 1&nbsp;in&nbsp;15.</p>
@@ -101,10 +132,15 @@ ${auditViews(submissions).histogram()}
 <p><a href="${repo}/blob/main/docs/results/compare-check.md">Every table, and the limits we set before the test</a> · <a href="/compare/">Compare your own results</a></p>
 </div></section>
 
+<section class="detail" id="coverage">
+<div><h2>Why did a score rise by 37?</h2><p class="kind">Case study</p></div>
+<div><p>A newer OpenHands run resolved 37 more issues on SWE-bench Verified than an older one. On the issues that both runs handed in, each resolved 371. <a href="/case-studies/evaluation-coverage/">Reproduce the comparison from the two reports</a>.</p></div>
+</section>
+
 <section id="recording" aria-labelledby="recording-title">
 <div class="recording-head">
 <h2 id="recording-title">When should testing stop?</h2>
-<p>In a separate experiment, we tested two edits to a Claude Code plugin. Each round put both versions through the same six tasks.<span id="replayHint" hidden> Pick an edit and press Play to follow the evidence.</span></p>
+<p>In a separate experiment, we tested two edits to a Claude Code plugin. Each round put both versions through the same six tasks. BLOCK is ARCI’s word for stop, PASS for ship.<span id="replayHint" hidden> Pick an edit and press Play to follow the evidence.</span></p>
 </div>
 <noscript><p>The chart shows the first run. Both sets of scores are in the tables below.</p></noscript>
 <div class="choices" role="group" aria-label="Recorded plugin edit" hidden>
@@ -150,10 +186,8 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 </section>
 
 <section class="detail" id="edits">
-<div><h2>What changed?</h2><p class="kind">Field notes</p></div>
+<div><h2>The two edits</h2><p class="kind">Field notes</p></div>
 <div>
-<h3>Submission coverage</h3>
-<p>OpenHands resolved 37 more issues on SWE-bench Verified. Each run resolved 371 on the shared set. <a href="/case-studies/evaluation-coverage/">Reproduce the comparison from the two reports</a>.</p>
 <h3>One instruction removed</h3>
 <p>The plugin explains CI verdicts. The edit removed the instruction for explaining INCONCLUSIVE. On each of the two affected tasks the original passed 11 times and the edit passed zero. Across the six tasks, passes fell from 64 of 66 to 43 of 66.</p>
 <h3>A word limit added</h3>
@@ -172,28 +206,27 @@ ${runs.map(rows).join("")}
 </div></section>
 
 <section class="detail" id="trials">
-<div><h2>What did two suites detect?</h2><p class="kind">Registered study</p></div>
+<div><h2>Can 96 tasks catch a five-point drop?</h2><p class="kind">Registered study</p></div>
 <div>
-<p>Gate-2 collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison we resampled the results of two baseline models. With a five-point drop planted, how often did the opt-in interval rule say BLOCK within five rounds? It blocks once the drop is clearly above two points. The draws reuse the same collected rounds, so they are not independent.</p>
+<p>We collected fresh results on 96 agent tasks and 500 tool-calling tasks. For this comparison we resampled the results of two baseline models. With a five-point drop planted, how often did the opt-in interval rule say BLOCK within five rounds? It blocks once the drop is clearly above two points. The draws reuse the same collected rounds, so they are not independent.</p>
 <div class="bars" aria-label="BLOCK decisions out of 400 draws for each suite size">
 ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="width:${count/4}%"></i></span><strong>${count} / 400</strong></div>`).join("")}</div>
 <p>The smaller suite caught the drop in only about one draw in five. The suites differ in content as well as size, so the gap cannot be attributed to size alone.</p>
-<p><a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2.md">Registration 1</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2-part-2.md">Registration 2</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 results</a> · <a href="${tag}/docs/STUDIES.md">Study archive</a></p>
+<p><a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2.md">Registration 1</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/PREREGISTRATION-gate-2-part-2.md">Registration 2</a> · <a href="${repo}/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Results</a> · <a href="${repo}/blob/main/docs/STUDIES.md">Study archive</a></p>
 </div></section>
 
 <section class="detail" id="simulations">
 <div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
-<div><p>Across 345,600 simulated campaigns in 24 settings, the experimental Bellman rule made the correct decision 43.32% of the time. K10, the check of the agentstats package with ten runs per version, did so 42.33% of the time. These rates count inconclusive runs in the denominator. Mean launches were 19.37 and 20.</p>
-<p>At <strong>0.75× the margin</strong>, Bellman trailed 27.89% to 30.09% and averaged 20.70 launches to K10’s 20. In a separate development study, K10 with fitted thresholds missed its error targets. The confirmation study and an independent check on real agents have not been done.</p>
-<p>Bellman averaged over 20 launches in 11 settings. A separate experimental ledger caps any <em>K</em> consecutive admitted campaigns at <strong>20K + 60</strong> outer command launches on one trusted, persistent POSIX runner with serialized campaigns. It counts failed attempts. It cannot cap model calls or dollars inside a command.</p>
-<p>ARCI 3.14.0 includes the experimental ledger as an option for <code>check-change</code>. The <a href="${repo}/blob/v3.14.0/docs/recipes/low-disagreement-shadow.md">Bellman shadow</a> is for synthetic rehearsal. Live use remains on hold. The default decision rule is unchanged.</p>
-<p><a href="${repo}/blob/v3.14.0/docs/recipes/launch-ledger.md#what-gets-charged">Launch accounting</a> · <a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
+<div><p>When two versions almost always get the same grade, only a few tasks can tell them apart. In 345,600 simulated tests we compared an experimental ARCI rule, called Bellman, with the check of the agentstats package with ten runs per version, called K10. Bellman gave the correct answer in 43.32% of them and K10 in 42.33%. A test that ends without an answer does not count as correct. On average, Bellman launched the test command 19.37 times and K10 20 times.</p>
+<p>When the true drop was three quarters of the limit, K10 was ahead, with 30.09% to 27.89%, and Bellman needed more launches, 20.70 on average.</p>
+<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.14.0 has the rule only for <a href="${repo}/blob/v3.14.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
+<p><a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
 </section>
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. Expect BLOCK and exit code 1. No model calls are needed.</p>
-<pre>pip install agent-reliability-ci==3.14.0
+<pre tabindex="0">pip install agent-reliability-ci==3.14.0
 arci check-change --example</pre>
 <p><a href="https://pypi.org/project/agent-reliability-ci/3.14.0/">Python package</a> · <a href="${repo}/tree/v3.14.0">Release source</a> · <a href="${repo}/blob/v3.14.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>

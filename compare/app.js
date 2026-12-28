@@ -363,6 +363,9 @@
   $("round").onchange = () => showRound($("round").selectedIndex);
   $("earlier").onclick = () => showRound($("round").selectedIndex - 1);
   $("later").onclick = () => showRound($("round").selectedIndex + 1);
+  // A button that switches itself off hands the keyboard focus to its partner.
+  for (const [id, next] of Object.entries({prev: "next", next: "prev", earlier: "later", later: "earlier", invSelect: "invClear", invClear: "invSelect"}))
+    $(id).addEventListener("click", () => { if ($(id).disabled) $(next).focus({preventScroll: true}); });
 
   function renderRecord(r) {
     set("recordType", r.descriptive ? "Descriptive · Rule chosen after the runs · No error bound" : "Imported verdict · Unverified");
@@ -554,11 +557,17 @@
         activate(opened.comparison, null, true, true, opened.answer);
       }
       $("importer").close();
-      $("main").focus({preventScroll: true});
+      $(single ? "recordTitle" : "opinion").focus({preventScroll: true}); // the answer, which a screen reader then says
     } catch (error) {
-      if (ticket === pending) set("importError", error.message);
+      const xml = ["oldFile", "newFile"].some(id => /\.xml$/i.test($(id).files[0]?.name || ""));
+      if (ticket === pending) set("importError", xml
+        ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
+        : error.message);
     } finally {
-      if (ticket === pending) $("openFile").disabled = false;
+      if (ticket === pending) {
+        $("openFile").disabled = false;
+        if ($("importer").open && !$("importer").contains(document.activeElement)) $("openFile").focus();
+      }
     }
   };
   ArciOnboarding.init();

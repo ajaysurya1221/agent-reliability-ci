@@ -93,7 +93,7 @@ h1 {
   font-size: clamp(28px, 3.3vw, 60px);
   font-weight: 600;
   letter-spacing: -0.045em;
-  opacity: 0.6;
+  opacity: 0.65;
   transition: opacity 0.35s;
 }
 .word.on {
@@ -329,6 +329,12 @@ section {
   font-size: clamp(19px, 1.5vw, 24px);
   line-height: 1.46;
   max-width: 30em;
+}
+/* The focus ring is dark, so it needs another colour on the dark panels. */
+.night,
+.demo > div:not(.seen),
+.cmd {
+  --ring: #fff;
 }
 .night {
   background: var(--deep) radial-gradient(90% 120% at 22% 62%, #103b4c 0, #0a2836 38%, var(--deep) 78%);
@@ -767,7 +773,7 @@ section {
   background: var(--deep);
   color: #e8f1f4;
   border-radius: 28px;
-  padding: 28px 0 24px;
+  padding: 22px 0 24px;
   display: flex;
   flex-direction: column;
 }
@@ -776,7 +782,7 @@ section {
   background: linear-gradient(to left, var(--deep) 40%, #0000) right / 60px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll;
   font: 500 15px/2 var(--mono);
   overflow-x: auto;
-  padding: 0 clamp(22px, 2.2vw, 36px) 10px;
+  padding: 6px clamp(22px, 2.2vw, 36px) 10px; /* room for the focus ring */
   scrollbar-color: #ffffff40 #0000;
   scrollbar-width: thin;
 }
@@ -960,10 +966,12 @@ code {
     white-space: nowrap;
   }
 }
-@media (max-width: 1179px) {
+@media (max-width: 699px) {
   .top li:nth-child(-n + 2) {
     display: none;
   }
+}
+@media (max-width: 1179px) {
   .hero {
     height: auto;
     padding: 106px 0 0;
@@ -1005,6 +1013,9 @@ code {
   }
   .night {
     margin-top: 56px;
+  }
+  .three canvas {
+    max-width: 420px;
   }
   .dock {
     position: relative;
@@ -1331,4 +1342,20 @@ code {
   h3 {
     break-after: avoid;
   }
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .dock {
+    margin-top: -28px;
+  }
+}
+/* With a forced palette the drawings keep their own colours on white. The controls take the reader's. */
+@media (forced-colors: active) {
+  .stage, .pane, .three canvas { forced-color-adjust: none; --ink: #0a2230; --ship: #007a66; --stop: #c62a3c; }
+  .dots button::before, .runs li::before, .runs li::after, .wins-key span::before, input[type="range"] { forced-color-adjust: none; }
+  .dots button[aria-pressed="true"]::before { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 4px; }
+  .runs li::before { box-shadow: none; }
+  input[type="range"]::-webkit-slider-thumb { background: Canvas; box-shadow: 0 0 0 3px CanvasText inset; }
+  input[type="range"]::-moz-range-thumb { background: Canvas; border-color: CanvasText; }
+  .fill :is(input, select) { border-bottom: 2px solid; }
+  .dock { background: Canvas; border: 1px solid; }
 }

@@ -100,11 +100,11 @@ ${sources}
 <li>Save the <a href="${april.url}">April report</a> as <code>april.json</code> and the <a href="${june.url}">June report</a> as <code>june.json</code>. The two downloads have the same original filename.</li>
 <li>Download <a href="recount.py" download>recount.py</a> into the same folder. Review the script, then run it with Python 3.11 or newer. It works offline with the standard library.</li>
 </ol>
-<pre><code>python recount.py april.json june.json --out rebuilt.csv</code></pre>
+<pre tabindex="0"><code>python recount.py april.json june.json --out rebuilt.csv</code></pre>
 <p>The script checks the file hashes, verifies both ID sets and counts outcomes by issue ID. It prints a summary and writes a new file. Its SHA-256 must match <code>coverage.csv</code> in the <a href="manifest.json" download>source manifest</a>. Omit <code>--out rebuilt.csv</code> to print only the summary.</p>
 <details class="study-errors"><summary>Optional check · What did the April error log show?</summary>
 <p>The two reports show zero explicit errors. The separate <a href="${archive.url}">April archive (365 MB)</a> contains <code>output_errors.jsonl</code>. Its 144 records cover the same 48 issue IDs. Each record reports a missing agent server image and an empty history. Repeated records do not establish separate attempts.</p>
-<pre><code>python recount.py april.json june.json --archive results.tar.gz</code></pre>
+<pre tabindex="0"><code>python recount.py april.json june.json --archive results.tar.gz</code></pre>
 <p>The script checks the archive and member hashes, then reads the records without unpacking them to disk. Without the archive, the summary shows <code>archive</code> as <code>null</code>.</p></details>
 <h2>What to check in your own evaluations</h2>
 <p>Keep the full task list. Compare submission and completion counts, then inspect gains and losses on shared tasks. Report all three alongside the headline score. A missing result and a failed attempt answer different questions.</p>
