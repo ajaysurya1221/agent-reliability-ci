@@ -5,9 +5,9 @@ run failed one of its own conditions. The second form was written after that and
 run. [The first trial run](#the-first-trial-run) says what we saw and what we changed. After the second
 trial run and before the main run, we added its result, the program that counts, and a few details of
 how it counts. Faults in that program are only fixed as long as nobody has looked at the passes of the
-main run. A review found some while the main run was recorded, and [the last
-part](#what-changed-during-the-main-run) names the changes to this plan. Any later change is named there
-too.
+main run. A review found some while the main run was recorded, and [one
+part](#what-changed-during-the-main-run) names the changes to this plan. [The last
+part](#what-changed-after-the-result) names what we changed after we had seen the result.
 
 ## The question
 
@@ -196,3 +196,21 @@ All of this was changed before anybody looked at a pass or a fail of the main ru
 - The number of cases in the main run, the numbers of missing answers, the sentence about the second
   test, the sixth difference of the call and two entries in the table of the changes were added or
   corrected.
+
+## What changed after the result
+
+Two independent reviews counted the result again with their own programs, and all numbers were right.
+But they found that the page said too much in some places. No draw, no table and none of the planned
+numbers changed. These things are new:
+
+- Point 3 used to say that all versions had good and bad times in the same rounds. The planned test gave
+  0.0490, just under its limit of 5%. But 10,000 shuffles are too few so close to the limit. With
+  1,000,000 shuffles it is 0.0546. So this does not count as found, and the answer to point 3 is no. The
+  page shows both numbers.
+- The yes to point 1 now says for which launches it holds.
+- The page says how much less 5 rounds in a row vary in these launches. It is 28%, and not about a tenth
+  as this plan said. So the numbers for blocks look better than they should.
+- The page shows the noise under tables 1 and 2, the lead for the real changes alone, and the launches
+  10 points away from the loss.
+- The page says that most fails are answers without a tool, that the numbers are no grade for the
+  project, and what the change after the first trial run did.

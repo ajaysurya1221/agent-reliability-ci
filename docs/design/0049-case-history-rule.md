@@ -90,8 +90,9 @@ before the first call. With both launches of a round drawn together, the right v
 loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0.29% and 0.58% with the
 standard rule ([all tables](../../bench/case_history/miro/TABLES.md)).
 
-By the plan, the rule is within its limit there and it helps. The third question of the plan is answered
-only in part: these launches hardly went up and down together. So the rule stays experimental.
+By the plan, the rule is within its limit there and it helps. But we could not see that these launches
+go up and down as a whole, so this check says nothing about such times. That is why the rule stays
+experimental.
 
 We tested the estimate with the samples of the study. We made up launches with the pass rates of all 30
 recorded launches, and with the rates that it gives if it sees only the first 5. At 2 points, this rule

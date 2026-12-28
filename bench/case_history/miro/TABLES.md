@@ -5,19 +5,30 @@
 8 versions of miro-mcp-server with 106 cases and 40 rounds. [The plan](PLAN.md) says what was run,
 what is counted and how we read it.
 
+In 37% of the answers the model used no tool, and these are 82% of all fails. So the losses here
+mostly show how often it used a tool at all. They are not a grade for the project: the model gets
+the tools without their parameters, and only its first answer counts. We did not keep the texts of
+the answers, so we do not know why it used no tool.
+
 ## How we read it
 
-1. **Is it safe?** Yes. The highest mean of a wrong verdict of the case-history rule is 1.47%, drawn
-as rounds and drawn apart. In blocks it is 0.72%. We could not see good and bad times that last.
-Blocks vary a little less than single rounds, so a low number there does not show that the rule is
+1. **Is it safe?** Yes, for launches like these, which hardly went up or down as a whole. The
+highest mean of a wrong verdict of the case-history rule is 1.47%, drawn as rounds and drawn apart.
+In blocks it is 0.72%. We could not see good and bad times that last. In these launches, 5 rounds in
+a row vary 28% less than 5 single ones. So a low number in blocks does not show that the rule is
 safe if such times last.
 2. **Does it help?** Yes. 2 points away from the loss, drawn as rounds, the right verdict came in
 85.3% of the campaigns, and with the standard rule in 36.4%. The lead is smallest without `813af75`,
 with 46.1 points. The highest mean of a wrong verdict is 1.41%, and 0.58% with the standard rule.
-3. **Did we test what we wanted?** Only in part. All versions had good and bad times in the same
-rounds. But this was too weak to show in the spread of single launches. So it is still open what the
-rule does with strong ups and downs. The shares of the shuffles that are at least as extreme as the
-real launches: 0.1467 (as a whole), 0.0490 (shared), 0.7948 (lasting).
+For the real changes that can be played here (B, C, D), the lead is 33.7 points. The lead is there
+only if the loss is close to the margin. 10 points away, the case-history rule needed 13.1 launches
+on average and the standard rule 5.2.
+3. **Did we test what we wanted?** No. We could not see that launches go up and down as a whole
+here. So it is still open what the rule does if they do. The shares of the shuffles that are at
+least as extreme as the real launches: 0.1467 (as a whole), 0.0490 (shared), 0.7948 (lasting),
+0.0546 (shared, with more shuffles). With the planned 10,000 shuffles, the shared test is on the
+other side of its limit of 5%. 1,000,000 shuffles are more exact, so they count. We added them after
+we had seen the first number.
 
 ## 1. Right verdicts
 
@@ -48,7 +59,8 @@ real launches: 0.1467 (as a whole), 0.0490 (shared), 0.7948 (lasting).
 | apart | 10 points above it, so PASS is right | 16 | 100.0% (4.9) | 100.0% (13.1) | 100.0% (5.6) |
 | apart | 10 points below it, so BLOCK is right | 16 | 100.0% (5.5) | 100.0% (13.2) | 100.0% (6.2) |
 
-The launches on average are in brackets. Each setting was played 100 times.
+The launches on average are in brackets. Each setting was played 100 times. The noise (two standard
+errors) is at most 2.3 points and 1.1 launches.
 
 ## 2. Wrong verdicts, with the margin at the recorded loss
 
@@ -60,12 +72,13 @@ The launches on average are in brackets. Each setting was played 100 times.
 | apart | Standard, 40 rounds | 19 | 0.47% | 3.0% (813af75 and 7fccc56) | 0.50% | 1.5% (813af75 and 7fccc56) |
 | apart | Case history, 40 rounds | 19 | 1.25% | 3.0% (d806f12 and 1aa8b05) | 1.47% | 2.5% (9cabead and 813af75) |
 | apart | Case history, 40 rounds, no waiting | 19 | 1.96% | 5.2% (d806f12 and 1aa8b05) | 2.21% | 4.2% (813af75 and 7fccc56) |
-| blocks | Standard, 40 rounds | 19 | 0.00% | 0.0% (d806f12 and 9cabead) | 0.04% | 0.2% (9cabead and 813af75) |
+| blocks | Standard, 40 rounds | 19 | 0.00% | 0.0% | 0.04% | 0.2% (9cabead and 813af75) |
 | blocks | Case history, 40 rounds | 19 | 0.43% | 2.5% (1aa8b05 and 813af75) | 0.72% | 3.8% (1aa8b05 and 813af75) |
 | blocks | Case history, 40 rounds, no waiting | 19 | 0.54% | 3.0% (1aa8b05 and 813af75) | 0.80% | 4.2% (9cabead and 813af75) |
 
-Each row was played 400 times. So a single row at the limit of 2.5% has a noise of about 1.6 points
-(two standard errors).
+Each row was played 400 times. The noise (two standard errors) of a mean is at most 0.34 points. A
+single row at the limit of 2.5% has about 1.6 points, so with other draws another pair can be the
+highest one.
 
 ## 3. The real changes
 
@@ -119,3 +132,7 @@ right or wrong together.
 
 A spread of 1 is what cases on their own would give. A higher number means that cases of a launch go
 right or wrong together.
+
+In the first trial run the model had to pick a tool, and its answers hardly ever changed. In the
+second one and in the main run it could also answer without one. Most of the noise here comes from
+that.

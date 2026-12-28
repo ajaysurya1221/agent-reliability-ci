@@ -20,7 +20,7 @@ from functools import partial
 from itertools import combinations, pairwise
 from pathlib import Path
 from random import Random
-from statistics import fmean, stdev
+from statistics import fmean, pvariance, stdev
 from textwrap import fill
 
 from arci.change_case_history import build_rule
@@ -40,6 +40,7 @@ from bench.case_history.replay import (
     allowed,
     launches,
     longer_standard_rule,
+    noise,
     play,
     said,
     whole_launches,
@@ -56,6 +57,8 @@ CHANGES = {
 }
 RUNS, HARD_RUNS = 100, 400  # campaigns for each setting of table 1 and for each row of table 2
 SHUFFLES = 10_000
+# Added after the result, because the planned number was too close to the limit of a test.
+MORE_SHUFFLES = 1_000_000
 BLOCK = 5  # rounds in a row
 LIMIT = Fraction(1, 40)
 ENOUGH = 10  # pairs in table 2
@@ -177,6 +180,14 @@ def wrong_share(rule: str, verdict: str, played: Played) -> dict[Pair, Fraction]
     return by_pair(played, lambda _, ends: average(said(ends[rule], verdict)))
 
 
+def two_errors(played: Played, each: Callable[[Setting, Ends], Sequence[int]]) -> float:
+    """Two standard errors of the mean over the settings of a pair and then over the pairs."""
+    found: dict[Pair, list[Sequence[int]]] = {}
+    for setting, ends in played:
+        found.setdefault(setting.pair, []).append(each(setting, ends))
+    return math.hypot(*map(noise, found.values())) / len(found)
+
+
 # ---- the tables --------------------------------------------------------------------------------
 
 
@@ -185,6 +196,7 @@ def right_table(played: Played) -> list[str]:
         f"| Drawn | The margin is | Pairs | {' | '.join(RULES)} |",
         "|---|---|---:|---:|---:|---:|",
     ]
+    errors: list[tuple[float, float]] = []
     for way in ("rounds", "apart"):
         for distance in DISTANCES:
             for what, right in (
@@ -200,12 +212,21 @@ def right_table(played: Played) -> list[str]:
                     share = right_share(rule, found).values()
                     cost = by_pair(found, lambda _, e, r=rule: average(launches(e[r]))).values()
                     shown.append(f"{float(average(share)):.1%} ({float(average(cost)):.1f})")
+                    errors.append(
+                        (
+                            two_errors(found, lambda s, e, r=rule: said(e[r], s.right)),
+                            two_errors(found, lambda _, e, r=rule: launches(e[r])),
+                        )
+                    )
                 pairs = len({s.pair for s, _ in found})
                 lines.append(f"| {way} | {what} | {pairs} | {' | '.join(shown)} |")
+    shares, costs = zip(*errors, strict=True)
     return [
         *lines,
         "",
-        f"The launches on average are in brackets. Each setting was played {RUNS} times.",
+        f"The launches on average are in brackets. Each setting was played {RUNS} times. The noise "
+        f"(two standard errors) is at most {100 * max(shares):.1f} points and {max(costs):.1f} "
+        "launches.",
     ]
 
 
@@ -214,6 +235,7 @@ def wrong_table(played: Played) -> list[str]:
         "| Drawn | Rule | Pairs | Wrong PASS | Highest | Wrong BLOCK | Highest |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
+    errors: list[float] = []
     for way in WAYS:
         found = at(played, way, 0)
         for rule in RULES:
@@ -224,8 +246,9 @@ def wrong_table(played: Played) -> list[str]:
                     share, pair = max((share, pair) for pair, share in each.items())
                     shown += [
                         f"{float(average(each.values())):.2%}",
-                        f"{float(share):.1%} ({' and '.join(pair)})",
+                        f"{float(share):.1%}" + (f" ({' and '.join(pair)})" if share else ""),
                     ]
+                    errors.append(two_errors(found, lambda _, e, r=rule, v=verdict: said(e[r], v)))
             if shown:
                 pairs = len({s.pair for s, _ in found})
                 lines.append(f"| {way} | {rule} | {pairs} | {' | '.join(shown)} |")
@@ -233,8 +256,9 @@ def wrong_table(played: Played) -> list[str]:
     return [
         *lines,
         "",
-        f"Each row was played {HARD_RUNS} times. So a single row at the limit of 2.5% has a noise "
-        f"of about {100 * one:.1f} points (two standard errors).",
+        f"Each row was played {HARD_RUNS} times. The noise (two standard errors) of a mean is at "
+        f"most {100 * max(errors):.2f} points. A single row at the limit of 2.5% has about "
+        f"{100 * one:.1f} points, so with other draws another pair can be the highest one.",
     ]
 
 
@@ -374,7 +398,7 @@ def whole_test(data: Data) -> float:
     return share_above(real, shuffled)
 
 
-def shared_test(data: Data) -> float:
+def shared_test(data: Data, shuffles: int = 0) -> float:
     """Shuffles the launches of each version, and looks at the passes of all versions in a round."""
     chance = Random(2)
     each = [per_launch(grades) for grades in data.values()]
@@ -383,7 +407,7 @@ def shared_test(data: Data) -> float:
         return sum(sum(passes) ** 2 for passes in zip(*each, strict=True))
 
     real, shuffled = squares(), list[int]()
-    for _ in range(SHUFFLES):
+    for _ in range(shuffles or SHUFFLES):
         for passes in each:
             chance.shuffle(passes)
         shuffled.append(squares())
@@ -409,7 +433,16 @@ def lasting_test(data: Data) -> float:
     return share_above(real, shuffled)
 
 
-TESTS = {"as a whole": whole_test, "shared": shared_test, "lasting": lasting_test}
+def more_shared_test(data: Data) -> float:
+    return shared_test(data, MORE_SHUFFLES)
+
+
+TESTS = {
+    "as a whole": whole_test,
+    "shared": shared_test,
+    "lasting": lasting_test,
+    "shared, with more shuffles": more_shared_test,
+}
 
 
 def launches_table(data: Data, missing: Missing | None = None) -> list[str]:
@@ -447,6 +480,33 @@ def launches_table(data: Data, missing: Missing | None = None) -> list[str]:
 # ---- how we read it ----------------------------------------------------------------------------
 
 
+def tied(data: Data, pairs: Collection[Pair]) -> float:
+    """How much 5 rounds in a row vary, as a share of 5 single rounds. 1 is no difference."""
+    shares: list[float] = []
+    for old, new in pairs:
+        both = zip(per_launch(data[old]), per_launch(data[new]), strict=True)
+        lost = [before - after for before, after in both]
+        single = pvariance(lost)
+        if single:
+            rounds = range(len(lost))
+            sums = [sum(lost[(at + n) % len(lost)] for n in range(BLOCK)) for at in rounds]
+            shares.append(pvariance(sums) / (BLOCK * single))
+    return fmean(shares) if shares else 1
+
+
+def without_a_tool(data: Data, missing: Missing) -> str:
+    """What right and wrong mostly mean here."""
+    answers = "".join(letters for grades in data.values() for letters in grades.values())
+    none = sum(number for _, number in missing.values())
+    return (
+        f"In {none / len(answers):.0%} of the answers the model used no tool, and these are "
+        f"{none / answers.count('f'):.0%} of all fails. So the losses here mostly show how often "
+        "it used a tool at all. They are not a grade for the project: the model gets the tools "
+        "without their parameters, and only its first answer counts. We did not keep the texts "
+        "of the answers, so we do not know why it used no tool."
+    )
+
+
 def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str]:
     """The three points of PLAN.md, in its words."""
     wrong = {
@@ -455,14 +515,20 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         for way in WAYS
         for verdict in ("PASS", "BLOCK")
     }
-    pairs = len({s.pair for s, _ in at(played, "rounds", 0)})
+    hard = {s.pair for s, _ in at(played, "rounds", 0)}
+    pairs = len(hard)
     normal = max(wrong[HISTORY, way, v] for way in ("rounds", "apart") for v in ("PASS", "BLOCK"))
     blocks = max(wrong[HISTORY, "blocks", v] for v in ("PASS", "BLOCK"))
     if pairs < ENOUGH:
         safe = f"open, because table 2 has only {pairs} pairs"
     else:
         safe = "yes" if normal <= LIMIT else "no"
-    lasting = tests["lasting"] <= 0.05
+    whole, shared, lasting = (
+        tests[name] <= 0.05 for name in ("as a whole", "shared, with more shuffles", "lasting")
+    )
+    if safe == "yes" and not (whole or shared or lasting):
+        safe += ", for launches like these, which hardly went up or down as a whole"
+    less = 1 - tied(data, hard)
     over_there = ", so there it is over the limit" if blocks > LIMIT else ""
     first = " ".join(
         [
@@ -472,8 +538,9 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
             "Good and bad times lasted here, and the rule makes no promise for such times."
             if lasting
             else "We could not see good and bad times that last.",
-            "Blocks vary a little less than single rounds, so a low number there does not show "
-            "that the rule is safe if such times last.",
+            f"In these launches, 5 rounds in a row vary {abs(less):.0%} "
+            f"{'less' if less >= 0 else 'more'} than 5 single ones. So a low number in blocks does "
+            "not show that the rule is safe if such times last.",
         ]
     )
 
@@ -507,17 +574,34 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         f"highest mean of a wrong verdict is {float(most[HISTORY]):.2%}, and "
         f"{float(most[STANDARD]):.2%} with the standard rule."
     )
+    real = {pair: name for name, pair in CHANGES.items() if pair in {s.pair for s, _ in near}}
+    if real:
+        points = 100 * float(lead([(s, e) for s, e in near if s.pair in real]))
+        second += (
+            f" For the real changes that can be played here ({', '.join(sorted(real.values()))}), "
+            f"the lead is {points:.1f} points."
+        )
+    if far := at(played, "rounds", DISTANCES[-1]):
+        cost = [
+            float(average(by_pair(far, lambda _, e, r=rule: average(launches(e[r]))).values()))
+            for rule in (HISTORY, STANDARD)
+        ]
+        second += (
+            f" The lead is there only if the loss is close to the margin. {DISTANCES[-1]} points "
+            f"away, the case-history rule needed {cost[0]:.1f} launches on average and the "
+            f"standard rule {cost[1]:.1f}."
+        )
 
-    if tests["as a whole"] <= 0.05:
+    if whole:
         spreads = [spread(Run(grades, grades), grades) for grades in data.values()]
         tested = (
             f"Yes. Launches went up and down as a whole, with a spread of {min(spreads):.2f} to "
             f"{max(spreads):.2f}. 1 is what cases on their own would give. What the rule does with "
             "stronger ups and downs is still open."
         )
-    elif tests["shared"] <= 0.05 or lasting:
+    elif shared or lasting:
         seen = [
-            "All versions had good and bad times in the same rounds." * (tests["shared"] <= 0.05),
+            "All versions had good and bad times in the same rounds." * shared,
             "Launches of a version in neighbouring rounds were alike." * lasting,
         ]
         tested = (
@@ -536,6 +620,12 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         + ", ".join(f"{share:.4f} ({name})" for name, share in tests.items())
         + "."
     )
+    if shared != (tests["shared"] <= 0.05):
+        third += (
+            f" With the planned {SHUFFLES:,} shuffles, the shared test is on the other side of its "
+            f"limit of 5%. {MORE_SHUFFLES:,} shuffles are more exact, so they count. We added them "
+            "after we had seen the first number."
+        )
     return [first, second, third]
 
 
@@ -551,7 +641,16 @@ def page(
         ("3. The real changes", changes_table(data)),
         ("4. In their real order", [*order_table(data), "", *halves_table(data)]),
         ("5. Do launches go up and down as a whole?", launches_table(data, missing)),
-        ("The two trial runs", launches_table(trials)),
+        (
+            "The two trial runs",
+            [
+                *launches_table(trials),
+                "",
+                "In the first trial run the model had to pick a tool, and its answers hardly ever "
+                "changed. In the second one and in the main run it could also answer without one. "
+                "Most of the noise here comes from that.",
+            ],
+        ),
     ]
     text = [
         "# Whole launches of another project",
@@ -563,6 +662,7 @@ def page(
             break_long_words=False,
             break_on_hyphens=False,
         ),
+        fill(without_a_tool(data, missing), 100, break_long_words=False, break_on_hyphens=False),
     ]
     for title, lines in parts:
         wrapped = (

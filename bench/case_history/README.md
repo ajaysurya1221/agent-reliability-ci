@@ -102,16 +102,19 @@ All numbers are for at most 40 rounds.
   65.4% for two models. At 2 points it was 84.4% against 52.1% for two versions of the software, and
   92.1% against 37.9% for two models.
 - **On whole launches of another project, it decides far more often.** With both launches of a round
-  drawn together and the margin 2 points away, the right verdict came in 85.3% of the campaigns, after 56
-  launches on average. The standard rule had 36.4%, after 66. At 3 points it was 98.9% against 75.4%,
-  after 37 and 42 launches. If each launch is drawn on its own, the numbers are nearly the same. The lead
-  does not come from one version: without any one of the eight, it is still at least 46 points at 2
+  drawn together and the margin 2 points away, the right verdict came in 85.3% of the campaigns, after
+  56 launches on average. The standard rule had 36.4%, after 66. At 3 points it was 98.9% against 75.4%,
+  after 37 and 42 launches. If each launch is drawn on its own, the numbers are nearly the same. The
+  lead does not come from one version: without any one of the eight, it is still at least 46 points at 2
+  points. But it depends on the versions. For the three real changes that we could play, it is 34
   points.
 - **There it stays within the limit too.** With the margin at the real loss, a wrong PASS came in 1.34%
   and a wrong BLOCK in 1.41% of the campaigns on average, and in 0.29% and 0.58% with the standard rule.
   Drawn on their own, it was 1.25% and 1.47% against 0.47% and 0.50%. The highest single row had 3.0%
-  with both rules, which is within the noise of a single row. With 5 rounds in a row it was 0.43% and
-  0.72% against 0.00% and 0.04%, and the highest row had 3.8%.
+  with both rules, which is within the noise of a single row. In a longer run that is not in the
+  repository, one row was a little above the limit, with a wrong PASS in 2.6% of the campaigns. With 5
+  rounds in a row it was 0.43% and 0.72% against 0.00% and 0.04%, and the highest row had 3.8%, or 3.2%
+  in the longer run.
 - **The estimate behind the made-up launches helps this rule a little.** We tested it with the samples:
   with the pass rates of all 30 launches, and with the rates that it gives if it sees only the first 5.
   At 2 points, this rule had 77.7% with the estimate and 75.8% with the known rates, and the standard
@@ -121,7 +124,9 @@ All numbers are for at most 40 rounds.
   and about 1 with 3 points, in a run that is not in the repository.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. With the margin 10
   points away, it needed 14 launches and the standard rule 8. If nothing had changed, it was 22 against
-  17. On the whole launches of the other project it was 13 against 5 with the margin 10 points away.
+  17. On the whole launches of the other project it was 13 against 5 with the margin 10 points away. In
+  their real order and with a margin of 5 points, both rules gave the same verdict for all 56 rows
+  there, and this rule needed 18 launches on average against 10.
 - **It uses more of the allowed error.** With the margin at exactly the real loss, both verdicts are
   wrong, and the limit is 2.5% for each. A wrong PASS came in 0.86% and a wrong BLOCK in 1.16% of the
   campaigns on average. The standard rule had 0.38% and 0.40%. The highest single row of this rule had
@@ -178,14 +183,18 @@ All numbers are for at most 40 rounds.
   points, and 10 at 3. We took that from the spread between the pairs, in a run that is not in the
   repository. The pairs with two models show how the rule does if many cases change. They are not what
   ARCI is mostly used for.
-- **The launches of the other project hardly went up and down together.** We made three tests for it.
-  Only one found something, and only just: the versions had good and bad times in the same rounds, and
-  chance alone would show as much in 4.9% of the tries. With three tests, one of them can easily be
-  below 5% by chance. So it is still open what the rule does with strong ups and downs of real launches.
+- **The launches of the other project hardly went up and down together.** We made three tests for it,
+  and none found it for sure. One of them was just under its limit of 5% with the planned number of
+  shuffles, and above it with more. So it is still open what the rule does with strong ups and downs of
+  real launches. In a simulation that is not in the repository, all launches of about 10 rounds in a row
+  were better or worse together, typically by about 3 points. There this rule gave each wrong verdict in
+  about 4% of the campaigns, and the standard rule in about 1%.
 - The eight versions there make 28 pairs, but they share one project, one model and the same cases. So
-  they are not 28 separate tests.
+  they are not 28 separate tests. If versions, rounds and cases are drawn again, the lead at 2 points
+  can be anything from 21 to 69 points.
 - Of the wrong answers there, 82% are answers without any tool. The model got the tools without their
-  parameters and only one turn. So the numbers say nothing about how good that project is.
+  parameters and only one turn. So the numbers say nothing about how good that project is, and the
+  losses mostly show how often the model used a tool at all.
 - The noise under the tables comes only from the draws. If the models had answered once more, the
   numbers would move a bit too. In a run that is not in the repository, that was about 2 points at a
   distance of 2 points, and about 1 point at 3.

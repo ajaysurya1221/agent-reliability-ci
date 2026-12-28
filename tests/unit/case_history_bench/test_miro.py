@@ -19,7 +19,8 @@ from bench.case_history.miro.report import Data, Played, Setting
 from bench.case_history.replay import HISTORY, NONE, STANDARD, Cell, Ends, play
 from bench.decafclaw_history.report import Run, exact_loss
 
-QUIET = {"as a whole": 0.5, "shared": 0.5, "lasting": 0.5}
+MORE = "shared, with more shuffles"
+QUIET = {"as a whole": 0.5, "shared": 0.5, "lasting": 0.5, MORE: 0.5}
 VERSIONS = ("a", "b", "c", "d", "e", "f")
 
 
@@ -135,20 +136,65 @@ def test_the_halves_need_all_rounds() -> None:
 
 def test_the_tests_find_what_is_there(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(report, "SHUFFLES", 199)
+    monkeypatch.setattr(report, "MORE_SHUFFLES", 299)
 
     def found(data: Data) -> list[bool]:
         return [test(data) <= 0.05 for test in report.TESTS.values()]
 
-    assert found(made_up()) == [False, False, False]
-    assert found(made_up(shock=0.2)) == [True, True, False]
-    assert found(made_up(shock=0.2, lasts=5)) == [True, True, True]
+    assert found(made_up()) == [False, False, False, False]
+    assert found(made_up(shock=0.2)) == [True, True, False, True]
+    assert found(made_up(shock=0.2, lasts=5)) == [True, True, True, True]
 
 
 def test_the_shuffles_keep_the_answers_of_each_case(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(report, "SHUFFLES", 50)
+    monkeypatch.setattr(report, "MORE_SHUFFLES", 60)
     settled = {"old": {"x": "P" * 40, "y": "f" * 40}}
     # Nothing can be shuffled here, so all shuffles are as extreme as the launches.
-    assert [test(settled) for test in report.TESTS.values()] == [1, 1, 1]
+    assert [test(settled) for test in report.TESTS.values()] == [1, 1, 1, 1]
+
+
+def test_more_shuffles_begin_with_the_planned_ones(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[int] = []
+
+    def test(_: Data, shuffles: int = 0) -> float:
+        asked.append(shuffles)
+        return 0.5
+
+    monkeypatch.setattr(report, "shared_test", test)
+    assert report.more_shared_test({}) == 0.5
+    assert (asked, report.SHUFFLES) == ([1_000_000], 10_000)
+
+
+def test_the_noise_is_that_of_the_mean_over_the_pairs() -> None:
+    def ends(right: int) -> Ends:
+        return {HISTORY: [("PASS", 6)] * right + [(NONE, 40)] * (100 - right)}
+
+    # The first pair has two settings, the second one has one.
+    played: Played = [
+        (Setting(("a", "b"), "rounds", 2, "PASS"), ends(50)),
+        (Setting(("a", "b"), "rounds", 2, "PASS"), ends(20)),
+        (Setting(("a", "c"), "rounds", 2, "PASS"), ends(10)),
+    ]
+    found = report.two_errors(played, lambda _, e: [v == "PASS" for v, _ in e[HISTORY]])
+    first, second = (0.25 + 0.16) / 100 / 4, 0.09 / 100
+    assert found == pytest.approx(2 * ((first + second) / 4) ** 0.5)
+
+
+def test_rounds_in_a_row_are_compared_with_single_ones() -> None:
+    flat = {"case": "P" * 40}
+    # Every other launch fails: 5 in a row lose 2 or 3, and 5 single ones vary 5 times as much.
+    assert report.tied({"a": flat, "b": {"case": "Pf" * 20}}, [("a", "b")]) == pytest.approx(0.2)
+    # Ten good and ten bad rounds by turns vary more in a row.
+    slow = {"case": ("P" * 10 + "f" * 10) * 2}
+    assert report.tied({"a": flat, "b": slow}, [("a", "b")]) > 3
+    assert report.tied({"a": flat, "b": flat}, [("a", "b")]) == 1
+
+
+def test_the_page_says_what_right_and_wrong_mean() -> None:
+    data = {"a": {"x": "PPPP", "y": "ffff"}, "b": {"x": "PPPf", "y": "PPPf"}}
+    said = report.without_a_tool(data, {"a": (0, 2), "b": (0, 1)})
+    assert said.startswith("In 19% of the answers the model used no tool, and these are 50% of")
 
 
 # ---- how we read it ----------------------------------------------------------------------------
@@ -231,17 +277,53 @@ def test_point_3_says_what_was_seen() -> None:
     assert "wanted?** No" in read(played())[2]
     same, alike = "in the same rounds.", "in neighbouring rounds were alike."
     for tests, right in (
-        ({"shared": 0.01}, [True, False]),
+        ({"shared": 0.01, MORE: 0.01}, [True, False]),
         ({"lasting": 0.01}, [False, True]),
-        ({"shared": 0.01, "lasting": 0.01}, [True, True]),
+        ({"shared": 0.01, MORE: 0.01, "lasting": 0.01}, [True, True]),
     ):
         said = report.readings(data, played(versions=("old", "new")), QUIET | tests)[2]
         assert "Only in part" in said
         assert [same in said, alike in said] == right
+        assert "on the other side" not in said
+
+
+def test_the_exact_test_counts_and_not_the_planned_one() -> None:
+    data = made_up(shock=0.1)
+    for planned, exact, answer in ((0.049, 0.055, "No."), (0.051, 0.045, "Only in part.")):
+        tests = QUIET | {"shared": planned, MORE: exact}
+        safe, _, tested = report.readings(data, played(versions=("old", "new")), tests)
+        assert f"wanted?** {answer}" in tested
+        assert "the shared test is on the other side of its limit of 5%" in tested
+        assert "after we had seen the first number" in tested
+        assert "hardly went up" not in safe  # one pair is not enough for a yes
+
+
+def test_a_yes_says_for_which_launches_it_holds() -> None:
+    limited = "Yes, for launches like these, which hardly went up or down as a whole."
+    assert limited in read(played())[0]
+    for name in QUIET:
+        tests = {name.replace(" ", "_"): 0.01}
+        said = read(played(), VERSIONS, **tests)[0]
+        assert (limited in said) == (name == "shared")
+        assert "Is it safe?** Yes" in said
+
+
+def test_the_lead_is_shown_for_the_real_changes_and_far_away() -> None:
+    names = [*report.CHANGES["B"], "other"]
+    found = played(versions=names)
+    far = [
+        (Setting(s.pair, "rounds", 10, "PASS"), {STANDARD: [("PASS", 2)], HISTORY: [("PASS", 6)]})
+        for s, _ in found
+        if s.distance == 2
+    ]
+    said = read(found + far, names)[1]
+    assert "played here (B), the lead is 25.0 points" in said
+    assert "needed 13.0 launches on average and the standard rule 5.0" in said
+    assert "real changes" not in read(played())[1]
 
 
 def test_the_page_has_every_table(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name, number in {"RUNS": 1, "HARD_RUNS": 1, "SHUFFLES": 19}.items():
+    for name, number in {"RUNS": 1, "HARD_RUNS": 1, "SHUFFLES": 19, "MORE_SHUFFLES": 29}.items():
         monkeypatch.setattr(report, name, number)
     data: Data = dict(zip(("3d33e09", "d806f12"), made_up().values(), strict=True))
     missing = {"3d33e09": (1, 20), "d806f12": (0, 30)}
