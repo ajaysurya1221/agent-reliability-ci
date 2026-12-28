@@ -237,7 +237,7 @@ dialog p { margin: 12px 0; }
 .pl-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 20px; align-items: end; }
 .pl-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pl-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pl-fields :is(input, select) { display: block; width: 100%; margin-top: 7px; }
-.pl-note { margin-top: 14px; max-width: 48em; }
+.pl-note { margin-top: 14px; max-width: 48em; } .pl-note code { white-space: nowrap; }
 .pl-result, #plan-spend:not(:empty), #rk-money:not(:empty) { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: var(--wash); white-space: pre-line; }
 .pl-result { white-space: normal; }
 #plan-caution:not(:empty), #rk-money.rk-caution, #sw-unavailable { color: var(--stop); font-weight: 600; margin-top: 8px; }

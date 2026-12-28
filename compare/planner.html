@@ -13,7 +13,8 @@
     This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
     that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
     Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
-    You can change both limits below.</p>
+    You can change both limits below. For a test with the default rule, use
+    <a href="https://arcievals.com/#setup" target="_blank" rel="noopener noreferrer">the form on the home page</a>.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>
   <div class="pl-fields">
@@ -81,7 +82,9 @@
     <button type="button" class="btn" id="plan-copy" aria-live="polite">Copy command</button>
   </div>
   <p class="pl-note">Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
-    Choose the rule and cap before collecting fresh outcomes.
+    Choose the rule and cap before collecting fresh outcomes. To run the test, take <code>--margin</code> out of your
+    <code>arci check-change</code> command. Then add <code>--rule interval</code>, both limits and one cap, such as
+    <code>--block-above 1/50</code> <code>--pass-below 1/20</code> <code>--max-rounds 20</code>.
     <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
        target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
 </div>

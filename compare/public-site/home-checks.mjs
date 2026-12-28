@@ -103,14 +103,14 @@ async function checkCommands(page) {
       tool.dispatchEvent(new Event("change"));
       out.push([a.value, b.value, plain(), document.getElementById("must").textContent]);
     }
-    what.value = "prompt"; tool.value = "pytest";
+    what.value = "model"; tool.value = "pytest"; // the command with two sides, for the edits below
     tool.dispatchEvent(new Event("change"));
     return out;
   });
   assert.equal(commands.length, 15);
   for (const [what, tool, command, warning] of commands) {
     assert(command.startsWith("arci check-change ") && command.includes(own[tool]) && command.includes("--margin 1/10 --max-rounds 20"), tool);
-    assert(warning.length > 30 && (what !== "code" || command.includes("cd ../main")), what + " with " + tool);
+    assert(warning.length > 30 && (what === "model" || command.includes("--against main ")), what + " with " + tool);
   }
   // One edit changes both sides. Quotes cannot leave the command, and an empty part blocks Copy.
   const edit = (index, value) => page.evaluate((index, value) => {

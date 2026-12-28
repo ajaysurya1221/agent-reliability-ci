@@ -96,6 +96,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
   .top.inner { flex-wrap: wrap; padding: 16px var(--edge) 4px; gap: 4px 16px; }
   .top.inner :is(nav, ul) { width: 100%; }
   .top.inner ul { justify-content: space-between; gap: 8px; }
+  .top.inner li:first-child { display: none; } /* five links fill the line. The footer has the sixth. */
 }
 @media (max-width: 359px) { .top.inner ul { font-size: 15px; gap: 4px; } }
 @media (prefers-reduced-motion: reduce) {

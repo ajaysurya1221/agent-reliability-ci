@@ -13,6 +13,7 @@
 .graph span { white-space: nowrap; }
 .band svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
 .band svg .pointer { visibility: hidden; }
+.detail p + table { margin-top: 20px; }
 .contents { display: flex; flex-wrap: wrap; gap: 0 clamp(22px, 3vw, 46px); padding: 6px 0; }
 .contents a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 main section[id] { scroll-margin-top: 12px; }

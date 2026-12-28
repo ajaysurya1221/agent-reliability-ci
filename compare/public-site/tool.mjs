@@ -133,6 +133,7 @@ const picture = [
 function program(template, routes) {
   const source = borrowed.reduce(borrow, template);
   const logo = source.match(/ {4}\/\/ Use the geometry from docs\/assets\/mark\.svg[\s\S]*?g\.stroke\(\);\n/)[0];
+  const later = '  $("later").onclick = () => showRound($("round").selectedIndex + 1);\n';
   return swap(source, [
     // The tool moved from the front page to its own address.
     ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
@@ -142,6 +143,8 @@ function program(template, routes) {
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
     ["  const url = siteRoot;\n", '  const url = siteRoot + "compare/";\n'],
     ['  $("home").onclick = event => navigate(event, "overview");\n', ""],
+    // A button that switches itself off hands the keyboard focus to its partner, as in ../app.js.
+    [later, later + own.match(/  \/\/ A button that switches itself off[\s\S]*?\}\);\n/)[0]],
     // Keep the visible text of each task as its accessible name, with extra detail separate.
     ['row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");',
       'row.setAttribute("aria-description", note(t) + ". Inspect trials");'],
@@ -188,9 +191,11 @@ const markup = [
     "These scripted workflows also worked with 0.128.0. ARCI prints a notice for versions it was not tested with."],
   // These parts have one wording, kept in the source of the offline page.
   same("../planner.html", /<p class="pl-note">Plan for the whole suite[\s\S]*?<\/p>/),
+  same("../planner.html", /<p class="pl-note">Projections assume independent pairs[\s\S]*?<\/p>/),
   same("../planner.html", /<p class="pl-note" id="plan-how">[\s\S]*?<\/p>/),
   same("../planner.html", /<p class="pl-note">With BLOCK above 1 point[\s\S]*?<\/p>/),
   same("../page.html", /<p class="caveat" id="invHint">.*?<\/p>/),
+  ['<h2 id="recordTitle"></h2>', '<h2 id="recordTitle" tabindex="-1"></h2>'],
   same("../switch.html", /<p>Group requests by the extra cost of a failure\..*?<\/p>/),
   ["Each tile represents one task. Select a row to inspect each trial.", "Each tile is one task. The answer above calls it a test. Select a row to see each run."],
   ["Observed changes alone don’t establish a regression.", "A single task can change by luck."],

@@ -754,8 +754,8 @@ try {
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [route === "/" ? [[["What broke","#broke"], ["Set up a test","#setup"], ["Compare my results",tool], ["GitHub",github]]] :
-        [[["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
+      [route === "/" ? [[["Set up a test","#setup"], ["Compare my results",tool], ["Research",lab], ["GitHub",github]]] :
+        [[["Set up a test","/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
       if ([tool,"/switch/","/plan/"].includes(route)) await checkLeaving(page);
       if (route === "/") {
         await checkHome(page, origin, width);
