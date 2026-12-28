@@ -4,5 +4,6 @@
   "plan/index.html": "bba8c9c5b3b361d412177ff14cddbbbcaa29a261c5a1fb5a854b7d84bf501605",
   "plan/calculator/index.html": "2c86f8c6bb26fb9f94cc38a4b81429b1c0e8c4932837796f5728445c7d26c303",
   "guides/ai-agent-regression-testing/index.html": "12d200096f958011a29113224b79a585ff5f3e7f5bafeafbaa8973038095544a",
-  "guides/compare-llm-evals/index.html": "712b589eef9a55e4df7469fbd329cdc82fd5bc76b9a97abe3157e53b7bba4382"
+  "guides/compare-llm-evals/index.html": "712b589eef9a55e4df7469fbd329cdc82fd5bc76b9a97abe3157e53b7bba4382",
+  "NOTICE": "d3c53d3b9d85aa77166c9d01bf704fb059e0ade67354db5c79bf67a4800f9909"
 }
