@@ -463,16 +463,17 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
     else:
         safe = "yes" if normal <= LIMIT else "no"
     lasting = tests["lasting"] <= 0.05
+    over_there = ", so there it is over the limit" if blocks > LIMIT else ""
     first = " ".join(
         [
             f"1. **Is it safe?** {safe.capitalize()}. The highest mean of a wrong verdict of the "
             f"case-history rule is {float(normal):.2%}, drawn as rounds and drawn apart.",
-            f"In blocks it is {float(blocks):.2%}{', so there it is over the limit' * (blocks > LIMIT)}.",
+            f"In blocks it is {float(blocks):.2%}{over_there}.",
             "Good and bad times lasted here, and the rule makes no promise for such times."
             if lasting
             else "We could not see good and bad times that last.",
-            "Blocks vary a little less than single rounds, so a low number there does not show that "
-            "the rule is safe if such times last.",
+            "Blocks vary a little less than single rounds, so a low number there does not show "
+            "that the rule is safe if such times last.",
         ]
     )
 

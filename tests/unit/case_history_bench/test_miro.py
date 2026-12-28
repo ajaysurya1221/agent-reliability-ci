@@ -235,7 +235,7 @@ def test_point_3_says_what_was_seen() -> None:
         ({"lasting": 0.01}, [False, True]),
         ({"shared": 0.01, "lasting": 0.01}, [True, True]),
     ):
-        said = read(played(), **tests)[2]
+        said = report.readings(data, played(versions=("old", "new")), QUIET | tests)[2]
         assert "Only in part" in said
         assert [same in said, alike in said] == right
 
