@@ -72,8 +72,19 @@ model would need a new plan that names both trial runs.
 **The result:** 39.9% of the answers were wrong, and 45 cases were neither always right nor always
 wrong. No answer was missing. In 31.4% of the answers, the model answered without a tool, which counts
 as a fail. Both trial runs cost $0.65 together. With the rule for the cost below, the six versions of A,
-B and C need up to $8.83, and a seventh would be too much. So all four conditions hold, and the main run
-has these six versions. The grades of both trial runs are in [trials.csv](trials.csv).
+B and C need up to $8.83, and a seventh would be too much. So all four conditions hold for a main run
+with these six versions. The grades of both trial runs are in [trials.csv](trials.csv).
+
+## A last change before the main run
+
+The main run was started with six versions and stopped after one launch. Nobody has looked at the
+answers of that launch, and they are not used. It cost $0.04.
+
+The reason is table 2 below. It needs at least 10 pairs of versions whose loss is at least 1 point, or
+the main point stays open. Six versions make only 15 pairs. If versions differ by about 2 points, the
+point would stay open with a chance of about 1 in 4, and with eight versions 1 in 100. There was more
+money now, so the main run has the eight versions of A, B, C and D, up to $13.30, and the limit for all
+calls together is $15.
 
 ## Main run
 
@@ -81,10 +92,8 @@ has these six versions. The grades of both trial runs are in [trials.csv](trials
 odd rounds, and each even round has the reverse order of the one before. So the versions see the same
 good and bad times, and none is favoured by its place.
 
-The run starts with the six versions of A, B and C. If the money allows it, versions are added before
-the start, in this order: `632370b`; the two of D; `7b54c87` and `3720970`; `7cf6bab` and `9933afe`;
-`3760590` and `26799f6`. We stop at the first group that does not fit. D and the last two groups have
-more tools than the others, so they cost more. In the first form of this plan, D was in every main run.
+The main run has the eight versions of A, B, C and D. Before the last change, the second form of this
+plan had only the six versions of A, B and C for sure, and more if the money allowed it.
 
 To know what fits, the cost of a launch is worked out from the length of the texts of a version and from
 the mean length of an answer in the second trial run, plus 10% to be safe.
