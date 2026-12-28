@@ -181,6 +181,33 @@ The limit of 2.5% needs independent cases, and waiting does not replace that. Th
 
 We do not know how often such things happen in practice, or how strong they are.
 
+## What a break test found
+
+After the rule was finished, an independent review tried to break it, with a program of its own that was
+written from the contract. We ran the programs of this review again. The formula, the arithmetic and the
+limit of 2.5% held. These things did not, and are fixed now:
+
+- A rule file with `first_verdict_round: 6.0` was accepted, and so was a previous decision with `true` or
+  `"2"` where a number belongs.
+- A rule file was recognized by the plain text of its format name. So the same name with an escape was
+  refused.
+- The plan promised a round for PASS "if both versions always agree". That is only right if nothing
+  varies.
+- PASS could be printed next to a PASS wealth of 0, without a word about the earlier round in which it
+  had reached 40.
+- With this rule, `arci verdict --markdown` had no table of the tasks. The refusal of a very small margin
+  gave a wrong reason. The notice about rounds with many errors said that the limit does not hold if the
+  errors depend on each other across rounds, but lost results alone do not break it.
+
+It also found examples in which the conditions do not hold and this rule does worse than the standard
+one. They are in [the statistical contract](../STATISTICS_CASE_HISTORY.md#what-is-not-covered), and [a
+test](../../tests/unit/change/test_case_history_limits.py) counts them.
+
+Two texts that both rules print stay as they are, because a registered study pins their file. The list of
+tasks that got worse gives a limit of 1 in 40, which holds only if errors do not hit wins more often than
+losses. And it says that a task needs a number of losses "and no win" to be listed. A task with a win can
+be listed too, but it needs more losses. [The recipe](../recipes/check-change.md) says both.
+
 ## Compatibility
 
 - The rule is selected only by `--rule case-history`. Without it, every command writes the same files
@@ -224,8 +251,8 @@ true:
 
 - `round`: fewer than 6 rounds are complete.
 - `lead`: all rounds together do not show a mean loss on the side of this claim.
-- `spread`: whole launches differ from each other more than independent cases would, and the lead is not
-  large compared with that.
+- `spread`: whole launches differ from each other more than independent cases with an unchanged chance to
+  pass would, and the lead is not large compared with that.
 
 A side that waits can still get its verdict at a later round end.
 
@@ -234,10 +261,11 @@ A side that waits can still get its verdict at a later round end.
 ARCI plays three campaigns with the rule itself before the first round: one in which the two versions
 never differ, one with only losses and one with only gains. The plan prints the rounds in which they get
 PASS, BLOCK and PASS. They are extremes, not estimates. We have not proved that no other campaign is
-quicker.
+quicker. In the first one, every task passes with both versions in every round. If both versions agree
+but go up and down together, PASS can come later.
 
-The plan is refused only if a version that never differs could not get PASS within `K` rounds. The plan
-also says that there is no PASS or BLOCK before round 6 (13 launches), and names the rule as
+This check refuses a plan only if a version that never differs could not get PASS within `K` rounds. The
+plan also says that there is no PASS or BLOCK before round 6 (13 launches), and names the rule as
 experimental.
 
 ### Refusals (exit 3, before any launch, also before discovery)
@@ -246,7 +274,9 @@ experimental.
    `--block-above`, `--pass-below`, `--example`, `--same` or a shared launch ledger. The message names
    every one of them that was given.
 2. `--max-rounds` below 6 or above 40.
-3. A margin that the standard rule refuses.
+3. A margin that the standard rule refuses. That includes a margin so small that the standard rule could
+   not give PASS within 100000 pairs if both versions always agree, even if this rule could. The message
+   says so.
 
 After discovery: `N * K` above 100000, and the plan check above. If not even 6 rounds fit, the message
 gives the largest number of tasks that this rule can take.
@@ -272,7 +302,13 @@ continued. If `--max-launches` of a new campaign is that small, the plan ends wi
 - `plan.json` has `rule: "case-history"`, `margin` and `shares`, and `arci change-report` checks each
   against the rule.
 - `arci verdict` replays a rule file of this format to the same decision, apart from the seal and the
-  paths.
+  paths. With `--markdown` it also writes a table of all tasks with their counts.
+- If the wealth that decided has fallen below 40 again, the output names the round in which it first
+  reached 40. If the other side has reached 40 too, the output says why it has no verdict.
+- If tasks in the list of tasks that got worse had errored pairs, the output and the Markdown report say
+  so, because that list leaves them out.
+- Where a rule file or a previous decision holds a whole number, it has to be written as one. There ARCI
+  refuses `6.0`, `"6"` and `true`, also where the value would be the same.
 - `arci change-report` shows for each round how many cases each version passed in that round alone, and
   the wealths. So a launch that went wrong can be seen, also if both versions failed in the same round.
   Below the table are the rounds in which a side had to wait, with the reason. In the JSON report each

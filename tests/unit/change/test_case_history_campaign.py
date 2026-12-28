@@ -231,7 +231,8 @@ def test_the_registration_and_the_words(tmp_path: Path, capsys: Capture) -> None
         "This rule gives no PASS or BLOCK before round 6 (13 launches including discovery).",
         "Earliest BLOCK: round 6 (all losses).",
         "Earliest PASS: round 6 (all gains).",
-        "PASS if both versions always agree: round 7. These are extremes, not estimates.",
+        "PASS if every task always passes with both versions: round 7. "
+        "These are extremes, not estimates.",
         "arci check-change verdict",
     ]
     assert out.endswith((root / "verdict.txt").read_text())
@@ -440,7 +441,11 @@ REFUSED = [
     (["--margin", "0.05"], "--margin: expected a positive rational n/d"),
     (["--margin", "2/40"], "--margin: rational must be in lowest terms"),
     (["--margin", "1/1"], "--margin must be in (0, 1)"),
-    (["--margin", "1/1000000"], "--margin cannot establish PASS with all ties"),
+    (  # this rule could reach PASS in round 37 of 40 on 2500 tasks
+        ["--margin", "1/12500"],
+        "--margin 1/12500 is too small. This rule takes only margins that the standard rule takes, "
+        "and that one could not give PASS within 100000 pairs if both versions always agree",
+    ),
     (["--pause-after", "0"], "--pause-after must be at least 1"),
     (["--pause-after", "40"], "--pause-after must be below 40 with --rule case-history"),
     (["--pause-after", "9", "--max-rounds", "9"], "--pause-after requires a larger --max-rounds"),
@@ -487,13 +492,13 @@ def test_refused_before_any_launch(
         (
             5,
             ["--max-rounds", "6"],
-            "--max-rounds 6 with --margin 1/10 cannot reach PASS on 5 tasks, even if both "
+            "--max-rounds 6 with --margin 1/10 cannot reach PASS on 5 tasks if both "
             "versions always agree. Use more rounds (at most 40), a larger margin or more tasks",
         ),
         (  # more rounds are not possible here
             1,
             ["--margin", "1/20"],
-            "--max-rounds 40 with --margin 1/20 cannot reach PASS on 1 tasks, even if both "
+            "--max-rounds 40 with --margin 1/20 cannot reach PASS on 1 tasks if both "
             "versions always agree. Use a larger margin or more tasks",
         ),
     ],
@@ -507,7 +512,7 @@ def test_refused_after_discovery(
     assert any(line.startswith(message) for line in lines)
     if n < 2501:
         assert lines[1].startswith("Case-history rule (arci-change/9), experimental")
-        assert lines[5].startswith("PASS if both versions always agree: unreachable")
+        assert lines[5].startswith("PASS if every task always passes with both versions: unre")
     assert calls(root) == [[0, "baseline"]]
     assert not (root / "rule.yaml").exists() and not (root / "plan.json").exists()
 

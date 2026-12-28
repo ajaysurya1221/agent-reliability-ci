@@ -600,6 +600,8 @@ def test_a_rule_file_loads_to_the_registered_rule(tmp_path: Path) -> None:
         ({"first_verdict_round": 5}, "first_verdict_round"),
         ({"first_verdict_round": 7}, "first_verdict_round"),
         ({"first_verdict_round": True}, "first_verdict_round"),
+        ({"first_verdict_round": 6.0}, "first_verdict_round: must be a whole number"),
+        ({"first_verdict_round": "6"}, "first_verdict_round: must be a whole number"),
         ({"cluster": "round"}, "cluster"),
         ({"fixed_before_runs": False}, "fixed_before_runs"),
         ({"fixed_before_runs": 1}, "fixed_before_runs"),
@@ -623,6 +625,36 @@ def test_a_changed_rule_file_is_refused(
         load_registered_rule(path)
     assert caught.value.reason.startswith("the rule file is not a valid arci-change/9 rule: ")
     assert message in caught.value.reason
+
+
+def test_the_name_of_the_format_counts_and_not_its_spelling(tmp_path: Path) -> None:
+    rule, path = rule_for(12, 40), tmp_path / "rule.yaml"
+    plain = rule_file(path, rule.rule_fields()).read_text()
+    assert plain.count("arci-change/9") == 1
+    for spelling in (
+        '"arci-change\\/9"',
+        r'"\x61rci-change/9"',
+        '"arci-change\\/9"  # arci-change/9',
+    ):
+        path.write_text(plain.replace("arci-change/9", spelling))
+        assert load_registered_rule(path) == rule, spelling
+        path.write_text(path.read_text().replace("max_rounds: 40", "max_rounds: 41"))
+        with pytest.raises(InvalidCaseHistoryRule, match=r"not a valid arci-change/9 rule: max_ro"):
+            load_registered_rule(path)
+    # Another format stays with its own loader, also if this name stands in a comment.
+    path.write_text(plain.replace("arci-change/9", "arci-outcomes/1  # arci-change/9"))
+    with pytest.raises(OutcomeError) as caught:
+        load_registered_rule(path)
+    assert not isinstance(caught.value, InvalidCaseHistoryRule)
+
+
+def test_a_number_that_only_rounds_to_6_is_refused(tmp_path: Path) -> None:
+    path = rule_file(tmp_path / "rule.yaml", rule_for(12, 40).rule_fields())
+    text = path.read_text()
+    path.write_text(text.replace("verdict_round: 6", "verdict_round: 6.0000000000000001"))
+    assert text != path.read_text()
+    with pytest.raises(InvalidCaseHistoryRule, match="first_verdict_round: must be a whole number"):
+        load_registered_rule(path)
 
 
 def test_a_rule_file_needs_every_field(tmp_path: Path) -> None:
@@ -808,6 +840,43 @@ def test_a_changed_predecessor_is_refused(tmp_path: Path) -> None:
             "the previous decision is not a usable decision of this rule: it must be the "
             "unchanged decision of an earlier round of this campaign",
         ), name
+
+
+def spellings(value: Any) -> list[Any]:
+    """The same number or truth value as another JSON type."""
+    if isinstance(value, bool):
+        return [int(value), str(value).lower()]
+    if isinstance(value, int):
+        return [float(value), str(value), *([bool(value)] if value in (0, 1) else [])]
+    return []
+
+
+def places(value: Any, path: tuple[Any, ...] = ()) -> list[tuple[tuple[Any, ...], Any]]:
+    """Every value of a JSON record that is not a list or an object, with its place."""
+    if isinstance(value, dict | list):
+        inside = value.items() if isinstance(value, dict) else enumerate(value)
+        return [place for key, item in inside for place in places(item, (*path, key))]
+    return [(path, value)]
+
+
+def test_a_predecessor_with_another_json_type_is_refused(tmp_path: Path) -> None:
+    rule = rule_for(2, 40, "1/2")
+    b, c = write(tmp_path / "runs", [uniform(rule, TIE)] * 2)
+    text = decide_case_history(rule, b[:1], c[:1]).model_dump_json()
+    path, tried = tmp_path / "previous.json", set[str]()
+    for place, value in places(json.loads(text)):
+        for other in spellings(value):
+            record = json.loads(text)
+            item = record
+            for key in place[:-1]:
+                item = item[key]
+            item[place[-1]] = other
+            path.write_text(json.dumps(record))
+            assert refused(decide_case_history(rule, b, c, previous=path), rule), (place, other)
+            tried.add(str([key for key in place if isinstance(key, str)][-1]))
+    assert {"normalisation", "exit_code", "first_verdict_round", "pass_crossed", "pairs"} <= tried
+    path.write_text(text)
+    assert decide_case_history(rule, b, c, previous=path).previous_sha256
 
 
 def test_a_predecessor_that_cannot_be_read(tmp_path: Path) -> None:
@@ -1018,8 +1087,96 @@ def test_a_round_with_many_errored_pairs_is_named(tmp_path: Path) -> None:
     decision = replay(rule, tmp_path, rounds)
     assert [look.errored_pairs for look in decision.history] == [0, 4, 4]
     flags = ch.errored_flags(decision.history)
-    assert len(flags) == 1 and flags[0].startswith("Round 2 had 4 errored pairs")
+    assert len(flags) == 1 and flags[0].startswith("Round 2 had 4 errored pairs, more than three ")
+    assert "Lost results alone do not break the 2.5% limit on wrong verdicts" in flags[0]
     assert ch.render_case_history(decision).endswith(flags[0])
+    # Exactly three times the median is not more than that.
+    for errors, named in ((3, 0), (4, 1)):
+        some = [
+            uniform(rule, TIE) | dict.fromkeys(rule.tasks[:n], ("error", "pass"))
+            for n in (1, 1, errors)
+        ]
+        history = replay(rule, tmp_path / str(errors), some).history
+        assert len(ch.errored_flags(history)) == named
+
+
+LEFT_OUT = "The list of tasks that got worse on their own leaves out errored pairs."
+
+
+def test_errored_pairs_of_a_listed_task_are_named(tmp_path: Path) -> None:
+    """A task whose wins all got lost looks worse. The list itself counts only graded pairs."""
+    rule = rule_for(100, 40, "1/100")
+    lost: Cell = ("error", "pass")
+    rounds = [uniform(rule, TIE, t0000=(LOSS, lost)[r % 2]) for r in range(40)]
+    decision = replay(rule, tmp_path / "a", rounds)
+    assert decision.verdict is Verdict.INCONCLUSIVE
+    for text in (ch.render_replay(decision), ch.render_replay(decision, markdown=True)):
+        assert "  t0000: 20 losses, 0 wins" in text.splitlines()
+        assert LEFT_OUT + " The tasks in it had 20. If wins get lost more often than" in text
+    # Not if the errors are in tasks that are not listed, and not without any.
+    others = [uniform(rule, TIE, t0000=LOSS, t0001=lost if r < 20 else TIE) for r in range(40)]
+    clean = [uniform(rule, TIE, t0000=LOSS)] * 20
+    for name, runs in (("b", others), ("c", clean)):
+        decision = replay(rule, tmp_path / name, runs)
+        assert "t0000: " in ch.render_replay(decision) and decision.verdict is not Verdict.ERROR
+        assert LEFT_OUT not in ch.render_replay(decision)
+    # An ERROR has no list.
+    many = uniform(rule, TIE) | dict.fromkeys(rule.tasks[:41], lost)
+    error = replay(rule, tmp_path / "d", [*rounds[:31], many])
+    assert error.verdict is Verdict.ERROR and "t0000: " not in ch.render_replay(error)
+    assert LEFT_OUT not in ch.render_replay(error)
+
+
+def test_an_earlier_crossing_is_named_if_the_wealth_fell_since(tmp_path: Path) -> None:
+    rule = rule_for(1500, 40, "1/50")
+    rounds = [TIE] + [LOSS] * 4 + [GAIN] * 16
+    decision = replay(rule, tmp_path / "zero", [uniform(rule, cell) for cell in rounds])
+    assert decision.verdict is Verdict.PASS and decision.last_round_evaluated == 21
+    line = (
+        "The PASS wealth first reached 40 in round 1. That still counts when the wealth falls "
+        "later."
+    )
+    lines = ch.render_case_history(decision).splitlines()
+    (at,) = [i for i, text in enumerate(lines) if "PASS wealth 0.00000, BLOCK wealth 6.2" in text]
+    assert lines[at + 1] == line
+    waiting = replay(rule, tmp_path / "open", [uniform(rule, cell) for cell in rounds[:20]])
+    clear = replay(rule, tmp_path / "clear", [uniform(rule, TIE)] * 6)
+    assert waiting.verdict is Verdict.INCONCLUSIVE and clear.verdict is Verdict.PASS
+    # Next to a PASS, a BLOCK wealth that has reached 40 is explained too. In clear it has not.
+    also = (
+        "The BLOCK wealth has reached 40 too, now or in an earlier round. But all rounds together "
+        "do not show a loss above the margin, so there is no BLOCK."
+    )
+    assert lines[at + 2] == also and also not in ch.render_case_history(clear)
+    blocked = [uniform(rule, cell) for cell in [TIE] + [LOSS] * 5]
+    text = ch.render_case_history(replay(rule, tmp_path / "blocked", blocked))
+    assert text.startswith("VERDICT: BLOCK")
+    assert also.replace("BLOCK", "PASS").replace("above", "below") in text.splitlines()
+    for other in (waiting, clear):
+        assert "first reached" not in ch.render_case_history(other)
+    assert ch.past_crossing("BLOCK", [("1", False, "50", True), ("1", False, "39.9999", True)]) == [
+        line.replace("PASS", "BLOCK")
+    ]
+    assert not ch.past_crossing("BLOCK", [("1", False, "9", False), ("0", False, "40.0000", True)])
+    # Without a verdict there is nothing to explain, whatever the wealth did.
+    fell = [("50", True, "50", True), ("1", True, "1", True)]
+    assert ch.past_crossing("INCONCLUSIVE", fell) == ch.past_crossing("ERROR", fell) == []
+
+
+def test_the_markdown_has_every_task(tmp_path: Path) -> None:
+    rule = build_rule("suite", ["a|b", "<b>", "steady"], 40, margin="1/2")
+    cells = [{"a|b": LOSS, "<b>": ("error", "pass"), "steady": TIE}, uniform(rule, GAIN)]
+    text = ch.render_replay(replay(rule, tmp_path, cells), markdown=True)
+    lines = text.splitlines()
+    at = lines.index("Task counts through round 2")
+    assert lines[at + 1] == "" and lines[at + 2].split(" | ")[0] == "| Task"
+    assert lines[at + 3] == "| " + " | ".join(["---"] * 8) + " |"
+    assert lines[at + 4 : at + 8] == [
+        "| &#60;b&#62; | 2 | 0 | 2 | 0 | 0 | 1 | 1 |",
+        "| a&#124;b | 2 | 1 | 1 | 1 | 0 | 1 | 0 |",
+        "| steady | 2 | 1 | 2 | 0 | 1 | 1 | 0 |",
+        "",
+    ]
 
 
 def test_the_conditions_name_what_is_not_covered() -> None:
@@ -1034,6 +1191,7 @@ def test_the_conditions_name_what_is_not_covered() -> None:
         "If whole launches have good and bad moments of their own",
         "then waits with its verdict",
         "up to 4% of the campaigns",
+        "cannot see a cause that was the same in every round so far",
         "a bad time that lasts for several rounds",
         "a slow drift",
         "a few bad launches that hit one version again and again",

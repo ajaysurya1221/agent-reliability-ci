@@ -513,10 +513,14 @@ How it decides, in plain words:
   least 40 K / k. Then, on average, at most 1 in 40 of the flagged tasks did not get worse,
   whatever the dependence between tasks. Every registered task counts in K, including tasks
   with no loss and no win.
+- This is about pairs in which both results have a grade. If wins end as errors more often than
+  losses, a task can be flagged without being worse, and more often than 1 in 40. So look at the
+  errors of a flagged task before you blame the change.
 
 Each loss can at most double a task's e-value. At the 1-in-40 rate, a run of fewer than 8
-rounds cannot flag any task, however many tasks are registered, and the output says so. To be
-flagged alone, one task needs at least this many losses and no win:
+rounds cannot flag any task, however many tasks are registered, and the output says so. A
+task with no win needs at least this many losses to be flagged alone, and the line in the output
+gives this number. A task with wins can be flagged too, but it needs more losses:
 
 | Registered tasks | Losses with no win |
 |---:|---:|
@@ -1104,12 +1108,18 @@ verdict came, and in brackets the average number of launches:
 
 The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. When they do not
 hold, wrong verdicts can be much more frequent. The next numbers show some such cases, again with the
-margin at the real loss and up to 40 rounds:
+margin at the real loss and up to 40 rounds, if nothing else is said:
 
 - **Launches with good and bad moments.** Here many tasks of a launch go right or wrong together. If
   every launch had a new moment, each wrong verdict came in at most 4% of the campaigns. With the
   standard rule it was up to 48%. If a moment lasted for many launches, it was 15.4% to 28.1% with this
   rule and 17.9% to 40.6% with the standard rule.
+- **A judge with a changing scale.** Say the judge model grades each round by one of two scales, and one
+  of them helps the new version in some tasks. Then these tasks go right or wrong together. If by chance
+  the scale is the same in every round, nothing shows that there are two, and the rule does not wait. In
+  a made-up example with 6 rounds, a real loss of 8 points and a margin of 6, a wrong PASS came in 17.8%
+  of the campaigns and never with the standard rule. So keep the judge and its prompt the same, and let
+  it grade each task on its own.
 - **One launch that failed completely.** If this happens to the old version, a wrong PASS can come, and
   if it happens to the new one, a wrong BLOCK. With the bad launch in the first 20 rounds, that came in
   at most 0.08% of the campaigns, and in 73% with the standard rule. The price: if nothing had changed and one launch of the
@@ -1179,8 +1189,11 @@ Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; no PASS 
 This rule gives no PASS or BLOCK before round 6 (13 launches including discovery).
 Earliest BLOCK: round 6 (all losses).
 Earliest PASS: round 6 (all gains).
-PASS if both versions always agree: round 6. These are extremes, not estimates.
+PASS if every task always passes with both versions: round 6. These are extremes, not estimates.
 ```
+
+The three rounds with "all losses", "all gains" and "always passes" are for campaigns in which nothing
+ever varies. If both versions agree but go up and down together, PASS can come later.
 
 Then it runs the rounds. The verdict comes after round 27:
 
@@ -1248,9 +1261,12 @@ What to do:
    were each a little better or worse than the others. [Continue](#pause-and-continue-a-campaign) the
    campaign if it was paused. Otherwise treat it as a normal INCONCLUSIVE.
 4. **Let your tests report an outage as an error, not as a fail.** [Here is
-   how](verdict.md#if-the-judge-can-break) for a judge that can break. An error counts against both
-   verdicts. If a whole launch is lost, the campaign ends in ERROR at once and does not use up the other
-   launches.
+   how](verdict.md#if-the-judge-can-break) for a judge that can break. In its round, an error counts
+   against both verdicts. If a launch writes no usable file, runs into the time limit or ends with an
+   exit code that ARCI does not accept, the campaign ends in ERROR at once and does not use up the other
+   launches. If the file is there but every result in it is an error, the campaign ends in ERROR after
+   that round. With a single task, one such round is allowed, and only a second one ends the
+   campaign.
 
 ### Options of this rule
 
@@ -1266,15 +1282,21 @@ What to do:
   names every one that you gave. Nothing is started, and the exit code is 3.
 - ARCI also refuses a plan that could not reach PASS if both versions always agreed. This check needs
   your list of tasks, so it comes after the first launch.
+- ARCI refuses every margin that the standard rule refuses. This includes very small ones such as
+  `1/12500`, with which the standard rule would need more than 100000 pairs for PASS if both versions
+  always agree.
 
 Fix the tasks, the margin and the cap before the first round, and do not change them later. Do not
 repeat a comparison until you get the answer you want. Each new one has its own chance of a wrong
 verdict.
 
-If one side of a pair has an error or no result, the pair counts against both verdicts. ARCI allows this
-for 1% of the planned pairs, rounded up. More of them end the campaign in ERROR. If some failures were
-exceptions, the [warning about them](verdict.md#if-the-judge-can-break) gives their number. With this
-rule it does not say whether the verdict depends on them.
+If one side of a pair has an error or no result, the pair counts as the worst result for each verdict.
+So the evidence of that round is never stronger than with the lost result, for either verdict. But the
+pair also changes how much the launches seem to differ. So in rare cases, a verdict that had to wait can
+come because of it. The limit of 2.5% covers that. ARCI allows errors for 1% of the planned pairs,
+rounded up. More of them end the campaign in ERROR. If some failures were exceptions, the [warning about
+them](verdict.md#if-the-judge-can-break) gives their number. With this rule it does not say whether the
+verdict depends on them.
 
 `arci plan change` cannot project this rule. It also refuses a campaign of this rule after `--pilot`.
 

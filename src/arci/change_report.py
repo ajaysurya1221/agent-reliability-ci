@@ -35,6 +35,8 @@ from arci.change_case_history import (
     CaseHistoryRule,
     Hold,
     errored_flags,
+    omitted_pairs,
+    past_crossing,
     readable_wealth,
 )
 from arci.change_case_history import assumptions as case_history_assumptions
@@ -883,6 +885,7 @@ class Verified:
     rule: RegisteredRule | None = None
     recorded: Path | None = None  # where the last round was scored
     parts: tuple[Part, ...] = ()
+    omitted: tuple[str, ...] = ()  # the errored pairs that the per-task warning leaves out
 
     @property
     def paused(self) -> bool:
@@ -1226,7 +1229,9 @@ def _verify(
                 **vars(replace(report, schema="arci-change-report/8")), parts=list(parts)
             )
         counts = _task_counts(tasks, labels)
-        return Verified(report, counts, manifest, plan, rule, original, parts)
+        case_history = isinstance(report, CaseHistoryReport)
+        omitted = omitted_pairs(tasks, rounds, report.verdict) if case_history else ()
+        return Verified(report, counts, manifest, plan, rule, original, parts, tuple(omitted))
 
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
     code = decision.exit_code if decision else 2
@@ -1618,12 +1623,16 @@ def _case_history_evidence(r: CaseHistoryReport) -> list[str]:
             f"{h.pass_wealth} | {h.block_wealth} | {h.verdict} |"
         )
     waits = _waits(history, r.threshold)
+    looks = [
+        (h.pass_wealth, "PASS" in h.crossed, h.block_wealth, "BLOCK" in h.crossed) for h in history
+    ]
     return [
         *lines,
         "",
         "Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs "
         f'{r.threshold}. The two columns "this round" are for that round alone. The other counts '
         "are totals through the round.",
+        *past_crossing(r.verdict, looks),
         *waits,
         *([""] if waits and r.flags else []),
     ]
@@ -1722,13 +1731,14 @@ def markdown(
     *,
     in_ledger: bool = False,
     over: str = "",
+    omitted: Sequence[str] = (),
 ) -> str:
     """The report as Markdown. tasks, from verified_report, adds the per-task warning.
 
     crashes, from verified_report too, adds the warning of record 0041 under the explanation, where
     a shortened pull request comment still shows it. pause adds how to continue the campaign, and
-    over what an ERROR means for the campaign that this one continued. The JSON report never holds
-    any of them.
+    over what an ERROR means for the campaign that this one continued. omitted says how many errored
+    pairs the per-task warning leaves out. The JSON report never holds any of them.
     """
     heading = f"## VERDICT: {r.verdict} (exit {r.exit_code})"
     if isinstance(r, TunedReport):
@@ -1750,6 +1760,7 @@ def markdown(
         else r.explanation,
         "",
         *crashes,
+        *(line for notice in omitted for line in (notice, "")),
         *_next(r, tasks, pause, in_ledger, over),
         "| Baseline passed | Candidate passed | Pairs | Rounds / cap | Stop |",
         "|---:|---:|---:|---:|---|",
@@ -1919,6 +1930,7 @@ def change_report(
                 found.pause(),
                 in_ledger=found.in_ledger,
                 over=found.over,
+                omitted=found.omitted,
             )
 
         for path in paths:

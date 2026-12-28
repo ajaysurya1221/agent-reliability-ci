@@ -1082,6 +1082,12 @@ def _case_history_problem(margin: str, cap: int, given: dict[str, bool]) -> str 
         _check_margin_and_cap(margin, cap)
     except ValueError as exc:
         reason = str(exc)
+        if reason == _NO_PASS_WITH_TIES:
+            return (
+                f"--margin {margin} is too small. This rule takes only margins that the standard "
+                f"rule takes, and that one could not give PASS within {SUITE_MAX_PAIRS} pairs "
+                "if both versions always agree"
+            )
         return reason if reason.startswith("--margin") else f"--margin: {reason}"
     return None
 
@@ -1095,7 +1101,9 @@ def _plan_lines(rule: IntervalRule | CaseHistoryRule, floors: dict[str, int | No
         return "unreachable within cap" if value is None else f"round {value}"
 
     interval = isinstance(rule, IntervalRule)
-    ties = "PASS with all ties" if interval else "PASS if both versions always agree"
+    ties = (
+        "PASS with all ties" if interval else "PASS if every task always passes with both versions"
+    )
     lines = [
         rule_line(rule) if interval else case_history_line(rule),
         f"Earliest BLOCK: {when('earliest_block_round')} (all losses).",
@@ -1161,8 +1169,8 @@ def _register_own(
             most = CASE_HISTORY_ROUNDS
             more = f"more rounds (at most {most}), " if cap < most else ""
             raise ValueError(
-                f"--max-rounds {cap} with --margin {rule.margin} cannot reach PASS on {n} tasks, "
-                f"even if both versions always agree. Use {more}a larger margin or more tasks"
+                f"--max-rounds {cap} with --margin {rule.margin} cannot reach PASS on {n} tasks "
+                f"if both versions always agree. Use {more}a larger margin or more tasks"
             ) from None
         raise
     return rule
@@ -1380,6 +1388,9 @@ def campaign_format_v2(
     return any(option is not None for option in options) or bool(critical) or provenance
 
 
+_NO_PASS_WITH_TIES = "--margin cannot establish PASS with all ties within 100000 registered pairs"
+
+
 def _check_margin_and_cap(margin: str, cap: int | None) -> int:
     """Validate --margin and --max-rounds; return the all-ties PASS pair count."""
     if cap is not None and not 1 <= cap <= SUITE_MAX_PAIRS:
@@ -1398,9 +1409,7 @@ def _check_margin_and_cap(margin: str, cap: int | None) -> int:
     )
     min_pairs = never_differs_pass_round(rule_of(ceiling))
     if min_pairs is None:
-        raise ValueError(
-            "--margin cannot establish PASS with all ties within 100000 registered pairs"
-        )
+        raise ValueError(_NO_PASS_WITH_TIES)
     return min_pairs
 
 

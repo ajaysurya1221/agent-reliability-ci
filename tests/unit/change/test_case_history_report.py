@@ -346,8 +346,10 @@ def test_errored_pairs(campaigns: Campaigns, tmp_path: Path) -> None:
     assert "## VERDICT: ERROR (exit 3)" in text and scope_line(20) not in text
     _, data, text = written(campaigns("few errors"), tmp_path)
     ending = (
-        "had 1 errored pairs, more than three times the campaign median. If these errors reflect "
-        "dependence across rounds, the campaign's error bound does not apply."
+        "had 1 errored pairs, more than three times the campaign median. Lost results alone do not "
+        "break the 2.5% limit on wrong verdicts, because each one counts as the worst result for "
+        "both verdicts. But look for the cause: if it also changed the graded results of many "
+        "tasks at once, the limit does not hold."
     )
     assert data["flags"] == [f"Round 2 {ending}", f"Round 3 {ending}"]
     assert set(data["flags"]) <= set(text.splitlines())
@@ -412,6 +414,39 @@ def test_a_failed_launch(tmp_path: Path) -> None:
     assert (code, data["schema"], data["verdict"]) == (3, "arci-change-report/10", "ERROR")
     assert data["explanation"].startswith("Round 2 ") and "unexpected exit 7" in data["explanation"]
     assert (data["rounds"], len(data["history"]), data["stop_reason"]) == (1, 1, "error")
+
+
+def test_the_report_names_the_errored_pairs_of_listed_tasks(tmp_path: Path) -> None:
+    """Above the list, only in the Markdown, and not with an ERROR, which has no list."""
+    start = "The list of tasks that got worse on their own leaves out errored pairs. "
+    rounds: Rounds = [[None if r == 3 else (1, 0)] + [(1, 1)] * 99 for r in range(20)]
+    root = tmp_path / "open"
+    options = ("--margin", "1/100", "--max-rounds")
+    assert run(root, rounds, *options, "20") == 2
+    _, data, text = written(root, tmp_path, "--redact-task-ids")
+    lines = text.splitlines()
+    (at,) = [i for i, line in enumerate(lines) if line.startswith(start)]
+    assert lines[at].startswith(start + "The tasks in it had 1. ") and lines[at + 1] == ""
+    assert at < lines.index("### Tasks that got worse on their own")
+    assert start not in json.dumps(data)
+    # The new version writes no file in round 21.
+    root = tmp_path / "failed"
+    assert run(root, rounds, *options, "21") == 3
+    _, data, text = written(root, tmp_path)
+    assert (data["verdict"], data["rounds"]) == ("ERROR", 20)
+    assert start not in text and "### Tasks that got worse on their own" not in text
+
+
+def test_the_report_names_an_earlier_crossing(tmp_path: Path) -> None:
+    rounds: Rounds = [[pair] * 400 for pair in [(1, 1)] * 2 + [(1, 0)] * 5 + [(0, 1)] * 17]
+    root = tmp_path / "campaign"
+    assert run(root, rounds, "--margin", "1/10", "--max-rounds", "24") == 0
+    _, data, text = written(root, tmp_path)
+    last = data["history"][-1]
+    assert float(last["pass_wealth"]) < 40 < float(last["block_wealth"])
+    first = next(look["round"] for look in data["history"] if "PASS" in look["crossed"])
+    line = f"The PASS wealth first reached 40 in round {first}. That still counts when the wealth"
+    assert line in text and line in (root / "verdict.txt").read_text()
 
 
 def test_a_moved_campaign_and_redacted_names(campaigns: Campaigns, tmp_path: Path) -> None:
@@ -738,7 +773,7 @@ def test_the_action_publishes_the_verified_report(
         ({"MAX_ROUNDS": "forty"}, "the value given for --max-rounds is not valid", False),
         (
             {"MAX_ROUNDS": "6", "MARGIN": "1/50"},
-            "--max-rounds 6 with --margin 1/50 cannot reach PASS on 20 tasks, even if both "
+            "--max-rounds 6 with --margin 1/50 cannot reach PASS on 20 tasks if both "
             "versions always agree. Use more rounds (at most 40), a larger margin or more tasks",
             True,
         ),

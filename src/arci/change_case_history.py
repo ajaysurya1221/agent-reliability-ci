@@ -7,23 +7,28 @@ implementation of the contract gets the same numbers.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from fractions import Fraction
+from itertools import pairwise
 from math import isqrt, prod
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from statistics import median
+from typing import Annotated, Any, Literal
 
-from pydantic import Field, StrictBool, ValidationError, field_validator, model_validator
-
-from arci.change_rule import (
-    ChangeLook,
-    errored_round_flags,
-    markdown_label,
-    scope_line,
-    task_warning,
+from pydantic import (
+    BeforeValidator,
+    Field,
+    StrictBool,
+    StrictInt,
+    ValidationError,
+    field_validator,
+    model_validator,
 )
+
+from arci.change_rule import markdown_label, scope_line, task_warning
 from arci.hashing import hash_record
 from arci.importers import OutcomeError, loads_json
 from arci.outcome_report import escape_terminal
@@ -37,6 +42,7 @@ from arci.outcome_schema import (
     OutcomeTaskCounts,
     PositiveInt,
 )
+from arci.per_task import warning
 from arci.schema import EXIT_CODES, Model, Sealed, Sha256, Verdict
 from arci.suite_schema import SuiteId
 from arci.suite_stats import SuitePlanError, default_max_errored_pairs, wealth_text
@@ -76,6 +82,13 @@ def _first_error(exc: ValidationError) -> str:
     return f"{where}: {reason}" if where else reason
 
 
+def _whole(value: object) -> object:
+    """Literal[6] alone also takes 6.0, and Literal[1] also takes True."""
+    if type(value) is not int:
+        raise ValueError("must be a whole number")
+    return value
+
+
 class CaseHistoryRule(Model):
     schema_version: Literal["arci-change/9"]
     suite_id: SuiteId
@@ -84,7 +97,7 @@ class CaseHistoryRule(Model):
     margin: str
     shares: tuple[Literal["1/4"], Literal["3/4"]]
     smallest_factors: tuple[Literal["3/10"], Literal["1/20"]]
-    first_verdict_round: Literal[6]
+    first_verdict_round: Annotated[Literal[6], BeforeValidator(_whole)]
     max_rounds: Annotated[PositiveInt, Field(ge=FIRST_VERDICT, le=MAX_ROUNDS)]
     max_errored_pairs: NonNegativeInt
     score: NonEmptyString | None = None
@@ -439,7 +452,7 @@ class CaseHistoryDecision(Sealed):
     schema_version: Literal["arci-change-decision/9"] = DECISION_SCHEMA
     rule: CaseHistoryRule | None = None
     rule_sha256: Sha256 | None = None
-    normalisation: Literal[1] = NORMALISATION
+    normalisation: Annotated[Literal[1], BeforeValidator(_whole)] = NORMALISATION
     inputs: tuple[OutcomeInput, ...] = ()
     round_digests: tuple[OutcomeRoundDigest, ...] = ()
     rounds_registered: NonNegativeInt
@@ -449,7 +462,7 @@ class CaseHistoryDecision(Sealed):
     history: tuple[CaseHistoryLook, ...] = ()
     tasks: tuple[OutcomeTaskCounts, ...] = ()
     verdict: Verdict
-    exit_code: int
+    exit_code: Annotated[StrictInt, Field(ge=0, le=3)]
     reasons: tuple[str, ...]
     previous_sha256: Sha256 | None = None
 
@@ -463,7 +476,11 @@ def check_previous(
 ) -> str:
     """Verify a predecessor against the inference recomputed from this supplied prefix."""
     try:
-        prev = CaseHistoryDecision.model_validate(loads_json(read(path).decode("utf-8-sig")))
+        raw = loads_json(read(path).decode("utf-8-sig"))
+        prev = CaseHistoryDecision.model_validate(raw)
+        written = prev.model_dump(mode="json")
+        if json.dumps(raw, sort_keys=True) != json.dumps(written, sort_keys=True):
+            raise ValueError("a field is missing or has another JSON type, such as 1.0 for 1")
         k = prev.rounds_supplied
         if current.rule is None or not prev.validate_seal() or prev.verdict is Verdict.ERROR:
             raise ValueError("invalid seal, rule or predecessor verdict")
@@ -523,7 +540,8 @@ def assumptions() -> str:
             "go right or wrong together. The rule looks for such swings and then waits with its "
             "verdict. That helps, but it is no guarantee: in simulations where every launch had a "
             "new good or bad moment, a wrong PASS and a wrong BLOCK each came out in up to 4% of "
-            "the campaigns.",
+            "the campaigns. The rule cannot see a cause that was the same in every round so far, "
+            "such as a judge model that by chance used the same one of two scales each time.",
             "Not covered: a bad time that lasts for several rounds, a slow drift, and a few bad "
             "launches that hit one version again and again. Then wrong verdicts can be much more "
             "frequent than 2.5%. A service that fails only while the new version runs looks like "
@@ -569,14 +587,92 @@ def _sentence(rule: CaseHistoryRule, look: CaseHistoryLook) -> str:
 
 
 def errored_flags(history: Sequence[CaseHistoryLook]) -> list[str]:
-    """The notices for rounds with unusually many errored pairs, as for the other rules."""
-    before = 0
-    alone: list[CaseHistoryLook] = []
-    for look in history:
-        alone.append(look.model_copy(update={"errored_pairs": look.errored_pairs - before}))
-        before = look.errored_pairs
-    # errored_round_flags reads only the round and its own errored pairs from each look.
-    return errored_round_flags(cast("Sequence[ChangeLook]", alone))
+    """The rounds with unusually many errored pairs, picked as for the other rules."""
+    so_far = [0, *(look.errored_pairs for look in history)]
+    alone = [after - before for before, after in pairwise(so_far)]
+    return [
+        f"Round {look.round} had {errored} errored pairs, more than three times the campaign "
+        "median. Lost results alone do not break the 2.5% limit on wrong verdicts, because each "
+        "one counts as the worst result for both verdicts. But look for the cause: if it also "
+        "changed the graded results of many tasks at once, the limit does not hold."
+        for look, errored in zip(history, alone, strict=True)
+        if errored > 3 * median(alone)
+    ]
+
+
+def omitted_pairs(tasks: Sequence[OutcomeTaskCounts], rounds: int, verdict: str) -> list[str]:
+    """Says how many errored pairs the per-task warning (record 0038) leaves out, if any.
+
+    It counts only graded pairs. Printed where the warning is, never sealed.
+    """
+    if verdict == "ERROR" or not rounds or not tasks:
+        return []
+    counts = [(t.task_id, t.counts.minus, t.counts.plus) for t in tasks]
+    listed = {task for task, _, _ in warning(counts, rounds).flagged}
+    errored = sum(t.counts.errored for t in tasks if t.task_id in listed)
+    if not errored:
+        return []
+    return [
+        "The list of tasks that got worse on their own leaves out errored pairs. The tasks in it "
+        f"had {errored}. If wins get lost more often than losses, a task can be in the list "
+        "without being worse."
+    ]
+
+
+def past_crossing(verdict: str, history: Sequence[tuple[str, bool, str, bool]]) -> list[str]:
+    """When the side of this verdict reached 40, if its wealth is below that again.
+
+    history has the PASS wealth of each round, whether it had crossed, and the same for BLOCK.
+    """
+    if verdict not in ("PASS", "BLOCK"):
+        return []
+    side = 0 if verdict == "PASS" else 2
+    crossed = [r for r, look in enumerate(history, 1) if look[side + 1]]
+    if not crossed or Decimal(str(history[-1][side])) >= THRESHOLD:
+        return []
+    return [
+        f"The {verdict} wealth first reached {THRESHOLD} in round {crossed[0]}. That still counts "
+        "when the wealth falls later."
+    ]
+
+
+def _other_side(look: CaseHistoryLook) -> list[str]:
+    """Why the other side has no verdict although it has reached 40 too.
+
+    The two leads add up to 0 or less, so next to a PASS or BLOCK the other side has no lead.
+    """
+    if look.verdict is Verdict.PASS and look.block_crossed:
+        name, side = "BLOCK", "above"
+    elif look.verdict is Verdict.BLOCK and look.pass_crossed:
+        name, side = "PASS", "below"
+    else:
+        return []
+    return [
+        f"The {name} wealth has reached {THRESHOLD} too, now or in an earlier round. But all "
+        f"rounds together do not show a loss {side} the margin, so there is no {name}."
+    ]
+
+
+def task_table(decision: CaseHistoryDecision) -> list[str]:
+    """All tasks with their counts as Markdown, with the columns of the standard report."""
+    columns = (
+        *("Task", "Pairs", "Baseline successes", "Candidate successes"),
+        *("Minus", "Zero", "Plus", "Errored"),
+    )
+    return [
+        "",
+        f"Task counts through round {decision.last_round_evaluated}",
+        "",
+        f"| {' | '.join(columns)} |",
+        f"| {' | '.join(['---'] * len(columns))} |",
+        *(
+            f"| {markdown_label(t.task_id)} | {t.pairs} | {t.baseline_successes} | "
+            f"{t.candidate_successes} | {t.counts.minus} | {t.counts.zero} | {t.counts.plus} | "
+            f"{t.counts.errored} |"
+            for t in decision.tasks
+        ),
+        "",
+    ]
 
 
 def render_case_history(decision: CaseHistoryDecision, *, markdown: bool = False) -> str:
@@ -606,7 +702,14 @@ def render_case_history(decision: CaseHistoryDecision, *, markdown: bool = False
             "Each wealth measures the evidence for one verdict. It starts at 1, and a verdict "
             f"needs {THRESHOLD}."
         )
+        looks = [
+            (look.pass_wealth, look.pass_crossed, look.block_wealth, look.block_crossed)
+            for look in decision.history
+        ]
+        lines.extend(past_crossing(decision.verdict, looks))
+        lines.extend(_other_side(last))
         lines.extend(errored_flags(decision.history))
+        lines.extend(omitted_pairs(decision.tasks, last.round, decision.verdict))
     return "\n".join(lines)
 
 
@@ -615,5 +718,6 @@ def render_replay(decision: CaseHistoryDecision, *, markdown: bool = False) -> s
     if decision.rule is None:
         return result
     label = markdown_label if markdown else escape_terminal
-    warning = task_warning(decision.tasks, decision.last_round_evaluated, decision.verdict, label)
-    return "\n".join([result, *warning, assumptions()])
+    worse = task_warning(decision.tasks, decision.last_round_evaluated, decision.verdict, label)
+    table = task_table(decision) if markdown and decision.tasks else []
+    return "\n".join([result, *worse, *table, assumptions()])

@@ -151,10 +151,11 @@ I    = the sum of k (t - k) over the N cases and both versions
 ```
 
 `k` is the number of passes of that case with that version. `Q(z)` is `t (t - 1)` times the variance of
-a launch total. `I` is what this would be on average if all cases and both versions were independent. So
-the side waits if the launches differ from each other by more than a third above that, unless its lead
-is large even compared with the difference that we see. In the first half of the campaign, the two
-versions are also looked at one by one.
+a launch total. `I` is a yardstick for it. It is what `Q(y - x)` and `Q(x) + Q(y)` would each be on
+average if all results were independent and each case kept its chance to pass in every round, with each
+version. So the side waits if the launches differ from each other by more than a third above that,
+unless its lead is large even compared with the difference that we see. In the first half of the
+campaign, the two versions are also looked at one by one.
 
 The records name the reason as the **hold** of the side. If more than one is true, it is the first one
 in this list. A side that has not crossed has no hold.
@@ -206,8 +207,9 @@ Rounding an account down can only make it smaller.
 wealth. By Ville's inequality, the chance that the wealth ever reaches 40 is at most 1/40 = 2.5%. This
 holds for each side, for every round end and for every way to stop early.
 
-**Waiting** takes verdicts away or gives them later. A side gets no verdict without having crossed. So
-its limit stays 2.5%, whatever the rule for waiting is.
+**Waiting** takes verdicts away or gives them later. A side can only get a verdict if its own wealth has
+reached 40. So its limit stays 2.5%, whatever the rule for waiting is. But waiting can change which side
+gets the verdict. If a side has to wait until its lead is gone, the other one can still win.
 
 The two limits add up: at a loss of exactly the margin both verdicts are wrong, and the chance of either
 one is at most 5%.
@@ -215,6 +217,10 @@ one is at most 5%.
 **Errored pairs.** Go round by round. Given the earlier rounds, `q` and the centres are fixed. The
 factor with the worst pair is at most the factor with the lost result. So the expected product of the
 factors that we use is at most 1 as well, and the wealth that we see is itself such a supermartingale.
+
+So in its own round, an errored pair never gives a side a higher wealth than the lost result would have
+given. But the spread of the launches and the later bets change with it too. It can even end a wait, and
+then a verdict comes that would not have come with the lost result. The limit covers this.
 
 ## Where the ideas come from
 
@@ -241,16 +247,16 @@ The parts of this rule are known. Equation numbers belong to the named arXiv ver
 
 To compare the spread of whole launches with the spread of independent cases is an old idea too. The
 limits that we use for [waiting](#waiting) were picked with simulations. No theorem stands behind them.
-The error limit does not need one, because waiting never adds a verdict.
+The error limit does not need one, because no side gets a verdict without a wealth that has reached 40.
 
 We have not found this exact combination in print. Our search was not complete, and we do not claim that
 the rule is new.
 
 ## What is not covered
 
-The numbers of this section are from [tables 3 to 7](../bench/case_history/TABLES.md), for at most 40
-rounds, apart from one run that is named below. They are all for a margin of exactly the real loss, so
-both verdicts are wrong. The standard rule has the same problems and does not wait.
+Most numbers of this section are from [tables 3 to 7](../bench/case_history/TABLES.md), for at most 40
+rounds and a margin of exactly the real loss, so both verdicts are wrong. The others are named below.
+The standard rule needs independent cases too, and it does not wait.
 
 **Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
 once. Then A1 does not hold, and the limit of 2.5% has no proof. Waiting helps against some of this, but
@@ -280,12 +286,36 @@ it is no guarantee:
   20.86% of the campaigns on average, and in 44.3% for the highest row. The standard rule had 31.11% and
   59.0%. An outage that has not happened yet leaves no trace in the results.
 
+Two more examples are made up, to show wrong verdicts that waiting does not stop. [A test of the
+rule](../tests/unit/change/test_case_history_limits.py) counts them exactly. In both, the standard rule
+gave no wrong verdict:
+
+- **A judge with a changing scale.** Say a judge model grades a whole launch pair by one of two scales,
+  picked at random in each round. One scale is good for some cases of the new version, the other one for
+  the same cases of the old version. Then these cases go right or wrong together. In the example it is
+  32 of 200 cases. Of the others, the new version always loses 100 and always wins 68. In each round the
+  scale that helps the new version comes with a chance of 3 in 4. The real loss is 8 points, the margin
+  6 points, and there are 6 rounds. A wrong PASS came in 17.8% of the campaigns, because then all 6
+  rounds had the same scale. The launches did not differ, so there was nothing to wait for.
+- **Cases that only look independent.** In the other example there are 200 cases, and any three of them
+  are independent, but not all together. With 16 rounds and a margin of exactly the real loss, each wrong
+  verdict came in 5.6% of the campaigns. So a check of the cases two by two does not show that the limit
+  holds.
+
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
 each right answer of the new version turned into a fail with a chance that rose evenly, from 0 in the
 first round to 10% in the last one. A wrong PASS came in 34.34% of the campaigns on average, and in
 82.3% for the highest row. The standard rule had 44.39% and 93.7%. The first rounds look better than the
 average of all rounds. A stronger drift is worse.
+
+**The list of tasks that got worse on their own.** ARCI prints it below the verdict, with both rules. It
+counts only pairs in which both results have a grade. If wins get lost more often than losses, a task
+can be in the list without being worse, more often than the 1 in 40 that the list names. In an example
+of the same test, none of 100 tasks had changed. 99 always passed, and one won or lost in each round
+with the same chance, but each of its wins ended as an error. With a margin of 1 point the campaign
+takes all 40 rounds, and then that task was in the list in 96% of the campaigns. With this rule, ARCI
+says below the verdict if tasks in the list had errored pairs. PASS and BLOCK do not use the list.
 
 Also not covered:
 

@@ -40,6 +40,24 @@ from arci.outcomes import (
 from arci.schema import EXIT_CODES, Verdict
 
 
+def _own_rule(data: bytes) -> CaseHistoryRule | None:
+    """The rule if this file declares arci-change/9, or None. Refuses a rule that is not valid."""
+    declared = False
+    try:
+        raw = yaml.load(data.decode("utf-8-sig"), Loader=RuleLoader)
+        declared = isinstance(raw, dict) and raw.get("schema_version") == RULE_SCHEMA
+        if not declared:
+            return None
+        rule = CaseHistoryRule.from_mapping(cast(dict[str, Any], raw))
+        rule.check_plan()  # as for the interval rule: check-change registers no other plan
+        return rule
+    except Exception as exc:
+        if not declared:
+            return None  # the released loader words the refusal
+        reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        raise InvalidCaseHistoryRule(invalid_rule_text(reason)) from None
+
+
 def load_registered_rule(
     path: PathLike, *, read: Callable[[Path], bytes] = Path.read_bytes
 ) -> OutcomeRule | ChangeRule | IntervalRule | CaseHistoryRule:
@@ -48,20 +66,16 @@ def load_registered_rule(
         data = read(Path(path))
     except Exception:
         return outcomes.load_registered_rule(path, read=read)  # words the refusal
-    if RULE_SCHEMA.encode() in data:
-        declared = False
-        try:
-            raw = yaml.load(data.decode("utf-8-sig"), Loader=RuleLoader)
-            declared = isinstance(raw, dict) and raw.get("schema_version") == RULE_SCHEMA
-            if declared:
-                rule = CaseHistoryRule.from_mapping(cast(dict[str, Any], raw))
-                rule.check_plan()  # as for the interval rule: check-change registers no other plan
-                return rule
-        except Exception as exc:
-            if declared:
-                reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
-                raise InvalidCaseHistoryRule(invalid_rule_text(reason)) from None
-    return outcomes.load_registered_rule(path, read=lambda _: data)
+    named = RULE_SCHEMA.encode() in data
+    if named and (rule := _own_rule(data)):
+        return rule
+    try:
+        return outcomes.load_registered_rule(path, read=lambda _: data)
+    except Exception:
+        # YAML can also spell the name with escapes, such as "arci-change\/9".
+        if not named and (rule := _own_rule(data)):
+            return rule
+        raise
 
 
 def _pair(old: OutcomeValue | None, new: OutcomeValue | None) -> Pair:
