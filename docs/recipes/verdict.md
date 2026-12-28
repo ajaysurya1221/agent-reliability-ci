@@ -148,7 +148,8 @@ the class is based on `AssertionError`: the file does not say what a class is ba
 ARCI cannot see a judge client that turns an error into `False`, or into `None` when the test only
 does `assert grade`. It also cannot see a test that records a score and asserts nothing: pytest
 calls that test passed, whatever the score. Assert on every grade. See
-[record 0041](../design/0041-crash-warning.md).
+[record 0041](../design/0041-crash-warning.md). If most tasks of a launch failed in this way, ARCI still
+[names the launch](check-change.md#launches-in-which-far-fewer-tasks-passed).
 
 ## To claim the error bound
 

@@ -35,6 +35,7 @@ from arci.crashes import (
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, promptfoo
 from arci.importers.pytest_failure import DEEPEVAL, crash_name
+from arci.low_launches import UNCHECKED as LOW_UNCHECKED
 from arci.outcome_schema import OutcomeInput
 from arci.outcomes import (
     decide_change,
@@ -895,7 +896,9 @@ def test_a_fault_in_the_warning_never_changes_the_result(
             sides = ["--json", str(seen), "--markdown", str(text)]
             assert verdict(tmp_path, [old], [new], *sides) == 0, name
         out = capsys.readouterr().out
-        assert out.endswith("\n" + UNCHECKED + "\n") and seen.exists(), name
+        # Without a copy of the files, ARCI cannot look for low launches either (record 0050).
+        lines = [UNCHECKED, LOW_UNCHECKED] if name == "hash_bytes" else [UNCHECKED]
+        assert out.endswith("\n" + "\n".join(lines) + "\n") and seen.exists(), name
         assert "VERDICT: PASS (exit 0)" in text.read_text() and "Warning" not in text.read_text()
         seen.unlink()
         text.unlink()
@@ -1215,7 +1218,9 @@ def test_a_fault_while_looking_for_crashes_never_reaches_check_judge(
 def test_a_users_own_crash_key_is_ignored_as_before(tmp_path: Path, capsys: Capture) -> None:
     path = tmp_path / "a.jsonl"
     row = {"outcome": "fail", "crash": "POST https://api.example.com/?token=secret"}
-    path.write_text("".join(json.dumps({"task_id": f"q{i}", **row}) + "\n" for i in range(100)))
+    rows = [{"task_id": f"q{i}", **row} for i in range(100)]
+    rows[0]["outcome"] = "pass"  # record 0050 has a warning for a version that never passes
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
     assert verdict(tmp_path, [path], [path]) == 0
     out = capsys.readouterr().out
     assert "secret" not in out and tail(out) == []
@@ -1223,7 +1228,8 @@ def test_a_users_own_crash_key_is_ignored_as_before(tmp_path: Path, capsys: Capt
 
 def test_a_csv_column_with_that_name_means_nothing(tmp_path: Path, capsys: Capture) -> None:
     path = tmp_path / "a.csv"
-    path.write_text("task_id,outcome,crash\n" + "".join(f"q{i},fail,no\n" for i in range(100)))
+    fails = "".join(f"q{i},fail,no\n" for i in range(1, 100))
+    path.write_text("task_id,outcome,crash\nq0,pass,no\n" + fails)
     assert verdict(tmp_path, [path], [path]) == 0
     assert tail(capsys.readouterr().out) == []
 

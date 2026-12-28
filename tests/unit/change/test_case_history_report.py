@@ -282,7 +282,9 @@ def test_the_markdown_says_when_and_why_a_side_waited(campaigns: Campaigns, tmp_
     assert len(reasons) == 2 and data["explanation"] == " ".join(reasons)
     at = lines.index(f"- {reasons[0]}")
     assert lines[at - 1 : at + 3] == ["", f"- {reasons[0]}", f"- {reasons[1]}", ""]
-    assert lines[at + 3].startswith("Look for a launch where many tasks failed, passed or")
+    # Record 0050 names the launch between the reasons and the next step.
+    assert lines[at + 3].startswith("**Warning.** In 1 of the 20 rounds used, the candidate passed")
+    assert lines[at + 5].startswith("Look for a launch where many tasks failed, passed or")
     assert "hold" not in text and "spread" not in text
     # It is enough if one side waits for this reason.
     early = tmp_path / "early"

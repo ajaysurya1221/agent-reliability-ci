@@ -140,6 +140,25 @@ def test_rounds_in_which_both_versions_fail_everything_show_no_loss() -> None:
         other += weight * (standard("1/20", 6, rounds) is PASS)
     assert (round(float(ours), 4), round(float(other), 4)) == (0.1178, 0.0404)
 
+    # With up to 40 rounds. The standard rule sees only the totals, so it is enough to know how many
+    # of the rounds so far were bad.
+    rule = SuiteRule(Fraction(1, 20), Fraction(1, 20), (Fraction(1, 4), Fraction(1, 2)), 100, 40, 0)
+    open_, passed = {0: Fraction(1)}, Fraction(0)  # the chance of each number of bad rounds so far
+    for t in range(1, 41):
+        chances: dict[int, Fraction] = {}
+        for bad, weight in open_.items():
+            for more, part in ((0, 1 - chance), (1, chance)):
+                chances[bad + more] = chances.get(bad + more, Fraction(0)) + weight * part
+        open_ = {}
+        for bad, weight in chances.items():
+            losses = 6 * (t - bad)
+            passing, blocking = wealth(losses, 100 * t - losses, 0, rule)
+            if blocking < rule.threshold <= passing:
+                passed += weight
+            elif blocking < rule.threshold:
+                open_[bad] = weight
+    assert round(float(passed), 4) == 0.0543
+
 
 def test_a_lost_result_can_end_a_wait() -> None:
     """The lost pair makes the PASS wealth smaller. But the launches now look alike."""

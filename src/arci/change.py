@@ -95,6 +95,9 @@ from arci.crashes import UNCHECKED, crash_warning
 from arci.crashes import warning_lines as crash_lines
 from arci.hashing import hash_bytes
 from arci.importers import OutcomeValue, claude_plugin_eval, promptfoo
+from arci.low_launches import UNCHECKED as LOW_UNCHECKED
+from arci.low_launches import low_warning
+from arci.low_launches import warning_lines as low_lines
 from arci.outcome_report import TERMINAL_TASK_OVERFLOW, escape_terminal, render_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeInput, OutcomeRule
 from arci.outcomes import (
@@ -626,25 +629,35 @@ class Campaign:
             return ()
         if self.unchecked:
             return (UNCHECKED,)
-
-        def load(item: OutcomeInput) -> bytes:
-            # As in _verify_digest: a pipe put in place of a snapshot must not block. The decision
-            # of an earlier part names the directory where that part ran (record 0046).
-            recorded = Path(item.path)
-            path = self.root / recorded.parent.name / recorded.name
-            with _directory(path.parent) as fd, _regular(fd, path.name) as stream:
-                data = stream.read(os.fstat(stream.fileno()).st_size + 1)
-            if hash_bytes(data) != item.sha256:
-                raise ValueError("results changed")
-            return data
-
         try:
             warning = crash_warning(
-                rule, decision, load, fmt=self.scored_format, recorded=self.crashes
+                rule, decision, self._scored, fmt=self.scored_format, recorded=self.crashes
             )
             return crash_lines(warning) if warning else ()
         except Exception:
             return (UNCHECKED,)
+
+    def low_notes(self, rule: RegisteredRule, decision: RegisteredDecision | None) -> Sequence[str]:
+        """The printed lines of record 0050. A fault here never changes the campaign's result."""
+        if isinstance(rule, TunedRule) or decision is None or isinstance(decision, TunedDecision):
+            return ()
+        try:
+            warning = low_warning(rule, decision, self._scored, fmt=self.scored_format)
+            return low_lines(warning) if warning else ()
+        except Exception:
+            return (LOW_UNCHECKED,)
+
+    def _scored(self, item: OutcomeInput) -> bytes:
+        """The bytes of one snapshot that the decision was made from."""
+        # As in _verify_digest: a pipe put in place of a snapshot must not block. The decision
+        # of an earlier part names the directory where that part ran (record 0046).
+        recorded = Path(item.path)
+        path = self.root / recorded.parent.name / recorded.name
+        with _directory(path.parent) as fd, _regular(fd, path.name) as stream:
+            data = stream.read(os.fstat(stream.fileno()).st_size + 1)
+        if hash_bytes(data) != item.sha256:
+            raise ValueError("results changed")
+        return data
 
     def save_decision(self, number: int, data: bytes) -> None:
         self.verify()
@@ -1772,7 +1785,9 @@ def _evaluate(
             carried,
         )
 
-    crash_notes = campaign.crash_notes(rule, decision)
+    warnings = (*campaign.crash_notes(rule, decision), *campaign.low_notes(rule, decision))
+    if campaign.cancellation.signum:  # the warnings took the signal for a fault
+        raise _Cancelled
     campaign.verify()
     campaign.verify_results()
     campaign.verify_taken_over()
@@ -1828,8 +1843,8 @@ def _evaluate(
         )
     else:
         emit(ERROR_SENTENCE)
-    # Record 0041: printed, never sealed, and the verdict stays as it is.
-    for line in crash_notes:
+    # Records 0041 and 0050: printed, never sealed, and the verdict stays as it is.
+    for line in warnings:
         emit(line)
     _pass_counts(campaign, emit)
     if not isinstance(decision, TunedDecision) and not in_ledger:

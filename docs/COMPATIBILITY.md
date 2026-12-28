@@ -159,9 +159,14 @@ campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-rel
 
 ## After 3.14.0
 
+`arci check-change`, `arci verdict` and the Markdown of `arci change-report` print a warning if a launch that
+helped the verdict passed far fewer tasks than the best round of its version, or if the verdict is PASS and
+the old version never passed a task. No rule, stored record, JSON report or exit status changes. Campaigns made before still
+verify. See [record 0050](design/0050-low-launches.md).
+
 `arci check-change` has a new experimental rule, `--rule case-history`. It is opt-in and never the
-default. Without it, every command writes the same files and the same bytes as before. See
-[record 0049](design/0049-case-history-rule.md).
+default. Without it, every command writes the same files and the same bytes as before, apart from the
+warning above. See [record 0049](design/0049-case-history-rule.md).
 
 - The rule has its own formats: the rule file `arci-change/9`, the decision record
   `arci-change-decision/9` and the JSON report `arci-change-report/10`, or `arci-change-report/11` for a

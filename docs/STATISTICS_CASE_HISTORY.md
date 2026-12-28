@@ -359,8 +359,9 @@ wrong together, and A1 does not hold.
 the same test, there are 100 cases, 6 rounds and a margin of 5 points. The new version fails 6 cases
 more than the old one. But each round has a chance of 15% that the service is down, and then both
 versions fail all 100 cases. The mean loss is 5.1 points with these rounds counted in, so PASS is wrong.
-It came in 11.8% of the campaigns, and in 4.0% with the standard rule. With 40 rounds it was 29% against
-5.4%. The 29% is from a simulation of 10,000 campaigns that is not in the repository.
+It came in 11.8% of the campaigns, and in 4.0% with the standard rule. With 40 rounds it is 29% against
+5.4%. The 29% is from [table 4 of another program](../bench/low_launches/TABLES.md). The same test counts
+the 5.4% exactly, and the table has 4.5%, because it is a sample.
 
 Waiting does not stop this. In the first half of a campaign, the rule sees that both versions go up and
 down. After that, it looks only at the difference between the two launches of a round. That changes here
@@ -369,7 +370,9 @@ changes and does not wait.
 
 So if a service was down, [record the results as errors](recipes/verdict.md#if-the-judge-can-break) and
 not as fails, also if it is the service that your agent calls. Then the campaign usually ends with
-ERROR, which is better than a wrong PASS.
+ERROR, which is better than a wrong PASS. If the results were written as fails, ARCI [names the
+launches](recipes/check-change.md#launches-in-which-far-fewer-tasks-passed) in which far fewer tasks
+passed than usual. That is a warning. It does not make a wrong PASS less frequent.
 
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
