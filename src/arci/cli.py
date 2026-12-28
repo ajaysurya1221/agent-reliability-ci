@@ -1218,7 +1218,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         "--rule",
         action=_Once,
         choices=("interval", "case-history", "low-disagreement"),
-        help="opt-in: decide by interval, compare each case with its own earlier rounds "
+        help="opt-in: decide by interval, compare each task with its own earlier rounds "
         "(case-history, not recommended yet) or run the low-disagreement shadow",
     )
     change.add_argument(
@@ -1265,7 +1265,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--max-rounds",
         type=int,
-        help="cap on evaluated rounds (with --rule case-history: at most 40, the default)",
+        help="cap on evaluated rounds (with --rule case-history: from 6 to 40, default 40)",
     )
     change.add_argument("--timeout-seconds", type=float, help="per launch (default 600)")
     change.add_argument("--out-dir", help="create this new campaign directory")

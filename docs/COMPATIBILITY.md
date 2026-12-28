@@ -167,6 +167,8 @@ default. Without it, every command writes the same files and the same bytes as b
   `arci-change-decision/9` and the JSON report `arci-change-report/10`, or `arci-change-report/11` for a
   continued campaign. The earlier formats are unchanged.
 - ARCI 3.14.0 and earlier refuse an `arci-change/9` rule file and a campaign of this rule with exit 3.
+- With this rule, `--max-rounds` goes from 6 to 40 and the default is 40. No PASS or BLOCK comes before
+  round 6.
 - `arci plan change --pilot` refuses a campaign of this rule.
 - The input `rule` of the GitHub Action also takes `case-history`.
 

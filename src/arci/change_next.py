@@ -61,7 +61,9 @@ class Standing:
     critical: Sequence[str] = ()  # critical tasks over their own limit
     floor: bool = False  # the pass-rate floor was crossed
     interval: bool = False
+    first: int = 1  # the first round that can give PASS or BLOCK
     most: int | None = None  # the most rounds that the rule allows
+    uneven: bool = False  # a side waits because whole launches differ too much
     pause: Pause | None = None
     over: str = ""  # the line for a continued campaign that ended in ERROR
     ci: bool = False  # it cannot be paused: it ran in GitHub Actions, or with --against
@@ -140,9 +142,16 @@ def _block(s: Standing, out: _Lines) -> None:
         out.text(f"{rest}A task in this list did not necessarily get worse.")
 
 
+def _stopped(s: Standing, how: str) -> str:
+    early = (
+        f" This rule gives no PASS or BLOCK before round {s.first}." if s.rounds < s.first else ""
+    )
+    return f"{how} after {s.rounds} of {s.cap} registered rounds.{early}"
+
+
 def _paused(s: Standing, pause: Pause, out: _Lines) -> None:
     left = s.cap - s.rounds
-    where = f"Paused after {s.rounds} of {s.cap} registered rounds."
+    where = _stopped(s, "Paused")
     if s.ci:
         out.text(
             f"{where} The GitHub Action cannot continue a campaign. If you keep the whole "
@@ -225,6 +234,13 @@ def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
         if s.counts:
             _block(s, out)
         return out.lines
+    if s.uneven and s.verdict is Verdict.INCONCLUSIVE:
+        out.text(
+            "Look for a launch where many tasks failed, passed or had an error at once. The report "
+            "(`arci change-report DIR`) shows how many tasks each version passed in each round, "
+            'under "Evidence by round". If no launch stands out, it can be chance, or many '
+            "launches were each a little better or worse than the others."
+        )
     if s.counts and (flagged := warning(s.counts, s.rounds).flagged):
         out.text(
             "These tasks got worse when each is checked by itself. That check does not change the "
@@ -234,10 +250,14 @@ def next_steps(s: Standing, label: Callable[[str], str]) -> list[Line]:
     if s.pause:
         _paused(s, s.pause, out)
     elif s.against and s.verdict is Verdict.INCONCLUSIVE and s.rounds < s.cap:
+        budget = (
+            f"budget for at least {1 + 2 * s.first} launches"
+            if s.rounds < s.first
+            else "larger budget"
+        )
         out.text(
-            f"Stopped after {s.rounds} of {s.cap} registered rounds. A comparison with --against "
-            "cannot be continued. Start a new one with a larger budget. It has its own chance of "
-            "a wrong verdict."
+            f"{_stopped(s, 'Stopped')} A comparison with --against cannot be continued. Start a "
+            f"new one with a {budget}. It has its own chance of a wrong verdict."
         )
     elif s.verdict is Verdict.INCONCLUSIVE and s.rounds == s.cap:
         _cap(s, out)

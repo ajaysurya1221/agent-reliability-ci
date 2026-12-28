@@ -539,9 +539,9 @@ plan or JSON report, and an empty list is not evidence that no task got worse. T
 task veto the verdict, register it before the run with `--critical` (not available with
 `--rule interval` or `--rule case-history`). The 1-in-40 bound needs the rounds to be
 independent of one another given what is registered, as for the verdict; within a round the
-two versions and the tasks may depend on each other. The warning is printed on stdout and in `verdict.txt` for every rule,
-by `arci verdict` when it replays an `arci-change/2`, `arci-change/3` or `arci-change/9` rule,
-and as its own section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
+two versions and the tasks may depend on each other. The warning is printed on stdout and in
+`verdict.txt` for every rule, by `arci verdict` when it replays an `arci-change/2`, `arci-change/3` or
+`arci-change/9` rule, and as its own section of the `arci change-report` Markdown. It is not printed for ERROR or when no round
 was evaluated. See [record 0038](../design/0038-per-task-warning.md).
 
 ### Recheck only some tasks
@@ -1009,79 +1009,120 @@ chosen before the campaign starts.
 
 ## Case-history rule
 
-**Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never
-the default, and it is not in 3.14.0. A check on fresh answers is still missing. Read
-[the numbers so far](#the-numbers-so-far) before you rely on it.
+**Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never the
+default, and it is not in 3.14.0. A check on another project is still missing. Read [the numbers so
+far](#the-numbers-so-far) before you rely on it.
 
 This rule is for small losses. In [replays](#the-numbers-so-far) it gave the right verdict more often
 than the standard rule when the real loss was a few points away from the margin. It asks the same
 question: is the mean loss above or below `--margin`? The verdicts and exit codes are the same too.
 
-The standard rule has to treat a task that loses in every round as possible luck, in every round again.
-This rule compares each task with its own earlier rounds, so a task that keeps losing is no surprise
-any more. That leaves less noise, and the answer often comes sooner. "Case" in the name of the rule
-means one task on your list.
+What it does differently:
+
+- **It compares each task with its own earlier rounds.** The standard rule asks in every round again
+  whether a task that always loses was just unlucky. Here it is no surprise any more. That leaves less
+  noise. "Case" in the name of the rule means one task on your list.
+- **It plans ahead.** It looks at how much your results vary and how many rounds are left.
+- **It waits when whole launches go up and down together,** for example because a service has bad
+  minutes. Then the evidence can look strong and still be luck.
 
 ### When this rule helps
 
 Use it when all of these are true:
 
 - **A small loss matters to you.** For example, you allow 5 points and want to see a loss of 8.
-- **Your tasks differ from each other, but each one behaves alike in every round.** In the study
-  behind this rule, 73% of the tasks never changed in 30 launches of both versions.
 - **You can pay for up to 81 launches** of your whole test command.
+- **Your setup is steady.** One launch that goes wrong rarely leads to a wrong verdict, but it can cost
+  you the verdict. A service that is bad for an hour, or a model that slowly changes, can easily lead to
+  a wrong one.
+
+It helps most when each task behaves alike in every round. In the study behind this rule, 73% of the
+tasks never changed in 30 launches of both versions.
 
 Do not use it when one of these is true:
 
-- **Your tasks can fail together,** for example because a service has a bad minute. Wrong verdicts can
-  then be much more frequent than the 2.5% limit. In simulations with 40 tasks that pass about half
-  of the time and a correlation of 0.1 between the tasks of a launch, each side gave about a third wrong
-  verdicts when the loss was exactly the margin. The standard rule has the same problem. Only `--cluster round`
-  [allows such tasks](#choose-a-rule-before-evaluation-35). It needs many more rounds, and ARCI
-  refuses it with this rule.
-- **Many of your tasks flip at random** from one launch to the next. The rule then decides less often
-  than the standard rule. In a simulation with 100 tasks whose pass rate falls from 80% to 70%, a margin
-  of 5 points and 40 rounds, it gave BLOCK in 66% of the campaigns and the standard rule in 75%. With
-  few tasks (12 in our replays) it can also be a little worse, even if most of them never change.
+- **You look for big losses only.** The standard rule is quicker there. With a margin 10 points away
+  from the real loss, it took 8 launches on average in the replays, and this rule took 14.
+- **Bad times can last for several launches,** the service has outages now and then, or the service or the
+  model slowly changes while the campaign runs. Then PASS and BLOCK can be wrong [far more
+  often](#the-numbers-so-far) than the limit of 2.5% says. The standard rule has the same problem. Run
+  at a calmer time.
+- **Many tasks often fail together, and the 2.5% must hold even then.** Waiting helps against short
+  bad moments, but it is no guarantee. Only `--cluster round` [allows such
+  tasks](#choose-a-rule-before-evaluation-35). It needs many more rounds, and ARCI refuses it with this
+  rule. It does not allow bad times that last for several rounds either.
 - **You need `--floor` or `--critical`.** ARCI refuses both with this rule.
 
 ### What it costs
 
-One launch runs your whole test command. ARCI needs one launch to list the tasks and two for each
-round, so 40 rounds take at most 81 launches. It stops at the first verdict. In the replays below,
-that was after 26 to 55 launches on average. Set a lower cap with `--max-rounds`, or
-[pause on the way](#pause-and-continue-a-campaign) with `--pause-after`.
+One launch runs your whole test command. ARCI needs one launch to list the tasks and two for each round.
+No PASS or BLOCK comes before round 6, so each of them takes at least 13 launches. 40 rounds take at
+most 81. ARCI stops at the first verdict. In the replays below, the campaigns took 14 to 57 launches on
+average, and 22 if nothing had changed.
+
+To spend less, [pause on the way](#pause-and-continue-a-campaign) with `--pause-after`, or set a lower
+cap with `--max-rounds`. A low cap makes this rule weaker. With 6 to 10 rounds, the standard rule can
+find a clear loss more often.
+
+A budget that ends before round 6, such as `--max-launches 11`, gives no PASS or BLOCK, unless you
+continue the campaign. ARCI warns about such a `--max-launches` in the plan.
 
 ### The numbers so far
 
 The rule was replayed on saved answers from a study of 21 real changes: 51 comparisons with 12 to 83
-tasks, each also with the two versions swapped, and 2,000 replays each. The margin was set 2, 3 or 4
-points above or below the real loss. The table shows how often the right verdict came out, and in
-brackets the average number of launches:
+tasks, each also with the two versions swapped. The margin was set above or below the real loss. The
+table shows how often the right verdict came, and in brackets the average number of launches:
 
-| Rule | 2 points away | 3 points | 4 points |
-|---|---:|---:|---:|
-| standard, 20 rounds | 25% (37) | 53% (31) | 77% (26) |
-| standard, 40 rounds | 47% (63) | 82% (44) | 96% (30) |
-| case history, 20 rounds | 35% (36) | 66% (30) | 85% (24) |
-| case history, 40 rounds | 67% (55) | 91% (37) | 99% (26) |
+| The margin is | Standard, 20 rounds | Standard, 40 rounds | Case history, 20 rounds | Case history, 40 rounds |
+|---|---:|---:|---:|---:|
+| 2 points away from the loss | 25.1% (37.0) | 47.2% (62.5) | 42.4% (35.9) | 74.1% (56.6) |
+| 3 points away from the loss | 53.3% (31.3) | 81.7% (43.7) | 72.6% (29.6) | 94.5% (39.2) |
+| 4 points away from the loss | 76.9% (25.3) | 95.9% (29.8) | 89.8% (24.1) | 99.4% (28.4) |
+| 10 points away from the loss | 100.0% (8.3) | 100.0% (8.3) | 100.0% (13.5) | 100.0% (13.6) |
+| 5 points, nothing changed | 95.3% (16.7) | 99.8% (17.3) | 96.3% (19.6) | 99.9% (21.7) |
 
-- **The answers were not fresh.** The idea for this rule was found on the same answers. So the numbers
-  may look a little too good, and your own tests can behave differently.
-- **Wrong verdicts.** When the margin is exactly the real loss, PASS and BLOCK are both wrong. We could
-  test that in 34 of the 102 directions. With 40 rounds, PASS came out in 0.7% of the replays on average
-  and BLOCK in 0.8%, and each in 0.4% with the standard rule. The limit is 2.5%. Two of the 34 were
-  above it. The worst had 4.3%, because its tasks go up and down together a little. The standard rule
-  had 3.7% there.
+- **The answers in this table were not fresh.** The rule was chosen with the help of the same answers.
+  So the numbers may look too good, and your own tests can behave differently.
+- **Other answers from the same study** gave a similar picture: with 40 rounds, 91.1% against 71.0% for
+  the standard rule at 3 points, and 68.2% against 31.0% at 2 points. They were not used to choose the
+  rule, but the tasks are the same.
+- **Wrong verdicts.** When the margin is exactly the real loss, PASS and BLOCK are both wrong. With 40
+  rounds, PASS then came in 0.9% of the replays on average and BLOCK in 1.2%. The limit is 2.5% for
+  each. In a longer run, which is not in the repository, two comparisons were a little above the limit
+  for BLOCK, with 3.0% and 2.7%. The tasks of one recorded launch are not fully independent, so the
+  limit has no proof there.
 
-The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. See the
-[statistical contract](../STATISTICS_CASE_HISTORY.md) and
-[record 0049](../design/0049-case-history-rule.md).
+The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. When they do not
+hold, wrong verdicts can be much more frequent. The next numbers show some such cases, again with the
+margin at the real loss and up to 40 rounds:
+
+- **Launches with good and bad moments.** Here many tasks of a launch go right or wrong together. If
+  every launch had a new moment, each wrong verdict came in at most 4% of the campaigns. With the
+  standard rule it was up to 48%. If a moment lasted for many launches, it was 15.4% to 28.1% with this
+  rule and 17.9% to 40.6% with the standard rule.
+- **One launch that failed completely.** If this happens to the old version, a wrong PASS can come, and
+  if it happens to the new one, a wrong BLOCK. With the bad launch in the first 20 rounds, that came in
+  at most 0.08% of the campaigns, and in 73% with the standard rule. The price: if nothing had changed and one launch of the
+  new version failed completely, half of the campaigns ended without a verdict.
+- **One launch that failed in part.** This is not caught so well. If about a fifth of its tasks failed
+  in one of the first 20 rounds, that wrong verdict came in 2.14% (old version) and 2.21% (new version)
+  of the campaigns on average. The standard rule had 2.96% and 3.23%. If the bad launch came later, the
+  standard rule was better on average.
+- **Rare outages.** In this test, each launch of the new version had a chance of 1 in 10 to lose about
+  40% of its right answers. A wrong PASS came in 20.86% of the campaigns on average and in 44.3% for the
+  worst comparison. The standard rule had 31.11% and 59.0%.
+- **A slow drift.** Here the verdict is often wrong. The new version lost more and more of its right
+  answers, up to 10% in the last round. A wrong PASS came in 34.34% of the campaigns on average and in
+  82.3% for the worst comparison. The standard rule had 44.39% and 93.7%.
+
+[All tables](../../bench/case_history/TABLES.md) are in the repository, with the program that makes
+them. See also the [statistical contract](../STATISTICS_CASE_HISTORY.md) and [record
+0049](../design/0049-case-history-rule.md).
 
 ### Try it
 
-Save this stand-in for an agent as `agent.py`. The new version always fails four of 50 tasks. Six
-others flip at random in both versions. So the real loss is 8 points:
+Save this stand-in for an agent as `agent.py`. The new version always fails four of 50 tasks. Six others
+flip at random in both versions. So the real loss is 8 points:
 
 ```python
 """A stand-in for an agent with 50 cases. It writes one CSV row for each case."""
@@ -1118,57 +1159,105 @@ First ARCI prints the plan:
 
 ```text
 arci check-change plan: 50 tasks, 40 rounds, at most 81 launches including discovery.
-Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and 1/2; 50 tasks; 40 planned rounds.
-Earliest BLOCK: round 1 (all losses).
-Earliest PASS: round 1 (all gains).
-PASS with all ties: round 4. These are extremes, not estimates.
+Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.
+This rule gives no PASS or BLOCK before round 6 (13 launches including discovery).
+Earliest BLOCK: round 6 (all losses).
+Earliest PASS: round 6 (all gains).
+PASS if both versions always agree: round 6. These are extremes, not estimates.
 ```
 
-Then it runs the rounds. The verdict comes after round 29:
+Then it runs the rounds. The verdict comes after round 27:
 
 ```text
 arci check-change verdict
 VERDICT: BLOCK (exit 1)
 This covers the 50 tasks you gave. Behaviour that no task tests is not covered.
 BLOCK: on these 50 tasks the new version is worse than the old one by more than the allowed loss of 1/20, 5 points.
-Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and 1/2; 50 tasks; 40 planned rounds.
+Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.
 Mean loss exceeds the registered margin 1/20.
-Rule SHA-256: f5af509c2e23ae5ae15125942122b366b0fd1daf5e73e244636163ddbcdcc434
-Evaluated through round 29 of 40. PASS wealth 2.15624e-06, BLOCK wealth 6.24425e+01. A verdict needs 40.
-Old version passed 1352 of 1450 task runs. New version passed 1248 of 1450.
+Rule SHA-256: 229fe98897efed2dcd36dbabef2ba8132724e8ad1309274091496f6dce343275
+Evaluated through round 27 of 40. PASS wealth 2.97267e-17, BLOCK wealth 44.1900. Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs 40.
+Old version passed 1258 of 1350 task runs. New version passed 1162 of 1350.
 ```
 
-A **wealth** is the score for one verdict. It starts at 1 and grows when the results speak for that
-verdict. ARCI reads both at the end of each round and stops when one of them has reached 40. Here the
-BLOCK wealth is `6.24425e+01`, which is 62.4425. `arci change-report small-loss` shows both wealths for
-every round.
+A **wealth** is the score for one verdict. It grows when the results speak for that verdict. ARCI reads
+both at the end of each round. Here the BLOCK wealth has reached 40, and the PASS wealth is almost 0.
+`arci change-report small-loss` shows both wealths for every round.
 
-This took 59 launches. On the same answers, the standard rule with `--max-rounds 40` gives BLOCK too,
+This took 55 launches. On the same answers, the standard rule with `--max-rounds 40` gives BLOCK too,
 but only at round 39, after 79 launches. This is one made-up agent. It shows how the command works, not
 how good the rule is.
+
+### When a side has to wait
+
+A campaign can end with INCONCLUSIVE although the wealth of one side, or of both, has reached 40. Then
+the output names that side and says why it waits:
+
+- **"this rule gives no PASS or BLOCK before round 6":** The campaign stopped early. [Continue
+  it](#pause-and-continue-a-campaign).
+- **"all rounds together do not show a loss above the margin"** (or below it, for PASS): A few rounds
+  spoke for this verdict, but the average of all rounds does not. Treat it as a normal INCONCLUSIVE.
+- **"whole launches went up and down together":** The launches differ more than we would expect if each
+  task varied on its own. This can be chance. It can also mean that something touches many tasks at
+  once, such as a service with good and bad minutes. The rule cannot tell the two apart, so it waits.
+  You can look for a cause, as shown below.
+
+Here is an example of the third kind. Nothing had changed, but in round 4 all tasks of the new version
+failed. `arci change-report` shows it under "Evidence by round". These are three of its lines:
+
+```text
+| Round | Old passed, this round | New passed, this round | Pairs | Losses | Gains | Errored | PASS wealth | BLOCK wealth | Verdict |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 3 | 45 | 50 | 150 | 2 | 9 | 0 | 106.103 | 0.0114623 | INCONCLUSIVE |
+| 4 | 47 | 0 | 200 | 49 | 9 | 0 | 8.16694 | 71574.5 | INCONCLUSIVE |
+| 5 | 45 | 46 | 250 | 49 | 10 | 0 | 10.8968 | 38570.9 | INCONCLUSIVE |
+```
+
+The two columns "this round" are for that round alone. In round 4, 47 of 50 tasks passed with the old
+version and none with the new one. So that is the launch to look at. The other counts are totals. The
+BLOCK wealth is far above 40, but a BLOCK would have been wrong. The rule waited, and this campaign
+ended with INCONCLUSIVE after all 40 rounds.
+
+If both versions fail completely in the same round, the losses and gains stay the same, because no pair
+differs. The two columns still show it: both are 0 for that round.
+
+What to do:
+
+1. **Look for a launch that went wrong.** Run `arci change-report DIR` and find a round where far fewer
+   tasks passed than in the others, or far more, or where many had an error. The results and logs are in the folder of that round,
+   such as `round-004/`.
+2. **If something outside your change was the cause, fix it and run a new comparison at a calmer time.**
+   It has its own chance of a wrong verdict. Do not repeat it until it passes.
+3. **If no launch stands out, the results cannot tell what it was.** It can be chance, or many launches
+   were each a little better or worse than the others. [Continue](#pause-and-continue-a-campaign) the
+   campaign if it was paused. Otherwise treat it as a normal INCONCLUSIVE.
+4. **Let your tests report an outage as an error, not as a fail.** [Here is
+   how](verdict.md#if-the-judge-can-break) for a judge that can break. An error counts against both
+   verdicts. If a whole launch is lost, the campaign ends in ERROR at once and does not use up the other
+   launches.
 
 ### Options of this rule
 
 - `--margin R` is the allowed mean loss, as with the standard rule. The default is `1/10`.
-- `--max-rounds K` goes from 1 to 40. The default is 40. Tasks times rounds can be at most 100000.
+- `--max-rounds K` goes from 6 to 40. The default is 40. Tasks times rounds can be at most 100000.
 - In GitHub Actions, set `rule: case-history`. `margin` and `max-rounds` have the same defaults there.
 - `--plan-only`, `--provenance`, `--pause-after`, `--resume`, `--max-launches`, `--max-minutes`,
   `--max-cost-usd`, `--judge-check`, `--against`, `--format`, `--timeout-seconds` and `--out-dir` work
   as usual.
 - ARCI refuses `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`,
-  `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id` with this rule. The message names
-  every one that you gave. Nothing is started, and the exit code is 3.
-- ARCI also refuses a plan that could not reach PASS if both versions always agreed, as with the
-  standard rule. This check needs your list of tasks, so it comes after the first launch.
+  `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id` with this rule. The message
+  names every one that you gave. Nothing is started, and the exit code is 3.
+- ARCI also refuses a plan that could not reach PASS if both versions always agreed. This check needs
+  your list of tasks, so it comes after the first launch.
 
 Fix the tasks, the margin and the cap before the first round, and do not change them later. Do not
 repeat a comparison until you get the answer you want. Each new one has its own chance of a wrong
 verdict.
 
-If one side of a pair has an error or no result, the pair counts against both verdicts. ARCI allows
-this for 1% of the planned pairs, rounded up. More of them end the campaign in ERROR. If some
-failures were exceptions, the [warning about them](verdict.md#if-the-judge-can-break) gives their
-number. With this rule it does not say whether the verdict depends on them.
+If one side of a pair has an error or no result, the pair counts against both verdicts. ARCI allows this
+for 1% of the planned pairs, rounded up. More of them end the campaign in ERROR. If some failures were
+exceptions, the [warning about them](verdict.md#if-the-judge-can-break) gives their number. With this
+rule it does not say whether the verdict depends on them.
 
 `arci plan change` cannot project this rule. It also refuses a campaign of this rule after `--pilot`.
 

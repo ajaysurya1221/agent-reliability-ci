@@ -23,7 +23,7 @@ from arci.change_case_history import (
     render_case_history,
 )
 from arci.change_manifest import verify_manifest
-from arci.change_next import Standing, next_steps, terminal
+from arci.change_next import Pause, Standing, next_steps, terminal
 from arci.change_rule import scope_line
 from arci.cli import main
 from arci.crashes import CAVEAT
@@ -56,21 +56,32 @@ out.write_text("task_id,outcome\\n" + "".join(rows))
 """
 
 
-def drawn(seed: int, rounds: int, laws: Sequence[tuple[float, float]]) -> list[list[Pair]]:
-    """New minus old, with one chance of a loss and one of a gain for each case."""
+Laws = Sequence[tuple[float, float]]
+
+
+def drawn(seed: int, rounds: int, laws: Laws, passing: int, failing: int) -> list[list[Pair]]:
+    """One chance of a loss and one of a gain for each case, then cases that never change."""
     rng = Random(seed)
+    kinds = ((1, 0), (0, 1), (1, 1), (0, 0))
+
+    def pair(loss: float, gain: float) -> Pair:
+        tie = (1 - loss - gain) / 2
+        return rng.choices(kinds, (loss, gain, tie, tie))[0]
+
     return [
-        [rng.choices((-1, 1, 0), (loss, gain, 1 - loss - gain))[0] for loss, gain in laws]
+        [*(pair(*law) for law in laws), *[(1, 1)] * passing, *[(0, 0)] * failing]
         for _ in range(rounds)
     ]
 
 
-STILL = (0.0, 0.0)
-WORSE_CASES = drawn(1, 40, [(1, 0), (1, 0), (1, 0), (0, 1), (0.5, 0.2), (0.3, 0.3), *[STILL] * 14])
-SAME_CASES = drawn(2, 40, [(1, 0), (0, 1), (0.3, 0.4), (0.2, 0.2), *[STILL] * 26])
+WORSE_CASES = drawn(8, 40, [*[(1, 0)] * 4, (0, 1), (0.6, 0.1), (0.3, 0.2), (0.2, 0.2)], 8, 4)
+SAME_CASES = drawn(47, 40, [(1, 0), (0, 1), (0.3, 0.4), (0.2, 0.2), (0.2, 0.2)], 15, 10)
 FEW_ERRORS = [[None if (r, i) in ((1, 0), (2, 5)) else d for i, d in enumerate(row)]
               for r, row in enumerate(WORSE_CASES)]  # fmt: skip
 MANY_ERRORS = [WORSE_CASES[0], *[[None] * 4 + list(row[4:]) for row in WORSE_CASES[1:]]]
+# In round 4 nothing worked while the new version ran.
+DEAD_LAUNCH = [[(pair[0], 0) if r == 4 and pair else pair for pair in row]
+               for r, row in enumerate(SAME_CASES, 1)]  # fmt: skip
 CAMPAIGNS: dict[str, tuple[Rounds, str, int, Verdict]] = {
     # the pairs, the margin, --max-rounds, the verdict
     "block": (WORSE_CASES, "1/20", 40, Verdict.BLOCK),
@@ -78,14 +89,25 @@ CAMPAIGNS: dict[str, tuple[Rounds, str, int, Verdict]] = {
     "undecided": (WORSE_CASES, "1/10", 7, Verdict.INCONCLUSIVE),
     "few errors": (FEW_ERRORS, "1/20", 40, Verdict.BLOCK),
     "too many errors": (MANY_ERRORS, "1/10", 20, Verdict.ERROR),
+    "dead launch": (DEAD_LAUNCH, "1/20", 20, Verdict.INCONCLUSIVE),
+}
+# Which side waits at which round ends, and why. The other campaigns have no such round.
+WAITS: dict[str, dict[tuple[str, str], list[int]]] = {
+    "pass": {("pass", "round"): [4, 5]},
+    "few errors": {("block", "spread"): [8]},
+    "dead launch": {
+        ("block", "round"): [4, 5],
+        ("block", "spread"): [6, 7, 8, 9],
+        ("block", "lead"): list(range(10, 21)),
+        ("pass", "spread"): [16, 17, 18, 19, 20],
+    },
 }
 
 
 def commands(folder: Path, pairs: Rounds) -> list[str]:
-    old, new = {-1: "p", 0: "p", 1: "f", None: "p"}, {-1: "f", 0: "p", 1: "p", None: "e"}
     table = {
-        "baseline": ["".join(old[d] for d in row) for row in pairs],
-        "candidate": ["".join(new[d] for d in row) for row in pairs],
+        "baseline": ["".join("p" if d is None else "fp"[d[0]] for d in row) for row in pairs],
+        "candidate": ["".join("e" if d is None else "fp"[d[1]] for d in row) for row in pairs],
     }
     (folder / "table.json").write_text(json.dumps(table))
     (folder / "agent.py").write_text(AGENT)
@@ -150,8 +172,8 @@ def test_a_campaign_agrees_with_the_contract(tmp_path: Path, name: str) -> None:
         (
             look.round,
             look.errored_pairs,
-            (look.pass_wealth, look.pass_crossed),
-            (look.block_wealth, look.block_crossed),
+            (look.pass_wealth, look.pass_crossed, look.pass_hold),
+            (look.block_wealth, look.block_crossed, look.block_hold),
             look.verdict,
         )
         for look in last.history
@@ -159,11 +181,20 @@ def test_a_campaign_agrees_with_the_contract(tmp_path: Path, name: str) -> None:
         (
             look.round,
             look.errored_pairs,
-            *((wealth_text(look.wealth[side]), look.crossed[side]) for side in ("pass", "block")),
+            *(
+                (wealth_text(look.wealth[side]), look.crossed[side], look.hold[side])
+                for side in case_history_oracle.SIDES
+            ),
             look.verdict,
         )
         for look in expected
     ]
+    held: dict[tuple[str, str], list[int]] = {}
+    for look in expected:
+        for side in case_history_oracle.SIDES:
+            if hold := look.hold[side]:
+                held.setdefault((side, hold), []).append(look.round)
+    assert held == WAITS.get(name, {})
     for i, record in enumerate(found):
         assert record.history == last.history[: i + 1]
         assert record.previous_sha256 == (found[i - 1].record_sha256 if i else None)
@@ -191,15 +222,16 @@ def test_the_registration_and_the_words(tmp_path: Path, capsys: Capture) -> None
     assert run_named(root, "block") == 1
     out = capsys.readouterr().out
     line = (
-        "Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and "
-        "1/2; 20 tasks; 40 planned rounds."
+        "Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; no PASS or BLOCK "
+        "before round 6; 20 tasks; 40 planned rounds."
     )
-    assert out.splitlines()[:6] == [
+    assert out.splitlines()[:7] == [
         "arci check-change plan: 20 tasks, 40 rounds, at most 81 launches including discovery.",
         line,
-        "Earliest BLOCK: round 1 (all losses).",
-        "Earliest PASS: round 1 (all gains).",
-        "PASS with all ties: round 9. These are extremes, not estimates.",
+        "This rule gives no PASS or BLOCK before round 6 (13 launches including discovery).",
+        "Earliest BLOCK: round 6 (all losses).",
+        "Earliest PASS: round 6 (all gains).",
+        "PASS if both versions always agree: round 7. These are extremes, not estimates.",
         "arci check-change verdict",
     ]
     assert out.endswith((root / "verdict.txt").read_text())
@@ -216,7 +248,7 @@ def test_the_registration_and_the_words(tmp_path: Path, capsys: Capture) -> None
         ("format", "csv"),
         ("rule", "case-history"),
         ("margin", "1/20"),
-        ("stakes", ["1/4", "1/2"]),
+        ("shares", ["1/4", "3/4"]),
         ("max_rounds", 40),
         ("timeout_seconds", 600),
         ("tasks", list(rule.tasks)),
@@ -235,6 +267,10 @@ def test_the_registration_and_the_words(tmp_path: Path, capsys: Capture) -> None
         "Mean loss exceeds the registered margin 1/20.",
     ]
     assert "Look at these tasks first:" in section
+    # The wealths of the record, written for a reader.
+    look = records(root)[-1].history[-1]
+    assert (look.pass_wealth, look.block_wealth) == ("1.33060e-05", "1.15267e+02")
+    assert any("PASS wealth 0.0000133060, BLOCK wealth 115.267. Each" in line for line in section)
 
 
 def test_the_defaults_and_plan_only(tmp_path: Path, capsys: Capture) -> None:
@@ -243,14 +279,44 @@ def test_the_defaults_and_plan_only(tmp_path: Path, capsys: Capture) -> None:
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("arci check-change plan: 30 tasks, 40 rounds")
     assert "margin 1/10, 10 points" in lines[1] and "experimental" in lines[1]
-    assert lines[5] == "Launch record (discovery excluded from scoring):"
+    assert lines[6] == "Launch record (discovery excluded from scoring):"
     rule = load_registered_rule(root / "rule.yaml")
     assert isinstance(rule, CaseHistoryRule) and (rule.margin, rule.max_rounds) == ("1/10", 40)
     assert calls(root) == [[0, "baseline"]] and not list(root.glob("round-*"))
     assert verify_manifest(root).stop_reason == "plan only"
+    # Six rounds are enough, and then every launch of the plan is needed for a verdict.
     few = tmp_path / "few"
-    assert run(few, SAME_CASES, "--margin", "1/2", "--max-rounds", "2", "--plan-only") == 0
-    assert "max_rounds below 3: few looks" in capsys.readouterr().out
+    assert run(few, SAME_CASES, "--max-rounds", "6", "--plan-only") == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].endswith("6 rounds, at most 13 launches including discovery.")
+    assert lines[2].endswith("(13 launches including discovery).")
+
+
+SHORT_BUDGET = "Warning: this budget ends before round 6, so there can be no PASS or BLOCK with it."
+CAN_GO_ON = "When the campaign pauses, you can continue it."
+
+
+@pytest.mark.parametrize(
+    ("options", "ci", "note"),
+    [
+        (["--max-launches", "12"], False, f"{SHORT_BUDGET} {CAN_GO_ON}"),
+        (["--max-launches", "3"], False, f"{SHORT_BUDGET} {CAN_GO_ON}"),
+        (["--max-launches", "12"], True, SHORT_BUDGET),
+        (["--max-launches", "2"], False, SHORT_BUDGET),  # there is no round to continue from
+        (["--max-launches", "13"], False, None),
+        (["--pause-after", "2"], False, None),  # going on later is the plan
+        (["--max-minutes", "5"], False, None),
+    ],
+)
+def test_the_plan_warns_about_a_budget_that_ends_too_early(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: list[str], ci: bool, note: str | None
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", str(ci).lower())
+    root = tmp_path / "campaign"
+    assert run(root, SAME_CASES, "--plan-only", *options) == 0
+    lines = (root / "verdict.txt").read_text().splitlines()
+    assert lines[6] == (note or "Launch record (discovery excluded from scoring):")
+    assert "\n".join(lines).count("Warning: this budget") == (note is not None)
 
 
 @pytest.mark.parametrize(("fmt", "ext"), [("jsonl", "jsonl"), ("junit", "xml")])
@@ -272,6 +338,13 @@ def test_against(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Captur
     assert records(root)[-1].verdict is Verdict.BLOCK
     plan = against_repo.record(root, "plan.json")
     assert plan["rule"] == "case-history" and plan["max_rounds"] == 12
+    # Too few launches for a PASS or a BLOCK: the plan and the last lines say so.
+    capsys.readouterr()
+    short = ("--max-launches", "5", "--cluster", "none")
+    assert against_repo.run(tmp_path / "short", *OPTION, *short) == 2
+    out = capsys.readouterr().out
+    assert f"\n{SHORT_BUDGET}\n" in out
+    assert "Start a new one with a budget for at least 13 launches. It has its own" in out
     # The margin is known before discovery: an old version that passes 1 of 20 tasks cannot lose 2.
     repo.write({"prompts/system.txt": " ".join(map(str, range(2, 21)))})
     repo.commit("Broken")
@@ -317,7 +390,14 @@ def test_changed_evidence_is_refused_on_replay(tmp_path: Path, capsys: Capture) 
     rule = yaml.safe_load(path.read_text())
     path.write_text(yaml.safe_dump({**rule, "margin": "1/9"}, sort_keys=False))
     assert replay(root, out, 2, "--previous", str(first)) == 3
-    for name, value in (("max_errored_pairs", 5), ("smallest_factor", "1/4"), ("floor", "1/2")):
+    for name, value in (
+        ("max_errored_pairs", 5),
+        ("shares", ["1/2", "1/2"]),
+        ("smallest_factors", ["1/4", "1/20"]),
+        ("first_verdict_round", 5),
+        ("stakes", ["1/4", "1/2"]),
+        ("floor", "1/2"),
+    ):
         path.write_text(yaml.safe_dump({**rule, name: value}, sort_keys=False))
         capsys.readouterr()
         assert replay(root, out, 2) == 3
@@ -352,9 +432,10 @@ REFUSED = [
         NOT_WITH + "--floor, --critical, --critical-margin, --cluster round, --block-above, "
         "--pass-below, --example, --same, --ledger, --campaign-id",
     ),
-    (["--max-rounds", "0"], "--rule case-history requires --max-rounds from 1 to 40"),
-    (["--max-rounds", "41"], "--rule case-history requires --max-rounds from 1 to 40"),
-    (["--max-rounds", "100001"], "--rule case-history requires --max-rounds from 1 to 40"),
+    (["--max-rounds", "0"], "--rule case-history requires --max-rounds from 6 to 40"),
+    (["--max-rounds", "5"], "--rule case-history requires --max-rounds from 6 to 40"),
+    (["--max-rounds", "41"], "--rule case-history requires --max-rounds from 6 to 40"),
+    (["--max-rounds", "100001"], "--rule case-history requires --max-rounds from 6 to 40"),
     (["--margin", ""], "--margin: expected a positive rational n/d"),
     (["--margin", "0.05"], "--margin: expected a positive rational n/d"),
     (["--margin", "2/40"], "--margin: rational must be in lowest terms"),
@@ -387,16 +468,33 @@ def test_refused_before_any_launch(
 @pytest.mark.parametrize(
     ("n", "options", "message"),
     [
-        (2501, [], "--max-rounds 40 on 2501 tasks exceeds 100000 registered pairs"),
         (
-            20,
-            ["--max-rounds", "2"],
-            "--max-rounds 2 with --margin 1/10 cannot reach PASS on 20 tasks",
+            2501,
+            [],
+            "--max-rounds 40 on 2501 tasks exceeds 100000 registered pairs (at most 39 rounds)",
+        ),
+        (  # six rounds fit exactly
+            16666,
+            ["--max-rounds", "7"],
+            "--max-rounds 7 on 16666 tasks exceeds 100000 registered pairs (at most 6 rounds)",
+        ),
+        (  # five rounds would fit, but the rule does not take five
+            17000,
+            ["--max-rounds", "6"],
+            "--max-rounds 6 on 17000 tasks exceeds 100000 registered pairs "
+            "(this rule needs at least 6 rounds, so at most 16666 tasks)",
         ),
         (
-            4,
+            5,
+            ["--max-rounds", "6"],
+            "--max-rounds 6 with --margin 1/10 cannot reach PASS on 5 tasks, even if both "
+            "versions always agree. Use more rounds (at most 40), a larger margin or more tasks",
+        ),
+        (  # more rounds are not possible here
+            1,
             ["--margin", "1/20"],
-            "--max-rounds 40 with --margin 1/20 cannot reach PASS on 4 tasks",
+            "--max-rounds 40 with --margin 1/20 cannot reach PASS on 1 tasks, even if both "
+            "versions always agree. Use a larger margin or more tasks",
         ),
     ],
 )
@@ -404,12 +502,12 @@ def test_refused_after_discovery(
     tmp_path: Path, capsys: Capture, n: int, options: list[str], message: str
 ) -> None:
     root = tmp_path / "campaign"
-    assert run(root, [[0] * n], *options) == 3
+    assert run(root, [[(1, 1)] * n], *options) == 3
     lines = capsys.readouterr().out.splitlines()
     assert any(line.startswith(message) for line in lines)
     if n < 2501:
         assert lines[1].startswith("Case-history rule (arci-change/9), experimental")
-        assert lines[4].startswith("PASS with all ties: unreachable within cap.")
+        assert lines[5].startswith("PASS if both versions always agree: unreachable")
     assert calls(root) == [[0, "baseline"]]
     assert not (root / "rule.yaml").exists() and not (root / "plan.json").exists()
 
@@ -470,7 +568,10 @@ def test_a_paused_campaign_says_how_to_go_on(tmp_path: Path, capsys: Capture) ->
     root = tmp_path / "campaign"
     assert run(root, WORSE_CASES, "--margin", "1/20", "--pause-after", "2") == 2
     lines = capsys.readouterr().out.splitlines()
-    at = lines.index("Paused after 2 of 40 registered rounds. To go on with the same comparison:")
+    at = lines.index(
+        "Paused after 2 of 40 registered rounds. This rule gives no PASS or BLOCK before round 6. "
+        "To go on with the same comparison:"
+    )
     assert lines[at + 1].endswith(f"arci check-change --resume {root} --pause-after 2")
     # A campaign with a changed result, decision or digest cannot be continued.
     for name in ("round-001/candidate.snapshot.csv", "round-002/decision.json", "rule.sha256"):
@@ -482,13 +583,79 @@ def test_a_paused_campaign_says_how_to_go_on(tmp_path: Path, capsys: Capture) ->
     assert main([*go_on, "--pause-after", "1"]) == 2 and len(records(tmp_path / "next")) == 3
 
 
+@pytest.mark.usefixtures("no_checkout")
+def test_a_pause_of_a_side_that_has_to_wait(tmp_path: Path, capsys: Capture) -> None:
+    """The wealth of PASS is above 40 at round 5. The words say why there is no verdict yet."""
+    first, second = tmp_path / "first", tmp_path / "second"
+    assert run_named(first, "pass", "--pause-after", "5") == 2
+    last = records(first)[-1].history[-1]
+    assert float(last.pass_wealth) > 40 and last.pass_crossed and last.pass_hold == "round"
+    out = capsys.readouterr().out
+    (reason,) = records(first)[-1].reasons
+    assert "PASS" in reason and reason.endswith(
+        "but this rule gives no PASS or BLOCK before round 6."
+    )
+    assert f"\n{reason}\n" in out
+    assert "\nPaused after 5 of 40 registered rounds. This rule gives no PASS or BLOCK " in out
+    go_on = ["check-change", "--resume", str(first), "--out-dir", str(second)]
+    assert main([*go_on, "--pause-after", "1"]) == 0
+    assert len(records(second)) == 6 and calls(second)[-2:] == calls(second)[11:]
+
+
 # --- what is printed next to the verdict -----------------------------------------------
+
+
+@pytest.mark.parametrize("against", [False, True])
+def test_a_stop_before_a_verdict_was_possible_says_so(against: bool) -> None:
+    early = " This rule gives no PASS or BLOCK before round 6."
+
+    def said(rounds: int, first: int) -> str:
+        pause = None if against else Pause({"max_launches": "5"})
+        standing = Standing(
+            Verdict.INCONCLUSIVE, rounds, 40, [], first=first, pause=pause, against=against
+        )
+        return "\n".join(terminal(next_steps(standing, str)))
+
+    how = "Stopped" if against else "Paused"
+    assert said(5, 6).startswith(f"{how} after 5 of 40 registered rounds.{early} ")
+    assert said(6, 6).startswith(f"{how} after 6 of 40 registered rounds. ")
+    assert early not in said(6, 6) + said(1, 1)  # the other rules can decide at round 1
+    if against:
+        assert "Start a new one with a budget for at least 13 launches. It has " in said(5, 6)
+        for text in (said(6, 6), said(1, 1)):
+            assert "Start a new one with a larger budget. It has " in text
+
+
+def test_launches_that_differ_a_lot(tmp_path: Path) -> None:
+    root = tmp_path / "campaign"
+    assert run_named(root, "dead launch") == 2
+    section, reasons = verdict_section(root), records(root)[-1].reasons
+    assert len(reasons) == 2 and section[5:7] == list(reasons)
+    hint = (
+        "Look for a launch where many tasks failed, passed or had an error at once. The report "
+        "(`arci change-report DIR`) shows how many tasks each version passed in each round, "
+        'under "Evidence by round". If no launch stands out, it can be chance, or many launches '
+        "were each a little better or worse than the others."
+    )
+    at = section.index(hint)
+    assert section[at - 1].startswith("Old version passed ")
+    assert any(line.startswith("All 20 registered rounds are used") for line in section[at:])
+    # It is enough if one side waits for this reason.
+    early = tmp_path / "early"
+    assert run_named(early, "dead launch", "--pause-after", "7") == 2
+    last = records(early)[-1].history[-1]
+    assert (last.pass_hold, last.block_hold) == (None, "spread")
+    assert hint in verdict_section(early)
+    # Not for a verdict, and not without such a wait.
+    for verdict, uneven in ((Verdict.PASS, True), (Verdict.INCONCLUSIVE, False)):
+        standing = Standing(verdict, 20, 20, [("t", 0, 0)], uneven=uneven)
+        assert hint not in terminal(next_steps(standing, str))
 
 
 @pytest.mark.parametrize(
     ("cap", "ci", "example"),
     [
-        (1, False, "--max-rounds 3 --pause-after 1."),
+        (6, False, "--max-rounds 18 --pause-after 6."),
         (13, False, "--max-rounds 39 --pause-after 13."),
         (14, False, "--max-rounds 40 --pause-after 14."),
         (39, True, "--max-rounds 40."),

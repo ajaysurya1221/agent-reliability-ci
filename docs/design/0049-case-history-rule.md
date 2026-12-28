@@ -4,6 +4,10 @@ Record by the orchestrator, 2026-12-27. It extends 0019 (`arci check-change`) an
 way 0030 did. The maintainer asked for it on 2026-12-27, after the study of 21 real changes. The rule is
 **experimental and opt-in**. It is never the default under this record.
 
+The rule got a better formula after the first draft of this record. The first form was never released.
+[What changed](#what-changed-after-the-first-draft) has a section of its own, and everything else
+describes the present form.
+
 ## Why
 
 The study of 21 real changes ([results](../../bench/decafclaw_history/README.md#the-results)) found no
@@ -17,32 +21,123 @@ Two things hold the rule back:
    assume that such a pattern could be chance, in every round again.
 2. **Twenty rounds are too few for a small loss.** That limit was ours, not one of the rule.
 
-Replays on the answers of the study: 51 comparisons with 12 to 83 cases, each also with the two versions
-swapped, and 2,000 replays each. The margin was set 2, 3 or 4 points above or below the real loss, and
-only margins from 1 to 30 points count. The table shows how often the right verdict came out, and in
-brackets the launches on average:
+## What the replays show
 
-| Rule | 2 points away | 3 points | 4 points |
-|---|---:|---:|---:|
-| standard, 20 rounds | 25% (37) | 53% (31) | 77% (26) |
-| standard, 40 rounds | 47% (63) | 82% (44) | 96% (30) |
-| case history, 20 rounds | 35% (36) | 66% (30) | 85% (24) |
-| case history, 40 rounds | 67% (55) | 91% (37) | 99% (26) |
+[A program](../../bench/case_history/README.md) in the repository plays the rule on the answers of the
+study: 51 comparisons with 12 to 83 cases, each also with the two versions swapped. It uses the same
+module as ARCI. The numbers of this section are from [its tables](../../bench/case_history/TABLES.md),
+apart from one longer run that is named below. The first table shows how often the right verdict came,
+and in brackets the launches on average:
 
-Most of these settings have PASS as the right verdict. Where BLOCK was right (13 to 18 settings for each
-distance), 40 rounds gave it in 58%, 89% and 98% with case history and in 25%, 73% and 96% with the
-standard rule.
+| The margin is | Standard, 20 rounds | Standard, 40 rounds | Case history, 20 rounds | Case history, 40 rounds |
+|---|---:|---:|---:|---:|
+| 2 points away from the loss | 25.1% (37.0) | 47.2% (62.5) | 42.4% (35.9) | 74.1% (56.6) |
+| 3 points away from the loss | 53.3% (31.3) | 81.7% (43.7) | 72.6% (29.6) | 94.5% (39.2) |
+| 4 points away from the loss | 76.9% (25.3) | 95.9% (29.8) | 89.8% (24.1) | 99.4% (28.4) |
+| 10 points away from the loss | 100.0% (8.3) | 100.0% (8.3) | 100.0% (13.5) | 100.0% (13.6) |
+| 5 points, nothing changed | 95.3% (16.7) | 99.8% (17.3) | 96.3% (19.6) | 99.9% (21.7) |
+
+Most of these settings have PASS as the right verdict. Where BLOCK was right (18, 15 and 13 settings for
+2, 3 and 4 points), 40 rounds gave it in 66.5%, 93.7% and 99.3% with case history and in 24.7%, 72.0%
+and 95.6% with the standard rule.
 
 With the margin at exactly the real loss, both verdicts are wrong. That could be tested in 34 of the 102
-directions. With 40 rounds, each verdict came out in 0.4% of the replays on average with the standard
-rule and in 0.7% (PASS) or 0.8% (BLOCK) with case history. The limit is 2.5%. Two of the 34 were above
-it with case history. The highest value of all was 4.0% with the standard rule and 4.3% with case
-history, in two different comparisons. In the one with 4.3%, the cases go up and down together a little,
-and the standard rule had 3.7%.
+directions. With 40 rounds, PASS came in 0.86% of the campaigns on average and BLOCK in 1.16%. The
+standard rule had 0.38% and 0.40%. The limit is 2.5% for each. No row was above it with PASS and three
+with BLOCK. The highest had 2.9%. With the standard rule the highest row had 4.9%, and about 3.8% in a
+longer run.
 
-These numbers come from the answers on which the idea was found. Three programs, written separately,
-gave the same table within about one point. None of them is in the repository yet. One comes with the
-check on fresh answers, which has to happen before any release that recommends the rule.
+A longer run with another program, not in the repository, played each row 100,000 times. Two rows stay a
+little above the limit for BLOCK, with 3.0% and 2.7%. The cases of one recorded launch are not fully
+independent, so the limit has no proof there.
+
+**The choice was made on the same answers.** The idea was found on them, and the formula was picked with
+their help. So the numbers above may look too good.
+
+**Other answers give a similar picture.** The runs of ARCI in the study had answers of their own, which
+were not used for the choice. With 40 rounds, the right verdict came in 68.2%, 91.1% and 98.4% at 2, 3
+and 4 points, and in 31.0%, 71.0% and 93.8% with the standard rule. With the margin at the real loss, a
+wrong PASS came in 1.34% and a wrong BLOCK in 1.07% on average. The highest row had 3.1% and 2.9%, with
+750 campaigns for each row. Played once in their real order, 14 runs had used all of their 20 rounds.
+The standard rule had 2 verdicts there and this rule 5, all of them right. But the cases, the changes
+and the project are the same. A check on another project has to come before any release that recommends
+the rule.
+
+Two older programs, not in the repository, gave the same verdicts as the module on 102 campaigns. One
+more, written from the contract alone, is part of the tests.
+
+## What changed after the first draft
+
+**A better way to bet.** The first form had two fixed stakes, 1/4 and 1/2. The present form estimates
+how much the results vary and bets accordingly. Account A has a quarter of the money and is quick if the
+loss is far from the margin. Account B has the rest. It looks at how much is missing to 40 and at the
+rounds that are left, and bets just as much as it takes. In the table of the first draft, 40 rounds gave
+the right verdict in 67% at 2 points and in 91% at 3 points. That table came from other programs, on the
+same answers.
+
+The first form was also worse than the standard rule when many cases change at random. We tried a few
+settings of that kind again, and with 40 rounds the present form is better. With 6 to 10 rounds, the
+standard rule can still find a clear loss more often. These tries are not in the repository.
+
+**Waiting.** A side whose wealth has reached 40 may have to wait before it gets its verdict. The reason
+is that whole launches can have good and bad moments, and then the limit of 2.5% has no proof. The
+tables show what happened without waiting, with the margin at the real loss:
+
+- With good and bad moments that many cases share, up to 49.2% of the campaigns ended with a wrong PASS
+  and up to 50.8% with a wrong BLOCK.
+- If one single launch in the first 20 rounds was graded as completely failed, 95.1% ended with a wrong
+  PASS (old version failed) or 92.9% with a wrong BLOCK (new version failed).
+
+The standard rule has the same fault, with up to 47.5% in the first case and 73% in the second. It stays
+as it is.
+
+**Smaller changes.**
+
+- No PASS or BLOCK comes before round 6. So `--max-rounds` goes from 6 to 40 and no longer from 1. ERROR
+  can come earlier.
+- An errored pair counts as the worst pair for each side everywhere, also in the past of its case.
+- The money of each account is rounded down to a multiple of `10^-120` after each round. So the numbers
+  stay short, and every program gets the same ones.
+- The plan check plays the rule itself.
+
+## What waiting costs
+
+All with at most 40 rounds, against the same rule without waiting:
+
+- **Right verdicts:** 74.1% and not 76.3% with the margin 2 points away from the real loss, 94.5% and
+  not 95.2% at 3 points. At 4 points both have 99.4%.
+- **Launches:** about 2 more in these settings. With the margin 10 points away it is 13.6 and not 8.9,
+  and if nothing changed 21.7 and not 19.1. PASS or BLOCK takes at least 13 launches: one that lists the
+  cases and two for each of 6 rounds.
+- **No verdict after a failed launch.** If nothing had changed, but one launch of the new version failed
+  completely, 50.1% of the campaigns ended without a verdict and 49.9% with PASS. The standard rule gave
+  PASS in 72.4% there, but a wrong BLOCK in 20.6%.
+
+## What still goes wrong
+
+The limit of 2.5% needs independent cases, and waiting does not replace that. The numbers are from
+[tables 3 and 5](../../bench/case_history/TABLES.md), with the margin at the real loss and at most 40
+rounds:
+
+- **New moments in every launch.** Up to 3.7% wrong PASS and up to 3.0% wrong BLOCK. The 3.7% is for
+  moments of the new version alone, with 80 cases that all vary.
+- **Moments that last** for many launches. Waiting hardly helps: 15.4% to 28.1% for each wrong verdict.
+  Without waiting it was 18.8% to 44.3%, and with the standard rule 17.9% to 40.6%.
+- **Rare outages of one version.** Each launch of the new version had a chance of 1 in 10 to be a bad
+  one, with about 40% of its right answers lost. A wrong PASS came in 20.86% of the campaigns on average
+  and in 44.3% for the highest row. The standard rule had 31.11% and 59.0%, and also 25.92% wrong BLOCKs
+  on average.
+- **A slow drift.** The verdict is often wrong. The new version lost more and more of its right answers,
+  up to 10% in the last round. A wrong PASS came in 34.34% of the campaigns on average and in 82.3% for
+  the highest row. The standard rule had 44.39% and 93.7%.
+- **One launch that failed in part.** A launch that failed completely is caught, but one in which about
+  a fifth of the cases failed is not caught so well. A failed launch of the old version can cause a
+  wrong PASS, and one of the new version a wrong BLOCK. With the bad launch in the first 20 rounds, they
+  came in 2.14% and 2.21% of the campaigns on average, and in up to 6.3% for a single row. The standard
+  rule had 2.96% and 3.23% on average, and up to 32.0%. With the bad launch in rounds 21 to 40, the
+  standard rule was better on average: about 0.8% against 1.8%, in a run that is not in the repository.
+
+We do not know how often such things happen in practice, or how strong they are.
 
 ## Compatibility
 
@@ -54,6 +149,8 @@ check on fresh answers, which has to happen before any release that recommends t
   low-disagreement study pins it byte for byte. The numbers 4 to 8 are taken by the research rules.
   `check-change`, `arci verdict` and `arci change-report` choose by the rule's schema string.
 - The report schema is `arci-change-report/10`, and `arci-change-report/11` for a continued campaign.
+- These names stay the same for the present form, because the first one was never released. A rule file
+  of the first form is refused.
 - No frozen file changes. [The statistical contract](../STATISTICS_CASE_HISTORY.md) and this record are
   new and get pinned only at a release. This record sets no version and authorizes no release.
 - An older ARCI refuses an `arci-change/9` rule with exit 3.
@@ -67,24 +164,38 @@ arci check-change ... --rule case-history [--margin R] [--max-rounds K]
 ```
 
 - `--margin R` as with the standard rule, default `1/10`.
-- `--max-rounds K` from 1 to 40, default 40. `N * K` is at most 100000.
-- `arci-change/9` holds: `schema_version`, `suite_id`, `tasks`, `alpha` (`"1/20"`), `margin`, `stakes`
-  (`["1/4", "1/2"]`), `smallest_factor` (`"1/2"`), `max_rounds`, `max_errored_pairs` (`ceil(N K / 100)`,
-  other values are refused), `score`, `pass_at_least`, `cluster` (`"none"`) and `fixed_before_runs:
-  true`. Unknown fields are refused.
+- `--max-rounds K` from 6 to 40, default 40. `N * K` is at most 100000.
+- `arci-change/9` holds: `schema_version`, `suite_id`, `tasks`, `alpha` (`"1/20"`), `margin`, `shares`
+  (`["1/4", "3/4"]`, how the money is split between the accounts A and B), `smallest_factors` (`["3/10",
+  "1/20"]`, the smallest factor that one case can give in A and in B), `first_verdict_round` (`6`),
+  `max_rounds`, `max_errored_pairs` (`ceil(N K / 100)`, other values are refused), `score`,
+  `pass_at_least`, `cluster` (`"none"`) and `fixed_before_runs: true`. Unknown fields are refused.
 
 ### The rule
 
 [The statistical contract](../STATISTICS_CASE_HISTORY.md) is the definition: the centre, the two
-wealths, the lowered stake, errored pairs, the order of the verdicts and the whole-number arithmetic.
-Whole numbers or fractions decide, never floating point.
+accounts and their slopes, errored pairs, waiting, the order of the verdicts and the whole-number
+arithmetic. Whole numbers or fractions decide, never floating point.
+
+A side that has reached 40 still has to wait in three cases. The records name the first one that is
+true:
+
+- `round`: fewer than 6 rounds are complete.
+- `lead`: all rounds together do not show a mean loss on the side of this claim.
+- `spread`: whole launches differ from each other more than independent cases would, and the lead is not
+  large compared with that.
+
+A side that waits can still get its verdict at a later round end.
 
 ### Plan check
 
-If no case ever differs, all centres are 0. The same holds if every pair is a loss, or every pair a
-gain. So the earliest BLOCK round, the earliest PASS round, the PASS round with only ties and the
-refusal of a plan that cannot reach PASS with only ties are the same as with the standard rule for the
-same `N`, `K` and margin, and use the same functions. The plan prints them, and names the rule as
+ARCI plays three campaigns with the rule itself before the first round: one in which the two versions
+never differ, one with only losses and one with only gains. The plan prints the rounds in which they get
+PASS, BLOCK and PASS. They are extremes, not estimates. We have not proved that no other campaign is
+quicker.
+
+The plan is refused only if a version that never differs could not get PASS within `K` rounds. The plan
+also says that there is no PASS or BLOCK before round 6 (13 launches), and names the rule as
 experimental.
 
 ### Refusals (exit 3, before any launch, also before discovery)
@@ -92,29 +203,45 @@ experimental.
 1. `--rule case-history` with `--floor`, `--critical`, `--critical-margin`, `--cluster round`,
    `--block-above`, `--pass-below`, `--example`, `--same` or a shared launch ledger. The message names
    every one of them that was given.
-2. `--max-rounds` below 1 or above 40.
+2. `--max-rounds` below 6 or above 40.
 3. A margin that the standard rule refuses.
 
-After discovery: `N * K` above 100000, and the plan check above.
+After discovery: `N * K` above 100000, and the plan check above. If not even 6 rounds fit, the message
+gives the largest number of tasks that this rule can take.
 
 Allowed, with their usual meaning: `--plan-only`, `--provenance`, the budgets, `--pause-after` and
 `--resume`, `--against` with its options, `--judge-check`, `--format`, `--timeout-seconds` and
 `--out-dir`.
 
+A budget of fewer than 13 launches is not refused. It gives no PASS or BLOCK, unless the campaign is
+continued. If `--max-launches` of a new campaign is that small, the plan ends with a warning.
+
 ### Output and records
 
-- Each look holds the round, the errored pairs, for each side the wealth (six digits) and whether it has
-  crossed 40 so far, and the verdict. The decision holds the counts for each case, as with the other
-  rules.
-- `plan.json` has `rule: "case-history"`, `margin` and `stakes`, and `arci change-report` checks each
+- Each look holds the round, the errored pairs so far and the verdict. For each side it has the wealth
+  (six digits), whether that has crossed 40 so far, and `pass_hold` or `block_hold`: `null`, `"round"`,
+  `"lead"` or `"spread"`. A side that has not crossed has no hold. The decision holds the counts for
+  each case, as with the other rules.
+- If a side has to wait at the end, the output says that its evidence is strong enough and why there is
+  still no verdict. After `spread` it says that this can be chance, or that something touches many tasks
+  at once, and that the rule cannot tell the two apart. It also says to look for a launch where many
+  tasks failed, passed or had an error at once, and that the report shows it. If no launch stands out,
+  it can be chance, or many launches were each a little better or worse.
+- `plan.json` has `rule: "case-history"`, `margin` and `shares`, and `arci change-report` checks each
   against the rule.
 - `arci verdict` replays a rule file of this format to the same decision, apart from the seal and the
-  paths. `arci change-report` shows the wealths of each round.
-- A campaign that was paused and continued gives the same rounds, wealths and verdict as one that was
-  not. `S_i` is always rebuilt from the saved results, never stored.
+  paths.
+- `arci change-report` shows for each round how many cases each version passed in that round alone, and
+  the wealths. So a launch that went wrong can be seen, also if both versions failed in the same round.
+  Below the table are the rounds in which a side had to wait, with the reason. In the JSON report each
+  round has the same two counts, `baseline_passes_this_round` and `candidate_passes_this_round`. An
+  errored result counts as not passed.
+- A campaign that was paused and continued gives the same rounds, wealths, holds and verdict as one that
+  was not. The past of a case is always rebuilt from the saved results, never stored. A campaign that
+  stops before round 6 says that this rule gives no PASS or BLOCK before that round.
 - The next steps after INCONCLUSIVE never suggest more than 40 rounds.
-- The warning about crashed runs prints only its counts, because a changed grade also changes later
-  centres.
+- The warning about crashed runs prints only its counts, because a changed grade also changes what later
+  rounds count.
 - `arci plan change --pilot` refuses a campaign of this format.
 - The GitHub Action passes `rule: case-history` through.
 
@@ -122,27 +249,33 @@ Allowed, with their usual meaning: `--plan-only`, `--provenance`, the budgets, `
 
 1. Without `--rule case-history`, every file and every line of output stays the same. The existing
    golden files and tests pass. Only tests that pin the list of allowed `--rule` values may change.
-2. The whole-number form equals the formula of the contract in exact fractions, and equals the standard
-   rule when all `S_i` are equal.
-3. Every factor is at least 1/2, for each value of `d`.
-4. The exact expected value of the product of one round is at most 1 whenever the mean loss is on the
-   wrong side, for random laws and random pasts.
+2. The whole-number form equals the formula of the contract in exact fractions.
+3. No factor of account A is below 3/10 and none of account B below 1/20, for each value of `d`.
+4. The exact expected value of the product of one round is at most 1 for each account whenever the mean
+   loss is on the wrong side, for random laws and random pasts.
 5. Simulated campaigns with independent cases and a loss of exactly the margin (at least 4,000 for each
    setting, fixed seeds, unequal cases): each wrong verdict in at most 2.5% plus three standard errors.
-6. An independent program, written from the contract alone, gives the same wealths and verdicts.
-7. An errored pair never raises a wealth of its round. Order: ERROR, BLOCK, PASS.
+   The same holds for reaching 40 at all, without waiting.
+6. An independent program, written from the contract alone, gives the same accounts, wealths, holds and
+   verdicts.
+7. An errored pair counts as the worst pair for each side, so it never gives a side more than the lost
+   result would have given in that round. Order: ERROR, BLOCK, PASS.
 8. Replay, predecessor checks, the report and a paused campaign work as above. A changed rule, digest,
-   result or history is refused.
+   result, hold or history is refused.
 9. Every refusal exits with 3 and names the options.
+10. Waiting follows the contract, also exactly at its limits. It never gives a verdict to a side that
+    has not crossed.
+11. The tables of the replays come from a program in the repository that plays the module of ARCI.
 
 If item 4 or 5 fails, the rule is not released.
 
 ## Not in this record
 
-- **Leaving out settled cases.** In replays it saves about a quarter of the calls, but it needs random
-  draws, a way to tell the command which cases to run, and a change to the command of each user. It gets
-  a record of its own.
+- **A check on another project.** It has to come before any release that recommends the rule.
+- **A limit that also holds when cases fail together.** Waiting makes wrong verdicts rarer in some of
+  these settings. It proves nothing, and it hardly helps against moments that last or a slow drift.
+- **Leaving out settled cases.** That would save calls, but it needs random draws, a way to tell the
+  command which cases to run, and a change to the command of each user. It gets a record of its own.
 - A default, a floor, critical cases or round clustering with this rule.
 - Projection in `arci plan change`.
-- A test for cases that fail together. The contract says what happens then.
 - A version number, a release or any change to `FROZEN.sha256`.

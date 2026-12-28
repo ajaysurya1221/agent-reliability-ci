@@ -1,23 +1,23 @@
 """Change rule with case history (record 0049): each case is compared with its own past.
 
-docs/STATISTICS_CASE_HISTORY.md defines the rule. Only whole numbers decide: each wealth is a
-numerator and a denominator that are never reduced, and a reading that cuts off digits is used
-only when it has the same six digits, and so the same answer, as the exact value.
+docs/STATISTICS_CASE_HISTORY.md defines the rule. Only whole numbers decide. The money of each
+account is a whole number of units of 10**-120 and is rounded down after each round, so every
+implementation of the contract gets the same numbers.
 """
 
 from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from decimal import Decimal
 from fractions import Fraction
-from math import prod
+from math import isqrt, prod
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, StrictBool, ValidationError, field_validator, model_validator
 
 from arci.change_rule import (
-    STAKES,
     ChangeLook,
     errored_round_flags,
     markdown_label,
@@ -26,7 +26,7 @@ from arci.change_rule import (
 )
 from arci.hashing import hash_record
 from arci.importers import OutcomeError, loads_json
-from arci.outcome_report import escape_terminal, text
+from arci.outcome_report import escape_terminal
 from arci.outcome_schema import (
     NORMALISATION,
     NonEmptyString,
@@ -39,25 +39,21 @@ from arci.outcome_schema import (
 )
 from arci.schema import EXIT_CODES, Model, Sealed, Sha256, Verdict
 from arci.suite_schema import SuiteId
-from arci.suite_stats import (
-    SuiteRule,
-    check_rule_plan,
-    default_max_errored_pairs,
-    earliest_block_round,
-    earliest_pass_round,
-    never_differs_pass_round,
-    wealth_text,
-)
+from arci.suite_stats import SuitePlanError, default_max_errored_pairs, wealth_text
 
 Side = Literal["pass", "block"]
+Hold = Literal["round", "lead", "spread"]
+Pair = tuple[int, int] | None  # the old and the new result, 1 for a pass; None if errored
 
 RULE_SCHEMA = "arci-change/9"
 DECISION_SCHEMA = "arci-change-decision/9"
 MAX_ROUNDS = 40
+FIRST_VERDICT = 6  # no PASS or BLOCK before this round end
 THRESHOLD = 40
 
-# Bits kept by a cut-off reading. It never changes an answer. Tests set it low.
-_BITS = 128
+_UNIT = 10**120  # the money that each account starts with
+_NEEDED = (4 * THRESHOLD * _UNIT) ** 64  # constant, and slow to compute in every round
+_GRID = 4096  # slopes are whole multiples of 1/4096
 
 
 # --- rule ----------------------------------------------------------------------
@@ -86,9 +82,10 @@ class CaseHistoryRule(Model):
     tasks: tuple[NonEmptyString, ...] = Field(min_length=1)
     alpha: Literal["1/20"]
     margin: str
-    stakes: tuple[Literal["1/4"], Literal["1/2"]]
-    smallest_factor: Literal["1/2"]
-    max_rounds: Annotated[PositiveInt, Field(le=MAX_ROUNDS)]
+    shares: tuple[Literal["1/4"], Literal["3/4"]]
+    smallest_factors: tuple[Literal["3/10"], Literal["1/20"]]
+    first_verdict_round: Literal[6]
+    max_rounds: Annotated[PositiveInt, Field(ge=FIRST_VERDICT, le=MAX_ROUNDS)]
     max_errored_pairs: NonNegativeInt
     score: NonEmptyString | None = None
     pass_at_least: str | None = None
@@ -154,29 +151,26 @@ class CaseHistoryRule(Model):
         """The rule digest, computed as for the other rules (rule.sha256)."""
         return hash_record(self.rule_fields())
 
-    def _standard(self) -> SuiteRule:
-        """The standard rule with this plan. Both have the same factors if all S_i are equal."""
-        return SuiteRule(
-            Fraction(self.alpha),
-            Fraction(self.margin),
-            STAKES,
-            len(self.tasks),
-            self.max_rounds,
-            self.max_errored_pairs,
-        )
-
     def floors(self) -> dict[str, int | None]:
         """The numbers the plan prints before any evaluated launch."""
-        rule = self._standard()
         return dict(
-            earliest_block_round=earliest_block_round(rule),
-            earliest_pass_round=earliest_pass_round(rule),
-            never_differs_pass_round=never_differs_pass_round(rule),
+            earliest_block_round=self._first(Verdict.BLOCK, (1, 0)),
+            earliest_pass_round=self._first(Verdict.PASS, (0, 1)),
+            never_differs_pass_round=self._first(Verdict.PASS, (1, 1)),
         )
 
-    def check_plan(self) -> tuple[str, ...]:
-        """Refuse a plan as the standard rule does (SuitePlanError), or return its warnings."""
-        return check_rule_plan(self._standard())
+    def _first(self, verdict: Verdict, pair: Pair) -> int | None:
+        """The round end that gives the verdict if every pair is this one."""
+        state = CaseHistoryState(self)
+        for r in range(1, self.max_rounds + 1):
+            if state.advance([pair] * len(self.tasks)).verdict is verdict:
+                return r
+        return None
+
+    def check_plan(self) -> None:
+        """Refuse a plan that cannot give PASS to a version that never differs."""
+        if self._first(Verdict.PASS, (1, 1)) is None:
+            raise SuitePlanError("budget cannot establish PASS for a candidate that never differs")
 
 
 def build_rule(
@@ -192,8 +186,10 @@ def build_rule(
 
     The plan check is separate (check_plan), so that its message can be shown with the plan.
     """
-    if type(max_rounds) is not int or not 1 <= max_rounds <= MAX_ROUNDS:
-        raise ValueError(f"--max-rounds must be between 1 and {MAX_ROUNDS} with this rule")
+    if type(max_rounds) is not int or not FIRST_VERDICT <= max_rounds <= MAX_ROUNDS:
+        raise ValueError(
+            f"--max-rounds must be between {FIRST_VERDICT} and {MAX_ROUNDS} with this rule"
+        )
     if isinstance(tasks, str) or not tasks:
         raise ValueError("tasks must be a non-empty list of task ids")
     try:
@@ -203,8 +199,9 @@ def build_rule(
             tasks=tuple(tasks),
             alpha="1/20",
             margin=margin,
-            stakes=("1/4", "1/2"),
-            smallest_factor="1/2",
+            shares=("1/4", "3/4"),
+            smallest_factors=("3/10", "1/20"),
+            first_verdict_round=FIRST_VERDICT,
             max_rounds=max_rounds,
             max_errored_pairs=default_max_errored_pairs(len(tasks), max_rounds),
             score=score,
@@ -219,135 +216,223 @@ def build_rule(
 # --- round-end inference ---------------------------------------------------------
 
 
-class _Wealth:
-    """The two wealths of one side, one for each start stake, as whole numbers."""
+class _Side:
+    """What one side has seen, and its two accounts. An errored pair has the worst value for it."""
 
-    def __init__(self, sign: Literal[1, -1], margin: Fraction) -> None:
+    def __init__(self, sign: Literal[1, -1], rule: CaseHistoryRule) -> None:
+        margin, n = Fraction(rule.margin), len(rule.tasks)
         self.sign = sign
-        self.margin = margin
-        self.products = [(1, 1), (1, 1)]  # numerator and denominator for the stakes 1/4 and 1/2
+        self.margin = margin.numerator, margin.denominator
+        self.max_rounds = rule.max_rounds
+        self.worst = (1, 0) if sign == 1 else (0, 1)
+        self.old = [0] * n  # passes of each case with the old version
+        self.new = [0] * n
+        self.changed = 0  # pairs with d != 0
+        self.launches: list[tuple[int, int]] = []  # passes of each launch, old and new
+        self.accounts = _UNIT, _UNIT  # A, the fast one with 1/4 of the money, and B, the goal one
         self.crossed = False
 
-    def advance(self, groups: Counter[tuple[int, int | None]], rounds: int) -> None:
-        """Multiply by one round. groups counts the cases by (S_i, d), rounds is t."""
-        s, a, b = self.sign, self.margin.numerator, self.margin.denominator
-        n = groups.total()
-        gain = sum(past * count for (past, _), count in groups.items())  # G
-        scale = n * (rounds + 2)  # N T
-        unit = (b - s * a) * scale  # U
-        centres = {past: b * (n * past - gain) for past, _ in groups}  # C_i
-        largest = max(0, *(s * centre for centre in centres.values()))  # M
-        # X_i for each group. An errored pair has the worst value for the claim of this side.
-        terms = [
-            (s * ((-s if d is None else d) * b + a) * scale - s * centres[past], count)
-            for (past, d), count in groups.items()
+    def _total(self) -> int:
+        """Four times the wealth, in units."""
+        return self.accounts[0] + 3 * self.accounts[1]
+
+    def _slopes(self, sums: Sequence[int]) -> tuple[int, int]:
+        """The slopes of the two accounts for the next round, as multiples of 1/4096."""
+        s, (a, b), n, t = self.sign, self.margin, len(sums), len(self.launches)
+        # The variance v of a difference, as top / low.
+        if t == 0:
+            top, low = 1, 10
+        elif t == 1:
+            top, low = n + 10 * self.changed, 20 * n
+        else:
+            top = t * n + 10 * (t * self.changed - sum(x * x for x in sums))
+            low = 10 * n * t * t
+        # What is still missing to 40, in steps of a factor 2 ** (1 / 64), rounded up.
+        missing = _NEEDED // max(self._total(), 4 * _UNIT // 10**100) ** 64
+        steps = missing.bit_length()
+        fast = _GRID * low // (20 * top)
+        left = self.max_rounds - t
+        goal = isqrt(_GRID**2 * 13 * steps * low // (600 * n * left * top))
+        # The most that one case can lose for each unit of the slope, as most / unit.
+        unit, total = b * n * (t + 2), sum(sums)
+        most = (b - s * a) * n * (t + 2) + b * max(s * (n * x - total) for x in sums)
+        return (
+            min(fast, _GRID * 7 * unit // (10 * most)),
+            min(goal, _GRID * 19 * unit // (20 * most)),
+        )
+
+    def advance(self, pairs: Sequence[Pair]) -> None:
+        """Add one complete round."""
+        s, (a, b), n, t = self.sign, self.margin, len(pairs), len(self.launches)
+        seen = [self.worst if pair is None else pair for pair in pairs]
+        sums = [new - old for old, new in zip(self.old, self.new, strict=True)]
+        total, scale = sum(sums), n * (t + 2)
+        groups = Counter(zip(sums, (new - old for old, new in seen), strict=True))
+        # s (d + m - c) for each group, times b * scale
+        gains = [
+            (s * ((b * d + a) * scale - b * (n * x - total)), count)
+            for (x, d), count in groups.items()
         ]
-        for i, k in enumerate((4, 2)):
-            whole = max(k * unit, 2 * (unit + largest))  # W
-            numerator, denominator = self.products[i]
-            self.products[i] = (
-                numerator * prod((whole + x) ** count for x, count in terms),
-                denominator * whole**n,
-            )
+        whole = _GRID * b * scale
+        fast, goal = (
+            money * prod((whole + slope * gain) ** count for gain, count in gains) // whole**n
+            for money, slope in zip(self.accounts, self._slopes(sums), strict=True)
+        )
+        self.accounts = fast, goal
+        self.crossed |= self._total() >= 4 * THRESHOLD * _UNIT
+        self.changed += sum(old != new for old, new in seen)
+        for i, (old, new) in enumerate(seen):
+            self.old[i] += old
+            self.new[i] += new
+        self.launches.append((sum(old for old, _ in seen), sum(new for _, new in seen)))
 
-    def exact(self) -> Fraction:
-        """The mean of the two wealths."""
-        return sum((Fraction(*product) for product in self.products), Fraction(0)) / 2
+    def hold(self) -> Hold | None:
+        """Why the verdict of this side has to wait although its wealth has reached 40."""
+        if not self.crossed:
+            return None
+        (a, b), t = self.margin, len(self.launches)
+        if t < FIRST_VERDICT:
+            return "round"
+        lead = self.sign * (b * (sum(self.new) - sum(self.old)) + a * len(self.old) * t)
+        if lead <= 0:
+            return "lead"
+        apart = _spread([new - old for old, new in self.launches], t)
+        if t < self.max_rounds - t:
+            each = (_spread(launches, t) for launches in zip(*self.launches, strict=True))
+            apart = max(apart, sum(each))
+        alone = sum(k * (t - k) for k in (*self.old, *self.new))
+        if 3 * apart > 4 * alone and lead**2 * (t - 3) < 10 * apart * b**2:
+            return "spread"
+        return None
 
-    def look(self) -> str:
-        """Record whether the mean has reached 40, and return its first six digits.
+    def wealth(self) -> Fraction:
+        return Fraction(self._total(), 4 * _UNIT)
 
-        Whole-number division gives a lower and an upper bound of the mean. With the same six
-        digits they lie on the same side of 40, and so does the mean. If the digits differ,
-        the exact value is read, which is slow for many cases.
-        """
-        size = max(n.bit_length() - d.bit_length() for n, d in self.products)
-        shift = _BITS - size
-        cut = sum((n << shift) // d if shift >= 0 else n // (d << -shift) for n, d in self.products)
-        unit = Fraction(2) ** -shift / 2
-        value = cut * unit
-        if wealth_text(value) != wealth_text((cut + 2) * unit):
-            value = self.exact()
-        self.crossed |= value >= THRESHOLD
-        return wealth_text(value)
+
+def _spread(values: Sequence[int], t: int) -> int:
+    """t (t - 1) times the variance of the t values."""
+    return t * sum(x * x for x in values) - sum(values) ** 2
+
+
+def _wealth_text(value: Fraction) -> str:
+    """Six digits, cut off. An account that lost everything is 0, which wealth_text refuses."""
+    return wealth_text(value) if value else "0.00000e+00"
+
+
+def readable_wealth(value: str) -> str:
+    """The digits of a record as a reader expects them: 44.1900 and not 4.41900e+01."""
+    return format(Decimal(value), "g")
+
+
+_HOLDS: dict[Hold, str] = {
+    "round": f"this rule gives no PASS or BLOCK before round {FIRST_VERDICT}.",
+    "lead": "all rounds together do not show a loss {side} the margin of {margin}.",
+    "spread": "whole launches went up and down together, more than we would expect if each task "
+    "varied on its own. This can be chance. It can also mean that something touches many tasks at "
+    "once, such as a service with good and bad minutes or a judge model that changes. The rule "
+    "cannot tell the two apart, so it waits.",
+}
 
 
 class CaseHistoryLook(Model):
     """One complete round end. errored_pairs counts all rounds so far.
 
-    A side has crossed when its wealth has reached 40 at this or an earlier round end.
+    A side has crossed when its wealth has reached 40 at this or an earlier round end. Its hold
+    says why it still gets no verdict at this round end.
     """
 
     round: PositiveInt
     errored_pairs: NonNegativeInt
     pass_wealth: str
     pass_crossed: StrictBool
+    pass_hold: Hold | None
     block_wealth: str
     block_crossed: StrictBool
+    block_hold: Hold | None
     verdict: Verdict
 
     def reasons(self, rule: CaseHistoryRule) -> tuple[str, ...]:
         if self.verdict is Verdict.ERROR:
-            return ("errored pairs exceed max_errored_pairs",)
+            return (
+                f"At round {self.round}, {self.errored_pairs} errored pairs exceeded the "
+                f"registered tolerance of {rule.max_errored_pairs}.",
+            )
         if self.verdict is Verdict.BLOCK:
             return (f"Mean loss exceeds the registered margin {rule.margin}.",)
         if self.verdict is Verdict.PASS:
             return (f"Mean loss is below the registered margin {rule.margin}.",)
-        return (f"No decision: neither wealth has reached {THRESHOLD}.",)
+        holds: tuple[tuple[str, str, Hold | None], ...] = (
+            ("BLOCK", "above", self.block_hold),
+            ("PASS", "below", self.pass_hold),
+        )
+        held = tuple(
+            f"No decision: the evidence for {name} has reached the needed strength (a wealth of "
+            f"{THRESHOLD}, now or in an earlier round), but "
+            + _HOLDS[hold].format(side=side, margin=rule.margin)
+            for name, side, hold in holds
+            if hold
+        )
+        return held or (
+            "No decision: there is not enough evidence for PASS or for BLOCK "
+            f"(neither wealth has reached {THRESHOLD}).",
+        )
 
 
 class CaseHistoryState:
-    """The past of each case, both wealths and the first decision, which stands."""
+    """The past of each case, both sides and the first decision, which stands."""
 
     def __init__(self, rule: CaseHistoryRule) -> None:
-        margin = Fraction(rule.margin)
         self.rule = rule
         self.round = 0
         self.errors = 0
-        self.sums = [0] * len(rule.tasks)  # S_i
-        self.sides: dict[Side, _Wealth] = {"pass": _Wealth(1, margin), "block": _Wealth(-1, margin)}
+        self.sides: dict[Side, _Side] = {"pass": _Side(1, rule), "block": _Side(-1, rule)}
         self.verdict = Verdict.INCONCLUSIVE
 
-    def advance(self, differences: Sequence[int | None]) -> CaseHistoryLook:
-        """Add one complete round: new minus old for each case, None for an errored pair.
+    def advance(self, pairs: Sequence[Pair]) -> CaseHistoryLook:
+        """Add one complete round: the old and the new result of each case, or None if errored.
 
-        The differences are in the order of rule.tasks. Once a round end gives ERROR, BLOCK or
-        PASS, later looks repeat that verdict, so a caller may look past a decision.
+        The pairs are in the order of rule.tasks. Once a round end gives ERROR, BLOCK or PASS,
+        later looks repeat that verdict, so a caller may look past a decision.
         """
-        if len(differences) != len(self.sums):
+        if len(pairs) != len(self.rule.tasks):
             raise ValueError("a round must hold one pair for every task")
-        if any(d is not None and (type(d) is not int or not -1 <= d <= 1) for d in differences):
-            raise ValueError("a difference must be -1, 0, 1 or None")
+        if not all(pair is None or _is_graded(pair) for pair in pairs):
+            raise ValueError("a pair must be two results of 0 or 1, or None")
         if self.round >= self.rule.max_rounds:
             raise ValueError("more rounds than max_rounds")
-        groups = Counter(zip(self.sums, differences, strict=True))
-        for wealth in self.sides.values():
-            wealth.advance(groups, self.round)
         self.round += 1
-        self.errors += sum(d is None for d in differences)
-        self.sums = [past + (d or 0) for past, d in zip(self.sums, differences, strict=True)]
+        self.errors += sum(pair is None for pair in pairs)
+        for side in self.sides.values():
+            side.advance(pairs)
         passed, blocked = self.sides["pass"], self.sides["block"]
-        pass_wealth, block_wealth = passed.look(), blocked.look()
+        pass_hold, block_hold = passed.hold(), blocked.hold()
         if self.verdict is Verdict.INCONCLUSIVE:
             if self.errors > self.rule.max_errored_pairs:
                 self.verdict = Verdict.ERROR
-            elif blocked.crossed:
+            elif blocked.crossed and not block_hold:
                 self.verdict = Verdict.BLOCK
-            elif passed.crossed:
+            elif passed.crossed and not pass_hold:
                 self.verdict = Verdict.PASS
         return CaseHistoryLook(
             round=self.round,
             errored_pairs=self.errors,
-            pass_wealth=pass_wealth,
+            pass_wealth=_wealth_text(passed.wealth()),
             pass_crossed=passed.crossed,
-            block_wealth=block_wealth,
+            pass_hold=pass_hold,
+            block_wealth=_wealth_text(blocked.wealth()),
             block_crossed=blocked.crossed,
+            block_hold=block_hold,
             verdict=self.verdict,
         )
 
     def wealth(self, side: Side) -> Fraction:
-        """The exact mean wealth of one side now."""
-        return self.sides[side].exact()
+        """The exact wealth of one side now."""
+        return self.sides[side].wealth()
+
+
+def _is_graded(pair: tuple[int, int]) -> bool:
+    """Two whole numbers, each 0 or 1. True and 1.0 equal 1, but they are refused."""
+    return pair in ((0, 0), (0, 1), (1, 0), (1, 1)) and [type(x) for x in pair] == [int, int]
 
 
 class CaseHistoryDecision(Sealed):
@@ -407,8 +492,13 @@ def check_previous(
             if rounds != set(range(1, k + 1)):
                 raise ValueError("previous input rounds differ")
         return prev.record_sha256
+    except OSError as exc:
+        raise OutcomeError(f"the previous decision cannot be read: {exc}") from exc
     except Exception as exc:
-        raise OutcomeError(text("E24", reason="invalid case-history predecessor")) from exc
+        raise OutcomeError(
+            "the previous decision is not a usable decision of this rule: it must be the unchanged "
+            "decision of an earlier round of this campaign"
+        ) from exc
 
 
 # --- text ------------------------------------------------------------------------
@@ -421,14 +511,21 @@ def assumptions() -> str:
             "Fix the tasks, the margin, the number of rounds and this rule before the first "
             "evaluated launch. Use fresh answers in every round, never omit or replace a round, "
             "and label infrastructure failures as errors.",
-            "Within a round, the pairs of all tasks must be independent all together, given the "
-            "earlier rounds. The old and the new result of one task may depend on each other.",
+            "Within a round, the result of one task must not depend on the results of the other "
+            "tasks, given the earlier rounds. The old and the new result of one task may depend on "
+            "each other.",
             "The mean loss must be on the same side of the margin in every round. "
             "Single tasks may change.",
             "Under these conditions, a wrong PASS has probability at most 2.5%, and a wrong BLOCK "
             "has probability at most 2.5%.",
-            "Warning: tasks that fail together are not covered. If a service has a bad minute, "
-            "many tasks of one launch can go wrong at once. Then wrong verdicts can be much more "
+            "Warning: this limit needs independent tasks. If whole launches have good and bad "
+            "moments of their own, such as a service with bad minutes, many tasks of one launch "
+            "go right or wrong together. The rule looks for such swings and then waits with its "
+            "verdict. That helps, but it is no guarantee: in simulations where every launch had a "
+            "new good or bad moment, a wrong PASS and a wrong BLOCK each came out in up to 4% of "
+            "the campaigns.",
+            "Not covered: a bad time that lasts for several rounds, a slow drift, and a few bad "
+            "launches that hit one version again and again. Then wrong verdicts can be much more "
             "frequent than 2.5%. A service that fails only while the new version runs looks like "
             "a loss.",
             "Also not covered: a mean loss that moves across the margin during the campaign, and "
@@ -448,8 +545,8 @@ def rule_line(rule: CaseHistoryRule) -> str:
     n, k = len(rule.tasks), rule.max_rounds
     return (
         f"Case-history rule ({RULE_SCHEMA}), experimental: margin {_loss(rule)}; "
-        f"stakes {' and '.join(rule.stakes)}; {n} task{'' if n == 1 else 's'}; "
-        f"{k} planned round{'' if k == 1 else 's'}."
+        f"no PASS or BLOCK before round {rule.first_verdict_round}; "
+        f"{n} task{'' if n == 1 else 's'}; {k} planned rounds."
     )
 
 
@@ -462,9 +559,11 @@ def _sentence(rule: CaseHistoryRule, look: CaseHistoryLook) -> str:
     if look.verdict is Verdict.BLOCK:
         return f"BLOCK: {where} {than}"
     if look.verdict is Verdict.INCONCLUSIVE:
+        # If a side has enough evidence and waits, the reason below says why.
+        why = "" if look.pass_hold or look.block_hold else ": there is not enough evidence yet"
         return (
-            f"INCONCLUSIVE: after {look.round} rounds the runs do not decide "
-            "either way. That is an answer, not a failure: there is not enough evidence yet."
+            f"INCONCLUSIVE: after {look.round} rounds the runs do not decide either way. "
+            f"That is an answer, not a failure{why}."
         )
     return "ERROR: the campaign could not be completed, so there is no verdict."
 
@@ -502,8 +601,10 @@ def render_case_history(decision: CaseHistoryDecision, *, markdown: bool = False
     if rule and last:
         lines.append(
             f"Evaluated through round {last.round} of {rule.max_rounds}. "
-            f"PASS wealth {last.pass_wealth}, BLOCK wealth {last.block_wealth}. "
-            f"A verdict needs {THRESHOLD}."
+            f"PASS wealth {readable_wealth(last.pass_wealth)}, "
+            f"BLOCK wealth {readable_wealth(last.block_wealth)}. "
+            "Each wealth measures the evidence for one verdict. It starts at 1, and a verdict "
+            f"needs {THRESHOLD}."
         )
         lines.extend(errored_flags(decision.history))
     return "\n".join(lines)

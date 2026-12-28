@@ -36,6 +36,7 @@ from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
 from arci.case_history_replay import decide_case_history, load_registered_rule
 from arci.change_budget import Budget, BudgetTracker
+from arci.change_case_history import FIRST_VERDICT as CASE_HISTORY_FIRST
 from arci.change_case_history import MAX_ROUNDS as CASE_HISTORY_ROUNDS
 from arci.change_case_history import CaseHistoryDecision, CaseHistoryRule, render_case_history
 from arci.change_case_history import assumptions as case_history_assumptions
@@ -1072,8 +1073,11 @@ def _case_history_problem(margin: str, cap: int, given: dict[str, bool]) -> str 
     refused = [name for name, value in given.items() if value]
     if refused:
         return f"--rule case-history cannot be combined with {', '.join(refused)}"
-    if not 1 <= cap <= CASE_HISTORY_ROUNDS:
-        return f"--rule case-history requires --max-rounds from 1 to {CASE_HISTORY_ROUNDS}"
+    if not CASE_HISTORY_FIRST <= cap <= CASE_HISTORY_ROUNDS:
+        return (
+            f"--rule case-history requires --max-rounds from {CASE_HISTORY_FIRST} "
+            f"to {CASE_HISTORY_ROUNDS}"
+        )
     try:
         _check_margin_and_cap(margin, cap)
     except ValueError as exc:
@@ -1083,22 +1087,28 @@ def _case_history_problem(margin: str, cap: int, given: dict[str, bool]) -> str 
 
 
 def _plan_lines(rule: IntervalRule | CaseHistoryRule, floors: dict[str, int | None]) -> list[str]:
-    """The plan lines of records 0030 and 0049: the rule and its extremes, and for the interval
-    rule the errored-pair headroom."""
+    """The plan lines of records 0030 and 0049: the rule and its extremes, for the interval rule
+    the errored-pair headroom and for the case-history rule the first round for PASS or BLOCK."""
 
     def when(key: str) -> str:
         value = floors[key]
         return "unreachable within cap" if value is None else f"round {value}"
 
+    interval = isinstance(rule, IntervalRule)
+    ties = "PASS with all ties" if interval else "PASS if both versions always agree"
     lines = [
-        rule_line(rule) if isinstance(rule, IntervalRule) else case_history_line(rule),
+        rule_line(rule) if interval else case_history_line(rule),
         f"Earliest BLOCK: {when('earliest_block_round')} (all losses).",
         f"Earliest PASS: {when('earliest_pass_round')} (all gains).",
-        f"PASS with all ties: {when('never_differs_pass_round')}. "
-        "These are extremes, not estimates.",
+        f"{ties}: {when('never_differs_pass_round')}. These are extremes, not estimates.",
     ]
     if isinstance(rule, CaseHistoryRule):
-        return lines
+        first = rule.first_verdict_round
+        early = (
+            f"This rule gives no PASS or BLOCK before round {first} "
+            f"({1 + 2 * first} launches including discovery)."
+        )
+        return [lines[0], early, *lines[1:]]
     headroom = floors["errored_headroom"]
     return [
         *lines,
@@ -1118,13 +1128,22 @@ def _register_own(
     cap: int,
     build: Callable[..., IntervalRule | CaseHistoryRule],
     emit: Callable[[str], None],
+    fewest: int = 0,
 ) -> IntervalRule | CaseHistoryRule:
-    """Register a rule with a format of its own. build has its margins already."""
+    """Register a rule with a format of its own. build has its margins already.
+
+    fewest is the smallest --max-rounds that the rule takes, if it has one of its own.
+    """
     n = len(discovery[1])
     if n * cap > MAX_PAIRS:
+        rounds = MAX_PAIRS // n
+        fits = (
+            f"at most {rounds} rounds"
+            if rounds >= fewest
+            else f"this rule needs at least {fewest} rounds, so at most {MAX_PAIRS // fewest} tasks"
+        )
         raise ValueError(
-            f"--max-rounds {cap} on {n} tasks exceeds {MAX_PAIRS} registered pairs "
-            f"(at most {MAX_PAIRS // n} rounds)"
+            f"--max-rounds {cap} on {n} tasks exceeds {MAX_PAIRS} registered pairs ({fits})"
         )
     # The released registration checks the captured discovery. Its margin is not used.
     base = _register(discovery, fmt, "1/10", cap, v2=True)
@@ -1139,10 +1158,11 @@ def _register_own(
         for line in _plan_lines(rule, rule.floors()):
             emit(line)
         if isinstance(rule, CaseHistoryRule):  # the standard plan check names no option
+            most = CASE_HISTORY_ROUNDS
+            more = f"more rounds (at most {most}), " if cap < most else ""
             raise ValueError(
                 f"--max-rounds {cap} with --margin {rule.margin} cannot reach PASS on {n} tasks, "
-                "even if both versions always agree. Use more rounds "
-                f"(at most {CASE_HISTORY_ROUNDS}), a larger margin or more tasks"
+                f"even if both versions always agree. Use {more}a larger margin or more tasks"
             ) from None
         raise
     return rule
@@ -1418,6 +1438,7 @@ def _run(
     ledger_limit: int | None = None,
     single_margin: ResearchRule | None = None,
     case_history: bool = False,
+    plan_note: str = "",
 ) -> int:
     # The opt-in rules have already validated their options before discovery.
     min_pairs = 0 if interval or single_margin else _check_margin_and_cap(margin, cap)
@@ -1486,7 +1507,8 @@ def _run(
             if interval
             else partial(build_case_history, margin=margin)
         )
-        registered = _register_own(discovery, campaign.scored_format, cap, build, emit)
+        fewest = CASE_HISTORY_FIRST if case_history else 0
+        registered = _register_own(discovery, campaign.scored_format, cap, build, emit, fewest)
         fields = registered.rule_fields()
     else:
         registered = _register(discovery, campaign.scored_format, margin, cap, v2=v2)
@@ -1527,7 +1549,7 @@ def _run(
             stake_64ths=rule.stake_64ths,
         )
     elif isinstance(rule, CaseHistoryRule):
-        terms = dict(rule="case-history", margin=rule.margin, stakes=rule.stakes)
+        terms = dict(rule="case-history", margin=rule.margin, shares=rule.shares)
     else:
         terms = dict(margin=rule.margin)
     plan: dict[str, object] = dict(
@@ -1572,9 +1594,8 @@ def _run(
         floors = rule.floors()
         for line in _plan_lines(rule, floors):
             emit(line)
-        if isinstance(rule, CaseHistoryRule):
-            for warning in rule.check_plan():
-                emit(warning)
+        if plan_note:
+            emit(plan_note)
     elif isinstance(rule, ChangeRule):
         floors = rule.design.floors(cap)
         emit(
@@ -1671,11 +1692,14 @@ def _standing(
     campaign: Campaign, decision: RegisteredDecision, cap: int, *, continued: bool
 ) -> Standing:
     critical: list[str] = []
-    floor = False
+    floor = uneven = False
     if isinstance(decision, ChangeDecision):
         last = decision.history[-1]
         critical = [c.task_id for c in last.critical_block if c.crossed]
         floor = last.floor_block is not None and last.floor_block.crossed
+    elif isinstance(decision, CaseHistoryDecision):
+        look = decision.history[-1]
+        uneven = "spread" in (look.pass_hold, look.block_hold)
     pause = None
     # Record 0047: with --against the copies are gone, so there is nothing to continue.
     if campaign.tracker and campaign.tracker.reasons and campaign.copies is None:
@@ -1693,7 +1717,9 @@ def _standing(
         critical=critical,
         floor=floor,
         interval=isinstance(decision, IntervalDecision),
+        first=CASE_HISTORY_FIRST if isinstance(decision, CaseHistoryDecision) else 1,
         most=CASE_HISTORY_ROUNDS if isinstance(decision, CaseHistoryDecision) else None,
+        uneven=uneven,
         pause=pause,
         over=OVER if continued else "",
         ci=os.environ.get("GITHUB_ACTIONS") == "true" or campaign.copies is not None,
@@ -1919,7 +1945,7 @@ def check_change(
     campaign_id: str | None = None,
     pause_after: int | None = None,
 ) -> int:
-    problem = None
+    problem, plan_note = None, ""
     if rule == "case-history":
         max_rounds = CASE_HISTORY_ROUNDS if max_rounds is None else max_rounds
         problem = _case_history_problem(
@@ -1943,6 +1969,15 @@ def check_change(
                 f"--pause-after must be below {CASE_HISTORY_ROUNDS} with --rule case-history, "
                 f"which allows at most {CASE_HISTORY_ROUNDS} rounds"
             )
+        if max_launches is not None and max_launches < 1 + 2 * CASE_HISTORY_FIRST:
+            plan_note = (
+                f"Warning: this budget ends before round {CASE_HISTORY_FIRST}, so there can be no "
+                "PASS or BLOCK with it."
+            )
+            # Without a round there is nothing to continue, and the Action cannot continue.
+            in_action = os.environ.get("GITHUB_ACTIONS") == "true"
+            if max_launches > 2 and against is None and not in_action:
+                plan_note += " When the campaign pauses, you can continue it."
     elif rule not in (None, "interval", "low-disagreement"):
         problem = "--rule must be interval, case-history or low-disagreement"
     if problem is None and pause_after is not None:
@@ -1979,6 +2014,7 @@ def check_change(
         ledger=ledger,
         campaign_id=campaign_id,
         against=against,
+        plan_note=plan_note,
     )
 
 
@@ -2032,6 +2068,7 @@ def _launch_campaign(
     ledger: Path | None = None,
     campaign_id: str | None = None,
     against: Against | None = None,
+    plan_note: str = "",
 ) -> int:
     if rule == "low-disagreement":
         if (
@@ -2122,6 +2159,7 @@ def _launch_campaign(
                 pass_below=pass_below,
                 ledger=ledger,
                 campaign_id=campaign_id,
+                plan_note=plan_note,
             )
     except _Cancelled:
         if not v2:
@@ -2183,6 +2221,7 @@ def _check_change(
     ledger: Path | None = None,
     campaign_id: str | None = None,
     copies: Copies | None = None,
+    plan_note: str = "",
 ) -> int:
     try:
         if copies is not None:
@@ -2296,6 +2335,7 @@ def _check_change(
             single_margin=single_margin,
             environment=environment,
             example=example,
+            plan_note=plan_note,
         )
         if ledger is not None:
             from arci.ledger_cli import run_with_ledger
@@ -2425,6 +2465,7 @@ def _write_campaign(
     environment: dict[str, object] | None,
     example: bool,
     resumed: Resumed | None = None,
+    plan_note: str = "",
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
     campaign = Campaign(
@@ -2490,6 +2531,7 @@ def _write_campaign(
                                 ),
                                 single_margin=single_margin,
                                 case_history=case_history,
+                                plan_note=plan_note,
                             )
                         )
                         if plan_only:

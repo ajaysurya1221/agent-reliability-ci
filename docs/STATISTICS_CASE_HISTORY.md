@@ -4,39 +4,59 @@
 `arci check-change` behaves as before, and the rule is never a default. The design record is
 [0049](design/0049-case-history-rule.md).
 
-The rule asks the same question as the standard one: is the mean loss below or above one margin? It
-needs fewer rounds for it when the cases of a test differ from each other but each one behaves alike in
-every round. It gets there by comparing each case with its own earlier rounds.
+The rule asks the same question as the standard one: is the mean loss below or above one margin? It is
+made for losses that are a few points away from the margin. It does three things:
+
+- It compares each case with its own earlier rounds. So a case that always loses is no surprise any
+  more.
+- It bets more or less, depending on how much the results vary and how many rounds are left.
+- It waits with a verdict if whole launches go up and down together.
 
 ## What the evidence allows
 
-- The idea was found on the answers of [21 real changes](../bench/decafclaw_history/README.md) and then
-  tried on the same answers. So the numbers below may look a little too good. A check on fresh answers
-  has not been made yet.
-- In replays of 51 comparisons with at most 40 rounds, where the real loss was 3 points away from the
-  margin, the rule gave the right verdict in 91% of the runs, after 37 launches on average. The standard
-  rule gave it in 82%, after 44 launches.
-- With the margin at exactly the real loss, both verdicts are wrong. We could test that in 34 of the 102
-  directions (51 comparisons, each both ways round), because the margin has to be from 1 to 30 points. A
-  wrong PASS came out in 0.7% of the replays on average and a wrong BLOCK in 0.8%. Two of the 34 were
-  above the limit of 2.5%. The worst had 4.3%, because its cases go up and down together a little (see
-  "What is not covered"). The standard rule had 3.7% there.
-- It is not better everywhere. If many cases change at random between two launches, it decides less
-  often than the standard rule. In a simulation with 100 cases whose pass rate falls from 80% to 70%, a
-  margin of 5 points and 40 rounds, it gave BLOCK in 66% of the campaigns and the standard rule in 75%.
-  It can also be a little worse with few cases (12 in our replays), even if most of them never change.
+The numbers here come from [the tables of the replays](../bench/case_history/TABLES.md), apart from one
+longer run that is named below. They are for at most 40 rounds.
+
+- **Most of these answers were not fresh.** The rule was found and chosen on answers from [21 real
+  changes](../bench/decafclaw_history/README.md), and most numbers here come from the same answers. So
+  they may look too good. Table 6 has other answers, but to the same cases. A check on another project
+  has not been made yet. It has to come before any release that recommends the rule.
+- **It sees smaller losses.** With the margin 3 points away from the real loss, the right verdict came
+  in 94.5% of the campaigns, after 39.2 launches on average. The standard rule had 81.7%, after 43.7
+  launches. At 2 points it was 74.1% against 47.2%. On answers that were not used to choose the rule, it
+  was 91.1% against 71.0% at 3 points, and 68.2% against 31.0% at 2 points.
+- **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
+  with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
+  launches on average and the standard rule 8.3. If nothing had changed and the margin was 5 points, it
+  was 21.7 against 17.3.
+- **With the margin at exactly the real loss, both verdicts are wrong.** We could test that in 34 rows.
+  A wrong PASS came in 0.86% of the campaigns on average and a wrong BLOCK in 1.16%. The limit is 2.5%
+  for each. The highest single row had 1.9% for PASS and 2.9% for BLOCK.
+- **Two rows are a little above the limit for BLOCK.** A longer run with another program, not in the
+  repository, played each row 100,000 times. In these two, a wrong BLOCK came in 3.0% and in 2.7% of the
+  campaigns. The cases of one recorded launch are not fully independent, so the limit has no proof
+  there.
+
+If cases fail together, the limit of 2.5% has no proof. [What is not covered](#what-is-not-covered) says
+what the replays show then.
 
 ## Notation
 
-- Cases are `i = 1..N`. Rounds are `r = 1..K`, and `K` is at most 40. In each round both versions answer
-  every case once.
-- `d` is the new result minus the old one: -1 (a loss), 0 (a tie) or +1 (a gain).
-- The **loss** of a round is minus the mean of `E[d]` over the `N` cases, given everything in earlier
+- Cases are `i = 1..N`. Rounds are `r = 1..K`, and `K` is from 6 to 40. In each round both versions
+  answer every case once. A result is 1 (pass) or 0 (fail).
+- `d_i` is the new result minus the old one: -1 (a loss), 0 (a tie) or +1 (a gain).
+- The **loss** of a round is minus the mean of `E[d_i]` over the `N` cases, given everything in earlier
   rounds.
 - The **margin** is `m = a/b`, with `0 < m < 1`.
-- `s` is +1 for the PASS side and -1 for the BLOCK side.
-- `t` is the number of complete rounds before the current one.
-- `S_i` is the sum of `d` for case `i` in those `t` rounds. A pair without a grade adds 0.
+- `s` is +1 for the PASS side and -1 for the BLOCK side. Each side is computed on its own.
+- `t` is the number of complete rounds before the current one, and `L = K - t` the number of rounds that
+  are left, with the current one.
+- `S_i` is the sum of `d_i` for case `i` in those `t` rounds, and `D` is the number of pairs in them
+  with `d_i` other than 0, over all cases.
+
+**Errored pairs.** If a result is missing or errored, the pair has no grade. Then each side counts the
+worst pair for its own claim, everywhere: the PASS side counts old 1 and new 0, the BLOCK side counts
+old 0 and new 1. So `S_i`, `D` and all that follows can differ between the two sides.
 
 ## The centre
 
@@ -49,42 +69,97 @@ c_i = (S_i - (S_1 + ... + S_N) / N) / (t + 2)
 The centres add up to exactly 0. In the first round all of them are 0. If the losses minus the gains of
 a case are above the average, its centre is negative, so its next loss is no surprise.
 
-## The two wealths
+## The two accounts
 
-Each side has two wealths, one for each start stake, 1/4 and 1/2. Each starts at 1. In every round it is
-multiplied by one factor for each case:
-
-```text
-F_i = 1 + s q (d_i + m - c_i) / (1 - s m)
-```
-
-`q` is the start stake, or less. In each round it is lowered, if needed, to the largest value with which
-no factor can fall below 1/2, whatever the results are:
+Each side has two accounts, `A` and `B`. Each starts with 1. In every round, each account is multiplied
+by one factor for each case:
 
 ```text
-q = min(start stake, (1 - s m) / (2 (1 - s m + M)))      M = the largest s c_i of all cases
+F_i = 1 + s q (d_i + m - c_i)
 ```
 
-So `q` is the same for all cases of a round, and it depends only on earlier rounds. The wealth of a side
-is the mean of its two wealths. The side claims its verdict when that reaches 40.
+The slope `q` is the same for all cases of a round, and it depends only on earlier rounds. It is a whole
+multiple of 1/4096, rounded down. The **wealth** of a side is `W = A/4 + 3B/4`.
 
-If every `S_i` is the same, all centres are 0 and the round has the same factors as with the standard
-rule.
+Both slopes use an estimate `v` of how much one difference varies by chance:
 
-## Errored pairs
+```text
+t = 0     v = 1/10
+t = 1     v = (1/10 + D/N) / 2
+t >= 2    v = (1/10 + D/N - (S_1^2 + ... + S_N^2) / (N t)) / t
+```
 
-If a result is missing or errored, the pair counts as `d = -1` in the factor of the PASS side and as `d
-= +1` in that of the BLOCK side. Those are the worst values for each claim. `S_i` gets 0. More than
-`ceil(N K / 100)` errored pairs end the campaign in ERROR.
+**Account A** has a fixed slope for this variance. It is quick if the loss is far from the margin:
+
+```text
+q_A = 1 / (20 v)
+```
+
+**Account B** bets just as much as it takes to reach 40 at round `K`:
+
+```text
+q_B = sqrt(13 h / (600 N L v))
+```
+
+`h` says how much is missing to 40. It is the number of binary digits of the whole number `floor((40 /
+W)^64)`, or 0 if that number is 0. For this, a `W` below `10^-100` counts as `10^-100`. So `13 h / 600`
+is close to `2 ln(40 / W)`, and `h` is at least 1 as long as `W` is below 40.
+
+**No factor may get too small.** A slope is lowered, if needed, to the largest value with which no
+factor can fall below 3/10 in account A and below 1/20 in account B, whatever the results are:
+
+```text
+q_A <= (7/10) / w        q_B <= (19/20) / w        w = 1 - s m + the largest s c_i
+```
+
+Only then a slope is rounded down to a multiple of 1/4096.
+
+**Rounding.** After each round, `A` and `B` are rounded down to a multiple of `10^-120`.
+
+A side has **crossed** when its wealth has reached 40 at this or an earlier round end.
+
+## Waiting
+
+A side that has crossed may still have to wait. After `t` complete rounds, now with the round that has
+just ended, it has to wait if one of these is true. The name in brackets is the one in the records:
+
+1. **Too early** (`round`): `t` is below 6.
+2. **No lead** (`lead`): `s (S_1 + ... + S_N + N t m)` is 0 or less. So the mean loss up to now is not
+   on the side of this claim. We call this number the lead `H`. It counts results.
+3. **Whole launches differ too much** (`spread`): `3 G > 4 I` and `H^2 (t - 3) < 10 G`.
+
+For the third point, `x_j` is the number of passes of the old version in round `j`, `y_j` that of the
+new one, and
+
+```text
+Q(z) = t (z_1^2 + ... + z_t^2) - (z_1 + ... + z_t)^2
+G    = Q(y - x)                          if t >= K - t
+G    = max(Q(y - x), Q(x) + Q(y))        if t <  K - t
+I    = the sum of k (t - k) over the N cases and both versions
+```
+
+`k` is the number of passes of that case with that version. `Q(z)` is `t (t - 1)` times the variance of
+a launch total. `I` is what this would be on average if all cases and both versions were independent. So
+the side waits if the launches differ from each other by more than a third above that, unless its lead
+is large even compared with the difference that we see. In the first half of the campaign, the two
+versions are also looked at one by one.
+
+The records name the reason as the **hold** of the side. If more than one is true, it is the first one
+in this list. A side that has not crossed has no hold.
+
+A side that waits can still get its verdict at a later round end.
 
 ## Verdicts
 
 Only complete rounds count. At each round end the first of these applies:
 
-1. **ERROR** if there are too many errored pairs.
-2. **BLOCK** if the wealth of the BLOCK side has reached 40: the loss is above the margin.
-3. **PASS** if the wealth of the PASS side has reached 40: the loss is below the margin.
+1. **ERROR** if there are more than `ceil(N K / 100)` errored pairs.
+2. **BLOCK** if the BLOCK side has crossed and does not have to wait: the loss is above the margin.
+3. **PASS** if the PASS side has crossed and does not have to wait: the loss is below the margin.
 4. **INCONCLUSIVE** after round `K`. Before that the campaign goes on.
+
+The order of BLOCK and PASS does not matter, because both can never apply at the same round end. Each
+needs a lead above 0, and the leads of the two sides add up to minus twice the number of errored pairs.
 
 ## Why the error limit holds
 
@@ -93,18 +168,18 @@ Only complete rounds count. At each round end the first of these applies:
 - **A1.** Within a round, given the earlier ones, the pairs of all cases are independent all together,
   not only two by two. The old and the new result of one case may depend on each other.
 - **A2.** The mean loss is on the same side of the margin in every round. Single cases may change.
-- **A3.** The cases, the margin, `K` and the rule are fixed before the first evaluated launch, and
-  rounds are whole.
+- **A3.** The cases, the margin, `K` and the rule are fixed before the first evaluated launch, rounds
+  are whole, and the answers are fresh in every round.
 
 A1 and A2 are about the results of all pairs, also of those that got lost. For a lost pair we mean the
 result that it would have had. The results themselves may decide which pairs get lost.
 
-**One round.** Take one side and one start stake, and let the claim of that side be false. So `s (mean
-E[d_i] + m) <= 0`. Given the earlier rounds, `q` and every `c_i` are fixed numbers. The mean of `E[F_i]`
-over the cases is
+**One round.** Take one account of one side, and let the claim of that side be false. So `s (mean E[d_i]
++ m) <= 0`. Given the earlier rounds, `q` and every `c_i` are fixed numbers. The mean of `E[F_i]` over
+the cases is
 
 ```text
-1 + s q (mean E[d_i] + m - mean c_i) / (1 - s m)  =  1 + s q (mean E[d_i] + m) / (1 - s m)  <=  1
+1 + s q (mean E[d_i] + m - mean c_i)  =  1 + s q (mean E[d_i] + m)  <=  1
 ```
 
 because the centres add up to 0 and `q` is the same for all cases. The factors are positive and
@@ -112,15 +187,21 @@ independent, so the expected value of their product is the product of their expe
 most the mean of the expected values to the power `N` (the geometric mean is at most the arithmetic
 mean), and so at most 1.
 
-**All rounds.** So each wealth is a nonnegative supermartingale that starts at 1, and so is the mean of
-the two. By Ville's inequality, the chance that it ever reaches 40 is at most 1/40 = 2.5%. This holds
-for each side, for every round end and for every way to stop early.
+It does not matter how `q` was chosen from the earlier rounds, or which numbers it was rounded to.
+Rounding an account down can only make it smaller.
+
+**All rounds.** So each account is at most a nonnegative supermartingale that starts at 1, and so is the
+wealth. By Ville's inequality, the chance that the wealth ever reaches 40 is at most 1/40 = 2.5%. This
+holds for each side, for every round end and for every way to stop early.
+
+**Waiting** takes verdicts away or gives them later. A side gets no verdict without having crossed. So
+its limit stays 2.5%, whatever the rule for waiting is.
 
 The two limits add up: at a loss of exactly the margin both verdicts are wrong, and the chance of either
 one is at most 5%.
 
 **Errored pairs.** Go round by round. Given the earlier rounds, `q` and the centres are fixed. The
-factor with the worst value is at most the factor with the lost result. So the expected product of the
+factor with the worst pair is at most the factor with the lost result. So the expected product of the
 factors that we use is at most 1 as well, and the wealth that we see is itself such a supermartingale.
 
 ## Where the ideas come from
@@ -132,7 +213,13 @@ The parts of this rule are known. Equation numbers belong to the named arXiv ver
   2210.10768v3](https://arxiv.org/abs/2210.10768v3), equation 10 and theorem 1.
 - **Bets that multiply:** Waudby-Smith and Ramdas (2024), "Estimating means of bounded random variables
   by betting", [arXiv 2010.09686v7](https://arxiv.org/abs/2010.09686v7), equation 23.
-- **One common stake for cases with different means, and the step from the geometric to the arithmetic
+- **A bet that looks at what is missing and at the rounds that are left (account B):** Voráček and
+  Orabona (2025), "STaR-Bets: Sequential Target-Recalculating Bets for Tighter Confidence Intervals",
+  [arXiv 2505.22422v2](https://arxiv.org/abs/2505.22422v2), algorithm 4. Their bet is
+  `sqrt(2 ln(threshold / wealth) / (rounds left * v))`, but at most 1. They have one stream of results
+  and estimate `v` as the mean square around the tested mean. Here `N L` results are left, and `v` is
+  the estimated variance of one difference.
+- **One common slope for cases with different means, and the step from the geometric to the arithmetic
   mean:** Hoeffding (1963), "Probability inequalities for sums of bounded random variables", equation
   4.5.
 - **The same setting:** Gao and others (2026), BB-EDGE, [arXiv
@@ -140,34 +227,71 @@ The parts of this rule are known. Equation numbers belong to the named arXiv ver
   the average, allow a margin and predict each case from its earlier rounds. Their factor is an
   exponential with a penalty for the squared error of the prediction.
 
+To compare the spread of whole launches with the spread of independent cases is an old idea too. The
+limits that we use for [waiting](#waiting) were picked with simulations. No theorem stands behind them.
+The error limit does not need one, because waiting never adds a verdict.
+
 We have not found this exact combination in print. Our search was not complete, and we do not claim that
 the rule is new.
 
 ## What is not covered
 
-- **Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
-  once. Then A1 does not hold, and wrong verdicts can be much more frequent than 2.5%. In simulations
-  with 40 cases that pass about half of the time, a correlation of 0.1 between the results of one launch
-  gave about a third wrong verdicts for each side at a loss of exactly the margin. A correlation of 0.01
-  gave about 3%, already a little above the limit. The standard rule has the same problem. A service
-  that fails only while the new version runs looks like a loss.
-- A mean loss that moves from one side of the margin to the other during the campaign.
+The numbers of this section are from [tables 3, 4 and 5](../bench/case_history/TABLES.md), for at most
+40 rounds. They are all for a margin of exactly the real loss, so both verdicts are wrong. The standard
+rule has the same problems and does not wait.
+
+**Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
+once. Then A1 does not hold, and the limit of 2.5% has no proof. Waiting helps against some of this, but
+it is no guarantee:
+
+- **Every launch has a new good or bad moment.** Up to 3.7% of the campaigns ended with a wrong PASS and
+  up to 3.0% with a wrong BLOCK. The standard rule had up to 44.7% and 47.5%.
+- **One launch failed completely.** A failed launch of the old version can cause a wrong PASS, and one
+  of the new version a wrong BLOCK. If it was one of the first 20 rounds, that wrong verdict came in at
+  most 0.08% of the campaigns, and in 73% with the standard rule.
+- **One launch failed in part.** Here about a fifth of the cases failed in one of the first 20 rounds.
+  The same wrong verdict came in 2.14% of the campaigns on average if it was the old version, and in
+  2.21% if it was the new one. The standard rule had 2.96% and 3.23%. The highest single row had 6.3%,
+  and 32.0% with the standard rule. If the bad launch came later, the standard rule was better on
+  average: about 0.8% against 1.8%, in a run that is not in the repository.
+- **The moments last.** If a good or bad moment mostly stays for the next launches too, waiting hardly
+  helps. Each wrong verdict came in 15.4% to 28.1% of the campaigns. The standard rule had 17.9% to
+  40.6%.
+- **Rare outages of one version.** Each launch of the new version had a chance of 1 in 10 to be a bad
+  one. In a bad launch, each right answer turned into a fail with a chance of 40%. A wrong PASS came in
+  20.86% of the campaigns on average, and in 44.3% for the highest row. The standard rule had 31.11% and
+  59.0%. An outage that has not happened yet leaves no trace in the results.
+
+**A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
+The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
+each right answer of the new version turned into a fail with a chance that rose evenly, from 0 in the
+first round to 10% in the last one. A wrong PASS came in 34.34% of the campaigns on average, and in
+82.3% for the highest row. The standard rule had 44.39% and 93.7%. The first rounds look better than the
+average of all rounds. A stronger drift is worse.
+
+Also not covered:
+
+- A service that fails only while the new version runs. That looks like a loss, and no rule can tell the
+  two apart.
+- Any other change that moves the mean loss from one side of the margin to the other during the
+  campaign.
 - Another campaign on the same cases after a look at the first one.
 - A minimum pass rate, critical cases and `--cluster round`. ARCI refuses them with this rule.
 
 ## Arithmetic
 
-Only whole numbers decide. With `m = a/b`, `T = t + 2`, `G = S_1 + ... + S_N`:
+Only whole numbers decide. With `m = a/b`, `T = t + 2`, `Z = S_1 + ... + S_N`, `u = 10^120` and `A`, `B`
+counted in units of `1/u`:
 
 ```text
-U   = (b - s a) N T
-C_i = b (N S_i - G)
-M   = max(0, s C_1, ..., s C_N)
-X_i = s (d_i b + a) N T - s C_i
-W   = max(k U, 2 (U + M))          k = 4 for the stake 1/4, k = 2 for the stake 1/2
-F_i = (W + X_i) / W
+C_i = b (N S_i - Z)
+M   = (b - s a) N T + max(s C_1, ..., s C_N)
+h   = binary digits of floor((160 u)^64 / max(A + 3 B, 4 * 10^20)^64), or 0 if that is 0
+q_A = min( floor(4096 / (20 v)),  floor(4096 * 7 b N T / (10 M)) )
+q_B = min( floor(sqrt(4096^2 * 13 h / (600 N L v))),  floor(4096 * 19 b N T / (20 M)) )
+A   = floor(A * product of (V + q_A X_i) / V^N)     V = 4096 b N T,  X_i = s ((b d_i + a) N T - C_i)
 ```
 
-`X_i` is never below `-(U + M)`, so every factor is at least 1/2. Numerators and denominators are
-multiplied as whole numbers and compared with 40 exactly. Records show each wealth cut off to six
-digits, which is only for reading.
+and the same for `B` with `q_B`. Here `q_A` and `q_B` count 4096ths. `v` is a fraction of whole numbers.
+The side has crossed when `A + 3 B` reaches `160 u`. Records show each wealth cut off to six digits,
+which is only for reading.

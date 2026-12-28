@@ -18,8 +18,10 @@ from arci.change_case_history import CaseHistoryDecision, CaseHistoryRule, assum
 from arci.change_manifest import stage_evidence
 from arci.change_report import (
     CaseHistoryReport,
+    CaseHistoryRound,
     ContinuedCaseHistoryReport,
     Report,
+    Round,
     build_report,
     markdown,
     verify_campaign,
@@ -37,6 +39,7 @@ from tests.unit.change import test_crash_warning as crash
 from tests.unit.change.test_case_history_campaign import (
     CAMPAIGNS,
     OPTION,
+    SAME_CASES,
     WORSE_CASES,
     Rounds,
     records,
@@ -58,7 +61,7 @@ Capture = pytest.CaptureFixture[str]
 Campaigns = Callable[[str], Path]
 
 # One of 20 cases always loses, and the margin is that loss. So neither wealth ever grows.
-STEADY: Rounds = [[-1] + [0] * 19] * 40
+STEADY: Rounds = [[(1, 0)] + [(1, 1)] * 19] * 40
 MARGIN = ("--margin", "1/20")
 REPORT_1 = [f.name for f in dataclasses.fields(Report)]
 
@@ -117,9 +120,9 @@ def test_the_json_report_of_a_block(campaigns: Campaigns, tmp_path: Path) -> Non
     code, data, _ = written(root, tmp_path)
     assert code == 1
     # Version 1 comes first and unchanged, then what is new.
-    assert list(data) == [*REPORT_1, "rule", "stakes", "tasks", "terms"]
+    assert list(data) == [*REPORT_1, "rule", "shares", "tasks", "terms"]
     history, budget = data.pop("history"), data.pop("budget")
-    assert (budget["launches"], budget["caps"], budget["reasons"]) == (45, {}, [])
+    assert (budget["launches"], budget["caps"], budget["reasons"]) == (15, {}, [])
     assert data.pop("provenance")["arci_version"]
     assert data.pop("coverage").startswith("Manifest sizes and digests verified.")
     assert data == {
@@ -128,10 +131,10 @@ def test_the_json_report_of_a_block(campaigns: Campaigns, tmp_path: Path) -> Non
         "exit_code": 1,
         "explanation": "Mean loss exceeds the registered margin 1/20.",
         "margin": "1/20",
-        "baseline_passes": 402,
-        "candidate_passes": 359,
-        "pairs": 440,
-        "rounds": 22,
+        "baseline_passes": 96,
+        "candidate_passes": 69,
+        "pairs": 140,
+        "rounds": 7,
         "cap": 40,
         "stop_reason": "crossing",
         "cost_fields": {},
@@ -142,27 +145,31 @@ def test_the_json_report_of_a_block(campaigns: Campaigns, tmp_path: Path) -> Non
         "critical_margin": None,
         "critical_losses": {},
         "flags": [],
-        "losses": {"t00": 22, "t01": 22, "t02": 22, "t04": 10, "t05": 5},
+        "losses": {"t00": 7, "t01": 7, "t02": 7, "t03": 7, "t05": 4, "t06": 5},
         "assumptions": assumptions(),
         "replay": "Run `arci verdict` with the registered rule and both arms' scored "
         "snapshots in round order. Exclude discovery.",
         "rule": "case-history",
-        "stakes": ["1/4", "1/2"],
+        "shares": ["1/4", "3/4"],
         "tasks": 20,
         "terms": rule_line(rule_of(root)),
     }
     assert history[-1] == {
-        "round": 22,
-        "pairs": 440,
-        "losses": 81,
-        "gains": 38,
-        "pass_wealth": "0.000530448",
-        "block_wealth": "47.0878",
+        "round": 7,
+        "pairs": 140,
+        "losses": 38,
+        "gains": 11,
+        "pass_wealth": "0.0000133060",
+        "block_wealth": "115.267",
         "crossed": "BLOCK",
         "verdict": "BLOCK",
         "components": {},
         "critical_block": {},
         "errored_pairs": 0,
+        "pass_hold": None,
+        "block_hold": None,
+        "baseline_passes_this_round": 15,
+        "candidate_passes_this_round": 9,
     }
 
 
@@ -178,21 +185,32 @@ def test_every_round_agrees_with_the_contract(
     looks = case_history_oracle.campaign(Fraction(margin), cap, pairs[: data["rounds"]])
     assert len(data["history"]) == len(looks) and looks[-1].verdict is verdict
     for shown, look in zip(data["history"], looks, strict=True):
-        seen = [d for row in pairs[: look.round] for d in row]
+        seen = [pair for row in pairs[: look.round] for pair in row]
         crossed = [side.upper() for side in ("pass", "block") if look.crossed[side]]
         assert shown["round"] == look.round and shown["pairs"] == len(seen)
         assert (shown["losses"], shown["gains"], shown["errored_pairs"]) == (
-            seen.count(-1),
-            seen.count(1),
+            seen.count((1, 0)),
+            seen.count((0, 1)),
             look.errored_pairs,
         )
         assert (shown["crossed"], shown["verdict"]) == (", ".join(crossed) or "none", look.verdict)
         for side in ("pass", "block"):
             # The six digits of the record. Rounded up, a wealth below 40 could look like 40.
             assert Decimal(shown[f"{side}_wealth"]) == Decimal(wealth_text(look.wealth[side]))
-        cells = ("round", "pairs", "losses", "gains", "errored_pairs")
+            assert shown[f"{side}_hold"] == look.hold[side]
+        # In an errored pair of these campaigns the old version passed and the new one has an error.
+        now = pairs[look.round - 1]
+        passed = [f"{arm}_passes_this_round" for arm in ("baseline", "candidate")]
+        assert [shown[name] for name in passed] == [
+            sum(pair is None or pair[0] for pair in now),
+            sum(pair is not None and pair[1] for pair in now),
+        ]
+        cells = ("round", *passed, "pairs", "losses", "gains", "errored_pairs")
         row = [*cells, "pass_wealth", "block_wealth", "verdict"]
         assert f"| {' | '.join(str(shown[cell]) for cell in row)} |" in text.splitlines()
+    for arm in ("baseline", "candidate"):
+        rounds = [shown[f"{arm}_passes_this_round"] for shown in data["history"]]
+        assert sum(rounds) == data[f"{arm}_passes"]
 
 
 def test_the_markdown_of_a_block(campaigns: Campaigns, tmp_path: Path, capsys: Capture) -> None:
@@ -212,26 +230,112 @@ def test_the_markdown_of_a_block(campaigns: Campaigns, tmp_path: Path, capsys: C
         "Look at these tasks first:",
         "",
     ]
-    assert "| 402 | 359 | 440 | 22 / 40 | crossing |" in lines
+    assert "| 96 | 69 | 140 | 7 / 40 | crossing |" in lines
     assert (
-        "Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; stakes 1/4 and "
-        "1/2; 20 tasks; 40 planned rounds."
+        "Case-history rule (arci-change/9), experimental: margin 1/20, 5 points; no PASS or BLOCK "
+        "before round 6; 20 tasks; 40 planned rounds."
     ) in lines
     table = lines.index("### Evidence by round") + 2
     assert lines[table : table + 3] == [
-        "| Round | Pairs | Losses | Gains | Errored | PASS wealth | BLOCK wealth | Verdict |",
-        "|---:|---:|---:|---:|---:|---:|---:|---|",
-        "| 1 | 20 | 4 | 2 | 0 | 0.417837 | 0.934591 | INCONCLUSIVE |",
+        "| Round | Old passed, this round | New passed, this round | Pairs | Losses | Gains "
+        "| Errored | PASS wealth | BLOCK wealth | Verdict |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| 1 | 13 | 10 | 20 | 5 | 2 | 0 | 0.321280 | 1.29624 | INCONCLUSIVE |",
     ]
-    assert lines[table + 23 : table + 26] == [
-        "| 22 | 440 | 81 | 38 | 0 | 0.000530448 | 47.0878 | BLOCK |",
+    assert lines[table + 8 : table + 13] == [
+        "| 7 | 15 | 9 | 140 | 38 | 11 | 0 | 0.0000133060 | 115.267 | BLOCK |",
         "",
-        "Each wealth starts at 1, and a verdict needs 40. Counts are totals through the round.",
+        "Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs "
+        '40. The two columns "this round" are for that round alone. The other counts are totals '
+        "through the round.",
+        "",
+        "### Tasks lost in two or more rounds",
     ]
-    assert "- t04 (10 losses)" in lines and "### Tasks that got worse on their own" in lines
+    assert "- t05 (4 losses)" in lines and "### Tasks that got worse on their own" in lines
     assert assumptions() in text
     for absent in ("Main margin", "Threshold", "Crossing", "Cluster", "Critical"):
         assert absent not in text
+
+
+def test_the_markdown_says_when_and_why_a_side_waited(campaigns: Campaigns, tmp_path: Path) -> None:
+    root = campaigns("dead launch")
+    _, data, text = written(root, tmp_path)
+    lines = text.splitlines()
+    at = lines.index(
+        "A side that has reached 40, at that round or before it, can still have to wait for its "
+        "verdict:"
+    )
+    spread = "whole launches went up and down together, more than expected from separate tasks"
+    assert lines[at - 1 : at + 8] == [
+        "",
+        lines[at],
+        "",
+        "- BLOCK at rounds 4 and 5: this rule gives no PASS or BLOCK before round 6.",
+        f"- BLOCK at rounds 6 to 9: {spread}.",
+        "- BLOCK at rounds 10 to 20: all rounds together did not show a loss above the margin.",
+        f"- PASS at rounds 16 to 20: {spread}.",
+        "",
+        "### Tasks lost in two or more rounds",
+    ]
+    # The reasons of the last round come first, then what to look for. No code name is shown.
+    reasons = records(root)[-1].reasons
+    assert len(reasons) == 2 and data["explanation"] == " ".join(reasons)
+    at = lines.index(f"- {reasons[0]}")
+    assert lines[at - 1 : at + 3] == ["", f"- {reasons[0]}", f"- {reasons[1]}", ""]
+    assert lines[at + 3].startswith("Look for a launch where many tasks failed, passed or")
+    assert "hold" not in text and "spread" not in text
+    # It is enough if one side waits for this reason.
+    early = tmp_path / "early"
+    assert run_named(early, "dead launch", "--pause-after", "7") == 2
+    last = records(early)[-1].history[-1]
+    assert (last.pass_hold, last.block_hold) == (None, "spread")
+    assert "\nLook for a launch where many tasks failed, passed or" in written(early, tmp_path)[2]
+    # The short forms say the same as the reasons.
+    seen = [reason for record in records(root) for reason in record.reasons]
+    for words in (
+        "this rule gives no PASS or BLOCK before round 6",
+        "whole launches went up and down together, more than",
+        "a loss above the margin",
+    ):
+        assert any(words in reason for reason in seen) and words in text
+
+
+def test_a_launch_in_which_both_versions_failed_is_shown(tmp_path: Path) -> None:
+    """The losses and the gains do not move then. Only the passed tasks of the round show it."""
+    pairs = [[(0, 0)] * 30 if r == 4 else row for r, row in enumerate(SAME_CASES, 1)]
+    root = tmp_path / "campaign"
+    assert run(root, pairs, *MARGIN, "--pause-after", "8") == 2
+    _, data, text = written(root, tmp_path)
+    third, fourth, fifth = data["history"][2:5]
+    assert (third["losses"], third["gains"]) == (fourth["losses"], fourth["gains"])
+    names = ("baseline_passes_this_round", "candidate_passes_this_round")
+    assert [fourth[name] for name in names] == [0, 0]
+    assert all(look[name] >= 15 for look in (third, fifth) for name in names)
+    assert "\n| 4 | 0 | 0 | 120 | " in text
+    assert "spread" in (data["history"][-1]["pass_hold"], data["history"][-1]["block_hold"])
+    assert (
+        'shows how many tasks each version passed in each round, under "Evidence by round". '
+        "If no launch stands out, it can be chance, or many launches were each "
+    ) in text
+
+
+def test_a_single_wait_and_the_notices_below_it(campaigns: Campaigns, tmp_path: Path) -> None:
+    lines = written(campaigns("few errors"), tmp_path)[2].splitlines()
+    (at,) = [i for i, line in enumerate(lines) if line.startswith("- BLOCK at round 8: whole ")]
+    assert lines[at + 1] == "" and lines[at + 2].startswith("Round 2 had 1 errored pairs")
+    # A side that got its verdict after waiting, and rounds that are not all in a row.
+    lines = written(campaigns("pass"), tmp_path)[2].splitlines()
+    assert "- PASS at rounds 4 and 5: this rule gives no PASS or BLOCK before round 6." in lines
+    look = report_of(campaigns("pass")).history[0]
+    assert isinstance(look, CaseHistoryRound)
+    history: list[Round] = [
+        dataclasses.replace(look, round=r, pass_hold="lead") for r in (6, 7, 8, 10, 12, 13)
+    ]
+    report = dataclasses.replace(report_of(campaigns("pass")), history=history)
+    assert (
+        "\n- PASS at rounds 6 to 8, 10, 12 and 13: all rounds together did not show a loss below "
+        "the margin.\n"
+    ) in markdown(report)
 
 
 def test_errored_pairs(campaigns: Campaigns, tmp_path: Path) -> None:
@@ -272,9 +376,12 @@ def test_a_budget_stop(campaigns: Campaigns, tmp_path: Path) -> None:
     assert code == 2 and data["schema"] == "arci-change-report/10"
     assert (data["rounds"], data["cap"]) == (2, 40)
     assert data["stop_reason"] == "stopped by budget (launches)"
-    assert data["explanation"] == "No decision: neither wealth has reached 40."
+    assert data["explanation"] == records(campaigns("budget"))[-1].reasons[0]
     lines = text.splitlines()
-    assert "Paused after 2 of 40 registered rounds. To go on with the same comparison:" in lines
+    assert (
+        "Paused after 2 of 40 registered rounds. This rule gives no PASS or BLOCK before round 6. "
+        "To go on with the same comparison:"
+    ) in lines
     assert "arci check-change --resume DIR --pause-after 2" in lines
     assert "Exhausted: launches." in lines
     # A summary with other launches than those of the rounds is refused.
@@ -314,7 +421,7 @@ def test_a_moved_campaign_and_redacted_names(campaigns: Campaigns, tmp_path: Pat
     assert not (staged / "round-001/baseline.stdout").exists()
     assert report_of(staged) == report_of(root)
     _, data, text = written(staged, tmp_path, "--redact-task-ids")
-    assert list(data["losses"]) == ["task-001", "task-002", "task-003", "task-005", "task-006"]
+    assert list(data["losses"]) == [f"task-{i:03d}" for i in (1, 2, 3, 4, 6, 7)]
     assert "t00" not in text and "t00" not in json.dumps(data)
 
 
@@ -347,10 +454,10 @@ def test_a_plan_has_no_report(tmp_path: Path, capsys: Capture) -> None:
         ("margin", ABSENT),
         ("margin", "1/10"),
         ("margin", 0.05),
-        ("stakes", ABSENT),
-        ("stakes", ["1/4"]),
-        ("stakes", ["1/2", "1/4"]),
-        ("stakes", "1/4"),
+        ("shares", ABSENT),
+        ("shares", ["1/4"]),
+        ("shares", ["3/4", "1/4"]),
+        ("shares", "1/4"),
         ("max_rounds", 39),
         ("max_rounds", 40.0),
         ("tasks", ["t00"]),
@@ -398,8 +505,11 @@ def test_a_changed_rule_is_refused(campaigns: Campaigns, tmp_path: Path) -> None
         {"max_errored_pairs": 9},
         {"max_rounds": 41},
         {"alpha": "1/10"},
-        {"stakes": ["1/2", "1/4"]},
-        {"smallest_factor": "1/4"},
+        {"max_rounds": 5},
+        {"shares": ["3/4", "1/4"]},
+        {"smallest_factors": ["1/4", "1/20"]},
+        {"first_verdict_round": 5},
+        {"stakes": ["1/4", "1/2"]},
         {"cluster": "round"},
         {"floor": "1/2"},
         {"fixed_before_runs": False},
@@ -444,19 +554,20 @@ def test_forged_rounds_are_refused(campaigns: Campaigns, tmp_path: Path) -> None
         return write
 
     control = copy(source, tmp_path)
-    decision(22, lambda raw: None)(control)
+    decision(7, lambda raw: None)(control)
     reseal(control)
     assert report_of(control) == report_of(source)
 
-    forged("wealth", decision(22, lambda raw: raw["history"][0].update(pass_wealth="1.0e+00")))
-    forged("crossed", decision(22, lambda raw: raw["history"][20].update(block_crossed=True)))
-    forged("previous", decision(22, lambda raw: raw.update(previous_sha256="0" * 64)))
-    forged("verdict", decision(22, lambda raw: raw.update(verdict="PASS", exit_code=0)))
+    forged("wealth", decision(7, lambda raw: raw["history"][0].update(pass_wealth="1.0e+00")))
+    forged("crossed", decision(7, lambda raw: raw["history"][5].update(block_crossed=True)))
+    forged("hold", decision(7, lambda raw: raw["history"][5].update(block_hold="spread")))
+    forged("previous", decision(7, lambda raw: raw.update(previous_sha256="0" * 64)))
+    forged("verdict", decision(7, lambda raw: raw.update(verdict="PASS", exit_code=0)))
     other = {"schema_version": "arci-change-decision/3"}
-    forged("schema", lambda r: edit_json(r / "round-022/decision.json", lambda d: d.update(other)))
-    forged("one too many", lambda r: shutil.copytree(r / "round-022", r / "round-023"))
-    forged("one missing", lambda r: shutil.rmtree(r / "round-010"))
-    forged("last missing", lambda r: shutil.rmtree(r / "round-022"))
+    forged("schema", lambda r: edit_json(r / "round-007/decision.json", lambda d: d.update(other)))
+    forged("one too many", lambda r: shutil.copytree(r / "round-007", r / "round-008"))
+    forged("one missing", lambda r: shutil.rmtree(r / "round-005"))
+    forged("last missing", lambda r: shutil.rmtree(r / "round-007"))
     old, new, listed = (
         f"{name}.snapshot.csv"
         for name in ("round-003/baseline", "round-003/candidate", "discovery/baseline")
@@ -495,7 +606,7 @@ def test_the_report_of_a_continued_campaign(
 ) -> None:
     code, data, text = written(parts / "three", tmp_path)
     assert (code, data["schema"], data["rounds"]) == (2, "arci-change-report/11", 4)
-    assert "Paused after 4 of 40 registered rounds. To go on with the same comparison:" in text
+    assert "Paused after 4 of 40 registered rounds. This rule gives no PASS or BLOCK " in text
     assert "arci check-change --resume DIR --pause-after 1" in text.splitlines()
 
     last = tmp_path / "last"
@@ -509,11 +620,11 @@ def test_the_report_of_a_continued_campaign(
         (1, 3),
         (3, 4),
         (4, 2),
-        (22, 36),
+        (7, 6),
     ]
     lines = text.splitlines()
     assert "### Parts" in lines and rule_line(rule_of(whole)) in lines
-    assert "| 22 | 440 | 81 | 38 | 0 | 0.000530448 | 47.0878 | BLOCK |" in lines
+    assert "| 7 | 15 | 9 | 140 | 38 | 11 | 0 | 0.0000133060 | 115.267 | BLOCK |" in lines
     report = build_report(last)
     assert isinstance(report, ContinuedCaseHistoryReport)
     assert report.parts[-1].budget == report.budget
@@ -567,7 +678,7 @@ def test_the_action_names_the_rule_and_does_not_require_a_cap(tmp_path: Path) ->
         "case-history (arci-change/9, not recommended yet)" in description
         and "opt-in" in description
     )
-    assert "at most 40, which is the default" in ACTION["inputs"]["max-rounds"]["description"]
+    assert "from 6 to 40, and 40 is the default" in ACTION["inputs"]["max-rounds"]["description"]
     summary = tmp_path / "summary"
     env = dict(MODE="check-change", MANIFEST="", BASELINE="old", CANDIDATE="new", OUT_DIR="new")
     env |= {"RULE": "case-history", "MAX_ROUNDS": "", "GITHUB_STEP_SUMMARY": str(summary)}
@@ -619,14 +730,15 @@ def test_the_action_publishes_the_verified_report(
             "--block-above",
             False,
         ),
-        ({"MAX_ROUNDS": "41"}, "--rule case-history requires --max-rounds from 1 to 40", False),
+        ({"MAX_ROUNDS": "41"}, "--rule case-history requires --max-rounds from 6 to 40", False),
+        ({"MAX_ROUNDS": "5"}, "--rule case-history requires --max-rounds from 6 to 40", False),
         ({"MARGIN": "2/40"}, "--margin: rational must be in lowest terms", False),
         # The command-line parser takes this for an option. Python 3.14 reads -1/20 as a value.
         ({"MARGIN": "-x"}, "the value given for --margin is not valid", False),
         ({"MAX_ROUNDS": "forty"}, "the value given for --max-rounds is not valid", False),
         (
-            {"MAX_ROUNDS": "2"},
-            "--max-rounds 2 with --margin 1/10 cannot reach PASS on 20 tasks, even if both "
+            {"MAX_ROUNDS": "6", "MARGIN": "1/50"},
+            "--max-rounds 6 with --margin 1/50 cannot reach PASS on 20 tasks, even if both "
             "versions always agree. Use more rounds (at most 40), a larger margin or more tasks",
             True,
         ),

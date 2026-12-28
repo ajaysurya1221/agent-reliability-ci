@@ -20,6 +20,7 @@ from arci.change_case_history import (
     CaseHistoryRule,
     CaseHistoryState,
     InvalidCaseHistoryRule,
+    Pair,
     check_previous,
     invalid_rule_text,
 )
@@ -63,11 +64,11 @@ def load_registered_rule(
     return outcomes.load_registered_rule(path, read=lambda _: data)
 
 
-def _difference(old: OutcomeValue | None, new: OutcomeValue | None) -> int | None:
-    """The new result minus the old one, or None for an errored pair."""
+def _pair(old: OutcomeValue | None, new: OutcomeValue | None) -> Pair:
+    """The two results as 1 for a pass and 0 for a fail, or None for an errored pair."""
     if old in (None, "error") or new in (None, "error"):
         return None
-    return int(new == "pass") - int(old == "pass")
+    return int(old == "pass"), int(new == "pass")
 
 
 def decide_case_history(
@@ -99,7 +100,7 @@ def decide_case_history(
         history: list[CaseHistoryLook] = []
         for r in range(1, k + 1):
             a, b = data.baseline[r], data.candidate[r]
-            look = state.advance([_difference(a.get(task), b.get(task)) for task in rule.tasks])
+            look = state.advance([_pair(a.get(task), b.get(task)) for task in rule.tasks])
             history.append(look)
             if look.verdict is not Verdict.INCONCLUSIVE:
                 break

@@ -10,8 +10,8 @@ rounds a verdict used, then asks one question of the same rule: had the crashed 
 side that matters been right answers, would the verdict be the same? For PASS that side is the
 old version and for BLOCK the new one. Each rule that is replayed is monotone in each result, so
 that single replay is the least favourable reading of the crashes for the verdict that was given.
-With the case-history rule a changed result also changes later centres, so only the counts are
-given (record 0049).
+With the case-history rule a changed result also changes what later rounds count, so only the
+counts are given (record 0049).
 """
 
 from __future__ import annotations
@@ -283,7 +283,7 @@ def crash_warning(
     validate_rounds(data, cast(Rule, rule))  # it only reads max_rounds
     holds = None
     if isinstance(rule, CaseHistoryRule):
-        pass  # one other result would change later centres too
+        pass  # one other result would change later rounds too
     elif decision.verdict is Verdict.PASS:
         holds = verdict_of(rule, _as_right(data.baseline, old), data.candidate, last) == "PASS"
     elif decision.verdict is Verdict.BLOCK:

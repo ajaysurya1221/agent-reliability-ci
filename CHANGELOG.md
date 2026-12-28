@@ -3,18 +3,24 @@
 ## Unreleased
 
 - **Experimental and opt-in:** `arci check-change --rule case-history` is for small losses. It compares
-  each case with its own earlier rounds, so a case that always loses no longer looks like noise. The
-  question, the verdicts and the exit codes are those of the standard rule. It runs at most 40 rounds,
-  so at most 81 launches. In replays with a real loss 3 points away from the margin and up to 40 rounds,
-  it gave the right verdict in 91% of the runs after 37 launches on average. The standard rule gave it in
-  82% after 44. These replays use the answers on which the idea was found. A check on fresh answers is
-  still missing. If many cases flip at random, the standard rule is better. Do not use it for cases that
-  fail together: wrong verdicts can then be much more frequent than the limit of 2.5%. The standard rule
-  has the same problem, and only `--cluster round` allows such cases. Without `--rule case-history`, every command writes the same files
-  and gives the same verdicts as before. The Action takes `rule: case-history`.
-  [Recipe](docs/recipes/check-change.md#case-history-rule),
-  [statistical contract](docs/STATISTICS_CASE_HISTORY.md),
-  [design record 0049](docs/design/0049-case-history-rule.md)
+  each task with its own earlier rounds, so a task that always loses no longer looks like noise. The
+  question, the verdicts and the exit codes are those of the standard rule. It runs from 6 to 40 rounds,
+  so at most 81 launches, and PASS or BLOCK takes at least 13. The Action takes `rule: case-history`.
+  Without this rule, every command writes the same files and gives the same verdicts as before.
+  [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
+  contract](docs/STATISTICS_CASE_HISTORY.md), [design record
+  0049](docs/design/0049-case-history-rule.md)
+  - **What it gives:** in [replays](bench/case_history/TABLES.md) with a real loss 3 points away from
+    the margin and up to 40 rounds, it gave the right verdict in 94.5% of the campaigns, after 39
+    launches on average. The standard rule gave it in 81.7%, after 44. In clear cases the standard rule
+    is quicker.
+  - **What can go wrong:** it waits with a verdict if whole launches go up and down together. So a
+    service with short bad moments, or one launch that fails completely, leads to a wrong verdict less
+    often than with the standard rule. That is no guarantee. With rare outages, bad times that last for
+    several launches or a slow drift, wrong verdicts can be much more frequent than the limit of 2.5%,
+    with both rules.
+  - **Not recommended yet:** these replays use the answers with which the rule was chosen. On other
+    answers from the same study it was 91.1% against 71.0%. A check on another project is still missing.
 
 ## v3.14.0 (2026-12-27)
 
