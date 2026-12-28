@@ -5,7 +5,7 @@ Each one is played in full and counted exactly, without random draws.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from fractions import Fraction
 from itertools import product
@@ -102,6 +102,43 @@ def test_three_by_three_independent_is_not_enough() -> None:
                 assert standard("1/100", 16, [first, *later]) is OPEN
     assert seen == {78: {PASS}, 99: {OPEN}, 120: {BLOCK}}
     assert round(float(chances[78]), 4) == 0.0561
+
+
+def test_a_random_order_does_not_repair_moments_that_hit_one_launch() -> None:
+    """The new version always fails 2 of 40 cases, exactly the margin of 5 points.
+
+    From round 2 on, 24 other cases fail in the first launch of each round, whichever version it is.
+    So each version gets the bad moment with a chance of one half, but the loss of a round moves.
+    """
+    quiet = [LOST] * 2 + [BOTH] * 38
+    old_first = [LOST] * 2 + [WON] * 24 + [BOTH] * 14
+    new_first = [LOST] * 26 + [BOTH] * 14
+    losses = [pairs.count(LOST) - pairs.count(WON) for pairs in (quiet, old_first, new_first)]
+    assert losses[0] == 2 and sum(losses[1:]) == 2 * 2 and Fraction(2, 40) == Fraction(1, 20)
+    ours, other = Counter[Verdict](), Counter[Verdict]()
+    for order in product((old_first, new_first), repeat=5):
+        ours[played("1/20", 6, [quiet, *order])[-1].verdict] += 1
+        other[standard("1/20", 6, [quiet, *order])] += 1
+    assert ours == {PASS: 1, BLOCK: 1, OPEN: 30} and Fraction(1, 32) > Fraction(1, 40)
+    assert other == {PASS: 16, BLOCK: 16}
+
+
+def test_rounds_in_which_both_versions_fail_everything_show_no_loss() -> None:
+    """The new version always loses 6 of 100 cases, and the margin is 5 points.
+
+    In each round both versions fail all cases with a chance of 15%. The mean loss stays above the
+    margin, so PASS is wrong.
+    """
+    usual, down = [LOST] * 6 + [BOTH] * 94, [NEITHER] * 100
+    chance = Fraction(3, 20)
+    assert (1 - chance) * Fraction(6, 100) == Fraction(51, 1000)
+    ours, other = Fraction(0), Fraction(0)
+    for rounds in product((usual, down), repeat=6):
+        bad = rounds.count(down)
+        weight = chance**bad * (1 - chance) ** (6 - bad)
+        ours += weight * (played("1/20", 6, rounds)[-1].verdict is PASS)
+        other += weight * (standard("1/20", 6, rounds) is PASS)
+    assert (round(float(ours), 4), round(float(other), 4)) == (0.1178, 0.0404)
 
 
 def test_a_lost_result_can_end_a_wait() -> None:

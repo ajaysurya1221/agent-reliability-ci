@@ -178,6 +178,11 @@ The limit of 2.5% needs independent cases, and waiting does not replace that. Th
   one, with about 40% of its right answers lost. A wrong PASS came in 20.86% of the campaigns on average
   and in 44.3% for the highest row. The standard rule had 31.11% and 59.0%, and also 25.92% wrong BLOCKs
   on average.
+- **A service that is down for both versions,** or that is bad only during the first launch of each
+  round. [The contract](../STATISTICS_CASE_HISTORY.md#what-is-not-covered) has an example of each. In the
+  first one, a wrong PASS came in 11.8% of the campaigns with 6 rounds, and in 4.0% with the standard
+  rule. With 40 rounds it was 29% against 5.4%. The 29% is from a simulation that is not in the
+  repository.
 - **A slow drift.** The verdict is often wrong. The new version lost more and more of its right answers,
   up to 10% in the last round. A wrong PASS came in 34.34% of the campaigns on average and in 82.3% for
   the highest row. The standard rule had 44.39% and 93.7%.

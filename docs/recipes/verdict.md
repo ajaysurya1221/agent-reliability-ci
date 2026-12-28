@@ -131,6 +131,9 @@ def test_refund(task):
     assert grade.passed
 ```
 
+If a service that your agent calls is down, the same happens. Skip the test then too, but catch only the
+errors of the connection. A real fault of your agent has to count as a failure.
+
 ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
 
