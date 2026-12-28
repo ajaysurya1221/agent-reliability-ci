@@ -199,7 +199,7 @@ def right_table(played: Played) -> list[str]:
                 for rule in RULES:
                     share = right_share(rule, found).values()
                     cost = by_pair(found, lambda _, e, r=rule: average(launches(e[r]))).values()
-                    shown.append(f"{fmean(share):.1%} ({fmean(cost):.1f})")
+                    shown.append(f"{float(average(share)):.1%} ({float(average(cost)):.1f})")
                 pairs = len({s.pair for s, _ in found})
                 lines.append(f"| {way} | {what} | {pairs} | {' | '.join(shown)} |")
     return [
@@ -223,7 +223,7 @@ def wrong_table(played: Played) -> list[str]:
                 if each:
                     share, pair = max((share, pair) for pair, share in each.items())
                     shown += [
-                        f"{fmean(each.values()):.2%}",
+                        f"{float(average(each.values())):.2%}",
                         f"{float(share):.1%} ({' and '.join(pair)})",
                     ]
             if shown:
@@ -263,7 +263,7 @@ def changes_table(data: Data) -> list[str]:
             loss = interval(run)
             lines.append(
                 f"| {name} | `{old}` | `{new}` | {before:.1f}% | {after:.1f}% | "
-                f"{loss.mean:.1f} points | {loss.low:.1f} to {loss.high:.1f} |"
+                f"{loss.mean:z.1f} points | {loss.low:z.1f} to {loss.high:z.1f} |"
             )
     return lines
 
@@ -462,18 +462,19 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         safe = f"open, because table 2 has only {pairs} pairs"
     else:
         safe = "yes" if normal <= LIMIT else "no"
-    first = (
-        f"1. **Is it safe?** {safe.capitalize()}. The highest mean of a wrong verdict of the "
-        f"case-history rule is {float(normal):.2%}, drawn as rounds and drawn apart. In blocks "
-        f"it is {float(blocks):.2%}. "
-    )
     lasting = tests["lasting"] <= 0.05
-    if pairs >= ENOUGH and blocks > LIMIT:
-        first += "So the rule does not keep its limit if good and bad times last."
-    elif lasting:
-        first += "Good and bad times lasted here, and the rule makes no promise for such times."
-    else:
-        first += "We could not see good and bad times that last."
+    first = " ".join(
+        [
+            f"1. **Is it safe?** {safe.capitalize()}. The highest mean of a wrong verdict of the "
+            f"case-history rule is {float(normal):.2%}, drawn as rounds and drawn apart.",
+            f"In blocks it is {float(blocks):.2%}{', so there it is over the limit' * (blocks > LIMIT)}.",
+            "Good and bad times lasted here, and the rule makes no promise for such times."
+            if lasting
+            else "We could not see good and bad times that last.",
+            "Blocks vary a little less than single rounds, so a low number there does not show that "
+            "the rule is safe if such times last.",
+        ]
+    )
 
     near = at(played, "rounds", DISTANCES[0])
 
@@ -486,11 +487,15 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
     }
     least = min(left_out, key=lambda version: left_out[version])
     both = [average(right_share(rule, near).values()) for rule in (STANDARD, HISTORY)]
-    standard_wrong = max(wrong[STANDARD, "rounds", v] for v in ("PASS", "BLOCK"))
-    if min(both) >= Fraction(99, 100):
+    names = {STANDARD: "standard rule", HISTORY: "case-history rule"}
+    most = {rule: max(wrong[rule, "rounds", v] for v in ("PASS", "BLOCK")) for rule in names}
+    over = [names[rule] for rule, share in most.items() if share > LIMIT]
+    if over:
+        helps = (
+            f"not decided, because the {' and the '.join(over)} gave too many wrong verdicts here"
+        )
+    elif min(both) >= Fraction(99, 100):
         helps = "a tie, both rules have at least 99%"
-    elif standard_wrong > LIMIT:
-        helps = "not decided, because the standard rule itself has too many wrong verdicts here"
     else:
         helps = "yes" if min(lead(near), *left_out.values()) > 0 else "no"
     old, new, least_lead = (float(x) for x in (*both, 100 * left_out[least]))
@@ -498,16 +503,26 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         f"2. **Does it help?** {helps.capitalize()}. 2 points away from the loss, drawn as rounds, "
         f"the right verdict came in {new:.1%} of the campaigns, and with the standard rule in "
         f"{old:.1%}. The lead is smallest without `{least}`, with {least_lead:.1f} points. The "
-        f"highest mean of a wrong verdict of the standard rule is {float(standard_wrong):.2%}."
+        f"highest mean of a wrong verdict is {float(most[HISTORY]):.2%}, and "
+        f"{float(most[STANDARD]):.2%} with the standard rule."
     )
 
     if tests["as a whole"] <= 0.05:
-        tested = "Yes. Launches went up and down as a whole."
-    elif tests["shared"] <= 0.05 or lasting:
+        spreads = [spread(Run(grades, grades), grades) for grades in data.values()]
         tested = (
-            "Only in part. Launches had good and bad times together, but they were too weak to "
-            "show in the spread of single launches. So it is still open what the rule does with "
-            "strong ones."
+            f"Yes. Launches went up and down as a whole, with a spread of {min(spreads):.2f} to "
+            f"{max(spreads):.2f}. 1 is what cases on their own would give. What the rule does with "
+            "stronger ups and downs is still open."
+        )
+    elif tests["shared"] <= 0.05 or lasting:
+        seen = [
+            "All versions had good and bad times in the same rounds." * (tests["shared"] <= 0.05),
+            "Launches of a version in neighbouring rounds were alike." * lasting,
+        ]
+        tested = (
+            f"Only in part. {' '.join(filter(None, seen))} But this was too weak to show in the "
+            "spread of single launches. So it is still open what the rule does with strong ups and "
+            "downs."
         )
     else:
         tested = (

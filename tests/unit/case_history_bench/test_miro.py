@@ -180,7 +180,8 @@ def played(
 
 
 def read(found: Played, versions: Sequence[str] = VERSIONS, **tests: float) -> list[str]:
-    data: Data = {version: {} for version in versions}
+    grades = made_up(shock=0.1)["old"]
+    data: Data = dict.fromkeys(versions, grades)
     return report.readings(data, found, QUIET | {k.replace("_", " "): v for k, v in tests.items()})
 
 
@@ -190,17 +191,24 @@ def test_point_1_is_decided_by_the_mean_and_by_the_blocks() -> None:
     assert "Is it safe?** Yes" in read(played(wrong=Fraction(1, 40)))[0]
     assert "Is it safe?** No" in read(played(wrong=Fraction(11, 400)))[0]
     assert "only 6 pairs" in read(played(versions=VERSIONS[:4]), VERSIONS[:4])[0]
-    assert "does not keep its limit" in read(played(blocks=Fraction(1, 20)))[0]
-    lasted = read(played(), lasting=0.01)[0]
-    assert "Good and bad times lasted here" in lasted
-    assert "does not keep" not in lasted
+    over = "In blocks it is 5.00%, so there it is over the limit."
+    assert over in read(played(blocks=Fraction(1, 20)))[0]
+    assert over in read(played(blocks=Fraction(1, 20), versions=VERSIONS[:4]), VERSIONS[:4])[0]
+    assert "over the limit" not in read(played(blocks=Fraction(1, 40)))[0]
+    assert "Good and bad times lasted here" in read(played(), lasting=0.01)[0]
+    assert "could not see good and bad times that last" in read(played(blocks=Fraction(1, 20)))[0]
 
 
-def test_point_2_needs_a_lead_and_a_standard_rule_within_its_limit() -> None:
+def test_point_2_needs_a_lead_and_both_rules_within_their_limit() -> None:
     assert "Does it help?** Yes" in read(played())[1]
     assert "Does it help?** No." in read(played(right=(Fraction(3, 4), Fraction(3, 4))))[1]
     assert "A tie" in read(played(right=(Fraction(1), Fraction(1))))[1]
-    assert "Not decided" in read(played(standard=Fraction(1, 20)))[1]
+    high = Fraction(1, 20)
+    assert "Not decided, because the standard rule gave" in read(played(standard=high))[1]
+    assert "Not decided, because the case-history rule gave" in read(played(wrong=high))[1]
+    both = read(played(wrong=high, standard=high))[1]
+    assert "Not decided, because the standard rule and the case-history rule gave" in both
+    assert "is 5.00%, and 0.00% with the standard rule" in read(played(wrong=high))[1]
 
 
 def test_point_2_does_not_hang_on_one_version() -> None:
@@ -214,10 +222,22 @@ def test_point_2_does_not_hang_on_one_version() -> None:
 
 
 def test_point_3_says_what_was_seen() -> None:
-    assert "wanted?** Yes" in read(played(), as_a_whole=0.05)[2]
+    data = made_up(shock=0.1)
+    found = f"{report.spread(Run(data['old'], data['old']), data['old']):.2f}"
+    assert (
+        f"wanted?** Yes. Launches went up and down as a whole, with a spread of {found}"
+        in (read(played(), as_a_whole=0.05)[2])
+    )
     assert "wanted?** No" in read(played())[2]
-    assert "Only in part" in read(played(), shared=0.01)[2]
-    assert "Only in part" in read(played(), lasting=0.01)[2]
+    same, alike = "in the same rounds.", "in neighbouring rounds were alike."
+    for tests, right in (
+        ({"shared": 0.01}, [True, False]),
+        ({"lasting": 0.01}, [False, True]),
+        ({"shared": 0.01, "lasting": 0.01}, [True, True]),
+    ):
+        said = read(played(), **tests)[2]
+        assert "Only in part" in said
+        assert [same in said, alike in said] == right
 
 
 def test_the_page_has_every_table(monkeypatch: pytest.MonkeyPatch) -> None:

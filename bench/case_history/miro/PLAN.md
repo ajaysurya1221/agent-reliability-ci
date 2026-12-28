@@ -24,15 +24,14 @@ launches ourselves.
   same ones for all versions. Four questions come twice and count once, so there are 107 cases. If a
   version has no right tool for a case, the case is left out for all versions of the run. In the main
   run this is one case, `create_text or create_sticky or create_doc 3`, because the versions of A have
-  no tool `miro_create_doc`. So the main run
-  has 106 cases. The third file of the project, about arguments, is not used, because it needs the
-  parameters of the tools.
+  no tool `miro_create_doc`. So the main run has 106 cases. The third file of the project, about
+  arguments, is not used, because it needs the parameters of the tools.
 - **Versions:** the names and texts of the tools at each commit, in the order of the source.
 - **The call:** the same as in a caller that this author wrote for a sister project,
   mediawiki-mcp-server. One call for each case, tools without parameters, and the instruction to pick
-  exactly one tool. Five things differ: "Miro" in place of "MediaWiki" in the instruction, the model, up
-  to 5 tries if the service fails, the model may think before it picks a tool, and its answer can be
-  longer (4,096 tokens).
+  exactly one tool. Six things differ: "Miro" in place of "MediaWiki" in the instruction, the model, up
+  to 5 tries if the service fails, a call may take 120 seconds and not only 30, the model may think
+  before it picks a tool, and its answer can be longer (4,096 tokens).
 - **Model:** `claude-haiku-5-5` with its default settings.
 - **Pass:** the first tool that the model picks is the right one. All else is a fail, also an answer
   without a tool, a refusal and an answer that never came. We show how many never came and how many had
@@ -122,7 +121,8 @@ averaged over the settings of a pair and then over the pairs.
 - **Apart:** each launch is drawn on its own, as in tables 1 and 2 of [TABLES.md](../TABLES.md).
 - **Blocks:** 8 times 5 rounds in a row, both launches from the same round. After the last round comes
   the first one again, so that every round is equally likely. This keeps some of the good and bad times
-  that last for more than one round.
+  that last for more than one round. But 5 rounds in a row out of only 40 vary about a tenth less than 5
+  single ones. So blocks give fewer wrong verdicts, even if nothing lasts.
 
 **Tables.**
 
@@ -154,19 +154,21 @@ The rule without waiting is shown as a control.
 **1. Is it safe?** This is the main point. The case-history rule passes it if its wrong PASS and its
 wrong BLOCK in table 2 are each at most 2.5% on average, drawn as rounds and drawn apart. With fewer
 than 10 pairs in the table, the point stays open. If blocks give more than 2.5%, the pages say that the
-rule does not keep its limit if good and bad times last. If they give less, but the third test finds
-that such times lasted, the pages say so, and that the rule makes no promise for them.
+rule is over its limit there. If the third test finds that good and bad times lasted, they say so, and
+that the rule makes no promise for such times. At most 2.5% in blocks does not show that the rule is
+safe if such times last.
 
 **2. Does it help?** It passes if, 2 points away from the loss, it gives the right verdict more often
-than the standard rule, drawn as rounds, also if any one version is left out. This counts only if the
-standard rule itself has at most 2.5% wrong verdicts of each kind in table 2, drawn as rounds. If it has
-more, it decides more often than it may, and we show both numbers without a winner. If both rules have
-99% or more, it is a tie.
+than the standard rule, drawn as rounds, also if any one version is left out. This counts only if both
+rules have at most 2.5% wrong verdicts of each kind in table 2, drawn as rounds. A rule that has more
+decides more often than it may, and then we show the numbers without a winner. If both rules have 99% or
+more, it is a tie.
 
-**3. Did we test what we wanted?** If the first test in table 5 finds nothing, we could not see that
+**3. Did we test what we wanted?** If the first test in table 5 finds something, the pages say how
+strong it is, and that stronger ups and downs are still open. If it finds nothing, we could not see that
 launches go up and down as a whole. Then the pages say that this question is still open, also if points
-1 and 2 pass. If one of the other two tests finds something then, the pages say that launches had good
-and bad times together, but only weak ones.
+1 and 2 pass. If one of the other two tests finds something then, the pages say what it was, and that it
+was weak.
 
 Single rows can be above 2.5% by chance. We show the highest ones, but they do not decide. All versions
 come from one project, with the same cases and one model. So the pairs are not independent, and another
@@ -176,13 +178,21 @@ project could give other numbers.
 
 All of this was changed before anybody looked at a pass or a fail of the main run:
 
-- Point 1 said that the rule does not hold if good and bad times last, whatever the blocks show. But if
-  all versions share such times, the rule keeps its limit, as a simulation showed. So now the blocks
-  decide this sentence.
+- Point 1 said that the rule does not hold if good and bad times last, whatever the blocks show. That
+  was too strong. If all versions share such times and the loss stays the same in them, the rule kept
+  its limit in a small simulation. If the loss changed with them, it did not: a wrong BLOCK came in up
+  to 15.5% of the campaigns. These simulations are not in the repository. So now the pages say what the
+  blocks show, and that the rule makes no promise for such times.
+- Point 1 did not say that blocks vary less than single rounds.
+- Point 2 asked only the standard rule to stay within 2.5%. So a rule that leads because it decides too
+  often could have won. Now it asks both rules.
 - Point 3 said that launches did not go up and down as a whole if the first test finds nothing. No test
-  can show that. And the second test finds weak times that all versions share more easily than the first
-  one, so it has its own sentence now.
-- The number of cases in the main run, the table with the numbers of missing answers, the sentence about
-  the second test and two entries in the table of the changes were added or corrected.
+  can show that. It also did not say how strong the ups and downs were that we found. And the second and
+  the third test each have their own sentence now.
+- The means are compared with 2.5% and 99% as exact fractions.
 - In table 4, a verdict does not agree with the other half if the loss there is exactly the margin. If
-  the run ends early, the look at the two halves is left out.
+  the run ends early, the look at the two halves is left out, and the interval in table 3 uses the real
+  number of rounds.
+- The number of cases in the main run, the numbers of missing answers, the sentence about the second
+  test, the sixth difference of the call and two entries in the table of the changes were added or
+  corrected.
