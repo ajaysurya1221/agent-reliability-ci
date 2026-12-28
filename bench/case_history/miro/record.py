@@ -34,6 +34,8 @@ from typing import Any
 HERE = Path(__file__).parent
 CASES = "1af8ae869"  # the commit with the cases
 MODEL = "claude-haiku-5-5"
+LONGEST = 4096  # tokens of an answer, with the thinking
+CHOICE = {"type": "auto"}  # "any" would skip the thinking
 AT_ONCE = 20
 TRIES = 5
 NEVER = 0.05  # of the answers of a launch. With more, the service is down, and we stop.
@@ -131,10 +133,10 @@ def request(tools: Tools, prompt: str) -> bytes:
     return json.dumps(
         {
             "model": MODEL,
-            "max_tokens": 1024,
+            "max_tokens": LONGEST,
             "system": [{"type": "text", "text": SYSTEM}],
             "tools": made,
-            "tool_choice": {"type": "any"},
+            "tool_choice": CHOICE,
             "messages": [{"role": "user", "content": prompt}],
         }
     ).encode()
@@ -162,6 +164,7 @@ def ask(url: str, body: bytes) -> dict[str, Any]:
             return {
                 "tool": picked[0] if picked else "",
                 "picked": len(picked),
+                "thought": any(block["type"] == "thinking" for block in answer["content"]),
                 "stop": answer["stop_reason"],
                 "model": answer["model"],
                 "usage": answer["usage"],
@@ -212,6 +215,8 @@ def run(clone: Path, folder: Path, url: str, rounds: int, versions: Sequence[str
     settings = json.dumps(
         {
             "model": MODEL,
+            "longest": LONGEST,
+            "choice": CHOICE,
             "instruction": hashlib.sha256(SYSTEM.encode()).hexdigest(),
             "cases": hashlib.sha256(json.dumps(asked).encode()).hexdigest(),
             "texts": {v: hashlib.sha256(text.encode()).hexdigest() for v, text in known.items()},

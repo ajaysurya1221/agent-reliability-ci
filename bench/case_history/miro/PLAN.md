@@ -1,7 +1,9 @@
 # Plan: whole launches of another project
 
-This plan was written before the first call to a model, on 28 December 2026. The programs next to it
-were finished before the main run.
+The first form of this plan was written before the first call to a model, on 28 December 2026. Its trial
+run failed one of its own conditions. This second form was written after that and before the second trial
+run. [What the first trial run showed](#the-first-trial-run) says what we saw and what we changed. The
+programs next to this plan were finished before the main run.
 
 ## The question
 
@@ -20,12 +22,12 @@ launches ourselves.
   arguments, is not used, because it needs the parameters of the tools.
 - **Versions:** the names and texts of the tools at each commit, in the order of the source.
 - **The call:** the same as in a caller that this author wrote for a sister project, mediawiki-mcp-server.
-  One call for each case, tools without parameters, and the model has to pick a tool. Three things
-  differ: "Miro" in place of "MediaWiki" in the instruction, the model, and up to 5 tries if the service
-  fails.
+  One call for each case, tools without parameters, and the instruction to pick exactly one tool. Five
+  things differ: "Miro" in place of "MediaWiki" in the instruction, the model, up to 5 tries if the service
+  fails, the model may think before it picks a tool, and its answer can be longer (4,096 tokens).
 - **Model:** `claude-haiku-5-5` with its default settings.
-- **Pass:** the first tool that the model picks is the right one. All else is a fail, also a refusal and
-  an answer that never came. We show how many never came.
+- **Pass:** the first tool that the model picks is the right one. All else is a fail, also an answer
+  without a tool, a refusal and an answer that never came. We show how many never came.
 
 | Change | Old | New | What changed |
 |---|---|---|---|
@@ -34,17 +36,35 @@ launches ourselves.
 | C | `7f5dc25` | `1aa8b05` | "USE WHEN" added to 30 tools |
 | D | `813af75` | `7fccc56` | lines cut from 73 texts |
 
-## Trial run
+## The first trial run
 
-10 launches of `fc3baa8`, a version that is in none of these changes. We go on only if
+It had 10 launches of `fc3baa8` with 107 cases each, on 28 December 2026. Of the answers, 8.9% were wrong
+and none was missing. But only 2 cases were neither always right nor always wrong, and the plan asked for
+at least 8. So the launches were nearly copies of each other, and there was nothing to learn from them.
+The plan said that there is no main run then, and there was none.
+
+The caller that we copied forces the model to pick a tool. With this model, a forced pick skips the
+thinking, and we think that this is why the answers hardly changed. So two things are different now:
+
+1. The model may think first, as it does with its default settings. The instruction still says that it
+   has to pick exactly one tool.
+2. Answers with thinking cost more. So the main run may be smaller, and its versions now start in another
+   order (see below). The limit for all calls together is still $10, with both trial runs.
+
+The conditions below are the same as before. There is no third trial run.
+
+## The second trial run
+
+10 launches of `fc3baa8` again, a version that is in none of these changes. We go on only if
 
 1. at least 3% of its answers are wrong,
 2. at least 8 cases are neither always right nor always wrong,
 3. at most 1% of the answers never came, and
-4. all calls together, with the trial run, cost at most $10.
+4. all calls together, with both trial runs, cost at most $10. For this, the main run needs at least the
+   six versions of A, B and C.
 
-If not, there is no main run, and the pages say so. Another project or model would need a new plan that
-names this trial run.
+If not, there is no main run, and the pages say that the question is still open. Another project or model
+would need a new plan that names both trial runs.
 
 ## Main run
 
@@ -52,9 +72,13 @@ names this trial run.
 odd rounds, and each even round has the reverse order of the one before. So the versions see the same
 good and bad times, and none is favoured by its place.
 
-If the money allows it, versions are added before the start, in this order: `632370b`; `7b54c87` and
-`3720970`; `7cf6bab` and `9933afe`; `3760590` and `26799f6`. Together with `7f5dc25`, that makes up to
-four more changes. The last two groups have more tools than the others.
+The run starts with the six versions of A, B and C. If the money allows it, versions are added before the
+start, in this order: `632370b`; the two of D; `7b54c87` and `3720970`; `7cf6bab` and `9933afe`; `3760590`
+and `26799f6`. We stop at the first group that does not fit. D and the last two groups have more tools than
+the others, so they cost more. In the first form of this plan, D was in every main run.
+
+For this, the cost of a launch is worked out from the length of the texts of a version and from the mean
+length of an answer in the second trial run, plus 10% to be safe.
 
 During the run nobody looks at passes and fails, only at missing answers and at the money. The recorder
 stops if the first answer of a launch or more than 5% of them never come. An interrupted round is
