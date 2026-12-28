@@ -91,8 +91,8 @@ loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0
 standard rule ([all tables](../../bench/case_history/miro/TABLES.md)).
 
 By the plan, the rule is within its limit there and it helps. But we could not see that these launches
-go up and down as a whole, so this check says nothing about such times. That is why the rule stays
-experimental.
+go up and down as a whole, so this check says nothing about such times. That meets the condition only in
+part. ARCI does not recommend the rule yet, and it stays experimental.
 
 We tested the estimate with the samples of the study. We made up launches with the pass rates of all 30
 recorded launches, and with the rates that it gives if it sees only the first 5. At 2 points, this rule
@@ -360,8 +360,8 @@ If item 4 or 5 fails, the rule is not released.
 
 ## Not in this record
 
-- **A check with real launches that go up and down together strongly.** The launches of the other
-  project did this only a little. Until there is such a check, the rule stays experimental.
+- **A check with real launches that go up and down together strongly.** In the launches of the other
+  project we could not see it. Until there is such a check, the rule stays experimental.
 - **A limit that also holds when cases fail together.** Waiting makes wrong verdicts rarer in some of
   these settings. It proves nothing, and it hardly helps against moments that last or a slow drift.
 - **Leaving out settled cases.** That would save calls, but it needs random draws, a way to tell the

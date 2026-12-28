@@ -5,10 +5,12 @@
 8 versions of miro-mcp-server with 106 cases and 40 rounds. [The plan](PLAN.md) says what was run,
 what is counted and how we read it.
 
-In 37% of the answers the model used no tool, and these are 82% of all fails. So the losses here
-mostly show how often it used a tool at all. They are not a grade for the project: the model gets
-the tools without their parameters, and only its first answer counts. We did not keep the texts of
-the answers, so we do not know why it used no tool.
+In 37% of the answers the model used no tool, and these are 82% of all fails. When it used one, it
+was the right one in 87%. The caller that we copied forces the model to pick a tool, and we did not.
+In the first trial run it had to, and 91% of its answers were right. So the losses here mostly show
+how often it used a tool at all. They are not a grade for the project: the model gets the tools
+without their parameters, and only its first answer counts. We did not keep the texts of the
+answers, so we do not know why it used no tool.
 
 ## How we read it
 
@@ -20,9 +22,9 @@ safe if such times last.
 2. **Does it help?** Yes. 2 points away from the loss, drawn as rounds, the right verdict came in
 85.3% of the campaigns, and with the standard rule in 36.4%. The lead is smallest without `813af75`,
 with 46.1 points. The highest mean of a wrong verdict is 1.41%, and 0.58% with the standard rule.
-For the real changes that can be played here (B, C, D), the lead is 33.7 points. The lead is there
-only if the loss is close to the margin. 10 points away, the case-history rule needed 13.1 launches
-on average and the standard rule 5.2.
+For the real changes that can be played here (B, C, D), the lead is 33.7 points, and 5.2 points if
+the margin is 3 points away. The lead is there only if the loss is close to the margin. 10 points
+away, the case-history rule needed 13.1 launches on average and the standard rule 5.2.
 3. **Did we test what we wanted?** No. We could not see that launches go up and down as a whole
 here. So it is still open what the rule does if they do. The shares of the shuffles that are at
 least as extreme as the real launches: 0.1467 (as a whole), 0.0490 (shared), 0.7948 (lasting),

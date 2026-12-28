@@ -193,8 +193,11 @@ def test_rounds_in_a_row_are_compared_with_single_ones() -> None:
 
 def test_the_page_says_what_right_and_wrong_mean() -> None:
     data = {"a": {"x": "PPPP", "y": "ffff"}, "b": {"x": "PPPf", "y": "PPPf"}}
-    said = report.without_a_tool(data, {"a": (0, 2), "b": (0, 1)})
+    trials = {"first": {"x": "PPPf"}, "second": {"x": "ffff"}}
+    said = report.without_a_tool(data, {"a": (0, 2), "b": (0, 1)}, trials)
     assert said.startswith("In 19% of the answers the model used no tool, and these are 50% of")
+    assert "it was the right one in 77%." in said  # 10 of 13
+    assert "it had to, and 75% of its answers were right" in said
 
 
 # ---- how we read it ----------------------------------------------------------------------------
@@ -316,8 +319,19 @@ def test_the_lead_is_shown_for_the_real_changes_and_far_away() -> None:
         for s, _ in found
         if s.distance == 2
     ]
-    said = read(found + far, names)[1]
-    assert "played here (B), the lead is 25.0 points" in said
+    # 3 points away the standard rule is right in 9 of 10, for the real change only.
+    some, others = [("PASS", 2)] * 9 + [(NONE, 40)], [(NONE, 40)] * 10
+    wider = [
+        (
+            Setting(s.pair, "rounds", 3, "PASS"),
+            {STANDARD: some if s.pair == report.CHANGES["B"] else others, HISTORY: some},
+        )
+        for s, _ in far
+    ]
+    said = read(found + wider + far, names)[1]
+    assert (
+        "played here (B), the lead is 25.0 points, and 0.0 points if the margin is 3 points away."
+    ) in said
     assert "needed 13.0 launches on average and the standard rule 5.0" in said
     assert "real changes" not in read(played())[1]
 
@@ -347,7 +361,7 @@ def test_every_even_round_has_the_reverse_order() -> None:
 
 
 class Model(BaseHTTPRequestHandler):
-    """Picks the first tool, but none if asked for "none", and its answer is broken for "down"."""
+    """Picks all tools in order, but none if asked for "none". For "down" its answer is broken."""
 
     seen: list[dict[str, Any]]
 
@@ -357,7 +371,7 @@ class Model(BaseHTTPRequestHandler):
         question = asked["messages"][0]["content"]
         content: list[dict[str, str]] = [{"type": "thinking", "thinking": ""}]
         if "none" not in question:
-            content.append({"type": "tool_use", "name": asked["tools"][0]["name"]})
+            content += [{"type": "tool_use", "name": tool["name"]} for tool in asked["tools"]]
         reply = {"content": content, "stop_reason": "end_turn", "model": "m", "usage": {}}
         body = b"{}" if "down" in question else json.dumps(reply).encode()
         self.send_response(200)
@@ -367,12 +381,16 @@ class Model(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None: ...
 
 
+class Server(HTTPServer):
+    request_queue_size = 128  # with the usual 5, some of the 20 calls at once wait for seconds
+
+
 @pytest.fixture
 def url(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     monkeypatch.setattr(record.time, "sleep", abs)  # no waiting
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.setattr(Model, "seen", [], raising=False)
-    server = HTTPServer(("127.0.0.1", 0), Model)
+    server = Server(("127.0.0.1", 0), Model)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
@@ -409,6 +427,8 @@ def test_the_files_count_missing_answers_as_fails(
     sent = Model.seen[0]
     assert (sent["model"], sent["tool_choice"]) == ("claude-haiku-5-5", {"type": "auto"})
     assert "thinking" not in sent
+    assert sent["system"][0]["text"] == record.SYSTEM
+    assert [tool["description"] for tool in sent["tools"]] == ["1", "2"]
 
     # Complete rounds are kept, and other settings are refused.
     calls = len(Model.seen)
@@ -488,3 +508,198 @@ def test_the_page_names_the_smallest_lead() -> None:
     point = " ".join(page.split("2. **Does it help?**")[1].split("3. **")[0].split())
     assert f"the right verdict came in {history} of the campaigns" in point
     assert f"with the standard rule in {standard}" in point
+
+
+def test_each_way_of_drawing_is_the_one_it_is_called() -> None:
+    def coded(right: str, wrong: str) -> dict[str, str]:
+        """Six cases that say the number of the round, so that every launch is another one."""
+        return {
+            f"case {bit}": "".join(right if n >> bit & 1 else wrong for n in range(40))
+            for bit in range(6)
+        }
+
+    run = Run(coded("P", "f"), coded("f", "P"))
+    old, new = run.rounds(run.old), run.rounds(run.new)
+    same: dict[str, bool] = {}
+    in_a_row: dict[str, bool] = {}
+    for way in report.WAYS:
+        rounds = report.cell("x", run, way, Fraction(1, 20), 1).draw(Random(1))
+        places = [(old.index(before), new.index(after)) for before, after in rounds]
+        same[way] = all(before == after for before, after in places)
+        in_a_row[way] = all(
+            places[n + 1][0] == (places[n][0] + 1) % 40 for n in range(39) if n % 5 < 4
+        )
+    assert same == {"rounds": True, "apart": False, "blocks": True}
+    assert in_a_row == {"rounds": False, "apart": False, "blocks": True}
+
+
+def test_the_first_two_tables_show_the_means_and_their_noise() -> None:
+    def ends(right: int, verdict: str, rounds: int) -> Ends:
+        some = [(verdict, rounds)] * right + [(NONE, 40)] * (100 - right)
+        return dict.fromkeys(report.RULES, some)
+
+    one, two = ("a", "b"), ("a", "c")
+    lines = report.right_table(
+        [
+            (Setting(one, "rounds", 2, "PASS"), ends(50, "PASS", 6)),
+            (Setting(one, "rounds", 2, "BLOCK"), ends(100, "BLOCK", 10)),
+            (Setting(two, "rounds", 2, "PASS"), ends(25, "PASS", 6)),
+            (Setting(two, "apart", 2, "PASS"), ends(100, "PASS", 6)),
+        ]
+    )
+    # Pair one has 50% and 100%, with 47 and 21 launches. Pair two has 25%, with 64.
+    assert lines[2:6] == [
+        "| rounds | 2 points from the loss | 2 |" + " 50.0% (49.0) |" * 3,
+        "| rounds | 2 points above it, so PASS is right | 2 |" + " 37.5% (55.5) |" * 3,
+        "| rounds | 2 points below it, so BLOCK is right | 1 |" + " 100.0% (21.0) |" * 3,
+        "| apart | 2 points from the loss | 1 |" + " 100.0% (13.0) |" * 3,
+    ]
+    # The highest noise is in the second row: (0.25 + 0.1875) / 100, and 68 launches in between.
+    share = 2 * ((0.25 + 0.1875) / 100) ** 0.5 / 2
+    assert f"at most {100 * share:.1f} points and {68 * share:.1f} launches" in lines[-1]
+
+    lines = report.wrong_table(
+        [
+            (Setting(one, "rounds", 0, ""), ends(1, "PASS", 6)),
+            (Setting(one, "rounds", 0, ""), ends(2, "BLOCK", 6)),
+            (Setting(two, "rounds", 0, ""), ends(4, "BLOCK", 6)),
+        ]
+    )
+    assert lines[2].endswith("| 2 | 0.25% | 0.5% (a and b) | 2.50% | 4.0% (a and c) |")
+    error = 100 * ((0.02 * 0.98 / 4 + 0.04 * 0.96) / 100) ** 0.5
+    assert f"at most {error:.2f} points." in lines[-1]
+    assert "A single row at the limit of 2.5% has about 1.6" in lines[-1]
+    clean = report.wrong_table([(Setting(one, "blocks", 0, ""), ends(0, "PASS", 6))])
+    assert clean[2] == "| blocks | Standard, 40 rounds | 1 | 0.00% | 0.0% | 0.00% | 0.0% |"
+
+
+@pytest.mark.parametrize("verdict", ["PASS", "BLOCK"])
+@pytest.mark.parametrize("way", report.WAYS)
+def test_each_wrong_verdict_counts_in_each_way(way: str, verdict: str) -> None:
+    def said(rule: str) -> list[str]:
+        bad = [(verdict, 9)] * 20 + [(NONE, 40)] * 380
+        return read(
+            [
+                (s, {**e, rule: bad} if s.way == way and not s.distance else e)
+                for s, e in played(wrong=Fraction(0), blocks=Fraction(0))
+            ]
+        )
+
+    safe, helps, _ = said(HISTORY)
+    assert ("Is it safe?** No. The highest mean" in safe) == (way != "blocks")
+    assert ("over the limit" in safe) == (way == "blocks")
+    assert ("Not decided" in helps) == (way == "rounds")
+    assert ("Not decided" in said(STANDARD)[1]) == (way == "rounds")
+
+
+def test_the_number_of_shuffles_is_the_one_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Nearly no shuffle is as extreme as this, so the share shows how many there were.
+    data = {v: {"x": "P" * 20 + "f" * 20} for v in ("old", "new")}
+    monkeypatch.setattr(report, "SHUFFLES", 3)
+    monkeypatch.setattr(report, "MORE_SHUFFLES", 9)
+    assert (report.shared_test(data), report.more_shared_test(data)) == (1 / 4, 1 / 10)
+
+
+def test_the_lead_of_the_real_changes_is_not_that_of_all_pairs() -> None:
+    names = [*report.CHANGES["B"], "other"]
+    found = [
+        (s, e if s.distance == 0 or s.pair == report.CHANGES["B"] else {**e, HISTORY: e[STANDARD]})
+        for s, e in played(versions=names)
+    ]
+    said = read(found, names)[1]
+    assert "the right verdict came in 58.3% of the campaigns" in said
+    assert "played here (B), the lead is 25.0 points" in said
+
+
+def test_a_tie_needs_both_rules() -> None:
+    assert "Does it help?** Yes" in read(played(right=(Fraction(1, 2), Fraction(1))))[1]
+
+
+def test_blocks_are_compared_for_the_pairs_of_table_2() -> None:
+    flat, fast = {"case": "P" * 40}, {"case": "Pf" * 20}
+    slow = {"case": ("P" * 10 + "f" * 10) * 2}
+    for other, words in ((fast, "vary 80% less than"), (slow, "% more than")):
+        data: Data = {"old": flat, "new": other, "third": slow if other is fast else fast}
+        assert words in report.readings(data, played(versions=("old", "new")), QUIET)[0]
+
+
+def test_the_page_has_the_other_numbers_that_need_no_draws() -> None:
+    page = " ".join((report.HERE / "TABLES.md").read_text(encoding="utf-8").split())
+    data = report.read(report.HERE / "launches.csv")
+    missing = report.read_missing(report.HERE / "times.csv")
+    trials = report.read(report.HERE / "trials.csv")
+    assert report.without_a_tool(data, missing, trials) in page
+    pairs = [
+        (old, new)
+        for old, new in report.combinations(data, 2)
+        if report.allowed(abs(exact_loss(Run(data[old], data[new]))))
+    ]
+    assert f"vary {1 - report.tied(data, pairs):.0%} less than 5 single ones" in page
+    assert f"{report.shared_test(data):.4f} (shared)" in page
+
+
+def test_the_page_comes_also_if_table_2_is_empty() -> None:
+    grades = {"x": "Pf" * 20, "y": "P" * 40}
+    data: Data = {"old": grades, "new": grades}  # no loss, so the margin would be 0
+    missing = {"old": (0, 0), "new": (0, 0)}
+
+    def quick(cells: Sequence[Cell]) -> list[Ends]:
+        return [{rule: [("PASS", 6)] for rule in report.RULES} for _ in cells]
+
+    assert "table 2 has only 0 pairs" in report.page(data, data, missing, quick, QUIET)
+
+
+def test_an_interrupted_round_is_recorded_again(
+    tmp_path: Path, url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(record, "cases", {tmp_path: {"a": ("fine", "one")}}.get)
+    (tmp_path / "texts").mkdir()
+    (tmp_path / "texts" / "v.json").write_text(json.dumps(TOOLS))
+    (tmp_path / "launches" / "01.part").mkdir(parents=True)
+    record.run(tmp_path, tmp_path, url, 1, ["v"])
+    kept, done = sorted((tmp_path / "launches").iterdir(), key=lambda p: p.name == "01")
+    assert (kept.name.split("-")[0], done.name) == ("01.broken", "01")
+    assert [p.name for p in done.iterdir()] == ["v.json"]
+
+
+def test_a_service_that_fails_is_asked_again(url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    codes = [529, 500, 401]
+    real = Model.do_POST
+
+    def fails(self: Model) -> None:
+        if codes and codes[0] != 401:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_error(codes.pop(0))
+        elif codes and "key" in self.path:
+            self.send_error(401)
+        else:
+            real(self)
+
+    monkeypatch.setattr(Model, "do_POST", fails)
+    answer = record.ask(url, record.request(TOOLS, "x"))
+    assert (answer["tool"], [said[:3] for said in answer["trouble"]]) == ("one", ["529", "500"])
+    with pytest.raises(SystemExit, match="stopped: 401"):
+        record.ask(f"{url}/key", record.request(TOOLS, "x"))
+
+
+def test_a_question_that_comes_twice_counts_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    files = {
+        "tool_selection": {"tests": [{"id": "a", "prompt": "Do it", "expected_tool": "miro_x"}]},
+        "confusion_pairs": {
+            "pairs": [
+                {
+                    "tools": ["miro_x", "miro_y"],
+                    "tests": [
+                        {"prompt": "do it", "expected_tool": "miro_x"},
+                        {"prompt": "do it", "expected_tool": "miro_y"},
+                    ],
+                }
+            ]
+        },
+    }
+
+    def git(_: Path, *args: str) -> str:
+        return json.dumps(files[Path(args[-1]).stem])
+
+    monkeypatch.setattr(record, "git", git)
+    assert record.cases(Path()) == {"a": ("Do it", "miro_x"), "x or y 2": ("do it", "miro_y")}

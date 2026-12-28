@@ -196,7 +196,7 @@ def right_table(played: Played) -> list[str]:
         f"| Drawn | The margin is | Pairs | {' | '.join(RULES)} |",
         "|---|---|---:|---:|---:|---:|",
     ]
-    errors: list[tuple[float, float]] = []
+    errors: list[tuple[float, float]] = [(0, 0)]
     for way in ("rounds", "apart"):
         for distance in DISTANCES:
             for what, right in (
@@ -235,7 +235,7 @@ def wrong_table(played: Played) -> list[str]:
         "| Drawn | Rule | Pairs | Wrong PASS | Highest | Wrong BLOCK | Highest |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
-    errors: list[float] = []
+    errors: list[float] = [0]
     for way in WAYS:
         found = at(played, way, 0)
         for rule in RULES:
@@ -494,16 +494,21 @@ def tied(data: Data, pairs: Collection[Pair]) -> float:
     return fmean(shares) if shares else 1
 
 
-def without_a_tool(data: Data, missing: Missing) -> str:
+def without_a_tool(data: Data, missing: Missing, trials: Data) -> str:
     """What right and wrong mostly mean here."""
     answers = "".join(letters for grades in data.values() for letters in grades.values())
     none = sum(number for _, number in missing.values())
+    used = answers.count("P") / (len(answers) - none)
+    forced = "".join(next(iter(trials.values())).values())
     return (
         f"In {none / len(answers):.0%} of the answers the model used no tool, and these are "
-        f"{none / answers.count('f'):.0%} of all fails. So the losses here mostly show how often "
-        "it used a tool at all. They are not a grade for the project: the model gets the tools "
-        "without their parameters, and only its first answer counts. We did not keep the texts "
-        "of the answers, so we do not know why it used no tool."
+        f"{none / answers.count('f'):.0%} of all fails. When it used one, it was the right one in "
+        f"{used:.0%}. The caller that we copied forces the model to pick a tool, and we did not. "
+        f"In the first trial run it had to, and {forced.count('P') / len(forced):.0%} of its "
+        "answers were right. So the losses here mostly show how often it used a tool at all. They "
+        "are not a grade for the project: the model gets the tools without their parameters, and "
+        "only its first answer counts. We did not keep the texts of the answers, so we do not "
+        "know why it used no tool."
     )
 
 
@@ -576,20 +581,25 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
     )
     real = {pair: name for name, pair in CHANGES.items() if pair in {s.pair for s, _ in near}}
     if real:
-        points = 100 * float(lead([(s, e) for s, e in near if s.pair in real]))
+        close, wider = (
+            100 * float(lead([(s, e) for s, e in at(played, "rounds", far) if s.pair in real]))
+            for far in DISTANCES[:2]
+        )
         second += (
             f" For the real changes that can be played here ({', '.join(sorted(real.values()))}), "
-            f"the lead is {points:.1f} points."
+            f"the lead is {close:.1f} points, and {wider:.1f} points if the margin is "
+            f"{DISTANCES[1]} points away."
         )
     if far := at(played, "rounds", DISTANCES[-1]):
         cost = [
             float(average(by_pair(far, lambda _, e, r=rule: average(launches(e[r]))).values()))
             for rule in (HISTORY, STANDARD)
         ]
+        if lead(near) > 0 >= lead(far):
+            second += " The lead is there only if the loss is close to the margin."
         second += (
-            f" The lead is there only if the loss is close to the margin. {DISTANCES[-1]} points "
-            f"away, the case-history rule needed {cost[0]:.1f} launches on average and the "
-            f"standard rule {cost[1]:.1f}."
+            f" {DISTANCES[-1]} points away, the case-history rule needed {cost[0]:.1f} launches on "
+            f"average and the standard rule {cost[1]:.1f}."
         )
 
     if whole:
@@ -662,7 +672,12 @@ def page(
             break_long_words=False,
             break_on_hyphens=False,
         ),
-        fill(without_a_tool(data, missing), 100, break_long_words=False, break_on_hyphens=False),
+        fill(
+            without_a_tool(data, missing, trials),
+            100,
+            break_long_words=False,
+            break_on_hyphens=False,
+        ),
     ]
     for title, lines in parts:
         wrapped = (

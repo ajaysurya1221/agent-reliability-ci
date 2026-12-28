@@ -1014,9 +1014,9 @@ chosen before the campaign starts.
 ## Case-history rule
 
 **Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never the
-default, and it is not in 3.14.0. It did well on answers of three projects, but nobody has seen yet what
-it does if real launches go up and down together strongly. Read [the numbers so
-far](#the-numbers-so-far) before you rely on it.
+default, it is not in 3.14.0, and ARCI does not recommend it yet. It did well on answers of three
+projects, but nobody has seen yet what it does if real launches go up and down together strongly. Read
+[the numbers so far](#the-numbers-so-far) before you rely on it.
 
 This rule is for losses that are close to your margin. In [replays](#the-numbers-so-far) it gave the
 right verdict more often than the standard rule when the real loss was a few points away from it. It
@@ -1051,10 +1051,13 @@ Do not use it when one of these is true:
 
 - **You look for big losses only.** The standard rule is quicker there. With a margin 10 points away
   from the real loss, it took 8 launches on average in the replays, and this rule took 14.
-- **Bad times can last for several launches,** the service has outages now and then, or the service or the
-  model slowly changes while the campaign runs. Then PASS and BLOCK can be wrong [far more
-  often](#the-numbers-so-far) than the limit of 2.5% says. The standard rule has the same problem. Run
-  at a calmer time.
+- **Bad times can last for several launches,** the service has outages now and then, or the service or
+  the model slowly changes while the campaign runs. Then PASS and BLOCK can be wrong [far more
+  often](#the-numbers-so-far) than the limit of 2.5% says. The standard rule has this problem too, but
+  it stays within the limit longer. In a simulation that is not in the repository, all launches of about
+  10 rounds in a row were better or worse together, typically by about 3 points. Each wrong verdict came
+  in about 4% of the campaigns with this rule, and in about 1% with the standard rule. Run at a calmer
+  time.
 - **Many tasks often fail together, and the 2.5% must hold even then.** Waiting helps against short
   bad moments, but it is no guarantee. Only `--cluster round` [allows such
   tasks](#choose-a-rule-before-evaluation-35). It needs many more rounds, and ARCI refuses it with this
@@ -1100,13 +1103,15 @@ verdict came, and in brackets the average number of launches:
   the software, and 99.0% against 65.4% for two models, at 3 points. At 2 points it was 84.4% against
   52.1% for two versions of the software, and 92.1% against 37.9% for two models. In these launches the
   tasks do not depend on each other. So this shows nothing about launches that go up or down as a whole.
-- **Whole launches of another project,** which we recorded after the rule was finished: eight versions of
-  a server with tools, 106 tasks and 40 rounds. At 3 points, the right verdict came in 98.9% against
+- **Whole launches of another project,** which we recorded after the rule was finished: eight versions
+  of a server with tools, 106 tasks and 40 rounds. At 3 points, the right verdict came in 98.9% against
   75.4% for the standard rule, after 37 and 42 launches on average. At 2 points it was 85.3% against
-  36.4%. With the margin at the real loss, each wrong verdict came in at most 1.5% of the replays on
-  average. These launches hardly went up and down together, so it is still open what the rule does if
-  real ones do that strongly. [The plan](../../bench/case_history/miro/PLAN.md) and [the
-  tables](../../bench/case_history/miro/TABLES.md) are in the repository.
+  36.4%. Most of these pairs are versions that do not follow each other. For the three real changes
+  among them, it was 97% against 92% at 3 points, and 85% against 51% at 2. With the margin at the real
+  loss, each wrong verdict came in at most 1.5% of the replays on average. These launches hardly went up
+  and down together, so it is still open what the rule does if real ones do that strongly. [The
+  plan](../../bench/case_history/miro/PLAN.md) and [the tables](../../bench/case_history/miro/TABLES.md)
+  are in the repository.
 - **Wrong verdicts.** PASS says that the loss is below the margin, and BLOCK says that it is above. If
   the two are equal, both are wrong. This is the hardest case, and the limit is 2.5% for each. With 40
   rounds, PASS then came in 0.86% of the replays on average and BLOCK in 1.16%. The standard rule had

@@ -15,8 +15,8 @@ made for losses that are a few points away from the margin. It does three things
 ## What the evidence allows
 
 The numbers here come from the tables of [the replays](../bench/case_history/TABLES.md) and of [the
-launches of another project](../bench/case_history/miro/TABLES.md), apart from one longer run that is
-named below. They are for at most 40 rounds.
+launches of another project](../bench/case_history/miro/TABLES.md), apart from a few longer runs and
+simulations that are named below. They are for at most 40 rounds.
 
 - **Most of these answers were also used to choose the rule.** It was found and chosen on answers from
   [21 real changes](../bench/decafclaw_history/README.md), and most numbers here come from the same
@@ -35,7 +35,9 @@ named below. They are for at most 40 rounds.
 - **It does so on whole launches of another project.** There, 40 launches of each of eight versions
   answered 106 cases. The right verdict came in 98.9% against 75.4% at 3 points, and in 85.3% against
   36.4% at 2 points. With the margin at the real loss, a wrong PASS came in 1.34% and a wrong BLOCK in
-  1.41% on average, and in 0.29% and 0.58% with the standard rule. These launches hardly went up and down
+  1.41% on average, and in 0.29% and 0.58% with the standard rule. In a longer run that is not in the
+  repository, one pair was a little above the limit, with a wrong PASS in 2.6% of the campaigns. With 5
+  rounds in a row, the highest one had a wrong BLOCK in 3.2%. These launches hardly went up and down
   together. So it is still open what the rule does if real launches do that strongly.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
   with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
@@ -286,7 +288,10 @@ it is no guarantee:
   against 1.8% on the samples, in a run that is not in the repository.
 - **The moments last.** If a good or bad moment mostly stays for the next launches too, waiting hardly
   helps. Each wrong verdict came in 15.4% to 28.1% of the campaigns. The standard rule had 17.9% to
-  40.6%.
+  40.6%. With weaker ups and downs, only this rule was over the limit. In a simulation with the pass
+  rates of miro-mcp-server, which is not in the repository, all launches of about 10 rounds in a row
+  were better or worse together, typically by about 3 points. Each wrong verdict came in about 4% of the
+  campaigns, and in about 1% with the standard rule.
 - **Rare outages of one version.** Each launch of the new version had a chance of 1 in 10 to be a bad
   one. In a bad launch, each right answer turned into a fail with a chance of 40%. A wrong PASS came in
   20.86% of the campaigns on average, and in 44.3% for the highest row. The standard rule had 31.11% and

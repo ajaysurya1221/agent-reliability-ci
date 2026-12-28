@@ -7,7 +7,9 @@ trial run and before the main run, we added its result, the program that counts,
 how it counts. Faults in that program are only fixed as long as nobody has looked at the passes of the
 main run. A review found some while the main run was recorded, and [one
 part](#what-changed-during-the-main-run) names the changes to this plan. [The last
-part](#what-changed-after-the-result) names what we changed after we had seen the result.
+part](#what-changed-after-the-result) names what we changed after we had seen the result. The dates in
+git are our own. We published the plan together with the result, and after the main run we had moved its
+commits onto a newer one. So nobody outside can check when it was written.
 
 ## The question
 
@@ -97,8 +99,8 @@ calls together is $15.
 odd rounds, and each even round has the reverse order of the one before. So the versions see the same
 good and bad times, and none is favoured by its place.
 
-The main run has the eight versions of A, B, C and D. Before the last change, the second form of this
-plan had only the six versions of A, B and C for sure, and more if the money allowed it.
+The main run has the eight versions of A, B, C and D, as in the first form of this plan. The second form
+had only the six versions of A, B and C for sure, and more if the money allowed it.
 
 To know what fits, the cost of a launch is worked out from the length of the texts of a version and from
 the mean length of an answer in the second trial run, plus 10% to be safe.
@@ -106,7 +108,7 @@ the mean length of an answer in the second trial run, plus 10% to be safe.
 During the run nobody looks at passes and fails, only at missing answers and at the money. The recorder
 stops if the first answer of a launch or more than 5% of them never come. An interrupted round is
 recorded again as a whole, and its first part is kept aside. If the run ends early, only complete rounds
-count.
+count. In the end, the main run cost $11.05, and all calls together $11.74.
 
 ## What is counted
 
@@ -196,12 +198,14 @@ All of this was changed before anybody looked at a pass or a fail of the main ru
 - The number of cases in the main run, the numbers of missing answers, the sentence about the second
   test, the sixth difference of the call and two entries in the table of the changes were added or
   corrected.
+- The files of the rule in ARCI got fixes for wrong input and for texts at that time. The formula and
+  the arithmetic did not change.
 
 ## What changed after the result
 
-Two independent reviews counted the result again with their own programs, and all numbers were right.
-But they found that the page said too much in some places. No draw, no table and none of the planned
-numbers changed. These things are new:
+We had the result counted again twice, each time with a separate program, and all numbers were right.
+But the page said too much in some places. No draw, no table and none of the planned numbers changed.
+These things are new:
 
 - Point 3 used to say that all versions had good and bad times in the same rounds. The planned test gave
   0.0490, just under its limit of 5%. But 10,000 shuffles are too few so close to the limit. With
@@ -210,7 +214,8 @@ numbers changed. These things are new:
 - The yes to point 1 now says for which launches it holds.
 - The page says how much less 5 rounds in a row vary in these launches. It is 28%, and not about a tenth
   as this plan said. So the numbers for blocks look better than they should.
-- The page shows the noise under tables 1 and 2, the lead for the real changes alone, and the launches
-  10 points away from the loss.
-- The page says that most fails are answers without a tool, that the numbers are no grade for the
-  project, and what the change after the first trial run did.
+- The page shows the noise under tables 1 and 2, the lead for the real changes alone, which is much
+  smaller at 3 points, and the launches 10 points away from the loss.
+- The page says that most fails are answers without a tool, that we did not force a tool and the caller
+  of the author does, that the numbers are no grade for the project, and what the change after the first
+  trial run did.
