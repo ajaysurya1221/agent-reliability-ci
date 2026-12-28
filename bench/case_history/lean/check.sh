@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Builds the proof from source, checks which axioms it uses, and compares its rule with the rule of
-# this checkout. The first run downloads about 400 MB and takes about half an hour on 4 cores.
-# Everything stays in .lake, .tools and .work of this folder, about 3 GB. It needs Linux on x86-64,
-# Python 3.11 or newer, git, curl and zstd.
+# this checkout. The first run downloads about 400 MB. It took 12 minutes on GitHub and half an hour on
+# a slower computer, both with 4 cores. Everything stays in .lake, .tools and .work of this folder,
+# about 3 GB. It needs Linux on x86-64, Python 3.11 or newer, git, curl and zstd. ARCI needs pydantic and
+# PyYAML. They come from .venv of this repository, or else pip installs the newest ones that fit, and
+# that needs the venv module of Python.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 here=$PWD
@@ -34,6 +36,7 @@ fi
 
 "$py" -m bench.case_history.lean.bootstrap
 lake build Arci arci_rule
+lake env lean --run Recheck.lean
 lake env lean -DwarningAsError=true Audit.lean | tee .work/axioms.log
 "$py" -m bench.case_history.lean.audit .work/axioms.log
 "$py" -m bench.case_history.lean.compare --save .work/observed.json

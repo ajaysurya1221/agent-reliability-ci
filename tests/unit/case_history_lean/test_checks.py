@@ -8,6 +8,7 @@ import re
 import tomllib
 from collections import Counter
 from io import StringIO
+from pathlib import Path
 
 import pytest
 
@@ -50,10 +51,13 @@ def test_a_main_theorem_cannot_leave_the_audit(name: str) -> None:
         audit.check(ASKED.replace(f"#print axioms {name}\n", ""), MODULES, REPORT)
 
 
-def test_a_debug_option_is_refused() -> None:
-    audit.refuse_debug_options("Good.lean", "set_option autoImplicit false\n")
-    with pytest.raises(SystemExit, match=r"Bad\.lean uses the option debug\.skipKernelTC"):
-        audit.refuse_debug_options("Bad.lean", "set_option debug.skipKernelTC true in\n")
+def test_every_lean_file_counts_as_a_part_of_the_proof(tmp_path: Path) -> None:
+    for name in ("Audit", "Recheck", "Arci", "Arci/Law", "Extra", "More/Deep/File", ".lake/x/Y"):
+        path = tmp_path / f"{name}.lean"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    assert audit.modules_in(tmp_path) == {"Arci", "Arci.Law", "Extra", "More.Deep.File"}
+    assert {"Arci", "Main", "Arci.Known"} <= audit.modules_in(audit.ROOT)
 
 
 @pytest.mark.parametrize(

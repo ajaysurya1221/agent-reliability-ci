@@ -3,8 +3,7 @@
     python -m bench.case_history.lean.audit LOG
 
 LOG is what `lake env lean Audit.lean` printed. Lean itself stops at an axiom that is not allowed.
-This checks its report once more, and that nothing is missing from it. It also refuses the debug
-options of Lean, because one of them lets a theorem in that Lean has not checked.
+This checks its report once more, and that nothing is missing from it.
 """
 
 from __future__ import annotations
@@ -54,18 +53,15 @@ def check(audit: str, modules: set[str], log: str) -> int:
     return len(seen)
 
 
-def refuse_debug_options(name: str, source: str) -> None:
-    if option := re.search(r"\bdebug\.\w+", source):
-        raise SystemExit(f"{name} uses the option {option[0]}")
+def modules_in(root: Path) -> set[str]:
+    """Every Lean file has to be part of the proof, except the two programs that check it."""
+    sources = [*root.glob("*.lean"), *root.glob("[!.]*/**/*.lean")]
+    names = {".".join(path.relative_to(root).with_suffix("").parts) for path in sources}
+    return names - {"Audit", "Recheck"}
 
 
 def main() -> None:
-    inside = sorted((ROOT / "Arci").rglob("*.lean"))
-    for path in (*inside, *ROOT.glob("*.lean"), ROOT / "lakefile.toml"):
-        refuse_debug_options(path.name, path.read_text())
-    modules = {"Arci", "Main"} | {
-        ".".join(source.relative_to(ROOT).with_suffix("").parts) for source in inside
-    }
+    modules = modules_in(ROOT)
     number = check((ROOT / "Audit.lean").read_text(), modules, Path(sys.argv[1]).read_text())
     print(f"Checked {number} axiom reports for {len(modules)} modules.")
 

@@ -54,8 +54,8 @@ simulations that are named below. They are for at most 40 rounds.
   PASS and one for BLOCK, with at most 3.1%. That is within the noise of a single row.
 - **Two rows are a little above the limit for BLOCK.** A longer run with another program, not in the
   repository, played each row 100,000 times. In these two, a wrong BLOCK came in 3.0% and in 2.7% of the
-  campaigns. In the saved launches, some cases failed together. The limit is only proven if, given the
-  past, each case fails on its own.
+  campaigns. In the saved launches, some cases failed together. The limit is only proven if, [given
+  the past](#why-the-error-limit-holds), each case fails on its own.
 - **It is weaker with few rounds.** With 6 to 10 rounds, the standard rule can find a clear loss more
   often. We saw that in tries that are not in the repository.
 
@@ -297,9 +297,9 @@ rounds and a margin of exactly the real loss, so both verdicts are wrong. The ot
 The standard rule needs independent cases too, and it does not wait.
 
 **Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
-once. Then A1 does not hold. If you add the bad minute to the past, A1 can hold, but the loss of that
-round moves, and A2 can fail. Either way, the limit of 2.5% has no proof. Waiting helps against some of
-this, but it is no guarantee:
+once. Then A1 does not hold. If you add the bad minute to the past, A1 can hold. But the loss of that
+round moves, and if it crosses the margin, A2 does not hold. Then the limit of 2.5% has no proof. Waiting
+helps against some of this, but it is no guarantee:
 
 - **Every launch has a new good or bad moment.** Up to 3.7% of the campaigns ended with a wrong PASS and
   up to 3.0% with a wrong BLOCK. The standard rule had up to 44.7% and 47.5%.
@@ -350,18 +350,25 @@ which the same test counts, there are 40 cases, 6 rounds and a margin of 5 point
 all cases and the new one all but two, so the real loss is exactly the margin. From round 2 on, the
 service has a bad minute during the first launch of each round, and then 24 other cases fail too. Only
 the order of these five rounds matters. PASS came in 1 of the 32 orders and BLOCK in 1 of 32. That is
-3.1% each, above the limit. With the standard rule, each came in half of the orders. Here the 24 cases go
-right or wrong together, so A1 does not hold. If you add the order to the past, A1 holds, but then the
-loss of a round is 65 or -55 points, and A2 does not hold.
+3.1% each, above the limit. With the standard rule, each came in half of the orders. ARCI fixes the
+order before the start. So the loss of these rounds is 65 or -55 points, and A2 does not hold. If you
+see the order as chance, the mean loss is 5 points in each round. But then the 24 cases go right or
+wrong together, and A1 does not hold.
 
 **A service that is down for both versions.** Such a round shows no loss at all. In a fourth example of
-the same test, there are 100 cases, 6 rounds and a margin of 5 points. The new version always fails 6
-cases more than the old one. In each round, both versions fail every case with a chance of 15%. The mean
-loss is 5.1 points with these rounds counted in, so PASS is wrong. It came in 11.8% of the campaigns, and
-in 4.0% with the standard rule. Waiting does not stop this. From the middle of the campaign on, it looks
-only at the difference between the two launches of a round, and that hardly changes here. So if a service
-was down, label the results as errors and not as fails. Then the campaign usually ends with ERROR, which
-is better than a wrong PASS.
+the same test, there are 100 cases, 6 rounds and a margin of 5 points. The new version fails 6 cases
+more than the old one. But each round has a chance of 15% that the service is down, and then both
+versions fail all 100 cases. The mean loss is 5.1 points with these rounds counted in, so PASS is wrong.
+It came in 11.8% of the campaigns, and in 4.0% with the standard rule. With 40 rounds it was 29% against
+5.5%, in a simulation of 10,000 campaigns that is not in the repository.
+
+Waiting does not stop this. In the first half of a campaign, the rule sees that both versions go up and
+down. After that, it looks only at the difference between the two launches of a round. That changes here
+from 6 cases to 0. But the outage makes every case look as if it varies a lot, so the rule expects such
+changes and does not wait.
+
+So if a service was down, [label the results as errors](recipes/verdict.md#if-the-judge-can-break) and
+not as fails. Then the campaign usually ends with ERROR, which is better than a wrong PASS.
 
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
@@ -380,8 +387,8 @@ says below the verdict if tasks in the list had errored pairs. PASS and BLOCK do
 
 Also not covered:
 
-- A service that fails only while the new version runs. That looks like a loss, and no rule can tell the
-  two apart.
+- A service that fails only while one version runs. For the new version that looks like a loss, and for
+  the old one like a gain. No rule can tell the two apart.
 - Any other change that moves the mean loss from one side of the margin to the other during the
   campaign.
 - Another campaign on the same cases after a look at the first one.

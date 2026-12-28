@@ -65,7 +65,7 @@ def install_lean() -> None:
         archive.unlink()
     version = output(TOOLS / "bin" / "lean", "--version")
     if f"version {LEAN_VERSION}," not in version or LEAN_COMMIT not in version:
-        raise SystemExit(f"{TOOLS} holds another Lean: {version}")
+        raise SystemExit(f"{TOOLS} holds another Lean, {version}: delete it and run this again")
     print(version, flush=True)
 
 
@@ -91,7 +91,7 @@ def checkout(directory: Path, url: str, commit: str, tag: str | None = None) -> 
             raise SystemExit(f"{url} gave another commit than {commit}")
         command(*git, "checkout", "-q", "--detach", commit)
     if output(*git, "rev-parse", "HEAD") != commit:
-        raise SystemExit(f"{directory} is not at {commit}")
+        raise SystemExit(f"{directory} is not at {commit}: delete it and run this again")
     if output(*git, "status", "--porcelain", "--untracked-files=no"):
         raise SystemExit(f"{directory} has changed files")
 
@@ -104,11 +104,17 @@ def packages() -> None:
         tag = package["inputRev"] if name == "proofwidgets" else None
         checkout(ROOT / manifest["packagesDir"] / name, package["url"], commit, tag)
         print(f"{name} {commit}", flush=True)
-    # Lake fetches the archive and unpacks it. Nothing has used it before this check.
+    # Lake fetches the archive and unpacks it. Nothing has used it before this check. Lake does not
+    # notice if it was stopped while it unpacked, so the checked archive is unpacked here once more.
     subprocess.run([TOOLS / "bin" / "lake", "build", "proofwidgets:release"], cwd=ROOT, check=True)
     archive = ROOT / manifest["packagesDir"] / "proofwidgets/.lake/ProofWidgets4.tar.gz"
     if digest(archive) != WIDGETS_SHA256:
-        raise SystemExit(f"{archive} does not have the pinned SHA-256")
+        archive.unlink()
+        raise SystemExit(f"{archive} did not have the pinned SHA-256. Run this again to fetch it.")
+    unpacked = archive.parent / "build"
+    shutil.rmtree(unpacked, ignore_errors=True)
+    unpacked.mkdir()
+    command("tar", "-C", unpacked, "-xzf", archive)
 
 
 if __name__ == "__main__":

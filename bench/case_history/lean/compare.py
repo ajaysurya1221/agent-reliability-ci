@@ -36,7 +36,7 @@ RANDOM = 10_000
 DRAWN = RANDOM + 2_000
 # In these, a side that has crossed meets the third point of the waiting rule exactly at its limit:
 # 3 G = 4 I, or H^2 (t - 3) = 10 G, once for PASS and once for BLOCK. So it does not have to wait.
-# No drawn campaign does that. They are written as encode writes them.
+# Only one drawn campaign does that, for PASS and 3 G = 4 I. They are written as encode writes them.
 AT_A_LIMIT = (
     "2 6 1 2 33 00 00 11 22 33",
     "4 7 1 2 2330 2011 2332 0010 0110 0320 0010",

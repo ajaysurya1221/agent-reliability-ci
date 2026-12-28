@@ -1,8 +1,9 @@
 name: Lean proof
 
 # Builds the proof of the error limits of `arci check-change --rule case-history` from source, and
-# compares the rule that was proved with the rule of this commit. It takes about half an hour, so it
-# runs only when one of the two can have changed. See bench/case_history/lean/check.sh.
+# compares the rule that was proved with the rule of this commit. It takes 12 minutes or more, so it
+# runs only when one of the two can have changed. So do not make it a required check: other pull
+# requests would wait for it for ever. See bench/case_history/lean/check.sh.
 
 on:
   push:

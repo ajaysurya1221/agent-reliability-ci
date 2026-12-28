@@ -37,8 +37,8 @@ Lean, what you add can have only finitely many values. So a good or bad moment i
 both versions of a round, and if both conditions hold in each such moment.
 
 **One coin for each case.** [`coin_for_each_case`](Arci/Coins.lean) is about a round with two halves.
-A fair, independent coin for each case decides which version runs in the first half. Given these coins and
-all that is known, the pairs of the cases must still be independent, and a half may act on a case only
+A fair, independent coin for each case decides which version runs in the first half. Given these coins
+and all that is known, the pairs of the cases must still be independent, and a half may act on a case only
 through the coin of that case. Then the limit holds even if one half is much worse than the other. The
 mean loss counts both halves alike.
 
@@ -92,15 +92,16 @@ The example with one coin is computed: Lean plays all 32 different campaigns ins
 ```
 
 It needs Linux on x86-64, Python 3.11 or newer, git, curl and zstd. 15 GB of memory is enough. The first
-run takes about half an hour on 4 cores, because it builds the packages from source. Only ProofWidgets
-comes ready-built, with a fixed SHA-256. The script
+run builds the packages from source. That took 12 minutes on GitHub and half an hour on a slower
+computer, both with 4 cores. Only ProofWidgets comes ready-built, with a fixed SHA-256. The script
 
 1. downloads Lean and the packages in fixed versions,
 2. builds all proofs, and stops at any warning,
-3. lists the axioms behind each theorem. Only the three usual ones of Lean are allowed: `propext`,
-   `Classical.choice` and `Quot.sound`. An unfinished proof would show up here. It also stops at the debug
-   options of Lean and at a file that no other one imports,
-4. compares the rule in Lean with the rule of this checkout.
+3. gives every declaration to the kernel of Lean once more, because a file can switch that check off,
+4. lists the axioms behind each theorem. Only the three usual ones of Lean are allowed: `propext`,
+   `Classical.choice` and `Quot.sound`. An unfinished proof would show up here. It also stops at a file
+   that is not part of the proof,
+5. compares the rule in Lean with the rule of this checkout.
 
 After that, this is enough to check a changed proof:
 

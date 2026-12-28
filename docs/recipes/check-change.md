@@ -1140,11 +1140,14 @@ rounds, if nothing else is said:
   if it happens to the new one, a wrong BLOCK. With the bad launch in the first 20 rounds, that came in
   at most 0.08% of the campaigns, and in 73% with the standard rule. The price: if nothing had changed and one launch of the
   new version failed completely, half of the campaigns ended without a verdict.
-- **A service that is down for both versions.** Such a round shows no loss, so it helps PASS. In a
-  made-up example with 100 tasks and 6 rounds, the new version always lost 6 tasks, and in each round
-  both versions failed everything with a chance of 15%. With a margin of 5 points PASS is still wrong,
-  but it came in 11.8% of the campaigns, and in 4.0% with the standard rule. So if a service was down,
-  let your command write errors and not fails. Then the campaign usually ends with ERROR.
+- **A service that is down for both versions.** Such a round shows no loss, so it helps PASS, and in
+  the second half of a campaign the rule does not wait. In a made-up example with 100 tasks, the new
+  version always lost 6 of them, but in each round the service was down with a chance of 15%, and then
+  both versions failed all tasks. With a margin of 5 points PASS is still wrong, but it came in 29% of
+  the campaigns, and in 5.5% with the standard rule. That is from a simulation that is not in the
+  repository. With 6 rounds it was 11.8% against 4.0%. So if a service was down, let your command
+  [write errors and not fails](verdict.md#if-the-judge-can-break). Then the campaign usually ends with
+  ERROR.
 - **One launch that failed in part.** This is not caught so well. Here about a fifth of the tasks failed
   in one of the first 20 rounds. The result depends on the answers. On the answers of the table above,
   this rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new version)

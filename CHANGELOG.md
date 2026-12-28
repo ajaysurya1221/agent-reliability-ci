@@ -22,7 +22,7 @@
   - **The proof is checked by a computer:** [a Lean 4
     project](bench/case_history/lean/README.md) proves the limit of 2.5% for the rule as written, with
     all its rounding, under the conditions of the contract. The Python program was compared with the
-    rule in Lean on 12,000 made-up campaigns, without a difference.
+    rule in Lean on 12,004 made-up campaigns, without a difference.
   - **Why it is experimental:** these replays use the answers with which the rule was chosen. On other
     answers from the same study it was 91.1% against 71.0%. On [whole launches of another
     project](bench/case_history/miro/TABLES.md), recorded after the rule was finished, it was 98.9%
