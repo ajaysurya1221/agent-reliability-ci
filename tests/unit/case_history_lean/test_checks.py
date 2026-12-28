@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import tomllib
 from collections import Counter
 from io import StringIO
@@ -49,6 +51,49 @@ def test_a_complete_axiom_report_is_accepted() -> None:
 def test_a_main_theorem_cannot_leave_the_audit(name: str) -> None:
     with pytest.raises(SystemExit, match=re.escape(f"does not ask for ['{name}']")):
         audit.check(ASKED.replace(f"#print axioms {name}\n", ""), MODULES, REPORT)
+
+
+def git(folder: Path, *args: str) -> str:
+    names = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+    command = ["git", "-C", str(folder), *names, *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_a_package_is_fetched_again_only_after_a_broken_download(tmp_path: Path) -> None:
+    origin, copy = tmp_path / "origin", tmp_path / "copy"
+    origin.mkdir()
+    git(origin, "init", "-q")
+    (origin / "file").write_text("text")
+    git(origin, "add", "file")
+    git(origin, "commit", "-q", "-m", "one")
+    commit = git(origin, "rev-parse", "HEAD")
+
+    def fetched() -> bool:
+        bootstrap.checkout(copy, str(origin), commit)
+        return (copy / "file").read_text() == "text"
+
+    assert fetched() and fetched()
+    # Git was killed: before it wrote anything useful, or during the download, which leaves a lock.
+    shutil.rmtree(copy)
+    (copy / ".git").mkdir(parents=True)
+    assert fetched()
+    shutil.rmtree(copy)
+    git(tmp_path, "init", "-q", str(copy))
+    (copy / ".git" / "shallow.lock").touch()
+    assert fetched()
+    # What somebody may still need stays.
+    (copy / "file").write_text("changed")
+    with pytest.raises(SystemExit, match="has changed files"):
+        fetched()
+    git(copy, "checkout", "-q", "file")
+    with pytest.raises(SystemExit, match="delete it and run this again"):
+        bootstrap.checkout(copy, str(origin), "0" * 40)
+    shutil.rmtree(copy / ".git")
+    with pytest.raises(SystemExit, match="is not a Git checkout"):
+        fetched()
+    git(tmp_path, "init", "-q", str(copy))
+    with pytest.raises(SystemExit, match="is incomplete: delete it"):
+        fetched()
 
 
 def test_every_lean_file_counts_as_a_part_of_the_proof(tmp_path: Path) -> None:

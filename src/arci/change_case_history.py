@@ -545,8 +545,9 @@ def assumptions() -> str:
             "Not covered: a bad time that lasts for several rounds, a slow drift, and a few bad "
             "launches that hit one version again and again. Then wrong verdicts can be much more "
             "frequent than 2.5%. A service that is down only while the new version runs looks like "
-            "a loss. If it is down for the old version or for both, it hides a loss, which helps "
-            "PASS. Label the results of such a time as errors.",
+            "a loss. If it is down for the old version or for both, it hides a loss. Then a wrong "
+            "PASS can be much more frequent too, and waiting may not stop it. Record the results "
+            "of such a time as errors.",
             "Also not covered: a mean loss that moves across the margin during the campaign, and "
             "another campaign on the same tasks after a look at the first one.",
         )

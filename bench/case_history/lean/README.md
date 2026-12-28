@@ -97,17 +97,18 @@ computer, both with 4 cores. Only ProofWidgets comes ready-built, with a fixed S
 
 1. downloads Lean and the packages in fixed versions,
 2. builds all proofs, and stops at any warning,
-3. gives every declaration to the kernel of Lean once more, because a file can switch that check off,
-4. lists the axioms behind each theorem. Only the three usual ones of Lean are allowed: `propext`,
-   `Classical.choice` and `Quot.sound`. An unfinished proof would show up here. It also stops at a file
-   that is not part of the proof,
+3. gives every declaration of this proof to the kernel of Lean once more, because a file can switch that
+   check off. The packages are trusted. Only the three usual axioms of Lean are allowed: `propext`,
+   `Classical.choice` and `Quot.sound`. An unfinished proof would show up here,
+4. lists the axioms behind each main theorem, and stops at a file that is not part of the proof,
 5. compares the rule in Lean with the rule of this checkout.
 
-After that, this is enough to check a changed proof:
+Later runs take a few minutes, because the packages are already built. While you change a proof, this shows
+its errors. It does not replace the script:
 
 ```bash
 export PATH="$PWD/.tools/bin:$PATH"
-lake build Arci arci_rule && lake env lean Audit.lean
+lake build Arci arci_rule
 ```
 
 **Versions:** [Lean 4.19.0](lean-toolchain) and

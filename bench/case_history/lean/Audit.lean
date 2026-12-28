@@ -16,11 +16,14 @@ run_cmd do
       modules := modules.push mod
       for decl in data.constants do
         let n := decl.name
+        -- The compiled program has to run what the theorems are about.
+        if isExtern env n || (Compiler.getImplementedBy? env n).isSome then
+          throwError "Disallowed implementation override {n}"
         -- Compiler stages and specialized code are distinct from source declarations.
         if (privateToUserName n).isInternal then continue
-        if decl.isAxiom || decl.isUnsafe || decl.isPartial || isExtern env n ||
-            (Compiler.getImplementedBy? env n).isSome then
-          throwError "Disallowed declaration or implementation override {n}"
+        -- Lean stores a partial function as an opaque constant.
+        if decl.isAxiom || decl.isUnsafe || decl.isPartial || decl matches .opaqueInfo _ then
+          throwError "Disallowed declaration {n}"
         names := names.push n
   for n in [`Arci.case_history, `Arci.known_while_open, `Arci.known_history,
       `Arci.coin_for_each_case, `Arci.OneCoin.one_coin_for_all_cases, `Arci.run, `main] do

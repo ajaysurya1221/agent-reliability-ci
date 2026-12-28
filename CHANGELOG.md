@@ -14,11 +14,13 @@
     the margin and up to 40 rounds, it gave the right verdict in 94.5% of the campaigns, after 39
     launches on average. The standard rule gave it in 81.7%, after 44. In clear cases the standard rule
     is quicker.
-  - **What can go wrong:** it waits with a verdict if whole launches go up and down together. So a
-    service with short bad moments, or one launch that fails completely, leads to a wrong verdict less
-    often than with the standard rule. That is no guarantee. With rare outages, bad times that last for
-    several launches or a slow drift, wrong verdicts can be much more frequent than the limit of 2.5%,
-    with both rules.
+  - **What can go wrong:** it waits with a verdict if whole launches go up and down together. So one
+    launch that fails completely, or launches with good and bad moments of their own, lead to a wrong
+    verdict less often than with the standard rule. That is no guarantee. With rare outages, bad
+    times that last for several launches or a slow drift, wrong verdicts can be much more frequent
+    than the limit of 2.5%, with both rules. If a service is down for both versions in some rounds
+    and that counts as fails, a wrong PASS can be more frequent than with the standard rule: 29%
+    against 5.4% in a made-up example.
   - **The proof is checked by a computer:** [a Lean 4
     project](bench/case_history/lean/README.md) proves the limit of 2.5% for the rule as written, with
     all its rounding, under the conditions of the contract. The Python program was compared with the

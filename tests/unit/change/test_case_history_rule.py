@@ -1197,6 +1197,7 @@ def test_the_conditions_name_what_is_not_covered() -> None:
         "a few bad launches that hit one version again and again",
         "down only while the new version runs looks like a loss",
         "down for the old version or for both, it hides a loss",
+        "a wrong PASS can be much more frequent too, and waiting may not stop it",
         "moves across the margin during the campaign",
         "another campaign on the same tasks",
     ):

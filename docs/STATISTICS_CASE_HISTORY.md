@@ -256,7 +256,7 @@ then a verdict comes that would not have come with the lost result. The limit co
 **Checked by a computer.** The [folder with the Lean proof](../bench/case_history/lean/README.md) has the
 same argument in Lean 4, a language in which a computer checks every step. Its theorem is about the rule
 as written under [Arithmetic](#arithmetic), with each rounding, lost pairs, waiting and the order of the
-verdicts. It does not cover the Python program itself. That was compared with the rule in Lean on 12,000
+verdicts. It does not cover the Python program itself. That was compared with the rule in Lean on 12,004
 made-up campaigns, and every balance and every verdict was the same. And no proof can tell whether your
 launches meet the conditions.
 
@@ -360,15 +360,16 @@ the same test, there are 100 cases, 6 rounds and a margin of 5 points. The new v
 more than the old one. But each round has a chance of 15% that the service is down, and then both
 versions fail all 100 cases. The mean loss is 5.1 points with these rounds counted in, so PASS is wrong.
 It came in 11.8% of the campaigns, and in 4.0% with the standard rule. With 40 rounds it was 29% against
-5.5%, in a simulation of 10,000 campaigns that is not in the repository.
+5.4%. The 29% is from a simulation of 10,000 campaigns that is not in the repository.
 
 Waiting does not stop this. In the first half of a campaign, the rule sees that both versions go up and
 down. After that, it looks only at the difference between the two launches of a round. That changes here
 from 6 cases to 0. But the outage makes every case look as if it varies a lot, so the rule expects such
 changes and does not wait.
 
-So if a service was down, [label the results as errors](recipes/verdict.md#if-the-judge-can-break) and
-not as fails. Then the campaign usually ends with ERROR, which is better than a wrong PASS.
+So if a service was down, [record the results as errors](recipes/verdict.md#if-the-judge-can-break) and
+not as fails, also if it is the service that your agent calls. Then the campaign usually ends with
+ERROR, which is better than a wrong PASS.
 
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
@@ -388,7 +389,7 @@ says below the verdict if tasks in the list had errored pairs. PASS and BLOCK do
 Also not covered:
 
 - A service that fails only while one version runs. For the new version that looks like a loss, and for
-  the old one like a gain. No rule can tell the two apart.
+  the old one like a gain. No rule can tell such an outage from a real loss or gain.
 - Any other change that moves the mean loss from one side of the margin to the other during the
   campaign.
 - Another campaign on the same cases after a look at the first one.

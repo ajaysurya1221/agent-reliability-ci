@@ -71,18 +71,18 @@ def install_lean() -> None:
 
 def checkout(directory: Path, url: str, commit: str, tag: str | None = None) -> None:
     """Fetch one commit into an empty folder, or check that it is there without changes."""
-    git = ("git", "-C", directory)
-    if not directory.exists() or not any(directory.iterdir()):
-        directory.mkdir(parents=True, exist_ok=True)
-        command("git", "init", "-q", directory)
-    if not (directory / ".git").exists():
+    # With its own .git named, a broken folder never leads Git to the repository around it.
+    git = ("git", f"--git-dir={directory / '.git'}", f"--work-tree={directory}")
+    files = {path.name for path in directory.iterdir()} if directory.exists() else set[str]()
+    if files and ".git" not in files:
         raise SystemExit(f"{directory} is not a Git checkout")
-    # Without a commit, this is a new folder or a download that broke off.
-    if subprocess.run(
-        [*git, "rev-parse", "--verify", "-q", "HEAD"], stdout=subprocess.DEVNULL
-    ).returncode:
-        if any(path.name != ".git" for path in directory.iterdir()):
+    head = [*git, "rev-parse", "--verify", "-q", "HEAD"]
+    if not files or subprocess.run(head, capture_output=True).returncode:
+        if files - {".git"}:
             raise SystemExit(f"{directory} is incomplete: delete it and run this again")
+        # A new folder, or a download that broke off. Git may have left a lock, so start again.
+        shutil.rmtree(directory, ignore_errors=True)
+        command("git", "init", "-q", directory)
         print(f"Fetching {directory.name} at {commit}", flush=True)
         command(*git, "config", "remote.origin.url", url)
         spec = f"refs/tags/{tag}:refs/tags/{tag}" if tag else commit
@@ -104,13 +104,14 @@ def packages() -> None:
         tag = package["inputRev"] if name == "proofwidgets" else None
         checkout(ROOT / manifest["packagesDir"] / name, package["url"], commit, tag)
         print(f"{name} {commit}", flush=True)
+    archive = ROOT / manifest["packagesDir"] / "proofwidgets/.lake/ProofWidgets4.tar.gz"
+    if archive.exists() and digest(archive) != WIDGETS_SHA256:
+        archive.unlink()  # a download that broke off
     # Lake fetches the archive and unpacks it. Nothing has used it before this check. Lake does not
     # notice if it was stopped while it unpacked, so the checked archive is unpacked here once more.
     subprocess.run([TOOLS / "bin" / "lake", "build", "proofwidgets:release"], cwd=ROOT, check=True)
-    archive = ROOT / manifest["packagesDir"] / "proofwidgets/.lake/ProofWidgets4.tar.gz"
     if digest(archive) != WIDGETS_SHA256:
-        archive.unlink()
-        raise SystemExit(f"{archive} did not have the pinned SHA-256. Run this again to fetch it.")
+        raise SystemExit(f"{archive} does not have the pinned SHA-256")
     unpacked = archive.parent / "build"
     shutil.rmtree(unpacked, ignore_errors=True)
     unpacked.mkdir()
