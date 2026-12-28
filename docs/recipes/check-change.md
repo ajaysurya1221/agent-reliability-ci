@@ -1117,11 +1117,14 @@ verdict came, and in brackets the average number of launches:
   rounds, PASS then came in 0.86% of the replays on average and BLOCK in 1.16%. The standard rule had
   0.38% and 0.40%, so this rule uses more of the allowed 2.5%. In a longer run, which is not in the
   repository, two comparisons were a little above the limit for BLOCK, with 3.0% and 2.7%. In the saved
-  launches, some tasks failed together. The limit is only proven if each task fails on its own.
+  launches, some tasks failed together. The limit is only proven if they do not, apart from moments that
+  hit both versions alike and leave the loss on the same side of the margin.
 
-The limit of 2.5% has a proof, with conditions. ARCI prints them after each verdict. When they do not
-hold, wrong verdicts can be much more frequent. The next numbers show some such cases, again with the
-margin at the real loss and up to 40 rounds, if nothing else is said:
+The limit of 2.5% has a proof, with conditions. A computer has checked [the
+proof](../../bench/case_history/lean/README.md) step by step. It cannot check whether your launches meet
+the conditions. ARCI prints them after each verdict. When they do not hold, wrong verdicts can be much
+more frequent. The next numbers show some such cases, again with the margin at the real loss and up to 40
+rounds, if nothing else is said:
 
 - **Launches with good and bad moments.** Here many tasks of a launch go right or wrong together. If
   every launch had a new moment, each wrong verdict came in at most 4% of the campaigns. With the
@@ -1137,6 +1140,11 @@ margin at the real loss and up to 40 rounds, if nothing else is said:
   if it happens to the new one, a wrong BLOCK. With the bad launch in the first 20 rounds, that came in
   at most 0.08% of the campaigns, and in 73% with the standard rule. The price: if nothing had changed and one launch of the
   new version failed completely, half of the campaigns ended without a verdict.
+- **A service that is down for both versions.** Such a round shows no loss, so it helps PASS. In a
+  made-up example with 100 tasks and 6 rounds, the new version always lost 6 tasks, and in each round
+  both versions failed everything with a chance of 15%. With a margin of 5 points PASS is still wrong,
+  but it came in 11.8% of the campaigns, and in 4.0% with the standard rule. So if a service was down,
+  let your command write errors and not fails. Then the campaign usually ends with ERROR.
 - **One launch that failed in part.** This is not caught so well. Here about a fifth of the tasks failed
   in one of the first 20 rounds. The result depends on the answers. On the answers of the table above,
   this rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new version)

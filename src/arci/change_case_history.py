@@ -532,7 +532,7 @@ def assumptions() -> str:
             "tasks, given the earlier rounds. The old and the new result of one task may depend on "
             "each other.",
             "The mean loss must be on the same side of the margin in every round. "
-            "Single tasks may change.",
+            "Single tasks may change. So it must not matter which version runs first.",
             "Under these conditions, a wrong PASS has probability at most 2.5%, and a wrong BLOCK "
             "has probability at most 2.5%.",
             "Warning: this limit needs independent tasks. If whole launches have good and bad "
@@ -545,7 +545,8 @@ def assumptions() -> str:
             "Not covered: a bad time that lasts for several rounds, a slow drift, and a few bad "
             "launches that hit one version again and again. Then wrong verdicts can be much more "
             "frequent than 2.5%. A service that fails only while the new version runs looks like "
-            "a loss.",
+            "a loss. A service that is down for both versions hides a loss, which helps PASS. "
+            "Label such results as errors.",
             "Also not covered: a mean loss that moves across the margin during the campaign, and "
             "another campaign on the same tasks after a look at the first one.",
         )

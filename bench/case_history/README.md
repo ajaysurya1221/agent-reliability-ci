@@ -3,7 +3,8 @@
 `arci check-change --rule case-history` is an opt-in and experimental rule. It is made for losses close
 to the margin. [Its contract](../../docs/STATISTICS_CASE_HISTORY.md) says how it decides. This folder
 plays it many times and compares it with the standard rule. It uses the same module as ARCI itself, and
-it needs no network and no key.
+it needs no network and no key. The [folder `lean`](lean/README.md) has the proof of the error limit,
+checked by a computer.
 
 ```bash
 python -m bench.case_history.replay --runs 150

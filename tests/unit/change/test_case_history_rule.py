@@ -1186,6 +1186,7 @@ def test_the_conditions_name_what_is_not_covered() -> None:
         "the result of one task must not depend on the results of the other tasks, given the "
         "earlier rounds",
         "same side of the margin in every round",
+        "it must not matter which version runs first",
         "at most 2.5%",
         "this limit needs independent tasks",
         "If whole launches have good and bad moments of their own",
@@ -1196,6 +1197,7 @@ def test_the_conditions_name_what_is_not_covered() -> None:
         "a slow drift",
         "a few bad launches that hit one version again and again",
         "fails only while the new version runs looks like a loss",
+        "down for both versions hides a loss",
         "moves across the margin during the campaign",
         "another campaign on the same tasks",
     ):

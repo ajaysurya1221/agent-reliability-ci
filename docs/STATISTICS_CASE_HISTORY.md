@@ -54,21 +54,21 @@ simulations that are named below. They are for at most 40 rounds.
   PASS and one for BLOCK, with at most 3.1%. That is within the noise of a single row.
 - **Two rows are a little above the limit for BLOCK.** A longer run with another program, not in the
   repository, played each row 100,000 times. In these two, a wrong BLOCK came in 3.0% and in 2.7% of the
-  campaigns. In the saved launches, some cases failed together. The limit is only proven if each case
-  fails on its own.
+  campaigns. In the saved launches, some cases failed together. The limit is only proven if, given the
+  past, each case fails on its own.
 - **It is weaker with few rounds.** With 6 to 10 rounds, the standard rule can find a clear loss more
   often. We saw that in tries that are not in the repository.
 
-If cases fail together, the limit of 2.5% has no proof. [What is not covered](#what-is-not-covered) says
-what the replays show then.
+If many cases of one launch fail together, the limit of 2.5% has no proof. [What is not
+covered](#what-is-not-covered) says what the replays show then.
 
 ## Notation
 
 - Cases are `i = 1..N`. Rounds are `r = 1..K`, and `K` is from 6 to 40. In each round both versions
   answer every case once. A result is 1 (pass) or 0 (fail).
 - `d_i` is the new result minus the old one: -1 (a loss), 0 (a tie) or +1 (a gain).
-- The **loss** of a round is minus the mean of `E[d_i]` over the `N` cases, given everything in earlier
-  rounds.
+- The **loss** of a round is minus the mean of `E[d_i]` over the `N` cases, given [the
+  past](#why-the-error-limit-holds) of that round.
 - The **margin** is `m = a/b`, with `0 < m < 1`.
 - `s` is +1 for the PASS side and -1 for the BLOCK side. Each side is computed on its own.
 - `t` is the number of complete rounds before the current one, and `L = K - t` the number of rounds that
@@ -188,18 +188,34 @@ needs a lead above 0, and the leads of the two sides add up to minus twice the n
 
 **Conditions.**
 
-- **A1.** Within a round, given the earlier ones, the pairs of all cases are independent all together,
-  not only two by two. The old and the new result of one case may depend on each other.
-- **A2.** The mean loss is on the same side of the margin in every round. Single cases may change.
+- **A1.** Given the past, the pairs of all cases of a round are independent all together, not only two
+  by two. The old and the new result of one case may depend on each other.
+- **A2.** Given the past, the mean loss is on the same side of the margin, in every round and for every
+  past. A loss of exactly the margin counts for both sides. Single cases may change.
 - **A3.** The cases, the margin, `K` and the rule are fixed before the first evaluated launch, rounds
   are whole, and the answers are fresh in every round.
 
 A1 and A2 are about the results of all pairs, also of those that got lost. For a lost pair we mean the
 result that it would have had. The results themselves may decide which pairs get lost.
 
+**The past** of a round is all that the rule has seen in the earlier rounds: the results, and which
+pairs were lost. A1 and A2 have to hold for every past that can happen before there is a verdict. You may
+add more to the past, also something that nobody sees, such as the state of a service in this round. But
+then add it for A1 and A2 alike.
+
+So a good or bad moment is no problem in itself, if it covers both launches of a round. Add it to the
+past. If the cases are independent in each such moment, and the mean loss stays on the same side of the
+margin in each of them, the limit holds. But a moment in which both versions fail every case has no loss.
+If the real loss is above the margin otherwise, A2 does not hold then, and a wrong PASS can come far more
+often than in 2.5% of the campaigns. [What is not covered](#what-is-not-covered) has an example.
+
+**Which version runs first** must not move the mean loss across the margin, because A2 is about the loss
+of each round in the order that it had. ARCI takes the order of each round from the digest of the rule.
+That works like the toss of a coin, but it only makes things even on average, not in every round. There
+is an example for this too.
+
 **One round.** Take one account of one side, and let the claim of that side be false. So `s (mean E[d_i]
-+ m) <= 0`. Given the earlier rounds, `q` and every `c_i` are fixed numbers. The mean of `E[F_i]` over
-the cases is
++ m) <= 0`. Given the past, `q` and every `c_i` are fixed numbers. The mean of `E[F_i]` over the cases is
 
 ```text
 1 + s q (mean E[d_i] + m - mean c_i)  =  1 + s q (mean E[d_i] + m)  <=  1
@@ -210,12 +226,16 @@ independent, so the expected value of their product is the product of their expe
 most the mean of the expected values to the power `N` (the geometric mean is at most the arithmetic
 mean), and so at most 1.
 
-It does not matter how `q` was chosen from the earlier rounds, or which numbers it was rounded to.
-Rounding an account down can only make it smaller.
+It does not matter how `q` was chosen from the earlier rounds, or which numbers it was rounded to, as
+long as it is not negative and no factor can fall below 0. Rounding an account down can only make it
+smaller.
 
-**All rounds.** So each account is at most a nonnegative supermartingale that starts at 1, and so is the
-wealth. By Ville's inequality, the chance that the wealth ever reaches 40 is at most 1/40 = 2.5%. This
-holds for each side, for every round end and for every way to stop early.
+**All rounds.** If you added something to the past, take the average over it. Then the expected product
+is still at most 1, given only what the rule has seen. So you need not carry what you added from one
+round to the next. Given what the rule has seen, each account is at most a nonnegative supermartingale
+that starts at 1, as long as there is no verdict, and so is the wealth. By Ville's inequality, the
+chance that the wealth ever reaches 40 is at most 1/40 = 2.5%. This holds for each side, for every round
+end and for every way to stop early.
 
 **Waiting** takes verdicts away or gives them later. A side can only get a verdict if its own wealth has
 reached 40. So its limit stays 2.5%, whatever the rule for waiting is. But waiting can change which side
@@ -224,13 +244,21 @@ gets the verdict. If a side has to wait until its lead is gone, the other one ca
 The two limits add up: at a loss of exactly the margin both verdicts are wrong, and the chance of either
 one is at most 5%.
 
-**Errored pairs.** Go round by round. Given the earlier rounds, `q` and the centres are fixed. The
-factor with the worst pair is at most the factor with the lost result. So the expected product of the
-factors that we use is at most 1 as well, and the wealth that we see is itself such a supermartingale.
+**Errored pairs.** Go round by round. Given the past, `q` and the centres are fixed. The factor with the
+worst pair is at most the factor with the lost result, whatever that was and whatever made it get lost.
+So the expected product of the factors that we use is at most 1 as well, and the wealth that we see is
+itself such a supermartingale.
 
 So in its own round, an errored pair never gives a side a higher wealth than the lost result would have
 given. But the spread of the launches and the later bets change with it too. It can even end a wait, and
 then a verdict comes that would not have come with the lost result. The limit covers this.
+
+**Checked by a computer.** The [folder with the Lean proof](../bench/case_history/lean/README.md) has the
+same argument in Lean 4, a language in which a computer checks every step. Its theorem is about the rule
+as written under [Arithmetic](#arithmetic), with each rounding, lost pairs, waiting and the order of the
+verdicts. It does not cover the Python program itself. That was compared with the rule in Lean on 12,000
+made-up campaigns, and every balance and every verdict was the same. And no proof can tell whether your
+launches meet the conditions.
 
 ## Where the ideas come from
 
@@ -269,8 +297,9 @@ rounds and a margin of exactly the real loss, so both verdicts are wrong. The ot
 The standard rule needs independent cases too, and it does not wait.
 
 **Cases that fail together.** If a service has a bad minute, many cases of one launch can go wrong at
-once. Then A1 does not hold, and the limit of 2.5% has no proof. Waiting helps against some of this, but
-it is no guarantee:
+once. Then A1 does not hold. If you add the bad minute to the past, A1 can hold, but the loss of that
+round moves, and A2 can fail. Either way, the limit of 2.5% has no proof. Waiting helps against some of
+this, but it is no guarantee:
 
 - **Every launch has a new good or bad moment.** Up to 3.7% of the campaigns ended with a wrong PASS and
   up to 3.0% with a wrong BLOCK. The standard rule had up to 44.7% and 47.5%.
@@ -314,6 +343,25 @@ gave no wrong verdict:
   are independent, but not all together. With 16 rounds and a margin of exactly the real loss, each wrong
   verdict came in 5.6% of the campaigns. So a check of the cases two by two does not show that the limit
   holds.
+
+**A moment that hits only one launch of a round.** Which version it hits depends on the order of the two
+launches. That is even on average, but the loss of the single rounds moves. In a third made-up example,
+which the same test counts, there are 40 cases, 6 rounds and a margin of 5 points. The old version passes
+all cases and the new one all but two, so the real loss is exactly the margin. From round 2 on, the
+service has a bad minute during the first launch of each round, and then 24 other cases fail too. Only
+the order of these five rounds matters. PASS came in 1 of the 32 orders and BLOCK in 1 of 32. That is
+3.1% each, above the limit. With the standard rule, each came in half of the orders. Here the 24 cases go
+right or wrong together, so A1 does not hold. If you add the order to the past, A1 holds, but then the
+loss of a round is 65 or -55 points, and A2 does not hold.
+
+**A service that is down for both versions.** Such a round shows no loss at all. In a fourth example of
+the same test, there are 100 cases, 6 rounds and a margin of 5 points. The new version always fails 6
+cases more than the old one. In each round, both versions fail every case with a chance of 15%. The mean
+loss is 5.1 points with these rounds counted in, so PASS is wrong. It came in 11.8% of the campaigns, and
+in 4.0% with the standard rule. Waiting does not stop this. From the middle of the campaign on, it looks
+only at the difference between the two launches of a round, and that hardly changes here. So if a service
+was down, label the results as errors and not as fails. Then the campaign usually ends with ERROR, which
+is better than a wrong PASS.
 
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
