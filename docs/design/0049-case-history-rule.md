@@ -86,9 +86,11 @@ So they show nothing about launches that go up or down as a whole.
 The rule was already finished. We recorded 40 rounds of eight versions of miro-mcp-server with its own
 106 cases and `claude-haiku-5-5`, and [the plan](../../bench/case_history/miro/PLAN.md) was written
 before the first call. With both launches of a round drawn together, the right verdict came in 85.3% and
-98.9% at 2 and 3 points, and in 36.4% and 75.4% with the standard rule. With the margin at the real
-loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0.29% and 0.58% with the
-standard rule ([all tables](../../bench/case_history/miro/TABLES.md)).
+98.9% at 2 and 3 points, and in 36.4% and 75.4% with the standard rule. Most of these pairs are versions
+that do not follow each other. For the three real changes among them, it was 97% against 92% at 3
+points, and 85% against 51% at 2. With the margin at the real loss, a wrong PASS came in 1.34% and a
+wrong BLOCK in 1.41% on average, and in 0.29% and 0.58% with the standard rule ([all
+tables](../../bench/case_history/miro/TABLES.md)).
 
 By the plan, the rule is within its limit there and it helps. But we could not see that these launches
 go up and down as a whole, so this check says nothing about such times. That meets the condition only in
@@ -168,7 +170,10 @@ The limit of 2.5% needs independent cases, and waiting does not replace that. Th
 - **New moments in every launch.** Up to 3.7% wrong PASS and up to 3.0% wrong BLOCK. The 3.7% is for
   moments of the new version alone, with 80 cases that all vary.
 - **Moments that last** for many launches. Waiting hardly helps: 15.4% to 28.1% for each wrong verdict.
-  Without waiting it was 18.8% to 44.3%, and with the standard rule 17.9% to 40.6%.
+  Without waiting it was 18.8% to 44.3%, and with the standard rule 17.9% to 40.6%. With weaker ones,
+  only this rule was over the limit. In a simulation that is not in the repository, all launches of
+  about 10 rounds in a row were better or worse together, typically by about 3 points. Each wrong
+  verdict came in about 4% of the campaigns, and in about 1% with the standard rule.
 - **Rare outages of one version.** Each launch of the new version had a chance of 1 in 10 to be a bad
   one, with about 40% of its right answers lost. A wrong PASS came in 20.86% of the campaigns on average
   and in 44.3% for the highest row. The standard rule had 31.11% and 59.0%, and also 25.92% wrong BLOCKs

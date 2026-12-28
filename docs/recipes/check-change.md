@@ -1105,7 +1105,7 @@ verdict came, and in brackets the average number of launches:
   tasks do not depend on each other. So this shows nothing about launches that go up or down as a whole.
 - **Whole launches of another project,** which we recorded after the rule was finished: eight versions
   of a server with tools, 106 tasks and 40 rounds. At 3 points, the right verdict came in 98.9% against
-  75.4% for the standard rule, after 37 and 42 launches on average. At 2 points it was 85.3% against
+  75.4% for the standard rule, after 37 and 43 launches on average. At 2 points it was 85.3% against
   36.4%. Most of these pairs are versions that do not follow each other. For the three real changes
   among them, it was 97% against 92% at 3 points, and 85% against 51% at 2. With the margin at the real
   loss, each wrong verdict came in at most 1.5% of the replays on average. These launches hardly went up

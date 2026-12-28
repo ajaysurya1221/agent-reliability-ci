@@ -104,7 +104,7 @@ All numbers are for at most 40 rounds.
 - **On whole launches of another project, it decides far more often.** With both launches of a round
   drawn together and the margin 2 points away, the right verdict came in 85.3% of the campaigns, after
   56 launches on average. The standard rule had 36.4%, after 66. At 3 points it was 98.9% against 75.4%,
-  after 37 and 42 launches. If each launch is drawn on its own, the numbers are nearly the same. The
+  after 37 and 43 launches. If each launch is drawn on its own, the numbers are nearly the same. The
   lead does not come from one version: without any one of the eight, it is still at least 46 points at 2
   points. But it depends on the versions. Most of the pairs are versions that do not follow each other.
   For the three real changes that we could play, the right verdict came in 85% against 51% at 2 points,

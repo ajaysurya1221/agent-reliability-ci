@@ -22,8 +22,9 @@
   - **Why it is experimental:** these replays use the answers with which the rule was chosen. On other
     answers from the same study it was 91.1% against 71.0%. On [whole launches of another
     project](bench/case_history/miro/TABLES.md), recorded after the rule was finished, it was 98.9%
-    against 75.4%. But those launches hardly went up and down together. So it is still open what the
-    rule does if real launches do that strongly.
+    against 75.4%, and 97% against 92% for the three real changes among them. But those launches hardly
+    went up and down together. So it is still open what the rule does if real launches do that strongly,
+    and ARCI does not recommend the rule yet.
 
 ## v3.14.0 (2026-12-27)
 

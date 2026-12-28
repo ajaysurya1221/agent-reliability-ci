@@ -1,8 +1,8 @@
 # Statistical contract for the check-change rule with case history
 
 **Status: opt-in and experimental.** This rule is selected only by `--rule case-history`. Without it,
-`arci check-change` behaves as before, and the rule is never a default. The design record is
-[0049](design/0049-case-history-rule.md).
+`arci check-change` behaves as before, and the rule is never a default. ARCI does not recommend it yet.
+The design record is [0049](design/0049-case-history-rule.md).
 
 The rule asks the same question as the standard one: is the mean loss below or above one margin? It is
 made for losses that are a few points away from the margin. It does three things:
@@ -34,11 +34,13 @@ simulations that are named below. They are for at most 40 rounds.
   99.0% against 65.4% for two models. In these launches, the cases do not depend on each other.
 - **It does so on whole launches of another project.** There, 40 launches of each of eight versions
   answered 106 cases. The right verdict came in 98.9% against 75.4% at 3 points, and in 85.3% against
-  36.4% at 2 points. With the margin at the real loss, a wrong PASS came in 1.34% and a wrong BLOCK in
-  1.41% on average, and in 0.29% and 0.58% with the standard rule. In a longer run that is not in the
-  repository, one pair was a little above the limit, with a wrong PASS in 2.6% of the campaigns. With 5
-  rounds in a row, the highest one had a wrong BLOCK in 3.2%. These launches hardly went up and down
-  together. So it is still open what the rule does if real launches do that strongly.
+  36.4% at 2 points. Most of these pairs are versions that do not follow each other. For the three real
+  changes among them, it was 97% against 92% at 3 points, and 85% against 51% at 2. With the margin at
+  the real loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0.29% and
+  0.58% with the standard rule. In a longer run that is not in the repository, one pair was a little
+  above the limit, with a wrong PASS in 2.6% of the campaigns. With 5 rounds in a row, the highest one
+  had a wrong BLOCK in 3.2%. These launches hardly went up and down together. So it is still open what
+  the rule does if real launches do that strongly.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
   with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
   launches on average and the standard rule 8.3. If nothing had changed and the margin was 5 points, it
