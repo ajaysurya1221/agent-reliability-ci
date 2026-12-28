@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from fractions import Fraction
@@ -57,21 +57,30 @@ CHANGES = {
 RUNS, HARD_RUNS = 100, 400  # campaigns for each setting of table 1 and for each row of table 2
 SHUFFLES = 10_000
 BLOCK = 5  # rounds in a row
-LIMIT = 0.025
+LIMIT = Fraction(1, 40)
 ENOUGH = 10  # pairs in table 2
-T39 = 2.0227  # for a 95% interval from 40 launches of each version
 WAYS = ("rounds", "apart", "blocks")
 
 Grades = dict[str, str]
 Data = dict[str, Grades]  # for each version, oldest first: one letter for each round, by case
 Pair = tuple[str, str]  # an older and a newer version
 PlayAll = Callable[[Sequence[Cell]], list[Ends]]
+Missing = dict[str, tuple[int, int]]  # answers of each version that never came, or had no tool
 
 
 def read(path: Path) -> Data:
     with path.open(encoding="utf-8", newline="") as lines:
         rows = list(csv.DictReader(lines))
     return {name: {row["case"]: row[name] for row in rows} for name in rows[0] if name != "case"}
+
+
+def read_missing(path: Path) -> Missing:
+    found: Missing = {}
+    with path.open(encoding="utf-8", newline="") as lines:
+        for row in csv.DictReader(lines):
+            never, none = found.get(row["version"], (0, 0))
+            found[row["version"]] = never + int(row["never came"]), none + int(row["no tool"])
+    return found
 
 
 def per_launch(grades: Grades) -> list[int]:
@@ -139,12 +148,17 @@ def campaigns(data: Data, play_all: PlayAll) -> Played:
     return list(zip(settings, play_all(cells), strict=True))
 
 
-def by_pair(played: Played, number: Callable[[Setting, Ends], float]) -> dict[Pair, float]:
+def average(values: Collection[int | Fraction]) -> Fraction:
+    """Exact, because a mean of exactly 2.5% is still allowed."""
+    return Fraction(sum(values), len(values)) if values else Fraction(0)
+
+
+def by_pair(played: Played, number: Callable[[Setting, Ends], Fraction]) -> dict[Pair, Fraction]:
     """The mean over the settings of each pair."""
-    found: dict[Pair, list[float]] = {}
+    found: dict[Pair, list[Fraction]] = {}
     for setting, ends in played:
         found.setdefault(setting.pair, []).append(number(setting, ends))
-    return {pair: fmean(values) for pair, values in found.items()}
+    return {pair: average(values) for pair, values in found.items()}
 
 
 def at(played: Played, way: str, distance: int, right: Sequence[str] = ("PASS", "BLOCK")) -> Played:
@@ -155,12 +169,12 @@ def at(played: Played, way: str, distance: int, right: Sequence[str] = ("PASS", 
     ]
 
 
-def right_share(rule: str, played: Played) -> dict[Pair, float]:
-    return by_pair(played, lambda s, ends: fmean(said(ends[rule], s.right)))
+def right_share(rule: str, played: Played) -> dict[Pair, Fraction]:
+    return by_pair(played, lambda s, ends: average(said(ends[rule], s.right)))
 
 
-def wrong_share(rule: str, verdict: str, played: Played) -> dict[Pair, float]:
-    return by_pair(played, lambda _, ends: fmean(said(ends[rule], verdict)))
+def wrong_share(rule: str, verdict: str, played: Played) -> dict[Pair, Fraction]:
+    return by_pair(played, lambda _, ends: average(said(ends[rule], verdict)))
 
 
 # ---- the tables --------------------------------------------------------------------------------
@@ -184,7 +198,7 @@ def right_table(played: Played) -> list[str]:
                 shown: list[str] = []
                 for rule in RULES:
                     share = right_share(rule, found).values()
-                    cost = by_pair(found, lambda _, e, r=rule: fmean(launches(e[r]))).values()
+                    cost = by_pair(found, lambda _, e, r=rule: average(launches(e[r]))).values()
                     shown.append(f"{fmean(share):.1%} ({fmean(cost):.1f})")
                 pairs = len({s.pair for s, _ in found})
                 lines.append(f"| {way} | {what} | {pairs} | {' | '.join(shown)} |")
@@ -208,7 +222,10 @@ def wrong_table(played: Played) -> list[str]:
                 each = wrong_share(rule, verdict, found)
                 if each:
                     share, pair = max((share, pair) for pair, share in each.items())
-                    shown += [f"{fmean(each.values()):.2%}", f"{share:.1%} ({' and '.join(pair)})"]
+                    shown += [
+                        f"{fmean(each.values()):.2%}",
+                        f"{float(share):.1%} ({' and '.join(pair)})",
+                    ]
             if shown:
                 pairs = len({s.pair for s, _ in found})
                 lines.append(f"| {way} | {rule} | {pairs} | {' | '.join(shown)} |")
@@ -223,9 +240,12 @@ def wrong_table(played: Played) -> list[str]:
 
 def interval(run: Run) -> Loss:
     """As in the study of 21 changes: two separate samples with one number for each launch."""
+    z, free = 1.959964, len(run.rounds(run.old)) - 1
+    # Close to the exact value of Student's t. For 40 launches it is 2.0227.
+    t = z + (z**3 + z) / (4 * free) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * free**2)
     old, new = ([percent(launch) for launch in run.rounds(side)] for side in (run.old, run.new))
     mean = fmean(old) - fmean(new)
-    half = T39 * math.sqrt(stdev(old) ** 2 / len(old) + stdev(new) ** 2 / len(new))
+    half = t * math.sqrt(stdev(old) ** 2 / len(old) + stdev(new) ** 2 / len(new))
     return Loss(mean, mean - half, mean + half)
 
 
@@ -271,7 +291,12 @@ def part(run: Run, wanted: slice) -> Run:
     return Run(old, new)
 
 
+def short_name(rule: str, rounds: int) -> str:
+    return f"{rule.split(',')[0]}, {rounds} rounds"
+
+
 def order_table(data: Data) -> list[str]:
+    rounds = len(per_launch(next(iter(data.values()))))
     lines = [
         "| Margin | Rule | Rows | PASS | BLOCK | No verdict | Launches on average |",
         "|---:|---|---:|---:|---:|---:|---:|",
@@ -282,14 +307,16 @@ def order_table(data: Data) -> list[str]:
             each = [one[rule] for one in found]
             counts = [sum(said(each, verdict)) for verdict in ("PASS", "BLOCK", NONE)]
             lines.append(
-                f"| {points} points | {rule} | {len(each)} | {' | '.join(map(str, counts))} | "
-                f"{fmean(launches(each)):.1f} |"
+                f"| {points} points | {short_name(rule, rounds)} | {len(each)} | "
+                f"{' | '.join(map(str, counts))} | {fmean(launches(each)):.1f} |"
             )
     return lines
 
 
 def halves_table(data: Data) -> list[str]:
     """The verdicts of one half of the rounds against the loss in the other half."""
+    if len(per_launch(next(iter(data.values())))) < ROUNDS:
+        return ["The look at the two halves needs all 40 rounds, so it is missing here."]
     lines = [
         "| Margin | Rule | Campaigns | The other half agrees | It does not | No verdict |",
         "|---:|---|---:|---:|---:|---:|",
@@ -300,12 +327,14 @@ def halves_table(data: Data) -> list[str]:
         for run in rows(data):
             first, second = part(run, slice(None, SHORT)), part(run, slice(SHORT, None))
             for here, there in ((first, second), (second, first)):
-                truth = "PASS" if exact_loss(there) < margin else "BLOCK"
+                loss = exact_loss(there)
+                # If the loss is exactly the margin, both verdicts are wrong.
+                truth = "PASS" if loss < margin else "BLOCK" if loss > margin else ""
                 for rule, (verdict, _) in ends(here, margin, in_order(here)).items():
                     counts[rule][2 if verdict == NONE else verdict != truth] += 1
         for rule, each in counts.items():
             lines.append(
-                f"| {points} points | {rule.replace('40', '20')} | {sum(each)} | "
+                f"| {points} points | {short_name(rule, SHORT)} | {sum(each)} | "
                 f"{' | '.join(map(str, each))} |"
             )
     return lines
@@ -383,11 +412,12 @@ def lasting_test(data: Data) -> float:
 TESTS = {"as a whole": whole_test, "shared": shared_test, "lasting": lasting_test}
 
 
-def launches_table(data: Data) -> list[str]:
+def launches_table(data: Data, missing: Missing | None = None) -> list[str]:
+    more = " Never came | Without a tool |" if missing else ""
     lines = [
         "| Version | Right on average | Lowest launch | Highest | Always right | Never | Changing "
-        "| Spread |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        f"| Spread |{more}",
+        f"|---|---:|---:|---:|---:|---:|---:|---:|{'---:|---:|' if missing else ''}",
     ]
     for name, grades in data.items():
         run = Run(grades, grades)
@@ -396,10 +426,19 @@ def launches_table(data: Data) -> list[str]:
         lines.append(
             f"| `{name}` | {fmean(each):.1f}% | {min(each):.1f}% | {max(each):.1f}% | {always} | "
             f"{never} | {len(grades) - always - never} | {spread(run, grades):.2f} |"
+            + (f" {missing[name][0]} | {missing[name][1]} |" if missing else "")
         )
     return [
         *lines,
         "",
+        *(
+            [
+                "Always right, never right and changing are numbers of cases. The last two columns "
+                "are numbers of answers, and both count as fails."
+            ]
+            if missing
+            else []
+        ),
         "A spread of 1 is what cases on their own would give. A higher number means that cases of "
         "a launch go right or wrong together.",
     ]
@@ -411,7 +450,7 @@ def launches_table(data: Data) -> list[str]:
 def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str]:
     """The three points of PLAN.md, in its words."""
     wrong = {
-        (rule, way, verdict): fmean(wrong_share(rule, verdict, at(played, way, 0)).values() or [0])
+        (rule, way, verdict): average(wrong_share(rule, verdict, at(played, way, 0)).values())
         for rule in (STANDARD, HISTORY)
         for way in WAYS
         for verdict in ("PASS", "BLOCK")
@@ -425,55 +464,68 @@ def readings(data: Data, played: Played, tests: Mapping[str, float]) -> list[str
         safe = "yes" if normal <= LIMIT else "no"
     first = (
         f"1. **Is it safe?** {safe.capitalize()}. The highest mean of a wrong verdict of the "
-        f"case-history rule is {normal:.2%}, drawn as rounds and drawn apart. In blocks it is "
-        f"{blocks:.2%}."
+        f"case-history rule is {float(normal):.2%}, drawn as rounds and drawn apart. In blocks "
+        f"it is {float(blocks):.2%}. "
     )
-    if blocks > LIMIT or tests["lasting"] <= 0.05:
-        first += " So the rule does not hold for good and bad times that last."
+    lasting = tests["lasting"] <= 0.05
+    if pairs >= ENOUGH and blocks > LIMIT:
+        first += "So the rule does not keep its limit if good and bad times last."
+    elif lasting:
+        first += "Good and bad times lasted here, and the rule makes no promise for such times."
+    else:
+        first += "We could not see good and bad times that last."
 
     near = at(played, "rounds", DISTANCES[0])
 
-    def lead(found: Played) -> float:
-        history, standard = (fmean(right_share(r, found).values()) for r in (HISTORY, STANDARD))
+    def lead(found: Played) -> Fraction:
+        history, standard = (average(right_share(r, found).values()) for r in (HISTORY, STANDARD))
         return history - standard
 
     left_out = {
         version: lead([(s, e) for s, e in near if version not in s.pair]) for version in data
     }
     least = min(left_out, key=lambda version: left_out[version])
-    both = [fmean(right_share(rule, near).values()) for rule in (STANDARD, HISTORY)]
+    both = [average(right_share(rule, near).values()) for rule in (STANDARD, HISTORY)]
     standard_wrong = max(wrong[STANDARD, "rounds", v] for v in ("PASS", "BLOCK"))
-    if min(both) >= 0.99:
+    if min(both) >= Fraction(99, 100):
         helps = "a tie, both rules have at least 99%"
     elif standard_wrong > LIMIT:
         helps = "not decided, because the standard rule itself has too many wrong verdicts here"
     else:
         helps = "yes" if min(lead(near), *left_out.values()) > 0 else "no"
+    old, new, least_lead = (float(x) for x in (*both, 100 * left_out[least]))
     second = (
         f"2. **Does it help?** {helps.capitalize()}. 2 points away from the loss, drawn as rounds, "
-        f"the right verdict came in {both[1]:.1%} of the campaigns, and with the standard rule in "
-        f"{both[0]:.1%}. The lead is smallest without `{least}`, with "
-        f"{100 * left_out[least]:.1f} points. The highest mean of a wrong verdict of the standard "
-        f"rule is {standard_wrong:.2%}."
+        f"the right verdict came in {new:.1%} of the campaigns, and with the standard rule in "
+        f"{old:.1%}. The lead is smallest without `{least}`, with {least_lead:.1f} points. The "
+        f"highest mean of a wrong verdict of the standard rule is {float(standard_wrong):.2%}."
     )
 
-    moved = tests["as a whole"] <= 0.05
-    third = (
-        f"3. **Did we test what we wanted?** {'Yes' if moved else 'No'}. "
-        + (
-            "Launches went up and down as a whole."
-            if moved
-            else "We could not see that launches go up and down as a whole here. So it is still "
+    if tests["as a whole"] <= 0.05:
+        tested = "Yes. Launches went up and down as a whole."
+    elif tests["shared"] <= 0.05 or lasting:
+        tested = (
+            "Only in part. Launches had good and bad times together, but they were too weak to "
+            "show in the spread of single launches. So it is still open what the rule does with "
+            "strong ones."
+        )
+    else:
+        tested = (
+            "No. We could not see that launches go up and down as a whole here. So it is still "
             "open what the rule does if they do."
         )
-        + " The shares of the shuffles that are at least as extreme as the real launches: "
+    third = (
+        f"3. **Did we test what we wanted?** {tested} The shares of the shuffles that are at least "
+        "as extreme as the real launches: "
         + ", ".join(f"{share:.4f} ({name})" for name, share in tests.items())
         + "."
     )
     return [first, second, third]
 
 
-def page(data: Data, trials: Data, play_all: PlayAll, tests: Mapping[str, float]) -> str:
+def page(
+    data: Data, trials: Data, missing: Missing, play_all: PlayAll, tests: Mapping[str, float]
+) -> str:
     played = campaigns(data, play_all)
     size, count = len(next(iter(data.values()))), len(per_launch(next(iter(data.values()))))
     parts: list[tuple[str, list[str]]] = [
@@ -482,7 +534,7 @@ def page(data: Data, trials: Data, play_all: PlayAll, tests: Mapping[str, float]
         ("2. Wrong verdicts, with the margin at the recorded loss", wrong_table(played)),
         ("3. The real changes", changes_table(data)),
         ("4. In their real order", [*order_table(data), "", *halves_table(data)]),
-        ("5. Do launches go up and down as a whole?", launches_table(data)),
+        ("5. Do launches go up and down as a whole?", launches_table(data, missing)),
         ("The two trial runs", launches_table(trials)),
     ]
     text = [
@@ -510,17 +562,18 @@ def page(data: Data, trials: Data, play_all: PlayAll, tests: Mapping[str, float]
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bench.case_history.miro.report")
     parser.add_argument("--jobs", type=int, default=2, help="processes")
-    parser.add_argument("--folder", type=Path, default=HERE, help="with launches.csv, trials.csv")
+    parser.add_argument("--folder", type=Path, default=HERE, help="with the three .csv files")
     options = parser.parse_args(argv)
     data, trials = (read(options.folder / name) for name in ("launches.csv", "trials.csv"))
+    missing = read_missing(options.folder / "times.csv")
     with ProcessPoolExecutor(options.jobs) as pool:
         waiting = {name: pool.submit(test, data) for name, test in TESTS.items()}
 
         def play_all(cells: Sequence[Cell]) -> list[Ends]:
             return list(pool.map(play, cells, chunksize=4))
 
-        # The tests were sent first, so they are done when the campaigns are.
-        print(page(data, trials, play_all, {name: test.result() for name, test in waiting.items()}))
+        tests = {name: test.result() for name, test in waiting.items()}
+        print(page(data, trials, missing, play_all, tests))
 
 
 if __name__ == "__main__":

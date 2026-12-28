@@ -5,7 +5,9 @@ run failed one of its own conditions. The second form was written after that and
 run. [The first trial run](#the-first-trial-run) says what we saw and what we changed. After the second
 trial run and before the main run, we added its result, the program that counts, and a few details of
 how it counts. Faults in that program are only fixed as long as nobody has looked at the passes of the
-main run. Any later change is named here.
+main run. A review found some while the main run was recorded, and [the last
+part](#what-changed-during-the-main-run) names the changes to this plan. Any later change is named there
+too.
 
 ## The question
 
@@ -20,8 +22,11 @@ launches ourselves.
   its grader compares the name of the tool.
 - **Cases:** `evals/tool_selection.json` and `evals/confusion_pairs.json` at commit `1af8ae869`, the
   same ones for all versions. Four questions come twice and count once, so there are 107 cases. If a
-  version has no right tool for a case, the case is left out for all versions of the run. Its third
-  file, about arguments, is not used, because it needs the parameters of the tools.
+  version has no right tool for a case, the case is left out for all versions of the run. In the main
+  run this is one case, `create_text or create_sticky or create_doc 3`, because the versions of A have
+  no tool `miro_create_doc`. So the main run
+  has 106 cases. The third file of the project, about arguments, is not used, because it needs the
+  parameters of the tools.
 - **Versions:** the names and texts of the tools at each commit, in the order of the source.
 - **The call:** the same as in a caller that this author wrote for a sister project,
   mediawiki-mcp-server. One call for each case, tools without parameters, and the instruction to pick
@@ -30,14 +35,15 @@ launches ourselves.
   longer (4,096 tokens).
 - **Model:** `claude-haiku-5-5` with its default settings.
 - **Pass:** the first tool that the model picks is the right one. All else is a fail, also an answer
-  without a tool, a refusal and an answer that never came. We show how many never came.
+  without a tool, a refusal and an answer that never came. We show how many never came and how many had
+  no tool ([times.csv](times.csv) has both for each launch).
 
 | Change | Old | New | What changed |
 |---|---|---|---|
 | A | `3d33e09` | `d806f12` | all 77 texts, cut to about a third |
-| B | `731acbb` | `9cabead` | "USE WHEN" and "NOT FOR" added to 6 weak tools |
+| B | `731acbb` | `9cabead` | "USE WHEN" added to 6 weak tools, and "NOT FOR" to one of them |
 | C | `7f5dc25` | `1aa8b05` | "USE WHEN" added to 30 tools |
-| D | `813af75` | `7fccc56` | lines cut from 73 texts |
+| D | `813af75` | `7fccc56` | lines cut from 72 texts, and one text got longer |
 
 ## The first trial run
 
@@ -139,14 +145,17 @@ averaged over the settings of a pair and then over the pairs.
    - lasting: shuffle the rounds, and compare how alike the launches of a version in neighbouring rounds
      are, summed over the versions.
 
+If lasting finds something, shared can find something by chance more often than in 5%.
+
 The rule without waiting is shown as a control.
 
 ## How we will read it
 
 **1. Is it safe?** This is the main point. The case-history rule passes it if its wrong PASS and its
 wrong BLOCK in table 2 are each at most 2.5% on average, drawn as rounds and drawn apart. With fewer
-than 10 pairs in the table, the point stays open. If blocks give more than 2.5%, or if good and bad
-times last, the pages say that the rule does not hold for such times.
+than 10 pairs in the table, the point stays open. If blocks give more than 2.5%, the pages say that the
+rule does not keep its limit if good and bad times last. If they give less, but the third test finds
+that such times lasted, the pages say so, and that the rule makes no promise for them.
 
 **2. Does it help?** It passes if, 2 points away from the loss, it gives the right verdict more often
 than the standard rule, drawn as rounds, also if any one version is left out. This counts only if the
@@ -154,10 +163,26 @@ standard rule itself has at most 2.5% wrong verdicts of each kind in table 2, dr
 more, it decides more often than it may, and we show both numbers without a winner. If both rules have
 99% or more, it is a tie.
 
-**3. Did we test what we wanted?** If the first test in table 5 finds nothing, launches did not go up
-and down as a whole here. Then the pages say that this question is still open, also if points 1 and 2
-pass.
+**3. Did we test what we wanted?** If the first test in table 5 finds nothing, we could not see that
+launches go up and down as a whole. Then the pages say that this question is still open, also if points
+1 and 2 pass. If one of the other two tests finds something then, the pages say that launches had good
+and bad times together, but only weak ones.
 
 Single rows can be above 2.5% by chance. We show the highest ones, but they do not decide. All versions
 come from one project, with the same cases and one model. So the pairs are not independent, and another
 project could give other numbers.
+
+## What changed during the main run
+
+All of this was changed before anybody looked at a pass or a fail of the main run:
+
+- Point 1 said that the rule does not hold if good and bad times last, whatever the blocks show. But if
+  all versions share such times, the rule keeps its limit, as a simulation showed. So now the blocks
+  decide this sentence.
+- Point 3 said that launches did not go up and down as a whole if the first test finds nothing. No test
+  can show that. And the second test finds weak times that all versions share more easily than the first
+  one, so it has its own sentence now.
+- The number of cases in the main run, the table with the numbers of missing answers, the sentence about
+  the second test and two entries in the table of the changes were added or corrected.
+- In table 4, a verdict does not agree with the other half if the loss there is exactly the margin. If
+  the run ends early, the look at the two halves is left out.
