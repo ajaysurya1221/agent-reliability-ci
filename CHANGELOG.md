@@ -19,10 +19,11 @@
     often than with the standard rule. That is no guarantee. With rare outages, bad times that last for
     several launches or a slow drift, wrong verdicts can be much more frequent than the limit of 2.5%,
     with both rules.
-  - **Not recommended yet:** these replays use the answers with which the rule was chosen. On other
-    answers from the same study it was 91.1% against 71.0%, and on launches made up from the answers of
-    another project 97.5% against 82.4%, for two versions of the software that it tests. A check with
-    whole launches of another project is still missing.
+  - **Why it is experimental:** these replays use the answers with which the rule was chosen. On other
+    answers from the same study it was 91.1% against 71.0%. On [whole launches of another
+    project](bench/case_history/miro/TABLES.md), recorded after the rule was finished, it was 98.9%
+    against 75.4%. But those launches hardly went up and down together. So it is still open what the
+    rule does if real launches do that strongly.
 
 ## v3.14.0 (2026-12-27)
 

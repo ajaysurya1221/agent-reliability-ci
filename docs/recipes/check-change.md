@@ -1014,8 +1014,9 @@ chosen before the campaign starts.
 ## Case-history rule
 
 **Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never the
-default, and it is not in 3.14.0. ARCI does not recommend it yet, because a check with whole launches of
-another project is still missing. Read [the numbers so far](#the-numbers-so-far) before you rely on it.
+default, and it is not in 3.14.0. It did well on answers of three projects, but nobody has seen yet what
+it does if real launches go up and down together strongly. Read [the numbers so
+far](#the-numbers-so-far) before you rely on it.
 
 This rule is for losses that are close to your margin. In [replays](#the-numbers-so-far) it gave the
 right verdict more often than the standard rule when the real loss was a few points away from it. It
@@ -1099,6 +1100,13 @@ verdict came, and in brackets the average number of launches:
   the software, and 99.0% against 65.4% for two models, at 3 points. At 2 points it was 84.4% against
   52.1% for two versions of the software, and 92.1% against 37.9% for two models. In these launches the
   tasks do not depend on each other. So this shows nothing about launches that go up or down as a whole.
+- **Whole launches of another project,** which we recorded after the rule was finished: eight versions of
+  a server with tools, 106 tasks and 40 rounds. At 3 points, the right verdict came in 98.9% against
+  75.4% for the standard rule, after 37 and 42 launches on average. At 2 points it was 85.3% against
+  36.4%. With the margin at the real loss, each wrong verdict came in at most 1.5% of the replays on
+  average. These launches hardly went up and down together, so it is still open what the rule does if
+  real ones do that strongly. [The plan](../../bench/case_history/miro/PLAN.md) and [the
+  tables](../../bench/case_history/miro/TABLES.md) are in the repository.
 - **Wrong verdicts.** PASS says that the loss is below the margin, and BLOCK says that it is above. If
   the two are equal, both are wrong. This is the hardest case, and the limit is 2.5% for each. With 40
   rounds, PASS then came in 0.86% of the replays on average and BLOCK in 1.16%. The standard rule had

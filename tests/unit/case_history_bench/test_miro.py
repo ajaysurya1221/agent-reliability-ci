@@ -368,3 +368,41 @@ def test_the_csv_files_have_no_other_letters() -> None:
     with (report.HERE / "trials.csv").open(encoding="utf-8", newline="") as lines:
         for row in csv.DictReader(lines):
             assert set("".join(v for k, v in row.items() if k != "case")) <= set("Pf")
+
+
+def test_the_main_run_is_complete() -> None:
+    data = report.read(report.HERE / "launches.csv")
+    missing = report.read_missing(report.HERE / "times.csv")
+    versions = [version for change in report.CHANGES.values() for version in change]
+    assert list(data) == versions
+    assert set(missing) == set(versions)
+    assert {len(grades) for grades in data.values()} == {106}
+    assert {len(letters) for grades in data.values() for letters in grades.values()} == {40}
+    assert set("".join(x for grades in data.values() for x in grades.values())) == set("Pf")
+    for version, grades in data.items():
+        never, none = missing[version]
+        assert never + none <= sum(letters.count("f") for letters in grades.values())
+
+
+def test_the_tables_that_need_no_draws_are_those_of_the_page() -> None:
+    page = (report.HERE / "TABLES.md").read_text(encoding="utf-8")
+    data = report.read(report.HERE / "launches.csv")
+    missing = report.read_missing(report.HERE / "times.csv")
+    for table in (
+        report.changes_table(data),
+        report.order_table(data),
+        report.halves_table(data),
+        report.launches_table(data, missing)[:10],
+        report.launches_table(report.read(report.HERE / "trials.csv"))[:4],
+    ):
+        assert "\n".join(table) in page
+
+
+def test_the_page_names_the_smallest_lead() -> None:
+    """The first row of table 1 and the second point must tell the same story."""
+    page = (report.HERE / "TABLES.md").read_text(encoding="utf-8")
+    row = next(line for line in page.splitlines() if line.startswith("| rounds | 2 points from"))
+    standard, history = (cell.split()[0] for cell in row.split("|")[4:6])
+    point = " ".join(page.split("2. **Does it help?**")[1].split("3. **")[0].split())
+    assert f"the right verdict came in {history} of the campaigns" in point
+    assert f"with the standard rule in {standard}" in point

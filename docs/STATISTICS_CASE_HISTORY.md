@@ -14,15 +14,16 @@ made for losses that are a few points away from the margin. It does three things
 
 ## What the evidence allows
 
-The numbers here come from [the tables of the replays](../bench/case_history/TABLES.md), apart from one
-longer run that is named below. They are for at most 40 rounds.
+The numbers here come from the tables of [the replays](../bench/case_history/TABLES.md) and of [the
+launches of another project](../bench/case_history/miro/TABLES.md), apart from one longer run that is
+named below. They are for at most 40 rounds.
 
 - **Most of these answers were also used to choose the rule.** It was found and chosen on answers from
   [21 real changes](../bench/decafclaw_history/README.md), and most numbers here come from the same
   answers, which we call the samples. So they may look too good. Tables 6 and 7 do not use them. Table 6
   has other answers to the same cases. Table 7 has launches that we made up from the published answers
-  of another project. A check with whole launches of another project has not been made yet. It has to
-  come before any release that recommends the rule.
+  of another project. The last check has whole launches of one more project, recorded after the rule was
+  finished and with [a plan](../bench/case_history/miro/PLAN.md) that was written before.
 - **It decides more often if the loss is close to the margin.** With the margin 3 points away from the
   real loss, the right verdict came in 94.5% of the campaigns, after 39.2 launches on average. The
   standard rule had 81.7%, after 43.7 launches. At 2 points it was 74.1% against 47.2%.
@@ -31,6 +32,11 @@ longer run that is named below. They are for at most 40 rounds.
   rest. With the samples, the same 30 gave 92.0% against 72.7%. On launches that we made up from the
   published answers of another project, it was 97.5% against 82.4% for two versions of the software, and
   99.0% against 65.4% for two models. In these launches, the cases do not depend on each other.
+- **It does so on whole launches of another project.** There, 40 launches of each of eight versions
+  answered 106 cases. The right verdict came in 98.9% against 75.4% at 3 points, and in 85.3% against
+  36.4% at 2 points. With the margin at the real loss, a wrong PASS came in 1.34% and a wrong BLOCK in
+  1.41% on average, and in 0.29% and 0.58% with the standard rule. These launches hardly went up and down
+  together. So it is still open what the rule does if real launches do that strongly.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
   with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
   launches on average and the standard rule 8.3. If nothing had changed and the margin was 5 points, it

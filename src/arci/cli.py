@@ -1219,7 +1219,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         action=_Once,
         choices=("interval", "case-history", "low-disagreement"),
         help="opt-in: decide by interval, compare each task with its own earlier rounds "
-        "(case-history, not recommended yet) or run the low-disagreement shadow",
+        "(case-history, experimental) or run the low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"

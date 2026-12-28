@@ -710,7 +710,7 @@ def test_a_campaign_of_this_rule_is_no_pilot(
 def test_the_action_names_the_rule_and_does_not_require_a_cap(tmp_path: Path) -> None:
     description = ACTION["inputs"]["rule"]["description"]
     assert (
-        "case-history (arci-change/9, not recommended yet)" in description
+        "case-history (arci-change/9, still being tested)" in description
         and "opt-in" in description
     )
     assert "from 6 to 40, and 40 is the default" in ACTION["inputs"]["max-rounds"]["description"]

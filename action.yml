@@ -23,7 +23,7 @@ inputs:
   max-rounds:
     description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds. With rule: case-history it can be from 6 to 40, and 40 is the default."
   rule:
-    description: "Set to interval (arci-change/3) or case-history (arci-change/9, not recommended yet) for one of these rules. Both are opt-in. Leave unset for the default rule."
+    description: "Set to interval (arci-change/3) or case-history (arci-change/9, still being tested) for one of these rules. Both are opt-in. Leave unset for the default rule."
   block-above:
     description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
   pass-below:

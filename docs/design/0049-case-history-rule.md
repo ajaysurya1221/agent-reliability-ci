@@ -80,8 +80,18 @@ more than 50 points, so only 14 count here. Other pairs could give quite differe
 
 That project asked each case mostly 4, 5 or 10 times, all in a row. So we had to estimate the pass
 rates, and to make up the launches from them. In these launches, the cases do not depend on each other.
-So they show nothing about launches that go up or down as a whole. A check with whole launches of
-another project has to come before any release that recommends the rule.
+So they show nothing about launches that go up or down as a whole.
+
+**Whole launches of another project.** This was the condition for any release that recommends the rule.
+The rule was already finished. We recorded 40 rounds of eight versions of miro-mcp-server with its own
+106 cases and `claude-haiku-5-5`, and [the plan](../../bench/case_history/miro/PLAN.md) was written
+before the first call. With both launches of a round drawn together, the right verdict came in 85.3% and
+98.9% at 2 and 3 points, and in 36.4% and 75.4% with the standard rule. With the margin at the real
+loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0.29% and 0.58% with the
+standard rule ([all tables](../../bench/case_history/miro/TABLES.md)).
+
+By the plan, the rule is within its limit there and it helps. The third question of the plan is answered
+only in part: these launches hardly went up and down together. So the rule stays experimental.
 
 We tested the estimate with the samples of the study. We made up launches with the pass rates of all 30
 recorded launches, and with the rates that it gives if it sees only the first 5. At 2 points, this rule
@@ -349,9 +359,8 @@ If item 4 or 5 fails, the rule is not released.
 
 ## Not in this record
 
-- **A check with whole launches of another project.** It has to come before any release that recommends
-  the rule. Table 7 cannot replace it, because it shows nothing about launches that go up or down as a
-  whole.
+- **A check with real launches that go up and down together strongly.** The launches of the other
+  project did this only a little. Until there is such a check, the rule stays experimental.
 - **A limit that also holds when cases fail together.** Waiting makes wrong verdicts rarer in some of
   these settings. It proves nothing, and it hardly helps against moments that last or a slow drift.
 - **Leaving out settled cases.** That would save calls, but it needs random draws, a way to tell the
