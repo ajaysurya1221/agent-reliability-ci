@@ -85,6 +85,8 @@ from arci.crashes import crash_warning
 from arci.crashes import warning_markdown as crash_markdown
 from arci.hashing import hash_bytes, hash_record
 from arci.importers import loads_json, promptfoo
+from arci.low_launches import low_warning
+from arci.low_launches import warning_markdown as low_markdown
 from arci.outcome_report import escape_terminal
 from arci.outcome_schema import OutcomeDecision, OutcomeInput, OutcomeTaskCounts
 from arci.outcomes import (
@@ -979,7 +981,7 @@ def verified_report(
 
     The counts hold (label, losses, wins) for every registered task through the evaluated
     rounds. The Markdown prints the warning from them; the JSON report never holds them. A caller
-    that passes crashes gets the Markdown lines of record 0041's warning in it, if there are any.
+    that passes crashes gets the Markdown lines of the warnings of records 0041 and 0050 in it.
     """
     return _verified_report(
         campaign, redact_task_ids=redact_task_ids, research=False, crashes=crashes
@@ -1017,6 +1019,20 @@ def _crash_lines(
         fmt = decision.inputs[0].format
         warning = crash_warning(rule, decision, load, fmt=fmt, recorded=recorded)
         return crash_markdown(warning) if warning else []
+    except Exception:
+        return []
+
+
+def _low_lines(
+    rule: RegisteredRule, decision: RegisteredDecision | None, read: Callable[[Path], bytes]
+) -> list[str]:
+    """The Markdown warning of record 0050. As above, a fault here leaves it out."""
+    if isinstance(rule, TunedRule) or decision is None or isinstance(decision, TunedDecision):
+        return []
+    try:
+        fmt = decision.inputs[0].format
+        warning = low_warning(rule, decision, lambda item: read(Path(item.path)), fmt=fmt)
+        return low_markdown(warning) if warning else []
     except Exception:
         return []
 
@@ -1275,6 +1291,7 @@ def _verify(
     tasks = decision.tasks if decision else ()
     if crashes is not None and not failure:
         crashes.extend(_crash_lines(plan, rule, decision, read))
+        crashes.extend(_low_lines(rule, decision, read))
     if isinstance(rule, IntervalRule):
         if (
             not manifest
@@ -1735,10 +1752,11 @@ def markdown(
 ) -> str:
     """The report as Markdown. tasks, from verified_report, adds the per-task warning.
 
-    crashes, from verified_report too, adds the warning of record 0041 under the explanation, where
-    a shortened pull request comment still shows it. pause adds how to continue the campaign, and
-    over what an ERROR means for the campaign that this one continued. omitted says how many errored
-    pairs the per-task warning leaves out. The JSON report never holds any of them.
+    crashes, from verified_report too, adds the warnings of records 0041 and 0050 under the
+    explanation, where a shortened pull request comment still shows them. pause adds how to continue
+    the campaign, and over what an ERROR means for the campaign that this one continued. omitted
+    says how many errored pairs the per-task warning leaves out. The JSON report never holds any of
+    them.
     """
     heading = f"## VERDICT: {r.verdict} (exit {r.exit_code})"
     if isinstance(r, TunedReport):

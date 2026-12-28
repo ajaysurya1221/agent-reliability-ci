@@ -360,8 +360,9 @@ not printed for ERROR or when no round was evaluated. It is printed, not sealed,
 ARCI reads the released rule at each complete round end and stops on a decision. Look in
 `discovery/` and `round-NNN/` for each child's result, stdout, stderr and exit status.
 Each complete evaluated round has a sealed decision. `verdict.txt` contains the printed plan,
-verdict, the [warning about exceptions](verdict.md#if-the-judge-can-break) when there is one, the
-line that says which tasks it covers, launch record, absolute passes, repeated losses, the
+verdict, the [warning about exceptions](verdict.md#if-the-judge-can-break) and the one about
+[launches in which far fewer tasks passed](#launches-in-which-far-fewer-tasks-passed) when there is
+one, the line that says which tasks it covers, launch record, absolute passes, repeated losses, the
 [per-task warning](#tasks-that-got-worse-on-their-own), conditions and file index.
 The imported-verdict block describes the result reader. The separate launch record shows
 which commands check-change started. If the terminal table is shortened, the next line after
@@ -479,6 +480,49 @@ versions (except with [`--against`](#check-your-branch-against-main)), run launc
 repeat a round that failed or was cancelled, or add new statistics to the verdict.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
+
+## Launches in which far fewer tasks passed
+
+If a judge, an API or the test setup is down while a launch runs, most of its tasks fail at once. If your
+command writes them as fails, they count as wrong answers. For the old version, or for both versions, that
+hides a loss and helps PASS. ARCI cannot see the reason, but it can name such launches:
+
+```text
+Warning: in at least 3 of the 20 rounds used, the baseline passed at most half as many tasks as in its best round.
+  Baseline: round 4 (0 of 100), round 9 (0 of 100), round 17 (0 of 100). Its best round had 100.
+A task that the baseline fails cannot count as a loss, so the PASS can be wrong.
+The numbers do not show why, so look at the logs and the results.
+```
+
+What to do:
+
+1. **Look at the logs and the results of these launches.** They are in folders such as `round-004/`.
+2. **If something outside the agent broke,** repair it and [let your command report such results as
+   errors](verdict.md#if-the-judge-can-break). In CSV and JSONL that is [the outcome
+   `error`](#commands-results-and-errors), in pytest a skipped test, and with promptfoo [exit status
+   1](promptfoo.md). Then start one new comparison, also if you like the verdict.
+3. **If the agent itself failed, or many tasks depend on one thing that it got wrong,** the results are
+   right as they are. An agent that breaks completely now and then is worse. If you start again after every
+   warning, you hide that and can end with a wrong PASS.
+
+ARCI names a launch if it passed at most half as many tasks as the best round of the same version, at
+least 5 fewer, and far fewer than chance explains if the tasks fail on their own. For PASS it looks only
+at the old version, for BLOCK at the new one and for INCONCLUSIVE at both, because the other launches did
+not help the verdict. With a BLOCK, a launch also has to be worse than that of the old version in the same
+round, unless the `--floor` gave the BLOCK. If a PASS has an old version that never passed a task, there
+is no better round, and ARCI says that instead. It does not question a BLOCK in which the new version
+never passed a task, because an agent that fails completely looks the same. If the output says "New
+version passed 0 of 100", look at the logs to see which of the two it was.
+
+**No warning does not mean that nothing was down.** A launch that lost less than about half of its right
+answers is mostly not named. With few tasks, neither are several dead launches: with 10 tasks and 4 rounds,
+ARCI can name one but not two. On the other hand, if many tasks need the same thing, such launches are
+common without any outage. [How often it comes, in tables](../../bench/low_launches/TABLES.md).
+
+The warning changes no verdict, exit status, sealed record or JSON report. So a pipeline that reads only the
+exit status does not notice it. It is printed on stdout and in `verdict.txt`, by `arci verdict`, and in the
+`arci change-report` Markdown, which the GitHub Action shows. It is not in ARCI 3.14.0. See [record
+0050](../design/0050-low-launches.md).
 
 ## Tasks that got worse on their own
 
@@ -1145,11 +1189,12 @@ rounds, if nothing else is said:
   not wait because of such rounds. In a made-up example with 100 tasks, the new version always lost 6
   of them, but in each round the service was down with a chance of 15%, and then both versions failed
   all tasks. With a margin of 5 points PASS is still wrong, but it came in 29% of the campaigns, and
-  in 5.4% with the standard rule. The 29% is from a simulation that is not in the repository. With 6
-  rounds it was 11.8% against 4.0%. So if a service was down, record the results as errors and not as
-  fails, also if it is the service that your agent calls. In CSV and JSONL that is [the outcome
-  `error`](#commands-results-and-errors), and in pytest [a skipped
-  test](verdict.md#if-the-judge-can-break). Then the campaign usually ends with ERROR.
+  in 5.4% with the standard rule. With 6 rounds it was 11.8% against 4.0%. So if a service was down,
+  record the results as errors and not as fails, also if it is the service that your agent calls. In
+  CSV and JSONL that is [the outcome `error`](#commands-results-and-errors), and in pytest [a skipped
+  test](verdict.md#if-the-judge-can-break). Then the campaign usually ends with ERROR. If they were
+  written as fails, ARCI [names these launches](#launches-in-which-far-fewer-tasks-passed), but the
+  verdict stays the same.
 - **One launch that failed in part.** This is not caught so well. Here about a fifth of the tasks failed
   in one of the first 20 rounds. The result depends on the answers. On the answers of the table above,
   this rule was better on average: 2.14% wrong PASS (old version) and 2.21% wrong BLOCK (new version)
@@ -1278,9 +1323,10 @@ differs. The two columns still show it: both are 0 for that round.
 
 What to do:
 
-1. **Look for a launch that went wrong.** Run `arci change-report DIR` and find a round where far fewer
-   tasks passed than in the others, or far more, or where many had an error. The results and logs are in the folder of that round,
-   such as `round-004/`.
+1. **Look for a launch that went wrong.** ARCI often [names
+   it](#launches-in-which-far-fewer-tasks-passed). If not, run `arci change-report DIR` and find a
+   round where far fewer tasks passed than in the others, or far more, or where many had an error. The
+   results and logs are in the folder of that round, such as `round-004/`.
 2. **If something outside your change was the cause, fix it and run a new comparison at a calmer time.**
    It has its own chance of a wrong verdict. Do not repeat it until it passes.
 3. **If no launch stands out, the results cannot tell what it was.** It can be chance, or many launches

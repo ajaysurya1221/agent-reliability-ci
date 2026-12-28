@@ -1782,6 +1782,10 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         warning_markdown,
     )
     from arci.importers import OutcomeError
+    from arci.low_launches import UNCHECKED as LOW_UNCHECKED
+    from arci.low_launches import low_warning
+    from arci.low_launches import warning_lines as low_lines
+    from arci.low_launches import warning_markdown as low_markdown
     from arci.outcome_report import render_markdown, render_terminal, text
     from arci.outcomes import (
         decide_change,
@@ -1863,13 +1867,21 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     registered=registered,
                     read=files.read,
                 )
-            # Record 0041: a fault in the warning never changes the verdict or the exit status.
+            # Records 0041 and 0050: a fault in a warning never changes the verdict or the exit
+            # status.
             try:
                 crashes = crash_warning(registered, decision, files.again, fmt=fmt)
                 if crashes:
                     notes, paragraph = warning_lines(crashes), warning_markdown(crashes)
             except Exception:
                 notes = [UNCHECKED]
+            try:
+                low = low_warning(registered, decision, files.again, fmt=fmt)
+                if low:
+                    notes = [*notes, *low_lines(low)]
+                    paragraph = [*paragraph, *low_markdown(low)]
+            except Exception:
+                notes = [*notes, LOW_UNCHECKED]
     # The order is part of the contract: a later failure leaves earlier bytes intact.
     for key in ("json", "markdown"):
         path = cast(str | None, values[key])

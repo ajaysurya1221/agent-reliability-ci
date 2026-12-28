@@ -231,6 +231,38 @@ def _as_right(results: Results, crashes: Mapping[int, Mapping[str, str]]) -> Res
     }
 
 
+def used_inputs(decision: Decision) -> list[OutcomeInput]:
+    """The files of a decision, without the JUnit files of rounds after the verdict."""
+    inputs = list(decision.inputs)
+    if all(item.format == "junit" for item in inputs):  # one file a round, so later ones can go
+        last = decision.last_round_evaluated
+        arms: tuple[Arm, Arm] = ("baseline", "candidate")
+        inputs = [item for arm in arms for item in [i for i in inputs if i.arm == arm][:last]]
+    return inputs
+
+
+def results_of(
+    rule: Rule | CaseHistoryRule,
+    inputs: Sequence[OutcomeInput],
+    load: Callable[[OutcomeInput], bytes],
+    fmt: str,
+) -> tuple[Results, Results]:
+    """The outcomes of both versions, read once more from the files of a decision."""
+    paths = {arm: [i.path for i in inputs if i.arm == arm] for arm in ("baseline", "candidate")}
+    order = iter(inputs)  # read_inputs asks for the same files in this order
+    data = read_inputs(
+        paths["baseline"],
+        paths["candidate"],
+        fmt=fmt,
+        tasks=frozenset(rule.tasks),
+        score=rule.score,
+        pass_at_least=rule.pass_at_least,
+        read=lambda _: load(next(order)),
+    )
+    validate_rounds(data, cast(Rule, rule))  # it only reads max_rounds
+    return data.baseline, data.candidate
+
+
 def crash_warning(
     rule: Rule | CaseHistoryRule,
     decision: Decision,
@@ -248,9 +280,7 @@ def crash_warning(
     if not last or decision.verdict is Verdict.ERROR:
         return None
     seen: dict[Arm, dict[int, dict[str, str]]] = {"baseline": {}, "candidate": {}}
-    inputs = decision.inputs
-    if all(item.format == "junit" for item in inputs):  # one file a round, so later ones can go
-        inputs = [item for arm in seen for item in [i for i in inputs if i.arm == arm][:last]]
+    inputs = used_inputs(decision)
     files: Counter[str] = Counter()
     for item in inputs:
         files[item.arm] += 1
@@ -269,25 +299,14 @@ def crash_warning(
     )
     if not names:
         return None
-    paths = {arm: [i.path for i in inputs if i.arm == arm] for arm in seen}
-    order = iter(inputs)  # read_inputs asks for the same files in this order
-    data = read_inputs(
-        paths["baseline"],
-        paths["candidate"],
-        fmt=fmt,
-        tasks=frozenset(rule.tasks),
-        score=rule.score,
-        pass_at_least=rule.pass_at_least,
-        read=lambda _: load(next(order)),
-    )
-    validate_rounds(data, cast(Rule, rule))  # it only reads max_rounds
+    baseline, candidate = results_of(rule, inputs, load, fmt)
     holds = None
     if isinstance(rule, CaseHistoryRule):
         pass  # one other result would change later rounds too
     elif decision.verdict is Verdict.PASS:
-        holds = verdict_of(rule, _as_right(data.baseline, old), data.candidate, last) == "PASS"
+        holds = verdict_of(rule, _as_right(baseline, old), candidate, last) == "PASS"
     elif decision.verdict is Verdict.BLOCK:
-        holds = verdict_of(rule, data.baseline, _as_right(data.candidate, new), last) == "BLOCK"
+        holds = verdict_of(rule, baseline, _as_right(candidate, new), last) == "BLOCK"
     return CrashWarning(
         decision.verdict,
         last,
@@ -316,10 +335,13 @@ def warning_markdown(warning: CrashWarning) -> list[str]:
 
 
 def below_verdict(report: str, paragraph: Sequence[str]) -> str:
-    """A Markdown report with warning_markdown's paragraph under the verdict and its scope."""
+    """A Markdown report with warning paragraphs under the verdict and its scope.
+
+    paragraph is what warning_markdown gives: each paragraph with an empty line after it.
+    """
     lines = report.split("\n")
     at = next((i for i, line in enumerate(lines, 1) if line.startswith("VERDICT: ")), len(lines))
     if at < len(lines) and lines[at].startswith("This covers the "):
         at += 1
     gap = [""] if at < len(lines) and lines[at] else []
-    return "\n".join([*lines[:at], "", *paragraph[:1], *gap, *lines[at:]])
+    return "\n".join([*lines[:at], "", *paragraph[:-1], *gap, *lines[at:]])
