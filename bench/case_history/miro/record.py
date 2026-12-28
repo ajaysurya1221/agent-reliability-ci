@@ -2,7 +2,7 @@
 
     python -m bench.case_history.miro.record texts CLONE FOLDER VERSION...
     python -m bench.case_history.miro.record run CLONE FOLDER URL ROUNDS VERSION...
-    python -m bench.case_history.miro.record write FOLDER
+    python -m bench.case_history.miro.record write FOLDER [TO]
 
 CLONE is a git clone of https://github.com/olgasafonova/miro-mcp-server. The first command needs Go
 and no network. The second one calls the model, and that costs money. It takes the key from
@@ -264,20 +264,23 @@ def write(folder: Path, to: Path = HERE) -> None:
         for version in sorted(versions, key=lambda v: found[v]["begun"]):
             one = found[version]
             begun = begun or one["begun"]
-            never = 0
+            never = none = 0
             for case, answer in one["answers"].items():
                 row = letters.setdefault(case, dict.fromkeys(versions, ""))
                 row[version] += "P" if answer["tool"] == answer["right"] else "f"
                 never += answer["tool"] is None
+                none += answer["tool"] == ""
             seconds = f"{one['ended'] - one['begun']:.1f}"
-            times.append([int(path.name), version, f"{one['begun'] - begun:.0f}", seconds, never])
+            times.append(
+                [int(path.name), version, f"{one['begun'] - begun:.0f}", seconds, never, none]
+            )
     with (to / "launches.csv").open("w", encoding="utf-8", newline="") as out:
         table = csv.writer(out, lineterminator="\n")
         table.writerow(["case", *versions])
         table.writerows([case, *letters[case].values()] for case in sorted(letters))
     with (to / "times.csv").open("w", encoding="utf-8", newline="") as out:
         table = csv.writer(out, lineterminator="\n")
-        table.writerow(["round", "version", "begun", "seconds", "never came"])
+        table.writerow(["round", "version", "begun", "seconds", "never came", "no tool"])
         table.writerows(times)
 
 
@@ -290,8 +293,8 @@ def main(argv: Sequence[str]) -> None:
                 (place / f"{version}.json").write_text(texts(Path(clone), version), "utf-8")
         case ["run", clone, folder, url, rounds, *versions]:
             run(Path(clone), Path(folder), url, int(rounds), versions)
-        case ["write", folder]:
-            write(Path(folder))
+        case ["write", folder, *to]:
+            write(Path(folder), *map(Path, to))
         case _:
             raise SystemExit(__doc__)
 
