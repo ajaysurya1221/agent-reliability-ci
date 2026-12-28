@@ -90,7 +90,8 @@ for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(origin
 function article(html, path) {
   return change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
-    .replace(/href="\/(?=["#])/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
+    .replace(/href="\/(?="|#(?!setup"))/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
+    .replaceAll("<pre><code>", '<pre tabindex="0"><code>') // a wide box scrolls with the keyboard too
     .replace(/<p class="label">.*?<\/p>\n?/, "")
     .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
     .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
@@ -117,12 +118,31 @@ function attempts(tasks, caption, rounds) {
 }
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
 const extra = {
-  "ai-agent-regression-testing": `<h2>Did both versions run the same tasks?</h2>
+  "ai-agent-regression-testing": `<h2 id="branch">Compare a whole branch with main</h2>
+<p>Did you change code, or a prompt in its own file? Then you need no second version of anything. ARCI copies your files and the version where your branch left <code>main</code>, and runs the same command in both. This needs ARCI 3.14.0 or newer.</p>
+<pre tabindex="0"><code>- uses: actions/checkout<span>@</span>v7
+  with:
+    fetch-depth: 0
+# Set up Python and install your test dependencies here.
+- name: Did this branch make the agent worse?
+  if: github.event_name == 'pull_request'
+  run: |
+    python -m pip install agent-reliability-ci==${version}
+    arci check-change --against main --max-rounds 20 \\
+      --command 'python -m pytest tests/agent --junitxml={out}'</code></pre>
+<p><code>fetch-depth: 0</code> fetches the history, which ARCI needs to find the old version. In a pull request, GitHub checks out your branch already merged into <code>main</code>, and the old version is that <code>main</code> without your branch. This is a plain step, because the ARCI Action has no input for <code>--against</code> yet. PASS turns it green. BLOCK, INCONCLUSIVE and ERROR fail it. On your own computer, run the same <code>arci</code> command on your branch. <a href="${github}/blob/main/docs/recipes/check-change.md#check-your-branch-against-main">What it checks, and when to use two checkouts</a></p>
+<p>If a pull request changes only documents or tests, there is nothing to compare, and that is an ERROR too. So start this workflow only for pull requests that change your agent, for example with a <code>paths</code> filter. If the branch changes tests along with the agent, ARCI stops. Then add <code>--tests tests/agent</code> to the command, and both versions use the new tests.</p>
+<p>This step runs the code of the branch. Never give it a key when the code comes from somebody you do not trust.</p>
+<h2>Did both versions run the same tasks?</h2>
 <p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
+<h2>Why not run the tests once and compare the scores?</h2>
+<p>Because luck alone moves the score. In 17 comparisons of our <a href="/research/#real-changes">study of real changes</a>, the new version was as good as the old one or better over 30 runs of each. A single run of each version still showed a lower score in 24% of the tries.</p>
 <h2>Can I look after each round?</h2>
-<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not restart after an inconclusive result until you get the answer you want. Every new test adds its own chance of a wrong answer.</p>
+<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not restart after an inconclusive result until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
-  "llm-switching-costs": `<h2>What if the pass rate stays flat?</h2>
+  "llm-switching-costs": `<h2>Is the cheaper model worse?</h2>
+<p>Sometimes. We asked one open source agent the same questions with different models and counted how often it picked the right tool. From Claude Sonnet 5.6 to Haiku 5.5 it lost 4.9 points (95% range 4.2 to 5.5). From GPT-6.1 Terra to GPT-6 Luna it gained 2.3 to 7.3 points, in three versions of the agent. From Haiku to Luna it lost 2.9 to 12.7 points, in 13 versions. This holds only for that agent and that test, so <a href="/#setup">test your own</a>. <a href="/research/#real-changes">See the study</a></p>
+<h2>What if the pass rate stays flat?</h2>
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
@@ -135,14 +155,15 @@ for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
   if (route === ciGuide) {
-    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what fits your budget. It uses the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
-    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/plan/">Plan a regression test →</a>');
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/#setup">home page</a> shows what your number of rounds can decide with this rule. The <a href="/plan/">test planner</a> is for the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
+    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/#setup">Set up a test →</a>');
+    html = change(html, "Keep both prompt files in the checkout.</li>", 'Keep both prompt files in the checkout. With only one, <a href="#branch">compare your branch with main</a> instead.</li>');
   }
   if (route === ciGuide) {
     html = change(html, "A rule chosen after either run gives a descriptive verdict with no error guarantee.", "If you choose the limit after either version has run, the verdict only describes those results, without an error guarantee.");
-    html = change(html, "<strong>PASS (0)</strong> supports an average loss below your margin. <strong>BLOCK (1)</strong> supports a loss above it.", "<strong>PASS (0)</strong> means there is enough evidence that the average loss is below your margin. <strong>BLOCK (1)</strong> means there is enough evidence that it is above.");
+    html = change(html, "<strong>PASS (0)</strong> supports an average loss below your margin. <strong>BLOCK (1)</strong> supports a loss above it.", "<strong>PASS (0)</strong> means ship: there is enough evidence that the average loss is below your margin. <strong>BLOCK (1)</strong> means stop: there is enough evidence that it is above.");
   }
-  if (route === ciGuide) html = lede(html, "Decide how far the average pass rate may fall, then run the old and the new prompt on the same tasks, round after round. ARCI stops when the evidence is clear, or at the limit you set before you start.");
+  if (route === ciGuide) html = lede(html, "ARCI is a free, open source tool for this. Decide how far the average pass rate may fall. ARCI runs the old and the new prompt on the same tasks, round after round. It stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
     html = change(html, "jobs</a> to JSONL before opening them.", "jobs</a> to JSONL before opening them. Read the converter’s warnings first: an answer that Promptfoo’s judge never graded becomes a fail.");
     pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
@@ -238,6 +259,9 @@ for (const [before, after] of [
   ["The stake used on 500 tasks was never run on fresh records.", "The stake used on 500 tasks first met fresh records later, in Gate-2."],
   ["simulator from v3.8.0, unchanged through 3.10.0", "simulator from v3.8.0, unchanged through 3.14.0"],
   ["is from v3.8.0</a>, unchanged through 3.10.0.", "is from v3.8.0</a>, unchanged through 3.14.0."],
+  // How to use the current release. The recorded results stay at the version that made them.
+  ...["check-change.md#run-the-gate-in-github-actions", "check-change.md#a-pytest-example", "promptfoo.md", "inspect.md"]
+    .map(file => ["/blob/v3.10.0/docs/recipes/" + file, "/blob/main/docs/recipes/" + file]),
   ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
 ]) calc = change(calc, before, after);
 calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
@@ -284,6 +308,8 @@ explorer = change(explorer, "style-src 'sha256-" + hash(sheet) + "'", "style-src
 explorer = change(explorer, "<style>" + sheet, "<style>" + newSheet);
 explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "When AI agents rarely disagree: a simulation study | ARCI");
 explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">', `<link rel="canonical" href="${origin}${research}">`);
+explorer = change(explorer, "Explore correct decisions, launch costs and limitations in a registered synthetic comparison of Bellman and agentstats K10.",
+  "We simulated AI agent versions that rarely disagree. In the main set, an experimental ARCI rule was right in 43% of the tests, a simpler check in 42%.");
 explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
 explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study · Published ' + day(research, "first") + "</p>");
 explorer = change(explorer, '<div class="intro">', '<div class="intro band">').replaceAll('class="cta"', 'class="btn"')
@@ -443,6 +469,8 @@ for (const [file, contents] of files) {
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   assert.doesNotMatch(contents, /docs\.google\.com\/forms|forms\.gle|first ten qualifying|free (?:written |model migration )?review|request a review/i, file);
+  // Google reads "../main" in a script as a link and then reports a missing page.
+  assert(!/["'`]\.\.?\/[a-z]/i.test(contents), "A text in " + file + " looks like a link to another page");
   assert(!/font-family:Inter\b|Newsreader|Libre Franklin|#1B1DA8|#BFE3FF|#E8360A|\/art\/[a-z-]+\.webp/i.test(contents), "The old look is still in " + file);
   const markup = contents.replace(/<script\b[\s\S]*?<\/script>/g, "");
   assert.doesNotMatch(markup, /<input\b[^>]*\btype=["']?(?:email|password)|\bsign[ -]?up\b/i, file);

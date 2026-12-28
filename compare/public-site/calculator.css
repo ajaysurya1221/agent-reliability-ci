@@ -108,7 +108,7 @@ dialog { border: 0; border-radius: var(--round); } dialog::backdrop { background
 }
 @media (max-width: 699px) {
   .foot { grid-template-columns: 1fr; }
-  .intro .tagline { display: block; } .lede-long, .lede-short { display: none; }
+  .intro .tagline { display: block; } .lede-long { display: none; }
   .to-scenario { background: var(--ink); color: #fff; }
   :is(.rail-head .text-btn, .c-score .c-k, .to-scenario, .cmd code) { font-size: 16px; } .pill code { font-size: 14px; } .pill { padding: 6px 6px 6px 18px; } .cmd { border-radius: 24px; padding: 16px 18px; }
   .stmt b { font-size: 27px; } .cell-cap .n-label, .cell-chance .n-label { min-height: 2.7em; }

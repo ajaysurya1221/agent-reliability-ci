@@ -324,7 +324,10 @@ $("fan").addEventListener("keydown", (e) => {
   } else if (e.key === "Home" || e.key === "End") {
     e.preventDefault();
     point(e.key === "Home" ? 1 : line.length - 1);
-  } else if (e.key === "Enter") steps();
+  } else if (e.key === "Enter" && spot && !run && RUNS[0].flat()[spot - 1] < 0) {
+    steps();
+    document.querySelector('#dots [aria-pressed="true"]').focus({preventScroll: true});
+  }
   else if (e.key === "Escape") hide();
 });
 $("limit").addEventListener("input", (e) => {
@@ -446,13 +449,10 @@ $("next").onclick = () => turn(1);
 
 // ---------- your own test. [[key]] is a part of the command that the reader edits in place.
 const MINE = {
-  pvar: "AGENT_PROMPT",
+  base: "main",
   mvar: "AGENT_MODEL",
-  pold: "prompts/old.txt",
-  pnew: "prompts/new.txt",
   mold: "old-model",
   mnew: "new-model",
-  main: "../main",
   tests: "tests/agent",
   dfile: "test_agent.py",
   cold: "old.yaml",
@@ -463,13 +463,10 @@ const MINE = {
   script: "run_tests.py",
 };
 const LABEL = {
-  pvar: "variable your tests read",
+  base: "branch you started from",
   mvar: "variable your tests read",
-  pold: "old prompt file",
-  pnew: "new prompt file",
   mold: "old model",
   mnew: "new model",
-  main: "folder with the old code",
   tests: "folder with your tests",
   dfile: "your DeepEval test file",
   cold: "config with the old version",
@@ -480,18 +477,19 @@ const LABEL = {
   script: "your test script",
 };
 const PF = "--no-cache --no-table --no-progress-bar --no-share -o {out}",
-  there = (c) => `"sh -c 'cd [[main]] && ${c}'"`,
   here = (c) => `'${c}'`,
   IN = "python -m arci.inspect_launch --out {out} -- inspect eval [[ifile]]";
 const HERE = {pytest: "tests", promptfoo: "cold", DeepEval: "dfile", "Inspect AI": "ifile", "my own script": "script"};
-const variable = (v, what) =>
-    `Your tests must use the ${what} named in <b>[[${v}]]</b>. If they ignore it, both sides run the same agent and the answer means nothing.`,
-  folders =
-    "<b>[[main]]</b> is a second copy of your project with the old code. Each folder must run its own code and the same tests. If your agent is installed as a package, give <b>[[main]]</b> its own Python environment. Otherwise both sides run the same code and the answer means nothing.";
+const RECIPE = "https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md",
+  variable =
+    "Your tests must use the model named in <b>[[mvar]]</b>. If they ignore it, both sides run the same agent and the answer means nothing.",
+  // One command for both versions: ARCI copies the files as they are now and the version where the branch started.
+  files = `ARCI compares your files as they are now with the version where your branch left <b>[[base]]</b>. It sees only files that Git tracks, so use <code>git add</code> for a new one. If your tests need another file, such as <code>.env</code>, add <code>--copy .env</code> to the command. If you changed tests too, ARCI stops and tells you which option to add. This needs ARCI 3.14.0 or newer. <a href="${RECIPE}#check-your-branch-against-main">How it works</a>.`,
+  side = ` Do you keep both prompts as two files? <a href="${RECIPE}#a-pytest-example">Compare those instead</a>.`,
+  branch = (fmt, cmd, more = "") => ({prompt: [fmt, here(cmd), null, files + more + side], code: [fmt, here(cmd), null, files + more]});
 const env = (fmt, cmd) => ({
-  prompt: [fmt, here(`env [[pvar]]=[[pold]] ${cmd}`), here(`env [[pvar]]=[[pnew]] ${cmd}`), variable("pvar", "prompt file")],
-  model: [fmt, here(`env [[mvar]]=[[mold]] ${cmd}`), here(`env [[mvar]]=[[mnew]] ${cmd}`), variable("mvar", "model")],
-  code: [fmt, there(cmd), here(cmd), folders],
+  ...branch(fmt, cmd),
+  model: [fmt, here(`env [[mvar]]=[[mold]] ${cmd}`), here(`env [[mvar]]=[[mnew]] ${cmd}`), variable],
 });
 const two = [
     "promptfoo",
@@ -504,30 +502,17 @@ const two = [
 const TOOLS = {
   pytest: env("", "python -m pytest [[tests]] --junitxml={out}"),
   promptfoo: {
-    prompt: two,
+    ...branch("promptfoo", `promptfoo eval -c [[cfg]] ${PF}`, " If your agent uses npm packages, add <code>--copy node_modules</code>. If your prompt is inside <b>[[cfg]]</b>, add <code>--tests none</code>."),
     model: two,
-    code: ["promptfoo", there(`promptfoo eval -c [[cfg]] ${PF}`), here(`promptfoo eval -c [[cfg]] ${PF}`), folders],
   },
   DeepEval: env("junit", "deepeval test run [[dfile]] --junitxml={out}"),
   "Inspect AI": {
-    prompt: [
-      "jsonl",
-      here(`${IN} --model [[imodel]] -T prompt=[[pold]]`),
-      here(`${IN} --model [[imodel]] -T prompt=[[pnew]]`),
-      "Your Inspect task must take a <b>prompt</b> parameter and use it. If it ignores it, both sides run the same agent and the answer means nothing.",
-    ],
+    ...branch("jsonl", `${IN} --model [[imodel]]`),
     model: ["jsonl", here(`${IN} --model [[mold]]`), here(`${IN} --model [[mnew]]`), "Give every sample an id. ARCI pairs the two versions by it."],
-    code: ["jsonl", there(`${IN} --model [[imodel]]`), here(`${IN} --model [[imodel]]`), folders],
   },
   "my own script": {
-    prompt: ["csv", here("python [[script]] old {out}"), here("python [[script]] new {out}"), own],
+    ...branch("csv", "python [[script]] {out}", " Your script writes a CSV to the path given as its argument, with the columns task_id and outcome (pass, fail or error)."),
     model: ["csv", here("python [[script]] old {out}"), here("python [[script]] new {out}"), own],
-    code: [
-      "csv",
-      there("python [[script]] {out}"),
-      here("python [[script]] {out}"),
-      folders + " Your script writes a CSV to the path given as its argument, with the columns task_id and outcome (pass, fail or error).",
-    ],
   },
 };
 $("tool").innerHTML = Object.keys(TOOLS)
@@ -555,10 +540,9 @@ function command(m, r) {
   const [fmt, a, b, must] = TOOLS[$("tool").value][$("what").value],
     g = gcd(m, 100);
   const next = [
-    `arci check-change${fmt ? " --format " + fmt : ""} \\`,
-    `  --baseline ${a} \\`,
-    `  --candidate ${b} \\`,
-    `  --margin ${m / g}/${100 / g} --max-rounds ${r} --out-dir my-comparison`,
+    `arci check-change${b ? "" : " --against [[base]]"}${fmt ? " --format " + fmt : ""} \\`,
+    ...(b ? [`  --baseline ${a} \\`, `  --candidate ${b} \\`] : [`  --command ${a} \\`]),
+    `  --margin ${m / g}/${100 / g} --max-rounds ${r}`,
   ];
   // Drawing the same command again would throw the reader out of the part they are typing in.
   if (next.join() === parts.join()) return;
@@ -573,7 +557,7 @@ function command(m, r) {
         })}</div>`,
     )
     .join("");
-  const spot = $("what").value === "code" && $("tool").value === "promptfoo" ? "cfg" : HERE[$("tool").value];
+  const spot = $("what").value !== "model" && $("tool").value === "promptfoo" ? "cfg" : HERE[$("tool").value];
   $("here").innerHTML = `<span data-v="${spot}">${esc(MINE[spot])}</span>`;
   // pytest and DeepEval write a broken judge into the report as a failed test.
   $("judge").hidden = !["pytest", "DeepEval"].includes($("tool").value);
@@ -708,6 +692,7 @@ function build(now) {
   if (refused) {
     good = false;
     ready();
+    $("cmd").classList.add("stale");
     $("cost").innerHTML = `<strong>${refused}</strong>`;
     $("feas").innerHTML = "The command is switched off until the numbers fit.";
     if (n * r > 100000) return noForecast();

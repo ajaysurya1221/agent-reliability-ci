@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADRGO24RbdNpTXFpmXmjeXhfxV3NZgSPGLBIlBXVCM0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x0Z+p2OeIlGgZS6hO1zde6LHXaATY+j9829Zi44PABs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1140,7 +1140,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
  </section>
  <section id="replay" hidden>
   <div class="eyebrow" id="recordType"></div>
-  <h2 id="recordTitle"></h2>
+  <h2 id="recordTitle" tabindex="-1"></h2>
   <p id="recordNote"></p>
   <div class="panel">
    <div id="stepper"><label for="round">Evaluated round</label><button class="btn compact" id="earlier" aria-label="Previous round">←</button><select id="round"></select><button class="btn compact" id="later" aria-label="Next round">→</button></div>
@@ -1259,7 +1259,8 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
     that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
     Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
-    You can change both limits below.</p>
+    You can change both limits below. For a test with the default rule, use
+    <a href="https://arcievals.com/#setup" target="_blank" rel="noopener noreferrer">the form on the home page</a>.</p>
   <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
   <p id="plan-offgrid" class="pl-note" hidden></p>
   <div class="pl-fields">
@@ -1331,7 +1332,9 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
     <button type="button" class="btn" id="plan-copy" aria-live="polite">Copy command</button>
   </div>
   <p class="pl-note">Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
-    Choose the rule and cap before collecting fresh outcomes.
+    Choose the rule and cap before collecting fresh outcomes. To run the test, take <code>--margin</code> out of your
+    <code>arci check-change</code> command. Then add <code>--rule interval</code>, both limits and one cap, such as
+    <code>--block-above 1/50</code> <code>--pass-below 1/20</code> <code>--max-rounds 20</code>.
     <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
        target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
 </div>
@@ -5696,6 +5699,9 @@ const ArciOpinion = (() => {
   $("round").onchange = () => showRound($("round").selectedIndex);
   $("earlier").onclick = () => showRound($("round").selectedIndex - 1);
   $("later").onclick = () => showRound($("round").selectedIndex + 1);
+  // A button that switches itself off hands the keyboard focus to its partner.
+  for (const [id, next] of Object.entries({prev: "next", next: "prev", earlier: "later", later: "earlier", invSelect: "invClear", invClear: "invSelect"}))
+    $(id).addEventListener("click", () => { if ($(id).disabled) $(next).focus({preventScroll: true}); });
 
   function renderRecord(r) {
     set("recordType", r.descriptive ? "Descriptive · Rule chosen after the runs · No error bound" : "Imported verdict · Unverified");
@@ -5887,11 +5893,17 @@ const ArciOpinion = (() => {
         activate(opened.comparison, null, true, true, opened.answer);
       }
       $("importer").close();
-      $("main").focus({preventScroll: true});
+      $(single ? "recordTitle" : "opinion").focus({preventScroll: true}); // the answer, which a screen reader then says
     } catch (error) {
-      if (ticket === pending) set("importError", error.message);
+      const xml = ["oldFile", "newFile"].some(id => /\.xml$/i.test($(id).files[0]?.name || ""));
+      if (ticket === pending) set("importError", xml
+        ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
+        : error.message);
     } finally {
-      if (ticket === pending) $("openFile").disabled = false;
+      if (ticket === pending) {
+        $("openFile").disabled = false;
+        if ($("importer").open && !$("importer").contains(document.activeElement)) $("openFile").focus();
+      }
     }
   };
   ArciOnboarding.init();

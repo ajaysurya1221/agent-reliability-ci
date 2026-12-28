@@ -94,7 +94,9 @@ Keep the previous task-score download intact for old links.
 The selection explorer recomputes the reviewed aggregate from the frozen selection inputs and
 checks it against the bundled record. The [research page](research.mjs) and its CSV read the two
 published plugin reports through [a checked loader](plugin-runs.mjs). The chart uses the printed
-evidence scores and performs no new statistical test. Playback advances one recorded round per
+evidence scores and performs no new statistical test. The table of real changes on the same page is
+counted from `bench/decafclaw_history/results/verdicts.csv`. The build stops if the counts or the
+result in the study's README change, so read the text beside the table again before you change them. Playback advances one recorded round per
 second after the user presses Play. It pauses on manual navigation or when the tab goes into the
 background. The static tables work without JavaScript. The separate GIF is download-only.
 Regenerate it with `node compare/public-site/animate.mjs --write` and check the crossing at round 11
@@ -168,7 +170,9 @@ redirects. Do not upload this source directory, the private preview, the legacy 
 tree or any capture logs. Keep a known-good deployment for rollback. Check HTML and asset hashes,
 canonical URLs, headers, legacy redirects, a missing URL, the downloads and every URL in the
 sitemap after deployment. `/compare/` used to redirect to `/`. Check that it now serves the tool,
-also in a browser that followed the old redirect. Verify `/` and `/compare/` in Search Console.
+also in a browser that followed the old redirect. No page may present an older release than
+`pyproject.toml` as the current one. Recorded results keep the version that made them. `/` must send an `etag`, and no answer may send `nel` or `report-to`. If they do,
+switch off Email Address Obfuscation and Network Error Logging for the zone in Cloudflare. Verify `/` and `/compare/` in Search Console.
 Search impressions and clicks are separate from successful sitemap submission.
 
 The simulator is a selection record. Publishing this site neither changes the released CLI nor
