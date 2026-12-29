@@ -2,8 +2,8 @@
 
 These formats are not documented by their vendors as public interfaces and can change.
 The readers were checked against Claude Code client versions 2.1.309, 2.1.321, 2.1.325,
-2.1.326, 2.1.330 and 2.1.332 and Codex CLI versions 0.154.0, 0.167.0, 0.169.0,
-0.171.0 and 0.172.0 on one machine.
+2.1.326, 2.1.330, 2.1.332 and 2.1.358 and Codex CLI versions 0.154.0, 0.167.0, 0.169.0,
+0.171.0 and 0.172.0 on one machine, except for 2.1.358, which was checked on another one.
 For 0.169.0 the check was one short session written for it (two responses): its record
 types and the fields the reader uses equal those of the 0.167.0 sessions, and the reader
 read it with no line lacking a field.
@@ -25,6 +25,18 @@ version shown. Every record type in each had been seen in earlier sessions of th
 reader: four top-level keys in the 2.1.332 lines (`echoWireToolInputs`, `rowSource`,
 `sentAtMs`, `thread`) and `file_system_sandbox_policy` in the 0.172.0 turn context.
 Neither session had a sub-agent response.
+For 2.1.358 the check was one long session of this project's own work with that client on
+Linux, read by the 3.15.0 reader: 252 files with 61,289 lines, 251 of the files from
+sub-agents. Every line was JSON and none lacked a field. 7,154 responses had a model and an
+effort, and all but two of them a reasoning count; one line with the model `<synthetic>` had no
+effort. A separate count, made without the reader's code, gave the same counters and the same
+kept day table. The logs held 17 file-edit results, 7 of them in the main thread, one of them
+failed and none denied. 12 calls of another tool had the decision `reject`, and each also had
+`toolDenialKind`; 8 more that were cancelled or interrupted had only `toolDenialKind`. Nearly
+every tool result had a `permissionDecision`, all but those 12 with `accept`. The reader does not
+take `accept` as a denial, so an accepted edit that fails counts as failed. These logs had no
+such edit (the failed one had no `permissionDecision`); a synthetic test covers it. That machine
+had no logs of an earlier version, so other keys and the record types were not compared.
 `arci logs` is untested on Windows; Windows case rules are unchanged.
 This describes the readers in [the repository](../src/arci/logs/), not a vendor contract.
 The [statistics](STATISTICS_LOGS.md) define the day table and comparison;
