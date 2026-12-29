@@ -184,7 +184,7 @@ To plot the limits, use the point strings, or halve the grid numbers and skip `-
 
 ## The check-change case-history rule
 
-**Status: experimental and opt-in.** `arci check-change --rule case-history` selects this rule. It is never the default, it is not in 3.14.0, and ARCI does not recommend it yet. It decides more often than the standard rule when the real loss is a few points away from the margin, and it is slower when the loss is far from it. That was seen in [replays](../bench/case_history/TABLES.md) of the answers with which the rule was chosen, of other answers from the same study, of launches made up from the published answers of another project and of [whole launches of one more project](../bench/case_history/miro/TABLES.md). It is still open what the rule does if real launches go up and down together strongly. [Recipe, with the numbers and an example](recipes/check-change.md#case-history-rule) · [Statistical contract](STATISTICS_CASE_HISTORY.md) · [Design record 0049](design/0049-case-history-rule.md)
+**Status: experimental and opt-in.** `arci check-change --rule case-history` selects this rule. It is never the default, and ARCI does not recommend it yet. You need ARCI 3.15.0 or later. It decides more often than the standard rule when the real loss is a few points away from the margin, and it is slower when the loss is far from it. That was seen in [replays](../bench/case_history/TABLES.md) of the answers with which the rule was chosen, of other answers from the same study, of launches made up from the published answers of another project and of [whole launches of one more project](../bench/case_history/miro/TABLES.md). It is still open what the rule does if real launches go up and down together strongly. [Recipe, with the numbers and an example](recipes/check-change.md#case-history-rule) · [Statistical contract](STATISTICS_CASE_HISTORY.md) · [Design record 0049](design/0049-case-history-rule.md)
 
 ```text
 arci check-change ... --rule case-history [--margin R] [--max-rounds K]
@@ -871,15 +871,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.14.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.14.0`). See
+This example pins `v3.15.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.15.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.14.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.15.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -1037,9 +1037,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.14.0 is the current release. Install `agent-reliability-ci==3.14.0` from PyPI
-(`agent-reliability-ci[langchain]==3.14.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.14.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.15.0 is the current release. Install `agent-reliability-ci==3.15.0` from PyPI
+(`agent-reliability-ci[langchain]==3.15.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.15.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main

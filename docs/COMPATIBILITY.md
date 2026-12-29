@@ -157,13 +157,15 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.14.0
+## 3.15.0
+
+Release record: [0051](design/0051-v3.15.0-release.md).
 
 `arci check-change`, `arci verdict` and the Markdown of `arci change-report` print a warning if a
 launch that helped the verdict passed far fewer tasks than the best round of its version, or if the
-verdict is PASS and the old version never passed a task. No rule, stored record, JSON report or exit
-status changes. Campaigns made before still verify. A cancel while ARCI looks for warnings now ends
-the campaign without a verdict. See [record 0050](design/0050-low-launches.md).
+verdict is PASS and the old version never passed a task, with at least 5 fails in each round. No rule,
+stored record, JSON report or exit status changes. Campaigns made before still verify. A cancel while
+ARCI looks for warnings now ends the campaign without a verdict. See [record 0050](design/0050-low-launches.md).
 
 `arci check-change` has a new experimental rule, `--rule case-history`. It is opt-in and never the
 default. Without it, every command writes the same files and the same bytes as before, apart from the

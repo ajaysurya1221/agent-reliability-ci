@@ -45,15 +45,26 @@ publisher is a maintainer action, not something this repository's tests establis
    `error.html` and `v1.html`) hold the version in their footer and are regenerated at a
    bump with `.venv/bin/python -m tests.unit.html_report.generate`. That command also
    regenerates `docs/results/sample-suite-report.html`. Historical release notes, design records,
-   compatibility tables, recipes and archived reports keep their historical versions, with
-   one exception: the captured banner line in `docs/recipes/logs.md` (`realornoise X.Y.Z`)
-   is a current-version location and is set at the bump.
+   compatibility tables, archived reports and "since X.Y.Z" sentences keep their versions. These
+   places in recipes and examples name the current version and are set at the bump: the captured
+   banner (`realornoise X.Y.Z`) and the date of its capture in `docs/recipes/logs.md`, the install
+   pins and source links in `docs/recipes/audit.md`, `docs/recipes/verdict.md` and
+   `examples/inspect/README.md`, with the same version in
+   `tests/unit/integrations/test_inspect_onboarding.py`, and the first sentence of
+   `docs/recipes/low-disagreement-shadow.md`. `docs/recipes/action-quickstart.md` pins a commit, so
+   it changes after the release is merged. Also set the version in the other current-version links and
+   sentences of `README.md` and in `research/custody/README.md` (heading and staging paragraph), and
+   turn the heading "After X.Y.Z" in `docs/COMPATIBILITY.md` into the new version.
    The website names the current version too, and CI builds it from the version in
    `pyproject.toml`. Set it in `compare/public-site/{audit,paired-guide,research}.mjs`,
    `compare/public-site/deepeval.html` and the three templates `ai-agent-regression-testing.html`,
    `calculator.html` and `compare-llm-evals.html` under `compare/public-site/templates/`. Then
    update the hashes of those templates in `compare/public-site/template-pins.json`.
-   `node compare/public-site/build.mjs OUT` stops at the first place that still has the old one.
+   `node compare/public-site/build.mjs OUT` checks only some install commands, the Action pin and one
+   PyPI link. It does not see an old version in other links and sentences, so search these files for
+   it. `compare/public-site/build.mjs` itself also names the version twice, as the last one with an
+   unchanged simulator, and `compare/index.html` takes it from `pyproject.toml`. Build that page again
+   with `node compare/build.mjs`.
    Search the old version before each bump to catch newly added locations.
    Both distributions support Python 3.11 onward.
    It is not a uv workspace member and does not add an entry to the root lockfile.

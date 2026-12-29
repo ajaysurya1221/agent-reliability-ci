@@ -114,9 +114,13 @@ tables](../../bench/low_launches/TABLES.md) with the module that ARCI uses.
 
 No warning does not mean that nothing was down.
 
-We know of no sure case of an outage in saved results. In [the answers of another
-project](../../bench/case_history/other_project.csv) one model failed all 49 cases of a set in all 4 rounds
-with one version of the software, and passed nearly all of them with another version. We do not know why.
+We know one sure outage in saved results. In [the answers of another
+project](../../bench/case_history/other_project.csv), the quota of one model was used up while one version
+of the software was tested. The reports of that project show the message: all 196 answers in the set
+`assist-mini` are this error, and 309 of 370 in `questions`. Most of them count as fails there. If that
+version is the new one, ARCI cannot name the outage, because it was there in every round. If it is the old
+one and the verdict is PASS, the warning comes for `assist-mini`, where that version never passed a case,
+and not for `questions`.
 
 ## What this record supersedes
 

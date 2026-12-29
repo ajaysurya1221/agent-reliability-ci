@@ -510,7 +510,7 @@ least 5 fewer, and far fewer than chance explains if the tasks fail on their own
 at the old version, for BLOCK at the new one and for INCONCLUSIVE at both, because the other launches did
 not help the verdict. With a BLOCK, a launch also has to be worse than that of the old version in the same
 round, unless the `--floor` gave the BLOCK. If a PASS has an old version that never passed a task, there
-is no better round, and ARCI says that instead. It does not question a BLOCK in which the new version
+is no better round, and ARCI says that instead, if at least 5 tasks failed in each round. It does not question a BLOCK in which the new version
 never passed a task, because an agent that fails completely looks the same. If the output says "New
 version passed 0 of 100", look at the logs to see which of the two it was.
 
@@ -521,8 +521,8 @@ common without any outage. [How often it comes, in tables](../../bench/low_launc
 
 The warning changes no verdict, exit status, sealed record or JSON report. So a pipeline that reads only the
 exit status does not notice it. It is printed on stdout and in `verdict.txt`, by `arci verdict`, and in the
-`arci change-report` Markdown, which the GitHub Action shows. It is not in ARCI 3.14.0. See [record
-0050](../design/0050-low-launches.md).
+`arci change-report` Markdown, which the GitHub Action shows. You need ARCI 3.15.0 or later. See
+[record 0050](../design/0050-low-launches.md).
 
 ## Tasks that got worse on their own
 
@@ -1058,7 +1058,7 @@ chosen before the campaign starts.
 ## Case-history rule
 
 **Status: experimental and opt-in.** You get this rule only with `--rule case-history`. It is never the
-default, it is not in 3.14.0, and ARCI does not recommend it yet. It did well on answers of three
+default, and ARCI does not recommend it yet. You need ARCI 3.15.0 or later. It did well on answers of three
 projects, but nobody has seen yet what it does if real launches go up and down together strongly. Read
 [the numbers so far](#the-numbers-so-far) before you rely on it.
 

@@ -1,8 +1,9 @@
 # Statistical contract for the check-change rule with case history
 
-**Status: opt-in and experimental.** This rule is selected only by `--rule case-history`. Without it,
-`arci check-change` behaves as before, and the rule is never a default. ARCI does not recommend it yet.
-The design record is [0049](design/0049-case-history-rule.md).
+**Status: opt-in and experimental.** This rule is selected only by `--rule case-history`. It changes
+nothing without that option, and it is never a default. ARCI does not recommend it yet. This page is
+pinned in `FROZEN.sha256` from release 3.15.0. The design record is
+[0049](design/0049-case-history-rule.md).
 
 The rule asks the same question as the standard one: is the mean loss below or above one margin? It is
 made for losses that are a few points away from the margin. It does three things:
@@ -20,10 +21,11 @@ simulations that are named below. They are for at most 40 rounds.
 
 - **Most of these answers were also used to choose the rule.** It was found and chosen on answers from
   [21 real changes](../bench/decafclaw_history/README.md), and most numbers here come from the same
-  answers, which we call the samples. So they may look too good. Tables 6 and 7 do not use them. Table 6
-  has other answers to the same cases. Table 7 has launches that we made up from the published answers
-  of another project. The last check has whole launches of one more project, recorded after the rule was
-  finished and with [a plan](../bench/case_history/miro/PLAN.md) that was written before.
+  answers, which we call the samples. So they may look too good. The main numbers of
+  tables 6 and 7 do not come from them. Table 6 has other answers to the same cases. Table 7 has launches
+  that we made up from the published answers of another project. The last check has whole launches of one
+  more project, recorded after the rule was finished and with [a
+  plan](../bench/case_history/miro/PLAN.md) that was written before.
 - **It decides more often if the loss is close to the margin.** With the margin 3 points away from the
   real loss, the right verdict came in 94.5% of the campaigns, after 39.2 launches on average. The
   standard rule had 81.7%, after 43.7 launches. At 2 points it was 74.1% against 47.2%.
@@ -39,8 +41,8 @@ simulations that are named below. They are for at most 40 rounds.
   the real loss, a wrong PASS came in 1.34% and a wrong BLOCK in 1.41% on average, and in 0.29% and
   0.58% with the standard rule. In a longer run that is not in the repository, one pair was a little
   above the limit, with a wrong PASS in 2.6% of the campaigns. With 5 rounds in a row, the highest one
-  had a wrong BLOCK in 3.2%. These launches hardly went up and down together. So it is still open what
-  the rule does if real launches do that strongly.
+  had a wrong BLOCK in 3.8%, or in 3.2% in the longer run. These launches hardly went up and down
+  together. So it is still open what the rule does if real launches do that strongly.
 - **It is slower in clear cases,** because no PASS or BLOCK comes before round 6. That is 13 launches
   with the one that lists the cases. With the margin 10 points away from the real loss, it took 13.6
   launches on average and the standard rule 8.3. If nothing had changed and the margin was 5 points, it
@@ -370,9 +372,10 @@ changes and does not wait.
 
 So if a service was down, [record the results as errors](recipes/verdict.md#if-the-judge-can-break) and
 not as fails, also if it is the service that your agent calls. Then the campaign usually ends with
-ERROR, which is better than a wrong PASS. If the results were written as fails, ARCI [names the
-launches](recipes/check-change.md#launches-in-which-far-fewer-tasks-passed) in which far fewer tasks
-passed than usual. That is a warning. It does not make a wrong PASS less frequent.
+ERROR, which is better than a wrong PASS. If the results were written as fails, ARCI often
+[names the launches](recipes/check-change.md#launches-in-which-far-fewer-tasks-passed) in which far
+fewer tasks passed than usual. That is only a warning, and it can be missing. It does not make a wrong
+PASS less frequent.
 
 **A slow drift.** If the new version slowly gets worse during the campaign, the verdict is often wrong.
 The mean loss then moves from one side of the margin to the other, so A2 does not hold. In the replays,
