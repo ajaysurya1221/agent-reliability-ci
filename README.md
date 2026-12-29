@@ -360,7 +360,7 @@ Opt-in, and never the default:
 
 ## Community
 
-Maintained by [Ajay Surya Senthilrajan](https://github.com/ajaysurya1221). [See the engineering behind ARCI](https://github.com/ajaysurya1221/ajaysurya1221/blob/main/showcase/EVIDENCE.md).
+Maintained by [Ajay Surya Senthilrajan](https://github.com/ajaysurya1221). [See the engineering behind ARCI](https://github.com/ajaysurya1221/ajaysurya1221/blob/main/showcase/EVIDENCE.md). If ARCI helps you, you can [buy me a coffee](https://buymeacoffee.com/ajaysuryasenthilrajan).
 
 [Report an issue or share a run](https://github.com/ajaysurya1221/agent-reliability-ci/issues). For a reproducible example, include the ARCI version and a small, anonymized input. Keep credentials and private logs out of public issues.
 

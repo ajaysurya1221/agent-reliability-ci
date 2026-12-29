@@ -67,6 +67,7 @@ const columns = [
     [github + "/blob/main/LICENSE", "Apache-2.0 licence"]
   ]]
 ];
+const coffee = "https://buymeacoffee.com/ajaysuryasenthilrajan";
 // The paper names its maintainer without a profile link.
 export function footer(path) {
   const tools = Object.hasOwn(views, path);
@@ -75,7 +76,7 @@ export function footer(path) {
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
     <p class="by">ARCI is a free, open source tool. It tests whether a change made your AI agent worse.</p>
-    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
+    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}
