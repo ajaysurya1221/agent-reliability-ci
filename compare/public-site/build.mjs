@@ -92,6 +92,8 @@ function article(html, path) {
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
     .replace(/href="\/(?="|#(?!setup"))/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
     .replaceAll("<pre><code>", '<pre tabindex="0"><code>') // a wide box scrolls with the keyboard too
+    // An option never breaks after its dashes, where it would read as another command.
+    .replace(/(?<!<pre[^>]*>)<code>[^<]*<\/code>/g, code => code.replace(/--[a-z][\w-]*(=[^\s<]+)?/g, '<span class="nw">$&</span>'))
     .replace(/<p class="label">.*?<\/p>\n?/, "")
     .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
     .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
@@ -245,6 +247,8 @@ assert.equal(calc.split('<h3 id="result" tabindex="-1">Your plan · interval rul
   const programs = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
   const before = programs(calc);
   calc = calc.replaceAll('<h3 id="result" tabindex="-1">Your plan · interval rule</h3>', '<h2 id="result" tabindex="-1">Your plan · interval rule</h2>');
+  // The bar at the bottom of a phone leads back up to the result, so it waits until the reader has passed the result.
+  calc = change(calc, "\n    });\n    watch.observe(", "\n    },{rootMargin:'0px 0px 99999px'});\n    watch.observe(");
   for (const [i, code] of programs(calc).entries()) if (code !== before[i]) calc = change(calc, "sha256-" + hash(before[i]), "sha256-" + hash(code));
 }
 calc = change(calc, ".d-status h3{", ".d-status h2{");

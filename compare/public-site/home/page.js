@@ -85,7 +85,7 @@ function layout() {
   o += down
     ? word("w1", geo.R * 0.9, B + 9, "Ship", "middle") +
       word("w2", geo.R * 0.9, -B - 9, "Stop", "middle") +
-      word("w3", geo.R + 24, 0, "Can’t tell yet", "middle")
+      word("w3", geo.R + 38, 0, "Can’t tell yet", "middle")
     : word("w1", geo.R * 0.85, B + 4.6, "Ship", "middle") +
       word("w2", geo.R * 0.85, -B - 4.6, "Stop", "middle") +
       word("w3", geo.R - 22, 3.1, "Can’t tell yet", "end");
@@ -128,6 +128,17 @@ function draw() {
     ["w3", "unclear"],
   ])
     $(i).classList.toggle("on", a === v);
+  // A word that the end of the line would cover steps aside: outward on a phone, else to the right.
+  for (const [i, out] of [
+    ["w1", -1],
+    ["w2", 1],
+  ]) {
+    const box = $(i).getBBox(),
+      off = box.y + box.height / 2 - hy,
+      room = box.height * 0.36 + 15,
+      near = done && Math.abs(off) < room && hx > box.x - 15 && hx < box.x + box.width + 15;
+    $(i).setAttribute("transform", near ? (geo.down ? `translate(0 ${out * room - off})` : `translate(${Math.min(hx + 19, $("stage").clientWidth - box.width - 1) - box.x} 0)`) : "");
+  }
   const high = line[n] > 0.12;
   $("nu").classList.toggle("off", high);
   $("nd").classList.toggle("off", !high);
@@ -164,7 +175,7 @@ function say() {
     gap = (lost / all) * 100,
     drop = gap >= 20 ? Math.round(gap) : gap.toFixed(1),
     a = result.answer,
-    saw = `The old version passed all ${all} task runs, the new one ${all - lost}`;
+    saw = `The old version passed all ${all} task runs, the new one ${all - lost} (${+(100 - drop).toFixed(1)}%)`;
   const big = {
     stop: "<i>Stop.</i> It is worse by more than you accept.",
     ship: "<i>Ship.</i> It is not worse by more than you accept.",
@@ -194,7 +205,7 @@ function text() {
       : "Moved to show the effect. For the real test we chose 10 before it ran.";
   $("about").textContent = run
     ? "A separate test after a reader’s question: the same agent and tasks, new seeds, five rounds. Here both models can try again after a wrong call."
-    : "An order desk agent moved from Gemma 12B to Qwen 4B. 24 tasks, each run four ways, three with a planted fault. One wrong tool call ended a task.";
+    : "An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times, three with a fault we added. One wrong tool call ended a task.";
   $("p0").setAttribute("aria-pressed", !run);
   $("p1").setAttribute("aria-pressed", !!run);
 }
@@ -518,7 +529,7 @@ const TOOLS = {
     model: ["jsonl", here(`${IN} --model [[mold]]`), here(`${IN} --model [[mnew]]`), "Give every sample an id. ARCI pairs the two versions by it."],
   },
   "my own script": {
-    ...branch("csv", "python [[script]] {out}", " Your script writes a CSV to the path given as its argument, with the columns task_id and outcome (pass, fail or error)."),
+    ...branch("csv", "python [[script]] {out}", " Your script writes a CSV to the path given as its argument, with the columns task_id and outcome (pass, fail or error). If the script is new, run <code>git add [[script]]</code> and add <code>--tests [[script]]</code> to the command."),
     model: ["csv", here("python [[script]] old {out}"), here("python [[script]] new {out}"), own],
   },
 };
@@ -543,6 +554,7 @@ const whole = (id, lo, hi) => {
   esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
   clean = (s) => s.replace(/[\s"'`$\\&;|<>]/g, "");
 let parts = [];
+const SMALL = $("small").textContent;
 function command(m, r) {
   const [fmt, a, b, must] = TOOLS[$("tool").value][$("what").value],
     g = gcd(m, 100);
@@ -554,6 +566,13 @@ function command(m, r) {
   // Drawing the same command again would throw the reader out of the part they are typing in.
   if (next.join() === parts.join()) return;
   parts = next;
+  // With a changed model the command passes a word and then the file, so the script reads both.
+  $("small").textContent =
+    $("what").value !== "model"
+      ? SMALL
+      : SMALL.replace("sys.argv[1]", "path")
+          .replace("answer(question)", "answer(question, model)")
+          .replace("# your own agent\n", '# your own agent\n\nmodels = {"old": "your-old-model", "new": "your-new-model"}\nmodel, path = models[sys.argv[1]], sys.argv[2]\n');
   const seen = {};
   $("cmd").innerHTML = parts
     .map(
@@ -651,11 +670,11 @@ function preview(n, m, r, p) {
   const chance = (S, d) => {
     const say = d ? "stop" : "ship",
       k = Math.max(1, Math.round(S.rounds));
-    return `${say} in ${pct(S[say])} of 100 tries${S.unclear / games >= 0.02 ? `, no answer in ${S[say] + S.unclear === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S.unclear)}` : ""}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"}` : ""}`;
+    return `${say} in ${pct(S[say])} of 100 tries${S.unclear / games >= 0.02 ? `, no answer in ${S[say] + S.unclear === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S.unclear)}` : ""}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} agent runs` : ""}`;
   };
   if (!refused)
     $("feas").innerHTML =
-      `<b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. ${games} simulated tries each. Real agents vary.`;
+      `<b>What to expect:</b> we simulated this test ${games} times for each case. Each line in the picture is one try, and the numbers are rounds.<br><b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.`;
   $("plan").setAttribute("aria-label", "Simulated tries with these numbers. " + $("feas").textContent);
 }
 let later;
@@ -694,7 +713,7 @@ function build(now) {
   ready();
   const runs = 2 * r + 1;
   $("cost").innerHTML =
-    `<b>What it costs:</b> up to ${(runs * n).toLocaleString("en")} agent runs. That is your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times: once to list them, then twice per round. ARCI is free, but your model provider may charge for each run.`;
+    `<b>What it costs:</b> at most ${(runs * n).toLocaleString("en")} agent runs: your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run.`;
   refused = refuse(n, m, r);
   if (refused) {
     good = false;

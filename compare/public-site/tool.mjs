@@ -66,6 +66,8 @@ const words = [
   ["`${trials / comparison.roundCount} tasks · ", '`${trials === comparison.roundCount ? "1 task" : trials / comparison.roundCount + " tasks"} · '],
   ['" had a candidate failure."', '" failed with the new version."'],
   ["' more / month' : ' saved / month'", "' more a month' : ' a month in projected savings'"],
+  // The hint about the command waits until there is one.
+  ["const offGrid = !privateMode && tasks &&", "const offGrid = !privateMode && !result.error && tasks &&"],
   ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
 ];
 const excerpt = (file, start, end) => {
@@ -202,7 +204,8 @@ const markup = [
   ['  <div class="nextSteps">\n', "  " + read("../second-opinion.html") + '  <div class="nextSteps">\n'],
   // The button comes right after the files and the choices. Help follows it.
   [/<div id="files">[\s\S]*?<\/code>\n([\s\S]*?<\/details>\n)\n <\/div>\n([\s\S]*?<button id="openFile"[^\n]*\n)/, (_, guide, rest) =>
-    read("../second-opinion-files.html") + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
+    read("../second-opinion-files.html") +
+    '  <p>No files at hand? Download <a href="/guides/compare-llm-evals/old.jsonl" download>old.jsonl</a> and <a href="/guides/compare-llm-evals/new.jsonl" download>new.jsonl</a>, then select them here.</p>\n' + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
   ["Read files in this tab, up to 8 MiB each.", "Read files in this tab."],
   ['<button id="two">Two JSONL runs</button>', '<button id="two">Results</button>'],
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],

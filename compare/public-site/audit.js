@@ -77,7 +77,7 @@ function inspect(button) {
     b.tabIndex = b===button ? 0 : -1;
     b.setAttribute("aria-pressed",String(b===button));
   }
-  el("taskReadout").textContent = button.getAttribute("aria-label");
+  el("taskReadout").textContent = button.getAttribute("aria-label").replace(/^\S+ \S+ · /, "");
 }
 el("taskView").addEventListener("click",e => {
   const button = e.target.closest("[data-task]");

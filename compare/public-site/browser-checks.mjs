@@ -116,7 +116,7 @@ for (const path of ["/",paired,"/guides/ai-agent-regression-testing/"]) {
   assert(html.get(path).includes('href="' + deepEval + '"'), "Missing guide link on " + path);
 }
 assert(example.includes("arci verdict-rule --tasks baseline.xml --out rule.yaml"));
-assert(example.includes("arci verdict rule.yaml --baseline baseline.xml --candidate candidate.xml --json decision.json"));
+assert(example.includes("arci verdict rule.yaml --baseline baseline.xml \\\n  --candidate candidate.xml --json decision.json"));
 assert(example.includes("Descriptive verdict: the rule file declares it was written after outcomes existed. " +
   "The error bound is not claimed.\nVERDICT: BLOCK (exit 1)"));
 assert(example.includes("Use the CLI for raw XML.") && example.includes("Decision JSON"));
@@ -225,7 +225,7 @@ async function checkAudit(page) {
   await page.key("ArrowRight");
   assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
     document.activeElement.getAttribute("aria-pressed")==="true" &&
-    document.activeElement.getAttribute("aria-label")===document.querySelector("#taskReadout").textContent));
+    document.activeElement.getAttribute("aria-label").replace(/^\S+ \S+ · /, "")===document.querySelector("#taskReadout").textContent));
   await set("taskFilter","errors");
   assert.equal(await count(),0);
   // Also exercise the historical paper pair without making it the opening view.
@@ -560,6 +560,9 @@ async function checkKeptWork(page, origin) {
   await page.goto("about:blank");
   await page.goto(origin + "/plan/#main");
   assert.deepEqual(await seen(), ["/plan/#main", false]);
+  // The page never points at a command that is not there.
+  await page.goto(origin + "/plan/");
+  assert.deepEqual(await page.evaluate(() => [/use the local command below/i.test(document.getElementById("plan").innerText), !!document.querySelector("#plan pre")?.offsetParent]), [false, false]);
   // A decision date does not change the test, so the checked cap stays. Another number of tasks removes it.
   await page.goto(origin + "/switch/");
   await type({"sw-source":"support"});
