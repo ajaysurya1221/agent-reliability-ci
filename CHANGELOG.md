@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Docs:** the reader of `arci logs` is checked against Claude Code 2.1.358, on the logs of one long
+  session: 252 files, 251 of them from sub-agents. `docs/LOG_FORMATS.md` says what was compared. No
+  code change.
+
 ## v3.15.0 (2026-12-29)
 
 - **New warning if a launch looks broken.** If a judge or an API is down while a launch runs, most tasks

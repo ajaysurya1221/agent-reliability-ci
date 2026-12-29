@@ -175,6 +175,28 @@ def test_edits_denials_unmatched_nonedit_and_bad_time(tmp_path: Path) -> None:
     assert actual.counters.records_in_future == 1
 
 
+def test_an_accepted_edit_is_no_denial_and_can_fail(tmp_path: Path) -> None:
+    """`accept`, which Claude Code 2.1.358 writes on nearly every result, is no denial."""
+    path = tmp_path / "session.jsonl"
+    calls = [
+        {"type": "tool_use", "id": f"CANARY-{i}", "name": name}
+        for i, name in enumerate(("Write", "Edit", "Edit"))
+    ]
+    accept = {"decision": "accept", "source": "config", "reasonType": "mode"}
+    reject = {"decision": "reject", "source": "config", "reasonType": "mode"}
+    worked = result("CANARY-0", permissionDecision=accept)
+    failed = result("CANARY-1", permissionDecision=accept)
+    denied = result("CANARY-2", permissionDecision=reject)
+    for row in (failed, denied):
+        message = cast(dict[str, list[dict[str, object]]], row["message"])
+        message["content"][0]["is_error"] = True
+    write_rows(path, [assistant(content=calls), worked, failed, denied])
+    actual = read([path], project=None, now=NOW)
+    assert [edit.failed for edit in actual.edits] == [False, True]
+    assert actual.counters.edits_denied == 1
+    assert actual.counters.edits_unmatched == 0
+
+
 @pytest.mark.parametrize(
     ("cwd", "inside"),
     [
