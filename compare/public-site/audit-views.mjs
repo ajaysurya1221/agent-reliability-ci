@@ -87,7 +87,7 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     const squares = ids.map(j => `<button type="button" data-task="${j}" aria-label="${esc(tileName(a,b,j))}"
       aria-pressed="${first===j}" tabindex="${first===j ? 0 : -1}"${selectable ? "" : " disabled"}>${strip(j)}</button>`).join("");
     return `<div class="matrix" role="group" aria-label="Paired scores. Use arrow keys to inspect tasks.">${squares}</div>
-      <div id="taskReadout" role="status">${first==null ? "No tasks match this filter." : esc(tileName(a,b,first))}</div>
+      <div id="taskReadout" role="status">${first==null ? "No tasks match this filter." : esc(tileName(a,b,first).replace(/^\S+ \S+ · /, ""))}</div>
       <details><summary>View ${ids.length} tasks in a table</summary>
       <div class="raw" tabindex="0" role="region" aria-label="Task counts">
       <table><caption>Each submission has five attempts per task.</caption>

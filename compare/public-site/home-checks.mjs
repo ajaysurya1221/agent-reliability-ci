@@ -27,7 +27,7 @@ const settled = (page, word) => page.waitFor(word => document.getElementById("bi
 
 async function checkPicture(page, phone, moving) {
   await settled(page, "Stop.");
-  assert.match(await text(page, "why"), /passed all 96 task runs, the new one 70: a drop of 27 points, clear after one round/);
+  assert.match(await text(page, "why"), /passed all 96 task runs, the new one 70 \(73%\): a drop of 27 points, clear after one round/);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#fan .miss").length), 26);
   // The page as built says what its own script says.
   if (!moving) {
@@ -36,7 +36,7 @@ async function checkPicture(page, phone, moving) {
   }
   await page.click("#p1");
   await settled(page, "Can’t tell yet.");
-  assert.match(await text(page, "why"), /all 480 task runs, the new one 428: a drop of 10\.8 points/);
+  assert.match(await text(page, "why"), /all 480 task runs, the new one 428 \(89\.2%\): a drop of 10\.8 points/);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#fan .miss").length), 52);
   const limit = value => page.evaluate(value => {
     const slider = document.getElementById("limit");
@@ -46,6 +46,22 @@ async function checkPicture(page, phone, moving) {
   }, value);
   for (const [value, answer] of [[5, "Stop."], [10, "Can’t tell yet."], [20, "Ship."]]) assert((await limit(value)).startsWith(answer), "Follow-up at " + value);
   assert.match(await text(page, "lnote"), /we chose 10 before it ran/);
+  // Whatever the limit, all three answers stay readable beside the end of the line.
+  assert.deepEqual(await page.evaluate(() => {
+    const slider = document.getElementById("limit"), covered = [];
+    for (let value = +slider.min; value <= +slider.max; value++) {
+      slider.value = value;
+      slider.dispatchEvent(new Event("input"));
+      const dot = document.getElementById("head").getBoundingClientRect();
+      for (const id of ["w1", "w2", "w3"]) {
+        const word = document.getElementById(id).getBoundingClientRect();
+        const air = word.height * .14; // the box of a word is taller than its letters
+        if (word.top + air < dot.bottom && word.bottom - air > dot.top && word.left < dot.right && word.right > dot.left) covered.push(id + " at " + value);
+        if (word.left < 0 || word.right > innerWidth) covered.push(id + " leaves the picture at " + value);
+      }
+    }
+    return covered;
+  }), [], "The dot covers an answer");
   await limit(10);
   await page.click("#p0");
   await settled(page, "Stop.");
@@ -103,6 +119,8 @@ async function checkCommands(page) {
       tool.dispatchEvent(new Event("change"));
       out.push([a.value, b.value, plain(), document.getElementById("must").textContent]);
     }
+    what.value = "code"; tool.value = "pytest";
+    tool.dispatchEvent(new Event("change"));
     what.value = "model"; tool.value = "pytest"; // the command with two sides, for the edits below
     tool.dispatchEvent(new Event("change"));
     return out;
@@ -112,6 +130,18 @@ async function checkCommands(page) {
     assert(command.startsWith("arci check-change ") && command.includes(own[tool]) && command.includes("--margin 1/10 --max-rounds 20"), tool);
     assert(warning.length > 30 && (what === "model" || command.includes("--against main ")), what + " with " + tool);
   }
+  // The small script reads what the command passes: one file, or a side and then a file.
+  assert.deepEqual(await page.evaluate(() => {
+    const what = document.getElementById("what"), tool = document.getElementById("tool"), small = document.getElementById("small"), seen = [];
+    for (const [change, own] of [["model", "my own script"], ["code", "my own script"], ["model", "pytest"]]) {
+      what.value = change;
+      tool.value = own;
+      tool.dispatchEvent(new Event("change"));
+      seen.push([/run_tests\.py old \{out\}/.test(plain()), /models\[sys\.argv\[1\]\], sys\.argv\[2\]/.test(small.textContent), small.textContent.includes("answer(question, model)"),
+        small.textContent.includes("with open(path,"), small.textContent.includes("with open(sys.argv[1],")]);
+    }
+    return seen;
+  }), [[true, true, true, true, false], [false, false, false, false, true], [false, true, true, true, false]]);
   // One edit changes both sides. Quotes cannot leave the command, and an empty part blocks Copy.
   const edit = (index, value) => page.evaluate((index, value) => {
     const part = document.querySelectorAll("#cmd input")[index];
@@ -198,8 +228,13 @@ async function checkForecast(page) {
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
-  assert.match(chances, /^If nothing changed: ship in \d+ of 100 tries.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
-  assert.match(cost, /up to 820 agent runs/);
+  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ agent runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
+  assert.match(cost, /at most 820 agent runs: your 20 tasks, 41 times/);
+  // The forecast never says more runs than the most that the test can take.
+  const [few, most] = await enter([125, 95, 10, 1]);
+  assert.match(few, /after about 1 round or 375 agent runs/);
+  assert.match(most, /at most 375 agent runs/);
+  await enter([20, 95, 10, 20]);
   assert(await page.evaluate(table => table.every(([n, m, rounds]) => Rule.smallest(n, m) === (rounds ?? 0) &&
     (rounds === null || (refuse(n, m, rounds) === "" && (rounds === 1 || refuse(n, m, rounds - 1) !== "")))), smallest), "The page and ARCI should refuse the same sizes");
   assert(await page.evaluate(() => {
@@ -338,7 +373,7 @@ export async function checkPaper(page, origin, routes) {
       return {seen, bad, canvas:[...document.querySelectorAll("canvas")].filter(e => e.checkVisibility()).length, answer:document.getElementById("ans")?.innerText};
     });
     assert(found.seen > 5 && !found.bad.length, route + " on paper: " + found.bad.slice(0, 8).join("; "));
-    if (route === "/") assert(!found.canvas && /^Stop\. It is worse/.test(found.answer), "The printed home page should give the finished answer: " + found.answer);
+    if (route === "/") assert(!found.canvas && /^Our example\s+Stop\. It is worse/.test(found.answer), "The printed home page should give the finished answer: " + found.answer);
   }
   await page.send("Emulation.setEmulatedMedia", {media:""});
   console.log("Verified " + routes.length + " pages on paper.");
