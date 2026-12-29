@@ -14,7 +14,7 @@
 .band svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
 .band svg .pointer { visibility: hidden; }
 .detail p + table { margin-top: 20px; }
-.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(22px, 3vw, 46px); padding: 6px 0; }
+.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 46px); padding: 6px 0; }
 .contents a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 main section[id] { scroll-margin-top: 12px; }
 
@@ -87,6 +87,52 @@ p + h3 { margin-top: 32px; }
 .winners .undone { background: var(--red); }
 .causes div { grid-template-columns: 13em 1fr 2.6em; }
 .causes i { background: var(--ink); }
+/* the two rules: a ring is the standard rule, a full dot the new one */
+.reach, .outage { margin: 30px 0 26px; }
+.reach > p:last-child, .outage figcaption { margin-top: 12px; max-width: 46em; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--soft); }
+.reach-key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; font-size: 16px; font-weight: 600; }
+.reach-key span::before { content: ""; display: inline-block; box-sizing: border-box; width: 16px; height: 16px; margin-right: 9px; vertical-align: -2px; border-radius: 50%; border: 4px solid var(--rim); }
+.reach-key span + span::before { border-color: var(--ink); background: var(--ink); }
+.reach-head, .reach li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 24px; align-items: center; }
+.reach-head { margin-top: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--rim); font-size: 16px; font-weight: 600; color: var(--soft); }
+.reach-scale { display: flex; justify-content: space-between; margin-right: 4em; } .reach-scale i { display: flex; justify-content: center; width: 0; font-style: normal; }
+.reach ul { list-style: none; max-width: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.reach li { margin: 0; padding: 10px 0; } .reach li + li { border-top: 1px solid var(--line); } .reach li b { font-weight: 650; }
+.reach-track { position: relative; height: 44px; margin-right: 3.6em; background: linear-gradient(var(--line), var(--line)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 100% 0 / 1px 100% no-repeat; }
+.reach-track > * { position: absolute; top: 50%; transform: translateY(-50%); box-sizing: border-box; }
+.reach-track i { left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1%); height: 4px; background: var(--ink); }
+.reach-track s, .reach-track u { width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; }
+.reach-track s { left: calc(var(--a) * 1%); border: 4px solid var(--rim); background: #fff; }
+.reach-track u { left: calc(var(--b) * 1%); background: var(--ink); }
+.reach .same s { width: 28px; height: 28px; margin-left: -14px; }
+.reach-track em, .reach-track strong { font-style: normal; font-weight: 650; white-space: nowrap; }
+.reach-track em { right: calc((100 - var(--a)) * 1% + 18px); color: var(--soft); } .reach-track strong { left: calc(var(--b) * 1% + 18px); }
+.reach .narrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.reach-cost .n { white-space: nowrap; } .reach-cost .n + .n { margin-left: 18px; }
+.reach-cost .n::before { content: ""; display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; border: 3px solid var(--rim); } .reach-cost .n + .n::before { border-color: var(--ink); background: var(--ink); }
+/* one dot is one task: full if it passed, a ring if it failed */
+.outage-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(21em, 34%)), 1fr)); border-radius: var(--round); overflow: hidden; }
+.outage-plot { padding: clamp(20px, 2.6vw, 38px); background: var(--wash); }
+.launches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; max-width: none; font-size: 16px; font-weight: 600; }
+.launches svg { display: block; width: 100%; margin-bottom: 8px; } .launches .ok { fill: var(--ship); } .launches .no { fill: #fff; stroke: var(--red); stroke-width: 1.7; }
+.launches .down { color: var(--stop); font-weight: 700; } .round-names { color: var(--soft); }
+.side { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; max-width: none; margin: 14px 0; } .side ~ .side { margin-top: 26px; } .side span { font-size: 16px; color: var(--soft); }
+.outage-says { grid-template-columns: minmax(0, 1fr); align-items: start; padding: clamp(24px, 2.6vw, 42px); background: var(--deep); color: #fff; }
+.outage-says > div { display: grid; gap: 14px; } .outage-says strong { font-size: clamp(46px, 5vw, 80px); font-weight: 550; line-height: 1.05; letter-spacing: -.04em; } .outage-says .pass { color: var(--mint); } .outage-says .block { color: var(--coral); }
+.outage-says p { margin: 0; color: #d6e4ea; } .outage-says .after { font-weight: 600; color: #c3d6de; } .outage-says .warned { padding-top: 18px; border-top: 1px solid #ffffff2b; font: 500 15px/1.6 var(--mono); color: #e8f1f4; } .warned b { color: var(--coral); }
+/* the switch: both states lie on each other, so the box keeps its size. The outage falls over round 3 from the top. */
+.toggle { display: flex; gap: 8px; margin: 0 0 14px; } @supports not selector(:has(*)) { .toggle { display: none; } }
+.toggle label { display: inline-flex; align-items: center; position: relative; min-height: 50px; padding: 10px 22px; border: 1px solid var(--rim); border-radius: 99px; font-weight: 600; cursor: pointer; }
+.toggle label:hover { background: var(--wash); border-color: var(--ink); } .toggle label:has(:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .toggle label:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.swap { display: grid; } .swap > * { grid-area: 1 / 1; transition: clip-path .5s cubic-bezier(.6, 0, .3, 1), visibility 0s; } .side .swap { justify-items: end; }
+.outage-plot .when-down { z-index: 1; background: var(--wash); }
+.when-up { visibility: hidden; transition-delay: 0s, .5s; } .when-down { clip-path: inset(0); }
+.outage:has(#no-outage:checked) .when-up { visibility: visible; transition-delay: 0s; } .outage:has(#no-outage:checked) .when-down { clip-path: inset(0 0 100%); visibility: hidden; transition-delay: 0s, .5s; }
+.outage-says > * { transition: none; }
+.outage { container-type: inline-size; }
+/* one column: the answer stands below, so it may take only the room it needs */
+@container (max-width: 42em) { .outage-says .when-up, .outage:has(#no-outage:checked) .outage-says .when-down { display: none; } .outage:has(#no-outage:checked) .outage-says .when-up { display: grid; } }
 /* one dot is one pair with a clear winner */
 .band svg.wins { margin-top: 20px; }
 .band .wins-key { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-size: 18px; font-weight: 600; color: inherit; }
@@ -100,9 +146,11 @@ p + h3 { margin-top: 32px; }
 }
 @media (max-width: 860px) { .instrument { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 699px) {
+  .reach-head { display: none; } .reach li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 14px 0; } .reach .narrow { position: static; clip-path: none; white-space: normal; } .reach-cost .narrow { margin-right: 4px; }
+  .reach-track { margin: 0 3.7em 0 10px; } .reach-cost { font-size: 16px; color: var(--soft); } .launches { gap: 14px; }
   .band svg { font-size: 17px; }
   .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  .choices button { flex: 1; padding: 8px 10px; }
+  .choices button, .toggle label { flex: 1; padding: 8px 10px; } .toggle label { justify-content: center; text-align: center; font-size: 16px; line-height: 1.25; }
   .plot { padding: 20px 16px; } .graph { margin-left: 28px; font-size: 15px; height: 210px; }
   .series { flex-wrap: wrap; gap: 4px 18px; font-size: 16px; } .series b { font-size: 21px; }
   .scrub { gap: 8px; } .scrub label { min-width: 72px; } .scrub button { width: 44px; }
@@ -117,5 +165,5 @@ p + h3 { margin-top: 32px; }
   .graph { font-size: 13px; } .graph .threshold { width: min-content; white-space: normal; font-weight: 600; line-height: 1.1; transform: translateY(-112%); }
   .scrub { flex-wrap: wrap; justify-content: space-between; } .scrub input { flex-basis: 100%; order: 1; }
 }
-@media print { .scrub, .choices, .contents { display: none; } .instrument, .bars { print-color-adjust: exact; } .detail { display: block; } }
-@media (forced-colors: active) { .choices button[aria-pressed=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; } #marks i, #blockDot, #passDot, .bars i, .result { forced-color-adjust: none; } }
+@media print { .scrub, .choices, .toggle, .contents { display: none; } .instrument, .bars { print-color-adjust: exact; } .detail { display: block; } }
+@media (forced-colors: active) { .launches .no { fill: Canvas; } .reach-track s { background: Canvas; } .choices button[aria-pressed=true], .toggle label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } #marks i, #blockDot, #passDot, .bars i, .result, .reach-track, .reach-key, .launches svg, .outage-says { forced-color-adjust: none; } }

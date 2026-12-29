@@ -115,6 +115,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>
     <div><h3>An average can hide one broken task</h3><p>Give any task that must never fail its own separate test.</p></div>
     <div><h3>It trusts your grading</h3><p>If your tests or your AI judge mark an answer wrongly, ARCI can be wrong too. We asked one small AI model whether each answer was right, and it noticed only about half of the wrong ones. So check some grades by hand first. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/decafclaw_history/README.md#what-the-judge-did-to-the-verdicts">What we measured</a></p></div>
+    <div><h3>A broken service can hide a loss</h3><p>If your judge or an API is down, most or all tasks can fail at once. If that hits the old version, ARCI can say ship for a new version that is worse by more than you accept. Since version 3.15.0, it warns you if far fewer tasks passed in one round than in the others. It misses most smaller outages, and with few tasks even some full ones. <a href="/research/#service-down">See an example</a></p></div>
   </div>
 </section>
 

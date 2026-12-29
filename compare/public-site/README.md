@@ -96,7 +96,10 @@ checks it against the bundled record. The [research page](research.mjs) and its 
 published plugin reports through [a checked loader](plugin-runs.mjs). The chart uses the printed
 evidence scores and performs no new statistical test. The table of real changes on the same page is
 counted from `bench/decafclaw_history/results/verdicts.csv`. The build stops if the counts or the
-result in the study's README change, so read the text beside the table again before you change them. Playback advances one recorded round per
+result in the study's README change, so read the text beside the table again before you change them. The chart of the rule for small losses
+reads `bench/case_history/miro/TABLES.md`, and ARCI's default rule in [rule.js](home/rule.js) gives the two answers of the
+made-up outage. The [module for both](release-315.mjs) stops the build if a table, the guide or the warning no longer says what the
+page says. Playback advances one recorded round per
 second after the user presses Play. It pauses on manual navigation or when the tab goes into the
 background. The static tables work without JavaScript. The separate GIF is download-only.
 Regenerate it with `node compare/public-site/animate.mjs --write` and check the crossing at round 11

@@ -31,8 +31,12 @@ const rad = (d) => (d * Math.PI) / 180,
 const at = (r, a) => (geo.down ? [geo.x - r * Math.sin(a), geo.y + r * Math.cos(a)] : [geo.x + r * Math.cos(a), geo.y - r * Math.sin(a)]);
 const xy = (p) => p.map((v) => v.toFixed(1)).join(" "),
   far = (n) => geo.R * Math.sqrt(n / 480);
-const light = () =>
-  Scene &&
+// Without a graphics chip, one picture of the light can take longer than a frame. Then a moving light gets fewer pictures,
+// so that the page still answers. The last picture of a movement always comes.
+let next = 0;
+const light = (moving) => {
+  const start = performance.now();
+  if (!Scene || (moving && start < next)) return;
   Scene.paint($("light"), {
     x: geo.x,
     y: geo.y,
@@ -46,6 +50,9 @@ const light = () =>
     calm: geo.down ? 0 : 118,
     edge: geo.down ? [geo.y - 30, geo.y + geo.R * 0.5] : [geo.x - geo.R * 0.3, geo.x + geo.R * 0.3],
   });
+  const end = performance.now();
+  next = end + Math.min(400, 4 * (end - start));
+};
 function layout() {
   const w = $("stage").clientWidth,
     h = $("stage").clientHeight,
@@ -134,7 +141,7 @@ function glide(to) {
   cancelAnimationFrame(gliding);
   if (calm || playing) {
     lean = to;
-    light();
+    light(playing);
     return;
   }
   const from = lean,
@@ -142,7 +149,7 @@ function glide(to) {
     go = (t) => {
       const x = Math.max(0, Math.min(1, (t - t0) / 420));
       lean = from + (to - from) * (1 - (1 - x) ** 3);
-      light();
+      light(x < 1);
       if (x < 1) gliding = requestAnimationFrame(go);
     };
   go(t0);

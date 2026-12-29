@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {pluginRuns} from "./plugin-runs.mjs";
 import {paperTitle,route as audit} from "./audit.mjs";
 import {auditViews} from "./audit-views.mjs";
+import {chart, outage} from "./release-315.mjs";
 import {footer, hash as digest, header, read, theme} from "./shell.mjs";
 
 const runs = pluginRuns();
@@ -99,12 +100,14 @@ ${auditViews(submissions).histogram()}
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
 <a href="#real-changes">Real changes</a>
+<a href="#small-losses">Small losses</a>
+<a href="#service-down">Service down</a>
 <a href="#missing">Missing grades</a>
 <a href="#recording">Replay a check</a>
-<a href="#method">The stopping rule</a>
+<a href="#method">Stopping rule</a>
 <a href="#trials">Registered study</a>
 <a href="#simulations">Simulations</a>
-<a href="#run-local">Try it locally</a>
+<a href="#run-local">Try it</a>
 </div>
 <section class="detail" id="real-changes">
 <div><h2>Is ARCI’s answer right?</h2><p class="kind">Check on real changes</p></div>
@@ -116,6 +119,24 @@ ${auditViews(submissions).histogram()}
 <p>This is one project and four models, and the test looks only at the first tool that the agent picks. The 21 changes build on each other, so they are not 21 separate examples. Seven more comparisons with Claude Sonnet 5.6 ended in PASS. Nothing checked them, so the table leaves them out.</p>
 <p>In this study, one comparison with a small model and at most 20 rounds costs up to about $2.50. Here a task is only one call, and the provider keeps the long prompt between calls. A test of your own agent can cost much more. <a href="${repo}/blob/main/bench/decafclaw_history/README.md#the-results">The plan, all results and what went wrong</a></p>
 <p>Two earlier trials, on <a href="${repo}/blob/main/bench/hermes_trial/README.md#the-real-runs">hermes-agent</a> and <a href="${repo}/blob/main/bench/decafclaw_trial/README.md#the-real-run">decafclaw</a>, also ended in PASS. There nobody knew the real loss.</p>
+</div></section>
+
+<section class="detail" id="small-losses">
+<div><h2>Can it see a small loss?</h2><p class="kind">Experimental, not recommended yet</p></div>
+<div><p>If the real loss is close to your limit, the standard rule often runs out of rounds. ARCI 3.15.0 has a new rule for this case. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
+${chart()}
+<p>Far from the limit, the standard rule is quicker, also if nothing changed. The new rule needs at least 13 launches for a PASS or BLOCK. Most of the versions we compared do not follow each other. For the three real updates among them, the standard rule was right in 51% of the replays at 2 points, and the new rule in 85%. At 3 points it was 92% and 97%.</p>
+<p><strong>We do not recommend the new rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then the new rule can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The new rule gave a wrong PASS in 29% of the tests, the standard rule in 5%.</p>
+<p>The standard rule stays the default, and <code>--rule case-history</code> turns the new one on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.15.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>
+<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.15.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the new rule, a computer has checked <a href="${repo}/blob/v3.15.0/bench/case_history/lean/README.md">the proof</a> step by step. <a href="${repo}/blob/v3.15.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>
+</div></section>
+
+<section class="detail" id="service-down">
+<div><h2>What if a service is down?</h2><p class="kind">Made-up example</p></div>
+<div><p>A judge or an API can break while a test runs. Then most or all tasks can fail at once. If this hits the old version, it can hide a real loss. If it hits the new version, ARCI can say BLOCK for a version that is fine.</p>
+${outage()}
+<p>Since version 3.15.0, ARCI warns you and names the round. <strong>The warning does not change the answer.</strong> After a wrong PASS, the check in a pull request stays green. So read the logs. If a service was down, repair it, let your command report such results as errors, and start one new test. If the agent itself broke, the answer counts. Do not start again just to lose the warning. <a href="${repo}/blob/v3.15.0/docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed">What to do after a warning</a></p>
+<p>The warning misses most smaller outages, and with few tasks even some full ones. So no warning does not mean that nothing was down. And if many of your tasks depend on one thing, it can name a round in which nothing was down. <a href="${repo}/blob/v3.15.0/bench/low_launches/TABLES.md">How often it comes</a></p>
 </div></section>
 
 <section class="detail" id="missing">

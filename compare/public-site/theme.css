@@ -17,7 +17,7 @@
   --edge: clamp(20px, 4.4vw, 96px);
   --gap: clamp(64px, 7.6vw, 132px);   /* between sections */
   --round: 28px;
-  --sans: "Red Hat Display", "Avenir Next", Montserrat, "Segoe UI", sans-serif;
+  --sans: "Red Hat Display", "Arial as Red Hat", "Avenir Next", Montserrat, "Segoe UI", sans-serif;
   --mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
