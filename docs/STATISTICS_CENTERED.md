@@ -152,3 +152,67 @@ unequally and break this argument. This result concerns the observed
 prefix of environments. It cannot infer incident-free performance or
 future reliability. A later shift may reverse the running mean. Do not
 carry a previous claim forward to that later prefix.
+
+## Where the ideas come from
+
+Most parts of this rule are known. This list names published work in which they appear. The code was
+not always written from these papers. Numbers of equations and theorems belong to the named arXiv
+version.
+
+- **Bets that multiply:** Waudby-Smith and Ramdas (2024), "Estimating means of bounded random
+  variables by betting", [arXiv 2010.09686v7](https://arxiv.org/abs/2010.09686v7), equation 23 and
+  proposition 2. The step from there to the error limit is their theorem 1. They have one stream of
+  results and no shifts.
+- **A prediction for each task, subtracted and added back on average:** Waudby-Smith, Wu, Ramdas,
+  Karampatziakis and Mineiro (2024), "Anytime-valid off-policy inference for contextual bandits",
+  [arXiv 2210.10768v3](https://arxiv.org/abs/2210.10768v3), equation 10 and theorem 1. Their average
+  is over the actions of a policy, not over tasks. That any prediction from the past keeps the error
+  limit, if it stays in the range of the results, is also in Howard, Ramdas, McAuliffe and Sekhon
+  (2021), "Time-uniform, nonparametric, nonasymptotic confidence sequences", [arXiv
+  1810.08240v10](https://arxiv.org/abs/1810.08240v10), theorem 4 and equation 25.
+- **One common stake for tasks with different means, and the step from the geometric to the
+  arithmetic mean:** Hoeffding (1963), "Probability inequalities for sums of bounded random
+  variables", [Journal of the American Statistical Association
+  58](https://doi.org/10.1080/01621459.1963.10500830), equation 4.5. The common number there is the
+  exponent h, not a stake.
+- **The same setting:** Gao and others (2026), "Anytime-valid LLM leaderboards via
+  benchmark-weighted and block-factorized e-processes", [arXiv
+  2609.32248v2](https://arxiv.org/abs/2609.32248v2). They also repeat a fixed set of tasks, test
+  only the average, allow a margin, use one common stake for tasks of equal weight and predict each
+  block of tasks from its earlier rounds. Their factor is an exponential with a penalty for the
+  squared error of the prediction, and their stakes come from a fixed grid.
+- **The limit over all looks:** Ville (1939), ["Étude critique de la notion de
+  collectif"](https://www.numdam.org/item/?id=THESE_1939__218__1_0), chapter V, theorem 1, for a
+  martingale that starts at one. The form used here, for a supermartingale with any start, is lemma
+  1 in Howard, Ramdas, McAuliffe and Sekhon (2020), "Time-uniform Chernoff bounds via nonnegative
+  supermartingales", [arXiv 1808.03204v9](https://arxiv.org/abs/1808.03204v9).
+- **A stake from the wealth and the rounds that are left, by working backward from the last round:**
+  Baas, ter Schure and van Rosmalen (2026), "Adaptive clinical trials based on design-optimal
+  e-values with automatic curtailment: An application to single-arm trials with binary data", [arXiv
+  2605.28653v1](https://arxiv.org/abs/2605.28653v1), equations 6 to 8. Their appendix A.2 also
+  weighs the length of the trial against its power. Taga, Oymak and Shekhar (2026), "Learning to Bet
+  for Horizon-Aware Anytime-Valid Testing", [arXiv
+  2603.19551v2](https://arxiv.org/abs/2603.19551v2), equation 2. Both have one stream of results.
+  The error bound above holds for any tables that are fixed before the campaign, good or bad.
+- **Stopping early without a verdict:** Section 3.2 of arXiv 2605.28653v1 puts the choice to stop
+  without a result into the same backward calculation. Section 3.4 says that the limit on wrong
+  results holds whether or not such a stop is obeyed.
+- **The worst possible value for a missing label:** Horowitz and Manski (2000), "Nonparametric
+  analysis of randomized experiments with missing covariate and outcome data", [Journal of the
+  American Statistical Association 95](https://doi.org/10.1080/01621459.2000.10473902). They bound
+  success rates, without bets.
+- **The alternative for a changing mean:** An average of products with constant stakes is called
+  "Grid Kelly betting" in appendix B.6 of arXiv 2010.09686v7. A limit for the running average of
+  conditional means is theorem 4 of arXiv 1810.08240v10. Mineiro (2022), "A lower confidence
+  sequence for the changing mean of non-negative right heavy-tailed observations with bounded mean",
+  [arXiv 2210.11133v1](https://arxiv.org/abs/2210.11133v1), equation 1, has a product of bets with
+  one constant stake, times an exponential with the conditional means in it, like the compensator
+  above. The step from a raw to a compensated crossing is in the proof of theorem 3 of Choe and
+  Ramdas (2024), "Comparing Sequential Forecasters", [arXiv
+  2110.00115v6](https://arxiv.org/abs/2110.00115v6). Their wealth is an exponential, not a product
+  of bets.
+
+We found no source for the choice between tables by past disagreement. The closest is the learned
+rule in section 4.3 and appendix E.3 of arXiv 2603.19551v2. Its stake also depends on the mean and
+the spread of the past results. We have not found this exact combination in print either. Our search
+was not complete, and we do not claim that the rule is new.
