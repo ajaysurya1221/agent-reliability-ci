@@ -85,7 +85,7 @@ ${header("/research/")}
 <h1>How reliable are AI agent tests?</h1>
 <p>These are the studies behind ARCI, a free, open source tool that tests whether a change made an AI agent worse.</p>
 <p>How often does the same agent get a different grade on the same task? We compared the graded attempts at each task two at a time. In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in <strong>14.58%</strong> of these pairs.</p>
-<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.14.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
+<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.15.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
 <a href="${audit}paper.pdf">Read the paper (PDF)</a>
@@ -219,16 +219,16 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
 <div><p>When two versions almost always get the same grade, only a few tasks can tell them apart. In 345,600 simulated tests we compared an experimental ARCI rule, called Bellman, with the check of the agentstats package with ten runs per version, called K10. Bellman gave the correct answer in 43.32% of them and K10 in 42.33%. A test that ends without an answer does not count as correct. On average, Bellman launched the test command 19.37 times and K10 20 times.</p>
 <p>When the true drop was three quarters of the limit, K10 was ahead, with 30.09% to 27.89%, and Bellman needed more launches, 20.70 on average.</p>
-<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.14.0 has the rule only for <a href="${repo}/blob/v3.14.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
+<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.15.0 has the rule only for <a href="${repo}/blob/v3.15.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
 <p><a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
 </section>
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. Expect BLOCK and exit code 1. No model calls are needed.</p>
-<pre tabindex="0">pip install agent-reliability-ci==3.14.0
+<pre tabindex="0">pip install agent-reliability-ci==3.15.0
 arci check-change --example</pre>
-<p><a href="https://pypi.org/project/agent-reliability-ci/3.14.0/">Python package</a> · <a href="${repo}/tree/v3.14.0">Release source</a> · <a href="${repo}/blob/v3.14.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
+<p><a href="https://pypi.org/project/agent-reliability-ci/3.15.0/">Python package</a> · <a href="${repo}/tree/v3.15.0">Release source</a> · <a href="${repo}/blob/v3.15.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>
 </main>${footer("/research/")}
 <script>${script}</script></body></html>`;

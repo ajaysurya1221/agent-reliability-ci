@@ -1,25 +1,23 @@
 # Changelog
 
-## Unreleased
+## v3.15.0 (2026-12-29)
 
 - **New warning if a launch looks broken.** If a judge or an API is down while a launch runs, most tasks
   fail at once. That can hide a loss and lead to a wrong PASS. ARCI now names a launch that passed at
-  most half as many tasks as the best round of its version, if it helped the verdict and chance does not
-  explain it. It also warns about a PASS if the old version never passed a task. The verdict and the
-  exit status stay the same. Smaller outages are mostly not seen, so no warning does not mean that
-  nothing was down. You see it with `arci check-change`, `arci verdict` and the GitHub Action.
+  most half as many tasks as the best round of its version, and at least 5 fewer, if it helped the
+  verdict and chance does not explain it. It also warns about a PASS if the old version never passed a
+  task and has at least 5 fails in each round. The verdict and the exit status stay the same. Smaller
+  outages are mostly not seen, so no warning does not mean that nothing was down. You see it with
+  `arci check-change`, `arci verdict` and the GitHub Action.
   [Recipe](docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed), [how often it
   comes](bench/low_launches/TABLES.md), [design record 0050](docs/design/0050-low-launches.md)
-
-- **Fixed:** If you cancelled `arci check-change`, for example with Ctrl-C, while it looked for exceptions
-  counted as wrong answers, it could still print a verdict and end with exit 0. It now ends as cancelled.
-
 - **Experimental and opt-in:** `arci check-change --rule case-history` is for losses close to your
   margin. It compares each task with its own earlier rounds, so a task that always loses no longer looks
   like noise. The question, the verdicts and the exit codes are those of the standard rule. It runs from
   6 to 40 rounds, so at most 81 launches, and PASS or BLOCK takes at least 13. The Action takes
-  `rule: case-history`. Without this rule, every command writes the same files and gives the same verdicts as
-  before. [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
+  `rule: case-history`. Without this rule and without the new warning, every command writes the same
+  files as before, and all verdicts stay the same.
+  [Recipe](docs/recipes/check-change.md#case-history-rule), [statistical
   contract](docs/STATISTICS_CASE_HISTORY.md), [design record
   0049](docs/design/0049-case-history-rule.md)
   - **What it gives:** in [replays](bench/case_history/TABLES.md) with a real loss 3 points away from
@@ -43,6 +41,19 @@
     against 75.4%, and 97% against 92% for the three real changes among them. But those launches hardly
     went up and down together. So it is still open what the rule does if real launches do that strongly,
     and ARCI does not recommend the rule yet.
+- **Fixed:** If you cancelled `arci check-change`, for example with Ctrl-C, while it looked for exceptions
+  counted as wrong answers, it could still print a verdict and end with exit 0. It now ends as cancelled.
+- [A study of 21 real changes](bench/decafclaw_history/README.md) checks whether ARCI's answer was right.
+  An open-source agent and its own tests got 30 extra launches of each version, whatever ARCI had said.
+  With a second model for 13 of the changes, and 17 switches of only the model, that made 51 comparisons.
+  None of the 33 PASSes and 6 BLOCKs was wrong. That does not prove the error limit, because none of the
+  PASSes was a hard case, and many comparisons are about the same changes. All 6 BLOCKs come from switches
+  that were added later. In the other 12 ARCI could not decide, and some of those hide a large loss.
+- On the website, the form on the home page prints one command that compares your branch with `main`.
+  [The research page](https://arcievals.com/research/) has the study, and the guide for CI says why one run
+  of the tests is not enough.
+
+- [Release record](docs/design/0051-v3.15.0-release.md)
 
 ## v3.14.0 (2026-12-27)
 
