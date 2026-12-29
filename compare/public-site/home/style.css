@@ -341,6 +341,9 @@ i {
 section {
   padding: clamp(84px, 10vw, 176px) var(--edge) 0;
 }
+section:last-child {
+  padding-bottom: clamp(84px, 10vw, 176px);
+}
 .lead {
   font-size: clamp(19px, 1.5vw, 24px);
   line-height: 1.46;
@@ -977,13 +980,6 @@ code {
 .lim p {
   color: var(--soft);
   max-width: 33em;
-}
-.who {
-  padding-bottom: clamp(84px, 10vw, 176px);
-  align-items: start;
-}
-.who .lead + .lead {
-  margin-top: 16px;
 }
 @media (min-width: 1180px) and (max-height: 880px) {
   .say > p {
