@@ -174,8 +174,11 @@ tree or any capture logs. Keep a known-good deployment for rollback. Check HTML 
 canonical URLs, headers, legacy redirects, a missing URL, the downloads and every URL in the
 sitemap after deployment. `/compare/` used to redirect to `/`. Check that it now serves the tool,
 also in a browser that followed the old redirect. No page may present an older release than
-`pyproject.toml` as the current one. Recorded results keep the version that made them. `/` must send an `etag`, and no answer may send `nel` or `report-to`. If they do,
-switch off Email Address Obfuscation and Network Error Logging for the zone in Cloudflare. Verify `/` and `/compare/` in Search Console.
+`pyproject.toml` as the current one. Recorded results keep the version that made them. Every file
+must arrive unchanged, and no answer of arcievals.com may send `nel` or `report-to`. If not, switch
+off Email Address Obfuscation and Network Error Logging for the zone in Cloudflare. HTML pages carry
+no `etag`, also on the address of the deployment itself, so our settings are not the cause. Verify
+`/` and `/compare/` in Search Console.
 Search impressions and clicks are separate from successful sitemap submission.
 
 The simulator is a selection record. Publishing this site neither changes the released CLI nor
