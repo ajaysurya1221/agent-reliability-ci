@@ -719,8 +719,9 @@ try {
         assert.deepEqual(await page.evaluate(async () => {
           await document.fonts.ready;
           return [
-            // The code face loads only where a page shows code.
-            ...[...document.fonts].filter(font => font.status !== "loaded" && !(font.family.includes("Mono") && font.status === "unloaded")).map(font => font.family),
+            // The code face loads only where a page shows code. The stand-in for the first moment is a font of the device.
+            ...[...document.fonts].filter(font => font.status !== "loaded" && !(font.family.includes("Mono") && font.status === "unloaded") &&
+              !font.family.includes("Arial as Red Hat")).map(font => font.family),
             ...[...document.images].filter(img => img.loading !== "lazy" && img.currentSrc && !img.naturalWidth)
               .map(img => img.currentSrc.slice(0,120))
           ];

@@ -1,5 +1,5 @@
 {
- "/": {"changed": "2026-12-28", "text": "788fe5ae62c9"},
+ "/": {"changed": "2026-12-29", "text": "dcb14d46544e"},
  "/compare/": {"changed": "2026-12-25", "text": "96d28bad1fe9"},
  "/switch/": {"changed": "2026-12-25", "text": "54b658f6d900"},
  "/plan/": {"changed": "2026-12-28", "text": "e621df400b3a"},
@@ -9,7 +9,7 @@
  "/guides/compare-llm-evals/": {"first": "2026-12-18", "changed": "2026-12-25", "text": "50a76ffc1b63"},
  "/case-studies/evaluation-coverage/": {"first": "2026-12-23", "changed": "2026-12-25", "text": "b5051672a681"},
  "/plan/calculator/": {"changed": "2026-12-25", "text": "4a08a7898119"},
- "/research/": {"changed": "2026-12-28", "text": "c97d17a8532f"},
+ "/research/": {"changed": "2026-12-29", "text": "09d18b7d6882"},
  "/research/missing-grades/": {"first": "2026-12-25", "changed": "2026-12-26", "text": "112b64dbe553"},
  "/research/agent-evaluation-audit/": {"first": "2026-12-20", "changed": "2026-12-25", "text": "7e888e6c8a23"},
  "/evidence/low-disagreement/": {"first": "2026-12-19", "changed": "2026-12-28", "text": "9bb41894774e"}

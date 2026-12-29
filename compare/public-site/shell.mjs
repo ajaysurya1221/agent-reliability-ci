@@ -12,9 +12,13 @@ export const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url
 // Embedded, so no page asks another server for a font. Both notices stay with the files.
 const face = (family, file, weight) => `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,` +
   bytes("art/" + file).toString("base64") + `) format("woff2");font-weight:${weight};font-display:block}\n`;
+// A browser unpacks even an embedded font a moment late. Until then it plans the page with Arial, brought to the same
+// width here, so that no line breaks anew when the font is there.
+const near = (names, weight, width) => `@font-face{font-family:"Arial as Red Hat";src:${names.map(name => `local("${name}")`).join(",")};font-weight:${weight};size-adjust:${width}%}\n`;
 export const theme = "/* Red Hat Display and Red Hat Mono, SIL Open Font License 1.1: /art/RedHatFont-LICENSE.txt */\n" +
   face("Red Hat Display", "red-hat-display-latin-wght-normal.woff2", "300 900") +
-  face("Red Hat Mono", "red-hat-mono-latin-wght-normal.woff2", "300 700") + read("theme.css");
+  face("Red Hat Mono", "red-hat-mono-latin-wght-normal.woff2", "300 700") +
+  near(["Arial", "Liberation Sans"], "300 549", 99) + near(["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold"], "550 900", 94) + read("theme.css");
 
 // The mark: evidence leaves the starting point and crosses the line to an answer.
 export const logo = '<svg class="logo" viewBox="0 0 34 28" aria-hidden="true"><path d="M4 14 31 5M4 14l27 9"/><path d="M4 14c10 0 14-1 21-11"/>' +
