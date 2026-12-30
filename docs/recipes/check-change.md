@@ -1570,10 +1570,10 @@ everything fails in the second launch:
 | 9 of 10 | 33.9% | 0.8% | 65.3% |
 | all | 100.0% | 0.0% | 0.0% |
 
-So one bad launch now and then mostly costs you the verdict. It gets dangerous if the same launch of the
-round, such as the second one, fails in most rounds. Each line has 10,000 campaigns that are not in the
-repository. In them, no task varies by chance. The more your tasks vary, the more often such a campaign
-ends without a verdict. [The statistical
+So one bad launch now and then hardly ever gives a wrong PASS here, but it often costs you the verdict.
+It gets dangerous if the same launch of the round, such as the second one, fails in most rounds. Each
+line has 10,000 campaigns that are not in the repository. In them, no task varies by chance. The more
+your tasks vary, the more often such a campaign ends without a verdict. [The statistical
 contract](../STATISTICS_RANDOM_ORDER.md#what-is-not-covered) has more numbers, also for the other rules.
 
 What to do:
@@ -1587,7 +1587,10 @@ What to do:
    them are enough. `arci change-report` shows for each round how many tasks passed with each version and
    which one ran first.
    - **It can miss an outage,** above all if only a part of the tasks failed, if you have fewer than 5
-     tasks, or if fewer than 10 tasks (or half of a small suite) pass in a normal launch.
+     tasks, or if fewer than 10 tasks (or half of a small suite) pass in a normal launch. If both launches
+     failed in most rounds, there is often no warning either, also with a PASS. ARCI then takes such
+     launches for the usual ones. So also look at how many tasks passed in all, for example `Old version
+     passed 100 of 800 task runs`.
    - **It can also come by chance in a small suite.** Take 10 tasks that do not influence each other and
      that each pass with a chance of 30%. By calculation, 29% of the campaigns with 40 rounds then have
      such a round without any outage. If all tasks have the same chance, whatever it is, this is below 2%

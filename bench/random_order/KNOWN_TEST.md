@@ -20,15 +20,15 @@ python -m bench.random_order.known_test show --write
 
 - **If the margin is close to the loss, 40 rounds are not enough for the known test.** We played
   54,150 campaigns with recorded launches and a margin 2, 3 or 4 points away from the loss. The
-  known test had the right verdict in none of them, whichever way it bet. The random-order rule had
-  it in 73.1%, 96.6% and 99.8% on miro-mcp-server and in 62.0%, 89.7% and 97.6% in the study of
-  decafclaw.
+  known test had the right verdict in none of them, with each of four ways to bet. The random-order
+  rule had it in 73.1%, 96.6% and 99.8% on miro-mcp-server and in 62.0%, 89.7% and 97.6% in the
+  study of decafclaw.
 - **At 10 points it works, but it is slow.** With its largest bet, it had the right verdict in 53.3%
   of the campaigns on miro-mcp-server and in 96.2% in the study. That took 75.3 and 72.0 launches on
   average. The random-order rule had 100.0% in both, after 16.9 and 17.5 launches.
 - **Close to the margin, no other test of this kind can do much better.** Take any test that keeps
-  its limit if the cases influence each other. At 4 points and with 40 rounds, it has the right
-  verdict in at most 13.3% of the campaigns on average. There is [a short
+  its limit however the cases of a round influence each other. At 4 points and with 40 rounds, it
+  has the right verdict in at most 13.3% of the campaigns on average. There is [a short
   proof](#why-no-such-test-is-much-faster).
 - **The random-order rule assumes more:** the cases must not influence each other. If they do, its
   limit can break. That of the known test still holds. In [an example](#cases-that-fail-together), a
@@ -117,8 +117,8 @@ noise (two standard errors) is at most 0.72 points and 0.2 launches. The known t
 verdicts in them, whichever way it bet.
 
 The last two columns are not played but calculated, [see below](#why-no-such-test-is-much-faster).
-`At most, any test` is a limit for every test that allows the cases to influence each other.
-`Rounds it needs` is about the known test with the largest bet.
+`At most, any test` is a limit for every test that keeps its 2.5% however the cases of a round
+influence each other. `Rounds it needs` is about the known test with the largest bet.
 
 ## Made-up campaigns
 
@@ -206,7 +206,10 @@ BLOCK:   g = 1 + d / (1 + m)
 This is the column `At most, any test`. [The example above](#cases-that-fail-together) is made in
 this way: nothing differs, so `d` is the margin, and `p` is 10%. With a margin of 3 points and 40
 rounds, a version that does not differ gets PASS with a chance of at most 8.5%. A rule that does
-better has to exclude such bad rounds, as the random-order rule does.
+better has to exclude such bad rounds, as the random-order rule does. It does not have to exclude
+every influence. If you know small groups of cases, and only cases of the same group can influence
+each other, a test may use this and do better. [Gao and others](https://arxiv.org/abs/2609.32248)
+have a test with such groups.
 
 For the known test, `g` is also the average factor of the largest bet, for the side that is right.
 `Rounds it needs` is the first `K` with `g^K` of 40 or more. In this round the verdict comes with
@@ -223,5 +226,9 @@ of a line.
 - **A verdict by lot.** The known test can come close to the column `At most, any test` if one more
   random draw at the end may give the verdict, with a chance of the account divided by 40. This
   keeps the 2.5%. In a run that is not in the repository, the largest bet then had the right verdict
-  in 5.7%, 8.8%, 13.3% and 83.9% of the campaigns on miro-mcp-server, for 2, 3, 4 and 10 points. We
-  do not count this, because the same results could then get different verdicts.
+  in 5.7%, 8.8%, 13.3% and 83.9% of the campaigns on miro-mcp-server, for 2, 3, 4 and 10 points. The
+  draws of the order can also be this lot. A side then bets on which version will run first, and
+  that is legal as long as its account cannot fall below 0. In another run that is not in the
+  repository, a test with such bets had the right verdict in 8.3% and 74.7% of the campaigns on
+  miro-mcp-server, for 4 and 10 points. In the study it had it in 8.5% and 96.9%. We count neither
+  of the two, because much of such a verdict is luck that has nothing to do with the two versions.
