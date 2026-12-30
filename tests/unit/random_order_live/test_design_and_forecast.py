@@ -9,7 +9,9 @@ import shlex
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
+from functools import partial
 from hashlib import sha256
 from itertools import pairwise
 from pathlib import Path
@@ -242,10 +244,17 @@ def test_how_much_a_share_differs_from_test_to_test() -> None:
     assert forecast.spread(apart) == pytest.approx(0.25, abs=0.01)
 
 
+def few_orders() -> None:
+    forecast.ORDERS = 5
+
+
 def test_each_made_up_recording_gets_as_many_new_orders_as_the_real_one(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(forecast, "ORDERS", 5)
+    # A process that starts anew, as on Python 3.14, does not see the line above.
+    pool = partial(ProcessPoolExecutor, initializer=few_orders)
+    monkeypatch.setattr(forecast, "ProcessPoolExecutor", pool)
     some, rules = design.tracks(NAMES)[3:5], {forecast.NEW: forecast.random_order}
     found = forecast.play_tracks(some, rules, 1)
     assert list(found) == some
