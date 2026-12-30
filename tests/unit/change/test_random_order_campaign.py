@@ -183,7 +183,7 @@ def test_the_registration_and_the_words(tmp_path: Path, capsys: Capture) -> None
     assert run_named(root, "block") == 1
     out = capsys.readouterr().out
     line = (
-        "Random-order rule (arci-change/10), experimental: margin 1/20, 5 points; no PASS or BLOCK "
+        "Random-order rule (arci-change/10): margin 1/20, 5 points; no PASS or BLOCK "
         "before round 6; 20 tasks; 40 planned rounds."
     )
     rule = rule_of(root)
@@ -279,8 +279,8 @@ def test_the_help_says_what_the_rule_does(capsys: Capture) -> None:
     text = " ".join(capsys.readouterr().out.split())
     assert (
         "let ARCI draw at random which version runs first in each round, so that a bad moment of a "
-        "service that both versions use hits them equally often on average (random-order, not "
-        "recommended yet; --max-rounds from 6 to 40, default 40)"
+        "service that both versions use hits them equally often on average (random-order; "
+        "--max-rounds from 6 to 40, default 40)"
     ) in text
 
 
@@ -289,7 +289,7 @@ def test_the_defaults_and_plan_only(tmp_path: Path, capsys: Capture) -> None:
     assert run(root, SAME_CASES, "--plan-only") == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("arci check-change plan: 30 tasks, 40 rounds")
-    assert "margin 1/10, 10 points" in lines[1] and "experimental" in lines[1]
+    assert lines[1].startswith("Random-order rule (arci-change/10): margin 1/10, 10 points")
     assert lines[6] == "Launch record (discovery excluded from scoring):"
     assert assumptions() in "\n".join(lines)
     rule = rule_of(root)
@@ -515,7 +515,7 @@ def test_refused_after_discovery(
     lines = capsys.readouterr().out.splitlines()
     assert message in lines
     if n < 401:
-        assert lines[1].startswith("Random-order rule (arci-change/10), experimental")
+        assert lines[1].startswith("Random-order rule (arci-change/10): margin ")
         assert lines[5].startswith("If both versions always pass: no PASS within ")
         assert "In this order" not in "\n".join(lines)  # the refusal says what helps
     assert calls(root) == [[0, "baseline"]]

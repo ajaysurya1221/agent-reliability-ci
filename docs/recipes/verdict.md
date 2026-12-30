@@ -45,9 +45,9 @@ its store: 96 task ids, the candidate worse on 26 of them.
 
 ### Inspect AI
 
-Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.15.0`.
-In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.15.0/tests/unit/outcomes/real/inspect/baseline.json)
-and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.15.0/tests/unit/outcomes/real/inspect/candidate.json)
+Use Python 3.11+ and `python -m pip install agent-reliability-ci==3.16.0`.
+In an empty directory, save [baseline.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.16.0/tests/unit/outcomes/real/inspect/baseline.json)
+and [candidate.json](https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.16.0/tests/unit/outcomes/real/inspect/candidate.json)
 under those names. These public Inspect AI logs use a scripted mock model.
 After setup, both commands run offline. Choose the `match` scorer for both logs.
 
@@ -163,9 +163,8 @@ calls that test passed, whatever the score. Assert on every grade. See
    the cap. If you supply later rounds too, ARCI validates them but only reports counts
    through the stopping round. See the [import contract](../STATISTICS_OUTCOMES.md) and
    [design record](../design/0015-imported-outcomes.md).
-4. With an `arci-change/10` rule file, from the experimental
-   [random-order rule](check-change.md#random-order-rule), two more things must be true. ARCI cannot check
-   them here.
+4. With an `arci-change/10` rule file, from the [random-order rule](check-change.md#random-order-rule), two
+   more things must be true. ARCI cannot check them here.
    - Every round was run in the order that the file gives. `plan.json` of the campaign lists that order.
      The result files do not show which version ran first.
    - ARCI drew the `order_seed` in the file, the random digits behind the order, for this comparison

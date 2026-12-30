@@ -1,0 +1,5 @@
+run,exit code
+better.1,0
+no-change.1,0
+with-fails.1,1
+worse.1,1

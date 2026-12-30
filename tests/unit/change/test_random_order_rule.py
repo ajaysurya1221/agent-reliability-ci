@@ -1050,7 +1050,7 @@ def test_the_text_of_a_decision(tmp_path: Path, cell: Cell, verdict: str, senten
         f"VERDICT: {verdict}",
         "This covers the 50 tasks you gave. Behaviour that no task tests is not covered.",
         sentence,
-        "Random-order rule (arci-change/10), experimental: margin 1/10, 10 points; "
+        "Random-order rule (arci-change/10): margin 1/10, 10 points; "
         "no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.",
         *last.reasons(rule),
         f"Rule SHA-256: {rule.digest()}",

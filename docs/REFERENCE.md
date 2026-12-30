@@ -276,20 +276,20 @@ All other counts are totals through the round. `crossed` names the verdicts whos
 
 ## The check-change random-order rule
 
-**Status: experimental and opt-in.** `arci check-change --rule random-order` selects this rule. It is never the default, it is not in 3.15.0, and ARCI does not recommend it yet. Experimental means here: the limit for wrong verdicts has a proof, but nobody has tried the rule on fresh launches of a real agent yet, and a later version may change it. So it should not decide alone about a release yet. [Recipe, with an example](recipes/check-change.md#random-order-rule) · [Statistical contract](STATISTICS_RANDOM_ORDER.md) · [Design record 0052](design/0052-random-order-rule.md)
+**Status: opt-in.** `arci check-change --rule random-order` (Random Launch Order) selects this rule. It is never the default. You need ARCI 3.16.0 or later. The limit for wrong verdicts has a proof, but no outside specialist has checked it yet. [One live test](../bench/random_order/live/README.md) of the rule, with one model and one project, met all pass marks that we had fixed before. It cannot show the limit of 2.5% itself. Choose the rule if one launch of a round can have a bad moment. [Recipe, with an example](recipes/check-change.md#random-order-rule) · [Statistical contract](STATISTICS_RANDOM_ORDER.md) · [Design record 0052](design/0052-random-order-rule.md)
 
 ```text
 arci check-change ... --rule random-order [--margin R] [--max-rounds K]
 ```
 
-A random draw decides which version runs first in each round, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most, even if one launch of a round has better or worse conditions than the other one and many tasks change at once. This holds under conditions, which ARCI prints with each verdict:
+A random draw decides which version runs first in each round, and the rule uses that draw. ARCI does not shuffle the tasks. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most, even if one launch of a round has better or worse conditions than the other one and many tasks change at once. This holds under conditions, which ARCI prints with each verdict:
 
 - **The tasks must not influence each other,** for example by using up a rate limit together. [`--cluster round`](recipes/check-change.md#which-rule-to-use) of the standard rule allows that, under other conditions.
 - **The real loss stays on the same side of the margin** in good and in bad conditions. An outage in which everything fails often breaks this. In both launches of a round, it hides a real loss. In one of them, it hides half of it. So a loss of up to twice the margin [can get a wrong PASS](recipes/check-change.md#if-the-service-was-down) if this happens in most rounds. The limit for a wrong BLOCK still holds then.
 - **A bad moment can hit either version.** If a service fails that only one version uses, [the draw does not help](recipes/check-change.md#if-the-service-was-down). If it is the service of the old version, a PASS can hide a loss. If it is the one of the new version, a BLOCK can be wrong.
 - **Nothing reacts to the draw,** and each comparison has a draw of its own.
 
-On steady launches, the [case-history rule](#the-check-change-case-history-rule) needs fewer launches, as [replays](../bench/random_order/TABLES.md) show. With only a handful of tasks, it also finds a real loss more often.
+On steady launches, other rules need fewer launches, as [replays](../bench/random_order/TABLES.md) show: the standard rule for big losses, and the [case-history rule](#the-check-change-case-history-rule), which is still experimental, for a loss close to the margin. For such a loss, the case-history rule also gives a verdict more often. With only a handful of tasks, the case-history rule finds a real loss more often than the random-order rule.
 
 The rule asks the same question as the standard rule: is the mean loss above or below the margin? At each complete round end ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first verdict. PASS or BLOCK needs a wealth of 40. If there is no verdict after round `K`, or a budget stops the campaign earlier, the verdict is INCONCLUSIVE.
 
@@ -962,15 +962,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.15.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.15.0`). See
+This example pins `v3.16.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.16.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.15.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.16.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -1128,9 +1128,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.15.0 is the current release. Install `agent-reliability-ci==3.15.0` from PyPI
-(`agent-reliability-ci[langchain]==3.15.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.15.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.16.0 is the current release. Install `agent-reliability-ci==3.16.0` from PyPI
+(`agent-reliability-ci[langchain]==3.16.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.16.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main

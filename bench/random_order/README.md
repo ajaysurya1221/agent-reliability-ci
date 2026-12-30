@@ -1,13 +1,12 @@
 # Replays of the random-order rule
 
-`arci check-change --rule random-order` is an opt-in and experimental rule. In each round, a random draw
-decides which version runs first, and the rule uses this draw. So its limit of 2.5% for each wrong
-verdict can also hold when one launch of a round had better or worse conditions than the other. For that,
-the real loss has to stay on the same side of the margin in good and in bad conditions, and the tasks must
-not influence each other. [Its contract](../../docs/STATISTICS_RANDOM_ORDER.md) says this exactly, and how
-the rule decides. A **case** in this folder is one task of a suite. This folder plays the three rules
-of ARCI on the same campaigns. It uses the same modules as ARCI itself, and it needs no network and no
-key.
+`arci check-change --rule random-order` is an opt-in rule. In each round, a random draw decides which
+version runs first, and the rule uses this draw. So its limit of 2.5% for each wrong verdict can also
+hold when one launch of a round had better or worse conditions than the other. For that, the real loss
+has to stay on the same side of the margin in good and in bad conditions, and the tasks must not
+influence each other. [Its contract](../../docs/STATISTICS_RANDOM_ORDER.md) says this exactly, and how
+the rule decides. A **case** in this folder is one task of a suite. This folder plays the three rules of
+ARCI on the same campaigns. It uses the same modules as ARCI itself, and it needs no network and no key.
 
 ```bash
 python -m bench.random_order.replay show
@@ -135,7 +134,8 @@ noise and many more lines.
 - No table here has a suite with only a handful of cases. [The
   contract](../../docs/STATISTICS_RANDOM_ORDER.md#what-the-evidence-allows) has one: with 5 cases, this
   rule finds a real loss less often than the case-history rule.
-- Nobody has tried the rule on fresh launches of a real agent yet. [The plan of such a
-  test](live/README.md) is in this folder.
+- No table here comes from campaigns that were really run with this rule. [One live test](live/README.md)
+  had such campaigns, with fresh answers of one model on one project. It met all pass marks that we had
+  fixed before, but the right verdict came less often than forecast.
 - The noise under the tables comes only from the draws. If the models had answered once more, the
   numbers would move too.

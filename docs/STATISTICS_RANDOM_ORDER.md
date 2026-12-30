@@ -1,12 +1,17 @@
 # Statistical contract for the check-change rule with a random order
 
-**Status: opt-in and experimental.** This rule is selected only by `--rule random-order`. It changes
-nothing without that option, and it is never a default. ARCI does not recommend it yet. The design
+**Status: opt-in.** This rule is selected only by `--rule random-order`. It changes nothing without that
+option, and it is never a default. This page is pinned in `FROZEN.sha256` from release 3.16.0. The design
 record is [0052](design/0052-random-order-rule.md).
 
-**What experimental means here:** the limit for wrong verdicts has a proof, but nobody has tried the rule
-on fresh launches of a real agent yet. A later version may change it. So it should not decide alone about
-a release yet.
+In texts about ARCI, the rule is called **Random Launch Order**. Only the order of the two launches is
+random. ARCI does not shuffle the test cases inside a launch.
+
+**What was known when this page was pinned:** the limit for wrong verdicts has a proof, but no outside
+specialist had checked it yet. One live test with fresh answers of one model on one project met all pass
+marks that we had fixed before. It cannot show the 2.5% itself. Choose the rule if one launch of a round
+can have a bad moment. [Which rule to use](recipes/check-change.md#which-rule-to-use) compares it with the
+others.
 
 The rule asks the same question as the standard one: is the mean loss below or above one margin? In each
 round, a random draw decides which version runs first. This rule uses that draw. So its error limit can
@@ -19,7 +24,8 @@ round is hit. The draw also does not help if a service fails that only one versi
 covered](#what-is-not-covered) says why.
 
 The price is that the rule needs more rounds than [the rule with case
-history](STATISTICS_CASE_HISTORY.md) when the conditions do not change.
+history](STATISTICS_CASE_HISTORY.md), which is still experimental, when the conditions do not change. The
+standard rule is quicker for big losses.
 
 This page has three parts. [The model](#the-model) says when the limit holds. [What a bet may
 pay](#what-a-bet-may-pay) has every formula with its rounding, so that you can write a program of your
@@ -33,11 +39,11 @@ proof.
   the program. It does not use an approximation. Every step was checked again for this page. We also
   wrote a second program for the payments, only from the formulas of this page. It got the bets that ARCI
   had chosen, and it paid each of them in the same way. So it came to the same balances. It is not in the
-  repository. But no program for proofs has checked the proof. For the rule with case history, there is
-  [such a check](../bench/case_history/lean/README.md).
+  repository. When this page was pinned, no program for proofs had checked the proof. For the rule with case
+  history, there is [such a check](../bench/case_history/lean/README.md).
 - **The proof does not say how often the rule decides.** That is known only from
-  [replays](../bench/random_order/TABLES.md), with recorded and with made-up launches. The bets were
-  tuned on made-up campaigns.
+  [replays](../bench/random_order/TABLES.md), with recorded and with made-up launches, and from one live
+  test. The bets were tuned on made-up campaigns.
 - **With recorded launches that hardly go up and down, it needs more launches than the rule with case
   history.** We played whole launches of another project with a margin 3 points away from the real loss.
   The right verdict came in 96.6% of the campaigns, after 43.9 launches on average. The rule with case
@@ -76,8 +82,21 @@ proof.
   history and 49.93% with the standard rule.
 - **An outage can hide a real loss, even if it hits only one launch of a round.** Then the limit for a
   wrong PASS does not hold. [What is not covered](#what-is-not-covered) has examples with numbers.
-- **There was no test with fresh launches of a real agent yet.** So it is open how often real launches
-  differ so much that this rule is worth its price.
+- **One live test with fresh answers of a real model met all pass marks that we had fixed before.** [Its
+  page](../bench/random_order/live/README.md) has all numbers, and [its
+  plan](../bench/random_order/live/PLAN.md) was public before the first call. Four runs of the real
+  command gave the right verdict. Then 10 recorded campaigns with a planted loss were judged with 2,000
+  newly drawn orders each. With the margin at the loss, a wrong PASS came in 0.86% of them and a wrong
+  BLOCK in 0.74%. The standard rule gave a wrong verdict in 35.64%, both kinds together, because its limit
+  does not cover conditions that change between the launches.
+- **In the live test, the right verdict came less often than forecast.** With the margin 10 points away
+  from the loss, it came in 75.92% of the campaigns, after 23.4 rounds on average. The plan had expected
+  83.5%, and 80.0% to 86.9% in 99 of 100 tests.
+- **The live test leaves much open.** It had one model and one project, and we switched the conditions
+  ourselves. So we do not know how often real launches differ so much that this rule is worth its price.
+  Nearly all bets in it counted wins (kind 1). Bets on a forecast (kind 2) were rare, and bets that allow
+  misses (kind 3) did not come up. So the test says little about them. A rule that is wrong two or three
+  times as often could also have passed it.
 
 ### Another rule with a limit for bad moments
 
@@ -1282,7 +1301,8 @@ pays at most a straight line in the mean difference, plus an amount that depends
 
 **What we claim.** As far as we know, this is a new combination of known parts. It is no new kind of test.
 We searched until December 2026 and did not find the whole combination in print. But our search was not
-complete, so we may have missed it. No outside specialist has checked the proof.
+complete, so we may have missed it. When this page was pinned, no outside specialist had checked the
+proof.
 
 ## What is not covered
 

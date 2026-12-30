@@ -50,7 +50,7 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
-To pin [version 3.15.0](https://pypi.org/project/agent-reliability-ci/3.15.0/), install with `python -m pip install agent-reliability-ci==3.15.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
+To pin [version 3.16.0](https://pypi.org/project/agent-reliability-ci/3.16.0/), install with `python -m pip install agent-reliability-ci==3.16.0`. To try the latest package without a permanent install, run `uvx --from agent-reliability-ci arci check-change --example`.
 
 ## Three possible answers
 
@@ -133,7 +133,7 @@ If an AI judge grades your tests, first [skip a test when its judge breaks](http
 ```yaml
 # One step in your job, after checkout and installing your test dependencies
 - name: Did the new prompt make the agent worse?
-  uses: ajaysurya1221/agent-reliability-ci@v3.15.0
+  uses: ajaysurya1221/agent-reliability-ci@v3.16.0
   with:
     mode: check-change
     baseline: env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}
@@ -278,8 +278,8 @@ Of the 452 shared submissions, 450 were marked complete in both reports. Empty p
 Use [`arci audit`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md) to check repeat disagreement, timing and missing grades in saved evaluations. Try the synthetic example with Python 3.11 or newer.
 
 ```sh
-python -m pip install agent-reliability-ci==3.15.0
-curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.15.0/examples/audit/attempt-drift.csv
+python -m pip install agent-reliability-ci==3.16.0
+curl -fsSLO https://raw.githubusercontent.com/ajaysurya1221/agent-reliability-ci/v3.16.0/examples/audit/attempt-drift.csv
 arci audit attempt-drift.csv --margin 1/10
 ```
 
@@ -319,25 +319,27 @@ Open `decision.json` in the viewer to inspect the rounds ARCI evaluated. In the 
 <details>
 <summary>An experimental rule for agents that usually agree</summary>
 
-Version 3.15.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
+Version 3.16.0 also carries an opt-in [shadow rule](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/low-disagreement-shadow.md) for agents that usually agree. It is research. Do not use it for live or release decisions. The confirmation study and an independent check on real agents have not been done. In the simulated screen that moved it forward, it decided correctly in 43.32% of campaigns across 24 settings, against 42.33% for a simpler rule. INCONCLUSIVE counts as not correct. With a two-point limit, a 1.5-point drop should PASS. In that case, on 200 tasks, it **trailed the simpler rule by about five points**. [All the numbers, losses included](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/low-disagreement-summary.md)
 
 </details>
 
 <details>
 <summary>An experimental rule for losses close to your limit</summary>
 
-The opt-in `--rule case-history` is new in 3.15.0. It is made for a new version whose real loss may be close to your limit, a little above it or a little below it. It compares each task with its own earlier rounds. We played both rules many times on saved answers. When the real loss was 3 points away from the limit, this rule gave the right verdict in 94.5% of the runs and the default rule in 81.7%, both with up to 40 rounds ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/TABLES.md)). The rule was chosen with the help of the same answers. On other answers from the same study it was 91.1% against 71.0%, and on whole launches of another project, recorded after the rule was finished, [98.9% against 75.4%](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/miro/TABLES.md). Most of those pairs are versions that do not follow each other. For the three real changes among them it was 97% against 92%. The launches hardly went up and down together, so it is still open what the rule does if real launches do that strongly, and ARCI does not recommend the rule yet. It needs at least 13 launches, and for big differences the default rule is quicker. One launch that failed completely hardly ever leads to a wrong verdict, but it can leave you without one. Rare outages, bad times that last for several launches and a slow drift can still lead to many wrong verdicts, with both rules. [When it helps, what it costs and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#case-history-rule)
+The opt-in `--rule case-history` is made for a new version whose real loss may be close to your limit, a little above it or a little below it. It compares each task with its own earlier rounds. We played both rules many times on saved answers. When the real loss was 3 points away from the limit, this rule gave the right verdict in 94.5% of the runs and the default rule in 81.7%, both with up to 40 rounds ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/TABLES.md)). The rule was chosen with the help of the same answers. On other answers from the same study it was 91.1% against 71.0%, and on whole launches of another project, recorded after the rule was finished, [98.9% against 75.4%](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/case_history/miro/TABLES.md). Most of those pairs are versions that do not follow each other. For the three real changes among them it was 97% against 92%. The launches hardly went up and down together, so it is still open what the rule does if real launches do that strongly, and ARCI does not recommend the rule yet. It needs at least 13 launches, and for big differences the default rule is quicker. One launch that failed completely hardly ever leads to a wrong verdict, but it can leave you without one. Rare outages, bad times that last for several launches and a slow drift can still lead to many wrong verdicts, with both rules. [When it helps, what it costs and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#case-history-rule)
 
 </details>
 
 <details>
-<summary>An experimental rule for launches with bad moments</summary>
+<summary>A rule for launches with bad moments</summary>
 
-The opt-in `--rule random-order` is not in 3.15.0. A round has one launch of the old and one of the new version. If a service has a bad minute during one of them, many tasks fail at once, and that version looks worse than it is. With this rule, a random draw decides in each round which version runs first, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most, even with such bad minutes, under two main conditions. The tasks must not influence each other, for example by using up a rate limit together. And the real loss has to stay on the same side of your limit in good and in bad minutes.
+The opt-in `--rule random-order` (Random Launch Order) is new in 3.16.0. A round has one launch of the old and one of the new version. If a service has a bad minute during one of them, many tasks fail at once, and that version looks worse than it is. With this rule, a random draw decides in each round which version runs first, and the rule uses that draw. Your tasks are not shuffled. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most, even with such bad minutes, under two main conditions. The tasks must not influence each other, for example by using up a rate limit together. And the real loss has to stay on the same side of your limit in good and in bad minutes.
 
 An outage in which everything fails can break the second condition. If it hits both launches of a round, it hides a real loss completely, with every rule. If it hits one of them, it hides half of the loss from this rule, so [a loss of up to twice your limit can get a wrong PASS](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#if-the-service-was-down) if this happens in most rounds. Let your tests report an outage as an error and not as a fail. The draw does not help if a service fails that one of your two versions uses and the other one does not, for example because the change is a new model. Then a PASS or a BLOCK can be wrong.
 
-The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_ORDER.md), but the rule is experimental: nobody has tried it on fresh launches of a real agent yet, and a later version may change it. ARCI does not recommend it yet, so do not let it decide alone about a release. If your launches are steady, the rule for losses close to your limit needs fewer of them ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/TABLES.md)). With a handful of tasks, that rule also finds a real loss more often. If your tasks influence each other, look at `--cluster round` below. The random-order rule needs 13 to 81 launches for a PASS or a BLOCK and takes at most 400 tasks. [Which rule to use, and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#which-rule-to-use)
+The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_ORDER.md), but no outside specialist has checked it yet. [One live test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/live/README.md) with 14,880 fresh answers met all pass marks that we had fixed before. It had one model and one project, and we switched the good and bad moments ourselves. Four runs of the real command gave the right verdict. We also recorded 10 comparisons in which both sides were the same version, and a few made-up tasks always failed with the new one. Then we judged each of them with 2,000 newly drawn orders. With your limit exactly at the real loss, each wrong verdict came in less than 1% of these 20,000 comparisons. With the limit 10 points away, the right verdict came in 75.9%, and we had expected 83.5%. The rest mostly had no verdict after 40 rounds.
+
+Choose this rule if one launch of a round can have a bad moment. If your launches are steady, other rules need fewer of them ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/TABLES.md)): the default rule for big losses, and the `case-history` rule above, which is still experimental, for losses close to your limit. For such a loss, `case-history` also gives a verdict more often. With just a handful of tasks, `case-history` finds a real loss more often than `random-order`. If your tasks influence each other, look at `--cluster round` below. The random-order rule needs 13 to 81 launches for a PASS or a BLOCK and takes at most 400 tasks. [Which rule to use, and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#which-rule-to-use)
 
 </details>
 

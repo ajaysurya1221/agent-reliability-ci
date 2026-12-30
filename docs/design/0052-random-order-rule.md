@@ -1,10 +1,10 @@
 # 0052: check-change rule with a random order: a limit that also holds when conditions change
 
 Record by the orchestrator, 2026-12-30. It extends 0019 (`arci check-change`) in the way 0030 and 0049
-did. The rule is **experimental and opt-in**. It is never the default under this record, and ARCI does
-not recommend it yet. Experimental means here: the limit for wrong verdicts has a proof, but nobody has
-tried the rule on fresh launches of a real agent yet. A later version may change it. So it should not
-decide alone about a release yet.
+did. The rule is **opt-in**. It is never the default under this record. The limit for wrong verdicts has a
+proof, but no outside specialist has checked it yet. The first text of this record called the rule
+experimental, because nobody had tried it on fresh launches. [One live test](#the-live-test) has done that
+now, with one model and one project. It met all pass marks that we had fixed before.
 
 ## Why
 
@@ -88,10 +88,10 @@ right. This is the share of the right verdict, and in brackets are the rounds on
 | good and bad stretches that last | 80.9% (18.2) | 82.2% (24.0) | 79.3% (26.1) |
 | a new moment for each launch | 80.9% (16.4) | 55.0% (29.4) | 61.7% (30.4) |
 
-Which of the two experimental rules is right more often depends on the kind of the moments. The many
-right verdicts of the standard rule are no advantage here, because the table before shows how often it
-is wrong with such moments. The bets of the new rule were tuned on campaigns like those of this last
-table, so its numbers there may look too good.
+Which of the last two rules is right more often depends on the kind of the moments. The many right
+verdicts of the standard rule are no advantage here, because the table before shows how often it is wrong
+with such moments. The bets of the new rule were tuned on campaigns like those of this last table, so its
+numbers there may look too good.
 
 **An example over all orders.** There are 40 tasks, and the margin is 5 points. The old version passes
 all tasks and the new one all but two, so both verdicts are wrong. From round 2 on, 24 other tasks fail
@@ -113,6 +113,29 @@ it never had the right verdict in 40 rounds. The new rule had it in 62.0% to 99.
 a margin 10 points away, the simple test had the right verdict in 53.3% of the campaigns on
 miro-mcp-server and in 96.2% in the study of 21 changes, after 75.3 and 72.0 launches on average. The new
 rule had it in all of them, after 16.9 and 17.5.
+
+## The live test
+
+[The test](../../bench/random_order/live/README.md) ran on 30 December 2026, after the rule was built and
+before its first release. Its [plan](../../bench/random_order/live/PLAN.md) fixed all pass marks and was
+public before the first call. There were 14,880 fresh answers of one model on one project. In part of the
+launches, one setting made the tasks much easier, so good and bad moments were switched on purpose.
+
+- **The real command:** four runs, and all four gave the right verdict.
+- **Wrong verdicts:** 10 recorded campaigns were judged with 2,000 newly drawn orders each, with the
+  margin at the loss. A wrong PASS came in 0.86% of them and a wrong BLOCK in 0.74%. The limit is 2.5% for
+  each. The standard rule gave a wrong verdict in 35.64% of the same campaigns, both kinds together. Its
+  limit does not cover conditions that change between the launches. The rule with case history had 1.82%
+  and 1.88% over all campaigns, but in two of the five kinds of conditions both were above 2.5%, up to
+  3.3%. Its limit does not cover such conditions either. The new rule had at most 1.6% in each kind.
+- **Right verdicts:** with the margin 10 points away from the loss, the right one came in 75.92%, after
+  23.4 rounds on average. The mark was at least 70%. The plan had expected 83.5%, and 80.0% to 86.9% in 99
+  of 100 tests. So it decided less often than we had expected.
+
+All marks were a yes. The plan said before the test what follows from that: the rule may lose the word
+"experimental", it stays an option that somebody has to choose, and the default does not change. This
+record follows it. The test cannot show the 2.5% itself. That rests on the proof. It also says nothing
+about other models and projects, or about how often real services have such moments.
 
 ## What still goes wrong
 
@@ -167,8 +190,8 @@ rule had it in all of them, after 16.9 and 17.5.
 examples.
 
 We do not know how often one launch of a round is really much worse than the other. In the recorded
-launches of miro-mcp-server we could hardly see any of it. So nobody has seen yet, on real launches,
-that the new rule is worth its price.
+launches of miro-mcp-server we could hardly see any of it, and in the live test we made the bad moments
+ourselves. So it is still open how often the new rule is worth its price.
 
 ## Compatibility
 
@@ -367,9 +390,8 @@ If item 2, 3, 4 or 6 fails, the rule is not released.
 
 ## Not in this record
 
-- **A test with fresh launches.** Until there is one, the rule stays experimental. It needs a plan with
-  fixed pass marks before the first call, real launches in the order that ARCI draws, and conditions
-  that really change. No such test can show the 2.5% itself. That rests on the proof.
+- **A live test with other models, other projects or conditions that change by themselves.** Each one
+  needs a plan of its own, with fixed pass marks before the first call.
 - **A proof that a computer checks,** as for the rule with case history.
 - **A rule that sees an outage,** of one launch or of both. The order alone cannot show one.
 - A default, a floor, critical tasks or round clustering with this rule.
