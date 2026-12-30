@@ -1,0 +1,27 @@
+schema_version: arci-change/10
+suite_id: live-test
+tasks:
+- board-copy-1
+- card-create-1
+- connector-create-2
+- connector-delete-1
+- create_embed or create_image or create_document 3
+- create_frame or create_group 2
+- create_sticky or create_sticky_grid 3
+- delete_item or bulk_delete 3
+- diagram-generate-2
+- frame-create-1
+- get_board_picture or create_export_job 2
+- list_items or list_all_items 3
+- search_board or list_items 3
+- sticky-create-2
+- tag-list-1
+- zz planted 1
+alpha: 1/20
+margin: 1/16
+order_seed: 3428fb2b43adb6eb45f767c4d12b9236511bd033c1d0bde28e57120065b70679
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 7
+cluster: none
+fixed_before_runs: true

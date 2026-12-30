@@ -1,0 +1,27 @@
+schema_version: arci-change/10
+suite_id: live-test
+tasks:
+- attach_tag or create_tag 4
+- board-find-1
+- board-list-1
+- board-list-2
+- board-share-1
+- connector-list-1
+- group-create-1
+- group-ungroup-1
+- image-create-1
+- item-list-1
+- item-update-2
+- list_boards or find_board 4
+- search_board or list_items 2
+- update_item or update_sticky 2
+- update_item or update_sticky 3
+- zz planted 1
+alpha: 1/20
+margin: 1/16
+order_seed: 6835502350491ecb1f904d99cc0e79230696c1c6579f9083e387ca572d9d7d3a
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 7
+cluster: none
+fixed_before_runs: true
