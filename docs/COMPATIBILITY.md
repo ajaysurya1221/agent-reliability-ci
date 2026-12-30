@@ -157,6 +157,16 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## After 3.16.0
+
+`waza` is a new format for `arci convert --from`, `arci audit --from` and `arci compare`. Existing
+commands, readers, exit codes and records keep their meaning. The reader, `waza/1`, takes one JSON file
+from `waza run` with `schemaVersion` 1.x or none, and refuses any other version. It writes the same
+neutral JSONL rows as the other readers (`task_id`, `outcome`, `round` when the file plans several runs,
+`reader`, `source_sha256`). `arci convert --arm` now also chooses a side of a file from `waza run
+--baseline`. `arci compare` recognises a Waza file by its content. ARCI 3.16.0 and earlier refuse it. See
+the [Waza recipe](recipes/waza.md).
+
 ## 3.16.0
 
 Release record: [0053](design/0053-v3.16.0-release.md).

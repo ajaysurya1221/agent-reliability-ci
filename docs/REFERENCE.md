@@ -1144,6 +1144,8 @@ from 3.7.0, `harbor` job folders
 (Terminal-Bench): see the [harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md).
 It also reads `inspect` logs, from 3.8.0: see the
 [Inspect recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md).
+After 3.16.0, it also reads `waza` results: see the
+[Waza recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/waza.md).
 **Boundary:** PASS means relative non-inferiority, not absolute reliability. This is not a sandbox.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ajaysurya1221/agent-reliability-ci/ci.yml?branch=main&style=flat-square&label=CI&labelColor=57606A)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)

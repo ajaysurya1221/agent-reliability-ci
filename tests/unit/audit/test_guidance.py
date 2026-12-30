@@ -53,12 +53,31 @@ def test_bad_candidate_has_specific_clean_advice(
 def test_selection_and_path_redaction(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     inspect = ROOT / "tests/unit/outcomes/real/inspect/baseline.json"
     promptfoo = ROOT / "tests/unit/integrations/real/promptfoo/words-single.json"
+    waza = ROOT / "tests/unit/integrations/real/waza"
+    (tmp_path / "private.json").write_text('{"private": "message"}')
+    again = json.loads((waza / "baseline-0.42.9.json").read_bytes())
+    del again["tasks"][0]["skill_impact"]
+    (tmp_path / "private-again.json").write_text(json.dumps(again))
+    mixed = json.loads((waza / "version-a.json").read_bytes())
+    mixed["metadata"] = {"incomplete": True}
+    (tmp_path / "private-stopped.json").write_text(json.dumps(mixed))
+    mixed["tasks"][1]["runs"][0]["status"] = "passed"
+    (tmp_path / "private-mixed.json").write_text(json.dumps(mixed))
     secret = "private\nmessage"
     for args, hint in [
         (["--from", "inspect", str(inspect), "--score", secret], "--score"),
         (["--from", "inspect", str(inspect), "--pass-at-least", secret], "--pass-at-least"),
         (["--from", "promptfoo", str(promptfoo), "--provider", secret], "--provider"),
         (["--from", "harbor", str(tmp_path)], "result.json"),
+        (["--from", "waza", str(waza / "baseline-0.42.9.json")], "convert --from waza --arm with"),
+        (["--from", "waza", str(waza / "stopped.json"), "--score", secret], "--from inspect"),
+        (
+            ["--from", "waza", str(tmp_path / "private-stopped.json")],
+            "marked the file as incomplete",
+        ),
+        (["--from", "waza", str(tmp_path / "private.json")], "one Waza result file"),
+        (["--from", "waza", str(tmp_path / "private-again.json")], "the file from waza run"),
+        (["--from", "waza", str(tmp_path / "private-mixed.json")], "the file from waza run"),
         ([str(tmp_path / "private.csv")], "not found"),
         (["--from", "csv", "-"], "regular file"),
         ([str(FIXTURE), "--margin", secret], "--margin"),

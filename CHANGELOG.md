@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **New reader for Waza results.** `arci compare`, `arci convert --from waza` and `arci audit --from waza`
+  read the JSON file of `waza run`. A file from `--baseline` holds both sides, with and without the skill,
+  so `arci compare results.json` is enough. A run that crashed, was not graded or is not in the file is
+  never a silent pass or fail. A check that breaks with an error counts as a fail, as in Waza. Checked
+  against Waza 0.42.9 and its `main`, with the offline mock engine and not with a real model. Waza runs one
+  side after the other, so a bad minute can hit one version alone. The recipe shows how to run both
+  versions in turns. [Recipe](docs/recipes/waza.md)
+- **Fix:** an error without a text, for example when the memory runs out, now ends in one line and exit
+  code 3. Before, some commands ended in a Python traceback and exit code 1, which is also the code for
+  BLOCK.
+
 ## v3.16.0 (2026-12-30)
 
 - **New rule, opt-in:** `arci check-change --rule random-order` (Random Launch Order) is for launches with

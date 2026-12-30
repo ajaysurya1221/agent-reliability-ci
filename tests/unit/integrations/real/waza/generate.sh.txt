@@ -1,0 +1,125 @@
+#!/bin/sh
+# Makes the five files beside this script with waza's offline mock engine: no model, no account.
+# Usage: sh generate.sh.txt WAZA_MAIN WAZA_0_42_9 EMPTY_FOLDER   (absolute paths)
+# WAZA_MAIN is waza main at commit dfcfc050, WAZA_0_42_9 the released version.
+set -eu
+main=$1 released=$2 work=$3
+export WAZA_TELEMETRY_OPTOUT=1 WAZA_NO_UPDATE_CHECK=1
+cd "$work"
+mkdir -p skills/shelf-helper tasks shapes notes-a notes-b notes-now out
+
+cat > skills/shelf-helper/SKILL.md <<'END'
+---
+name: shelf-helper
+description: Finds a book in a small town library and says on which shelf it stands. Use when somebody asks where a book is.
+---
+
+Read `notes.md` and answer with the shelf.
+END
+printf 'Bird atlas: shelf 4.\nRiver maps: shelf 9.\n' > notes-a/notes.md
+printf 'Bird atlas: shelf 4.\nRiver maps: moved, ask at the desk.\n' > notes-b/notes.md
+
+# The mock engine answers with the prompt and the files, so the notes decide what passes.
+task() { # FOLDER ID PROMPT CHECK
+  printf 'id: %s\nname: %s\ninputs:\n  prompt: "%s"\n  files:\n    - path: notes.md\n%s\n' \
+    "$2" "$2" "$3" "$4" > "$1/$2.yaml"
+}
+contains() { # NAME TEXT
+  printf 'graders:\n  - name: %s\n    type: text\n    config:\n      contains: ["%s"]' "$1" "$2"
+}
+task tasks bird-atlas 'Where does the bird atlas stand?' "$(contains names_the_shelf 'shelf 4')"
+task tasks late-fee 'What does a late book cost per day?' "$(contains names_a_fee 'cents per day')"
+task tasks river-maps 'Where do the river maps stand?' "$(contains names_the_shelf 'shelf 9')"
+
+suite() { # NAME TASKS EXTRA_CONFIG EXTRA_BLOCK
+  cat > "$1.yaml" <<END
+name: town-library
+description: Small questions about a made-up town library.
+skill: shelf-helper
+schemaVersion: "1.0"
+version: "1.0"
+config:
+  trials_per_task: 2
+  timeout_seconds: 20
+  executor: mock
+  model: mock-model-1
+  skill_directories: [skills]
+$3
+metrics:
+  - {name: task_completion, weight: 1.0, threshold: 0.8, description: "Was it answered?"}
+$4
+tasks: ["$2/*.yaml"]
+END
+}
+# A failed check ends waza with status 1 and an errored run with status 2.
+run() { "$@" || [ $? -le 2 ]; }
+
+suite plain tasks '' ''
+run "$main" run plain.yaml --context-dir notes-a -o out/version-a.json
+run "$main" run plain.yaml --context-dir notes-b -o out/version-b.json
+
+# --baseline runs everything with the skill, then everything without it. The mock engine has no
+# use for a skill, so the hook before each pass changes the notes instead.
+cat > swap.sh <<'END'
+#!/bin/sh
+if [ -f first-pass ]; then cp notes-b/notes.md notes-now/; else cp notes-a/notes.md notes-now/; fi
+touch first-pass
+END
+chmod +x swap.sh
+suite two-arms tasks '' 'hooks:
+  before_run:
+    - {command: ./swap.sh, error_on_fail: true}'
+run "$released" run two-arms.yaml --baseline --context-dir notes-now -o out/baseline-0.42.9.json
+
+# The same, stopped by Ctrl-C in the second pass. With --output-dir, waza leaves a partial file.
+rm first-pass
+suite stopped tasks '' 'hooks:
+  before_run:
+    - {command: ./swap.sh, error_on_fail: true}
+graders:
+  - {name: slow_ok, type: program, config: {command: sleep, args: ["0.5"]}}'
+run timeout --preserve-status -s INT 5.3 \
+  "$main" run stopped.yaml --baseline --context-dir notes-now --output-dir results
+cp results/.partial/*.json out/stopped.json
+
+# One task for every way in which a run can end without a grade, and for a check that raises an error.
+git init -q catalogue
+git -C catalogue -c user.name=user -c user.email=user@example.com commit -q --allow-empty -m one
+cat > every-second.sh <<'END'
+#!/bin/sh
+n=$(cat "$0.count" 2>/dev/null || echo 0); echo $((n + 1)) > "$0.count"
+[ $((n % 2)) -eq 1 ]
+END
+cat > hook.sh <<'END'
+#!/bin/sh
+n=$(cat "$0.count" 2>/dev/null || echo 0); echo $((n + 1)) > "$0.count"
+[ "$n" -ne 1 ]
+END
+chmod +x every-second.sh hook.sh
+task shapes 1-passes 'Where does the bird atlas stand?' "$(contains names_the_shelf 'shelf 4')"
+task shapes 2-hook-fails 'Is the desk open?' "$(contains anything 'Mock')"
+task shapes 3-second-try 'I lost my card. What now?' 'graders:
+  - {name: every_second_time, type: program, config: {command: ./every-second.sh}}'
+task shapes 4-agent-error 'Look in the old catalogue.' "$(contains anything 'Mock')"
+sed -i.bak 's|^graders:|  repos:\
+    - {type: worktree, source: ./catalogue, commit: no-such-branch, dest: old}\
+graders:|' shapes/4-agent-error.yaml
+rm shapes/*.bak
+task shapes 5-check-error 'Repeat this. {\"lamp\": true}' 'graders:
+  - name: lamp_schema
+    type: json_schema
+    config: {extract_json: true, schema_file: no-such-schema.json}'
+task shapes 6-check-too-slow 'Is the reading room open?' 'graders:
+  - {name: slow_check, type: program, config: {command: sleep, args: ["5"], timeout: 1}}'
+task shapes 7-check-raises 'How many books are there?' "graders:
+  - {name: counts_books, type: code, config: {assertions: [\"re.search('([0-9]+) books', output).group(1) == '40'\"]}}"
+task shapes 8-pattern-broken 'Who can borrow a book?' 'graders:
+  - {name: names_a_card, type: text, config: {regex_match: ["(card"]}}'
+suite shapes shapes '  max_attempts: 2' 'hooks:
+  before_task:
+    - {command: ./hook.sh, error_on_fail: true}'
+run "$main" run shapes.yaml --context-dir notes-a -o out/shapes.json
+
+# Every run had a workspace of its own in the temporary folder.
+sed -i.bak -E 's#"/[^"]*/waza-mock-[0-9]+"#"/work"#' out/*.json
+rm out/*.bak

@@ -43,6 +43,7 @@ One file is enough when it holds both sides. For a skill or plugin, OLD is the s
 | Harbor, Terminal-Bench | the job folder | Uses the reward. `--grade pass` counts reward 1 as solved. |
 | Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. Zstandard `.eval` files need Python 3.14 or newer. A JSON log opens on every version. |
 | promptfoo | the JSON export | Two prompts in one file: `--old 0 --new 1`. Every test needs the same number of repeats. Results from the cache are refused, so run it with `--no-cache`. |
+| Waza | the JSON file of `waza run` | After 3.16.0. With `--baseline`, one file holds both sides. Waza runs one side after the other: [what this means](waza.md#when-each-side-ran). |
 
 ARCI tells the formats apart by their content. `--from` names one yourself.
 
@@ -62,7 +63,7 @@ arci compare old.jsonl new.jsonl --plan tests.txt
 
 `tests.txt` has one name per line. It must be the list you planned with, not a list made from the results. Use the names that ARCI prints. For promptfoo that is the description with a code, such as `refund #e46d18bde888963a`.
 
-**Runs.** Harbor, Inspect AI, promptfoo and SWE-bench files state the planned number themselves. Then that number counts, and `--runs` cannot change it. Otherwise, if every test has the same runs in both files, that is the plan. If not, some failures may have been run again, so ARCI names no winner until you say how many runs were planned: `--runs 3`, or `--runs 1,3` when OLD and NEW differ.
+**Runs.** Harbor, Inspect AI, promptfoo, SWE-bench and Waza files state the planned number themselves. Then that number counts, and `--runs` cannot change it. Otherwise, if every test has the same runs in both files, that is the plan. If not, some failures may have been run again, so ARCI names no winner until you say how many runs were planned: `--runs 3`, or `--runs 1,3` when OLD and NEW differ.
 
 **Missing grades.** A run is missing if it crashed, was not graded, or is not in the file, or if the runs of its test had different tasks or checks. Each missing grade is tried as the best and as the worst result for NEW. The answer is better or worse only if it holds both times.
 

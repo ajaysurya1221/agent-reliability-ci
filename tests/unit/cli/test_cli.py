@@ -34,6 +34,29 @@ def test_user_error_returns_three_without_a_traceback(capsys: pytest.CaptureFixt
     assert "Traceback" not in captured.err
 
 
+@pytest.mark.parametrize(
+    ("error", "line"),
+    [
+        (MemoryError(), "error: MemoryError\n"),
+        (ValueError("\nsecond"), "error: ValueError\n"),
+        (ValueError("first\nsecond"), "error: ValueError: first\n"),
+    ],
+)
+def test_an_error_without_text_ends_in_one_line_too(
+    error: Exception,
+    line: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def fails(*_: object) -> int:
+        raise error
+
+    monkeypatch.setattr(cli_module, "_cmd_diff", fails)
+    assert main(["diff", "run", "left", "right"]) == 3
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", line)
+
+
 def test_version_is_printed(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as stop:
         main(["--version"])

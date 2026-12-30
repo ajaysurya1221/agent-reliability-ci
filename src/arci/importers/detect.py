@@ -17,6 +17,7 @@ Format = Literal[
     "harbor",
     "inspect",
     "promptfoo",
+    "waza",
 ]
 FORMATS: tuple[Format, ...] = (
     "jsonl",
@@ -27,6 +28,7 @@ FORMATS: tuple[Format, ...] = (
     "harbor",
     "inspect",
     "promptfoo",
+    "waza",
 )
 MAX_BYTES = 64 * 1024 * 1024
 _SHEETS = (".tsv", ".tab", ".xls", ".xlsx", ".ods")
@@ -64,6 +66,8 @@ def _document(doc: object) -> Format | None:
         return "promptfoo"
     if "schemaVersion" in keys and "suite" in keys and "cases" in keys:
         return "claude-plugin-eval"
+    if "eval_id" in keys and "config" in keys and "tasks" in keys:
+        return "waza"
     if "resolved_ids" in keys:
         return "swebench"
     if "eval" in keys and ("samples" in keys or "status" in keys):

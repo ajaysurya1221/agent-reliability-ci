@@ -162,12 +162,29 @@ def test_export_readers(tmp_path: Path) -> None:
         ("inspect", ROOT / "tests/unit/outcomes/real/inspect/baseline.json", ["--score", "match"]),
         ("harbor", REAL / "harbor/bn-fit-modify__h2LCexG", []),
         ("promptfoo", REAL / "promptfoo/words-single.json", []),
+        ("waza", REAL / "waza/version-a.json", []),
     ]:
         out = tmp_path / (fmt + ".json")
         assert main(["audit", "--from", fmt, *args, str(path), "--json", str(out)]) == 0
         arm = json.loads(out.read_bytes())["arms"]["input"]
         assert arm["reader"] == fmt and arm["rows"] >= 1
         assert arm["timeouts"]["status"] in {CLEAR, NA, FLAG}
+
+
+def test_a_waza_task_whose_prompt_changed_is_counted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    document = json.loads((REAL / "waza/version-a.json").read_bytes())
+    source, out = tmp_path / "source.json", tmp_path / "out.json"
+    for prompt, changed in (("Where does the bird atlas stand?", 0), ("Where is it?", 1)):
+        document["tasks"][0]["runs"][1]["prompt"] = prompt
+        source.write_text(json.dumps(document), encoding="utf-8")
+        assert main(["audit", "--from", "waza", str(source), "--json", str(out)]) == 0
+        integrity = json.loads(out.read_bytes())["arms"]["input"]["integrity"]
+        assert integrity["varying_checksum_tasks"] == changed
+        out.unlink()
+        shown = capsys.readouterr().out
+        assert ("Varying checksums on 1 of 3 tasks." in shown) == bool(changed)
 
 
 def test_margin_is_advisory(tmp_path: Path) -> None:

@@ -13,7 +13,15 @@ from typing import Any, Literal
 
 from arci.convert import pass_threshold
 from arci.hashing import hash_bytes
-from arci.importers import OutcomeError, OutcomeValue, harbor, inspect_eval, loads_json, promptfoo
+from arci.importers import (
+    OutcomeError,
+    OutcomeValue,
+    harbor,
+    inspect_eval,
+    loads_json,
+    promptfoo,
+    waza,
+)
 from arci.outcomes import read_outcome_rows
 from arci.timestamps import parsed_timestamp
 
@@ -118,9 +126,9 @@ def _read_arm(
         if stat.S_ISDIR(info.st_mode):
             raise InputProblem("Choose a regular file or use --from harbor for a job directory.")
         raise InputProblem("Expected a regular file. Save piped or stdin data to a file first.")
-    if fmt not in ("csv", "jsonl", "inspect", "promptfoo", "harbor"):
+    if fmt not in ("csv", "jsonl", "inspect", "promptfoo", "harbor", "waza"):
         raise InputProblem(
-            "Use .csv or .jsonl, or specify --from csv, jsonl, inspect, promptfoo or harbor."
+            "Use .csv or .jsonl, or specify --from csv, jsonl, inspect, promptfoo, harbor or waza."
         )
     if not info.st_size and stat.S_ISREG(info.st_mode):
         raise InputProblem("The file is empty. Supply at least one recorded trial.")
@@ -178,6 +186,12 @@ def _read_arm(
                 (r.task_id, grade) for r, grade in zip(run.rows, run.audit_grades, strict=True)
             )
             items = [Trial(r.task_id, r.round or 1, r.outcome) for r in run.rows]
+        elif fmt == "waza":
+            held = waza.read(raw)
+            items = [
+                Trial(r.task_id, r.round or 1, r.outcome, checksum=check)
+                for r, check in zip(held.rows, held.checks, strict=True)
+            ]
         else:
             items = _neutral(raw, fmt, arm)
     if not 1 <= len(items) <= 100000:
@@ -239,6 +253,19 @@ def _advice(exc: Exception, fmt: str) -> str:
             "Supply one complete Harbor job folder or a trial result.json "
             "with task_name and trial_name."
         )
+    if fmt == "waza":
+        if msg == waza.TWO_ARMS:
+            return (
+                "The file holds runs with and without the skill. Write one side as JSONL with "
+                "arci convert --from waza --arm with, then audit that."
+            )
+        if msg in (waza.STOPPED, waza.HARBOR_GAP):
+            return (
+                "Waza marked the file as incomplete, so runs can be missing. Supply a complete one."
+            )
+        if msg == waza.REGRADED or msg.endswith(waza.MIXED):
+            return "waza grade renewed only a part of the grades. Supply the file from waza run."
+        return "Supply one Waza result file with a test_id per task and a run_number per run."
     if isinstance(exc, OutcomeError):
         if msg.startswith("duplicate outcome for "):
             return "Duplicate task/round pair. Supply a unique round number for each repeat."
