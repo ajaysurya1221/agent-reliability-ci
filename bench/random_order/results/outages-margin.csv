@@ -1,0 +1,7 @@
+cell,campaigns,"Standard, PASS","Standard, BLOCK","Standard, rounds","Standard, squares","Case history, PASS","Case history, BLOCK","Case history, rounds","Case history, squares","Random order, PASS","Random order, BLOCK","Random order, rounds","Random order, squares"
+outage now and then; A; 0.15,3000,64,30,117152,4665020,75,47,118676,4716780,21,10,119825,4787919
+outage now and then; B; 0.15,3000,68,33,116651,4647655,83,53,118610,4709426,20,18,119759,4783771
+outage now and then; C; 0.15,3000,90,66,115605,4588403,106,90,117799,4660475,27,28,119514,4768346
+outage now and then; D; 0.15,3000,36,27,117933,4705603,47,44,119064,4738892,11,18,119881,4791745
+outage now and then; E; 0.15,3000,30,39,118348,4713030,37,46,118970,4734498,23,22,119770,4784052
+outage now and then; F; 0.15,3000,50,28,117667,4689471,55,47,118753,4721977,13,17,119854,4789540

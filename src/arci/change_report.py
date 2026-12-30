@@ -18,7 +18,6 @@ from typing import cast
 from arci._change_history import conditions, effective_limit
 from arci._change_history import decide_tuned as _decide_tuned
 from arci._change_history import load_registered_rule as _load_research_rule
-from arci.case_history_replay import decide_case_history, load_registered_rule
 from arci.change import (
     ASSUMPTIONS,
     CANCELLATION_LINE,
@@ -28,19 +27,15 @@ from arci.change import (
     RegisteredRule,
     silence_broken_pipe,
 )
-from arci.change_case_history import FIRST_VERDICT as CASE_HISTORY_FIRST
-from arci.change_case_history import MAX_ROUNDS as CASE_HISTORY_ROUNDS
 from arci.change_case_history import (
+    FIRST_VERDICT,
     CaseHistoryDecision,
     CaseHistoryRule,
     Hold,
-    errored_flags,
     omitted_pairs,
     past_crossing,
     readable_wealth,
 )
-from arci.change_case_history import assumptions as case_history_assumptions
-from arci.change_case_history import rule_line as case_history_line
 from arci.change_interval import (
     GRID,
     NO_LOWER,
@@ -62,6 +57,7 @@ from arci.change_manifest import (
 from arci.change_next import OVER, UNTOUCHED, Pause, Standing, next_steps
 from arci.change_next import markdown as next_markdown
 from arci.change_provenance import CI_FIELDS
+from arci.change_random_order import THRESHOLD, RandomOrderDecision
 from arci.change_rule import (
     ChangeDecision,
     ChangeLook,
@@ -84,6 +80,14 @@ from arci.convert import neutral_jsonl
 from arci.crashes import crash_warning
 from arci.crashes import warning_markdown as crash_markdown
 from arci.hashing import hash_bytes, hash_record
+from arci.history_rules import (
+    KINDS,
+    HistoryDecision,
+    HistoryRule,
+    decide_history,
+    kind_of,
+    plan_terms,
+)
 from arci.importers import loads_json, promptfoo
 from arci.low_launches import low_warning
 from arci.low_launches import warning_markdown as low_markdown
@@ -98,6 +102,7 @@ from arci.outcomes import (
     rule_sha256,
 )
 from arci.per_task import TaskCounts, warning_markdown
+from arci.random_order_replay import load_registered_rule
 from arci.schema import Verdict
 from arci.suite_schedule import Arm, arm_order
 
@@ -278,13 +283,9 @@ def _replay(
             and type(plan.get("stake_64ths")) is int
             and plan.get("stake_64ths") == rule.stake_64ths
         )
-    elif isinstance(rule, CaseHistoryRule):
+    elif isinstance(rule, HistoryRule):
         digest = rule.digest()
-        terms = (
-            plan.get("rule") == "case-history"
-            and plan.get("margin") == rule.margin
-            and plan.get("shares") == list(rule.shares)
-        )
+        terms = all(plan.get(key) == value for key, value in plan_terms(rule).items())
     else:
         digest = rule_sha256(rule)
         terms = plan.get("margin") == rule.margin
@@ -341,8 +342,8 @@ def _replay(
             if isinstance(rule, TunedRule)
             else IntervalDecision
             if isinstance(rule, IntervalRule)
-            else CaseHistoryDecision
-            if isinstance(rule, CaseHistoryRule)
+            else kind_of(rule).decision
+            if isinstance(rule, HistoryRule)
             else ChangeDecision
             if isinstance(rule, ChangeRule)
             else OutcomeDecision
@@ -359,10 +360,8 @@ def _replay(
                 rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
             )
             if isinstance(rule, IntervalRule)
-            else decide_case_history(
-                rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read
-            )
-            if isinstance(rule, CaseHistoryRule)
+            else decide_history(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
+            if isinstance(rule, HistoryRule)
             else decide_change(rule, baseline, candidate, fmt=fmt, previous=predecessor, read=read)
             if isinstance(rule, ChangeRule)
             else decide_outcomes(
@@ -616,6 +615,19 @@ class CaseHistoryRound(Round):
     candidate_passes_this_round: int
 
 
+@dataclass(frozen=True)
+class RandomOrderRound(Round):
+    """The wealths are cut off after six digits, as above. old_first says which version ran first.
+
+    The two *_this_round fields count the tasks that passed in this round alone.
+    """
+
+    errored_pairs: int
+    old_first: bool
+    baseline_passes_this_round: int
+    candidate_passes_this_round: int
+
+
 def _labels(rule: RegisteredRule, redact: bool) -> dict[str, str]:
     return {task: f"task-{i:03d}" if redact else task for i, task in enumerate(rule.tasks, 1)}
 
@@ -629,8 +641,21 @@ def _crossed(passed: bool, blocked: bool) -> str:
     return ", ".join(names) or "none"
 
 
+def _passed_this_round(
+    decision: HistoryDecision, previous: RegisteredDecision | None
+) -> tuple[int, int]:
+    """How many tasks passed with the old and with the new version in the last round alone."""
+    before = previous.tasks if previous else ()
+    old = sum(t.baseline_successes for t in decision.tasks)
+    new = sum(t.candidate_successes for t in decision.tasks)
+    return (
+        old - sum(t.baseline_successes for t in before),
+        new - sum(t.candidate_successes for t in before),
+    )
+
+
 def _round(
-    decision: OutcomeDecision | ChangeDecision | CaseHistoryDecision | TunedDecision,
+    decision: OutcomeDecision | ChangeDecision | HistoryDecision | TunedDecision,
     labels: dict[str, str],
     previous: RegisteredDecision | None,
 ) -> Round:
@@ -669,7 +694,6 @@ def _round(
         )
     if isinstance(decision, CaseHistoryDecision):
         c = decision.history[-1]
-        before = previous.tasks if previous else ()
         return CaseHistoryRound(
             c.round,
             len(decision.tasks) * c.round,
@@ -684,10 +708,25 @@ def _round(
             c.errored_pairs,
             c.pass_hold,
             c.block_hold,
-            sum(t.baseline_successes for t in decision.tasks)
-            - sum(t.baseline_successes for t in before),
-            sum(t.candidate_successes for t in decision.tasks)
-            - sum(t.candidate_successes for t in before),
+            *_passed_this_round(decision, previous),
+        )
+    if isinstance(decision, RandomOrderDecision):
+        d = decision.history[-1]
+        return RandomOrderRound(
+            d.round,
+            len(decision.tasks) * d.round,
+            sum(t.counts.minus for t in decision.tasks),
+            sum(t.counts.plus for t in decision.tasks),
+            readable_wealth(d.pass_wealth),
+            readable_wealth(d.block_wealth),
+            # Nothing is played after a verdict, so only the last round end can have a crossing.
+            _crossed(*(Decimal(w) >= THRESHOLD for w in (d.pass_wealth, d.block_wealth))),
+            d.verdict.value,
+            {},
+            {},
+            d.errored_pairs,
+            d.old_first,
+            *_passed_this_round(decision, previous),
         )
     look = decision.history[-1]
 
@@ -773,6 +812,22 @@ class CaseHistoryReport(Report):
     shares: list[str]
     tasks: int
     terms: str
+
+
+@dataclass(frozen=True)
+class RandomOrderReport(Report):
+    """arci-change-report/12 (record 0052): version 1 and the rule.
+
+    history has the errored pairs and which version ran first. terms is the line that names the
+    rule in the transcript.
+    """
+
+    rule: str
+    tasks: int
+    terms: str
+
+
+HistoryReport = CaseHistoryReport | RandomOrderReport
 
 
 @dataclass(frozen=True)
@@ -873,7 +928,19 @@ class ContinuedCaseHistoryReport(CaseHistoryReport):
     parts: list[Part]
 
 
-Continued = ContinuedReport | ContinuedIntervalReport | ContinuedCaseHistoryReport
+@dataclass(frozen=True)
+class ContinuedRandomOrderReport(RandomOrderReport):
+    """arci-change-report/13 (record 0052): version 12 and the parts. budget is the last part's."""
+
+    parts: list[Part]
+
+
+Continued = (
+    ContinuedReport
+    | ContinuedIntervalReport
+    | ContinuedCaseHistoryReport
+    | ContinuedRandomOrderReport
+)
 
 
 @dataclass(frozen=True)
@@ -1240,13 +1307,17 @@ def _verify(
             report = ContinuedCaseHistoryReport(
                 **vars(replace(report, schema="arci-change-report/11")), parts=list(parts)
             )
+        elif link and isinstance(report, RandomOrderReport):
+            report = ContinuedRandomOrderReport(
+                **vars(replace(report, schema="arci-change-report/13")), parts=list(parts)
+            )
         elif link and isinstance(report, Report):
             report = ContinuedReport(
                 **vars(replace(report, schema="arci-change-report/8")), parts=list(parts)
             )
         counts = _task_counts(tasks, labels)
-        case_history = isinstance(report, CaseHistoryReport)
-        omitted = omitted_pairs(tasks, rounds, report.verdict) if case_history else ()
+        history_rule = isinstance(report, HistoryReport)
+        omitted = omitted_pairs(tasks, rounds, report.verdict) if history_rule else ()
         return Verified(report, counts, manifest, plan, rule, original, parts, tuple(omitted))
 
     verdict = decision.verdict if decision else Verdict.INCONCLUSIVE
@@ -1446,7 +1517,7 @@ def _verify(
     labels = _labels(rule, redact_task_ids)
     critical_losses: dict[str, int] = {}
     flags: list[str] = []
-    if isinstance(rule, ChangeRule | CaseHistoryRule):
+    if isinstance(rule, ChangeRule | HistoryRule):
         if spend is None:
             raise ValueError("missing version-2 budget summary")
         if not rounds:
@@ -1458,9 +1529,9 @@ def _verify(
             if verdict != Verdict.ERROR:
                 explanation = " ".join(decision.history[-1].reasons(rule, labels.__getitem__))
             flags = errored_round_flags(decision.history)
-    elif isinstance(rule, CaseHistoryRule) and isinstance(decision, CaseHistoryDecision):
-        explanation = " ".join(decision.history[-1].reasons(rule))
-        flags = errored_flags(decision.history)
+    elif isinstance(decision, HistoryDecision):
+        explanation = " ".join(decision.reasons)
+        flags = kind_of(decision).flags(decision.history)
     if failure:
         explanation = failure.explain()
     stop_text = stop
@@ -1468,9 +1539,7 @@ def _verify(
         named = ", ".join(spend.reasons) if spend else ""
         base = "stopped by budget" if rounds else "stopped by budget before any evaluated round"
         stop_text = f"{base} ({named})" if named else base
-    threshold = (
-        "40" if isinstance(rule, ChangeRule | CaseHistoryRule) else str(rule_of(rule).threshold)
-    )
+    threshold = "40" if isinstance(rule, ChangeRule | HistoryRule) else str(rule_of(rule).threshold)
     report = Report(
         schema="arci-change-report/1",
         verdict=verdict.value,
@@ -1489,7 +1558,7 @@ def _verify(
         block_threshold=str(rule.design.block_threshold)
         if isinstance(rule, ChangeRule)
         else threshold,
-        cluster=rule.cluster if isinstance(rule, ChangeRule | CaseHistoryRule) else None,
+        cluster=rule.cluster if isinstance(rule, ChangeRule | HistoryRule) else None,
         floor=rule.floor if isinstance(rule, ChangeRule) else None,
         critical_margin=rule.critical_margin
         if critical_losses and isinstance(rule, ChangeRule)
@@ -1500,8 +1569,8 @@ def _verify(
         losses={labels[t.task_id]: t.counts.minus for t in tasks if t.counts.minus >= 2},
         assumptions=assumptions(rule.cluster)
         if isinstance(rule, ChangeRule)
-        else case_history_assumptions()
-        if isinstance(rule, CaseHistoryRule)
+        else kind_of(rule).conditions()
+        if isinstance(rule, HistoryRule)
         else ASSUMPTIONS,
         coverage=coverage,
         provenance=provenance,
@@ -1518,7 +1587,14 @@ def _verify(
             rule="case-history",
             shares=list(rule.shares),
             tasks=len(rule.tasks),
-            terms=case_history_line(rule),
+            terms=kind_of(rule).line(rule),
+        )
+    elif isinstance(rule, HistoryRule):
+        report = RandomOrderReport(
+            **vars(replace(report, schema="arci-change-report/12")),
+            rule="random-order",
+            tasks=len(rule.tasks),
+            terms=kind_of(rule).line(rule),
         )
     return verified(report, labels)
 
@@ -1578,7 +1654,7 @@ def _interval_evidence(r: IntervalReport) -> list[str]:
 
 # Short forms of the reasons in the decision record (CaseHistoryLook.reasons).
 _HOLDS: dict[Hold, str] = {
-    "round": f"this rule gives no PASS or BLOCK before round {CASE_HISTORY_FIRST}",
+    "round": f"this rule gives no PASS or BLOCK before round {FIRST_VERDICT}",
     "lead": "all rounds together did not show a loss {side} the margin",
     "spread": "whole launches went up and down together, more than expected from separate tasks",
 }
@@ -1655,6 +1731,37 @@ def _case_history_evidence(r: CaseHistoryReport) -> list[str]:
     ]
 
 
+def _random_order_evidence(r: RandomOrderReport) -> list[str]:
+    lines = [
+        "| Round | Ran first | Old passed, this round | New passed, this round | Pairs | Losses "
+        "| Gains | Errored | PASS wealth | BLOCK wealth | Verdict |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for h in r.history:
+        if not isinstance(h, RandomOrderRound):
+            raise ValueError("unexpected random-order history")
+        lines.append(
+            f"| {h.round} | {'old' if h.old_first else 'new'} | {h.baseline_passes_this_round} | "
+            f"{h.candidate_passes_this_round} | {h.pairs} | {h.losses} | {h.gains} | "
+            f"{h.errored_pairs} | {h.pass_wealth} | {h.block_wealth} | {h.verdict} |"
+        )
+    return [
+        *lines,
+        "",
+        '"Ran first" is the version whose launch came first in that round. A random draw before '
+        "round 1 decided it.",
+        "Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs "
+        f'{r.threshold}. The two columns "this round" are for that round alone. The other counts '
+        "are totals through the round.",
+        *(
+            f"In round {h.round} both wealths have reached {r.threshold}. "
+            "Then the verdict is BLOCK."
+            for h in r.history
+            if h.crossed == _crossed(True, True) and h.verdict == Verdict.BLOCK
+        ),
+    ]
+
+
 def _reasons(r: CaseHistoryReport) -> str:
     """The explanation. If both sides wait, each reason is an item of a list."""
     reasons = re.split(" (?=No decision: )", r.explanation)
@@ -1695,6 +1802,7 @@ def _next(
         floor = "Floor BLOCK" in last.components and last.components["Floor BLOCK"].crossed
         if isinstance(last, CaseHistoryRound):
             uneven = "spread" in (last.pass_hold, last.block_hold)
+    kind = KINDS[r.rule] if isinstance(r, HistoryReport) else None
     standing = Standing(
         Verdict(r.verdict),
         r.rounds,
@@ -1703,8 +1811,8 @@ def _next(
         critical=critical,
         floor=floor,
         interval=isinstance(r, IntervalReport),
-        first=CASE_HISTORY_FIRST if isinstance(r, CaseHistoryReport) else 1,
-        most=CASE_HISTORY_ROUNDS if isinstance(r, CaseHistoryReport) else None,
+        first=kind.first if kind else 1,
+        most=kind.most if kind else None,
         uneven=uneven,
         pause=pause,
         over=over,
@@ -1790,7 +1898,7 @@ def markdown(
         lines.append(f"Low-disagreement shadow. Ledger deadline {r.deadline} pairs.")
     if isinstance(r, IntervalReport):
         lines.extend(_interval_terms(r))
-    elif isinstance(r, CaseHistoryReport):
+    elif isinstance(r, HistoryReport):
         lines.append(r.terms)
     elif isinstance(r, TunedReport):
         terms = (
@@ -1835,6 +1943,8 @@ def markdown(
         lines.extend(_interval_evidence(r))
     elif isinstance(r, CaseHistoryReport):
         lines.extend(_case_history_evidence(r))
+    elif isinstance(r, RandomOrderReport):
+        lines.extend(_random_order_evidence(r))
     elif isinstance(r, TunedReport):
         lines += [
             "| Round | Pairs | Losses | Gains | Errored arms | Stake | "

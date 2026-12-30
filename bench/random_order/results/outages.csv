@@ -1,0 +1,37 @@
+cell,campaigns,"Standard, PASS","Standard, BLOCK","Standard, rounds","Standard, squares","Case history, PASS","Case history, BLOCK","Case history, rounds","Case history, squares","Random order, PASS","Random order, BLOCK","Random order, rounds","Random order, squares"
+outage; A; no outage,1000,0,982,13412,254178,0,993,16616,333048,0,987,19375,421595
+outage; B; no outage,1000,0,992,11014,176788,0,999,16054,302570,0,997,17129,326871
+outage; C; no outage,1000,0,1000,9674,116554,0,1000,9275,95709,0,1000,11667,144649
+outage; D; no outage,1000,1,593,26925,905717,0,848,28109,863977,0,802,30127,972189
+outage; E; no outage,1000,0,504,31491,1104745,0,620,31564,1078210,0,581,34014,1209036
+outage; F; no outage,1000,0,924,18077,446977,0,964,20555,503569,0,930,23750,629650
+"outage; A; 5 rounds in a row, both launches fail",1000,45,889,16705,416019,1,946,20889,530953,0,845,26531,805633
+"outage; B; 5 rounds in a row, both launches fail",1000,47,908,13971,316901,1,982,19879,473817,0,884,24457,705655
+"outage; C; 5 rounds in a row, both launches fail",1000,55,942,11948,213276,0,1000,12321,193625,0,904,19069,494411
+"outage; D; 5 rounds in a row, both launches fail",1000,42,399,29515,1065525,3,634,31754,1087286,0,474,34953,1278365
+"outage; E; 5 rounds in a row, both launches fail",1000,1,356,34073,1257781,0,444,33996,1231854,0,335,36954,1400240
+"outage; F; 5 rounds in a row, both launches fail",1000,32,754,22126,671848,1,865,25092,739468,0,703,30627,1026897
+"outage; A; 10 rounds in a row, both launches fail",1000,117,685,17840,515890,102,680,22811,679509,47,501,28127,949993
+"outage; B; 10 rounds in a row, both launches fail",1000,124,731,14721,384129,106,723,22201,634627,45,552,26743,878163
+"outage; C; 10 rounds in a row, both launches fail",1000,134,789,13780,327496,112,874,14196,293768,41,618,21060,635866
+"outage; D; 10 rounds in a row, both launches fail",1000,87,287,29146,1072380,74,327,33264,1220952,35,173,36288,1391668
+"outage; E; 10 rounds in a row, both launches fail",1000,10,205,35491,1350057,10,216,36150,1375908,3,129,38391,1500137
+"outage; F; 10 rounds in a row, both launches fail",1000,113,521,22726,746152,102,506,27208,904766,35,336,32945,1203369
+"outage; A; 20 rounds in a row, both launches fail",1000,391,449,16029,411051,654,341,19485,466943,261,205,28691,983767
+"outage; B; 20 rounds in a row, both launches fail",1000,394,496,14104,333174,694,306,20158,490084,274,218,28109,953441
+"outage; C; 20 rounds in a row, both launches fail",1000,373,564,12711,257927,425,575,13514,232714,269,474,20093,559155
+"outage; D; 20 rounds in a row, both launches fail",1000,328,177,26256,902196,515,67,29569,994383,257,27,33801,1253315
+"outage; E; 20 rounds in a row, both launches fail",1000,193,71,34020,1264940,362,52,32249,1141235,157,18,36375,1390479
+"outage; F; 20 rounds in a row, both launches fail",1000,378,313,21239,646933,683,221,23107,636075,276,103,31578,1127592
+"outage; A; 10 rounds in a row, both launches lose three quarters of their right answers",1000,4,678,21625,694429,1,836,24286,738756,0,613,28661,955985
+"outage; B; 10 rounds in a row, both launches lose three quarters of their right answers",1000,2,717,18933,584687,0,879,23786,706382,0,532,28010,938194
+"outage; C; 10 rounds in a row, both launches lose three quarters of their right answers",1000,3,736,17850,532590,1,984,16020,392018,0,650,22100,685056
+"outage; D; 10 rounds in a row, both launches lose three quarters of their right answers",1000,1,248,32974,1250336,0,409,34986,1295092,0,180,37297,1436229
+"outage; E; 10 rounds in a row, both launches lose three quarters of their right answers",1000,4,220,34954,1325950,1,276,35798,1351238,0,145,38387,1499497
+"outage; F; 10 rounds in a row, both launches lose three quarters of their right answers",1000,1,549,25717,881927,0,699,28191,933627,0,478,32466,1154768
+"outage; A; 10 rounds in a row, only one launch of each round fails",1000,172,821,9829,145017,2,450,27775,967891,2,466,29071,991947
+"outage; B; 10 rounds in a row, only one launch of each round fails",1000,161,839,8795,112309,6,486,26833,914513,2,537,26581,869567
+"outage; C; 10 rounds in a row, only one launch of each round fails",1000,172,828,7956,82142,2,707,17969,528081,1,673,20596,610826
+"outage; D; 10 rounds in a row, only one launch of each round fails",1000,322,677,13186,250334,10,172,35838,1371114,2,242,35225,1318519
+"outage; E; 10 rounds in a row, only one launch of each round fails",1000,174,621,21018,594864,5,133,36951,1428737,3,141,37649,1456179
+"outage; F; 10 rounds in a row, only one launch of each round fails",1000,206,790,12187,208685,3,361,30728,1107312,1,379,31675,1124937

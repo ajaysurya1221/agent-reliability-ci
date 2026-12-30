@@ -157,6 +157,25 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
+## After 3.15.0
+
+`arci check-change` has a new experimental rule, `--rule random-order`. It is opt-in and never the
+default. Without it, every command writes the same files and the same bytes as before. Experimental means
+here that nobody has tried the rule on fresh launches of a real agent yet and that a later version may
+change it. So do not let it decide alone about a release yet. See [record 0052](design/0052-random-order-rule.md).
+
+- The rule has its own formats: the rule file `arci-change/10`, the decision record
+  `arci-change-decision/10` and the JSON report `arci-change-report/12`, or `arci-change-report/13` for a
+  continued campaign. The earlier formats are unchanged.
+- ARCI 3.15.0 and earlier refuse an `arci-change/10` rule file and a campaign of this rule with exit 3.
+- With this rule, `--max-rounds` goes from 6 to 40 and the default is 40. No PASS or BLOCK comes before
+  round 6. It takes at most 400 tasks.
+- Each campaign of this rule draws its own launch order. So two campaigns with the same settings have
+  different rule digests and different orders. Use a rule file for one comparison: with the same file
+  again, there is no new draw.
+- `arci plan change --pilot` refuses a campaign of this rule.
+- The input `rule` of the GitHub Action also takes `random-order`.
+
 ## 3.15.0
 
 Release record: [0051](design/0051-v3.15.0-release.md).

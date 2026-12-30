@@ -21,5 +21,5 @@ def test_unreleased_rules_do_not_reach_install(tmp_path: Path, rule: str) -> Non
         GITHUB_STEP_SUMMARY="summary",
     )
     assert run_step(VALIDATE, tmp_path, env) == 3
-    assert "rule must be interval, case-history or unset" in summary.read_text()
+    assert "rule must be interval, case-history, random-order or unset" in summary.read_text()
     assert not (tmp_path / "new").exists()

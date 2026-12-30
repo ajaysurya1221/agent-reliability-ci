@@ -725,7 +725,8 @@ def test_the_action_names_the_rule_and_does_not_require_a_cap(tmp_path: Path) ->
     assert run_step(VALIDATE, tmp_path, env | {"MAX_ROUNDS": "12"}) == 0 and not summary.exists()
     assert run_step(VALIDATE, tmp_path, env | {"RULE": "Case-history"}) == 3
     assert summary.read_text() == (
-        BARE + "\nRefused before any launch: rule must be interval, case-history or unset\n"
+        BARE + "\nRefused before any launch: "
+        "rule must be interval, case-history, random-order or unset\n"
     )
 
 

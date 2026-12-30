@@ -10,8 +10,8 @@ rounds a verdict used, then asks one question of the same rule: had the crashed 
 side that matters been right answers, would the verdict be the same? For PASS that side is the
 old version and for BLOCK the new one. Each rule that is replayed is monotone in each result, so
 that single replay is the least favourable reading of the crashes for the verdict that was given.
-With the case-history rule a changed result also changes what later rounds count, so only the
-counts are given (record 0049).
+With the case-history and the random-order rule a changed result also changes what later rounds
+count, so only the counts are given (records 0049 and 0052).
 """
 
 from __future__ import annotations
@@ -25,10 +25,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, cast
 
-from arci.change_case_history import CaseHistoryDecision, CaseHistoryRule
 from arci.change_interval import IntervalDecision, IntervalRule, IntervalState
 from arci.change_rule import ChangeDecision, ChangeRule, RoundState
 from arci.hashing import hash_bytes
+from arci.history_rules import HistoryDecision, HistoryRule
 from arci.importers import OutcomeValue, promptfoo
 from arci.importers.pytest_failure import MAX_NAME, crash_names
 from arci.outcome_report import escape_terminal
@@ -40,7 +40,7 @@ from arci.suite_gate import RoundIncrement, walk_rounds
 Results = Mapping[int, Mapping[str, OutcomeValue | None]]
 Crashes = Mapping[Arm, Mapping[int, Mapping[str, str]]]
 Rule = OutcomeRule | ChangeRule | IntervalRule
-Decision = OutcomeDecision | ChangeDecision | IntervalDecision | CaseHistoryDecision
+Decision = OutcomeDecision | ChangeDecision | IntervalDecision | HistoryDecision
 
 _SHOWN: Final = 3
 KEEP_BYTES: Final = 64 * 2**20
@@ -113,7 +113,7 @@ class CrashWarning:
     candidate: int
     names: tuple[tuple[str, int], ...]
     # Whether PASS or BLOCK survives its least favourable reading; None for INCONCLUSIVE and
-    # for the case-history rule.
+    # for the rules that learn from earlier rounds.
     holds: bool | None
 
     @property
@@ -242,7 +242,7 @@ def used_inputs(decision: Decision) -> list[OutcomeInput]:
 
 
 def results_of(
-    rule: Rule | CaseHistoryRule,
+    rule: Rule | HistoryRule,
     inputs: Sequence[OutcomeInput],
     load: Callable[[OutcomeInput], bytes],
     fmt: str,
@@ -264,7 +264,7 @@ def results_of(
 
 
 def crash_warning(
-    rule: Rule | CaseHistoryRule,
+    rule: Rule | HistoryRule,
     decision: Decision,
     load: Callable[[OutcomeInput], bytes],
     *,
@@ -301,7 +301,7 @@ def crash_warning(
         return None
     baseline, candidate = results_of(rule, inputs, load, fmt)
     holds = None
-    if isinstance(rule, CaseHistoryRule):
+    if isinstance(rule, HistoryRule):
         pass  # one other result would change later rounds too
     elif decision.verdict is Verdict.PASS:
         holds = verdict_of(rule, _as_right(baseline, old), candidate, last) == "PASS"
