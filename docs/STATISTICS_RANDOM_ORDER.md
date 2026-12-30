@@ -39,8 +39,9 @@ proof.
   the program. It does not use an approximation. Every step was checked again for this page. We also
   wrote a second program for the payments, only from the formulas of this page. It got the bets that ARCI
   had chosen, and it paid each of them in the same way. So it came to the same balances. It is not in the
-  repository. When this page was pinned, no program for proofs had checked the proof. For the rule with case
-  history, there is [such a check](../bench/case_history/lean/README.md).
+  repository. Before this page was pinned, the limit was also proved in Lean, a program that checks proofs,
+  for 6 to 40 rounds and finitely many hidden states. Lean checks the result and the payments, not every
+  sentence here. Those files are not part of release 3.16.0 and will be added after it.
 - **The proof does not say how often the rule decides.** That is known only from
   [replays](../bench/random_order/TABLES.md), with recorded and with made-up launches, and from one live
   test. The bets were tuned on made-up campaigns.
@@ -551,8 +552,10 @@ After a verdict nothing is played any more.
 No PASS or BLOCK comes before round 6. A bet pays at most `2 P` for `P`, so a balance can at most double
 in a round. After 5 rounds it is at most `32 P`.
 
-We have not proven that both sides can never cross in the same round. If they do, the verdict is BLOCK.
-That only takes a PASS away, so the limits hold for both.
+Both sides can cross in the same round. Say that the new version loses all of 20 cases in every round,
+with the margin 3/20 and 10 rounds. If the same version runs first in all 10 rounds, both sides cross in
+round 10. That is so for 2 of the 1,024 possible draws. If both cross, the verdict is BLOCK. That only
+takes a PASS away, so the limits hold for both.
 
 `N` goes from 1 to 400 and `K` from 6 to 40. The proof holds for every `N` and `K`. The 400 is there
 because the time and the memory of the program were only checked up to it.
@@ -655,8 +658,8 @@ by at most 1:
 - *`v` is convex.* If `A = 0`, `v_j` is `(B - j)+`. Let `A >= 1`. For `j <= B - 2` put `b = B - j`, so
   `b >= 2`. Write all three terms of `v_j - 2 v_{j+1} + v_{j+2}` with the same `A + b - 2` signs, whose
   sum is `T`, and with 2, 1 and 0 more signs. With `c = b - A + T`, the average over the additional
-  signs is one quarter of `(c + 2)+ - 2 (c)+ + (c - 2)+`. `c` is even, so this is 2 if `c = 0`, and else
-  it is 0. `c = 0` means that exactly `b - 1` of the `A + b - 2` signs are minus. So
+  signs is one quarter of `(c + 2)+ - 2 (c)+ + (c - 2)+`. `c` is even, so this quarter is 1/2 if `c = 0`,
+  and else it is 0. `c = 0` means that exactly `b - 1` of the `A + b - 2` signs are minus. So
 
   ```text
   (4)   v_j - 2 v_{j+1} + v_{j+2}  =  2^-(A + k) (A + k - 1 choose k),     k = B - 1 - j,  j = 0 .. B - 1
@@ -851,9 +854,9 @@ falls and gets as large as you like, so it grows strictly wherever it is above i
 **`G_e` never falls, is concave, and is between 0 and 2.** The number `z` that belongs to `u` is an
 increasing and concave function of `u`, because `H_e` is increasing and convex there. `Q - H_-e(-z)`
 never falls and is concave in `z`. So it is a concave function of `u` that never falls, and so is the
-smaller one of it and `u`. For `u > C_e`, the second line lies between `C_e` and `u`, because
-`H_-e(-z) <= C_-e`. So it joins the first line at `C_e` without a jump. Its slope there is not above 1,
-which is not more than the slope of the first line. So `G_e` is concave as a whole. It is at most 2,
+smaller one of it and `u`. For `u > C_e`, the second line lies between `(2 / Q) C_e` and `(2 / Q) u`,
+because `H_-e(-z) <= C_-e`. So it joins the first line at `C_e` without a jump. Its slope there is not
+above `2 / Q`, which is the slope of the first line. So `G_e` is concave as a whole. It is at most 2,
 because `H_-e` is not negative.
 
 **The sum is at most 2.** By Jensen's inequality, `E_e[G_e(U*)] <= G_e(E_e[U*]) <= G_e(H_e(z_e))`. All
@@ -974,8 +977,9 @@ b_e g_e + (1 - b_e) a_e         with  g_e = the smaller one of  G_e(H_e(z_e))  a
 **The sum of both orders.** It is linear in `b+` for fixed `b-` and the other way round. So it is
 largest if each of them is 0 or 1. If both are 1, it is `g+ + g- <= 2` by step 5. If one is 1 and the
 other one is 0, it is `g_e + a_-e`, which is at most `2 - a_-e + a_-e = 2`. If both are 0, it is
-`a+ + a- <= 1/2`. So the sum is at most 2. If `Q = 0`, take `g_e <= 1` in place of (10), and the same
-four cases give the same result.
+`a+ + a- <= 1/2`. So the sum is at most 2. If `low1 + low2 = 0`, which is always so if
+`Q = 0`, `offer` pays at most `P`. Then take `g_e <= 1` in place of (10), and the same four cases give
+the same result.
 
 **The program** does this with whole numbers. `offer` with `t = ties + q` pays at most `P G_e(V)`, by
 step 6. The next two lines are (12) with `P a_e = P/4`. If a required win was lost, `V = 0` and only the
@@ -1174,10 +1178,11 @@ one is at most 5%.
 Steps 1 to 10 use nothing about a bet but these two things: it was fixed before the draw and the results
 of its round, and it is legal. They do not use that a forecast is likely, that an estimate is good, or
 that a plan is the best one. In ARCI, `pay` in `src/arci/random_order_offers.py` checks each bet right
-before it pays, and works out the offset, the gap, the ceilings and the allowed misses itself. `advance`
-in `src/arci/random_order_bets.py` makes both choices before it looks at the draw and at the results. So
-a mistake in the choice can cost rounds or a verdict, but not the 2.5%. A mistake in the check or in the
-payment could. These are the formulas above.
+before it pays, and works out the gap, the ceilings and the allowed misses itself. The offset does not
+come from the bet either: `Play` in `src/arci/random_order_bets.py` works it out once, before round 1,
+from the number of cases and the margin. `advance` in the same file makes both choices before it looks
+at the draw and at the results. So a mistake in the choice can cost rounds or a verdict, but not the
+2.5%. A mistake in the offset, in the check or in the payment could. These are the formulas above.
 
 ## How close the rule comes to the limit
 

@@ -257,8 +257,9 @@ ends with ERROR. So a mistake in the choice can cost rounds, but not the limit.
 **ERROR, BLOCK, PASS.** This is the order in which ARCI looks, as with the other rules. The program from
 which the rule was taken over says PASS first if both sides reach 40 in the same round. The proof allows
 either one: each verdict needs its own wealth at 40, and for a wrong verdict that alone has a chance of
-at most 2.5%. The order only decides which of the two is said. We do not know whether both can reach 40
-in the same round. If it happens, the output says so.
+at most 2.5%. The order only decides which of the two is said. Both can reach 40
+in the same round. For example, if the new version loses all of 20 cases in every round, with the margin
+3/20 and 10 rounds, 2 of the 1,024 possible draws do it. Then the output says so.
 
 **No PASS or BLOCK before round 6.** A wealth can at most double in a round, and 2^5 is below 40.
 
