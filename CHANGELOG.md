@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The proof of Random Launch Order is checked by a computer:** [a Lean 4
+  proof](bench/random_order/lean/README.md) of the 2.5% limit of `arci check-change --rule random-order`,
+  for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as
+  [the contract](docs/STATISTICS_RANDOM_ORDER.md#the-model). The rule itself did not change. A script plays
+  the Python program and the rule in Lean on 36,001 bets and 1,200 made-up campaigns, without a difference.
+
 ## v3.16.0 (2026-12-30)
 
 - **New rule, opt-in:** `arci check-change --rule random-order` (Random Launch Order) is for launches with
