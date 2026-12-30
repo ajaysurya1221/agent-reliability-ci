@@ -4,6 +4,9 @@ If a service is down while a launch runs, most of its tasks fail at once. ARCI r
 answers, and a verdict can depend on it. This module changes no outcome, verdict, record or exit
 status. It names such launches of the version whose fails helped the verdict that was given: the
 old version for PASS, the new one for BLOCK and both for INCONCLUSIVE. It cannot see the reason.
+
+The random-order rule allows that one launch of a round is worse than the other one, so its warning
+says something else (0052). It also counts the rounds in which one launch alone passed nothing.
 """
 
 from __future__ import annotations
@@ -14,9 +17,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Final
 
-from arci.change_case_history import CaseHistoryRule
+from arci.change_random_order import RandomOrderRule
 from arci.change_rule import ChangeDecision
 from arci.crashes import CAVEAT, Decision, Results, Rule, results_of, used_inputs
+from arci.history_rules import HistoryRule
 from arci.importers import OutcomeValue
 from arci.outcome_schema import OutcomeInput
 from arci.outcomes import Arm
@@ -28,6 +32,10 @@ Launch = Sequence[int | None]
 LEAST: Final = 5
 # ... and this many standard deviations, squared, below the average of its other rounds.
 NOISE: Final = 6**2
+# The other launch of a round worked if it passed this many tasks, or half of them if that is less.
+# A higher number would leave out suites that pass few tasks. With this one, chance alone rarely
+# gives such a round if there are more than 20 tasks.
+ENOUGH: Final = 10
 _SHOWN: Final = 5
 _GRADES: Final[dict[OutcomeValue | None, int]] = {"pass": 1, "fail": 0}
 _ARMS: Final[tuple[Arm, Arm]] = ("baseline", "candidate")
@@ -37,6 +45,28 @@ RIGHT: Final = (
     "If the agent itself failed, or many tasks depend on one thing that it got wrong, the results "
     "are right as they are. Each new comparison has its own chance of a wrong verdict, so do not "
     "start one because you dislike the result."
+)
+# These four are only for the rule with a random order, which does not need equal launches (0052).
+COVERED: Final = (
+    "These fails count against the candidate. If a bad moment can hit the baseline in the same "
+    "way, the limit for a wrong BLOCK still holds, because a draw decides which version runs first."
+)
+ALLOWED: Final = (
+    "The random-order rule allows that one launch of a round is worse than the other one, as long "
+    "as the loss stays on the same side of the margin in good and in bad conditions."
+)
+# A draw between first and second does nothing against a cause that follows one version.
+ALONE: Final = (
+    "If bad moments can hit only one version, for example because it uses a service of its own, "
+    "the draw does not help. Then a PASS can hide even a large loss, and a BLOCK can be wrong. So "
+    "repair the cause and start one new comparison."
+)
+# If all tasks fail in one launch, whichever version it is, the two orders show the old pass rate
+# as a loss and the new one as a gain. Their average is half of the real loss.
+HALF: Final = (
+    "If an outage made a whole launch fail and can hit either version, such a round shows only "
+    "about half of a real loss, on average over both orders. If many rounds are like this, a PASS "
+    "can hide a loss of up to twice the margin. Then repair the cause and start one new comparison."
 )
 UNCHECKED: Final = (
     "Warning: ARCI could not look for launches that passed far fewer tasks than usual. The "
@@ -61,25 +91,42 @@ class Named:
 
 @dataclass(frozen=True)
 class LowWarning:
-    """Low launches in the rounds of one verdict, or a baseline that never passed a task."""
+    """Low launches in the rounds of one verdict, or a baseline that never passed a task.
+
+    With the random-order rule also rounds in which one launch alone passed nothing.
+    """
 
     verdict: Verdict
     rounds: int
     tasks: int
     named: tuple[Named, ...]
     more: bool = False  # the campaign has rounds left
+    drawn: bool = False  # the rule allows that one launch of a round has a bad moment
+    both: int = 0  # with drawn, not for BLOCK: the named rounds that were bad for both versions
+    halved: int = 0  # with drawn, not for BLOCK: the rounds in which one launch passed nothing
+
+    def _count(self) -> int:
+        return len({number for version in self.named for number, _, _ in version.launches})
+
+    def _halved_rounds(self) -> str:
+        used = "the round" if self.rounds == 1 else f"{self.halved} of the {self.rounds} rounds"
+        return (
+            f"in {used} used, no task passed in one of the two launches, but at least "
+            f"{_enough(self.tasks)} of the {self.tasks} tasks passed in the other one."
+        )
 
     def headline(self) -> str:
+        if self.halved and not self.named:
+            return self._halved_rounds()
         if not self.named:
             used = "the round" if self.rounds == 1 else f"any of the {self.rounds} rounds"
             return f"the baseline passed none of its {self.tasks} tasks in {used} used."
-        count = len({number for version in self.named for number, _, _ in version.launches})
         who = " or the ".join(version.arm for version in self.named)
         # "At least", because other rounds may be as low. They could not help the verdict, or chance
         # can explain them.
         return (
-            f"in at least {count} of the {self.rounds} rounds used, the {who} passed at most half "
-            "as many tasks as in its best round."
+            f"in at least {self._count()} of the {self.rounds} rounds used, the {who} passed at "
+            "most half as many tasks as in its best round."
         )
 
     def advice(self) -> list[str]:
@@ -89,14 +136,35 @@ class LowWarning:
             Verdict.BLOCK: "These fails count against the candidate, so the BLOCK can be wrong.",
         }.get(self.verdict, "Such launches can hide a PASS or a BLOCK.")
         stop = " Do not continue this one." if self.more else ""
+        join, end = ",", f", and start one new comparison.{stop}"
+        lines = [effect]
+        if self.drawn and (self.halved or self._count() > self.both):
+            lines = [COVERED if self.verdict is Verdict.BLOCK else ALLOWED, ALONE]
+            if self.both:
+                lines.append(f"In {self.both} of these rounds, both launches were bad. {effect}")
+            else:
+                join, end = " and", "."
+        if self.halved:
+            halved = self._halved_rounds()
+            lines.append(f"I{halved[1:]} {HALF}" if self.named else HALF)
         return [
-            effect,
+            *lines,
             LOOK,
-            "If a judge, an API or the test setup was down, repair it, let such results count as "
-            "errors and not as fails (in CSV and JSONL, write error; in pytest, skip the test; "
-            f"with promptfoo, exit 1), and start one new comparison.{stop}",
+            f"If a judge, an API or the test setup was down, repair it{join} let such results "
+            "count as errors and not as fails (in CSV and JSONL, write error; in pytest, skip the "
+            f"test; with promptfoo, exit 1){end}",
             RIGHT,
         ]
+
+
+def _nothing(launch: Launch) -> bool:
+    """Whether no task passed, and enough of them failed. With a few tasks it can be chance."""
+    return 1 not in launch and launch.count(0) >= LEAST
+
+
+def _enough(tasks: int) -> int:
+    """How many passes show that a launch with so many tasks worked."""
+    return min(ENOUGH, (tasks + 1) // 2)
 
 
 def low_rounds(launches: Sequence[Launch]) -> list[int]:
@@ -137,7 +205,7 @@ def low_rounds(launches: Sequence[Launch]) -> list[int]:
 
 
 def low_warning(
-    rule: Rule | CaseHistoryRule,
+    rule: Rule | HistoryRule,
     decision: Decision,
     load: Callable[[OutcomeInput], bytes],
     *,
@@ -158,7 +226,8 @@ def low_warning(
     side = decision.history[-1].floor_block if isinstance(decision, ChangeDecision) else None
     floor = side is not None and side.crossed
     more = decision.verdict is Verdict.INCONCLUSIVE and last < rule.max_rounds
-    return warning_for(decision.verdict, old, new, floor=floor, more=more)
+    drawn = isinstance(rule, RandomOrderRule)
+    return warning_for(decision.verdict, old, new, floor=floor, more=more, drawn=drawn)
 
 
 def warning_for(
@@ -168,10 +237,13 @@ def warning_for(
     *,
     floor: bool = False,
     more: bool = False,
+    drawn: bool = False,
 ) -> LowWarning | None:
     """The warning for a verdict from these launches of both versions, in the order of the rounds.
 
-    With floor, the BLOCK comes from the pass rate of the new version alone.
+    With floor, the BLOCK comes from the pass rate of the new version alone. With drawn, chance gave
+    the order of each round, and the rule allows that one launch of a round is worse. Its limit for
+    a wrong BLOCK also holds if both are bad: a round that hides a loss is not above the margin.
     """
     named: list[Named] = []
     for arm, own, other in zip(_ARMS, (old, new), (new, old), strict=True):
@@ -185,12 +257,20 @@ def warning_for(
             shown = tuple((i + 1, own[i].count(1), len(own[i]) - own[i].count(None)) for i in low)
             named.append(Named(arm, max(launch.count(1) for launch in own), shown))
     # Such a PASS says little. A new version that never passes is what a BLOCK is for.
-    never = verdict is Verdict.PASS and all(
-        1 not in launch and launch.count(0) >= LEAST for launch in old
-    )
-    if not named and not never:
+    never = verdict is Verdict.PASS and all(map(_nothing, old))
+    both = halved = 0
+    if drawn and verdict is not Verdict.BLOCK and not never:
+        sides = [(side, max(launch.count(1) for launch in side)) for side in (old, new)]
+        rounds = {number - 1 for version in named for number, _, _ in version.launches}
+        both = sum(all(2 * side[i].count(1) <= best for side, best in sides) for i in rounds)
+        halved = sum(
+            _nothing(one) and other.count(1) >= _enough(len(other))
+            for pair in zip(old, new, strict=True)
+            for one, other in (pair, pair[::-1])
+        )
+    if not named and not never and not halved:
         return None
-    return LowWarning(verdict, len(old), len(old[0]), tuple(named), more)
+    return LowWarning(verdict, len(old), len(old[0]), tuple(named), more, drawn, both, halved)
 
 
 def warning_lines(warning: LowWarning) -> list[str]:

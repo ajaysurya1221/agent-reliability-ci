@@ -137,10 +137,11 @@ errors of the connection. A real fault of your agent has to count as a failure.
 ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
 
-If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict, unless
-that is ERROR, and says whether a PASS or a BLOCK depends on it. With `--rule case-history` it only
-says how many there are. The verdict and the exit code stay the same, so a pipeline that reads only the
-exit code will not notice. ARCI 3.11.0 and earlier do not print this warning.
+If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict,
+unless that is ERROR, and says whether a PASS or a BLOCK depends on it. With `--rule case-history`
+and `--rule random-order` it only says how many there are. The verdict and the exit code stay the
+same, so a pipeline that reads only the exit code will not notice. ARCI 3.11.0 and earlier do not
+print this warning.
 
 If your checks raise an exception class of your own, those failures get the warning as well, even if
 the class is based on `AssertionError`: the file does not say what a class is based on.
@@ -162,6 +163,13 @@ calls that test passed, whatever the score. Assert on every grade. See
    the cap. If you supply later rounds too, ARCI validates them but only reports counts
    through the stopping round. See the [import contract](../STATISTICS_OUTCOMES.md) and
    [design record](../design/0015-imported-outcomes.md).
+4. With an `arci-change/10` rule file, from the experimental
+   [random-order rule](check-change.md#random-order-rule), two more things must be true. ARCI cannot check
+   them here.
+   - Every round was run in the order that the file gives. `plan.json` of the campaign lists that order.
+     The result files do not show which version ran first.
+   - ARCI drew the `order_seed` in the file, the random digits behind the order, for this comparison
+     alone. Do not edit or choose it, and do not use the file for a second comparison. [Why](check-change.md#the-seed)
 
 The output then starts with the verdict line and states the bound: a wrong PASS and a wrong
 BLOCK each have probability at most 2.5% at the default alpha, under the assumptions in

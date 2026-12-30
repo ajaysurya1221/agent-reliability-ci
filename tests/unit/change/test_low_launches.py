@@ -7,6 +7,7 @@ import random
 import signal
 import sys
 from fractions import Fraction
+from math import comb
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,17 @@ from arci import change
 from arci.cli import main
 from arci.crashes import CAVEAT
 from arci.crashes import CAVEAT as CRASH_CAVEAT
-from arci.low_launches import LOOK, RIGHT, UNCHECKED, low_rounds, warning_for
+from arci.low_launches import (
+    ALLOWED,
+    ALONE,
+    COVERED,
+    HALF,
+    LOOK,
+    RIGHT,
+    UNCHECKED,
+    low_rounds,
+    warning_for,
+)
 from arci.schema import Verdict
 
 Capture = pytest.CaptureFixture[str]
@@ -297,6 +308,111 @@ def test_which_low_launches_are_named() -> None:
     # A missing result is not counted among the results of a launch.
     warning = warning_for(Verdict.PASS, [good, launch(3, missing=20)], [good, good])
     assert warning and warning.named[0].launches == ((2, 3, 80),)
+
+
+WRONG = "A task that the baseline fails cannot count as a loss, so the PASS can be wrong."
+HIDES = "Such launches can hide a PASS or a BLOCK."
+AGAIN = ", and start one new comparison."
+
+
+def eight(**low: int) -> list[list[int | None]]:
+    """Eight launches with 20 tasks. All tasks pass, apart from the rounds in low: r3=0."""
+    return [launch(low.get(f"r{number}", 20), 20) for number in range(1, 9)]
+
+
+@pytest.mark.parametrize(
+    ("verdict", "old", "new", "effect", "halved", "again"),
+    [
+        # One launch was bad, and the other one passed more than half of its best round.
+        ("PASS", eight(r3=5), eight(r3=11), [ALLOWED, ALONE], 0, False),
+        ("INCONCLUSIVE", eight(), eight(r3=5), [ALLOWED, ALONE], 0, False),
+        ("BLOCK", eight(), eight(r3=0), [COVERED, ALONE], 0, False),
+        # Nothing passed in it. PASS names no launch of the new version, but such a round counts.
+        ("PASS", eight(r3=0), eight(), [ALLOWED, ALONE], 1, False),
+        ("PASS", eight(), eight(r3=0), [ALLOWED, ALONE], 1, False),
+        ("INCONCLUSIVE", eight(r3=0), eight(r5=0), [ALLOWED, ALONE], 2, False),
+        # Both were bad, so the text is that of the other rules.
+        ("PASS", eight(r3=0), eight(r3=9), [WRONG], 0, True),
+        ("INCONCLUSIVE", eight(r3=0), eight(r3=0), [HIDES], 0, True),
+        # One round of each kind.
+        (
+            "INCONCLUSIVE",
+            eight(r3=0),
+            eight(r3=5, r6=0),
+            [ALLOWED, ALONE, f"In 1 of these rounds, both launches were bad. {HIDES}"],
+            1,
+            True,
+        ),
+        # An old version that never passes hides every loss, not half of it.
+        ("PASS", [launch(0, 20)] * 8, eight(), [WRONG], 0, True),
+    ],
+)
+def test_the_random_order_rule_allows_one_bad_launch_in_a_round(
+    verdict: str,
+    old: list[list[int | None]],
+    new: list[list[int | None]],
+    effect: list[str],
+    halved: int,
+    again: bool,
+) -> None:
+    """Record 0052. The other rules need equal launches, so their text stays as it was."""
+    more = verdict == "INCONCLUSIVE"
+    warning = warning_for(Verdict(verdict), old, new, more=more, drawn=True)
+    assert warning and warning.halved == halved
+    *first, look, repair, right = warning.advice()
+    assert (look, right) == (LOOK, RIGHT)
+    assert first[: len(effect)] == effect and len(first) == len(effect) + (halved > 0)
+    assert first[-1].endswith(HALF) == (halved > 0)
+    assert (AGAIN in repair, "Do not continue this one." in repair) == (again, again and more)
+    other = warning_for(Verdict(verdict), old, new, more=more)
+    assert (other is None) == (not warning.named and any(1 in launch for launch in old))
+    if other:
+        assert len(other.advice()) == 4 and AGAIN in other.advice()[2]
+        assert not {ALLOWED, ALONE, COVERED, HALF} & set(other.advice())
+
+
+def test_rounds_in_which_one_launch_alone_passed_nothing() -> None:
+    dead, good = launch(0, 10), launch(10, 10)
+
+    def halved(old: list[int | None], new: list[int | None], rounds: int = 3) -> int:
+        warning = warning_for(Verdict.INCONCLUSIVE, [old] * rounds, [new] * rounds, drawn=True)
+        return warning.halved if warning else 0
+
+    assert halved(dead, good) == halved(good, dead) == 3
+    assert (halved(dead, dead), halved(launch(1, 10), good)) == (0, 0)
+    assert (halved(dead, launch(5, 10)), halved(dead, launch(4, 10))) == (3, 0)
+    # Four fails can be chance, and a missing result is no fail.
+    assert (halved(launch(0, 4), launch(4, 4)), halved(launch(0, 5), launch(5, 5))) == (0, 3)
+    assert halved(launch(0, 10, missing=5), good) == 3
+    assert halved(launch(0, 10, missing=6), good) == 0
+    warning = warning_for(Verdict.INCONCLUSIVE, [dead], [good], drawn=True)
+    assert warning and warning.headline().startswith("in the round used, no task passed in one of ")
+    # Half of the tasks is too much to ask of a suite in which most tasks fail. Ten are enough.
+    assert (halved(launch(0, 50), launch(10, 50)), halved(launch(0, 50), launch(9, 50))) == (3, 0)
+    for tasks, enough in ((5, 3), (20, 10), (21, 10), (50, 10)):
+        few = warning_for(Verdict.PASS, [launch(tasks, tasks)], [launch(0, tasks)], drawn=True)
+        text = f", but at least {enough} of the {tasks} tasks passed in the other one."
+        assert few and few.headline().endswith(text)
+
+
+def test_how_often_chance_alone_gives_such_a_round() -> None:
+    """Independent tasks that all pass with the same chance, no outage, and 40 rounds."""
+
+    def shown(tasks: int, chance: float) -> float:
+        def passes(k: int) -> float:
+            return comb(tasks, k) * chance**k * (1 - chance) ** (tasks - k)
+
+        enough = [k for k in range(1, tasks + 1) if warned(tasks, k)]
+        return 1 - (1 - 2 * passes(0) * sum(map(passes, enough))) ** 40
+
+    def warned(tasks: int, k: int) -> bool:
+        pair = [launch(0, tasks)], [launch(k, tasks)]
+        return warning_for(Verdict.INCONCLUSIVE, *pair, drawn=True) is not None
+
+    for tasks in (21, 30, 50, 100, 200, 400):
+        assert max(shown(tasks, i / 200) for i in range(1, 60)) < 0.02
+    # The recipe names this one.
+    assert round(shown(10, 0.3), 2) == 0.29
 
 
 def rule_file(tmp_path: Path, **options: object) -> tuple[Path, list[str]]:

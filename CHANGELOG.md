@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **Experimental and opt-in:** `arci check-change --rule random-order` is for launches with bad moments.
+  If a service has a bad minute during one of the two launches of a round, many tasks fail at once, and
+  one version looks worse than it is. With this rule, a random draw decides in each round which version
+  runs first, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most,
+  even then, as long as the real loss stays on the same side of the margin in good and in bad moments. The
+  question, the verdicts and the exit codes are those of the standard rule. It runs from 6 to 40 rounds
+  and takes at most 400 tasks. The Action takes `rule: random-order`. Without this rule, every command
+  writes the same files as before.
+  [Recipe](docs/recipes/check-change.md#random-order-rule), [statistical
+  contract](docs/STATISTICS_RANDOM_ORDER.md), [design record 0052](docs/design/0052-random-order-rule.md)
+  - **What it costs:** on steady launches, `--rule case-history` needs fewer of them for the same
+    question. With only a handful of tasks, it also finds a real loss more often. [All
+    tables](bench/random_order/TABLES.md) compare the three rules.
+  - **What it does not cover:** an outage in which everything fails. In both launches of a round, it hides
+    a real loss. In one of them, it hides half of it, so [a loss of up to twice the margin can get a wrong
+    PASS](docs/recipes/check-change.md#if-the-service-was-down) if this happens in most rounds. If a
+    service fails that only one version uses, the draw does not help, and a PASS or a BLOCK can be wrong.
+    The tasks must not influence each other either.
+  - **Why it is experimental:** the limit has a proof, but nobody has tried the rule on fresh launches of
+    a real agent yet. A later version may change it, so it should not decide alone about a release yet.
 - **Docs:** the reader of `arci logs` is checked against Claude Code 2.1.358, on the logs of one long
   session: 252 files, 251 of them from sub-agents. `docs/LOG_FORMATS.md` says what was compared. No
   code change.

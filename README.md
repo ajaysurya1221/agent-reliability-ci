@@ -330,6 +330,17 @@ The opt-in `--rule case-history` is new in 3.15.0. It is made for a new version 
 
 </details>
 
+<details>
+<summary>An experimental rule for launches with bad moments</summary>
+
+The opt-in `--rule random-order` is not in 3.15.0. A round has one launch of the old and one of the new version. If a service has a bad minute during one of them, many tasks fail at once, and that version looks worse than it is. With this rule, a random draw decides in each round which version runs first, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most, even with such bad minutes, under two main conditions. The tasks must not influence each other, for example by using up a rate limit together. And the real loss has to stay on the same side of your limit in good and in bad minutes.
+
+An outage in which everything fails can break the second condition. If it hits both launches of a round, it hides a real loss completely, with every rule. If it hits one of them, it hides half of the loss from this rule, so [a loss of up to twice your limit can get a wrong PASS](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#if-the-service-was-down) if this happens in most rounds. Let your tests report an outage as an error and not as a fail. The draw does not help if a service fails that one of your two versions uses and the other one does not, for example because the change is a new model. Then a PASS or a BLOCK can be wrong.
+
+The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_ORDER.md), but the rule is experimental: nobody has tried it on fresh launches of a real agent yet, and a later version may change it. ARCI does not recommend it yet, so do not let it decide alone about a release. If your launches are steady, the rule for losses close to your limit needs fewer of them ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_order/TABLES.md)). With a handful of tasks, that rule also finds a real loss more often. If your tasks influence each other, look at `--cluster round` below. The random-order rule needs 13 to 81 launches for a PASS or a BLOCK and takes at most 400 tasks. [Which rule to use, and an example](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#which-rule-to-use)
+
+</details>
+
 ## Advanced options
 
 <details>

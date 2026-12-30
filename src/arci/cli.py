@@ -1217,9 +1217,12 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--rule",
         action=_Once,
-        choices=("interval", "case-history", "low-disagreement"),
+        choices=("interval", "case-history", "random-order", "low-disagreement"),
         help="opt-in: decide by interval, compare each task with its own earlier rounds "
-        "(case-history, not recommended yet) or run the low-disagreement shadow",
+        "(case-history, not recommended yet), let ARCI draw at random which version runs first in "
+        "each round, so that a bad moment of a service that both versions use hits them equally "
+        "often on average (random-order, not recommended yet; --max-rounds from 6 to 40, default "
+        "40) or run the low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1754,23 +1757,15 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
-    from arci.case_history_replay import (
-        decide_case_history,
-        invalid_case_history_decision,
-        load_registered_rule,
-    )
-    from arci.change_case_history import (
-        CaseHistoryDecision,
-        CaseHistoryRule,
-        InvalidCaseHistoryRule,
-    )
-    from arci.change_case_history import render_replay as render_case_history_replay
+    from arci.case_history_replay import invalid_case_history_decision
+    from arci.change_case_history import InvalidCaseHistoryRule
     from arci.change_interval import (
         IntervalDecision,
         IntervalRule,
         InvalidIntervalRule,
     )
     from arci.change_interval import render_replay as render_interval_replay
+    from arci.change_random_order import InvalidRandomOrderRule
     from arci.change_rule import ChangeDecision, ChangeRule, InvalidChangeRule, render_replay
     from arci.convert import stream_text
     from arci.crashes import (
@@ -1781,6 +1776,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         warning_lines,
         warning_markdown,
     )
+    from arci.history_rules import HistoryDecision, HistoryRule, decide_history, kind_of
     from arci.importers import OutcomeError
     from arci.low_launches import UNCHECKED as LOW_UNCHECKED
     from arci.low_launches import low_warning
@@ -1794,6 +1790,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         empty_decision,
         invalid_interval_decision,
     )
+    from arci.random_order_replay import invalid_random_order_decision, load_registered_rule
 
     rule = cast(str | None, values["rule"])
     notes: list[str] = []
@@ -1832,6 +1829,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
             decision = invalid_interval_decision(exc.reason)
         except InvalidCaseHistoryRule as exc:
             decision = invalid_case_history_decision(exc.reason)
+        except InvalidRandomOrderRule as exc:
+            decision = invalid_random_order_decision(exc.reason)
         except InvalidChangeRule as exc:
             decision = ChangeDecision.create(
                 verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
@@ -1849,8 +1848,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 decision = decide_interval(
                     registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
                 )
-            elif isinstance(registered, CaseHistoryRule):
-                decision = decide_case_history(
+            elif isinstance(registered, HistoryRule):
+                decision = decide_history(
                     registered, baseline, candidate, fmt=fmt, previous=previous, read=files.read
                 )
             elif isinstance(registered, ChangeRule):
@@ -1891,8 +1890,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                     content = decision.model_dump_json(indent=2) + "\n"
                 elif isinstance(decision, IntervalDecision):
                     content = render_interval_replay(decision, markdown=True) + "\n"
-                elif isinstance(decision, CaseHistoryDecision):
-                    content = render_case_history_replay(decision, markdown=True) + "\n"
+                elif isinstance(decision, HistoryDecision):
+                    content = kind_of(decision).replay(decision, markdown=True) + "\n"
                 elif isinstance(decision, ChangeDecision):
                     content = render_replay(decision, markdown=True) + "\n"
                 else:
@@ -1907,8 +1906,8 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
         return decision.exit_code
     if isinstance(decision, IntervalDecision):
         report = render_interval_replay(decision)
-    elif isinstance(decision, CaseHistoryDecision):
-        report = render_case_history_replay(decision)
+    elif isinstance(decision, HistoryDecision):
+        report = kind_of(decision).replay(decision)
     elif isinstance(decision, ChangeDecision):
         report = render_replay(decision)
     else:
