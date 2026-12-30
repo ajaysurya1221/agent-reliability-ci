@@ -1,0 +1,27 @@
+schema_version: arci-change/10
+suite_id: live-test
+tasks:
+- attach_tag or create_tag 3
+- create_card or create_app_card 2
+- create_frame or create_group 3
+- create_frame or create_group 4
+- create_text or create_sticky or create_doc 1
+- delete_item or bulk_delete 2
+- detach_tag or delete_tag 4
+- item-search-1
+- list_items or list_all_items 4
+- members-list-1
+- search_board or list_items 1
+- search_board or list_items 4
+- shape-create-2
+- sticky-grid-1
+- text-create-2
+- zz planted 1
+alpha: 1/20
+margin: 1/16
+order_seed: 7d76190bebf7ab9573620b7d528795abb563842981e3fe05b9066701d0dc318d
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 7
+cluster: none
+fixed_before_runs: true

@@ -135,6 +135,7 @@ noise and many more lines.
 - No table here has a suite with only a handful of cases. [The
   contract](../../docs/STATISTICS_RANDOM_ORDER.md#what-the-evidence-allows) has one: with 5 cases, this
   rule finds a real loss less often than the case-history rule.
-- Nobody has tried the rule on fresh launches of a real agent yet.
+- Nobody has tried the rule on fresh launches of a real agent yet. [The plan of such a
+  test](live/README.md) is in this folder.
 - The noise under the tables comes only from the draws. If the models had answered once more, the
   numbers would move too.

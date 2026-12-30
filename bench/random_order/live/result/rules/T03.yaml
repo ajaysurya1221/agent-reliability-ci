@@ -1,0 +1,27 @@
+schema_version: arci-change/10
+suite_id: live-test
+tasks:
+- audit-1
+- board-get-1
+- board-summary-1
+- board-update-1
+- connector-create-1
+- create_sticky or create_sticky_grid 1
+- create_sticky or create_sticky_grid 2
+- create_text or create_sticky or create_doc 2
+- embed-create-2
+- get_board or get_board_summary 2
+- item-get-1
+- list_boards or find_board 2
+- sticky-create-1
+- text-create-3
+- update_item or update_sticky 1
+- zz planted 1
+alpha: 1/20
+margin: 1/16
+order_seed: 4eaeda5e3d17bc329d2233356fb819360a3b101e02eaa94317fc0f12a35432e9
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 7
+cluster: none
+fixed_before_runs: true

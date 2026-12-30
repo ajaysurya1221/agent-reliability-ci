@@ -1,0 +1,27 @@
+schema_version: arci-change/10
+suite_id: live-test
+tasks:
+- app-card-create-1
+- attach_tag or create_tag 2
+- board-get-2
+- create_card or create_app_card 1
+- create_embed or create_image or create_document 2
+- create_text or create_sticky or create_doc 4
+- detach_tag or delete_tag 1
+- diagram-generate-1
+- get_board_picture or create_export_job 1
+- get_board_picture or create_export_job 4
+- item-update-3
+- list_boards or find_board 3
+- list_items or list_all_items 2
+- mindmap-create-1
+- tag-detach-1
+- zz planted 1
+alpha: 1/20
+margin: 1/16
+order_seed: 09e4cbc8d470b32ff22e4131be49a4b81441232255130400d323b2209170f5e0
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 7
+cluster: none
+fixed_before_runs: true
