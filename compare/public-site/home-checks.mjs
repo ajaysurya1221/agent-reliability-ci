@@ -308,7 +308,7 @@ export async function checkOldAddresses(page, origin, redirectTool) {
   console.log("Verified " + (Object.keys(shows).length + 1) + " old addresses, a remembered redirect and the page's own links.");
 }
 
-export async function checkStatic(page, origin, audit, lab) {
+export async function checkStatic(page, origin, audit, lab, order) {
   // Test the parser's <noscript> path with script execution off before navigation.
   await page.setJavaScriptEnabled(false);
   try {
@@ -321,7 +321,8 @@ export async function checkStatic(page, origin, audit, lab) {
     for (const [route, patterns, target] of [
       ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
       ["/compare/", [/Is the new version really better\?/, /reads your files with JavaScript/], lab],
-      [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"]
+      [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"],
+      [order, [/looks 37 points worse/, /after round 4\. That is wrong/, /both sides are the same version/], order + "draws.json"]
     ]) {
       await page.goto(origin + route);
       const {nodes} = await page.send("Accessibility.getFullAXTree");
@@ -331,6 +332,12 @@ export async function checkStatic(page, origin, audit, lab) {
       for (const pattern of patterns) assert.match(words.replace(/\s+/g, " "), pattern, route);
       assert(links.includes(origin + target), "Missing static link to " + target + " on " + route);
     }
+    // The choice under the bars is plain HTML and CSS. Only the later draws need a script.
+    await page.click("label:has(#chance)");
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".says .drawn p, #big, #again, .says .fixed")]
+      .filter(e => e.checkVisibility({visibilityProperty:true})).map(e => e.textContent).slice(0, 5)),
+    ["The new version looks 11 points worse.", "It ran second in 26 of 40 rounds.", "Random Launch Order knows this and says", "Ship", "after round 35. That is right."]);
+    assert(await page.evaluate(() => !document.getElementById("again").checkVisibility()));
   } finally {
     await page.setJavaScriptEnabled(true);
   }

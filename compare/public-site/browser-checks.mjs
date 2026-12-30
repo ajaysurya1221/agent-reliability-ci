@@ -10,6 +10,7 @@ import {checkPublication} from "./audit-checks.mjs";
 import {launchChrome} from "./driver.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
+import {checkOrder, route as launchOrder} from "./launch-order/checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
 import {checkAnswer, openFiles, vector} from "../tests/answer-checks.mjs";
@@ -27,7 +28,7 @@ const paired = "/guides/compare-llm-evals/";
 const missing = lab + "missing-grades/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -52,13 +53,13 @@ for (const [type, paths] of [
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
-  ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json"]],
+  ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json",launchOrder+"draws.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
   ["text/markdown", [audit+"methods.md"]]
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 14);
+assert.equal(routes.length, 15);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -95,7 +96,7 @@ for (const [, url, day] of dated) {
   });
   assert.equal(seen.length, text.split("<time").length - 1, path);
   if (path.startsWith("/guides/")) assert.deepEqual(seen, [changed], path);
-  if ([evidence, audit, missing, study].includes(path)) assert.deepEqual(seen, [first], path);
+  if ([evidence, audit, missing, launchOrder, study].includes(path)) assert.deepEqual(seen, [first], path);
 }
 // Keep the two downloads byte-for-byte reproducible. The excerpt in the
 // guide deliberately shortens names and selects just two of the four tasks.
@@ -819,6 +820,10 @@ try {
         await checkAudit(page);
         await check(route,width);
       }
+      if (route === launchOrder) {
+        await checkOrder(page, width);
+        await check(route, width);
+      }
       direct.set(route, await metadata(page));
       if (route === tool || route === evidence) {
         if (route === tool) await compare(page,visited);
@@ -843,7 +848,7 @@ try {
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
-  await checkStatic(page,origin,audit,lab);
+  await checkStatic(page,origin,audit,lab,launchOrder);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;
   await page.goto(offline);

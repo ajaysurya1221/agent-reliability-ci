@@ -13,13 +13,15 @@ import {observed} from "../coverage.mjs";
 import {homePage} from "./home/home.mjs";
 import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
+import * as launchOrder from "./launch-order/page.mjs";
 import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const cards = {
   home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
-  calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard]
+  calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard],
+  order:["random-launch-order.png", orderCard]
 };
 const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
@@ -174,6 +176,22 @@ function missingCard() {
 <main>${dots(saved, 70)}</main><footer>${key(saved)}<span>Without the three with the most gaps: 1 in ${without}</span></footer>`, `
 h1 {font-size:62px; max-width:1040px} h1 b {font-weight:inherit; white-space:nowrap} .wins {display:block; width:1050px} footer {font-size:25px}
 .wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; background:var(--red)} .wins-key span + span::before {background:var(--rim)}`);
+}
+
+// The same 40 rounds twice: with the old version always first, and in the first draw on the page.
+function orderCard() {
+  const {passed_in_first_launch:first, passed_in_second_launch:second, old_version_always_first:always, draws:[draw]} = JSON.parse(launchOrder.json);
+  assert.deepEqual([always.default_rule, draw.random_order], [["BLOCK", 4], ["PASS", 35]]);
+  const comb = (order, name, rule, answer, right) => `<section><p>${name}</p><aside>Old</aside><aside>New</aside><div>${[...order].map((one, i) => {
+    const bars = [`<i style="height:${first[i] * 5}px"></i>`, `<i class="bad" style="height:${second[i] * 5}px"></i>`];
+    return `<b>${(one === "O" ? bars : bars.reverse()).join("")}</b>`;
+  }).join("")}</div><p>${rule}: <strong class="${answer}">${answer}</strong>, ${right}</p></section>`;
+  return frame("40 recorded rounds, bad minutes made by us", `<h1>${launchOrder.headline}</h1>
+<main class="row">${comb("O".repeat(40), "Old version always first", "ARCI’s default rule", "stop", "wrong")}${comb(draw.first, "Chance decides", "Random Launch Order", "ship", "right")}</main>
+<footer><span class="key">Good minute</span><span class="key bad">Bad minute</span><span>In truth, both versions are the same.</span></footer>`, `
+h1 {font-size:64px; max-width:980px} section {width:512px; display:grid; grid-template:auto 85px 85px auto / 58px 1fr} section p {grid-column:1 / -1; font-weight:600} section div + p {font-size:29px} aside {align-self:center; font-size:23px; font-weight:600; color:var(--soft)} strong {font-weight:650} .stop {color:var(--stop)} .ship {color:var(--ship)}
+section div {grid-area:2 / 2 / 4 / 3; align-self:center; display:flex; justify-content:space-between; height:148px} section b {display:grid; grid-template-rows:72px 72px; row-gap:4px; width:8px} section i {border-radius:9px; background:var(--ink); align-self:end} section i + i {align-self:start} section .bad {background:var(--rim)}
+footer {justify-content:flex-start; gap:36px; font-size:25px} footer :last-child {margin-left:auto} .key::before {content:""; display:inline-block; width:9px; height:26px; margin-right:12px; border-radius:9px; vertical-align:-4px; background:var(--ink)} .key.bad::before {height:18px; background:var(--rim); vertical-align:-1px}`);
 }
 
 const [target, draw] = cards[name];

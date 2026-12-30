@@ -14,7 +14,7 @@
 .band svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
 .band svg .pointer { visibility: hidden; }
 .detail p + table { margin-top: 20px; }
-.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 46px); padding: 6px 0; }
+.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 1.6vw, 46px); padding: 6px 0; }
 .contents a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 main section[id] { scroll-margin-top: 12px; }
 
@@ -87,7 +87,7 @@ p + h3 { margin-top: 32px; }
 .winners .undone { background: var(--red); }
 .causes div { grid-template-columns: 13em 1fr 2.6em; }
 .causes i { background: var(--ink); }
-/* the two rules: a ring is the standard rule, a full dot the new one */
+/* the two rules: a ring is the default rule, a full dot the case-history rule */
 .reach, .outage { margin: 30px 0 26px; }
 .reach > p:last-child, .outage figcaption { margin-top: 12px; max-width: 46em; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--soft); }
 .reach-key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; font-size: 16px; font-weight: 600; }
