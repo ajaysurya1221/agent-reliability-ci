@@ -23,7 +23,7 @@ inputs:
   max-rounds:
     description: "Maximum evaluated rounds. Required with rule: interval, where it is the planned number of rounds. With rule: case-history or rule: random-order it can be from 6 to 40, and 40 is the default."
   rule:
-    description: "Set to interval (arci-change/3), case-history (arci-change/9, not recommended yet) or random-order (arci-change/10, not recommended yet) for one of these rules. All are opt-in. With random-order, ARCI draws at random which version runs first in each round, so that a bad moment of a service that both versions use hits them equally often on average. Leave unset for the default rule."
+    description: "Set to interval (arci-change/3), case-history (arci-change/9, not recommended yet) or random-order (arci-change/10) for one of these rules. All are opt-in. With random-order, ARCI draws at random which version runs first in each round, so that a bad moment of a service that both versions use hits them equally often on average. Leave unset for the default rule."
   block-above:
     description: "Interval rule only: block when the mean loss is shown to be above this (default 1/50)."
   pass-below:

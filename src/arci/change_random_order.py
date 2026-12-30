@@ -455,7 +455,7 @@ def rule_line(rule: RandomOrderRule) -> str:
     """The one line that names the rule, shared by the transcript and the report."""
     n, k = len(rule.tasks), rule.max_rounds
     return (
-        f"Random-order rule ({RULE_SCHEMA}), experimental: margin {_loss(rule)}; "
+        f"Random-order rule ({RULE_SCHEMA}): margin {_loss(rule)}; "
         f"no PASS or BLOCK before round {rule.first_verdict_round}; "
         f"{n} task{'' if n == 1 else 's'}; {k} planned rounds."
     )

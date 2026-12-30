@@ -209,7 +209,7 @@ def test_a_wealth_of_exactly_40_is_enough(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_the_order_is_error_then_block_then_pass(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Both sides at once does not come up in a real campaign, so the balances are set by hand.
+    # A campaign with both sides at once is hard to build, so the balances are set by hand.
     rule = rule_for(50, 6)
     assert rule.max_errored_pairs == 3
     for errored in (3, 4):
@@ -1050,7 +1050,7 @@ def test_the_text_of_a_decision(tmp_path: Path, cell: Cell, verdict: str, senten
         f"VERDICT: {verdict}",
         "This covers the 50 tasks you gave. Behaviour that no task tests is not covered.",
         sentence,
-        "Random-order rule (arci-change/10), experimental: margin 1/10, 10 points; "
+        "Random-order rule (arci-change/10): margin 1/10, 10 points; "
         "no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.",
         *last.reasons(rule),
         f"Rule SHA-256: {rule.digest()}",

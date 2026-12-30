@@ -157,12 +157,15 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.15.0
+## 3.16.0
 
-`arci check-change` has a new experimental rule, `--rule random-order`. It is opt-in and never the
-default. Without it, every command writes the same files and the same bytes as before. Experimental means
-here that nobody has tried the rule on fresh launches of a real agent yet and that a later version may
-change it. So do not let it decide alone about a release yet. See [record 0052](design/0052-random-order-rule.md).
+Release record: [0053](design/0053-v3.16.0-release.md).
+
+`arci check-change` has a new rule, `--rule random-order`. It is opt-in and never the default. Without it,
+every command writes the same files and the same bytes as before. The limit for wrong verdicts has a
+proof, but no outside specialist has checked it yet. [One live test](../bench/random_order/live/README.md)
+of the rule, with one model and one project, met all pass marks that we had fixed before. It cannot show
+the 2.5% itself. See [record 0052](design/0052-random-order-rule.md).
 
 - The rule has its own formats: the rule file `arci-change/10`, the decision record
   `arci-change-decision/10` and the JSON report `arci-change-report/12`, or `arci-change-report/13` for a

@@ -1,0 +1,30 @@
+{
+ "address": "https://api.anthropic.com",
+ "practice": false,
+ "first call": "2026-12-30T14:13:44+00:00",
+ "answers": 14880,
+ "lost": 0,
+ "tries": 14880,
+ "tries without a reply": 0,
+ "tokens": {
+  "easy": {
+   "calls": 5715,
+   "new": 1723134,
+   "kept": 0,
+   "read": 114814350,
+   "output": 179148
+  },
+  "hard": {
+   "calls": 9165,
+   "new": 1661530,
+   "kept": 80968,
+   "read": 177764682,
+   "output": 2301498
+  }
+ },
+ "dollars": 4.5147,
+ "models": {
+  "claude-haiku-5-5": 14880
+ },
+ "stopped": null
+}

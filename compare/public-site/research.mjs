@@ -86,7 +86,7 @@ ${header("/research/")}
 <h1>How reliable are AI agent tests?</h1>
 <p>These are the studies behind ARCI, a free, open source tool that tests whether a change made an AI agent worse.</p>
 <p>How often does the same agent get a different grade on the same task? We compared the graded attempts at each task two at a time. In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in <strong>14.58%</strong> of these pairs.</p>
-<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.15.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
+<p>We studied five attempts per task across 89 tasks. <a href="${repo}/blob/v3.16.0/docs/recipes/audit.md">Audit your own saved evaluations locally</a> for missing grades and changes across attempts.</p>
 <div class="paper-entry">
 <a class="btn" href="${audit}">Explore the study</a>
 <a href="${audit}paper.pdf">Read the paper (PDF)</a>
@@ -123,20 +123,20 @@ ${auditViews(submissions).histogram()}
 
 <section class="detail" id="small-losses">
 <div><h2>Can it see a small loss?</h2><p class="kind">Experimental, not recommended yet</p></div>
-<div><p>If the real loss is close to your limit, the standard rule often runs out of rounds. ARCI 3.15.0 has a new rule for this case. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
+<div><p>If the real loss is close to your limit, the standard rule often runs out of rounds. Since version 3.15.0, ARCI has another rule for this case. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
 ${chart()}
 <p>Far from the limit, the standard rule is quicker, also if nothing changed. The new rule needs at least 13 launches for a PASS or BLOCK. Most of the versions we compared do not follow each other. For the three real updates among them, the standard rule was right in 51% of the replays at 2 points, and the new rule in 85%. At 3 points it was 92% and 97%.</p>
 <p><strong>We do not recommend the new rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then the new rule can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The new rule gave a wrong PASS in 29% of the tests, the standard rule in 5%.</p>
-<p>The standard rule stays the default, and <code>--rule case-history</code> turns the new one on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.15.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>
-<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.15.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the new rule, a computer has checked <a href="${repo}/blob/v3.15.0/bench/case_history/lean/README.md">the proof</a> step by step. <a href="${repo}/blob/v3.15.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>
+<p>The standard rule stays the default, and <code>--rule case-history</code> turns the new one on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>
+<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.16.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the new rule, a computer has checked <a href="${repo}/blob/v3.16.0/bench/case_history/lean/README.md">the proof</a> step by step. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>
 </div></section>
 
 <section class="detail" id="service-down">
 <div><h2>What if a service is down?</h2><p class="kind">Made-up example</p></div>
 <div><p>A judge or an API can break while a test runs. Then most or all tasks can fail at once. If this hits the old version, it can hide a real loss. If it hits the new version, ARCI can say BLOCK for a version that is fine.</p>
 ${outage()}
-<p>Since version 3.15.0, ARCI warns you and names the round. <strong>The warning does not change the answer.</strong> After a wrong PASS, the check in a pull request stays green. So read the logs. If a service was down, repair it, let your command report such results as errors, and start one new test. If the agent itself broke, the answer counts. Do not start again just to lose the warning. <a href="${repo}/blob/v3.15.0/docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed">What to do after a warning</a></p>
-<p>The warning misses most smaller outages, and with few tasks even some full ones. So no warning does not mean that nothing was down. And if many of your tasks depend on one thing, it can name a round in which nothing was down. <a href="${repo}/blob/v3.15.0/bench/low_launches/TABLES.md">How often it comes</a></p>
+<p>Since version 3.15.0, ARCI warns you and names the round. <strong>The warning does not change the answer.</strong> After a wrong PASS, the check in a pull request stays green. So read the logs. If a service was down, repair it, let your command report such results as errors, and start one new test. If the agent itself broke, the answer counts. Do not start again just to lose the warning. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed">What to do after a warning</a></p>
+<p>The warning misses most smaller outages, and with few tasks even some full ones. So no warning does not mean that nothing was down. And if many of your tasks depend on one thing, it can name a round in which nothing was down. <a href="${repo}/blob/v3.16.0/bench/low_launches/TABLES.md">How often it comes</a></p>
 </div></section>
 
 <section class="detail" id="missing">
@@ -240,16 +240,16 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
 <div><p>When two versions almost always get the same grade, only a few tasks can tell them apart. In 345,600 simulated tests we compared an experimental ARCI rule, called Bellman, with the check of the agentstats package with ten runs per version, called K10. Bellman gave the correct answer in 43.32% of them and K10 in 42.33%. A test that ends without an answer does not count as correct. On average, Bellman launched the test command 19.37 times and K10 20 times.</p>
 <p>When the true drop was three quarters of the limit, K10 was ahead, with 30.09% to 27.89%, and Bellman needed more launches, 20.70 on average.</p>
-<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.15.0 has the rule only for <a href="${repo}/blob/v3.15.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
+<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.16.0 has the rule only for <a href="${repo}/blob/v3.16.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
 <p><a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks →</a></p></div>
 </section>
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. Expect BLOCK and exit code 1. No model calls are needed.</p>
-<pre tabindex="0">pip install agent-reliability-ci==3.15.0
+<pre tabindex="0">pip install agent-reliability-ci==3.16.0
 arci check-change --example</pre>
-<p><a href="https://pypi.org/project/agent-reliability-ci/3.15.0/">Python package</a> · <a href="${repo}/tree/v3.15.0">Release source</a> · <a href="${repo}/blob/v3.15.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
+<p><a href="https://pypi.org/project/agent-reliability-ci/3.16.0/">Python package</a> · <a href="${repo}/tree/v3.16.0">Release source</a> · <a href="${repo}/blob/v3.16.0/LICENSE">Apache 2.0</a> · <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>
 </main>${footer("/research/")}
 <script>${script}</script></body></html>`;

@@ -450,8 +450,7 @@ most 2.5%. These bounds require all of the following.
   Hold inputs, versions, settings, grading and retry policy fixed. Use the same grading
   criterion on both sides.
 - Running one side before the other must have no effect. Reset any state that could carry over.
-  The experimental [random-order rule](#random-order-rule) allows such an effect, under conditions of
-  its own.
+  The [random-order rule](#random-order-rule) allows such an effect, under conditions of its own.
 - Label infrastructure failures as errors.
 - Keep the registered order intact. Never omit or replace rounds, extend the cap after seeing
   outcomes, or retry the same campaign until it passes. [Continuing a paused
@@ -516,8 +515,8 @@ is no better round, and ARCI says that instead, if at least 5 tasks failed in ea
 never passed a task, because an agent that fails completely looks the same. If the output says "New
 version passed 0 of 100", look at the logs to see which of the two it was.
 
-With the experimental random-order rule, the warning has other sentences, because that rule allows that one
-launch of a round is worse. [If the service was down](#if-the-service-was-down) explains them.
+With the random-order rule, the warning has other sentences, because that rule allows that one launch of a
+round is worse. [If the service was down](#if-the-service-was-down) explains them.
 
 **No warning does not mean that nothing was down.** A launch that lost less than about half of its right
 answers is mostly not named. With few tasks, neither are several dead launches: with 10 tasks and 4 rounds,
@@ -711,7 +710,7 @@ launch is one run of your whole test command, and a round has one launch of each
 |---|---|---|
 | You look for big losses, or you are not sure which one to take. | The standard rule | none |
 | A loss close to your margin matters, and your launches are steady. | [Case-history rule](#case-history-rule), experimental | `--rule case-history` |
-| One launch of a round can have a bad moment, for example because a service that both versions use has bad minutes. | [Random-order rule](#random-order-rule), experimental | `--rule random-order` |
+| One launch of a round can have a bad moment, for example because a service that both versions use has bad minutes. | [Random-order rule](#random-order-rule) | `--rule random-order` |
 | Your tasks influence each other. | The standard rule, [one observation for each round](#choose-a-rule-before-evaluation-35) | `--cluster round` |
 
 - **Two of them have a proven limit if many tasks of a launch fail together.** They need different
@@ -724,8 +723,9 @@ launch is one run of your whole test command, and a round has one launch of each
     may matter which version runs first. But your tasks must not influence each other, and the loss has to
     stay on the same side of the margin in good and in bad conditions. If a service fails that only one
     version uses, this is often not so.
-- **With steady launches, the random-order rule is the slower one of the two experimental rules.** It
-  pays for its limit with more rounds.
+- **With steady launches, the random-order rule mostly needs more rounds.** That is the price of its
+  limit. The standard rule is quicker for big losses, and the case-history rule for a loss close to your
+  margin.
 - **None of them can see a loss that an outage hides.** If everything fails in both launches of a round, a
   real loss does not show. If everything fails in one of them, it can look too small. [Report an outage as
   an error](verdict.md#if-the-judge-can-break).
@@ -1412,12 +1412,17 @@ verdict depends on them.
 
 ## Random-order rule
 
-**Status: experimental and opt-in.** You get this rule only with `--rule random-order`. It is never
-the default, and ARCI does not recommend it yet. ARCI 3.15.0 and earlier do not have it.
+**Status: opt-in.** You get this rule, Random Launch Order, only with `--rule random-order`. It is never
+the default. You need ARCI 3.16.0 or later. Only the order of the two launches is random. ARCI does not
+shuffle your tasks.
 
-**What experimental means here:** the limit for wrong verdicts [has a
-proof](../STATISTICS_RANDOM_ORDER.md), but nobody has tried the rule on fresh launches of a real agent
-yet. A later version may change it. So do not let it decide alone about a release yet.
+**What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_ORDER.md), but
+no outside specialist has checked it yet. [One live test](../../bench/random_order/live/README.md) with
+fresh answers of one model on one project met all pass marks that we had fixed before. We switched the
+good and bad moments of that test ourselves. It recorded 10 campaigns with a planted loss and judged each
+one with 2,000 newly drawn orders. With the margin at the loss, a wrong PASS came in 0.86% of them and a
+wrong BLOCK in 0.74%. With the margin 10 points away, the right verdict came in 75.9%, and the plan had
+expected 83.5%. The rest mostly had no verdict after 40 rounds.
 
 A round has two launches, one after the other. If the model service has a bad minute during one of
 them, many tasks fail at once. Then the version that was just running looks worse than it is.
@@ -1460,10 +1465,11 @@ other, and the 2.5% does not hold.
 
 Do not use it when one of these is true:
 
-- **Your launches are steady.** Then the [case-history rule](#case-history-rule) needs fewer launches
-  for the same question. We played both rules with recorded launches of another project and a margin 3
-  points away from the real loss. The random-order rule gave the right verdict in 96.6% of the campaigns,
-  after 43.9 launches on average. The case-history rule gave it in 98.9%, after 37.1.
+- **Your launches are steady.** Then the [case-history rule](#case-history-rule), which is still
+  experimental, needs fewer launches for the same question. We played both rules with recorded launches of
+  another project and a margin 3 points away from the real loss. The random-order rule gave the right
+  verdict in 96.6% of the campaigns, after 43.9 launches on average. The case-history rule gave it in
+  98.9%, after 37.1.
 - **You look for big losses.** The standard rule is quicker there.
 - **The service is down completely again and again.** Then a real loss can get PASS, see [If the service
   was down](#if-the-service-was-down).
@@ -1500,7 +1506,7 @@ arci check-change verdict
 VERDICT: BLOCK (exit 1)
 This covers the 50 tasks you gave. Behaviour that no task tests is not covered.
 BLOCK: on these 50 tasks the new version is worse than the old one by more than the allowed loss of 1/20, 5 points.
-Random-order rule (arci-change/10), experimental: margin 1/20, 5 points; no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.
+Random-order rule (arci-change/10): margin 1/20, 5 points; no PASS or BLOCK before round 6; 50 tasks; 40 planned rounds.
 Mean loss exceeds the registered margin 1/20.
 Rule SHA-256: 15a8a76a09e14c89dd619c93d37bf02f91597f7f0c5c340bbf50561b593c2f79
 Evaluated through round 31 of 40. PASS wealth 0.00000178547, BLOCK wealth 42.9043. Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs 40.

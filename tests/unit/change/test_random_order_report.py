@@ -231,7 +231,7 @@ def test_the_markdown_of_a_block(campaigns: Campaigns, tmp_path: Path, capsys: C
         "",
     ]
     assert (
-        "Random-order rule (arci-change/10), experimental: margin 1/20, 5 points; no PASS or BLOCK "
+        "Random-order rule (arci-change/10): margin 1/20, 5 points; no PASS or BLOCK "
         "before round 6; 20 tasks; 40 planned rounds."
     ) in lines
     assert (
@@ -614,7 +614,7 @@ def test_a_campaign_of_this_rule_is_no_pilot(
 
 def test_the_action_names_the_rule_and_does_not_require_a_cap(tmp_path: Path) -> None:
     description = ACTION["inputs"]["rule"]["description"]
-    assert "random-order (arci-change/10, not recommended yet)" in description
+    assert "random-order (arci-change/10)" in description
     assert "opt-in" in description
     assert "ARCI draws at random which version runs first in each round" in description
     rounds = ACTION["inputs"]["max-rounds"]["description"]
@@ -650,7 +650,7 @@ def test_the_action_publishes_the_verified_report(
     report = Path(outputs(tmp_path / "outputs")["report"])
     assert summary == report.read_text()
     margin = "1/5, 20 points" if inputs else "1/10, 10 points"
-    assert f"\nRandom-order rule (arci-change/10), experimental: margin {margin}; " in summary
+    assert f"\nRandom-order rule (arci-change/10): margin {margin}; " in summary
     assert "| Round | Ran first |" in summary and "Refused before" not in summary
     gate = {"CAMPAIGN_CODE": code, "REPORT": str(report), "ALLOW_INCONCLUSIVE": "false"}
     assert run_step("change_gate", tmp_path, env | gate) == int(code)

@@ -1,0 +1,51 @@
+schema_version: arci-change/10
+suite_id: imported-outcomes
+tasks:
+- attach_tag or create_tag 4
+- audit-1
+- board-copy-1
+- board-find-1
+- board-get-1
+- board-list-1
+- board-list-2
+- board-share-1
+- board-summary-1
+- card-create-1
+- connector-create-1
+- connector-create-2
+- connector-delete-1
+- connector-list-1
+- create_embed or create_image or create_document 3
+- create_frame or create_group 2
+- create_sticky or create_sticky_grid 1
+- create_sticky or create_sticky_grid 3
+- delete_item or bulk_delete 3
+- diagram-generate-2
+- embed-create-2
+- frame-create-1
+- get_board or get_board_summary 2
+- get_board_picture or create_export_job 2
+- group-create-1
+- group-ungroup-1
+- image-create-1
+- item-get-1
+- item-list-1
+- item-update-2
+- list_boards or find_board 4
+- list_items or list_all_items 3
+- search_board or list_items 2
+- search_board or list_items 3
+- sticky-create-1
+- sticky-create-2
+- tag-list-1
+- update_item or update_sticky 1
+- update_item or update_sticky 2
+- update_item or update_sticky 3
+alpha: 1/20
+margin: 1/20
+order_seed: 2095c6d0c8bd149f107ae1d726690692a6f589c0a70dd6f256b024d044a31a91
+first_verdict_round: 6
+max_rounds: 40
+max_errored_pairs: 16
+cluster: none
+fixed_before_runs: true

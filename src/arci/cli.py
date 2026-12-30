@@ -1221,8 +1221,8 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         help="opt-in: decide by interval, compare each task with its own earlier rounds "
         "(case-history, not recommended yet), let ARCI draw at random which version runs first in "
         "each round, so that a bad moment of a service that both versions use hits them equally "
-        "often on average (random-order, not recommended yet; --max-rounds from 6 to 40, default "
-        "40) or run the low-disagreement shadow",
+        "often on average (random-order; --max-rounds from 6 to 40, default 40) or run the "
+        "low-disagreement shadow",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"

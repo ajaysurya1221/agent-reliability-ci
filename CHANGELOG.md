@@ -2,29 +2,44 @@
 
 ## Unreleased
 
-- **Experimental and opt-in:** `arci check-change --rule random-order` is for launches with bad moments.
-  If a service has a bad minute during one of the two launches of a round, many tasks fail at once, and
-  one version looks worse than it is. With this rule, a random draw decides in each round which version
-  runs first, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at most,
-  even then, as long as the real loss stays on the same side of the margin in good and in bad moments. The
-  question, the verdicts and the exit codes are those of the standard rule. It runs from 6 to 40 rounds
-  and takes at most 400 tasks. The Action takes `rule: random-order`. Without this rule, every command
-  writes the same files as before.
-  [Recipe](docs/recipes/check-change.md#random-order-rule), [statistical
-  contract](docs/STATISTICS_RANDOM_ORDER.md), [design record 0052](docs/design/0052-random-order-rule.md)
-  - **What it costs:** on steady launches, `--rule case-history` needs fewer of them for the same
-    question. With only a handful of tasks, it also finds a real loss more often. [All
-    tables](bench/random_order/TABLES.md) compare the three rules.
+## v3.16.0 (2026-12-30)
+
+- **New rule, opt-in:** `arci check-change --rule random-order` (Random Launch Order) is for launches with
+  bad moments. If a service has a bad minute during one of the two launches of a round, many tasks fail at
+  once, and one version looks worse than it is. With this rule, a random draw decides in each round which
+  version runs first, and the rule uses that draw. So a wrong PASS and a wrong BLOCK each stay at 2.5% at
+  most, even then, as long as the real loss stays on the same side of the margin in good and in bad
+  moments. The question, the verdicts and the exit codes are those of the standard rule. It runs from 6 to
+  40 rounds and takes at most 400 tasks. The Action takes `rule: random-order`. Without this rule, every
+  command writes the same files as before. [Recipe](docs/recipes/check-change.md#random-order-rule),
+  [statistical contract](docs/STATISTICS_RANDOM_ORDER.md), [design record
+  0052](docs/design/0052-random-order-rule.md)
+  - **When to choose it:** if one launch of a round can have a bad moment. With steady launches, other
+    rules need fewer of them: the standard rule for big losses, and `--rule case-history`, which is still
+    experimental, for a loss close to the margin. For such a loss, `case-history` also gives a verdict
+    more often. With only a handful of tasks, `case-history` finds a real loss more often than
+    `random-order`. [All tables](bench/random_order/TABLES.md) compare the three rules.
   - **What it does not cover:** an outage in which everything fails. In both launches of a round, it hides
     a real loss. In one of them, it hides half of it, so [a loss of up to twice the margin can get a wrong
     PASS](docs/recipes/check-change.md#if-the-service-was-down) if this happens in most rounds. If a
     service fails that only one version uses, the draw does not help, and a PASS or a BLOCK can be wrong.
     The tasks must not influence each other either.
-  - **Why it is experimental:** the limit has a proof, but nobody has tried the rule on fresh launches of
-    a real agent yet. A later version may change it, so it should not decide alone about a release yet.
+  - **What is known so far:** the limit has a proof, but no outside specialist has checked it yet. [One
+    live test](bench/random_order/live/README.md) with 14,880 fresh answers of one model on one project
+    met all pass marks that we had fixed before. We switched the good and bad moments ourselves. We
+    recorded 10 campaigns with a planted loss and judged each one with 2,000 newly drawn orders. With the
+    margin exactly at the loss, a wrong PASS came in 0.86% of them and a wrong BLOCK in 0.74%. With the
+    margin 10 points away, the right verdict came in 75.9%. That is less often than the plan of the test
+    had expected, which was 83.5%.
 - **Docs:** the reader of `arci logs` is checked against Claude Code 2.1.358, on the logs of one long
   session: 252 files, 251 of them from sub-agents. `docs/LOG_FORMATS.md` says what was compared. No
   code change.
+- **Docs:** the pages of two older research rules, [centered](docs/STATISTICS_CENTERED.md) and [centered
+  v2](docs/STATISTICS_CENTERED_V2.md), now name the papers that their steps come from. No formula changed.
+- **Website:** the home page says in plain words what ARCI does, when it can be wrong and how to start.
+  The pages load faster on phones.
+
+- [Release record](docs/design/0053-v3.16.0-release.md)
 
 ## v3.15.0 (2026-12-29)
 
