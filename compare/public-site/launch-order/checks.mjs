@@ -21,13 +21,17 @@ const said = {PASS:["Ship", "s"], BLOCK:["Stop", "t"], INCONCLUSIVE:["Can’t te
 const truth = "In truth, both sides are the same version.";
 
 export async function checkOrder(page, width) {
-  const now = () => page.evaluate(seen), still = await now();
+  // The page opens with the drawn order. One choice back with the keyboard, the old version always runs first.
+  const now = () => page.evaluate(seen), opened = await now();
+  assert.deepEqual([opened.passed, opened.marks, opened.panel[3], opened.panel[4]], [[80, 69], [["s", 35]], "Ship", "after round 35. That is right."]);
+  await page.evaluate(() => document.getElementById("chance").focus());
+  await page.key("ArrowLeft");
+  const still = await now();
   assert.deepEqual([still.passed, still.marks, still.up, still.wide], [[93, 56], [["t", 4]], "O".repeat(40), width]);
   assert.deepEqual(still.panel.slice(0, 6), ["The new version looks 37 points worse.", "It ran second in all 40 rounds.", "ARCI’s default rule says", "Stop", "after round 4. That is wrong.", truth]);
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#how tbody tr:has(td)")].map(row => [...row.cells].slice(1).map(cell => +cell.textContent))),
     [totals, other.totals].flatMap(found => ["random_order", "default_rule"].map(rule => ["PASS", "INCONCLUSIVE", "BLOCK"].map(verdict => found[rule][verdict]))));
-  // One choice further with the keyboard, then every draw with the button.
-  await page.evaluate(() => document.getElementById("always").focus());
+  // One choice further, then every draw with the button.
   await page.key("ArrowRight");
   assert(await page.evaluate(() => document.activeElement.id === "chance" && document.activeElement.checked));
   const wrong = [];
@@ -57,7 +61,7 @@ export async function checkOrder(page, width) {
   delete page.media["forced-colors"];
   delete page.media["prefers-color-scheme"];
   await page.emulate();
-  // Back to the first choice. It says the same as before.
+  // Back to the other choice. It says the same as before.
   await page.evaluate(() => document.getElementById("chance").focus());
   await page.key("ArrowLeft");
   assert.deepEqual(await now(), still);

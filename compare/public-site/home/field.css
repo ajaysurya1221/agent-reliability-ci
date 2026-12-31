@@ -1,0 +1,129 @@
+/* The 51 comparisons as dots (proof.mjs), on the home page and on the research page. */
+.field {
+  position: relative;
+  margin-top: clamp(40px, 4vw, 72px);
+}
+.sides {
+  position: relative;
+  height: clamp(74px, 6.4vw, 118px);
+}
+.sides p {
+  position: absolute;
+  top: 0;
+}
+.sides .ship {
+  left: 18%;
+}
+.sides .stop {
+  right: 0;
+}
+.sides b {
+  display: block;
+  font-size: clamp(27px, 3.3vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.sides .ship b {
+  color: var(--ship);
+}
+.sides .stop b {
+  color: var(--stop);
+}
+.sides span {
+  font-weight: 600;
+}
+.cloud {
+  position: relative;
+}
+.cloud svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.cloud .slim {
+  display: none;
+}
+.cloud i {
+  position: absolute;
+  top: calc(-1 * clamp(74px, 6.4vw, 118px));
+  bottom: -22px;
+  border-left: 2px dotted var(--ink);
+}
+.cloud .ship {
+  fill: var(--ship);
+}
+.cloud .stop {
+  fill: var(--red);
+}
+.cloud .open {
+  fill: #fff;
+  stroke: #5b7180;
+  stroke-width: 2.5;
+}
+.slim .open {
+  stroke-width: 1.6;
+}
+.scale {
+  position: relative;
+  height: 58px;
+  margin-top: 22px;
+  border-top: 1.5px solid #0a223052;
+}
+.scale span {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .scale {
+    height: 92px;
+  }
+  .scale span {
+    font-size: 15px;
+    white-space: normal;
+    width: 4.6em;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 699px) {
+  .cloud .wide {
+    display: none;
+  }
+  .cloud .slim {
+    display: block;
+  }
+  .sides .ship {
+    left: 0;
+  }
+  .sides b {
+    font-size: clamp(20px, 6.6vw, 30px);
+  }
+  .cloud i {
+    top: 0;
+  }
+  .sides span {
+    font-size: 16px;
+  }
+}
+@media print {
+  .field {
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+  .sides b {
+    font-size: 17pt;
+  }
+  .cloud .wide {
+    display: block;
+  }
+  .cloud .slim {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .cloud svg { forced-color-adjust: none; }
+}

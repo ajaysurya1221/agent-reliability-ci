@@ -25,6 +25,20 @@ const middle = (page, selector, index) => page.evaluate((selector, index) => {
 }, selector, index);
 const settled = (page, word) => page.waitFor(word => document.getElementById("big").textContent.startsWith(word), {args:[word], timeoutMs:15000});
 
+// The 51 dots: every answer stands on its own side of the limit, and the two fields show their numbers.
+async function checkProof(page) {
+  const seen = await page.evaluate(() => {
+    const field = document.querySelector("#proof .field"), limit = field.querySelector(".cloud i").getBoundingClientRect().left;
+    const svg = [...field.querySelectorAll("svg")].filter(e => e.checkVisibility());
+    const middles = kind => [...svg[0].querySelectorAll("." + kind + " circle")].map(e => { const box = e.getBoundingClientRect(); return box.left + box.width / 2; });
+    const red = [...document.querySelectorAll(".hundred .red")].map(e => (e.getAttribute("d").match(/M/g) || []).reduce((sum, _, i) => sum + Math.round((e.getAttribute("d").match(/h[\d.]+/g)[i].slice(1) - .1) / 17) + 1, 0));
+    return {drawings:svg.length, dots:["ship", "stop", "open"].map(kind => middles(kind).length), wrong:middles("ship").filter(x => x >= limit).length + middles("stop").filter(x => x <= limit).length,
+      inside:[...svg[0].querySelectorAll("circle")].every(e => { const box = e.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; }),
+      red, told:[...document.querySelectorAll(".duel b")].map(e => +e.textContent.match(/\d+/)[0]), start:document.querySelector(".go a:last-child").getAttribute("href")};
+  });
+  assert.deepEqual(seen, {drawings:1, dots:[33, 6, 12], wrong:0, inside:true, red:[36, 2], told:[36, 2], start:"#proof"});
+}
+
 async function checkPicture(page, phone, moving) {
   await settled(page, "Stop.");
   assert.match(await text(page, "why"), /passed all 96 task runs, the new one 70 \(73%\): a drop of 27 points, clear after one round/);
@@ -247,6 +261,7 @@ export async function checkHome(page, origin, width) {
   const phone = width < 700, moving = [1440, 390].includes(width);
   await page.emulate({reducedMotion:moving ? "no-preference" : "reduce"});
   await page.goto(origin + "/");
+  await checkProof(page);
   await checkPicture(page, phone, moving);
   await checkFailures(page);
   await checkCommands(page);

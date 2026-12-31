@@ -144,7 +144,7 @@ test("switching to private data removes stale links, previously entered costs an
   assert.equal(el.tasks.value, "96");
   assert.equal(el.differ.value, "");
   assert.equal(el.command.textContent, "");
-  assert.match(el.savings.textContent, /2 points.*₹1,00,000.*lose ₹50,000/);
+  assert.match(el.savings.textContent, /2 points.*\$100,000.*lose \$50,000/);
   assert.match(el.caution.textContent, /erase the savings/);
   el.differ.value = "10";
   el.differ.input();

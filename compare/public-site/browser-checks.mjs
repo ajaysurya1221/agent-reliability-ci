@@ -26,9 +26,10 @@ const deepEval = "/guides/compare-deepeval-results/";
 const study = "/case-studies/evaluation-coverage/";
 const paired = "/guides/compare-llm-evals/";
 const missing = lab + "missing-grades/";
+const security = "/security/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, security);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -49,7 +50,7 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
   assets.set(url, {type, bytes:readFileSync(path)});
 }
 for (const [type, paths] of [
-  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
+  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt","/.well-known/security.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
@@ -59,7 +60,7 @@ for (const [type, paths] of [
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 15);
+assert.equal(routes.length, 16);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -755,12 +756,11 @@ try {
       assert(await page.evaluate(() => !document.querySelector(
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
-      // One header and one typeface everywhere. The home page keeps its own menu.
+      // One header, one menu and one typeface everywhere.
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [route === "/" ? [[["Set up a test","#setup"], ["Compare my results",tool], ["Research",lab], ["GitHub",github]]] :
-        [[["Set up a test","/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
+      [[[["Set up a test",route === "/" ? "#setup" : "/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
       if ([tool,"/switch/","/plan/"].includes(route)) await checkLeaving(page);
       if (route === "/") {
         await checkHome(page, origin, width);

@@ -116,7 +116,7 @@ test("single-grade advice agrees with exhaustive rescoring, including ties and m
 test("all public builds and guides keep service pricing out of the free review", () => {
   // Model costs and the worked examples are still essential inputs and outputs.
   // Check the old service prices and sales instructions, not all currency values.
-  const price = /₹\s*(?:4,?500|18,?500|31,?500)\b|(?:US)?\$\s*(?:49|200|339|539)\b(?!,\d)|(?:review|implementation)(?: costs)?\s*[·:–-]?\s*₹50,?000\b/i;
+  const price = /[₹$]\s*(?:4,?500|18,?500|31,?500)\b|(?:US)?\$\s*(?:49|200|339|539)\b(?!,\d)|(?:review|implementation)(?: costs)?\s*[·:–-]?\s*[₹$]50,?000\b/i;
   const sales = /request(?:Money|Tier)|quote currency|private (?:quote|invoice)|after payment|how to pay|pay privately|review fees?|prior fees|comprehensive (?:release )?review|optional CI implementation/i;
   function check(text, name) {
     const stale = text.match(price) || text.match(sales);
@@ -129,7 +129,7 @@ test("all public builds and guides keep service pricing out of the free review",
     assert.match(dialog, /\bfree\b[^<]{0,50}\breview/i, mode);
     assert.match(dialog, /\b(?:ten|10)\b/i, mode);
     assert.match(dialog, /\b48 hours\b/i, mode);
-    assert.match(dialog, /₹6,000/, "Retain the sample scenario");
+    assert.match(dialog, /\$6,000/, "Retain the sample scenario");
   }
   for (const file of ["../README.md","README.md","space.md","../docs/compare/review.md","../docs/compare/sample.md"]) {
     check(read(file), file);

@@ -100,7 +100,7 @@ export function build(start = "compare") {
     OPINION: read("second-opinion.html").trimEnd(),
     CONTRAST: read("contrast.html"),
     SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?
-      '<div class="scenarios"><button class="txt" data-story="experiment">Explore the ₹98,000 example</button>' +
+      '<div class="scenarios"><button class="txt" data-story="experiment">Explore the $98,000 example</button>' +
       '<button class="txt" data-story="quick">Quick estimate</button><button class="txt" data-story="memo">Sample report</button></div>' : ""),
     LANDING: site ? read("site.html").replace("{{CONTACT}}", enquiry) : "",
     INTAKE: site ? '<p>Google Forms stores your reply address and selections for the maintainer until manually deleted. Your results stay here.</p>' +

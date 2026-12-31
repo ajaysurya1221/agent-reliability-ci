@@ -35,16 +35,13 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
-<header class="top">
-  <a class="brand" href="/">{{logo}}</a>
-  <nav aria-label="Main"><ul><li><a href="#setup">Set up a test</a></li><li><a href="/compare/">Compare my results</a></li><li><a href="/research/">Research</a></li><li><a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub</a></li></ul></nav>
-</header>
+{{header}}
 <main id="main">
 <div class="hero" id="run">
   <div class="say">
     <h1>Did that change make your AI agent worse?</h1>
     <p>One good test run can be luck. ARCI runs the same tasks on the old and new version, more than once if needed, then says ship, stop or can’t tell yet. You choose how big a drop is too big. It is free and open source.</p>
-    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="/compare/">Compare two result files</a></div>
+    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="#proof">See the proof</a></div>
     <ul class="key" id="key"><li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.6"/></svg><span>Old version passed, new one failed. Select a dot to see the task.</span></li><li><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 2a12 12 0 0 1 0 14M11 2a14 14 0 0 1 0 14M19 2a16 16 0 0 1 0 14"/></svg><span>In our example, one round is 96 runs on each version.</span></li></ul>
   </div>
   <div class="stage" id="stage"><canvas id="light" aria-hidden="true"></canvas>
@@ -60,6 +57,26 @@
     <div class="ans" id="ans" aria-live="polite"><p class="lab eg">Our example</p><p class="big" id="big"></p><p id="why"></p></div>
   </div>
 </div>
+
+<section class="proof" id="proof">
+  <div class="hd"><h2>39 decisions. Not one was wrong.</h2><p class="lead">We tested ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
+  {{picture}}
+  <div class="after"><p><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than 5 points, up to 11. This is one project and four models: a good sign, not proof.</p><a href="/research/#real-changes">See the study</a></div>
+</section>
+
+<section id="tested">
+  <div class="hd"><h2>Tested hard, in the open</h2></div>
+  <div class="tested">
+    <div class="minute"><h3>When the service has a bad minute</h3><p>It can hit just one of the two versions, and a good version looks bad. Random Launch Order is made for this. You can choose it with one option.</p>
+      <div class="duel"><div>{{usualDots}}<p><b class="stop">{{usual}} in 100</b><span>wrong with the default rule</span></p></div><div>{{drawnDots}}<p><b>Under {{drawn}} in 100</b><span>wrong with Random Launch Order</span></p></div></div>
+      <p class="fine">From a live test with 14,880 fresh answers of an AI model. We made the bad minutes ourselves and set the limit exactly at the real loss. The default rule does not promise to cover such minutes. One model, one project. <a href="/research/random-launch-order/">See how it works, in one picture</a></p></div>
+    <div class="facts">
+      <div><h3>A computer checked the proof</h3><p>For Random Launch Order, a program called Lean has checked the proof of the error limit, step by step. No outside expert has read it yet. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench/random_order/lean">Read the proof</a></p></div>
+      <div><h3>Every release can be traced</h3><p>Each file on PyPI carries a signed note that says from which commit it was built. <a href="https://pypi.org/project/agent-reliability-ci/#files">Look at the files</a></p></div>
+      <div><h3>Every number is public</h3><p>The plans, the results and the tests that went wrong are all on GitHub, with the commands to repeat them. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench">Open the results</a></p></div>
+    </div>
+  </div>
+</section>
 
 <section class="night" id="broke">
   <div class="hd"><h2 id="real-test">What broke in the first test</h2><p class="lead">In 26 of 96 pairs of runs, the old version passed and the new one failed. Pick one to see the recorded steps. They come from the full recording of our study. For your own agent, <code>check-change</code> reports the losses task by task, not the steps inside them.</p></div>
@@ -128,7 +145,7 @@ with open(sys.argv[1], "w", newline="") as file:
 </section>
 
 <section id="limits">
-  <div class="hd"><h2>How far to trust it</h2><p class="lead">We checked ARCI in 51 comparisons of an agent from another project: real changes of its prompt and switches of its model, with a limit of 5 points. In 39 of them ARCI gave an answer. To check it, both versions did every task 30 more times, and none of the 39 was wrong. That is a good sign, not proof. The 33 “ship” answers were easy: the new version lost less than 2.5 points each time. All 6 “stop” answers come from comparisons that we added later. In the other 12, ARCI could not tell. That does not mean “fine”: in two of them the new version lost 9 and 11 points. <a href="/research/#real-changes">See the study</a></p></div>
+  <div class="hd"><h2>How far to trust it</h2><p class="lead">The 39 right decisions above are a good sign, not proof. The 33 “ship” answers were easy: the new version lost less than 2.5 points each time. All 6 “stop” answers come from comparisons that we added later. “Can’t tell yet” does not mean “fine”: ARCI said it for six versions that lost more than our limit. <a href="/research/#real-changes">See the study</a></p></div>
   <div class="lim">
     <div><h3>A wrong answer is unlikely, not impossible</h3><p>With the default settings, a whole test has at most a 1 in 40 chance of a wrong stop, and the same for a wrong ship. This holds only under conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>

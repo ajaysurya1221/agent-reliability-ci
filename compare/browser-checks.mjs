@@ -366,7 +366,7 @@ async function switchExamples(page) {
   const title = () => page.evaluate(() => document.querySelector("#sw-title").innerText);
   assert.match(await title(), /Hold/i);
   assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /96,000/);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹260 per failure/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /\$260 per failure/);
   for (const width of [320,390,768,1280,1440]) {
     await page.setViewport({width,height:844});
     assert(await page.evaluate(() => {
@@ -427,7 +427,7 @@ async function switchExamples(page) {
   await source("runs");
   assert.match(await title(), /Hold/i);
   assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹80 per failure/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /\$80 per failure/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-sensitivity").innerText), /14,000/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-range").innerText), /16,500.+28,500.+173,000.+167,000/);
   await page.evaluate(() => document.querySelector("#sw-assign").open = true);

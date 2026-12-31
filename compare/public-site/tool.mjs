@@ -86,7 +86,7 @@ const opinion = [
     '    $("shareLabel").closest("button").hidden = story || key === "plan";\n    $("overview").classList.toggle("answerOnly", !comparison);\n'],
   ["  function activate(c, r, privateMode, focus = true) {\n", "  function activate(c, r, privateMode, focus = true, answer = null) {\n    opinion = answer;\n"],
   ["    ArciPlan.setTasks((c || r).taskCount, local, !!c?.errors);\n",
-    "    ArciOpinion.show(answer, local, c);\n    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);\n"],
+    "    ArciOpinion.show(answer, local, c);\n    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);\n    ArciQuick.tasks(local ? (c || r)?.taskCount ?? answer.plan.tests : 20);\n"],
   ["counts: c ? counts : null});", "counts: c ? counts : null, answer});"],
   ['view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);', 'view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);'],
   ["  function summary({comparison: c, record: r, local, counts}) {\n",
@@ -100,14 +100,22 @@ const opinion = [
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
 // These parts of the page's program come from the files next to this folder as they are.
-const own = ["app", "switch-brief", "switch", "switch-plans"].map(name => read("../" + name + ".js")).join("");
+const own = ["app", "switch-brief", "switch", "switch-plans", "planner", "recheck", "site"].map(name => read("../" + name + ".js")).join("");
 const borrowed = [
   ['  const coverage = c =>', '  let comparison, record,'],
   ['  let single = false, ticket = 0;\n', '  ArciOnboarding.init();\n'],
   ['  function demo(focus = true) {\n', '  const go = key =>'],
   ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n'],
   ['  function resetPlan() {\n', '  function update() {\n'],
-  ['  // Economic starting points only.', '  function plan(input, gridLimit) {\n']
+  ['  // Economic starting points only.', '  function plan(input, gridLimit) {\n'],
+  // The worked examples and the first currency of each form are in dollars.
+  ["  const gridCaps = '3,5,10,20,30';\n", '  const unit = 1_000_000;\n\n  function integer('],
+  ['    if (!failure) return { error:', '    const saving = old - next;\n'],
+  ['    return { runs: runsAt(largest), cost:', "  const get = id => document.getElementById('plan-' + id);\n"],
+  ['    const { runs, cost, largest, affordable } = check;\n', '  // A view change never recomputes either plan'],
+  ['  function amount(micro, unit) {\n', '  function costMessage(prices, unit) {\n'],
+  ["      for (const key of ['cost', 'budget', 'overhead']) get(key).value", "      get('rule').value = 'standard';\n"],
+  ['const SwitchSite = (() => {\n', '  function estimate() {\n']
 ];
 function borrow(source, [start, end]) {
   const part = text => {
@@ -178,6 +186,8 @@ function program(template, routes) {
     ["    code.textContent = text;", "    code.replaceChildren(...pieces(text));"],
     ["  return {command, download, prepare};", "  return {command, download, pieces, prepare};"],
     ["    get('command').textContent = result.command || '';", "    get('command').replaceChildren(...ArciShare.pieces(result.command || ''));"],
+    // The forecast at the top of the Plan page.
+    ["const ArciPlan = (() => {\n", change(read("quick-plan.js"), "{{RULE}}", read("home/rule.js").trimEnd()) + "const ArciPlan = (() => {\n"],
     [logo, ""], ...picture, ...words, ...opinion,
     ["{{SAMPLE}}", sample()]
   ]);
@@ -220,12 +230,19 @@ const markup = [
   [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The runs of this invented example are paired by round number. Numbering them differently could change the pair counts, not the task scores.</p>'],
   ["Change is candidate minus baseline in percentage points (pp).", "Change is the new version minus the old one, in percentage points (pp)."],
   ['<button class="btn" data-action="import">Open another file</button></div>', '<button class="btn" data-action="import">Open another file</button><button class="btn demo-only" data-action="share">Share this example</button></div>'],
+  // The examples are in dollars. Whoever uses another currency picks it in the form.
+  same("../planner.html", /<details class="pl-card" id="plan-economics">[\s\S]*?<\/details>/),
+  same("../recheck.html", /<select id="rk-unit"[\s\S]*?<\/select>/),
+  same("../switch.html", /<select id="sw-unit"[\s\S]*?<\/select>/),
+  same("../site.html", /<select id="q-unit"[\s\S]*?<\/select>/),
+  [/<section class="s-intro"[\s\S]*<article id="paper">[\s\S]*?<\/article>/, text => text.replaceAll("₹", "$")],
   // Each view gets the same page heading: a claim on the left, what to do on the right.
   ['<div class="sw-head">\n  <div><h1>Estimate model <span>switching costs</span></h1>\n  <p>', '<div class="sw-head band">\n  <h1>Estimate model switching costs</h1>\n  <div class="deck"><p>'],
   ["Compare LLM request prices and the cost of failures by workflow. Your inputs stay in this browser.</p></div>",
     "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow. Your inputs stay in this browser.</p>"],
   ["Use my saved runs</button>\n</div>", "Use my saved runs</button></div>\n</div>"],
-  [/<h1>Plan an AI agent <span>regression test<\/span><\/h1>\s*<p class="pl-intro">(.*?)<\/p>/, (_, text) => `<div class="band"><h1>Plan an AI agent regression test</h1><div class="deck"><p class="pl-intro">Find out how many test runs you need before you start. Enter your number of tasks and the drop you want to catch. ${text}</p></div></div>`],
+  [/<h1>Plan an AI agent <span>regression test<\/span><\/h1>\s*<p class="pl-intro">.*?<\/p>/, () => `<div class="band"><h1>Plan an AI agent regression test</h1><div class="deck"><p class="pl-intro">See what a test can find and what it costs, before you pay for a single run. Change the numbers to yours.</p></div></div>\n  ${read("quick-plan.html").trim()}`],
+  [/<a href="https:\/\/arcievals\.com\/#setup"[^>]*>the form on the home page<\/a>/, "the forecast at the top of this page"],
   // Both alternative panels need their own level-two heading below the Plan title.
   ["<h3>What drop should the test catch?</h3>", "<h2>What drop should the test catch?</h2>"],
   ["<h3>Test one group from Switch</h3>", "<h2>Test one group from Switch</h2>"],
@@ -261,7 +278,7 @@ export function toolPage(template, key, routes) {
     .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
     .replaceAll('"https://arcievals.com/"', '"https://arcievals.com' + path + '"')
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + identity + "</script>")
-    .replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + read("tool.css") + read("../second-opinion.css") + "</style>") + "</head>" + body
+    .replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + read("tool.css") + read("quick-plan.css") + read("../second-opinion.css") + "</style>") + "</head>" + body
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
     .replace(/<section class="reading"[\s\S]*?<\/section>\n(?=<\/main>)/, () => after + "\n")
     .replace(/<footer class="wrap">[\s\S]*?<\/footer>/, () => footer(path))

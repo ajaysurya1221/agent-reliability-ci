@@ -11,6 +11,7 @@ import {change, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
+import * as security from "./security.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {version} from "../build.mjs";
@@ -30,6 +31,7 @@ const research = "/evidence/low-disagreement/";
 const study = "/case-studies/evaluation-coverage/";
 const archive = "/case-studies/terminal-bench/";
 const ciGuide = "/guides/ai-agent-regression-testing/";
+const guidesList = "/#guides"; // the footer has the list
 const bytes = path => readFileSync(new URL(path, import.meta.url));
 const pins = {
   ...JSON.parse(read("../preview-v4/baseline-v1.json")),
@@ -157,6 +159,7 @@ const extra = {
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
+  if (name === "llm-switching-costs") html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/#setup">home page</a> shows what your number of rounds can decide with this rule. The <a href="/plan/">test planner</a> is for the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/#setup">Set up a test →</a>');
@@ -327,8 +330,12 @@ explorer = change(explorer, '<div class="intro">', '<div class="intro band">').r
   .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(research));
 pages.set(research, explorer);
 
+pages.set(security.route, security.securityPage());
+files.set("/.well-known/security.txt", security.securityText);
+
 picture("/social-card.png", "../social-card.png");
 picture("/favicon.png", "home/favicon.png", [96, 96]);
+picture("/apple-touch-icon.png", "home/apple-touch-icon.png", [180, 180]);
 // Browsers keep a tab icon for weeks. Its address names the picture, so a changed icon is asked for again.
 const print = createHash("sha256").update(files.get("/favicon.png")).digest("hex").slice(0, 8);
 files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
@@ -336,9 +343,12 @@ files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404"
   .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Page not found — ARCI", "Page not found | ARCI").replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
-files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png?" + print], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"]]
+files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png?" + print], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"],
+  ["/security.txt", "/.well-known/security.txt"], ["/guides", guidesList], ["/guides/", guidesList], ["/case-studies", lab], ["/case-studies/", lab], ["/evidence", lab], ["/evidence/", lab]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
-files.set("/_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
+// Each page carries its own stricter policy. The header says what a page cannot say about itself.
+files.set("/_headers", "/*\n  Strict-Transport-Security: max-age=31536000\n  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'\n" +
+  "  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
   "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
 files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
 files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -426,10 +436,10 @@ for (const [path, source] of pages) {
   // tools would leave page data stale. The other pages describe themselves.
   if (path !== "/" && !Object.values(tools).includes(path)) {
     const page = {
-      "@context":"https://schema.org", "@type":path === calculator ? "WebPage" : path === lab ? "CollectionPage" : "Article", url,
+      "@context":"https://schema.org", "@type":[calculator, security.route].includes(path) ? "WebPage" : path === lab ? "CollectionPage" : "Article", url,
       name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
     };
-    if (path !== calculator) {
+    if (![calculator, security.route].includes(path)) {
       page.headline = source.match(/<h1[^>]*>(.*?)<\/h1>/)[1].replace(/<[^>]*>/g, "");
       page.image = social;
       assert(page.headline);
@@ -469,12 +479,12 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 15);
-const icon = '<link rel="icon" href="/favicon.png';
+assert.equal(pages.size, 16);
+const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
   if (file === audit + "index.html") assert(contents.includes('<link rel="icon" href="data:image/png;base64,' + files.get("/favicon.png").toString("base64")));
-  else files.set(file, change(contents, icon + '">', icon + "?" + print + '">'));
+  else files.set(file, change(contents, icon + '">', icon + "?" + print + '">' + touch));
 }
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
@@ -498,7 +508,7 @@ for (const path of files.keys()) {
 }
 const out = prepare(process.argv[2]);
 for (const [path, contents] of files) {
-  assert.match(path, /^\/[a-zA-Z0-9_/-]+(?:\.[a-z]+)?$/);
+  assert.match(path, /^\/(?:\.well-known\/)?[a-zA-Z0-9_/-]+(?:\.[a-z]+)?$/);
   const file = join(out, path);
   mkdirSync(dirname(file), {recursive:true});
   writeFileSync(file, contents, {flag:"wx"});

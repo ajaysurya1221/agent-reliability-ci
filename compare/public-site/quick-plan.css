@@ -1,0 +1,26 @@
+/* the forecast at the top of the Plan page: five numbers on the left, what to expect on the right */
+.quick { display: grid; grid-template-columns: minmax(230px, 27%) minmax(0, 1fr); border-radius: var(--round); overflow: hidden; background: var(--wash); }
+.quick-ask { display: grid; align-content: start; gap: 18px; padding: clamp(24px, 2.6vw, 42px); }
+.quick-ask input { display: block; width: 100%; margin-top: 7px; background: #fff; }
+.quick-out { padding: clamp(24px, 2.6vw, 42px); background: var(--deep); color: #fff; --ring: #fff; }
+.quick-out h2 { font-size: clamp(29px, 3.1vw, 50px); max-width: 17em; }
+.quick-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 32px; align-items: center; margin-top: 26px; }
+.quick-row h3 { font-size: 18px; font-weight: 600; }
+.quick-bar { display: flex; gap: 3px; height: 26px; }
+.quick-bar i { min-width: 0; border-radius: 7px; background: #45616f; } .quick-bar i[style="width:0.00%"] { display: none; }
+.quick-bar .ship { background: var(--mint); } .quick-bar .stop { background: var(--coral); }
+.quick-count { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; font-size: 16px; color: #d6e4ea; }
+.quick-count .ship { color: var(--mint); } .quick-count .stop { color: var(--coral); }
+.quick-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #ffffff2b; }
+.quick-end p { flex: 1 1 18em; color: #d6e4ea; } .quick-end .btn, .quick-end .btn:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--deep); } .quick-end .btn:hover { text-decoration: underline; }
+ #quick-cost b { color: #fff; } #quick-cost code { white-space: nowrap; color: #fff; }
+.quick-note { grid-column: 1 / -1; padding: 18px clamp(24px, 2.6vw, 42px) 22px; font-size: 16px; color: var(--soft); }
+.more-plans { margin-top: var(--gap); } .more-plans p { margin-top: 14px; max-width: 44em; } .more-plans + .pl-scopes { margin-top: 28px; }
+@media (max-width: 860px) {
+  .quick { grid-template-columns: minmax(0, 1fr); }
+  .quick-ask { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; } .quick-ask label:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 699px) { .quick-row { grid-template-columns: minmax(0, 1fr); gap: 8px; } .quick-count { grid-column: 1; } .quick, .quick-out { border-radius: 22px; } }
+@media print { .quick, .quick-out { print-color-adjust: exact; } }
+@media (forced-colors: active) { .quick-bar { forced-color-adjust: none; } .quick-out { border: 1px solid; } }
+

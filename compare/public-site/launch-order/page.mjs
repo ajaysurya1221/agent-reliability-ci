@@ -10,7 +10,7 @@ export const description = "When a model service has a bad minute, many tasks fa
 export const imageAlt = "40 recorded rounds as pairs of bars, with bad minutes made by us. If the old version always runs first, the new one gets every bad minute, and ARCI’s default rule says stop, which is wrong. If chance decides, both versions get some, and Random Launch Order says ship, which is right.";
 const main = github + "/blob/main/", live = main + "bench/random_order/live/";
 export const result = live + "README.md";
-const recipe = main + "docs/recipes/check-change.md", statistics = main + "docs/STATISTICS_RANDOM_ORDER.md";
+const recipe = main + "docs/recipes/check-change.md", statistics = main + "docs/STATISTICS_RANDOM_ORDER.md", lean = main + "bench/random_order/lean/README.md";
 
 export const json = read("launch-order/draws.json");
 const saved = JSON.parse(json);
@@ -45,8 +45,14 @@ for (const words of ["14,880 fresh answers of a real model", "all marks were a y
   "Nearly all other campaigns had no verdict after 40 rounds.", "This explains about half of the gap.", "it met a weak spot of the rule", "The rest of the gap fits chance.", "so this is no fault in that rule",
   "no outside specialist has checked it yet", "In an easy launch, the model must pick a tool. In a hard one, it may answer without a tool, and then fewer cases pass.",
   "both sides are the same version", "one or three made-up ones, which always pass with the old version and always fail with the new one", "The two runs with real changes had large differences."]) assert(told.includes(words), "The page of the live test no longer says: " + words);
+// The same table by conditions, and the two readings with the limit 10 points away.
+const [wrong, plainWrong] = ["Random order", "Standard"].map(name => report.match(new RegExp(`^\\| ${name} \\|(?: [^|]+ \\|){2} ([\\d.]+)% `, "m"))[1]);
+const worst = Math.max(...["same", "second", "turns", "stretches", "by chance"].flatMap(name => report.match(new RegExp(`^\\| ${name} \\| ([\\d.]+)% / ([\\d.]+)% \\|`, "m")).slice(1).map(Number)));
+assert.deepEqual([wrong, plainWrong, worst], ["0.08", "2.17", 1.6]);
 const [unchanged, ...kinds] = ["same", "second", "turns", "stretches", "by chance"].map(name => +told.match(new RegExp(`\\| ${name} \\| [^|]+ \\| [\\d.]+% \\| ([\\d.]+)% \\|`))[1]);
 assert.deepEqual([unchanged, kinds], [100, [86.3, 44.9, 93.6, 54.7]]);
+const proof = read("../../bench/random_order/lean/README.md").replace(/\s+/g, " ");
+for (const words of ["they never differed: 36,001 made-up bets", "1,200 whole campaigns", "**The Python program.** The proof is about the rule written in Lean."]) assert(proof.includes(words), "The page of the proof no longer says: " + words);
 const guide = read("../../docs/recipes/check-change.md").replace(/\s+/g, " ");
 for (const words of ["ARCI does not shuffle your tasks", "`--max-rounds K` goes from 6 to 40. The default is 40, so at most 81 launches.", "so each of them takes at least 13 launches", "ARCI also refuses more than 400 tasks", "In GitHub Actions, set `rule: random-order`",
   "**A loss that stays on the same side of the margin,** in good and in bad conditions.", "**Fresh answers in every round.**", "Your command must not behave differently because a version runs first.",
@@ -99,11 +105,11 @@ ${header(route)}
 <div class="band wide">
 <div><p class="kind"><a href="/research/">Research</a>, published ${day}</p>
 <h1>${headline}</h1></div>
-<p>When a model service has a bad minute, many tasks fail at once, and the version of your agent that was just running gets the blame. With <strong>Random Launch Order</strong>, the free testing tool ARCI lets chance decide which version runs first, and its answer takes that draw into account.</p>
+<p>When a model service has a bad minute, many tasks fail at once, and the version of your agent that was just running gets the blame. With <strong>Random Launch Order</strong>, the free testing tool ARCI lets chance decide which version runs first, and its answer takes that draw into account. <strong>It promises at most 2.5% wrong answers of each kind. A live test measured ${ship}% and ${stop}%.</strong></p>
 </div>
 <figure class="order" id="order">
 <div class="who"><p id="who">Which version runs first and gets the good minute?</p>
-<div class="toggle" role="radiogroup" aria-labelledby="who"><label><input type="radio" name="first" id="always" autocomplete="off" checked>Old version always first</label><label><input type="radio" name="first" id="chance" autocomplete="off">Chance decides</label></div></div>
+<div class="toggle" role="radiogroup" aria-labelledby="who"><label><input type="radio" name="first" id="always" autocomplete="off">Old version always first</label><label><input type="radio" name="first" id="chance" autocomplete="off" checked>Chance decides</label></div></div>
 <div class="instrument">
 <div class="plot">
 ${count("Old version", "old", always.old, sides.old)}
@@ -152,9 +158,10 @@ ${bar("ARCI’s default rule", plainShip)}
 ${bar("Random Launch Order", stop)}
 ${bar("ARCI’s default rule", plainStop)}
 <p class="limit">The dashed line is the promise of Random Launch Order: at most 2.5% for each wrong answer.</p></div>
+<p>These are averages over five kinds of conditions. In the hardest kind, each wrong answer came in at most ${worst}%.</p>
 <p>The default rule is here to show that the conditions were hard. Its own promise does not cover minutes that change between two runs, so this is no fault in it.</p>
 <p><strong>Random Launch Order found the right answer less often than we had expected.</strong> With the limit 10 points away from the loss, the right answer came in ${(+right).toFixed(1)}% of the comparisons, and our forecast was 83.5%. It depends on the kind of bad minutes: from ${Math.min(...kinds)}% in the hardest kind to ${Math.max(...kinds)}% in the easiest, and ${unchanged}% if nothing changed between the runs. We looked for the reason afterwards: about half of the gap comes from tasks that passed more or less often than in the older runs behind the forecast, and one of these tasks met a weak spot of the rule. The rest fits chance. Nearly all other comparisons ended without an answer after 40 rounds.</p>
-<p>The default rule was right in ${(+plainRight).toFixed(1)}% there, and sooner. But a rule that is wrong this often at the limit is not one to rely on in such conditions.</p>
+<p>The default rule was right in ${(+plainRight).toFixed(1)}% there, and sooner. But it was also wrong more often, in ${plainWrong}% against ${wrong}%. And a rule that is wrong this often at the limit is not one to rely on in such conditions.</p>
 </div></section>
 
 <section class="detail" id="when">
@@ -172,13 +179,15 @@ ${bar("ARCI’s default rule", plainStop)}
 
 <section class="detail" id="how-sure">
 <div><h2>How sure are we?</h2></div>
-<div><p>The 2.5% has a mathematical proof, <a href="${recipe}#random-order-rule">under conditions</a> that ARCI cannot check for you. Some of them are in the list above. Also, every answer must be fresh, not from a cache, and your tests must not behave differently because a version runs first. No outside specialist has checked the proof yet.</p>
+<div><p><strong>A computer has checked the proof.</strong> The 2.5% has a mathematical proof, and the program Lean has checked it step by step. The proof is about the rule, not about our Python program. We compared the two on 36,001 bets and 1,200 whole campaigns, all made up, and they never differed. No outside specialist has checked the proof yet.</p>
+<p>It holds <a href="${recipe}#random-order-rule">under conditions</a> that ARCI cannot check for you. Some of them are in the list above. Also, every answer must be fresh, not from a cache, and your tests must not behave differently because a version runs first.</p>
 <p>The live test fits the proof, but that was one model and one project. We made the good and bad minutes ourselves, so we do not know how often real services have them, or how bad they are. We tried real changes in only two runs, both with large differences.</p>
 <p>You can check all of it:</p>
 <ul class="check">
 <li><a href="${result}">The result of the live test</a>, with all numbers and the result of each task</li>
 <li><a href="${live}PLAN.md">The plan</a>, as it was before the first call</li>
 <li><a href="${statistics}">The rule and its proof</a>, with all conditions</li>
+<li><a href="${lean}">The proof for the computer (Lean 4)</a>, and what it does not cover</li>
 <li><a href="draws.json" download>The ${draws.length} draws of the picture (JSON)</a> and <a href="${main}compare/public-site/launch-order/draws.py">the program that made them</a></li>
 </ul>
 <p>Found a mistake? <a href="${github}/issues">Tell us on GitHub</a>.</p>

@@ -8,14 +8,22 @@
 .paper-entry, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 28px; }
 :is(.paper-entry, .actions) a { margin: 0; padding-block: 12px; font-weight: 600; } :is(.paper-entry, .actions) .btn { padding: 16px 26px; }
 /* each square is one submission */
-.band svg { display: block; width: 100%; margin-top: 18px; overflow: visible; font: 600 11.5px var(--sans); fill: var(--ink); }
-.band svg rect { rx: 4px; }
+.spread svg { display: block; width: 100%; margin-top: 18px; overflow: visible; font: 600 11.5px var(--sans); fill: var(--ink); }
+.spread svg rect { rx: 4px; }
 .graph span { white-space: nowrap; }
-.band svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
-.band svg .pointer { visibility: hidden; }
+.spread svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
+.spread svg .pointer { visibility: hidden; }
 .detail p + table { margin-top: 20px; }
-.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 1.6vw, 46px); padding: 6px 0; }
-.contents a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.spread { margin: 32px 0 0; max-width: 620px; } .spread p { font-size: 16px; margin-top: 8px; color: var(--soft); }
+/* the page opens on the 51 comparisons, then lists what the studies found */
+.opening { padding-top: clamp(8px, 1vw, 20px); } .opening h2 { font-size: clamp(33px, 3.7vw, 60px); max-width: 16em; } .opening .field { margin-top: clamp(28px, 2.8vw, 48px); } .opening .field p { margin: 0; max-width: none; }
+.opening-note { margin-top: 14px; max-width: none; } .ring { display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; border: 2.5px solid #5b7180; border-radius: 50%; background: #fff; }
+.findings { margin-top: var(--gap); } .findings > h2 { font-size: clamp(33px, 3.7vw, 60px); }
+.findings ol { max-width: none; margin-top: clamp(20px, 2vw, 34px); padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
+.findings li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) 9.5em; gap: 8px clamp(24px, 3.4vw, 64px); align-items: baseline; margin: 0; padding: clamp(18px, 1.7vw, 28px) 0; border-bottom: 1px solid var(--line); }
+.findings h3 { font-size: clamp(22px, 1.9vw, 30px); font-weight: 550; letter-spacing: -.026em; line-height: 1.18; text-wrap: balance; } .findings h3 a { text-decoration-color: var(--rim); }
+.findings li p { margin: 0; max-width: 34em; } .findings li span { font-size: 16px; font-weight: 600; color: var(--soft); }
+.findings .more { margin-top: 22px; max-width: none; }
 main section[id] { scroll-margin-top: 12px; }
 
 .recording-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px clamp(32px, 6vw, 110px); align-items: end; margin-top: calc(var(--gap) * .6); }
@@ -142,6 +150,7 @@ p + h3 { margin-top: 32px; }
 @media (min-width: 1024px) and (max-width: 1439px) { .band svg { font-size: 14px; } }
 @media (max-width: 1023px) {
   .band:has(figure), .recording-head, .detail { grid-template-columns: minmax(0, 1fr); } .band:has(figure) { row-gap: 40px; }
+  .findings li { grid-template-columns: minmax(0, 1fr); }
   .detail > div:first-child { padding: 0 0 14px; }
 }
 @media (max-width: 860px) { .instrument { grid-template-columns: minmax(0, 1fr); } }
@@ -149,7 +158,6 @@ p + h3 { margin-top: 32px; }
   .reach-head { display: none; } .reach li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 14px 0; } .reach .narrow { position: static; clip-path: none; white-space: normal; } .reach-cost .narrow { margin-right: 4px; }
   .reach-track { margin: 0 3.7em 0 10px; } .reach-cost { font-size: 16px; color: var(--soft); } .launches { gap: 14px; }
   .band svg { font-size: 17px; }
-  .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   .choices button, .toggle label { flex: 1; padding: 8px 10px; } .toggle label { justify-content: center; text-align: center; font-size: 16px; line-height: 1.25; }
   .plot { padding: 20px 16px; } .graph { margin-left: 28px; font-size: 15px; height: 210px; }
   .series { flex-wrap: wrap; gap: 4px 18px; font-size: 16px; } .series b { font-size: 21px; }
@@ -165,5 +173,5 @@ p + h3 { margin-top: 32px; }
   .graph { font-size: 13px; } .graph .threshold { width: min-content; white-space: normal; font-weight: 600; line-height: 1.1; transform: translateY(-112%); }
   .scrub { flex-wrap: wrap; justify-content: space-between; } .scrub input { flex-basis: 100%; order: 1; }
 }
-@media print { .scrub, .choices, .toggle, .contents { display: none; } .instrument, .bars { print-color-adjust: exact; } .detail { display: block; } }
+@media print { .scrub, .choices, .toggle { display: none; } .instrument, .bars { print-color-adjust: exact; } .detail { display: block; } }
 @media (forced-colors: active) { .launches .no { fill: Canvas; } .reach-track s { background: Canvas; } .choices button[aria-pressed=true], .toggle label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } #marks i, #blockDot, #passDot, .bars i, .result, .reach-track, .reach-key, .launches svg, .outage-says { forced-color-adjust: none; } }

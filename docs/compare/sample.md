@@ -8,16 +8,16 @@ Both versions pass 388 of 445 attempts across 89 tasks. Eleven task scores drop,
 
 ## Cost assumptions
 
-The worksheet prices 45,000 monthly requests at ₹2 for baseline and ₹1 for candidate. Of those, 1,000 are account recovery requests. A failed recovery costs ₹70. Each other failure costs ₹10. There are no setup costs in this example.
+The worksheet prices 45,000 monthly requests at $2 for baseline and $1 for candidate. Of those, 1,000 are account recovery requests. A failed recovery costs $70. Each other failure costs $10. There are no setup costs in this example.
 
 | Per month | Baseline | Candidate |
 |---|---:|---:|
-| Requests | ₹90,000 | ₹45,000 |
-| Other failures | ₹55,000 | ₹52,000 |
-| Recovery failures | ₹28,000 | ₹70,000 |
-| Total | ₹173,000 | ₹167,000 |
+| Requests | $90,000 | $45,000 |
+| Other failures | $55,000 | $52,000 |
+| Recovery failures | $28,000 | $70,000 |
+| Total | $173,000 | $167,000 |
 
-The projected ₹6,000 saving disappears if each failed recovery costs ₹80. Regrading a single baseline recovery failure as a success would reduce baseline cost by ₹14,000 and make the candidate ₹8,000 more expensive. That is a sensitivity check. The saved grades stay unchanged.
+The projected $6,000 saving disappears if each failed recovery costs $80. Regrading a single baseline recovery failure as a success would reduce baseline cost by $14,000 and make the candidate $8,000 more expensive. That is a sensitivity check. The saved grades stay unchanged.
 
 ## Reproduce
 

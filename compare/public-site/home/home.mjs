@@ -2,8 +2,9 @@
 // drawn by ARCI's own rule (rule.js). still.json holds the finished first view, so the page reads
 // the same without JavaScript.
 import assert from "node:assert/strict";
-import {footer, github, hash, logo, maintainer, read as shared, theme} from "../shell.mjs";
+import {footer, github, hash, header, maintainer, read as shared, theme} from "../shell.mjs";
 import {dots, key as dotsKey} from "../missing.mjs";
+import {hundred, picture, wrong} from "./proof.mjs";
 import {data} from "./record.mjs";
 
 const read = file => shared("home/" + file);
@@ -50,7 +51,8 @@ export function homePage(still) {
   const counted = JSON.parse(shared("../../research/compare-check/terminal-bench.json"));
   const fill = {
     dots:dots(counted, 70), dotsKey:dotsKey(counted),
-    title, description, cardAlt, identity, start, js:script, logo, footer:footer("/"), css:theme + read("style.css"),
+    picture, usual:wrong.usual, drawn:wrong.drawn, usualDots:hundred(wrong.usual), drawnDots:hundred(wrong.drawn),
+    title, description, cardAlt, identity, start, js:script, header:header("/"), footer:footer("/"), css:theme + read("field.css") + read("style.css"),
     policy:"default-src 'none'; script-src " + [start, script].map(s => "'sha256-" + hash(s) + "'").join(" ") +
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
   };

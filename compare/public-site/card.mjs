@@ -18,7 +18,7 @@ import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const cards = {
-  home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
+  home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], touch:["home/apple-touch-icon.png", touchIcon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
   calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard],
   order:["random-launch-order.png", orderCard]
@@ -195,7 +195,13 @@ footer {justify-content:flex-start; gap:36px; font-size:25px} footer :last-child
 }
 
 const [target, draw] = cards[name];
-const [width, height] = name === "icon" ? [96, 96] : [1200, 630];
+const small = {icon:[96, 96], touch:[180, 180]}[name];
+const [width, height] = small ?? [1200, 630];
+
+// A phone cuts the corners itself, so this one fills the whole square.
+function touchIcon() {
+  return icon().replaceAll("96px", "180px").replace(' rx="15"', "");
+}
 
 const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
 try {
@@ -213,7 +219,7 @@ try {
       if (!box.width || element.closest(".stage, .skip")) continue; // the light runs past the edge on purpose
       if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName + " " + Math.round(box.right) + "×" + Math.round(box.bottom) + " " + element.textContent.trim().slice(0, 40));
     }
-  }, name === "icon");
+  }, Boolean(small));
   await page.frames(2);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));

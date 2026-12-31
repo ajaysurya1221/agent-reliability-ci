@@ -28,7 +28,7 @@ const ArciRecheck = (() => {
   function amount(micro, unit) {
     const whole = (micro / 1_000_000n).toLocaleString(unit === 'USD' ? 'en-US' : 'en-IN');
     const fraction = String(micro % 1_000_000n).padStart(6, '0').replace(/0+$/, '');
-    return (unit === 'USD' ? 'US$' : '₹') + whole + (fraction ? '.' + fraction : '');
+    return (unit === 'USD' ? '$' : '₹') + whole + (fraction ? '.' + fraction : '');
   }
 
   function costMessage(prices, unit) {
@@ -147,7 +147,7 @@ const ArciRecheck = (() => {
     if (c && c === comparison && selected.size === ids.size && [...ids].every(id => selected.has(id))) return;
     if (!c || c !== comparison) {
       for (const key of ['cost', 'budget', 'overhead']) get(key).value = get(key).defaultValue;
-      get('unit').value = 'INR';
+      get('unit').value = 'USD';
       get('rule').value = 'standard';
     }
     comparison = c;

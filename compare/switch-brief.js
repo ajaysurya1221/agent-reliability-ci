@@ -8,7 +8,7 @@ const SwitchBrief = (() => {
   function scenario(source) {
     switch (source) {
       case 'support':
-        return { unit: 'INR', current: '2', candidate: '1', rows: [
+        return { unit: 'USD', current: '2', candidate: '1', rows: [
           row('FAQ', 80000, 10, 95, 95.5),
           row('Billing', 20000, 500, 95, 93),
         ] };
@@ -23,12 +23,12 @@ const SwitchBrief = (() => {
           row('Refactors', 5000, 8, 91, 90.5),
         ] };
       case 'terminal':
-        return { unit: 'INR', current: '2', candidate: '1', rows: [
+        return { unit: 'USD', current: '2', candidate: '1', rows: [
           row('Other tasks', 44000, 10),
           row('Account recovery', 1000, 70, '', '', true),
         ] };
       default:
-        return { unit: 'INR', current: '', candidate: '', rows: [row('Group 1')] };
+        return { unit: 'USD', current: '', candidate: '', rows: [row('Group 1')] };
     }
   }
 

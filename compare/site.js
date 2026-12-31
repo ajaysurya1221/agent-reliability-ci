@@ -4,13 +4,13 @@ const SwitchSite = (() => {
   const $ = key => document.getElementById(key);
   const set = (key, value) => { $(key).textContent = value; };
   const {number, money} = SwitchBrief;
-  const rupees = value => money("INR", value);
+  const dollars = value => money("USD", value);
   const read = () => Object.fromEntries(["volume","current","candidate","failure","unit"]
     .map(key => [key, $("q-" + key).value]));
 
   function scenario(t) {
-    // Both systems run 80k calls at ₹1 and 20k at ₹2.
-    // Their ₹1.20 blended price is used for whole-system totals only.
+    // Both systems run 80k calls at $1 and 20k at $2.
+    // Their $1.20 blended price is used for whole-system totals only.
     return SwitchMath.compute({current: "2", candidate: "1.20", groups: [
       {volume:80000, trials:80000, oldPass:76000, newPass:76400+t, failure:10, critical:false},
       {volume:20000, trials:20000, oldPass:19000, newPass:19000-t, failure:500, critical:false},
@@ -21,16 +21,16 @@ const SwitchSite = (() => {
     const s = scenario(t);
     set("systemB", t === 200 ? "System B" : "Your scenario");
     set("shift", t);
-    set("totalB", rupees(s.newTotal));
-    set("delta", rupees(s.newTotal - scenario(0).newTotal));
-    set("saving", rupees(s.net));
+    set("totalB", dollars(s.newTotal));
+    set("delta", dollars(s.newTotal - scenario(0).newTotal));
+    set("saving", dollars(s.net));
     $("saving").classList.toggle("loss", s.net < 0);
     const faq = 3600 - t, bills = 1000 + t;
     $("faqBar").style.width = faq * 10 / 8000 + "%";
     $("billBar").style.width = bills * 500 / 8000 + "%";
     $("mix").setAttribute("aria-valuetext", t + " additional billing failures, " + t + " fewer FAQ failures");
-    set("mixMath", `₹120,000 + ${number(faq)} × ₹10 + ${number(bills)} × ₹500 = ${rupees(s.newTotal)}. Moving 172 failures is enough to make this option cost more than today. Each move adds ₹500 − ₹10 = ₹490.`);
-    set("mixStress", `If the two recovery prices vary independently by ±50%, monthly savings range from ${rupees(s.lowNet)} to ${rupees(s.highNet)}. In this stress test a loss becomes possible at 111 moves.`);
+    set("mixMath", `$120,000 + ${number(faq)} × $10 + ${number(bills)} × $500 = ${dollars(s.newTotal)}. Moving 172 failures is enough to make this option cost more than today. Each move adds $500 − $10 = $490.`);
+    set("mixStress", `If the two recovery prices vary independently by ±50%, monthly savings range from ${dollars(s.lowNet)} to ${dollars(s.highNet)}. In this stress test a loss becomes possible at 111 moves.`);
   }
 
   function estimate() {

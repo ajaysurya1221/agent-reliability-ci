@@ -14,12 +14,12 @@
   --coral: #ff857b;
   --pale-ship: #def4ed;
   --pale-stop: #ffe6e2;
-  --edge: clamp(20px, 4.4vw, 96px);
+  --edge: max(clamp(20px, 4.4vw, 96px), 50vw - 860px);   /* on a very wide screen the page stays in the middle */
   --gap: clamp(64px, 7.6vw, 132px);   /* between sections */
   --round: 28px;
   --sans: "Red Hat Display", "Arial as Red Hat", "Avenir Next", Montserrat, "Segoe UI", sans-serif;
   --mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  color-scheme: light;
+  color-scheme: only light;     /* a browser that darkens pages by itself would wash out the drawings */
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -32,8 +32,8 @@ h3 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; line-height: 1.
 p, li { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2.5px solid var(--ring, var(--ink)); outline-offset: 3px; border-radius: 6px; }
+button { cursor: pointer; overflow-wrap: normal; }
+:focus-visible { outline: 2.5px solid var(--ring, var(--ink)); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 10px; z-index: 9; background: #fff; padding: 8px 14px; }
@@ -54,13 +54,12 @@ button { cursor: pointer; }
 .btn { display: inline-block; background: var(--ink); color: #fff; font-weight: 650; line-height: 1.25; padding: 17px 28px; border: 0; border-radius: 99px; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #17485f; }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
-.btn:focus-visible { border-radius: 99px; }
 .txt { text-align: left; font-weight: 600; font-size: 17px; line-height: 1.3; background: none; border: 0; padding: 12px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
 .txt:hover { text-decoration-thickness: 2px; }
 
 /* the heading of every page but the home page: the open beam, with its rounds, before any answer */
 main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 470px); }
-.band { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px clamp(32px, 6vw, 110px); align-items: end; margin-inline: calc(-1 * var(--edge)); padding: clamp(30px, 5vw, 84px) var(--edge) clamp(44px, 5.4vw, 92px); }
+.band { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px clamp(32px, 6vw, 110px); align-items: start; margin-inline: calc(-1 * var(--edge)); padding: clamp(30px, 5vw, 84px) var(--edge) clamp(44px, 5.4vw, 92px); }
 .band::before { content: ""; position: absolute; z-index: -1; inset: -90px 0 0; pointer-events: none; --x: 36vw; --y: 62%; --r: 1vw;
   background:
     radial-gradient(circle at var(--x) var(--y), #1a5a7a00 calc(21 * var(--r)), #1a5a7a17 calc(28 * var(--r)), #ffffff00 calc(28.07 * var(--r)), #1a5a7a00 calc(34 * var(--r)), #1a5a7a14 calc(39.6 * var(--r)), #ffffff00 calc(39.67 * var(--r)), #1a5a7a00 calc(44 * var(--r)), #1a5a7a12 calc(48.5 * var(--r)), #ffffff00 calc(48.57 * var(--r)), #1a5a7a00 calc(52 * var(--r)), #1a5a7a10 calc(56 * var(--r)), #ffffff00 calc(56.07 * var(--r)), #1a5a7a00 calc(59 * var(--r)), #1a5a7a0e calc(62.6 * var(--r)), #ffffff00 calc(62.67 * var(--r))),
@@ -92,11 +91,13 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 }
 @media (max-width: 699px) {
   body { font-size: 17px; }
-  .foot { grid-template-columns: 1fr; }
+  .foot { gap: 34px 24px; padding-block: 48px; }
+  .foot li a { padding: 10px 0; }
   .top.inner { flex-wrap: wrap; padding: 16px var(--edge) 4px; gap: 4px 16px; }
   .top.inner :is(nav, ul) { width: 100%; }
   .top.inner ul { justify-content: space-between; gap: 8px; }
-  .top.inner li:first-child { display: none; } /* five links fill the line. The footer has the sixth. */
+  .top.inner li a { padding: 10px 0; }
+  .top.inner li:first-child { position: absolute; right: var(--edge); top: 14px; } /* five links fill the line, so the first one stands beside the logo */
 }
 @media (max-width: 359px) { .top.inner ul { font-size: 15px; gap: 4px; } }
 @media (prefers-reduced-motion: reduce) {

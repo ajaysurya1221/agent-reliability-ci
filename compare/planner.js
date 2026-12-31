@@ -10,7 +10,6 @@ const ArciPlan = (() => {
     target: [80, 90, 95],
   };
   const gridCaps = '3,5,10,20,30';
-  const rate = 92.7024; // INR per US dollar, FBIL, 11 December 2026.
   const unit = 1_000_000;
 
   function integer(input) {
@@ -94,7 +93,7 @@ const ArciPlan = (() => {
     if (old === null || next === null || !volume || loss === null || loss > unit) {
       return { error: 'Enter nonnegative prices, a positive whole monthly volume and a drop in points.' };
     }
-    if (!failure) return { error: 'A credible extra cost per failure above ₹0 is needed for break-even.' };
+    if (!failure) return { error: 'A credible extra cost per failure above $0 is needed for break-even.' };
     const saving = old - next;
     const gross = saving * volume / unit;
     // Subtract in fixed point so a loss at break-even produces exactly zero.
@@ -121,12 +120,10 @@ const ArciPlan = (() => {
     return { runs: runsAt(largest), cost: Number(costAt(largest)) / unit, largest, affordable };
   }
 
-  const amount = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
-  const dollars = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   function money(value) {
     const n = Math.abs(value);
-    const rounded = (x, format) => x > 0 && x < .01 ? '<0.01' : format.format(x);
-    return '₹' + rounded(n, amount) + ' / US$' + rounded(n / rate, dollars);
+    return '$' + (n > 0 && n < .01 ? '<0.01' : plain.format(n));
   }
 
   const get = id => document.getElementById('plan-' + id);
@@ -211,7 +208,7 @@ const ArciPlan = (() => {
       affordable === 0 ? 'No listed cap fits the budget.' :
       'The largest listed cap within budget is ' + affordable + (affordable === 1 ? ' round.' : ' rounds.');
     spend.textContent = limit + ' At the ' + largest + '-round cap, ' +
-      amount.format(runs) + ' task runs × your price = ' + money(cost) + '.';
+      plain.format(runs) + ' task runs × your price = ' + money(cost) + '.';
   }
 
   function render() {

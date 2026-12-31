@@ -21,7 +21,7 @@ Use the separate synthetic support example for repeated trials, cost estimates a
 
 ## ARCI Switch
 
-**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arcievals.com/switch/) and select **Synthetic support example**. The worksheet uses all five rounds. Task grades, traffic, prices and requirements are fictional. The candidate would save ₹6,000 per month under these assumptions but failed every account recovery attempt. [Read the one-page memo](https://arcievals.com/compare/#memo).
+**Reproduce the [sample assessment](../docs/compare/sample.md).** Open [Switch](https://arcievals.com/switch/) and select **Synthetic support example**. The worksheet uses all five rounds. Task grades, traffic, prices and requirements are fictional. The candidate would save $6,000 per month under these assumptions but failed every account recovery attempt. [Read the one-page memo](https://arcievals.com/compare/#memo).
 
 **Use your data.** After opening two [normalized JSONL files](#local-input-and-exports), choose **Switch**. A missing or errored pair blocks the estimate. Enter prices in one currency, monthly production volume and the extra cost of handling one failure. Add groups for different costs, then assign tasks by name. Empty groups need tasks or removal. You can also enter rates or success counts manually. Resetting or switching examples discards worksheet edits.
 
@@ -34,8 +34,8 @@ Switch supports 1–20 nonempty groups with up to a billion monthly requests eac
 ### Other cost examples
 
 - The [quick calculation](https://arcievals.com/compare/#quick) assumes one recovery price. The first loss occurs strictly beyond break-even.
-- The [₹98,000 routing example](https://arcievals.com/compare/#experiment) compares two fictional support systems. Each spends ₹120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × (₹500 − ₹10). Against today's total of ₹740,000, system A saves ₹84,000 and B loses ₹14,000.
-- The **Support inbox** worksheet models a different, full replacement. Both versions resolve 95% of requests. The candidate saves ₹100,000 on inference and ₹4,000 on FAQ failures, but 400 extra billing failures cost ₹200,000. Net monthly cost rises by ₹96,000.
+- The [$98,000 routing example](https://arcievals.com/compare/#experiment) compares two fictional support systems. Each spends $120,000 on AI and resolves 95,400 of 100,000 requests. Moving 200 failures from FAQs to billing adds 200 × ($500 − $10). Against today's total of $740,000, system A saves $84,000 and B loses $14,000.
+- The **Support inbox** worksheet models a different, full replacement. Both versions resolve 95% of requests. The candidate saves $100,000 on inference and $4,000 on FAQ failures, but 400 extra billing failures cost $200,000. Net monthly cost rises by $96,000.
 
 <details>
 <summary>How the routing example keeps the overall score fixed</summary>

@@ -48,6 +48,12 @@ in the copy and the recording disagree. [rule.js](home/rule.js) is ARCI's defaul
 page draws the line, answers for other limits and forecasts a test of your size with it.
 [scene.js](home/scene.js) paints the light with WebGL and the page falls back to CSS gradients.
 
+[proof.mjs](home/proof.mjs) draws the 51 dots and the two fields of 100 dots right after the first view.
+Their places and numbers come from
+[TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
+[record of the live test](../../bench/random_order/live/README.md). The build stops when a sentence on the
+page no longer fits those files.
+
 The finished first view is part of the page, so it reads the same without JavaScript. After a change to
 the page, its scripts or the recording, write it again:
 

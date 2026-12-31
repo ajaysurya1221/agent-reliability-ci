@@ -32,7 +32,7 @@ const link = (href, text, tools, extra = "") => `<a href="${href}"` +
 
 export function header(path) {
   const tools = Object.hasOwn(views, path);
-  const items = [["/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
+  const items = [[path === "/" ? "#setup" : "/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
   const here = path.startsWith("/research/") || path.startsWith("/evidence/") ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
   return `<header class="top inner">
   ${link("/", logo, tools, ' class="brand"')}
@@ -60,24 +60,20 @@ const columns = [
     ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/missing-grades/", "When missing grades undo a win"],
     ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
-    ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"],
-    ["/evidence/low-disagreement/", "When two versions rarely differ"]
+    ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"]
   ]],
   ["The project", [
-    ["/", "Home"], [github, "GitHub"], ["https://pypi.org/project/agent-reliability-ci/", "PyPI"],
+    ["/", "Home"], [github, "GitHub"], ["https://pypi.org/project/agent-reliability-ci/", "PyPI"], ["/security/", "Security and privacy"],
     [github + "/blob/main/LICENSE", "Apache-2.0 licence"]
   ]]
 ];
 const coffee = "https://buymeacoffee.com/ajaysuryasenthilrajan";
-// The paper names its maintainer without a profile link.
 export function footer(path) {
   const tools = Object.hasOwn(views, path);
-  const name = path === "/research/agent-evaluation-audit/" ? maintainer.name :
-    `<a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a>`;
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
     <p class="by">ARCI is a free, open source tool. It tests whether a change made your AI agent worse.</p>
-    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
+    <p class="by">Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a><br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}
