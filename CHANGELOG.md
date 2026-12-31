@@ -42,9 +42,11 @@
   time, and 143 for SIGTERM. The verdict that is already in `verdict.txt` stays. The same fix covers
   `arci check-change --resume` with its output in a pipe that the same Ctrl-C closed.
 - **Fix:** `arci change-report DIR --markdown /dev/null`, run as root, replaced the device `/dev/null` with
-  a plain file, for every program on that computer. In CI containers, commands often run as root. Now
-  `--markdown` and `--json` refuse everything that is not a normal file, with exit code 3. If you ran such a
-  command, look at `ls -l /dev/null`: the line must start with `c`.
+  a plain file, for every program on that computer. `/dev/stdout` had the same fault. In CI containers,
+  commands often run as root. Now `--markdown` and `--json` refuse everything that is not a normal file, and
+  everything directly in `/dev`, with exit code 3. If you ran such a command, look at
+  `ls -l /dev/null /dev/stdout`: the lines must start with `c` and `l`. To print the report, leave out both
+  options.
 - **The proof of Random Launch Order is checked by a computer:** [a Lean 4
   proof](bench/random_order/lean/README.md) of the 2.5% limit of `arci check-change --rule random-order`,
   for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as

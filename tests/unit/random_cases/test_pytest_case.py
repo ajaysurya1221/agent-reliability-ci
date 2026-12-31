@@ -267,6 +267,7 @@ def test_a_container_without_the_plugin_has_no_list(
     assert check(suite.parent / "campaign", command, "--plan-only") == 0
     text = capsys.readouterr().out
     assert "ARCI has no list of the tests from both commands." in text
+    assert "with -x or --maxfail, the first run can stop early" in text
     assert "plan: 2 tasks" in text
 
 

@@ -65,8 +65,10 @@ The rule with case history was chosen with the answers of the study, so its numb
 PASS in 1.58% of the campaigns and BLOCK in 1.67% on average. In all 12,600 made-up campaigns of this kind,
 with and without good and bad moments, it said PASS in 1.93% and BLOCK in 1.71%. The highest share of one
 wrong verdict in a single setting was 6.00%, and with 10 old results it was 9.00%, which are 9 of 100
-campaigns. There are 252 such shares, each from 100 campaigns, so a number over 2.5% can come by chance. If
-the bad stretches were long and strong, the rule often took them for an outage and ended in ERROR.
+campaigns. There are 252 such shares, each from 100 campaigns, so a number over 2.5% can come by chance. We
+played the setting with the 9.00% again, in 9,600 campaigns with new random numbers. Then it was 2.34% for
+PASS and 1.98% for BLOCK. If the bad stretches were long and strong, the rule often took them for an outage
+and ended in ERROR.
 
 **Good and bad moments** move all tasks of a launch with the older rules, and one run with the new one. So
 these numbers do not compare the rules on equal terms. In half of the campaigns nothing had changed, so PASS

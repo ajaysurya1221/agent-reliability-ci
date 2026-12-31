@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import time
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping, Sequence
@@ -140,6 +141,7 @@ def _ignored(side: str, count: int, seconds: float | None = None) -> str:
             if seconds < _CHECK_SECONDS
             else f"This rule needs a command that starts within {seconds:.0f} seconds."
         )
+    left = "" if seconds is not None else " Or it left the result of an earlier run in place."
     found = (
         f"still ran after {seconds:.0f} seconds"
         if seconds is not None
@@ -150,7 +152,7 @@ def _ignored(side: str, count: int, seconds: float | None = None) -> str:
         f"only the task that the environment variable {CASE} names, and all tasks if there is no "
         "such variable. With pytest and --format junit this works by itself, but the variables "
         f"{CASE}, PYTEST_PLUGINS and PYTHONPATH must reach pytest. docker run, tox, ssh, sudo and "
-        f"env -i do not pass them on by themselves.{slow}"
+        f"env -i do not pass them on by themselves.{slow}{left}"
     )
 
 
@@ -214,11 +216,12 @@ class CaseCourse:
             if campaign.tracker:
                 campaign.tracker.start()
             self._check_commands(campaign, fmt, emit)
+            _plain_files(campaign.root / "check")
             emit("Set-up check: no task ran when ARCI asked both commands for one that is unknown.")
             found = self._discover(campaign)
             rule = self._register(campaign, emit, found, margin, old_files)
             log = CaseLog(CaseCampaign(rule), fmt, Copies())
-            _plain_files(campaign.root / "check", campaign.root / "discovery")
+            _plain_files(campaign.root / "discovery")
             first = campaign.captures[0].path
             log.copies.add(first.read_bytes(), fmt, f"discovery/{first.name}")
             self._plan(campaign, emit, rule, baseline, candidate)
@@ -287,7 +290,8 @@ class CaseCourse:
         if any(not (folder / f"{arm}.tasks.json").is_file() for arm in ARMS):
             emit(
                 "ARCI has no list of the tests from both commands. So a test that one version does "
-                "not have shows only when it is drawn, and then its pair is lost."
+                "not have shows only when it is drawn, and then its pair is lost. Check that the "
+                "plan has all your tests: with -x or --maxfail, the first run can stop early."
             )
 
     def _run(
@@ -584,16 +588,34 @@ def _still_there(capture: CapturedResult) -> None:
 
 
 def _plain_files(*folders: Path) -> None:
-    """The manifest lists every file at the end, and it takes no links, pipes or sockets."""
-    for folder in folders:
-        for place, names, files in os.walk(folder):
-            for name in [*names, *files]:
-                path = Path(place, name)
-                if path.is_symlink() or not (path.is_file() or path.is_dir()):
-                    raise ValueError(
-                        f"{path} is a link or another special file. A command may leave only "
-                        "normal files and folders in its output folder"
-                    )
+    """The manifest reads every file at the end. What it refuses is found here, after its pair."""
+
+    def fail(exc: OSError) -> None:
+        raise exc
+
+    try:
+        for folder in folders:
+            for place, names, files in os.walk(folder, onerror=fail):
+                for name in [*names, *files]:
+                    path = Path(place, name)
+                    mode = path.lstat().st_mode
+                    if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+                        raise ValueError(
+                            f"{path} is a link or another special file. A command may leave only "
+                            "normal files and folders in its output folder"
+                        )
+                    if "\\" in name:
+                        raise ValueError(
+                            f"{path} has a backslash in its name. ARCI cannot list such a file. "
+                            f"{CASE} can hold a backslash, so do not use it as a file name as it is"
+                        )
+                    if stat.S_ISREG(mode):
+                        path.open("rb").close()
+    except OSError as exc:
+        raise ValueError(
+            f"ARCI cannot read {exc.filename}: {exc.strerror}. It must be able to read all that a "
+            "command leaves in its output folder. With docker run, the option --user helps"
+        ) from exc
 
 
 def _capture(path: Path) -> tuple[bytes, CapturedResult] | None:

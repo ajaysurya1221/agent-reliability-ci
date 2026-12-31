@@ -33,6 +33,8 @@ def main() -> int:
     if not number:  # the set-up check, and the first run
         if mode == ("slow-first" if asked is None else "slow-check"):
             time.sleep(30)
+        elif mode == "links-at-once" and asked is not None:
+            os.symlink(out, os.path.join(folder, f"latest-{version}.log"))
         elif mode == "bad-name" and asked is None:
             names[0] = "task-00\0x\\y"
     started = time.monotonic()
@@ -72,12 +74,18 @@ def main() -> int:
                 os.remove(os.path.join(folder, name))
         elif mode == "links" and number == 2:
             os.symlink(out, os.path.join(folder, f"latest-{version}.log"))
+        elif mode == "backslash" and number == 2:
+            open(os.path.join(folder, "log-\\xe9.txt"), "w").close()
         elif mode == "crash-then-other" and number > 1:
             if number == 2:
                 return 7
             rows = [("task-00", "pass"), ("task-01", "pass")]
         elif mode == "container" and number > 1:
             signal.signal(signal.SIGTERM, stop)
+            open(f"{out}.runs", "w").close()
+            time.sleep(30)
+        elif mode == "stubborn" and number > 1:
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
             open(f"{out}.runs", "w").close()
             time.sleep(30)
     if mode == "left-out" and asked is None:

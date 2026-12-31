@@ -2051,6 +2051,12 @@ def _report_and_text(
     )
 
 
+def _is_special(path: Path) -> bool:
+    """The report takes the place of the entry. For root this would replace /dev/null, or the link
+    /dev/stdout, which can lead to a normal file."""
+    return (path.exists() and not path.is_file()) or path.parent.resolve() == Path("/dev")
+
+
 def change_report(
     campaign: Path, markdown_path: Path | None, json_path: Path | None, *, redact_task_ids: bool
 ) -> int:
@@ -2070,8 +2076,7 @@ def change_report(
             return Path(os.path.abspath(path)).is_relative_to(Path(os.path.abspath(campaign)))
 
         for option, path in (("--markdown", markdown_path), ("--json", json_path)):
-            # The report takes the place of the entry. For root this would replace /dev/null.
-            if path and path.exists() and not path.is_symlink() and not path.is_file():
+            if path and _is_special(path):
                 print(f"change-report: {option} needs a normal file: {path}", file=sys.stderr)
                 return 3
         if any(inside_campaign(p) for p in paths):

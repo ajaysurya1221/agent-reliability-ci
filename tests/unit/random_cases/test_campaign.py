@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from arci.case_campaign import CaseCourse
+from arci.case_campaign import CaseCourse, _plain_files  # pyright: ignore[reportPrivateUsage]
 from arci.case_replay import load_random_cases
 from arci.cli import main
 
@@ -195,7 +195,7 @@ def test_all_pairs_used_is_inconclusive(tmp_path: Path, capsys: pytest.CaptureFi
         ("crash", ["The first pair gave no usable result", "exit 7", "pairs/00001/"]),
         ("empty", ["The first pair gave no usable result", "unreadable result file"]),
         ("no-file", ["The first pair gave no usable result", "no result file"]),
-        ("other", ["pairs/00003/", "although ARCI asked for one task"]),
+        ("other", ["pairs/00003/", "although ARCI asked for one task", "an earlier run in place"]),
         ("outage", ["An outage would look like two versions that never differ"]),
         ("crash-then-other", ["  pairs/00002/baseline: exit 7", "pairs/00003/", "one task"]),
         ("left-out", ["2 of 12 tasks had no pass and no fail in the first run: task-00, task-01"]),
@@ -239,6 +239,7 @@ def test_a_changed_log_ends_in_an_error(tmp_path: Path, capsys: pytest.CaptureFi
     [
         ("deletes", "a later command removed or replaced the result file"),
         ("links", "latest-old.log is a link or another special file"),
+        ("backslash", "\\xe9.txt has a backslash in its name"),
     ],
 )
 def test_what_spoils_the_folder_is_found_at_once(
@@ -251,6 +252,40 @@ def test_what_spoils_the_folder_is_found_at_once(
     assert reason in text
     assert "pairs/00002/" in text
     assert sorted(path.name for path in (out / "pairs").iterdir()) == ["00001", "00002"]
+
+
+def test_a_link_from_the_set_up_check_is_found_before_the_first_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", mode="links-at-once")) == 3
+    assert "latest-old.log is a link or another special file" in capsys.readouterr().out
+    assert not (out / "discovery").exists()
+
+
+@pytest.mark.parametrize("kind", ["file", "folder"])
+def test_what_arci_cannot_read_is_found_at_once(
+    kind: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such as files of root from a container. Root may read all, so the refusal is made up."""
+    locked = tmp_path / "pair" / "private"
+    locked.mkdir(parents=True)
+    if kind == "file":
+        locked = locked / "key"
+        locked.touch()
+    _plain_files(tmp_path / "pair")
+    name = "open" if kind == "file" else "scandir"
+    place = Path if kind == "file" else os
+    real = getattr(place, name)
+
+    def refuse(path: Any, *more: Any) -> Any:
+        if Path(path) == locked:
+            raise PermissionError(13, "Permission denied", str(path))
+        return real(path, *more)
+
+    monkeypatch.setattr(place, name, refuse)
+    with pytest.raises(ValueError, match=f"cannot read {locked}: Permission denied.*--user"):
+        _plain_files(tmp_path / "pair")
 
 
 @pytest.mark.parametrize(
@@ -344,28 +379,72 @@ def test_ctrl_c_stops_every_command(tmp_path: Path) -> None:
     assert main(["change-report", str(out)]) == 3
 
 
-def test_ctrl_c_gives_a_container_time_to_stop(tmp_path: Path) -> None:
-    out = tmp_path / "campaign"
-    args = arguments(out, "old", "--pairs-at-once", "3", mode="container")
+def three_run(out: Path, args: list[str]) -> subprocess.Popen[str]:
+    """A campaign in which three commands of the second group run."""
     # Two pairs with one task would run after each other. This seed draws three tasks.
     code = (
         "import sys\nimport arci.change_random_cases as rule\nfrom arci.cli import main\n"
         "rule.secrets.token_hex = lambda size: '05' * size\nsys.exit(main(sys.argv[1:]))\n"
     )
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     process = subprocess.Popen(
-        [sys.executable, "-c", code, *args], stdout=subprocess.PIPE, text=True, env=env
+        [sys.executable, "-c", code, *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
     )
     deadline = time.monotonic() + 30
     while len(list(out.glob("pairs/*/*.runs"))) < 3:
         assert time.monotonic() < deadline
         time.sleep(0.05)
+    return process
+
+
+def behind_a_shell(args: list[str]) -> list[str]:
+    """The shell ends at once after a SIGTERM, and what it has started goes on."""
+    return [f"sh -c {shlex.quote(a + '; exit $?')}" if a.endswith("{out}") else a for a in args]
+
+
+@pytest.mark.parametrize("shell", [False, True])
+def test_ctrl_c_gives_a_container_time_to_stop(shell: bool, tmp_path: Path) -> None:
+    out = tmp_path / "campaign"
+    args = arguments(out, "old", "--pairs-at-once", "3", mode="container")
+    process = three_run(out, behind_a_shell(args) if shell else args)
     process.send_signal(signal.SIGINT)
     text, _ = process.communicate(timeout=30)
     assert process.returncode == 130
     assert len(list(out.glob("pairs/*/*.stopped"))) == 3
     # Three before the pairs, two in the first pair and three that ran. The other three never began.
     assert '"launches": 8' in text
+
+
+def test_a_time_limit_gives_a_container_behind_a_shell_time_to_stop(tmp_path: Path) -> None:
+    out = tmp_path / "campaign"
+    args = arguments(out, "old", "--timeout-seconds", "1", mode="container")
+    assert main(behind_a_shell(args)) == 3  # three lost pairs in a row
+    ran = len(list(out.glob("pairs/*/*.runs")))
+    assert ran == len(list(out.glob("pairs/*/*.stopped"))) == 6
+
+
+def test_a_second_signal_ends_the_wait(tmp_path: Path) -> None:
+    """A CI service kills ARCI soon after it. Then these commands would go on without ARCI."""
+    out = tmp_path / "campaign"
+    process = three_run(out, arguments(out, "old", "--pairs-at-once", "3", mode="stubborn"))
+    process.send_signal(signal.SIGINT)
+    assert process.stderr
+    line = process.stderr.readline()
+    assert line == (
+        "arci check-change: waiting up to 10 seconds until the running commands have stopped. "
+        "Ctrl-C ends the wait.\n"
+    )
+    process.send_signal(signal.SIGTERM)
+    begun = time.monotonic()
+    process.communicate(timeout=30)
+    assert time.monotonic() - begun < 6
+    assert process.returncode == 130
+    assert (out / "manifest.json").is_file()
+    found = subprocess.run(["ps", "-wweo", "args"], capture_output=True, text=True, check=True)
+    assert not [line for line in found.stdout.splitlines() if str(out) in line]
 
 
 # --- refused before anything runs

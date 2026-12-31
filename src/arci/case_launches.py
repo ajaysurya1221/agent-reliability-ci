@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
@@ -20,13 +21,16 @@ from arci.change import (
     LaunchCancellation,
     LaunchCancelled,
     confirm_group_stopped,
+    group_has_live_member,
     leader_exited,
     signal_group,
+    silence_broken_pipe,
 )
 from arci.suite_schedule import Arm
 
 GRACE = 10.0  # seconds from SIGTERM to SIGKILL, so that docker run can stop its container
 _POLL = 0.01
+_QUIET = 1.0  # seconds after which a wait is explained
 
 
 @dataclass(frozen=True)
@@ -55,9 +59,11 @@ class _Child:
 
     def due(self) -> bool:
         """Whether it can be cleaned up: it has ended, or it had its time and did not stop."""
+        waits = time.monotonic() < self.deadline
         if leader_exited(self.process.pid, 0):
-            return True
-        if time.monotonic() < self.deadline:
+            # A shell ends at once after SIGTERM, but docker run below it needs its time.
+            return not (self.timed_out and waits and group_has_live_member(self.process.pid))
+        if waits:
             return False
         if self.timed_out:
             return True
@@ -89,20 +95,41 @@ def _start(launch: Launch) -> subprocess.Popen[bytes]:
         )
 
 
-def _ask_to_stop(live: Sequence[_Child]) -> None:
-    """Give commands that still run the time to stop what they have started, such as a container."""
+def _ask_to_stop(live: Sequence[_Child], cancellation: LaunchCancellation) -> None:
+    """Give commands that still run the time to stop what they have started, such as a container.
+
+    A signal ends this wait at once. A CI service sends a second one before it kills ARCI itself.
+    """
+    received = cancellation.received
     for child in live:
         if not child.timed_out:  # those have had this time
             with suppress(ProcessLookupError, PermissionError):
                 os.killpg(child.process.pid, signal.SIGTERM)
-    deadline = time.monotonic() + GRACE
-    while time.monotonic() < deadline and any(not _ended(child) for child in live):
+    begun, told = time.monotonic(), False
+    while (waited := time.monotonic() - begun) < GRACE and cancellation.received == received:
+        if all(_ended(child) for child in live):
+            return
+        if waited > _QUIET and not told:
+            told = True
+            _explain()
         time.sleep(_POLL)
 
 
-def _ended(child: _Child) -> bool:
+def _explain() -> None:
+    text = (
+        f"arci check-change: waiting up to {GRACE:.0f} seconds until the running commands have "
+        "stopped. Ctrl-C ends the wait."
+    )
     try:
-        return leader_exited(child.process.pid, 0)
+        print(text, file=sys.stderr, flush=True)
+    except OSError:
+        silence_broken_pipe(sys.stderr)
+
+
+def _ended(child: _Child) -> bool:
+    """Whether the command and all that it started in its process group have ended."""
+    try:
+        return leader_exited(child.process.pid, 0) and not group_has_live_member(child.process.pid)
     except ChildProcessError:
         return True
 
@@ -163,9 +190,12 @@ def run_group(
             if live:
                 time.sleep(_POLL)
     finally:
-        _ask_to_stop(live)
-        # Signal all of them before waiting for any.
         problems: list[Exception] = []
+        try:
+            _ask_to_stop(live, cancellation)
+        except OSError as exc:  # whatever it is, no command may go on
+            problems.append(exc)
+        # Signal all of them before waiting for any.
         for child in live:
             try:
                 signal_group(child.process)

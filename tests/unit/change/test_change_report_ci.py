@@ -205,6 +205,31 @@ def test_the_null_device_is_refused(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "--markdown needs a normal file" in capsys.readouterr().err
 
 
+def test_a_link_to_the_output_is_refused_and_stays(
+    same: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """/dev/stdout is such a link. The report would take its place, and nobody would see it."""
+    reader, writer = os.pipe()
+    link = tmp_path / "stdout"
+    link.symlink_to(f"/dev/fd/{writer}")
+    try:
+        assert main(["change-report", str(same), "--markdown", str(link)]) == 3
+    finally:
+        os.close(reader)
+        os.close(writer)
+    assert "--markdown needs a normal file" in capsys.readouterr().err
+    assert link.is_symlink()
+
+
+def test_a_name_in_dev_is_refused_also_if_it_leads_to_a_file(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Here stdout is a file. The empty campaign folder would stop a report too, so this is safe."""
+    assert Path("/dev/stdout").is_file()
+    assert main(["change-report", str(tmp_path), "--json", "/dev/stdout"]) == 3
+    assert "--json needs a normal file: /dev/stdout" in capfd.readouterr().err
+
+
 def test_a_file_and_a_link_are_replaced(same: Path, tmp_path: Path) -> None:
     target = tmp_path / "target.md"
     target.write_text("old")

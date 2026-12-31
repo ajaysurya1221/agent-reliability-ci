@@ -2029,8 +2029,8 @@ it. We have not run the lines for docker and tox.
   ```
 
   `exec` and `--init` let the container end when ARCI stops a run, after a time limit or after Ctrl-C. ARCI
-  gives it 10 seconds for that. Look with `docker ps` afterwards, because a container that does not listen
-  goes on.
+  gives it 10 seconds for that. A second Ctrl-C ends this wait. Look with `docker ps` afterwards, because a
+  container that does not listen goes on.
 
   ARCI's plugin is not in the container. So put the code that picks the test in a file `conftest.py`, in the
   folder where you start pytest. It does nothing without the variable, and it does not disturb ARCI's own

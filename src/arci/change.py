@@ -180,6 +180,7 @@ class _Cancelled(Exception):
 @dataclass
 class _Cancellation:
     signum: int = 0
+    received: int = 0  # all signals, also those after the first one
     launch_active: bool = False
     spawned: bool = False  # a command was started, whatever became of it
     terminals: tuple[int, ...] = ()  # those of stdout and stderr that are one
@@ -187,6 +188,7 @@ class _Cancellation:
     def request(self, signum: int, frame: FrameType | None) -> None:
         if signum == signal.SIGHUP:
             self._hang_up()
+        self.received += 1
         if not self.signum:
             self.signum = signum
             # During spawn and cleanup, leave ownership of the group with _execute.
@@ -308,7 +310,7 @@ def _exited(pid: int, timeout: float, cancellation: _Cancellation | None = None)
     return True
 
 
-def _linux_group_has_live_member(pgid: int) -> bool:
+def _linux_group_has_live_member(pgid: int, *, skip_hidden: bool = False) -> bool:
     # An orphan's new parent may never reap it. Such a member cannot run or write.
     for entry in Path("/proc").iterdir():
         if entry.name.isdecimal():
@@ -316,9 +318,30 @@ def _linux_group_has_live_member(pgid: int) -> bool:
                 fields = (entry / "stat").read_bytes().rsplit(b")", 1)[1].split()
             except (FileNotFoundError, ProcessLookupError):
                 continue
+            except PermissionError:  # /proc with hidepid=1 hides the programs of other users
+                if skip_hidden:
+                    continue
+                raise
             if int(fields[2]) == pgid and fields[0] not in (b"Z", b"X"):
                 return True
     return False
+
+
+def group_has_live_member(pgid: int) -> bool:
+    """Whether a program of the group is seen to run. The caller has not reaped the leader yet.
+
+    This decides only how long to wait before SIGKILL. So it never raises: no /proc means no wait.
+    """
+    if sys.platform.startswith("linux"):
+        try:
+            return _linux_group_has_live_member(pgid, skip_hidden=True)
+        except OSError:
+            return False
+    try:
+        os.killpg(pgid, 0)
+    except (ProcessLookupError, PermissionError):  # Darwin: EPERM if only the ended leader is left
+        return False
+    return True
 
 
 def _signal_group(child: subprocess.Popen[bytes]) -> None:
@@ -344,8 +367,11 @@ def _confirm_group_stopped(pgid: int) -> None:
             os.getpriority(os.PRIO_PGRP, pgid)
         except ProcessLookupError:
             return
-        if sys.platform.startswith("linux") and not _linux_group_has_live_member(pgid):
-            return
+        if sys.platform.startswith("linux"):
+            # If /proc hides programs of others, the group has to be gone, not only dead.
+            with suppress(PermissionError):
+                if not _linux_group_has_live_member(pgid):
+                    return
         if time.monotonic() >= deadline:
             raise ValueError("could not confirm launch process group stopped")
         time.sleep(0.01)
