@@ -56,7 +56,7 @@ for (const [page, name] of [["research.mjs", "the default rule"], ["home/page.ht
   assert(read(page).includes(`In ${draws.length} draws from recorded answers of one project, it needed ${mean.cases} runs on average, and ${name} ${mean.plain}.`), page);
 
 const guide = read("../../docs/recipes/check-change.md").replace(/\s+/g, " ");
-for (const words of ["the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), but no outside specialist has checked it yet. There was no live test with fresh answers of a model either.",
+for (const words of ["the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md)", "outside specialist has checked it yet. There was no live test with fresh answers of a model either.",
   "ARCI may never draw a task that broke, and a PASS can hide it.", "**A service can fail that only one version uses,**", "it does not find all of them", "**Your command starts quickly.** ARCI starts it twice for each pair.",
   "**You need `--against`, a pause, a launch ledger or the GitHub Action.** This rule does not work with them yet.", "a wrong PASS and a wrong BLOCK each stay at 2.5% at most, if the conditions below hold",
   "First ARCI checks both commands, runs all tasks once with the old version and prints the plan", "The default is `1/10`, so 10 points", "With the default margin of 1/10 that is 1,000,", "`K` pairs are `2 K` runs of one task, and the first run of the whole suite comes on top.",
@@ -173,11 +173,12 @@ ${projects.map(([name, lines]) => `<tbody><tr><th colspan="4" scope="rowgroup">$
 
 <section class="detail" id="how-sure">
 <div><h2>How sure are we?</h2></div>
-<div><p><strong>It is our newest rule and the least tested.</strong> The 2.5% has a mathematical proof. But nobody else has checked it yet, no computer program and no outside specialist. It holds <a href="${contract}#in-plain-words">under conditions</a> that ARCI cannot check for you.</p>
-<p><strong>There was no live test yet.</strong> All numbers here come from recorded or made-up answers. The recorded ones come from runs of the whole list, so they do not show what changes if a task runs alone. For <a href="/research/random-launch-order/">Random Launch Order</a>, there is a proof that a computer has checked, and a live test.</p>
+<div><p><strong>It is our newest rule and the least tested.</strong> The 2.5% has a mathematical proof, and the program Lean has checked it step by step. The proof is about the rule, not about our Python program. We compared the two on 12,000 single pairs and 15,048 whole tests, all made up, and they never differed. No outside specialist has checked the proof yet. And the 2.5% holds <a href="${contract}#in-plain-words">under conditions</a> that ARCI cannot check for you.</p>
+<p><strong>There was no live test yet.</strong> All numbers here come from recorded or made-up answers. The recorded ones come from runs of the whole list, so they do not show what changes if a task runs alone. For <a href="/research/random-launch-order/">Random Launch Order</a>, there was also a live test.</p>
 <p>You can check all of it:</p>
 <ul class="check">
 <li><a href="${contract}">The rule and its proof</a>, with all conditions</li>
+<li><a href="${bench}lean/README.md">The proof for the computer (Lean 4)</a>, and what it does not cover</li>
 <li><a href="${bench}README.md">The replays</a>, with all tables and the program</li>
 <li><a href="draws.json" download>The ${draws.length} draws of the picture (JSON)</a> and <a href="${main}compare/public-site/case-draw/draws.py">the program that made them</a></li>
 </ul>
