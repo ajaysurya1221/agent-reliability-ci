@@ -46,7 +46,7 @@ main section[id] { scroll-margin-top: 12px; }
 .tick { right: calc(100% + 10px); transform: translateY(-50%); }
 .tick.top { display: block; top: 0; padding: 0; z-index: auto; } .tick.at { top: 33.333%; font-weight: 700; } .tick.mid { top: 66.667%; } .tick.bottom { top: 100%; }
 /* at the right end, above the dotted line, where neither score ever goes */
-.threshold { z-index: 1; padding-left: 6px; background: var(--wash); right: 0; top: 33.333%; transform: translateY(-125%); font-weight: 650; } .threshold b { font-weight: inherit; } .threshold b + b { display: none; }
+.threshold { z-index: 1; background: var(--wash); right: 0; top: 33.333%; transform: translateY(-125%); font-weight: 650; } .threshold b { font-weight: inherit; } .threshold b + b { display: none; }
 #unused { left: 52.632%; width: 47.368%; display: grid; place-items: center; text-align: center; color: var(--soft); background: linear-gradient(90deg, #ffffff90, #ffffffd8); }
 .round { top: calc(100% + 8px); transform: translateX(-50%); }
 #cursor { left: 52.632%; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); }
