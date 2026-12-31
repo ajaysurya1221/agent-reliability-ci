@@ -651,7 +651,7 @@ try {
       noVerdict: [...document.querySelectorAll("[data-view=replay]")].every(b => b.hidden)
     };
   });
-  assert.match(result.duplicate,/a test appears twice/);
+  assert.match(result.duplicate,/a task appears twice/);
   assert.match(result.incomplete,/1 of 3 pairs/);
   assert.equal(result.tasks,"3");
   assert(result.noPublicTools && result.noVerdict && !result.injected && result.link === null);

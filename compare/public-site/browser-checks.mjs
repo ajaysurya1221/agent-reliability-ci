@@ -53,7 +53,7 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
 for (const [type, paths] of [
   ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt","/.well-known/security.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
-  ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
+  ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl",tool+"old.jsonl",tool+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
   ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json",launchOrder+"draws.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
@@ -511,7 +511,7 @@ async function compare(page, visited, innerWidth) {
   });
   const [types, summary] = await files();
   assert.deepEqual(types, ["text/markdown", "image/png"]);
-  assert(summary.includes("Old 1/1") && summary.includes("1 test is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
+  assert(summary.includes("Old 1/1") && summary.includes("1 task is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview",tool]]) {

@@ -169,11 +169,11 @@ const closeRows = except => { for (const row of document.querySelectorAll("#plot
 function boot() {
   $("inputs").disabled = false;
   if ("IntersectionObserver" in window) {
-    // The bar at the bottom of a phone shows the answer while the panel with the answer is off the screen.
+    // The bar at the bottom of a phone shows the answer until the first number of the answer's own panel is in view.
     let asked = false, answered = true;
     const bar = () => $("echo").classList.toggle("away", asked && !answered);
     new IntersectionObserver(([{isIntersecting, boundingClientRect}]) => { asked = isIntersecting || boundingClientRect.top < 0; bar(); }, {rootMargin:"0px 0px -90px"}).observe(form);
-    new IntersectionObserver(([{isIntersecting}]) => { answered = isIntersecting; bar(); }).observe($("display"));
+    new IntersectionObserver(([{isIntersecting}]) => { answered = isIntersecting; bar(); }, {rootMargin:"0px 0px -130px"}).observe($("display"));
   }
   restore();
   form.addEventListener("change", e => {

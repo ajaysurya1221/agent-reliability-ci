@@ -376,7 +376,7 @@ dialog p { margin: 12px 0; }
   #plan-economics summary span { display: block; margin: 4px 0 0; }
   :is(#plan-forecast, .rk-table) :is(th, td) { padding: 9px 4px; font-size: 15px; }
   :is(#plan-forecast, .rk-table) :is(thead, tbody) :is(th, td):first-child { padding-left: 2px; }
-  :is(#plan-forecast, .rk-table) :is(th, td):not(:first-child) { padding-right: 4px; } #plan-forecast { overflow-wrap: normal; }
+  :is(#plan-forecast, .rk-table) :is(th, td):not(:first-child), #plan-forecast thead tr:nth-child(2) th { padding-right: 4px; } #plan-forecast { overflow-wrap: normal; }
 }
 @media (max-width: 480px) {
   #models { gap: 14px; } #models strong { font-size: 42px; } #models em { font-size: 17px; } #relation { font-size: 26px; }
@@ -386,7 +386,7 @@ dialog p { margin: 12px 0; }
   #stepper { gap: 10px; }
   .trial { width: 19px; height: 19px; font-size: 16px; }
   .btn.compact { padding-inline: 13px; }
-  #plan-forecast :is(th, td), #plan-forecast :is(th, td):not(:first-child) { font-size: 13px; padding-inline: 2px; }
+  #plan-forecast :is(th, td), #plan-forecast :is(th, td):not(:first-child), #plan-forecast thead tr:nth-child(2) th { font-size: 13px; padding-inline: 2px; }
 }
 @media (max-width: 385px) { #files { grid-template-columns: 1fr; } }
 @media (pointer: coarse), (max-width: 699px) { .tile { font-size: 22px; } }
