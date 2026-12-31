@@ -561,11 +561,15 @@
     return ArciOpinion.decode(file);
   }
   // A file for the other half of the dialog.
-  function misplaced([file]) {
-    let doc = null;
-    try { doc = JSON.parse(file.text); } catch {}
-    if (single) return doc?.lines && doc.plan ? "This is a comparison. Choose Results above and open it there." : "";
-    return doc?.rule && doc.round_digests ? "This is a decision. Choose Decision JSON above and open it there." : "";
+  function misplaced(files) {
+    const docs = files.map(file => { try { return JSON.parse(file.text); } catch { return null; } });
+    if (!single) {
+      const at = docs.findIndex(doc => doc?.rule && doc.round_digests);
+      return at < 0 ? "" : (docs.length < 2 ? "This" : at ? "The new version" : "The old version") + " is a decision. Choose Decision JSON above and open it there.";
+    }
+    if (!docs.length || docs[0]?.rule || docs[0]?.round_digests) return "";
+    return docs[0]?.lines && docs[0].plan ? "This is a comparison. Choose Results above and open it there."
+      : "This does not look like a decision. For test results, choose Results above.";
   }
   $("openFile").onclick = async () => {
     const pending = ++ticket;

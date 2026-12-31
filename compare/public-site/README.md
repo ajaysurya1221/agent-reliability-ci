@@ -83,6 +83,10 @@ script hash before pinning the new one. Leaving the tools clears local results. 
 comparison, an imported decision or a manual Switch result is in memory, each link marked
 `data-leaves` opens a new tab. Exporting a summary keeps the session.
 
+The home page and the three tools are on the screen before their script at the end of the page has arrived. A small script
+in the head (`early` in [shell.mjs](shell.mjs)) remembers the last button that was clicked until then, and `arciReady()`
+at the end of the page's script repeats that click.
+
 Switch and Plan open on a finished example. [first-view.json](first-view.json) holds that answer as the script draws it,
 so it is on the page from the first moment and nothing jumps. After a change to the example, to its markup or to the
 script behind it, write the file again:

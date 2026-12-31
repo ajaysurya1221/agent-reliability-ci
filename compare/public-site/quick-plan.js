@@ -96,7 +96,10 @@ const ArciQuick = (() => {
     Object.keys(fields).forEach((id, i) => { get(id).value = kept[i]; });
     show();
   });
+  // On a slow line someone can type before this script is there. The example does not replace that number.
+  let early = get("tasks").value !== get("tasks").defaultValue;
   return {tasks(count) {
+    if (early) return early = false;
     get("tasks").value = Number.isSafeInteger(count) && count > 0 && count <= 5000 ? count : 20;
     show();
   }};

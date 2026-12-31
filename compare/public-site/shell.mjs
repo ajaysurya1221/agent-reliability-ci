@@ -11,6 +11,19 @@ const flexible = css => css.replace(/((?:font|font-size|--h1|--h2|--mid|--h3|--l
 const text = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
 export const read = path => path.endsWith(".css") ? flexible(text(path)) : text(path);
 export const hash = value => createHash("sha256").update(value).digest("base64");
+// On a slow line, a button can be on the screen before the script of its page is there. This small script in the head
+// remembers the last button that was clicked. The page's own script ends with arciReady(), which repeats that click.
+export const early = `
+var arciReady = (function () {
+  var last;
+  function note(e) { last = e.target.closest('button'); }
+  addEventListener('click', note, true);
+  return function () {
+    removeEventListener('click', note, true);
+    if (last && last.isConnected) last.click();
+  };
+})();
+`;
 export const origin = "https://arcievals.com";
 export const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 export const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};

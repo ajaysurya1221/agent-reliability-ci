@@ -202,6 +202,29 @@ export async function checkCalculator(page, origin, width) {
       }
       return wrong;
     }), []);
+    // The links of the bar take the focus where the page stands. Everything else stops above the bar.
+    assert.deepEqual(await page.evaluate(async () => {
+      const wrong = [], bar = document.getElementById("echo"), links = [...bar.querySelectorAll("a")], shown = () => getComputedStyle(bar).visibility === "visible", rest = ms => new Promise(done => setTimeout(done, ms));
+      for (let y = 0; y < document.querySelector("main").offsetHeight - innerHeight; y += 200) for (const link of links) {
+        document.activeElement.blur();
+        scrollTo({top:y, behavior:"instant"});
+        await rest(60);
+        if (!shown()) continue;
+        const before = scrollY;
+        link.focus();
+        await rest(60);
+        if (scrollY !== before || document.activeElement !== link) wrong.push([link.dataset.jump, y, scrollY - before]);
+      }
+      for (const e of document.querySelectorAll("main :is(a, button, input, summary)")) {
+        if (bar.contains(e) || !e.checkVisibility()) continue;
+        document.activeElement.blur();
+        scrollTo({top:e.getBoundingClientRect().top + scrollY - innerHeight - 40, behavior:"instant"});
+        e.focus();
+        await rest(40);
+        if (document.activeElement === e && shown() && (e.closest("label") ?? e).getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) wrong.push([e.id || e.textContent || e.name + e.value, "under the bar"]);
+      }
+      return wrong;
+    }), []);
     await page.evaluate(() => document.querySelector("#scenario .ask").scrollIntoView({behavior:"instant"}));
     assert.equal((await bar())[0], true);
     await page.evaluate(() => document.querySelector("#echo [data-jump=result]").focus());

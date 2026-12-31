@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import {runInNewContext} from "node:vm";
 import {exampleRows, sample, signs, version} from "../build.mjs";
-import {footer, github, hash, header, read, theme} from "./shell.mjs";
+import {early, footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
 
 export function change(html, key, replacement) {
@@ -81,7 +81,7 @@ const opinion = [
     excerpt("../app.js", "  // Links inside the page only", "    for (const dialog of document.querySelectorAll(\"dialog[open]\")) dialog.close();\n    if (fragment")],
   ["    if (key === \"replay\" && !record) key = \"overview\";\n", "    const asked = key;\n    if (key === \"replay\" && !record) key = \"overview\";\n"],
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
-  ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
+  ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides, for at most 10,000 tasks\""]
 ];
 // Each of these modules is the file next to this folder, as it is.
 const modules = {ArciData:"data", ArciPlan:"planner", ArciShare:"share", SwitchMath:"switch-math", SwitchPlans:"switch-plans", SwitchBrief:"switch-brief",
@@ -261,9 +261,9 @@ function entry(head, path) {
 export function toolPage(template, key, routes, bare = false) {
   const path = paths[key];
   const old = template.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const script = program(old, routes);
+  const script = program(old, routes) + "arciReady();\n";
   // The program waits outside while the page around it changes.
-  let html = change(change(template, "sha256-" + hash(old), "sha256-" + hash(script)), old, "{{PROGRAM}}");
+  let html = change(change(template, "sha256-" + hash(old), "sha256-" + hash(early) + "' 'sha256-" + hash(script)), old, "{{PROGRAM}}");
   for (const [from, to] of markup) {
     const found = typeof from === "string" ? html.split(from).length - 1 : [...html.matchAll(new RegExp(from, "g"))].length;
     assert.equal(found, 1, "Expected one match: " + from);
@@ -282,7 +282,7 @@ export function toolPage(template, key, routes, bare = false) {
     .replace(/<footer class="wrap">[\s\S]*?<\/footer>/, () => footer(path))
     .replace(/<noscript>Enable JavaScript[\s\S]*?<\/noscript>/, () => "<noscript><p>" + offline[key] + "</p></noscript>")
     .replace('<main class="wrap"', "<main");
-  const drawn = signs(page);
+  const drawn = change(signs(page), '<meta name="viewport"', "<script>" + early + '</script>\n<meta name="viewport"');
   assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
   return change(bare ? drawn : opened(drawn, path), "{{PROGRAM}}", script);
 }

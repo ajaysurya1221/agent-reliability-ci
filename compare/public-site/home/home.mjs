@@ -2,7 +2,7 @@
 // drawn by ARCI's own rule (rule.js). still.json holds the finished first view, so the page reads
 // the same without JavaScript.
 import assert from "node:assert/strict";
-import {footer, github, hash, header, maintainer, read as shared, theme} from "../shell.mjs";
+import {early, footer, github, hash, header, maintainer, read as shared, theme} from "../shell.mjs";
 import {dots, key as dotsKey} from "../missing.mjs";
 import {bars, hundred, once, picture} from "./proof.mjs";
 import {data} from "./record.mjs";
@@ -33,7 +33,7 @@ const start = `
   addEventListener('hashchange', moved);
   if (!moved()) root.className = 'js';
 })(document.documentElement);
-`;
+` + early.trimStart();
 
 // The script without the lines that hold just a note, and without indents.
 export const script = "\n" + ["rule.js", "scene.js"].map(read).join("\n").concat("\nconst DATA = " + JSON.stringify(data) + ";\n\n" + read("page.js"))

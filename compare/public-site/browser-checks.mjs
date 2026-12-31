@@ -337,6 +337,30 @@ async function plainWords(page, name) {
 }
 
 // A button that leads to another form takes the numbers or the choice along and opens the right place.
+// On a slow line, buttons and fields are on the screen before the script. What someone does then is not lost.
+async function checkEarly(page, origin) {
+  const start = async (route, ready) => {
+    await page.goto("about:blank");
+    let more;
+    held = new Promise(done => { more = done; });
+    await page.evaluate(url => { location.href = url; }, origin + route);
+    await page.waitFor(ready);
+    return () => { held = null; more(); };
+  };
+  for (const [route, id, opened] of [["/", "p1", () => document.getElementById("p1").getAttribute("aria-pressed") === "true" && run === 1],
+    [tool, "importFiles", () => document.getElementById("importer").open]]) {
+    const finish = await start(route, () => typeof arciReady === "function" && document.readyState === "loading" && !!document.querySelector("footer"));
+    await page.evaluate((id, tool) => (tool ? document.querySelector('[data-action="import"]') : document.getElementById(id)).click(), id, route === tool);
+    finish();
+    await page.waitFor(opened);
+  }
+  const finish = await start("/plan/", () => document.readyState === "loading" && !!document.querySelector("footer"));
+  await page.evaluate(() => { document.getElementById("quick-tasks").value = "50"; });
+  finish();
+  await page.waitFor(() => document.readyState === "complete" && document.getElementById("quick-go").getAttribute("href").startsWith("/#own=50,"));
+  assert.equal(await page.evaluate(() => document.getElementById("quick-tasks").value), "50");
+}
+
 async function checkHandOvers(page, origin) {
   await page.goto(origin + "/plan/");
   await page.evaluate(async () => {
@@ -352,6 +376,13 @@ async function checkHandOvers(page, origin) {
   await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
   assert.match(await page.evaluate(() => document.getElementById("cmd").textContent), /--margin 2\/25 --max-rounds 30/);
+  // A reload of the home page keeps them.
+  await page.goto("about:blank");
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  await page.evaluate(() => { window.before = true; location.reload(); });
+  await page.waitFor(() => !window.before && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  assert.deepEqual(await page.evaluate(() => ["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)), ["2000", "90", "8", "30"]);
   // Back on the Plan page, the numbers are still there.
   await page.evaluate(() => history.back());
   await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
@@ -421,7 +452,13 @@ async function checkOpening(page, origin) {
   await page.evaluate(() => document.querySelector('[data-action="import"]').click());
   await put("oldFile", "decision.json", readFileSync(new URL("../fixture/support/decision.json", import.meta.url), "utf8"));
   await said("This is a decision. Choose Decision JSON above and open it there.");
+  await put("newFile", "decision.json", "{}");
+  await put("oldFile", "old.jsonl", assets.get(tool + "old.jsonl").bytes.toString("utf8"));
+  await put("newFile", "decision.json", readFileSync(new URL("../fixture/support/decision.json", import.meta.url), "utf8"));
+  await said("The new version is a decision. Choose Decision JSON above and open it there.");
   await page.click("#one");
+  await put("recordFile", "old.jsonl", assets.get(tool + "old.jsonl").bytes.toString("utf8"));
+  await said("This does not look like a decision. For test results, choose Results above.");
   await put("recordFile", "answer.json", await page.evaluate(() => JSON.stringify(ArciCompare.compare(["old.csv", "new.csv"].map(name => ({name, text:"task_id,outcome\na,pass"}))))));
   await said("This is a comparison. Choose Results above and open it there.");
   await page.key("Escape");
@@ -946,6 +983,7 @@ async function explore(page) {
   }, id), id);
 }
 
+let held = null; // a promise: the script at the end of a page waits for it, as on a slow line
 let oldRedirect = false; // until December 2026 /compare/ answered with a permanent redirect to /
 const server = createServer(({url}, response) => {
   if (oldRedirect && url === tool) return response.writeHead(301, {Location:"/"}).end();
@@ -953,7 +991,11 @@ const server = createServer(({url}, response) => {
   const media = assets.get(url);
   if (media) return response.writeHead(200, {"Content-Type":media.type, "X-Content-Type-Options":"nosniff"}).end(media.bytes);
   if (!html.has(url)) return response.writeHead(404).end();
-  response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"}).end(html.get(url));
+  response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"});
+  const at = held && html.get(url).lastIndexOf("<script>");
+  if (!at) return response.end(html.get(url));
+  response.write(html.get(url).subarray(0, at));
+  held.then(() => response.end(html.get(url).subarray(at)));
 });
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
@@ -1123,6 +1165,7 @@ try {
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
     await checkManualResults(page,origin);
     await checkFields(page,origin);
+    await checkEarly(page,origin);
     await checkHandOvers(page,origin);
     await checkOpening(page,origin);
     await page.goto(origin + tool + "#replay");

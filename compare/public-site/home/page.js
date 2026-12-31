@@ -10,7 +10,8 @@ const decode = (rounds) => rounds.map((r) => [...r].map((c) => "-0+".indexOf(c) 
   calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Going back to this page brings back the recording and the edited parts of the command.
 const kept = history.state?.arci,
-  keep = () => history.replaceState({arci: {run, mine: MINE}}, "");
+  SIZE = ["tasks", "rate", "drop", "rounds"],
+  keep = () => history.replaceState({arci: {run, mine: MINE, size: SIZE.map((id) => $(id).value)}}, "");
 // A link inside the page makes a new entry in the history. It takes the choices along.
 addEventListener("hashchange", keep);
 let run = kept?.run ? 1 : 0,
@@ -335,22 +336,37 @@ const steps = () => {
     $("broke").scrollIntoView();
   }
 };
+// On the way from a dot to its box, the box keeps its text unless the pointer rests on another dot.
+let met = 0,
+  resting;
+const settle = () => {
+  clearTimeout(resting);
+  met = 0;
+};
 $("fan").addEventListener("pointermove", (e) => {
   if (shown !== Infinity || e.pointerType === "touch") return;
   touch = false;
-  // On the way from a dot to its box, the box keeps its text unless the pointer meets another dot.
   const box = !$("tip").hidden && $("tip").getBoundingClientRect(),
     dot = $("seek").getBoundingClientRect(),
     within = box && e.clientX >= Math.min(box.left, dot.left) && e.clientX <= Math.max(box.right, dot.right) &&
       e.clientY >= Math.min(box.top, dot.top) && e.clientY <= Math.max(box.bottom, dot.bottom),
     i = nearest(e, within ? 9 : 60) || (within && spot);
   $("fan").style.cursor = i && !run && RUNS[0].flat()[i - 1] < 0 ? "pointer" : "";
+  if (within && i !== spot) {
+    if (i === met) return;
+    settle();
+    met = i;
+    resting = setTimeout(() => point(i), 150);
+    return;
+  }
+  settle();
   i ? point(i) : hide();
 });
 // The mouse may move on into the box, so the box waits a moment before it goes.
 let leaving;
 for (const e of [$("fan"), $("tip")]) {
   e.addEventListener("pointerleave", (e) => {
+    settle();
     if (e.pointerType !== "touch") leaving = setTimeout(hide, 260);
   });
   e.addEventListener("pointerenter", () => clearTimeout(leaving));
@@ -361,7 +377,8 @@ document.addEventListener("keydown", (e) => {
 $("fan").addEventListener("click", (e) => {
   if (shown !== Infinity) return;
   touch = e.pointerType === "touch";
-  const i = (!touch && spot) || nearest(e); // with a mouse, the dot whose box is open
+  const i = (!touch && (nearest(e, 9) || spot)) || nearest(e); // with a mouse, the dot under it or the one whose box is open
+  settle();
   if (!i) hide();
   else {
     point(i);
@@ -811,7 +828,7 @@ function build(now) {
   if (now === true) preview(n, m, r, p);
   else later = setTimeout(() => preview(n, m, r, p), 140);
 }
-for (const id of ["tasks", "drop", "rounds", "rate"]) $(id).addEventListener("input", build);
+for (const id of SIZE) for (const f of [keep, build]) $(id).addEventListener("input", f);
 for (const id of ["tool", "what"]) $(id).addEventListener("change", build);
 async function copy(b, t) {
   let done = false;
@@ -917,6 +934,7 @@ layout();
 refresh(true);
 show(1);
 reserve();
+if (kept?.size) SIZE.forEach((id, i) => ($(id).value = kept.size[i]));
 build("first");
 idle(() => {
   stills();
@@ -928,8 +946,9 @@ idle(() => {
 // The Plan page hands its numbers over in the part of the address that never leaves the browser.
 const handed = /^#own=(\d{1,4}),(\d{1,3}),(\d{1,2}),(\d{1,3})$/.exec(location.hash);
 if (handed) {
-  ["tasks", "rate", "drop", "rounds"].forEach((id, i) => ($(id).value = handed[i + 1]));
+  SIZE.forEach((id, i) => ($(id).value = handed[i + 1]));
   history.replaceState(null, "", "#own");
+  keep();
   build(true);
   $("own").scrollIntoView();
 }
@@ -987,3 +1006,4 @@ document.fonts &&
       draw();
     }
   });
+window.arciReady?.();

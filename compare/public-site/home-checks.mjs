@@ -124,7 +124,7 @@ async function checkPicture(page, phone, moving) {
   }), ["1", "40", "96"]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
-  // On the way from a dot to its box, a click opens the failure that the box shows.
+  // On the way from a dot to its box, a click opens the dot under the mouse, or else the failure that the box shows.
   assert.deepEqual(await page.evaluate(() => {
     const fan = document.getElementById("fan"), tip = document.getElementById("tip"), wrong = [];
     const send = (kind, x, y) => fan.dispatchEvent(new PointerEvent(kind, {clientX:x, clientY:y, pointerType:"mouse", bubbles:true}));
@@ -132,15 +132,41 @@ async function checkPicture(page, phone, moving) {
       const {left, top, width, height} = dot.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
       hide();
       send("pointermove", x, y);
-      const box = tip.getBoundingClientRect(), dx = box.left + box.width / 2 - x, dy = box.top + box.height / 2 - y, way = Math.hypot(dx, dy);
-      send("pointermove", x + dx / way * 14, y + dy / way * 14);
-      const told = spot;
-      send("click", x + dx / way * 14, y + dy / way * 14);
-      if (told && RUNS[0].flat()[told - 1] < 0 && DATA.fails[which][0] !== told - 1) wrong.push(i);
+      const box = tip.getBoundingClientRect(), dx = box.left + box.width / 2 - x, dy = box.top + box.height / 2 - y, way = Math.hypot(dx, dy), at = [Math.round(x + dx / way * 14), Math.round(y + dy / way * 14)];
+      send("pointermove", ...at);
+      const told = nearest({clientX:at[0], clientY:at[1]}, 9) || spot;
+      send("click", ...at);
+      if (spot !== told || RUNS[0].flat()[told - 1] < 0 && DATA.fails[which][0] !== told - 1) wrong.push(i);
     });
     hide();
     return wrong;
   }), [], "A click near a dot opens another failure than the one in the box");
+  // The whole way into the box, over other dots, the box keeps its text. It moves on when the mouse rests on another dot.
+  assert.deepEqual(await page.evaluate(async () => {
+    const fan = document.getElementById("fan"), tip = document.getElementById("tip"), wrong = [];
+    const send = (x, y) => fan.dispatchEvent(new PointerEvent("pointermove", {clientX:x, clientY:y, pointerType:"mouse", bubbles:true}));
+    const middle = e => { const {left, top, width, height} = e.getBoundingClientRect(); return [left + width / 2, top + height / 2]; };
+    let rests = 0;
+    await new Promise(done => setTimeout(done, 320)); // the real mouse has left the picture, and its box is gone
+    for (const dot of fan.querySelectorAll(".miss")) {
+      hide();
+      const [x, y] = middle(dot);
+      send(x, y);
+      const told = spot, [to, down] = middle(tip);
+      for (let i = 1; i <= 16; i++) {
+        send(x + (to - x) * i / 16, y + (down - y) * i / 16);
+        if (spot !== told) wrong.push([told, spot]);
+        if (met && !rests) {
+          const other = met;
+          await new Promise(done => setTimeout(done, 200));
+          rests = spot === other ? 1 : -1;
+          break;
+        }
+      }
+    }
+    hide();
+    return [wrong, rests];
+  }), [[], 1], "The box changes on the way to it");
 }
 
 async function checkFailures(page) {
