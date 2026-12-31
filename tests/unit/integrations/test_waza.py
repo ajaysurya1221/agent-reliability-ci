@@ -21,8 +21,8 @@ SENTENCE = (
     "the error bound needs fresh runs (arci check-change)."
 )
 VERSION_NOTICE = (
-    "Notice: this reader was checked against waza 0.42.9 and waza main at commit dfcfc050. The "
-    "file does not name the waza version that wrote it."
+    "Notice: this reader was checked against waza 0.42.9, 0.43.0 and waza main at commit b0f05ae1. "
+    "The file does not name the waza version that wrote it."
 )
 SELECTED = "selected {}model: mock-model-1, skill: shelf-helper, engine: mock, tasks: {}, "
 Change = Callable[[dict[str, Any]], None]
@@ -202,6 +202,34 @@ def test_both_versions_of_a_task_have_the_same_check() -> None:
     released = waza.arms((REAL / "baseline-0.42.9.json").read_bytes())
     assert first.checks == second.checks == released["with"].checks == released["without"].checks
     assert len(set(first.checks)) == 3 and None not in first.checks
+
+
+def test_a_behavior_rule_that_one_waza_version_ignored(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The same tasks and answers in both files. Waza 0.43.0 also checks the token limit of
+    # river-maps, and that fails because no usage was recorded.
+    old, new = REAL / "baseline-0.42.9.json", REAL / "behavior-0.43.0.json"
+    out = tmp_path / "out.jsonl"
+    assert convert(new, out) == 0
+    assert outcomes(out) == {
+        "bird-atlas": ["pass"] * 2,
+        "late-fee": ["fail"] * 2,
+        "river-maps": ["fail"] * 2,
+    }
+    first, second = waza.arms(old.read_bytes())["with"], waza.read(new.read_bytes())
+    assert first.checks[:4] == second.checks[:4]
+    assert set(first.checks[4:]).isdisjoint(second.checks[4:])
+    # river-maps passed in the old file. It is left out, so it does not count as a loss.
+    capsys.readouterr()
+    assert main(["compare", str(old), str(new), "--old", "with", "--json", "-"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["lines"][1]["label"] == "Same 2 tests, graded in both"
+    assert data["moved"] == {"up": 0, "down": 0}
+    assert data["missing"] == [
+        {"test": "river-maps", "side": side, "why": "different check", "runs": 2}
+        for side in ("old", "new")
+    ]
 
 
 def test_round_trip_to_a_verdict(tmp_path: Path) -> None:

@@ -1,12 +1,12 @@
 #!/bin/sh
-# Makes the five files beside this script with waza's offline mock engine: no model, no account.
-# Usage: sh generate.sh.txt WAZA_MAIN WAZA_0_42_9 EMPTY_FOLDER   (absolute paths)
-# WAZA_MAIN is waza main at commit dfcfc050, WAZA_0_42_9 the released version.
+# Makes the six files beside this script with waza's offline mock engine: no model, no account.
+# Usage: sh generate.sh.txt WAZA_MAIN WAZA_0_42_9 WAZA_0_43_0 EMPTY_FOLDER   (absolute paths)
+# WAZA_MAIN is waza main at commit dfcfc050, the other two are released versions.
 set -eu
-main=$1 released=$2 work=$3
+main=$1 released=$2 newer=$3 work=$4
 export WAZA_TELEMETRY_OPTOUT=1 WAZA_NO_UPDATE_CHECK=1
 cd "$work"
-mkdir -p skills/shelf-helper tasks shapes notes-a notes-b notes-now out
+mkdir -p skills/shelf-helper tasks shapes limits notes-a notes-b notes-now out
 
 cat > skills/shelf-helper/SKILL.md <<'END'
 ---
@@ -57,6 +57,13 @@ run() { "$@" || [ $? -le 2 ]; }
 suite plain tasks '' ''
 run "$main" run plain.yaml --context-dir notes-a -o out/version-a.json
 run "$main" run plain.yaml --context-dir notes-b -o out/version-b.json
+
+# The same tasks and notes as version-a, and one rule under expected.behavior. Waza 0.42.9 ignores
+# it. Waza 0.43.0 checks it as _behavior, and it fails: the mock engine records no tokens.
+cp tasks/*.yaml limits/
+printf '\nexpected:\n  behavior: {max_tokens: 1000}\n' >> limits/river-maps.yaml
+suite limits limits '' ''
+run "$newer" run limits.yaml --context-dir notes-a -o out/behavior-0.43.0.json
 
 # --baseline runs everything with the skill, then everything without it. The mock engine has no
 # use for a skill, so the hook before each pass changes the notes instead.
