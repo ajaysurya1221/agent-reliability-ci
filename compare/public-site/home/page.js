@@ -11,6 +11,8 @@ const decode = (rounds) => rounds.map((r) => [...r].map((c) => "-0+".indexOf(c) 
 // Going back to this page brings back the recording and the edited parts of the command.
 const kept = history.state?.arci,
   keep = () => history.replaceState({arci: {run, mine: MINE}}, "");
+// A link inside the page makes a new entry in the history. It takes the choices along.
+addEventListener("hashchange", keep);
 let run = kept?.run ? 1 : 0,
   limit = 10,
   shown = Infinity,
@@ -359,7 +361,7 @@ document.addEventListener("keydown", (e) => {
 $("fan").addEventListener("click", (e) => {
   if (shown !== Infinity) return;
   touch = e.pointerType === "touch";
-  const i = nearest(e);
+  const i = (!touch && spot) || nearest(e); // with a mouse, the dot whose box is open
   if (!i) hide();
   else {
     point(i);
@@ -371,6 +373,7 @@ document.addEventListener("pointerdown", (e) => {
   if (!$("stage").contains(e.target)) hide();
 });
 $("fan").addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
   const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10}[e.key];
   if (k) {
     e.preventDefault();
@@ -441,6 +444,7 @@ $("dots").onclick = (e) => {
 };
 // The 26 dots are one stop of the Tab key.
 $("dots").onkeydown = (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // the browser's own shortcuts, such as Back
   const at = ORDER.indexOf(which),
     to = {ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: 25}[e.key];
   if (to === undefined) return;

@@ -662,11 +662,11 @@
     });
   }
   demo(false);
-  // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
-  for (const link of document.querySelectorAll('a[href="#main"]')) link.onclick = event => {
+  // Links inside the page only move the focus. With #main in the address, Back and reload would lose the view.
+  for (const link of document.querySelectorAll('a[href="#main"], a[href="#top"]')) link.onclick = event => {
     event.preventDefault();
     $("main").focus({preventScroll: true});
-    $("main").scrollIntoView();
+    if (link.hash === "#top") window.scrollTo(0, 0); else $("main").scrollIntoView();
   };
   function shortcut() {
     const fragment = location.hash.slice(1);

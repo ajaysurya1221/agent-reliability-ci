@@ -27,7 +27,8 @@ import {checkPage} from "../preview-v4/preview.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
 import {imageAlt, lowDisagreementPage, route as research} from "./low-disagreement.mjs";
 
-assert.equal(process.argv.length, 3, "Usage: node compare/public-site/build.mjs <empty external directory>");
+const bare = process.argv[3] === "--bare"; // without the finished examples, for first-view.mjs
+assert(process.argv.length === (bare ? 4 : 3), "Usage: node compare/public-site/build.mjs <empty external directory>");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const lab = "/research/";
 const study = "/case-studies/evaluation-coverage/";
@@ -88,7 +89,7 @@ function original(key) {
   return pinned(key + "/index.html", html);
 }
 const tools = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
-for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(original(key), key, routes));
+for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(original(key), key, routes, bare));
 for (const [name, text] of Object.entries(exampleFiles)) files.set(tools.overview + name, text);
 
 // Guides and the case study: keep the reviewed article, replace what is around it.
@@ -371,7 +372,7 @@ const stale = [...pages].flatMap(([path, html]) => {
   assert(realDay(changed) && (first ? realDay(first) && first <= changed : !path.startsWith("/guides/")), "A wrong day in dates.json: " + path);
   return [];
 });
-assert(!stale.length, "The words of these pages changed. Replace their lines in dates.json:\n" + stale.join("\n"));
+assert(bare || !stale.length, "The words of these pages changed. Replace their lines in dates.json:\n" + stale.join("\n"));
 assert.equal(Object.keys(dates).length, pages.size);
 
 const titles = new Set(), descriptions = new Set();

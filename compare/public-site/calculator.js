@@ -172,9 +172,10 @@ function boot() {
     // The bar at the bottom of a phone shows the answer until the first number of the answer's own panel is in view.
     // It never covers the first choices.
     let answered = true;
-    const first = form.querySelector(".ask");
-    const bar = () => $("echo").classList.toggle("away", first.getBoundingClientRect().bottom < innerHeight - 90 && !answered);
-    for (const [part, threshold] of [[form, 0], [first, 1]]) new IntersectionObserver(bar, {threshold, rootMargin:"0px 0px -90px"}).observe(part);
+    // The end of the first choices is a mark of its own, because the group may be taller than the screen.
+    const end = form.querySelector(".ask").appendChild(document.createElement("i"));
+    const bar = () => $("echo").classList.toggle("away", end.getBoundingClientRect().bottom <= innerHeight - 90 && !answered);
+    for (const part of [form, end]) new IntersectionObserver(bar, {rootMargin:"0px 0px -90px"}).observe(part);
     new IntersectionObserver(([{isIntersecting}]) => { answered = isIntersecting; bar(); }, {rootMargin:"0px 0px -130px"}).observe($("display"));
   }
   restore();

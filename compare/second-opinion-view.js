@@ -65,7 +65,7 @@ const ArciOpinion = (() => {
   // Why an answer stands alone, without the view of single tasks. Switch needs that view too.
   const alone = ({tests, runs}) => "The view of single tasks and Switch " + (tests.length > ArciData.limits.maxTasks ? "hold at most 10,000 tasks" :
     runs && runs[0] !== runs[1] ? "need the same number of runs on both sides" :
-    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab in it" : "are not available for these files") + ". The answer is complete.";
+    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab or a line break in it" : "are not available for these files") + ". The answer is complete.";
   function evaluate(files, options) {
     const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
     reason = alone(table);

@@ -78,7 +78,7 @@ const opinion = [
   ['view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);', 'view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);'],
   ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n" + excerpt("../app.js", "  // The same tasks again", "  function demo(")],
   ["  function shortcut() {\n    const fragment = location.hash.slice(1);\n    if (fragment === \"main\") return;\n",
-    excerpt("../app.js", "  // The skip link only", "    for (const dialog of document.querySelectorAll(\"dialog[open]\")) dialog.close();\n    if (fragment")],
+    excerpt("../app.js", "  // Links inside the page only", "    for (const dialog of document.querySelectorAll(\"dialog[open]\")) dialog.close();\n    if (fragment")],
   ["    if (key === \"replay\" && !record) key = \"overview\";\n", "    const asked = key;\n    if (key === \"replay\" && !record) key = \"overview\";\n"],
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
@@ -258,7 +258,7 @@ function entry(head, path) {
     isPartOf:{"@type":"WebSite", name, url, maintainer}}).replaceAll("<", "\\u003c");
 }
 
-export function toolPage(template, key, routes) {
+export function toolPage(template, key, routes, bare = false) {
   const path = paths[key];
   const old = template.match(/<script>([\s\S]*?)<\/script>/)[1];
   const script = program(old, routes);
@@ -284,19 +284,21 @@ export function toolPage(template, key, routes) {
     .replace('<main class="wrap"', "<main");
   const drawn = signs(page);
   assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
-  return change(opened(drawn, path), "{{PROGRAM}}", script);
+  return change(bare ? drawn : opened(drawn, path), "{{PROGRAM}}", script);
 }
 
 // The finished example, put into its places. first-view.mjs writes that file.
 function opened(html, path) {
-  for (const [selector, {names, inside}] of Object.entries(JSON.parse(read("first-view.json"))[path] ?? {})) {
-    const name = selector.slice(1), [whole, open, tag] = element(html, selector[0] === "#" ? `id="${name}"` : `class="${name}"`);
+  for (const [selector, {from, names, inside}] of Object.entries(JSON.parse(read("first-view.json"))[path] ?? {})) {
+    const [whole, open, tag] = element(html, selector);
+    assert.equal(hash(whole), from, "The markup of " + selector + " changed. Run first-view.mjs --write");
     html = change(html, whole, open.replace(/ class="[^"]*"|(?=>$)/, names ? ` class="${names}"` : "") + inside + `</${tag}>`);
   }
   return html;
 }
 // One element with all it holds: its whole text, its opening tag and the name of that tag.
-function element(html, mark) {
+export function element(html, selector) {
+  const name = selector.slice(1), mark = selector[0] === "#" ? `id="${name}"` : `class="${name}"`;
   const [open, tag] = html.match(new RegExp(`<(div|span)\\b[^>]*${mark}[^>]*>`)) ?? assert.fail("Expected a place for " + mark);
   const start = html.indexOf(open);
   let depth = 0;

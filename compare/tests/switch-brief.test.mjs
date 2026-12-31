@@ -116,11 +116,17 @@ test("the overall tipping point includes all groups, not just the price drop on 
   assert.equal(brief.tippingPoint(math.compute({...scenario, groups: scenario.rows}), "USD"), null);
 });
 
+test("amounts show their cents or stay whole, and small prices keep every digit", () => {
+  const shown = (amount, precise) => brief.money("USD", amount, precise);
+  assert.deepEqual([500.5, 1000, 0.1, 0.004, -12.345].map(amount => shown(amount)), ["$500.50", "$1,000", "$0.10", "$<0.01", "−$12.35"]);
+  assert.deepEqual([500.5, 1000, 0.1, 0.004, 0.00015].map(amount => shown(amount, true)), ["$500.50", "$1,000", "$0.10", "$0.004", "$0.00015"]);
+});
+
 test("private exports retain quantities and anonymize labels with or without a priced plan", () => {
   assert.doesNotMatch(report(), /arci plan change/);
   const priced = report({...settings, price: ".1", budget: "215"});
   assert.match(priced, /\$215/);
-  assert.match(priced, /\$220\.8/);
+  assert.match(priced, /\$220\.80/);
   assert.match(priced, /10 rounds/);
   assert.match(priced, /2,208/);
   assert.match(priced, /^    arci plan change --rule interval --tasks 96 /m);

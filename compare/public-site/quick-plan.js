@@ -43,7 +43,7 @@ const ArciQuick = (() => {
     const left = (key) => (!parts[key === "unclear" ? wrong : "unclear"] && /^\d+$/.test(share(parts[right])) ? String(100 - share(parts[right])) : share(parts[key]));
     const rest = [["unclear", "can’t tell yet"], [wrong, `${wrong}, which is wrong`]].filter(([key]) => parts[key]).map(([key, text]) => `${left(key)} in 100 ${text}`);
     return `<div class="quick-row"><h3>${title}</h3><p class="quick-bar" aria-hidden="true">${["ship", "unclear", "stop"].map((key) => `<i class="${key}" style="width:${parts[key].toFixed(2)}%"></i>`).join("")}</p>` +
-      `<p class="quick-count"><b class="${right}">${names[right]} in ${share(parts[right])} of 100 tests</b><span>${rest.length ? rest.join(", ").replace(/^u/, "U") + ". " : ""}About ${turns} ${turns === 1 ? "round" : "rounds"}.</span></p></div>`;
+      `<p class="quick-count"><b class="${right}">${names[right]} in ${share(parts[right])} of 100 tests</b><span>${rest.length ? rest.join(", ").replace(/^[a-z]/, (letter) => letter.toUpperCase()) + ". " : ""}About ${turns} ${turns === 1 ? "round" : "rounds"}.</span></p></div>`;
   }
   function say(headline, rows, cost) {
     get("says").parentElement.classList.toggle("waiting", !cost);
@@ -81,17 +81,18 @@ const ArciQuick = (() => {
   }
   // A wrong or empty number often only means that someone is still typing, so its note waits longer.
   for (const id of Object.keys(fields)) get(id).addEventListener("input", () => {
+    // Back, Forward and reload bring back what was typed last. It stays in this tab and its history, and is not kept
+    // at all while results of the reader's own files are open (the links then open a new tab).
+    if (!get("go").target) history.replaceState({...history.state, quick: Object.keys(fields).map((id) => get(id).value)}, "");
     clearTimeout(later);
     const {notes, waiting} = check();
     later = setTimeout(show, Object.keys(notes).length || waiting.length ? 700 : 160);
   });
   document.querySelector(".quick-ask").addEventListener("submit", (event) => event.preventDefault());
   show();
-  // Back from the setup form, the numbers are still there. They stay in this tab and its history.
-  get("go").addEventListener("click", () => history.replaceState({...history.state, quick:Object.keys(fields).map((id) => get(id).value)}, ""));
-  addEventListener("pageshow", () => {
+  for (const event of ["pageshow", "popstate"]) addEventListener(event, () => {
     const kept = history.state?.quick;
-    if (!Array.isArray(kept)) return;
+    if (!Array.isArray(kept) || get("go").target) return;
     Object.keys(fields).forEach((id, i) => { get(id).value = kept[i]; });
     show();
   });

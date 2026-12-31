@@ -124,6 +124,23 @@ async function checkPicture(page, phone, moving) {
   }), ["1", "40", "96"]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
+  // On the way from a dot to its box, a click opens the failure that the box shows.
+  assert.deepEqual(await page.evaluate(() => {
+    const fan = document.getElementById("fan"), tip = document.getElementById("tip"), wrong = [];
+    const send = (kind, x, y) => fan.dispatchEvent(new PointerEvent(kind, {clientX:x, clientY:y, pointerType:"mouse", bubbles:true}));
+    fan.querySelectorAll(".miss").forEach((dot, i) => {
+      const {left, top, width, height} = dot.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
+      hide();
+      send("pointermove", x, y);
+      const box = tip.getBoundingClientRect(), dx = box.left + box.width / 2 - x, dy = box.top + box.height / 2 - y, way = Math.hypot(dx, dy);
+      send("pointermove", x + dx / way * 14, y + dy / way * 14);
+      const told = spot;
+      send("click", x + dx / way * 14, y + dy / way * 14);
+      if (told && RUNS[0].flat()[told - 1] < 0 && DATA.fails[which][0] !== told - 1) wrong.push(i);
+    });
+    hide();
+    return wrong;
+  }), [], "A click near a dot opens another failure than the one in the box");
 }
 
 async function checkFailures(page) {
@@ -142,6 +159,10 @@ async function checkFailures(page) {
     await page.key(key);
     assert.deepEqual(await stops(), [1, "Failure " + failure + " of 26", "true"]);
   }
+  // Alt or Cmd with an arrow is the browser's own Back. The page leaves it alone.
+  assert.deepEqual(await page.evaluate(() => ["dots", "fan"].flatMap(id => ["altKey", "metaKey", "ctrlKey"].map(name =>
+    document.getElementById(id).dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowLeft", [name]:true, bubbles:true, cancelable:true}))))), Array(6).fill(true));
+  assert.deepEqual(await stops(), [1, "Failure 26 of 26", "true"]);
 }
 
 // The box of a tapped dot stands in the visible part of the screen, also on a phone held sideways.

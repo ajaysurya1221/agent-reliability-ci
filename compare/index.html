@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dSQzS0uW4Lw3uU3Hfe/lV/EmXlzJVlaINqREteZ3Pdo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tyGriaUJeukMpSzifMICm0E9HyIUMkbYCVZFO9zmbJ0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -2211,9 +2211,11 @@ const ArciPlan = (() => {
   }
 
   const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const cents = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function money(value) {
     const n = Math.abs(value);
-    return '$' + (n > 0 && n < .01 ? '<0.01' : plain.format(n));
+    // Whole amounts stay whole. All others show their cents.
+    return '$' + (n > 0 && n < .01 ? '<0.01' : Number.isInteger(+n.toFixed(2)) ? plain.format(n) : cents.format(n));
   }
 
   const get = id => document.getElementById('plan-' + id);
@@ -2969,7 +2971,7 @@ const SwitchBrief = (() => {
     const digits = precise ? 8 : 2;
     // Whole amounts stay whole. All others show their cents.
     const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits :
-      precise || Number.isInteger(+magnitude.toFixed(2)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      Number.isInteger(+magnitude.toFixed(digits)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits });
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
@@ -5324,7 +5326,7 @@ const ArciOpinion = (() => {
   // Why an answer stands alone, without the view of single tasks. Switch needs that view too.
   const alone = ({tests, runs}) => "The view of single tasks and Switch " + (tests.length > ArciData.limits.maxTasks ? "hold at most 10,000 tasks" :
     runs && runs[0] !== runs[1] ? "need the same number of runs on both sides" :
-    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab in it" : "are not available for these files") + ". The answer is complete.";
+    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab or a line break in it" : "are not available for these files") + ". The answer is complete.";
   function evaluate(files, options) {
     const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
     reason = alone(table);
@@ -6295,11 +6297,11 @@ const ArciOpinion = (() => {
     });
   }
   demo(false);
-  // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
-  for (const link of document.querySelectorAll('a[href="#main"]')) link.onclick = event => {
+  // Links inside the page only move the focus. With #main in the address, Back and reload would lose the view.
+  for (const link of document.querySelectorAll('a[href="#main"], a[href="#top"]')) link.onclick = event => {
     event.preventDefault();
     $("main").focus({preventScroll: true});
-    $("main").scrollIntoView();
+    if (link.hash === "#top") window.scrollTo(0, 0); else $("main").scrollIntoView();
   };
   function shortcut() {
     const fragment = location.hash.slice(1);

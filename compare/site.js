@@ -49,7 +49,7 @@ const SwitchSite = (() => {
       const limit = s.first === null ? "Even one extra failure per request would not exceed the price saving." :
         "This is the first whole count that costs more than the price saving.";
       const exact = s.tie === null ? "" : " At " + number(s.tie) + " you break even.";
-      detail.textContent = `${limit}${exact} Price savings alone are ${money(input.unit, s.discount, true)} per month. The break-even drop in success is about ${loss} percentage points.`;
+      detail.textContent = `${limit}${exact} Price savings alone are ${money(input.unit, s.discount, true)} per month. The break-even drop in success is about ${loss} percentage point${loss === "1" ? "" : "s"}.`;
     } else {
       heading.textContent = "No price saving";
       detail.textContent = s.discount === 0 ? "At equal prices, one additional failure costs more." :

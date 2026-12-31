@@ -84,11 +84,11 @@ comparison, an imported decision or a manual Switch result is in memory, each li
 `data-leaves` opens a new tab. Exporting a summary keeps the session.
 
 Switch and Plan open on a finished example. [first-view.json](first-view.json) holds that answer as the script draws it,
-so it is on the page from the first moment and nothing jumps. After a change to the example or to the script behind it,
-build the site, write the file again and build once more:
+so it is on the page from the first moment and nothing jumps. After a change to the example, to its markup or to the
+script behind it, write the file again:
 
 ```sh
-node compare/public-site/first-view.mjs --write DIR
+node compare/public-site/first-view.mjs --write
 ```
 
 The page opens on two result files. The worked example is invented and labelled so. Old review

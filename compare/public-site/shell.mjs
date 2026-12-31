@@ -83,6 +83,6 @@ export function footer(path) {
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}
-  <a class="up" href="#main">Back to top</a>
+  <a class="up" href="#top">Back to top</a>
 </footer>`;
 }

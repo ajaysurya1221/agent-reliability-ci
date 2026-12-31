@@ -338,7 +338,6 @@ async function plainWords(page, name) {
 
 // A button that leads to another form takes the numbers or the choice along and opens the right place.
 async function checkHandOvers(page, origin) {
-  const top = id => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
   await page.goto(origin + "/plan/");
   await page.evaluate(async () => {
     for (const [id, value] of Object.entries({tasks:2000, rate:90, limit:8, loss:18, rounds:30})) {
@@ -359,12 +358,36 @@ async function checkHandOvers(page, origin) {
   assert.deepEqual(await page.evaluate(() => [...["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value), document.getElementById("quick-go").getAttribute("href")]), ["90", "8", "18", "30", "/#own=2000,90,8,30"]);
   await page.evaluate(() => document.getElementById("quick-go").click());
   await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
-  const height = await page.evaluate(() => innerHeight);
-  assert(await top("own") >= 0 && await top("own") < height / 3, "The form starts at " + await top("own"));
+  const inPlace = id => page.waitFor(id => { // the page may still be on its way there
+    const {top} = document.getElementById(id).getBoundingClientRect();
+    return top >= 0 && top < innerHeight / 3;
+  }, {args:[id]});
+  await inPlace("own");
+  // The numbers typed last come back from any other page, not the ones from the last use of the button.
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
+  await page.evaluate(() => {
+    for (const [id, value] of [["tasks", 50], ["rate", 80]]) {
+      const field = document.getElementById("quick-" + id);
+      field.value = value;
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+    }
+    document.querySelector('.foot a[href="/research/"]').click();
+  });
+  await page.waitFor(() => location.pathname === "/research/" && document.readyState === "complete");
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "50");
+  assert.deepEqual(await page.evaluate(() => ["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value)), ["80", "8", "18", "30"]);
+  // "Back to top" shows the menu again.
+  for (const path of ["/plan/", "/research/"]) {
+    await page.goto(origin + path);
+    await page.evaluate(() => { scrollTo({top:document.body.scrollHeight, behavior:"instant"}); document.querySelector(".foot .up").click(); });
+    await page.waitFor(() => scrollY === 0);
+  }
   await page.goto(origin + "/");
   await page.evaluate(() => document.querySelector('a[href="#not-a-developer"]').click()); // the link can stand on two lines
   await page.waitFor(() => document.getElementById("not-a-developer").open);
-  assert(await top("not-a-developer") >= 0 && await top("not-a-developer") < height / 3);
+  await inPlace("not-a-developer");
   for (const [path, button, title, words] of [["/compare/", "#invPlan", "#rk-title", /^Recheck 3 of 89 tasks$/], ["/switch/", "#planWorkflow", "#plan-workflow h2", /^Test one group from Switch$/]]) {
     await page.goto(origin + path);
     await page.click(button);
@@ -383,7 +406,8 @@ async function checkHandOvers(page, origin) {
 async function checkOpening(page, origin) {
   for (const [route, parts] of Object.entries(views)) {
     await page.goto(origin + route);
-    assert.deepEqual(await drawnView(page, route), parts, "Run first-view.mjs --write: " + route + " opens with an old answer");
+    for (const {inside} of Object.values(parts)) assert(html.get(route).includes(inside), route + " opens without its finished example");
+    assert.deepEqual(await drawnView(page, route), Object.fromEntries(Object.entries(parts).map(([selector, {names, inside}]) => [selector, {names, inside}])), "Run first-view.mjs --write: " + route + " opens with an old answer");
   }
   await page.goto(origin + tool);
   const put = (id, name, text) => page.evaluate((id, name, text) => {

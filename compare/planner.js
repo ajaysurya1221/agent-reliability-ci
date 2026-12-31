@@ -145,9 +145,11 @@ const ArciPlan = (() => {
   }
 
   const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const cents = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function money(value) {
     const n = Math.abs(value);
-    return '$' + (n > 0 && n < .01 ? '<0.01' : plain.format(n));
+    // Whole amounts stay whole. All others show their cents.
+    return '$' + (n > 0 && n < .01 ? '<0.01' : Number.isInteger(+n.toFixed(2)) ? plain.format(n) : cents.format(n));
   }
 
   const get = id => document.getElementById('plan-' + id);

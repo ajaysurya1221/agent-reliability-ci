@@ -12,7 +12,7 @@ main { font-variant-numeric: tabular-nums; } main:focus, section:focus { outline
 .quick { grid-template-columns: minmax(310px, 31%) minmax(0, 1fr); }
 .quick-ask { display: block; } .quick-out { display: flex; flex-direction: column; } .quick-out .quick-end { margin-top: 30px; }
 #inputs { display: grid; gap: 26px; min-width: 0; padding: 0; border: 0; }
-.ask { min-width: 0; } .ask p { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+.ask { position: relative; min-width: 0; } .ask > i { position: absolute; bottom: 0; } .ask p { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--soft); }
 .ask .label, .ask label[for] { display: block; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink); }
 .pick { display: flex; gap: 6px; margin-top: 8px; }
 .pick label { position: relative; flex: 1; }

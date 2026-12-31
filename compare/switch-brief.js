@@ -73,7 +73,7 @@ const SwitchBrief = (() => {
     const digits = precise ? 8 : 2;
     // Whole amounts stay whole. All others show their cents.
     const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits :
-      precise || Number.isInteger(+magnitude.toFixed(2)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      Number.isInteger(+magnitude.toFixed(digits)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits });
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
