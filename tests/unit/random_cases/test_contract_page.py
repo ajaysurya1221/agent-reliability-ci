@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from arci.case_accounts import SCALE, UNIT, Accounts, Draws, Plan, Tickets
+from arci.case_bets import Strategy
 
 PAGE = (Path(__file__).parents[3] / "docs/STATISTICS_RANDOM_CASES.md").read_text(encoding="utf-8")
 FLAT = " ".join(PAGE.split())
@@ -51,6 +52,21 @@ def test_the_constants_and_the_draws() -> None:
     assert [draws.point(1, 10), draws.point(2, 10), draws.point(3, 1000)] == [0, 1, 109]
     assert "The new version runs first in pairs 1 to 6, and the old one in pairs 7 and 8." in FLAT
     assert [draws.old_first(pair) for pair in range(1, 9)] == [False] * 6 + [True] * 2
+
+
+def test_the_order_of_the_tickets() -> None:
+    """Groups count, also if two of them have equal numbers of tickets."""
+    assert "Then tickets 0 and 1 belong to case 1, tickets 2 and 3 to case 3, and tickets 4" in FLAT
+    accounts = Accounts(3, Fraction(1, 10), (Plan((1,), (1,)), Plan((1,), (1,))))
+    accounts.offer(Tickets((0, 1, 0), (2, 2), ((1, 1), (1, 1))))
+    assert [accounts.pick(ticket) + 1 for ticket in range(6)] == [1, 1, 3, 3, 2, 2]
+    # The groups come in the order of their first case, and each new result makes groups.
+    strategy = Strategy(Fraction(1, 10), [(2, 2), (1, 2), (2, 2), (20, 20), (10, 10)])
+    assert strategy.propose().group == (0, 1, 0, 2, 2)
+    strategy.observe(2, None)
+    assert strategy.propose().group == (0, 1, 0, 2, 2)
+    strategy.observe(0, (1, 1))
+    assert strategy.propose().group == (0, 1, 2, 3, 3)
 
 
 def test_the_example_against_changing_stakes() -> None:

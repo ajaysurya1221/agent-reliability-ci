@@ -2014,7 +2014,7 @@ def check_change(
     cases: CaseOptions | None = None,
 ) -> int:
     problem, plan_note, own = None, "", None
-    if rule is not None and (kind := KINDS.get(rule)):
+    if cases is None and rule is not None and (kind := KINDS.get(rule)):
         max_rounds = kind.most if max_rounds is None else max_rounds
         problem = _history_problem(
             kind,
@@ -2047,7 +2047,7 @@ def check_change(
             in_action = os.environ.get("GITHUB_ACTIONS") == "true"
             if max_launches > 2 and against is None and not in_action:
                 plan_note += " When the campaign pauses, you can continue it."
-    elif rule == "random-cases" or cases:
+    elif cases is not None or rule == "random-cases":
         from arci.case_campaign import CaseCourse, options_problem
 
         problem = options_problem(

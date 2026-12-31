@@ -1233,7 +1233,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         type=int,
         action=_Once,
         help="with --rule random-cases: the most pairs, each one task run once with both versions "
-        "(default: 100 divided by the margin, at least 500)",
+        "(default: 100 divided by the margin, but at least 500 and at most 20,000)",
     )
     change.add_argument(
         "--pairs-at-once",

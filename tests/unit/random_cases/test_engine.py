@@ -11,6 +11,7 @@ import pytest
 
 from arci.case_accounts import Pair
 from arci.case_replay import load_random_cases, not_for_saved_results
+from arci.case_text import plan_lines
 from arci.change_random_cases import (
     CaseCampaign,
     Drawn,
@@ -97,9 +98,8 @@ def test_each_rule_gets_its_own_seed() -> None:
         ({"tasks": []}, "tasks"),
         ({"cluster": "round"}, "cluster"),
         ({"fixed_before_runs": False}, "fixed_before_runs"),
-        ({"score": None}, "score must not be null"),
+        ({"margin": None}, "margin must not be null"),
         ({"stake": "1/2"}, "unknown rule fields: stake"),
-        ({"pass_at_least": "2x"}, "pass_at_least"),
     ],
 )
 def test_a_changed_rule_file_is_refused(change: dict[str, object], reason: str) -> None:
@@ -145,10 +145,27 @@ def test_a_smaller_margin_may_use_more_pairs(margin: str, pairs: int) -> None:
 def test_the_forecast_does_not_depend_on_the_seed_and_is_left_out_if_it_takes_long() -> None:
     found = rule(20).forecast()
     assert found is not None
-    low, high = found
-    assert 20 < low <= high < 400
+    assert 20 < found.low <= found.high < 400
+    assert found.passed == found.played == 12
+    assert found.usually_passes
     assert rule(20, draw_seed="99" * 32).forecast() == found
     assert rule(20, margin="1/200").forecast() is None
+
+
+@pytest.mark.parametrize(("pairs", "usually"), [(95, False), (1000, True)])
+def test_the_plan_says_so_if_most_campaigns_would_end_without_a_verdict(
+    pairs: int, usually: bool
+) -> None:
+    """25 of 40 tasks pass 60% of the time. The end of the pairs is not a PASS."""
+    old = {f"t{i:02d}": (10, 10) if i < 15 else (6, 10) for i in range(40)}
+    plan = build_rule("s", old, margin="1/10", max_pairs=pairs)
+    found = plan.forecast()
+    assert found is not None
+    assert found.usually_passes is usually
+    text = " ".join(plan_lines(plan))
+    assert ("PASS usually comes after" in text) is usually
+    few = f"95 pairs are probably too few: only {found.passed} of 12 made-up campaigns ended in"
+    assert (few in text) is not usually
 
 
 # --- the course of a campaign
@@ -206,6 +223,18 @@ def test_the_first_lost_pair_and_three_in_a_row_stop_the_campaign() -> None:
     state = CaseCampaign(rule(20))
     assert play(state, lambda d: None if d.pair in (5, 6, 8, 9, 10) else (1, 1)) is Verdict.ERROR
     assert state.pairs == 10
+    assert "3 pairs in a row" in state.reasons()[0]
+
+
+@pytest.mark.parametrize("at_once", [1, 2, 4, 8])
+def test_lost_pairs_with_a_good_one_between_them_are_not_in_a_row(at_once: int) -> None:
+    """Also if they lie in one group, or in the first group after the first pair."""
+    for lost in ((2, 4, 5), (2, 10, 11), (3, 5, 6, 8)):
+        state = CaseCampaign(rule(20, max_pairs=1000, pairs_at_once=at_once))
+        assert play(state, lambda d, lost=lost: None if d.pair in lost else (1, 1)) is Verdict.PASS
+        assert state.errored == len(lost)
+    state = CaseCampaign(rule(20, max_pairs=1000, pairs_at_once=at_once))
+    assert play(state, lambda d: None if d.pair in (3, 4, 5) else (1, 1)) is Verdict.ERROR
     assert "3 pairs in a row" in state.reasons()[0]
 
 
@@ -289,6 +318,18 @@ def test_the_estimated_loss_weighs_each_task_the_same() -> None:
         assert state.loss is not None
         total += float(state.loss) / 30
     assert abs(total - 0.15) < 0.04
+
+
+def test_the_estimated_loss_is_never_more_than_everything() -> None:
+    found: list[Fraction] = []
+    for number in range(30):
+        for old, new in ((1, 0), (0, 1)):
+            state = CaseCampaign(rule(40, draw_seed=f"{number:064x}"))
+            play(state, lambda _, pair=(old, new): pair)
+            assert state.loss is not None
+            found.append(state.loss)
+    assert max(found) == 1
+    assert min(found) == -1
 
 
 def test_the_counts_name_each_task_that_was_drawn() -> None:

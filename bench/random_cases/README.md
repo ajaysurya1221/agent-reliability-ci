@@ -109,10 +109,10 @@ old result and one pair at a time, if nothing else is said.
 - **How the rule was tuned.** The numbers in `src/arci/case_bets.py` decide how fast a verdict
   comes. They were chosen with seven other made-up suites, before the rule was played on the
   recorded launches. So the recorded launches did not shape them, but these suites did.
-- **Losses of another size.** In all made-up suites, the new version loses nothing or exactly twice
-  the margin. The rule bets on just these two cases, so they suit it. The recorded launches have
-  losses at other distances, and there the rule has a harder time if the loss is close to the
-  margin.
+- **Losses of another size.** In all made-up suites in which one verdict is right, the new version
+  loses nothing or exactly twice the margin. The rule bets on just these two cases, so they suit it.
+  The recorded launches have losses at other distances, and there the rule has a harder time if the
+  loss is close to the margin.
 - **Real old results may be older.** In the replays, all old results come from the version that the
   campaign tests. If yours come from an earlier version or another model, they are worse hints, and
   the rule needs more pairs. The limit stays.

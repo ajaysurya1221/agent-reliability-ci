@@ -6,6 +6,7 @@ The digests are part of the format arci-change/11, like those of test_numbers.py
 from __future__ import annotations
 
 import inspect
+from collections.abc import Callable
 from fractions import Fraction
 from hashlib import sha256
 from random import Random
@@ -15,6 +16,7 @@ import pytest
 import arci.case_bets
 from arci.case_accounts import SCALE, Accounts, Draws, Pair
 from arci.case_bets import Strategy
+from arci.change_random_cases import CaseCampaign, Drawn, RandomCasesRule, build_rule
 
 Old = list[tuple[int, int]]
 
@@ -28,6 +30,35 @@ CAMPAIGNS = [
     (5000, 200, 1, 120, "6965488030415f6ccf261f6b9dd89547839aea3c8056cb8905674079d89d471d"),
     (5000, 200, 10, 60, "d6cf427226a2a399535e8f4dbe2a9b4a4f44cbd01eaca9199b4ecdef7ed9b01a"),
 ]
+
+
+COURSES = {  # how each one ends, and its digest
+    "one at a time": (
+        "BLOCK after 460 pairs, 9 lost",
+        "704e20a6615900ca617bc0f5dfd35f5a42453fc71cf157c377f3931f801916f8",
+    ),
+    "eight at once": (
+        "BLOCK after 169 pairs, 3 lost",
+        "080aaf993b2e87e509dc14cc225a38c819faed66f5c864f7e3d0234474f3501f",
+    ),
+    "nothing changed": (
+        "PASS after 97 pairs, 0 lost",
+        "22997590773b89de99f3564cd0a8db8e4141ec0634a3af358d2f62bac820a125",
+    ),
+    "three lost in a row, and a good pair after them in the group": (
+        "ERROR after 17 pairs, 3 lost",
+        "d3af3a302e290bc792152120939baa8008f10e2e14dfe1c43cbeb955fcb867a3",
+    ),
+    "an outage": (
+        "ERROR after 17 pairs, 0 lost",
+        "6014769094016db60f5d1fe48519167cdadca2b6c688004535a5fe995786e55a",
+    ),
+    "over the line inside a group alone": (
+        "PASS after 121 pairs, 0 lost",
+        "98e695db3c12094d88a5b5490ffaebf4e3c04ac6a4b49768adf2155bd4bf4bcf",
+    ),
+}
+LATE = (96, 97)
 
 
 def suite(rng: Random, tasks: int, old_runs: int) -> tuple[list[float], Old]:
@@ -69,6 +100,55 @@ def test_the_bets_are_the_same_on_every_computer(
     tasks: int, one_in: int, old_runs: int, pairs: int, digest: str
 ) -> None:
     assert play(tasks, one_in, old_runs, pairs) == digest
+
+
+def course(state: CaseCampaign, result: Callable[[Drawn], Pair]) -> tuple[str, str]:
+    """How a campaign ends, and the digest of its draws, balances, counts and decision."""
+    found = sha256(state.rule.digest().encode())
+    while group := state.draw():
+        state.settle([result(drawn) for drawn in group])
+        balances = (state.accounts.passing.values, state.accounts.blocking.values)
+        found.update(repr((group, balances, state.waiting, state.verdict.value)).encode())
+    found.update(state.decision("0" * 64).model_dump_json().encode())
+    end = f"{state.verdict} after {state.pairs} pairs, {state.errored} lost"
+    return end, found.hexdigest()
+
+
+def a_change_that_breaks_tasks(rng: Random) -> Callable[[Drawn], Pair]:
+    """Every fifth task is broken, every fourth one fails now and then, and some pairs get lost."""
+
+    def result(drawn: Drawn) -> Pair:
+        old = int(drawn.case % 4 > 0 or rng.random() < 0.7)
+        new = int(drawn.case % 5 > 0 and (drawn.case % 4 > 0 or rng.random() < 0.7))
+        return None if rng.random() < 0.02 else (old, new)
+
+    return result
+
+
+def test_whole_campaigns_are_the_same_on_every_computer() -> None:
+    """Also what the tests above leave out: the schedule, the order of verdicts and the stops."""
+
+    def rule(old: Old, **options: int) -> RandomCasesRule:
+        names = {f"t{i:03d}": results for i, results in enumerate(old)}
+        return build_rule("golden", names, margin="1/10", draw_seed="4d" * 32, **options)
+
+    few, many = [(1, 1)] * 40, [(12 - i % 4, 12) for i in range(40)]
+    one = rule(few)
+    group = rule(many, pairs_at_once=8)
+    found = {
+        "one at a time": course(CaseCampaign(one), a_change_that_breaks_tasks(Random(1))),
+        "eight at once": course(CaseCampaign(group), a_change_that_breaks_tasks(Random(2))),
+        "nothing changed": course(CaseCampaign(group), lambda _: (1, 1)),
+        "three lost in a row, and a good pair after them in the group": course(
+            CaseCampaign(group), lambda drawn: None if drawn.pair in (11, 12, 13) else (1, 1)
+        ),
+        "an outage": course(CaseCampaign(one), lambda drawn: (1, 1) if drawn.pair < 9 else (0, 0)),
+        # The PASS side is over 40 in the middle of a group and below it at the end.
+        "over the line inside a group alone": course(
+            CaseCampaign(group), lambda drawn: (1, int(drawn.pair not in LATE))
+        ),
+    }
+    assert found == COURSES
 
 
 def test_the_strategy_never_sees_the_seed_or_the_rule() -> None:

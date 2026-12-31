@@ -102,7 +102,8 @@ each pair, it was {{NUMBER: PASS share, outages, nothing works any more in one r
 - **Many starts.** Each pair starts the command twice. With a command that needs a minute to get ready, the
   campaign can take longer than with whole launches, also if it needs fewer runs. `--pairs-at-once` helps.
 - **A loss close to the margin.** The campaign can use all pairs and end without a verdict.
-- **Small margins.** The number of pairs grows about like one divided by the square of the margin.
+- **Small margins.** If many results vary, the number of pairs grows about like one divided by the square of
+  the margin. If they hardly vary, it grows about like one divided by the margin.
 - **Whoever stops a campaign at a bad moment and starts a new one** picks the draw, and the 2.5% is gone.
   ARCI cannot see that.
 - **Another campaign after a look at the first one.** Each campaign has its own 2.5%.
@@ -148,8 +149,8 @@ arci check-change ... --rule random-cases [--margin R] [--max-pairs K] [--pairs-
 - `--old-results FILE ...` takes earlier results of the old version, in the same format.
 - `arci-change/11` holds: `schema_version`, `suite_id`, `tasks` (sorted, at most 5,000), `alpha` (`"1/20"`),
   `margin`, `draw_seed`, `max_pairs`, `pairs_at_once`, `max_errored_pairs` (1% of `max_pairs`, rounded up,
-  other values are refused), `old_passes` and `old_runs` (one number for each task), `score`,
-  `pass_at_least`, `cluster` (`"none"`) and `fixed_before_runs: true`. Unknown fields are refused.
+  other values are refused), `old_passes` and `old_runs` (one number for each task), `cluster` (`"none"`)
+  and `fixed_before_runs: true`. Unknown fields are refused.
 
 ### The draw
 
@@ -229,7 +230,8 @@ start pytest itself.
 Before anything else, ARCI asks both commands for a task that does not exist. If a command ignores the
 variable, it would run the whole suite in each pair. That would be expensive, and every result would be
 wrong. The check finds this with one launch of each version, and it stops them after 5 minutes at the latest.
-With pytest, each command also writes a list of its tests, and ARCI compares these lists with the first run.
+With ARCI's pytest plugin, each command also writes a list of its tests, and ARCI compares these lists with
+the first run. So a first run that stopped early, for example with `-x`, is refused as well.
 
 The first run gives the list of tasks and one old result for each. Its results do not count for the verdict.
 It has all tasks, so it may take 24 times `--timeout-seconds`, which is the limit for one task in the pairs.
@@ -288,9 +290,11 @@ After the set-up check or the first run, and before the first pair:
 1. A command that runs tasks although ARCI asked for one that does not exist.
 2. More than 5,000 tasks, or a task name that does not fit into an environment variable.
 3. More than 1 in 10 tasks without a pass or a fail, or no task with a pass.
-4. With pytest, a task that one of the two commands cannot run alone.
-5. Old results without any task of the suite.
-6. A plan that cannot give PASS to a version that never differs.
+4. With ARCI's pytest plugin, a task that one of the two commands cannot run alone, or a test without a result
+   in the first run.
+5. With JUnit files, a command that writes no result file in the set-up check although the other one does.
+6. Old results without any task of the suite.
+7. A plan that cannot give PASS to a version that never differs.
 
 `--resume`, `arci verdict` and `arci plan change --pilot` refuse a campaign or a rule file of this rule.
 

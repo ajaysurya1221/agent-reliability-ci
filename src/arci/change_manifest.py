@@ -307,8 +307,18 @@ def conclusion(campaign: Path) -> tuple[str, str]:
 
 
 def runs_single_tasks(campaign: Path) -> bool:
-    """Whether this is a campaign with the random-cases rule. No other campaign has this folder."""
-    return (campaign / "check").is_dir()
+    """Whether this is a campaign with the random-cases rule. No other campaign has this folder.
+
+    Its files are launch output, which may have been left out. Then the manifest still names them.
+    """
+    if (campaign / "check").is_dir():
+        return True
+    try:
+        with _open_file(campaign, "manifest.json") as stream:
+            _, entries = _inventory(stream.read())
+    except (OSError, ValueError):
+        return False
+    return any(name.startswith("check/") for name in entries)
 
 
 def read_unverified(campaign: Path, name: str) -> str:

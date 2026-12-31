@@ -8,6 +8,7 @@ from fractions import Fraction
 from arci.case_accounts import TARGET
 from arci.change_case_history import readable_wealth
 from arci.change_random_cases import (
+    MAX_PAIRS,
     RULE_SCHEMA,
     CaseCampaign,
     RandomCasesDecision,
@@ -84,11 +85,19 @@ def plan_lines(rule: RandomCasesRule) -> list[str]:
     )
     usual = rule.forecast()
     if usual:
-        low, high = usual
-        lines.append(
-            f"If nothing got worse, but tasks vary as the old results suggest, PASS usually comes "
-            f"after {low} to {high} pairs. This is a forecast, not a promise."
-        )
+        same = "If nothing got worse, but tasks vary as the old results suggest,"
+        if usual.usually_passes:
+            lines.append(
+                f"{same} PASS usually comes after {usual.low} to {usual.high} pairs. This is a "
+                "forecast, not a promise."
+            )
+        else:
+            more = " or more pairs (--max-pairs)" if rule.max_pairs < MAX_PAIRS else ""
+            lines.append(
+                f"{same} {rule.max_pairs} pairs are probably too few: only {usual.passed} of "
+                f"{usual.played} made-up campaigns ended in PASS. Use a larger "
+                f"margin{more}."
+            )
         if sum(rule.old_runs) < _TELLING * len(rule.tasks):
             lines.append(
                 "The old results are few, so they do not show how much each task varies. If many "
@@ -102,7 +111,10 @@ def plan_lines(rule: RandomCasesRule) -> list[str]:
         f"{2 * rule.max_pairs} runs of one task."
     )
     many = _count(rule.max_errored_pairs, "errored pair")
-    lines.append(f"The campaign ends in ERROR if it has more than {many}.")
+    lines.append(
+        f"The campaign ends in ERROR if it has more than {many}, or if the first pair or three "
+        "pairs in a row are errored."
+    )
     return lines
 
 

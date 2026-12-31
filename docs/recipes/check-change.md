@@ -1813,7 +1813,7 @@ If nothing got worse, but tasks vary as the old results suggest, PASS usually co
 The old results are few, so they do not show how much each task varies. If many tasks sometimes pass and sometimes fail, it can take several times as long.
 If the new version fails every task, BLOCK comes after about 8 pairs.
 If the real loss is close to the margin, all 1000 pairs may run, so 2000 runs of one task.
-The campaign ends in ERROR if it has more than 10 errored pairs.
+The campaign ends in ERROR if it has more than 10 errored pairs, or if the first pair or three pairs in a row are errored.
 ```
 
 Then it runs the pairs. In one of our tries, the verdict came after pair 90:
@@ -1881,10 +1881,17 @@ ARCI starts your commands three times before it draws anything:
 
 The tasks of the campaign are those that passed or failed in the first run. ARCI leaves out a task without
 such a result, for example a skipped test, and prints its name. If that is more than 1 in 10 tasks, or if no
-task passed, the campaign ends in ERROR. Both versions need the same tests. With pytest, ARCI compares the
-two lists here and stops if a test of the old version is missing in the new one. A test that only the new
-version has is not part of the comparison. With CSV and JSONL, a task that is missing in the new version shows
-only when it is drawn: the pair is [lost](#lost-runs-and-pairs).
+task passed, the campaign ends in ERROR.
+
+Both versions need the same tests. With ARCI's pytest plugin, which works by itself if your command runs
+pytest directly, ARCI compares the two lists here. It stops if a test of the old version is missing in the new
+one. A test that only the new version has is not part of the comparison. ARCI also stops if a test on the list
+has no result in the first run. This happens if pytest ends at the first failures (`-x` or `--maxfail`, also
+in `addopts`). Switch that off with `--maxfail=0`.
+
+With CSV, with JSONL and with a [`conftest.py` of your own](#let-your-command-run-one-task), ARCI has no such
+lists. Then a task that is missing in the new version shows only when it is drawn: the pair is
+[lost](#lost-runs-and-pairs).
 
 ### Let your command run one task
 
@@ -1895,6 +1902,9 @@ has the same form as always. For one task, it has one row.
 The name is the one from your result file: the `task_id` in CSV and JSONL, and `classname::name` in a JUnit
 file. ARCI gives it in a variable and not as a part of the command, because names can contain quotes, `$` and
 other signs that a shell would read as commands.
+
+Your command may leave other files next to the result file, but no links. It must not change or delete the
+files of ARCI or of another run. ARCI checks this after each group of pairs.
 
 **A Python script.** This is the example from above without pytest. Three lines pick the task:
 
@@ -2009,10 +2019,14 @@ it. We have not run the lines for docker and tox.
 
   ```sh
   #!/bin/sh
-  docker run --rm -e ARCI_CHANGE_CASE --user "$(id -u):$(id -g)" \
+  exec docker run --rm --init -e ARCI_CHANGE_CASE --user "$(id -u):$(id -g)" \
     -v "$(dirname "$2"):/results" "$1" \
     python -m pytest tests/agent --junitxml="/results/$(basename "$2")"
   ```
+
+  `exec` and `--init` let the container end when ARCI stops a run, after a time limit or after Ctrl-C. ARCI
+  gives it 10 seconds for that. Look with `docker ps` afterwards, because a container that does not listen
+  goes on.
 
   ARCI's plugin is not in the container. So put the code that picks the test in a file `conftest.py`, in the
   folder where you start pytest. It does nothing without the variable, and it does not disturb ARCI's own
@@ -2082,8 +2096,9 @@ command above uses those of the campaign before it. Results of nightly runs, or 
 
 These results help ARCI to choose the tasks. They do not count for the verdict, so they can be wrong or out
 of date without any harm to the 2.5%. Wrong hints cost pairs. More than ten results for one task do not help
-more than ten. ARCI ignores tasks that are not in your suite, and rows with an error. It keeps a copy of the
-files in the folder of the campaign.
+more than ten. ARCI ignores tasks that are not in your suite, and rows with an error. It leaves out a file
+that it cannot read, such as the rest of a lost run, and names it. It keeps a copy of the others in the folder
+of the campaign.
 
 In the command above, nothing got worse with the new prompt. In our try, PASS came after 45 pairs:
 
@@ -2106,8 +2121,9 @@ of the whole suite comes on top. A verdict often comes much earlier. If the real
 all pairs may run, and there may be no verdict.
 
 Look at the plan with `--plan-only` first. It runs the set-up check and the first run, but no pair. The
-number of pairs that it names is a forecast from the old results. If you have only one old result for each
-task, the forecast is often too low. If the campaign would be very long, the plan has no forecast. A small
+number of pairs that it names is a forecast from the old results. ARCI makes up 12 campaigns in which nothing
+got worse. If two or more of them end without a PASS, the plan says that the pairs are probably too few. If
+you have only one old result for each task, the forecast is often too low. If the campaign would be very long, the plan has no forecast. A small
 margin needs many more pairs. With half the margin, it is up to about four times as many.
 
 ARCI refuses a plan with so few pairs that PASS cannot come even if both versions always agree. This check
@@ -2126,7 +2142,7 @@ goes on. A run is lost if
 - there is no result file, or ARCI cannot read it,
 - the file has no row for the task, or its result is an error, as for a skipped test in pytest.
 
-If one of its two runs is lost, the pair is lost. It counts as the worst result for both verdicts, so it never
+If one of its two runs is lost, the pair is lost. ARCI's output calls it an errored pair. It counts as the worst result for both verdicts, so it never
 helps one of them. Nothing is repeated. The campaign ends in ERROR
 
 - if the first pair is lost, because then the command is probably wrong,

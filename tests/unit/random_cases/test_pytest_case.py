@@ -149,6 +149,128 @@ def test_a_campaign_with_pytest(suite: Path, capsys: pytest.CaptureFixture[str])
     assert main(["change-report", str(out)]) == 1
 
 
+def write(suite: Path, name: str, text: str) -> None:
+    for path in (suite / "tests").iterdir():
+        path.unlink()
+    (suite / "tests" / name).write_text(text)
+
+
+def refused(suite: Path, capsys: pytest.CaptureFixture[str], new: str, old: str = PYTEST) -> str:
+    """What ARCI says about two commands that it refuses before the first pair."""
+    out = suite.parent / "campaign"
+    rule = ["--rule", "random-cases", "--margin", "1/4", "--out-dir", str(out)]
+    assert main(["check-change", *rule, "--baseline", old, "--candidate", new]) == 3
+    text = capsys.readouterr().out
+    assert "VERDICT: ERROR (exit 3)" in text
+    assert not (out / "pairs").exists()
+    return text
+
+
+def shell(command: str) -> str:
+    return f"sh -c {shlex.quote(command)}"
+
+
+def test_a_first_run_that_stops_early_is_refused(
+    suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Otherwise the campaign would compare five of eight tests, and nobody would see it."""
+    tests = "import pytest\n\n@pytest.mark.parametrize('n', range(8))\ndef test_a(n):\n"
+    write(suite, "test_a.py", tests + "    assert n != 4\n")
+    (suite / "pytest.ini").write_text("[pytest]\naddopts = -x\n")
+    text = refused(suite, capsys, PYTEST)
+    assert "the first run has no result for 3 of the 8 tests that pytest found: " in text
+    assert "tests.test_a::test_a[5], tests.test_a::test_a[6], tests.test_a::test_a[7]." in text
+    assert "--maxfail=0" in text
+
+
+def test_tests_that_are_left_out_on_purpose_are_no_fault(
+    suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tests = "import pytest\n\n@pytest.mark.parametrize('n', range(20))\ndef test_a(n):\n"
+    tests += "    if n == 3:\n        pytest.skip()\n    if n == 4:\n        pytest.xfail()\n\n"
+    write(suite, "test_many.py", tests + "def test_other():\n    pass\n")
+    assert check(suite.parent / "campaign", f"{PYTEST} -k test_a", "--plan-only") == 0
+    text = capsys.readouterr().out
+    assert "18 tasks; at most" in text
+    assert "Left out: 2 of 20 tasks had no pass and no fail in the first run" in text
+    assert "test_other" not in text
+
+
+@pytest.mark.parametrize("fault", ["conftest", "command"])
+def test_a_version_in_which_pytest_does_not_start_is_found_first(
+    fault: str, suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (suite / "conftest.py").write_text(
+        "import os\nif os.environ['ARCI_CHANGE_ARM'] == 'candidate':\n    import no_such_module\n"
+        if fault == "conftest"
+        else ""
+    )
+    new = PYTEST if fault == "conftest" else PYTEST.replace("-m pytest", "-m pytst")
+    text = refused(suite, capsys, new)
+    assert "the command of the new version wrote no result file in the set-up check" in text
+    assert "check/candidate.stderr" in text
+
+
+def test_a_test_that_one_version_does_not_have_is_found_first(
+    suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    text = refused(suite, capsys, f"{PYTEST} -k 'not test_clean_up_fails'")
+    assert "1 of 9 tasks of the first run cannot be run alone with the new version" in text
+    assert "tests.test_one::test_clean_up_fails" in text
+
+
+@pytest.mark.parametrize("end", ["", " 2>&1 | tee log.txt"])
+def test_a_command_that_sets_its_own_path_hears_how_to_do_it(
+    end: str, suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    text = refused(suite, capsys, PYTEST, shell(f"PYTHONPATH=src {PYTEST}{end}"))
+    assert "pytest did not find ARCI's plugin" in text
+    assert "$PYTHONPATH" in text
+
+
+def test_a_test_that_fails_twice_is_named(suite: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(
+        suite,
+        "test_a.py",
+        "import pytest\n\n@pytest.fixture\ndef broken():\n    yield\n    assert False\n\n"
+        "def test_a(broken):\n    assert False\n\ndef test_b():\n    pass\n",
+    )
+    text = refused(suite, capsys, PYTEST)
+    assert "duplicate outcome" in text
+    assert "pytest writes a test twice if it fails and its clean-up fails too." in text
+
+
+def test_a_container_without_the_plugin_has_no_list(
+    suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The own conftest.py of the guide picks the test. Then ARCI says what it cannot check."""
+    (suite / "conftest.py").write_text(
+        "import os\n\nimport pytest\n\n\n"
+        "def pytest_collection_modifyitems(items):\n"
+        "    wanted = os.environ.get('ARCI_CHANGE_CASE')\n    if wanted is None:\n        return\n"
+        "    name = wanted.replace('::', '.').replace('.', '/', 1).replace('.', '.py::', 1)\n"
+        "    items[:] = [item for item in items if item.nodeid == name]\n"
+        "    if not items:\n        raise pytest.UsageError('no such test')\n"
+    )
+    write(suite, "test_a.py", "def test_a():\n    pass\n\ndef test_b():\n    pass\n")
+    command = shell(f"unset PYTEST_PLUGINS PYTHONPATH; {PYTEST}")
+    assert check(suite.parent / "campaign", command, "--plan-only") == 0
+    text = capsys.readouterr().out
+    assert "ARCI has no list of the tests from both commands." in text
+    assert "plan: 2 tasks" in text
+
+
+def test_a_copied_result_file_is_found(suite: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(suite, "test_a.py", "def test_a():\n    pass\n\ndef test_b():\n    pass\n")
+    late = 'if [ "$ARCI_CHANGE_ROUND" -gt 2 ]; then cp last.xml {out}; exit 1; fi; '
+    out = suite.parent / "campaign"
+    assert check(out, shell(f"{late}{PYTEST} && cp {{out}} last.xml")) == 3
+    text = capsys.readouterr().out
+    assert "is the same file as pairs/00002/" in text
+    assert "The command left an earlier result in place." in text
+    assert main(["change-report", str(out)]) == 3
+
+
 def test_a_command_that_drops_the_plugin_is_found_before_the_first_run(
     suite: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

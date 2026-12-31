@@ -392,7 +392,7 @@ The rule asks the same question as the standard rule: is the mean loss above or 
 | `--margin R` | The allowed mean loss, as with the standard rule. Default `1/10`. |
 | `--max-pairs K` | The most pairs, from 1 to 20,000. The default is 100 divided by the margin, but at least 500 and at most 20,000. That is 1,000 for the default margin. The campaign has at most `2 K + 3` launches: two for the set-up check, one for the first run and two for each pair. |
 | `--pairs-at-once N` | How many pairs run at the same time, from 1 to 64. Default 1. The first pair always runs alone. |
-| `--old-results FILE ...` | Earlier results of the old version, in the format of `--format`. Can be repeated. They help to choose the tasks and do not count for the verdict. |
+| `--old-results FILE ...` | Earlier results of the old version, in the format of `--format`. Can be repeated. They help to choose the tasks and do not count for the verdict. ARCI leaves out a file that it cannot read, and names it. |
 
 The last three options are refused with every other rule. The GitHub Action has no input for this rule yet.
 
@@ -405,7 +405,8 @@ These reasons end a campaign after the set-up check or the first run, before the
 - a command runs tasks although ARCI asked for one that does not exist,
 - more than 5,000 tasks, or a task ID that is longer than 4,096 bytes, is empty or contains a NUL character,
 - more than 1 in 10 tasks without a pass or a fail in the first run, or no task with a pass,
-- with pytest, a task of the first run that one of the two commands cannot run alone,
+- with ARCI's pytest plugin, a task of the first run that one of the two commands cannot run alone, or a test without a result in the first run, for example because `-x` ended it early,
+- with `--format junit`, a command that writes no result file in the set-up check although the other one does,
 - a plan in which PASS is not possible even if no task ever differs,
 - `--old-results` in which no task of the suite has a pass or a fail.
 
@@ -419,6 +420,7 @@ Every refusal exits 3.
 | `ARCI_CHANGE_ARM` | `baseline` or `candidate`. |
 | `ARCI_CHANGE_ROUND` | The number of the pair, from 1. In the set-up check and in the first run it is `0`. An optional `round` field in a CSV or JSONL row must hold this number. |
 | `ARCI_CHANGE_SLOT` | The place of the pair in its group, from 0 to `N` - 1. Set for the pairs alone. |
+| `ARCI_CHANGE_LIST` | Set with `--format junit` in the set-up check alone. ARCI's plugin writes the names of all tests to this file, as a JSON list. Without the file, ARCI cannot compare the tests of the two versions before the first pair, and it says so. |
 | `PYTEST_PLUGINS`, `PYTHONPATH` | With `--format junit`, ARCI adds its plugin `arci_change_case` and the folder of this plugin. The plugin picks the test. Before the tests run, it takes its own parts out of these variables again and removes `ARCI_CHANGE_CASE`. |
 
 [How to use the first one](recipes/check-change.md#let-your-command-run-one-task) with pytest, a script, a tool, docker or tox.
@@ -470,7 +472,6 @@ Each line of `pairs.jsonl` holds:
 | `pairs_at_once` | From 1 to 64. |
 | `max_errored_pairs` | 1% of `max_pairs`, rounded up. More errored pairs than this end the campaign in ERROR. A file with another value is refused. |
 | `old_passes`, `old_runs` | For each task, how many of the old results are passes, and how many old results there are: the first run plus `--old-results`. The rule uses them as hints. |
-| `score`, `pass_at_least` | Optional, as in the earlier rule formats. |
 | `cluster` | `"none"` |
 | `fixed_before_runs` | `true` |
 
@@ -521,9 +522,9 @@ One sealed `decision.json` for the whole campaign:
 | `provenance` | As in version 1. |
 | `replay` | The command that checks the campaign. |
 
-If a campaign ended in ERROR without a decision, for example because the first run failed, `budget`, the wealth and the estimate are `null`, `assumptions` is empty, and `coverage` names only the checks that were possible. With `--redact-task-ids`, tasks have names such as `task-0001`.
+If a campaign ended in ERROR without a decision, `budget`, the wealth and the estimate are `null`, `results`, `always_failed` and `assumptions` are empty, and `coverage` names only the checks that were possible. If it ended before its plan, for example because the first run failed, `rule_sha256`, `margin`, `cap` and `pairs_at_once` are `null` too, and `tasks` is 0. With `--redact-task-ids`, tasks have names such as `task-0001`.
 
-Exit codes are those of the other rules: 0 for PASS and for a finished `--plan-only`, 1 for BLOCK, 2 for INCONCLUSIVE, 3 for ERROR and every refusal, and 130 after Ctrl-C. `arci change-report` returns the code of the campaign, or 3 if the check fails. It does not take a folder of `--plan-only`.
+Exit codes are those of the other rules: 0 for PASS and for a finished `--plan-only`, 1 for BLOCK, 2 for INCONCLUSIVE, 3 for ERROR and every refusal, and 130 after Ctrl-C. `arci change-report` returns the code of the campaign, or 3 if the check fails. It does not take a folder of `--plan-only` or of a campaign that was cancelled.
 
 ## Paused and continued campaigns
 

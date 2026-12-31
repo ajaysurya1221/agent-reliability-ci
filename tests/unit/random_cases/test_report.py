@@ -380,6 +380,75 @@ def test_task_names_can_be_hidden_and_cannot_break_the_report(
         assert not re.search(r"task-\d\d\b", text)
 
 
+def test_the_output_of_the_set_up_check_may_be_left_out(
+    finished: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "copy"
+    shutil.copytree(finished["PASS"], root)
+    shutil.rmtree(root / "check")
+    assert main(["change-report", str(root)]) == 0
+    capsys.readouterr()
+    shutil.rmtree(root / "pairs" / "00002")
+    assert main(["change-report", str(root)]) == 3
+    assert "verification failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("more", [["--margin", "2"], ["--old-results", "missing.csv"]])
+def test_a_campaign_that_ended_before_the_check_has_a_report(
+    more: list[str],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "campaign"
+    args = arguments(out)
+    if more[0] in args:
+        args[args.index(more[0]) + 1] = more[1]
+    else:
+        args += more
+    assert main(args) == 3
+    capsys.readouterr()
+    assert main(["change-report", str(out)]) == 3
+    assert "The campaign ended before it had a verdict." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "name", ["rule.yaml", "rule.sha256", "provenance.json", "discovery/baseline.exit", "plan.json"]
+)
+def test_a_missing_file_gives_the_usual_refusal(
+    name: str, finished: dict[str, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "copy"
+    shutil.copytree(finished["PASS"], root)
+    if name == "plan.json":
+        rewrite(root / name, '"timeout_seconds"', '"other"')
+    else:
+        (root / name).unlink()
+    reseal(root)
+    assert main(["change-report", str(root)]) == 3
+    seen = capsys.readouterr()
+    assert seen.err == "change-report: verification failed or report destination is invalid\n"
+    assert not seen.out
+
+
+def test_a_campaign_that_broke_off_counts_what_it_compared(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "campaign"
+    assert main(arguments(out, mode="other")) == 3
+    assert main(["change-report", str(out), "--json", str(tmp_path / "report.json")]) == 3
+    report = json.loads((tmp_path / "report.json").read_text())
+    assert report["pairs"] == 2
+    assert report["tasks_compared"] == len({row["task"] for row in _rows(out)})
+    assert report["results"] == []
+
+
+def _rows(root: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in (root / "pairs.jsonl").read_text().splitlines()]
+
+
 def test_a_name_with_markup_stays_text(tmp_path: Path) -> None:
     """The first task has a name that would end the table and add a link."""
     fake = tmp_path / "fake.py"

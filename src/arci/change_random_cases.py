@@ -94,6 +94,19 @@ def _errored_limit(max_pairs: int) -> int:
     return (max_pairs + 99) // 100
 
 
+class Forecast(NamedTuple):
+    """The ends of some made-up campaigns in which nothing changed."""
+
+    low: int  # pairs. One campaign was shorter than low, and one longer than high
+    high: int
+    passed: int  # so many of them ended in PASS
+    played: int
+
+    @property
+    def usually_passes(self) -> bool:
+        return self.passed >= self.played - 1
+
+
 class RandomCasesRule(Model):
     schema_version: Literal["arci-change/11"]
     suite_id: SuiteId
@@ -106,8 +119,6 @@ class RandomCasesRule(Model):
     max_errored_pairs: NonNegativeInt
     old_passes: tuple[NonNegativeInt, ...]  # earlier results of the old version, for each task
     old_runs: tuple[NonNegativeInt, ...]
-    score: NonEmptyString | None = None
-    pass_at_least: str | None = None
     cluster: Literal["none"]
     fixed_before_runs: Literal[True]
 
@@ -126,7 +137,7 @@ class RandomCasesRule(Model):
         if list(self.tasks) != sorted(set(self.tasks)):  # the results follow this order
             raise ValueError("tasks must be sorted, and each one may stand there once")
         try:
-            # The standard rule checks the margin and pass_at_least.
+            # The standard rule checks the margin.
             OutcomeRule(
                 schema_version="arci-outcomes/1",
                 suite_id=self.suite_id,
@@ -134,7 +145,6 @@ class RandomCasesRule(Model):
                 margin=self.margin,
                 max_rounds=1,
                 max_errored_pairs=0,
-                pass_at_least=self.pass_at_least,
                 fixed_before_runs=True,
             )
         except ValidationError as exc:
@@ -184,8 +194,8 @@ class RandomCasesRule(Model):
             state.settle([result(d.case) for d in drawn])
         return state.verdict, state.pairs
 
-    def forecast(self) -> tuple[int, int] | None:
-        """How many pairs a verdict usually takes if nothing changed: from here to there.
+    def forecast(self) -> Forecast | None:
+        """How many pairs a PASS usually takes if nothing changed.
 
         It plays some campaigns in which each task passes as often as its old results suggest. The
         seed is fixed, so the numbers say nothing about the draws of this rule.
@@ -194,6 +204,7 @@ class RandomCasesRule(Model):
             return None
         chance = Random(1)
         ends: list[int] = []
+        passed = 0
         left = _FORECAST_PAIRS
         while len(ends) < _FORECASTS:
             state = CaseCampaign(self, digest=f"{len(ends) + 1:064x}", outages=False)
@@ -205,9 +216,10 @@ class RandomCasesRule(Model):
                 if state.pairs > left:
                     return None
             ends.append(state.pairs)
+            passed += state.verdict is Verdict.PASS
             left -= state.pairs
         ends.sort()
-        return ends[1], ends[-2]
+        return Forecast(ends[1], ends[-2], passed, len(ends))
 
     @property
     def old_results(self) -> list[tuple[int, int]]:
@@ -239,8 +251,6 @@ def build_rule(
     margin: str,
     max_pairs: int | None = None,
     pairs_at_once: int = 1,
-    score: str | None = None,
-    pass_at_least: str | None = None,
     draw_seed: str | None = None,
 ) -> RandomCasesRule:
     """The rule for these tasks. `old` has the passes and the runs of the old version for each.
@@ -265,8 +275,6 @@ def build_rule(
             max_errored_pairs=_errored_limit(pairs),
             old_passes=tuple(old[task][0] for task in tasks),
             old_runs=tuple(old[task][1] for task in tasks),
-            score=score,
-            pass_at_least=pass_at_least,
             cluster="none",
             fixed_before_runs=True,
         )
@@ -437,7 +445,7 @@ class CaseCampaign:
             self._lost_in_a_row += 1
             row[5] += 1
             return
-        if not self._broken:
+        if self._lost_in_a_row < _LOST_IN_A_ROW:
             self._lost_in_a_row = 0
         old, new = pair
         row[1] += old
@@ -451,7 +459,10 @@ class CaseCampaign:
     def loss(self) -> Fraction | None:
         """An estimate of the average loss over all tasks, or None without a graded pair."""
         graded = self.pairs - self.errored
-        return Fraction(self._loss, UNIT * graded) if graded else None
+        if not graded:
+            return None
+        # A loss of more than all tasks cannot be, but the estimate can overshoot.
+        return max(Fraction(-1), min(Fraction(1), Fraction(self._loss, UNIT * graded)))
 
     @property
     def counts(self) -> tuple[OutcomeTaskCounts, ...]:

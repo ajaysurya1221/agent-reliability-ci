@@ -127,12 +127,19 @@ def _environment(fmt: CaseFormat) -> dict[str, str]:
 
 
 def _names(tasks: Sequence[str]) -> str:
-    shown = ", ".join(escape_terminal(task) for task in tasks[:5])
+    shown = ", ".join(tasks[:5])
     return shown + (f" and {len(tasks) - 5} more" if len(tasks) > 5 else "")
 
 
 def _ignored(side: str, count: int, seconds: float | None = None) -> str:
     """The command does not run the one task that it is asked for."""
+    slow = ""
+    if seconds is not None:
+        slow = " Or it needs longer than this only to start. " + (
+            "Then use a larger --timeout-seconds."
+            if seconds < _CHECK_SECONDS
+            else f"This rule needs a command that starts within {seconds:.0f} seconds."
+        )
     found = (
         f"still ran after {seconds:.0f} seconds"
         if seconds is not None
@@ -143,7 +150,7 @@ def _ignored(side: str, count: int, seconds: float | None = None) -> str:
         f"only the task that the environment variable {CASE} names, and all tasks if there is no "
         "such variable. With pytest and --format junit this works by itself, but the variables "
         f"{CASE}, PYTEST_PLUGINS and PYTHONPATH must reach pytest. docker run, tox, ssh, sudo and "
-        "env -i do not pass them on by themselves."
+        f"env -i do not pass them on by themselves.{slow}"
     )
 
 
@@ -151,6 +158,12 @@ _OWN_PATH = (
     "pytest did not find ARCI's plugin, probably because the command sets PYTHONPATH itself or "
     "runs Python with -I or -E. Write sh -c 'PYTHONPATH=\"src:$PYTHONPATH\" python -m pytest ...' "
     "and leave out -I and -E."
+)
+
+
+_SHARED = (
+    " Or two launches at the same time wrote to one file: give each its own, for example with the "
+    f"number in {SLOT}."
 )
 
 
@@ -170,8 +183,9 @@ class CaseCourse:
             files = [line for line in lines if line.startswith(f"  {folder}/")]
             names = sorted({line.split("/")[1].split(":")[0] for line in files})
             if len(files) > 1:
+                gone = set(files)
                 one = f"  {folder}/{names[0]} to {folder}/{names[-1]}: {len(files)} files"
-                lines = [*(line for line in lines if line not in set(files)), one]
+                lines = [*(line for line in lines if line not in gone), one]
         return lines
 
     def run(
@@ -185,19 +199,26 @@ class CaseCourse:
         plan_only: bool,
     ) -> int:
         fmt = cast(CaseFormat, campaign.fmt)
-        # The margin is checked before anything runs, the plan after discovery.
-        build_rule("margin-check", {"task": (1, 1)}, margin=margin)
+        # The report knows a campaign of this rule by this folder, also if it ends right here.
+        (campaign.root / "check").mkdir()
+        try:  # the margin is checked before anything runs, the plan after discovery
+            build_rule("margin-check", {"task": (1, 1)}, margin=margin)
+        except ValueError as exc:
+            raise ValueError(
+                f"--margin: {exc}. Write it as a fraction in lowest terms, for example 1/10"
+            ) from None
         require_exit_observer()
         old_files = [(name, Path(name).read_bytes()) for name in self.options.old_results]
         campaign.place = Place(os.getcwd(), _environment(fmt), stdin=os.open(os.devnull, 0))
         try:
             if campaign.tracker:
                 campaign.tracker.start()
-            self._check_commands(campaign, fmt)
+            self._check_commands(campaign, fmt, emit)
             emit("Set-up check: no task ran when ARCI asked both commands for one that is unknown.")
             found = self._discover(campaign)
             rule = self._register(campaign, emit, found, margin, old_files)
             log = CaseLog(CaseCampaign(rule), fmt, Copies())
+            _plain_files(campaign.root / "check", campaign.root / "discovery")
             first = campaign.captures[0].path
             log.copies.add(first.read_bytes(), fmt, f"discovery/{first.name}")
             self._plan(campaign, emit, rule, baseline, candidate)
@@ -223,10 +244,11 @@ class CaseCourse:
         }
         return Launch(arm, fill_out(campaign.commands[arm], str(path)), env, folder)
 
-    def _check_commands(self, campaign: Campaign, fmt: CaseFormat) -> None:
+    def _check_commands(
+        self, campaign: Campaign, fmt: CaseFormat, emit: Callable[[str], None]
+    ) -> None:
         """Ask both commands for a task that does not exist. This finds a command that runs all."""
         folder = campaign.root / "check"
-        folder.mkdir()
         limit = min(campaign.timeout, _CHECK_SECONDS)
         steps = [self._launch(campaign, arm, folder, 0, NO_SUCH_TASK) for arm in ARMS]
         for launch in steps:
@@ -245,11 +267,28 @@ class CaseCourse:
                 if ran := [row for row in rows if row.outcome != "error"]:
                     raise ValueError(_ignored(_SIDE[arm], len(ran)))
             if fmt == "junit":
-                error = (folder / f"{arm}.stderr").read_bytes()
-                if f'Error importing plugin "{PLUGIN}"'.encode() in error:
-                    raise ValueError(_OWN_PATH)
+                for output in ("stderr", "stdout"):
+                    text = (folder / f"{arm}.{output}").read_bytes()
+                    if f'Error importing plugin "{PLUGIN}"'.encode() in text:
+                        raise ValueError(_OWN_PATH)
 
         self._run(campaign, [steps], limit, ended)
+        if fmt != "junit":
+            return
+        # pytest writes this file also if it does not know the test.
+        wrote = [arm for arm in ARMS if (folder / f"{arm}.{SUFFIX[fmt]}").is_file()]
+        if len(wrote) == 1:
+            arm = ARMS[1 - ARMS.index(wrote[0])]
+            raise ValueError(
+                f"the command of the {_SIDE[arm]} version wrote no result file in the set-up "
+                f"check, and the other command did. Read check/{arm}.stderr and .stdout for the "
+                "reason"
+            )
+        if any(not (folder / f"{arm}.tasks.json").is_file() for arm in ARMS):
+            emit(
+                "ARCI has no list of the tests from both commands. So a test that one version does "
+                "not have shows only when it is drawn, and then its pair is lost."
+            )
 
     def _run(
         self,
@@ -262,17 +301,18 @@ class CaseCourse:
         """Run a group. A signal waits until its commands are gone, and raises here."""
         campaign.cancellation.launch_active = True
         try:
-            if campaign.tracker:
-                for _ in range(sum(map(len, pairs))):
-                    campaign.tracker.begin_launch()
-            run_group(pairs, timeout, campaign.cancellation, ended, after)
+            starts = campaign.tracker.begin_launch if campaign.tracker else None
+            run_group(pairs, timeout, campaign.cancellation, ended, after, starts)
         finally:
             campaign.cancellation.launch_active = False
         if campaign.cancellation.signum:
             raise LaunchCancelled
 
-    def _missing(self, campaign: Campaign, tasks: Collection[str]) -> None:
-        """Compare the tasks of the first run with the lists that pytest gave in the check."""
+    def _missing(self, campaign: Campaign, tasks: Collection[str], found: Collection[str]) -> None:
+        """Compare the first run with the lists that pytest gave in the check.
+
+        `found` has all its tests, also those that were skipped, and `tasks` those with a result.
+        """
         for arm in ARMS:
             try:
                 raw = (campaign.root / "check" / f"{arm}.tasks.json").read_bytes()
@@ -284,6 +324,14 @@ class CaseCourse:
                     f"{len(missing)} of {len(tasks)} tasks of the first run cannot be run alone "
                     f"with the {_SIDE[arm]} version: {_names(missing)}. Both commands need the "
                     "same tests, and their names must not change from run to run"
+                )
+            if arm == "baseline" and (missing := sorted(listed - set(found))):
+                raise ValueError(
+                    f"the first run has no result for {len(missing)} of the {len(listed)} tests "
+                    f"that pytest found: {_names(missing)}. ARCI would not compare them. If pytest "
+                    "stops at the first failures (-x or --maxfail, also in addopts), switch that "
+                    "off, for example with --maxfail=0. If a hook of your own removes the tests, "
+                    "leave them out in both commands, for example with --deselect"
                 )
 
     def _discover(self, campaign: Campaign) -> dict[str, OutcomeValue | None]:
@@ -297,6 +345,11 @@ class CaseCourse:
                 raise ValueError(
                     f"{exc}. The first run has all tasks and may take {_FIRST_RUN} times "
                     f"--timeout-seconds, so {_FIRST_RUN * one:.0f} seconds. Use a larger number"
+                ) from exc
+            if campaign.fmt == "junit" and "duplicate outcome" in str(exc):
+                raise ValueError(
+                    f"{exc}. pytest writes a test twice if it fails and its clean-up fails too. "
+                    "Repair the clean-up, or leave the test out in both commands"
                 ) from exc
             raise
         finally:
@@ -317,7 +370,7 @@ class CaseCourse:
                 size = 0
             if not size or size > _LONGEST_ID or "\0" in task:
                 raise ValueError(
-                    f"the task id {escape_terminal(task[:80])!r} cannot stand in {CASE}: it must "
+                    f"the task id {task[:80]!r} cannot stand in {CASE}: it must "
                     f"be text of 1 to {_LONGEST_ID} bytes without a NUL"
                 )
         old, left_out = first_results(found)
@@ -328,18 +381,20 @@ class CaseCourse:
                     f"{text}: {_names(left_out)}. Find the reason, or leave them out in both "
                     "commands, for example with --deselect in pytest"
                 )
-            emit(f"Left out: {text}, such as skipped tests: {_names(left_out)}.")
-        self._missing(campaign, old)
+            emit(escape_terminal(f"Left out: {text}, such as skipped tests: {_names(left_out)}."))
+        self._missing(campaign, old, found)
         folder = campaign.root / "old-results"
-        total = 0
+        total = stored = 0
         others: set[str] = set()
-        for number, (name, raw) in enumerate(old_files, 1):
+        for name, raw in old_files:
             try:
                 used, unknown = add_old_results(old, raw, cast(CaseFormat, campaign.fmt))
-            except ValueError as exc:
-                raise ValueError(f"--old-results {escape_terminal(name)}: {exc}") from None
+            except ValueError as exc:  # such as the rest of a lost run
+                emit(escape_terminal(f"Old results: {name} left out, ARCI cannot read it: {exc}"))
+                continue
+            stored += 1
             folder.mkdir(exist_ok=True)
-            with (folder / f"{number:03d}.{SUFFIX[campaign.fmt]}").open("xb") as file:
+            with (folder / f"{stored:03d}.{SUFFIX[campaign.fmt]}").open("xb") as file:
                 file.write(raw)
             total += used
             others |= unknown
@@ -347,7 +402,7 @@ class CaseCourse:
             if not total:
                 raise ValueError("--old-results has no result of a task of this suite")
             emit(
-                f"Old results: {total} results from {len(old_files)} files used."
+                f"Old results: {total} results from {stored} files used."
                 + (f" {len(others)} other tasks in them ignored." if others else "")
             )
         if not any(passes for passes, _ in old.values()):
@@ -399,7 +454,6 @@ class CaseCourse:
 
     def _pairs(self, campaign: Campaign, emit: Callable[[str], None], log: CaseLog) -> int:
         state = log.campaign
-        digest = hash_bytes(b"")
         path = campaign.root / "pairs.jsonl"
         (campaign.root / "pairs").mkdir()
         stopped = False
@@ -408,14 +462,18 @@ class CaseCourse:
                 if campaign.tracker and not campaign.tracker.admit_round()[0]:
                     stopped = True
                     break
-                group = state.draw()
+                group, captured, lost = state.draw(), len(campaign.captures), len(log.lost)
                 runs = self._group(campaign, log, group)
                 campaign.verify()
+                # What makes the campaign fail at its end shows here, before all pairs are paid.
+                for capture in campaign.captures[captured:]:
+                    _still_there(capture)
+                _plain_files(*(campaign.root / pair_folder(drawn.pair) for drawn in group))
                 file.write(log.settle(group, runs))
                 file.flush()
+                for pair, arm, _, why in log.lost[lost:]:
+                    campaign.record.append(f"{pair_folder(pair)}/{arm}: {why}")
                 self._progress(emit, state)
-        for pair, arm, _, why in log.lost:
-            campaign.record.append(f"{pair_folder(pair)}/{arm}: {why}")
         campaign.verify()
         campaign.verify_results()
         digest = hash_bytes(path.read_bytes())
@@ -478,18 +536,16 @@ class CaseCourse:
                 self._failed(campaign, drawn, launch.arm, "other tasks")
                 text = _ignored(_SIDE[launch.arm], len(exc.tasks))
                 if len(group) > 1:
-                    text += (
-                        " Or two launches at the same time wrote to one file: give each its own, "
-                        f"for example with the number in {SLOT}."
-                    )
+                    text += _SHARED
                 raise ValueError(f"{drawn_name(drawn, launch.arm)}: {text}") from exc
             except Repeated as exc:
                 self._failed(campaign, drawn, launch.arm, "repeated results")
-                raise ValueError(
+                text = (
                     f"{exc}. The command left an earlier result in place. If the evaluation "
                     f"stopped early, read {drawn_name(drawn, launch.arm)}.stderr for the first "
-                    "error"
-                ) from exc
+                    "error."
+                )
+                raise ValueError(text + (_SHARED if len(group) > 1 else "")) from exc
 
         # A task that was drawn twice does not run twice at the same time: it could use one port or
         # one file for both. The proof allows a pair to wait for an earlier one.
@@ -515,6 +571,29 @@ class CaseCourse:
 
 def drawn_name(drawn: Drawn, arm: Arm) -> str:
     return f"{pair_folder(drawn.pair)}/{arm}"
+
+
+def _still_there(capture: CapturedResult) -> None:
+    try:
+        capture.verify()
+    except OSError as exc:
+        raise ValueError(
+            f"a later command removed or replaced the result file {capture.path}: "
+            f"{exc.strerror}. A command must leave the other files in its output folder alone"
+        ) from exc
+
+
+def _plain_files(*folders: Path) -> None:
+    """The manifest lists every file at the end, and it takes no links, pipes or sockets."""
+    for folder in folders:
+        for place, names, files in os.walk(folder):
+            for name in [*names, *files]:
+                path = Path(place, name)
+                if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                    raise ValueError(
+                        f"{path} is a link or another special file. A command may leave only "
+                        "normal files and folders in its output folder"
+                    )
 
 
 def _capture(path: Path) -> tuple[bytes, CapturedResult] | None:

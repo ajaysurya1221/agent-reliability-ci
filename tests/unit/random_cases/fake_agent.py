@@ -7,9 +7,18 @@ The new version fails every second task. MODE changes how it behaves, see below.
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
+from types import FrameType
+
+
+def stop(number: int, frame: FrameType | None) -> None:
+    """Like docker run, which needs a moment to stop its container."""
+    time.sleep(0.3)
+    open(f"{sys.argv[-1]}.stopped", "w").close()
+    os._exit(1)
 
 
 def main() -> int:
@@ -20,6 +29,12 @@ def main() -> int:
     names = [f"task-{i:02d}" for i in range(int(count))]
     if asked is not None and mode != "runs-all":
         names = [name for name in names if name == asked]
+    folder = os.path.dirname(out)
+    if not number:  # the set-up check, and the first run
+        if mode == ("slow-first" if asked is None else "slow-check"):
+            time.sleep(30)
+        elif mode == "bad-name" and asked is None:
+            names[0] = "task-00\0x\\y"
     started = time.monotonic()
     if sys.stdin.read():
         return 9
@@ -47,14 +62,33 @@ def main() -> int:
         elif mode == "outage" and number > 4:
             rows = [(name, "fail") for name, _ in rows]
         elif mode == "overwrite" and number == 3:
-            earlier = os.path.join(os.path.dirname(out), "..", "00001", f"baseline.{fmt}")
-            with open(earlier, "a") as file:
+            with open(os.path.join(folder, "..", "00001", f"baseline.{fmt}"), "a") as file:
                 file.write("\n")
+        elif mode == "edit-log" and number == 3:
+            with open(os.path.join(folder, "..", "..", "pairs.jsonl"), "r+") as file:
+                file.write(" ")  # over the first line
+        elif mode == "deletes" and number == 2:
+            for name in os.listdir(folder):
+                os.remove(os.path.join(folder, name))
+        elif mode == "links" and number == 2:
+            os.symlink(out, os.path.join(folder, f"latest-{version}.log"))
+        elif mode == "crash-then-other" and number > 1:
+            if number == 2:
+                return 7
+            rows = [("task-00", "pass"), ("task-01", "pass")]
+        elif mode == "container" and number > 1:
+            signal.signal(signal.SIGTERM, stop)
+            open(f"{out}.runs", "w").close()
+            time.sleep(30)
+    if mode == "left-out" and asked is None:
+        rows[:2] = [(name, "error") for name, _ in rows[:2]]
     arm = os.environ["ARCI_CHANGE_ARM"]
     with open(out, "w", encoding="utf-8") as file:
         if fmt == "csv":
             file.write("task_id,arm,round,outcome\n")
             file.writelines(f"{name},{arm},{number},{outcome}\n" for name, outcome in rows)
+            if mode == "open-quote" and (number == 3 if number else asked is not None):
+                file.write('"')  # a file that was cut off in the middle
         else:
             for name, outcome in rows:
                 row = {"task_id": name, "arm": arm, "round": number, "outcome": outcome}

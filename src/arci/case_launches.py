@@ -89,17 +89,37 @@ def _start(launch: Launch) -> subprocess.Popen[bytes]:
         )
 
 
+def _ask_to_stop(live: Sequence[_Child]) -> None:
+    """Give commands that still run the time to stop what they have started, such as a container."""
+    for child in live:
+        if not child.timed_out:  # those have had this time
+            with suppress(ProcessLookupError, PermissionError):
+                os.killpg(child.process.pid, signal.SIGTERM)
+    deadline = time.monotonic() + GRACE
+    while time.monotonic() < deadline and any(not _ended(child) for child in live):
+        time.sleep(_POLL)
+
+
+def _ended(child: _Child) -> bool:
+    try:
+        return leader_exited(child.process.pid, 0)
+    except ChildProcessError:
+        return True
+
+
 def run_group(
     pairs: Sequence[Sequence[Launch]],
     timeout: float,
     cancellation: LaunchCancellation,
     ended: Callable[[int, int, Ended], None],
     after: Mapping[int, int] | None = None,
+    starts: Callable[[], None] | None = None,
 ) -> None:
     """Run all launches. ended(pair, step, how) hears of each one as soon as it is over.
 
-    `after` names, for a pair that has to wait, the earlier pair that must be over first.
-    If it raises, or a signal comes, every command that still runs is stopped first. The caller
+    `after` names, for a pair that has to wait, the earlier pair that must be over first. `starts`
+    is called before each launch.
+    If ended() raises, or a signal comes, every command that still runs is stopped first. The caller
     holds cancellation.launch_active, so that a signal does not raise in here.
     """
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
@@ -109,6 +129,8 @@ def run_group(
     def start(pair: int, step: int) -> None:
         if cancellation.signum:
             raise LaunchCancelled
+        if starts:
+            starts()
         process = _start(pairs[pair][step])
         cancellation.spawned = True
         live.append(_Child(process, pair, step, time.monotonic() + timeout))
@@ -141,6 +163,7 @@ def run_group(
             if live:
                 time.sleep(_POLL)
     finally:
+        _ask_to_stop(live)
         # Signal all of them before waiting for any.
         problems: list[Exception] = []
         for child in live:

@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 
 import pytest
 
-from arci.case_log import CaseLog, Copies, Lost, OtherTasks, Repeated, Run
+from arci.case_log import CaseLog, Copies, Lost, OtherTasks, Repeated, Run, read_rows
 from arci.change_random_cases import CaseCampaign, Drawn, build_rule
 from arci.hashing import hash_bytes
 from arci.suite_schedule import Arm
@@ -48,6 +48,8 @@ FAIL, ERROR, SKIPPED = '<failure message="x"/>', '<error message="x"/>', "<skipp
         (Run(0, False, b"\xff\xfe"), (None, "unreadable result file")),
         (Run(0, False, rows("a,maybe")), (None, "unreadable result file")),
         (Run(0, False, rows("a,pass", "a,pass")), (None, "unreadable result file")),
+        (Run(0, False, rows('a,"pass')), (None, "unreadable result file")),
+        (Run(0, False, rows(f"a,{'x' * 200_000}")), (None, "unreadable result file")),
         (Run(0, False, rows("b,error")), (None, "no row for the task")),
         (Run(0, False, rows("a,pass", "b,error")), (1, "")),
         (
@@ -90,6 +92,14 @@ def test_a_run_of_other_tasks_ends_the_campaign(other: str) -> None:
     assert raised.value.tasks == ["b", "c"]
 
 
+@pytest.mark.parametrize(
+    "line", ["[" * 200_000, '{"task_id": "a", "outcome": "pass", "score": 1e9999999999999999999}']
+)
+def test_a_broken_jsonl_file_is_no_crash(line: str) -> None:
+    with pytest.raises(ValueError, match=r"."):
+        read_rows(line.encode(), "jsonl", "baseline", 1)
+
+
 # --- copies of an earlier file
 
 
@@ -108,6 +118,7 @@ def test_a_junit_file_that_comes_again_is_found() -> None:
         junit(("a", ""), stamp="2026-12-31T10:00:00"),
         junit(("a", ""), stamp="2026-12-31T10:00:00.000"),
         b"<testsuite></testsuite>",
+        b"<?xml version='1.0' encoding='foo'?>" + junit(("a", "")),
         b"not xml",
     ],
 )
@@ -117,6 +128,15 @@ def test_files_that_can_be_equal_by_chance_are_not_compared(raw: bytes) -> None:
     copies.add(raw, "junit", "second")
     copies.add(rows("a,pass"), "csv", "first")
     copies.add(rows("a,pass"), "csv", "second")
+
+
+def test_an_old_file_of_another_task_is_called_a_copy() -> None:
+    """Both are true, but the advice for a command that runs other tasks would not help."""
+    rule = build_rule("s", {"t::a": (1, 1), "t::b": (1, 1)}, margin="1/4", draw_seed="3c" * 32)
+    log = CaseLog(CaseCampaign(rule), "junit", Copies())
+    log.read(Drawn(1, 0, True), "baseline", Run(0, False, junit(("a", ""))))
+    with pytest.raises(Repeated):
+        log.read(Drawn(2, 1, True), "baseline", Run(0, False, junit(("a", ""))))
 
 
 # --- the log

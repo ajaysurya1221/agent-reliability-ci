@@ -197,6 +197,9 @@ def test_all_pairs_used_is_inconclusive(tmp_path: Path, capsys: pytest.CaptureFi
         ("no-file", ["The first pair gave no usable result", "no result file"]),
         ("other", ["pairs/00003/", "although ARCI asked for one task"]),
         ("outage", ["An outage would look like two versions that never differ"]),
+        ("crash-then-other", ["  pairs/00002/baseline: exit 7", "pairs/00003/", "one task"]),
+        ("left-out", ["2 of 12 tasks had no pass and no fail in the first run: task-00, task-01"]),
+        ("bad-name", [r"the task id 'task-00\\x00x\\\\y' cannot stand in ARCI_CHANGE_CASE"]),
     ],
 )
 def test_a_wrong_command_ends_in_an_error(
@@ -223,6 +226,77 @@ def test_a_result_that_changes_later_ends_in_an_error(
     assert "results changed" in capsys.readouterr().out
     assert main(["change-report", str(out)]) == 3  # these records cannot be verified
     assert "verification failed" in capsys.readouterr().err
+
+
+def test_a_changed_log_ends_in_an_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", mode="edit-log")) == 3
+    assert "the log of the pairs changed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("mode", "reason"),
+    [
+        ("deletes", "a later command removed or replaced the result file"),
+        ("links", "latest-old.log is a link or another special file"),
+    ],
+)
+def test_what_spoils_the_folder_is_found_at_once(
+    mode: str, reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Otherwise all pairs would run first, and then the campaign would fail."""
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", mode=mode)) == 3
+    text = capsys.readouterr().out
+    assert reason in text
+    assert "pairs/00002/" in text
+    assert sorted(path.name for path in (out / "pairs").iterdir()) == ["00001", "00002"]
+
+
+@pytest.mark.parametrize(
+    ("mode", "seconds", "reasons"),
+    [
+        ("slow-check", "0.5", ["still ran after 0 seconds", "Then use a larger --timeout-seconds"]),
+        ("slow-first", "1", ["discovery/baseline: timeout", "The first run has all tasks and may"]),
+    ],
+)
+def test_a_time_limit_before_the_first_pair(
+    mode: str,
+    seconds: str,
+    reasons: list[str],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("arci.case_campaign._FIRST_RUN", 1)
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", "--timeout-seconds", seconds, mode=mode)) == 3
+    text = capsys.readouterr().out
+    for reason in reasons:
+        assert reason in text
+    assert not (out / "pairs").exists()
+
+
+def test_a_file_that_was_cut_off_costs_its_pair_and_no_more(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """In the set-up check, in the third pair and in an old result."""
+    out, old = tmp_path / "campaign", tmp_path / "old.csv"
+    old.write_text('task_id,outcome\ntask-00,"pass')
+    good = tmp_path / "good.csv"
+    good.write_text("task_id,outcome\ntask-01,pass\n")
+    more = ["--old-results", str(old), str(good)]
+    assert main(arguments(out, "old", *more, mode="open-quote")) == 0
+    text = capsys.readouterr().out
+    assert f"Old results: {old} left out, ARCI cannot read it: " in text
+    assert "Old results: 1 results from 1 files used." in text
+    assert [path.name for path in (out / "old-results").iterdir()] == ["001.csv"]
+    assert "with 1 errored pair." in text
+    assert "pairs/00003/candidate: unreadable result file" in text
+    assert main(["change-report", str(out)]) == 0
+    capsys.readouterr()
+    assert main(arguments(tmp_path / "second", "old", *more[:2])) == 3
+    assert "--old-results has no result of a task of this suite" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mode", ["crash-once", "hang-once"])
@@ -270,6 +344,30 @@ def test_ctrl_c_stops_every_command(tmp_path: Path) -> None:
     assert main(["change-report", str(out)]) == 3
 
 
+def test_ctrl_c_gives_a_container_time_to_stop(tmp_path: Path) -> None:
+    out = tmp_path / "campaign"
+    args = arguments(out, "old", "--pairs-at-once", "3", mode="container")
+    # Two pairs with one task would run after each other. This seed draws three tasks.
+    code = (
+        "import sys\nimport arci.change_random_cases as rule\nfrom arci.cli import main\n"
+        "rule.secrets.token_hex = lambda size: '05' * size\nsys.exit(main(sys.argv[1:]))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    process = subprocess.Popen(
+        [sys.executable, "-c", code, *args], stdout=subprocess.PIPE, text=True, env=env
+    )
+    deadline = time.monotonic() + 30
+    while len(list(out.glob("pairs/*/*.runs"))) < 3:
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    process.send_signal(signal.SIGINT)
+    text, _ = process.communicate(timeout=30)
+    assert process.returncode == 130
+    assert len(list(out.glob("pairs/*/*.stopped"))) == 3
+    # Three before the pairs, two in the first pair and three that ran. The other three never began.
+    assert '"launches": 8' in text
+
+
 # --- refused before anything runs
 
 
@@ -288,12 +386,18 @@ def test_ctrl_c_stops_every_command(tmp_path: Path) -> None:
         (["--pairs-at-once", "65"], "--pairs-at-once must be from 1 to 64"),
         (["--max-pairs", "5"], "cannot reach PASS even if both versions always agree"),
         (["--old-results", "missing.csv"], "missing.csv"),
+        (["--margin", "0.1"], "--margin: expected a positive rational n/d. Write it as a fraction"),
+        (["--margin", "2/20"], "--margin: rational must be in lowest terms"),
     ],
 )
 def test_options_that_do_not_fit_are_refused(
     more: list[str], reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(arguments(tmp_path / "campaign", "old", *more)) == 3
+    args = arguments(tmp_path / "campaign", "old")
+    if more[0] == "--margin":
+        place = args.index("--margin")
+        args[place : place + 2] = []
+    assert main([*args, *more]) == 3
     seen = capsys.readouterr()
     assert reason in seen.out + seen.err
 
@@ -310,12 +414,16 @@ def test_formats_that_run_all_tasks_are_refused(
 
 
 @pytest.mark.parametrize(
+    "rule", [None, "interval", "case-history", "random-order", "low-disagreement"]
+)
+@pytest.mark.parametrize(
     "more", [["--max-pairs", "50"], ["--pairs-at-once", "2"], ["--old-results", "x.csv"]]
 )
 def test_the_options_belong_to_this_rule(
-    more: list[str], capsys: pytest.CaptureFixture[str]
+    more: list[str], rule: str | None, capsys: pytest.CaptureFixture[str]
 ) -> None:
     args = ["check-change", "--baseline", "true {out}", "--candidate", "true {out}", *more]
+    args += ["--rule", rule] if rule else []
     assert main(args) == 3
     seen = capsys.readouterr()
     assert f"{more[0]} can only be used with --rule random-cases" in seen.out + seen.err

@@ -2033,7 +2033,10 @@ def _report_and_text(
     if runs_single_tasks(campaign):
         from arci.case_report import verify
 
-        case = verify(campaign, verify_manifest(campaign), redact=redact_task_ids)
+        try:
+            case = verify(campaign, verify_manifest(campaign), redact=redact_task_ids)
+        except (KeyError, TypeError) as exc:
+            raise ValueError("a file or a field is missing") from exc
         return case.report, lambda: case.text
     crashes: list[str] = []
     found = verify_campaign(campaign, redact_task_ids=redact_task_ids, crashes=crashes)

@@ -7,6 +7,7 @@ the SHA-256 of its result file. The report works out all the rest again and comp
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from collections.abc import Mapping, Sequence
@@ -54,14 +55,16 @@ def read_rows(raw: bytes, fmt: CaseFormat, arm: Arm, number: int) -> tuple[Row, 
     """All rows of a result file. Raises ValueError if it cannot be read."""
     source = raw.decode("utf-8-sig")
     if fmt == "junit":
-        rows = junit.read(
+        return junit.read(
             source, path="results", arm=arm, position=number, tasks=None, seen=_Forgetful()
         ).rows
-    else:
-        rows = read_outcome_rows(
+    try:
+        return read_outcome_rows(
             source, fmt=fmt, path="results", arm=arm, position=number, tasks=None
         ).rows
-    return rows
+    except (csv.Error, ArithmeticError, RecursionError) as exc:
+        # An open quote, a number that is far too large, or a million brackets.
+        raise ValueError(str(exc) or type(exc).__name__) from exc
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,7 @@ class Run:
             return None, "no result file"
         try:
             rows = read_rows(self.raw, fmt, arm, pair)
-        except (ValueError, ArithmeticError, RecursionError):
+        except ValueError:
             return None, "unreadable result file"
         # Some tools also list the tasks that they left out, as skipped. Those are errors for ARCI.
         others = sorted({r.task_id for r in rows if r.task_id != task and r.outcome != "error"})
@@ -122,7 +125,7 @@ class Copies:
             return
         try:
             root = ElementTree.fromstring(raw)
-        except (ElementTree.ParseError, ValueError):
+        except (ElementTree.ParseError, ValueError, LookupError):  # also an unknown encoding
             return
         stamps = [e.get("timestamp", "") for e in root.iter() if e.tag.startswith("testsuite")]
         if not any(re.search(r"[.,]\d*[1-9]", stamp) for stamp in stamps):
@@ -154,11 +157,11 @@ class CaseLog:
     def read(self, drawn: Drawn, arm: Arm, run: Run) -> tuple[int | None, str]:
         """The result of one launch. Raises OtherTasks or Repeated, which end the campaign."""
         task = self.campaign.rule.tasks[drawn.case]
-        found = run.result(task, self.fmt, arm, drawn.pair)
         if run.raw is not None and run.usable:
+            # Before the tasks: an old file can also be one of another task.
             name = f"{pair_folder(drawn.pair)}/{arm}.{SUFFIX[self.fmt]}"
             self.copies.add(run.raw, self.fmt, name)
-        return found
+        return run.result(task, self.fmt, arm, drawn.pair)
 
     def settle(self, group: Sequence[Drawn], runs: Mapping[tuple[int, Arm], Run]) -> bytes:
         """Take the results of a whole group. Returns its lines of the log."""

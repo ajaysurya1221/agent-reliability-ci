@@ -154,6 +154,7 @@ def verify(root: Path, manifest: ManifestCheck, *, redact: bool) -> Found:
         rule_sha256=rule.digest(),
         margin=rule.margin,
         tasks=len(rule.tasks),
+        tasks_compared=sum(graded(t) > 0 for t in state.counts),
         pairs=state.pairs,
         cap=rule.max_pairs,
         pairs_at_once=rule.pairs_at_once,
@@ -185,17 +186,15 @@ def verify(root: Path, manifest: ManifestCheck, *, redact: bool) -> Found:
         raise ValueError("inconsistent stop reason")
     if manifest.verdict_line != f"VERDICT: {decision.verdict} (exit {decision.exit_code})":
         raise ValueError("manifest verdict differs from the replay")
-    compared = sum(graded(t) > 0 for t in decision.tasks)
     report = replace(
         report,
         verdict=decision.verdict.value,
         exit_code=decision.exit_code,
         explanation=" ".join(decision.reasons),
         stop_reason=stop,
-        tasks_compared=compared,
         pass_wealth=decision.pass_wealth,
         block_wealth=decision.block_wealth,
-        estimated_loss=None if state.loss is None else f"{float(state.loss):.2f}",
+        estimated_loss=None if state.loss is None else f"{float(state.loss):z.2f}",
         results=[
             TaskResult(
                 labels[t.task_id],
@@ -396,7 +395,7 @@ def _markdown(
         lines += _table("### Tasks that failed more often with the new version", found, label)
     others = [t for t in decision.tasks if t not in found]
     if others:
-        lines += _table("### The other tasks that were compared", others, label)
+        lines += _table("### The other tasks that were drawn", others, label)
     if found or others:
         lines += ["", UNEVEN]
     return "\n".join([*lines, "", r.assumptions.replace("\n", "\n\n"), *_end(r)])

@@ -84,8 +84,8 @@ lost pair is -1, and for the BLOCK side it is 1.
 
 **Theorem.** Each of these two events has a chance of at most 1/40.
 
-So both together have at most 1/20. If the conditions are steady, the loss is one number. Then only one of
-the two verdicts can be wrong, unless the loss is exactly the margin.
+So both together have at most 1/20. If the conditions are steady and no pair can get lost, the loss is one
+number. Then only one of the two verdicts can be wrong, unless the loss is exactly the margin.
 
 Condition 3 of the plain list is step 2 here: the laws are fixed before the draw. Condition 5 is the last
 sentence of step 2. Condition 4 is needed because a pair that is left out has no place in the sum.
@@ -106,8 +106,13 @@ holds for ARCI as far as such numbers behave like random ones, which nobody has 
   first from attempt 1, then from attempt 2, and so on, until the number is below `R`. The case that has
   this ticket is drawn.
 
-Tickets are numbered from 0, group by group. A group here means cases with the same numbers of tickets.
-Within a group, each case has its tickets in one piece, and the cases follow the order of the rule file.
+Tickets are numbered from 0, group by group. A group here means cases that had the same old results (as ARCI
+counts them, at most ten) and the same numbers of pairs, old passes and new passes in this campaign when the
+tickets were chosen. Lost pairs do not count. All cases of a group get the same numbers of tickets, but two
+groups can have equal numbers too. The groups come in the order of their first case in the rule file. Within
+a group, each case has its tickets in one piece, and the cases follow the order of the rule file. For example,
+cases 1 and 3 had the same results, case 2 had others, and each of the three gets 2 tickets. Then tickets 0
+and 1 belong to case 1, tickets 2 and 3 to case 3, and tickets 4 and 5 to case 2.
 
 **Worked example.** Take 64 zeros as the digest. With 10 tickets, pair 1 draws ticket 0. Its first attempt
 gives 13, which is not below 10, so the second one counts. Pair 2 draws ticket 1. With 1,000 tickets, pair
@@ -344,8 +349,9 @@ proof. It is no new kind of test. Our search was not complete, so we may have mi
 - **Cases that are not on your list,** and other conditions than those during the campaign.
 - **Several campaigns for one change.** Each one has its own limits. With `n` campaigns, a wrong PASS in at
   least one of them has a chance of at most `n` times 2.5%.
-- **How long it takes.** The proof does not say that a verdict comes. The number of pairs grows about like
-  one divided by the square of the margin, so very small margins need very many pairs. If the real loss is
-  close to the margin, there is often no verdict.
+- **How long it takes.** The proof does not say that a verdict comes. If many results vary, the number of
+  pairs grows about like one divided by the square of the margin. If they hardly vary, it grows about like
+  one divided by the margin. So very small margins can need very many pairs. If the real loss is close to the
+  margin, there is often no verdict.
 - **The numbers of the plan.** `arci check-change --plan-only` says after how many pairs a PASS may come.
   That is a forecast.
