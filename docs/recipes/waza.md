@@ -104,7 +104,7 @@ arci check-change --against main --format jsonl --max-rounds 20 \
 - `--no-cache` matters. An answer from Waza's cache is not a fresh run.
 - Leave `max_attempts` at 1. With more, Waza repeats a failed run and keeps the last try.
 - Leave `fail_fast` off. With it, Waza stops at the first failed task. The later tasks are then not in
-  ARCI's list, so a loss there can end in PASS. The first line that ARCI prints has the number of tasks:
+  ARCI's list, so a loss there can end in PASS. The line `arci check-change plan` has the number of tasks:
   check that it is yours.
 - Waza ends with status 1 if a task failed and with 2 if a run ended in an error. The script goes on in
   both cases, because the file has the details. If Waza writes no file, `arci convert` fails, and ARCI

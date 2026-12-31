@@ -229,6 +229,21 @@ def test_a_test_that_one_version_does_not_have_is_found_first(
     assert "tests.test_one::test_clean_up_fails" in text
 
 
+def test_a_test_file_that_one_version_cannot_load_leads_to_the_reason(
+    suite: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(
+        suite,
+        "test_one.py",
+        "import os\n\nPROMPT = os.environ['AGENT_PROMPT']\n\ndef test_a():\n    pass\n",
+    )
+    text = refused(suite, capsys, PYTEST, f"env AGENT_PROMPT=old.txt {PYTEST}")
+    assert "cannot be run alone with the new version" in text
+    assert "If pytest could not load a test file, check/candidate.stdout has the reason" in text
+    said = (suite.parent / "campaign" / "check" / "candidate.stdout").read_text()
+    assert "KeyError: 'AGENT_PROMPT'" in said
+
+
 @pytest.mark.parametrize("end", ["", " 2>&1 | tee log.txt"])
 def test_a_command_that_sets_its_own_path_hears_how_to_do_it(
     end: str, suite: Path, capsys: pytest.CaptureFixture[str]

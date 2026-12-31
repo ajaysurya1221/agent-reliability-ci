@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.17.0 (2027-01-01)
 
 - **New rule, opt-in:** `arci check-change --rule random-cases` (Random Case Draw) runs single tasks and not
   your whole suite in every round. It draws one task at random, runs it once with each version, and looks if
@@ -10,7 +10,7 @@
   the exit codes are those of the standard rule. With pytest, your tests need no change. Any other command
   reads the name of the task from the environment variable `ARCI_CHANGE_CASE`. `--max-pairs` sets the most
   pairs, `--pairs-at-once` runs several at the same time, and `--old-results` takes earlier results of the old
-  version as hints. Without this rule, every command writes the same files as before.
+  version as hints. Without this rule, every command of `arci check-change` writes the same files as before.
   [Recipe](docs/recipes/check-change.md#random-cases-rule), [statistical
   contract](docs/STATISTICS_RANDOM_CASES.md), [design record 0054](docs/design/0054-random-cases-rule.md)
   - **When to choose it:** if your runs are expensive or slow, each task can run alone, and you want to know
@@ -56,6 +56,9 @@
   for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as
   [the contract](docs/STATISTICS_RANDOM_ORDER.md#the-model). The rule itself did not change. A script plays
   the Python program and the rule in Lean on 36,001 bets and 1,200 made-up campaigns, without a difference.
+- **Website:** the Research page explains both random rules in simple words, each has a page of its own, and
+  the home page shows the results first.
+- [Release record](docs/design/0055-v3.17.0-release.md)
 
 ## v3.16.0 (2026-12-31)
 

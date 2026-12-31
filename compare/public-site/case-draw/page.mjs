@@ -163,7 +163,7 @@ ${projects.map(([name, lines]) => `<tbody><tr><th colspan="4" scope="rowgroup">$
 <h3>What it cannot do</h3>
 <ul>
 <li><strong>Tell you that every single task is fine.</strong> The answer is about the average of all tasks. One broken task may never be drawn.</li>
-<li><strong>See a loss that an outage hides.</strong> If a service is down, both versions fail, and no loss shows. ARCI looks for outages and stops, but it does not find all of them. So <a href="${main}docs/recipes/verdict.md#if-the-judge-can-break">let your tests report an outage as an error</a>, not as a fail.</li>
+<li><strong>See a loss that an outage hides.</strong> If a service is down, both versions fail, and no loss shows. ARCI looks for outages and stops, but it does not find all of them. A long bad time can stop the test, too. Then you get an error and no answer. So <a href="${main}docs/recipes/verdict.md#if-the-judge-can-break">let your tests report an outage as an error</a>, not as a fail.</li>
 <li><strong>Balance a service that only one version uses.</strong> If you switch to another model and its service is down, the answer can be wrong.</li>
 <li><strong>Handle tasks that need each other.</strong> Each task runs alone, so none can wait for the result of another.</li>
 <li><strong>Save time if your command starts slowly.</strong> ARCI starts it twice for each drawn task.</li>

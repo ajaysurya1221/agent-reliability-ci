@@ -157,12 +157,14 @@ other version. See the [harbor recipe](recipes/harbor.md).
 `--json`) and the `check-change` option `--judge-check`. Without that option a `check-change`
 campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-release.md).
 
-## After 3.16.0
+## 3.17.0
+
+Release record: [0055](design/0055-v3.17.0-release.md).
 
 `arci check-change` has a new rule, `--rule random-cases`. It is opt-in and never the default. Without it,
-every command writes the same files and the same bytes as before. The limit for wrong verdicts has a proof,
-and [a computer has checked it](../bench/random_cases/lean/README.md). No outside specialist has checked it
-yet, and there was no live test with fresh answers. See [record
+every command of `arci check-change` writes the same files and the same bytes as before. The limit for
+wrong verdicts has a proof, and [a computer has checked it](../bench/random_cases/lean/README.md). No
+outside specialist has checked it yet, and there was no live test with fresh answers. See [record
 0054](design/0054-random-cases-rule.md).
 
 - The rule has its own formats: the rule file `arci-change/11`, the decision record
@@ -191,6 +193,9 @@ neutral JSONL rows as the other readers (`task_id`, `outcome`, `round` when the 
 `reader`, `source_sha256`). `arci convert --arm` now also chooses a side of a file from `waza run
 --baseline`. `arci compare` recognises a Waza file by its content. ARCI 3.16.0 and earlier refuse it. See
 the [Waza recipe](recipes/waza.md).
+
+`arci change-report --markdown` and `--json` now refuse a path that exists and is not a normal file, and
+everything directly in `/dev`, with exit 3. Before, they could replace a device or a pipe with a file.
 
 ## 3.16.0
 

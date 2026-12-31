@@ -139,9 +139,9 @@ ${chart()}
 <p>Most of these versions do not follow each other. For the three real updates among them, the default rule was right in 51% of the replays at 2 points, and the case-history rule in 85%.</p>
 <p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule said ship, wrongly, in 29% of the tests, the default rule in 5%. If both versions use the same service, and a bad moment can come during just one of the two runs, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>
 ${more("Where the default rule is quicker", `<p>Far from the limit, the default rule needs fewer launches, also if nothing changed. The case-history rule needs at least 13 before it can say ship or stop.</p>`,
-`<p>In the three real updates, both rules were close at 3 points: the default rule was right in 92% of the replays, the case-history rule in 97%. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>`)}
-${more("How to turn the case-history rule on", `<p>You get the default rule unless you choose another one. <code>--rule case-history</code> turns the case-history rule on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>`,
-`<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.16.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the case-history rule, a computer has checked <a href="${repo}/blob/v3.16.0/bench/case_history/lean/README.md">the proof</a> step by step.</p>`)}
+`<p>In the three real updates, both rules were close at 3 points: the default rule was right in 92% of the replays, the case-history rule in 97%. <a href="${repo}/blob/v3.17.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>`)}
+${more("How to turn the case-history rule on", `<p>You get the default rule unless you choose another one. <code>--rule case-history</code> turns the case-history rule on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.17.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>`,
+`<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.17.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the case-history rule, a computer has checked <a href="${repo}/blob/v3.17.0/bench/case_history/lean/README.md">the proof</a> step by step.</p>`)}
 </div></section>
 
 <section class="detail" id="service-down">
@@ -149,8 +149,8 @@ ${more("How to turn the case-history rule on", `<p>You get the default rule unle
 <div><p>A judge or an API can break while a test runs. Then most or all tasks can fail at once. If this hits the old version, it can hide a real loss. If it hits the new version, ARCI can say stop for a version that is fine.</p>
 ${outage()}
 <p>Since version 3.15.0, ARCI warns you and names the round. <strong>The warning does not change the answer</strong>, and it misses most smaller outages. So read the logs, and do not take a missing warning as a sign that nothing was down.</p>
-${more("What to do after a warning", `<p>After a wrong “ship”, the check in a pull request stays green. If a service was down, repair it, let your command report such results as errors, and start one new test. If the agent itself broke, the answer counts. Do not start again just to lose the warning. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed">The steps in the guide</a></p>`)}
-${more("When the warning is missing or wrong", `<p>With few tasks it misses even some full outages. And if many of your tasks depend on one thing, it can name a round in which nothing was down. <a href="${repo}/blob/v3.16.0/bench/low_launches/TABLES.md">How often it comes</a></p>`)}
+${more("What to do after a warning", `<p>After a wrong “ship”, the check in a pull request stays green. If a service was down, repair it, let your command report such results as errors, and start one new test. If the agent itself broke, the answer counts. Do not start again just to lose the warning. <a href="${repo}/blob/v3.17.0/docs/recipes/check-change.md#launches-in-which-far-fewer-tasks-passed">The steps in the guide</a></p>`)}
+${more("When the warning is missing or wrong", `<p>With few tasks it misses even some full outages. And if many of your tasks depend on one thing, it can name a round in which nothing was down. <a href="${repo}/blob/v3.17.0/bench/low_launches/TABLES.md">How often it comes</a></p>`)}
 </div></section>
 
 <section class="detail" id="missing">
@@ -235,15 +235,15 @@ ${[[96,82],[500,392]].map(([n,count]) => `<div><b>${n} tasks</b><span><i style="
 <div><h2>When agents rarely disagree</h2><p class="kind">Research only</p></div>
 <div><p>When two versions almost always get the same grade, only a few tasks can tell them apart. In 345,600 simulated tests, an experimental ARCI rule called Bellman gave the correct answer in 43.32%, and K10 in 42.33%. K10 is the check of the agentstats package with ten runs per version. A test that ends without an answer does not count as correct.</p>
 <p>When the true drop was three quarters of the limit, K10 was ahead, with 30.09% to 27.89%, and Bellman needed more launches, 20.70 on average against 20.</p>
-<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.16.0 has the rule only for <a href="${repo}/blob/v3.16.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
+<p>These are simulations only, and they do not show that Bellman is better. The confirmation study and an independent check on real agents have not been done. ARCI 3.17.0 has the rule only for <a href="${repo}/blob/v3.17.0/docs/recipes/low-disagreement-shadow.md">rehearsals on made-up data</a>. The default rule is unchanged.</p>
 <p><a href="/evidence/low-disagreement/">Inspect all 24 settings and the error checks</a></p></div>
 </section>
 
 <section class="detail" id="run-local">
 <div><h2>Run a check locally</h2><p class="kind">Reproduction</p></div>
 <div><p>On Linux or macOS with Python 3.11 or newer, run the packaged example in a fresh environment. Its new version is broken on purpose. The answer is “stop”: the program prints <code>BLOCK</code> and ends with exit code 1. No model calls are needed.</p>
-${code("pip install agent-reliability-ci==3.16.0\narci check-change --example")}
-<p class="links"><a href="https://pypi.org/project/agent-reliability-ci/3.16.0/">Python package</a> <a href="${repo}/tree/v3.16.0">Release source</a> <a href="${repo}/blob/v3.16.0/LICENSE">Apache 2.0</a> <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
+${code("pip install agent-reliability-ci==3.17.0\narci check-change --example")}
+<p class="links"><a href="https://pypi.org/project/agent-reliability-ci/3.17.0/">Python package</a> <a href="${repo}/tree/v3.17.0">Release source</a> <a href="${repo}/blob/v3.17.0/LICENSE">Apache 2.0</a> <a href="/guides/ai-agent-regression-testing/">GitHub Actions guide</a></p>
 </div></section>
 </main>${footer("/research/")}
 <script>${script}</script></body></html>`;

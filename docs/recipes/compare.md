@@ -43,7 +43,7 @@ One file is enough when it holds both sides. For a skill or plugin, OLD is the s
 | Harbor, Terminal-Bench | the job folder | Uses the reward. `--grade pass` counts reward 1 as solved. |
 | Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. Zstandard `.eval` files need Python 3.14 or newer. A JSON log opens on every version. |
 | promptfoo | the JSON export | Two prompts in one file: `--old 0 --new 1`. Every test needs the same number of repeats. Results from the cache are refused, so run it with `--no-cache`. |
-| Waza | the JSON file of `waza run` | After 3.16.0. With `--baseline`, one file holds both sides. Waza runs one side after the other: [what this means](waza.md#when-each-side-ran). |
+| Waza | the JSON file of `waza run` | From 3.17.0. With `--baseline`, one file holds both sides. Waza runs one side after the other: [what this means](waza.md#when-each-side-ran). |
 
 ARCI tells the formats apart by their content. `--from` names one yourself.
 

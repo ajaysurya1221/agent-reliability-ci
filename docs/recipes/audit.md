@@ -3,10 +3,10 @@
 Install the command with Python 3.11 or newer.
 
 ```sh
-python -m pip install agent-reliability-ci==3.16.0
+python -m pip install agent-reliability-ci==3.17.0
 ```
 
-The timing example uses [files shipped with v3.16.0](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.16.0/examples). The two-file example uses synthetic data from the same release, linked below. Run from the repository root or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
+The timing example uses [files shipped with v3.17.0](https://github.com/ajaysurya1221/agent-reliability-ci/tree/v3.17.0/examples). The two-file example uses synthetic data from the same release, linked below. Run from the repository root or substitute your own saved files. The CLI works locally and makes no requests to agents or APIs.
 
 ## Try a synthetic timing problem
 
@@ -58,7 +58,7 @@ Provide one regular file (or `--input FILE`) or two arms. Save piped input to a 
 | Harbor | `--from harbor JOB_DIR`. Uses Harbor reader grading and attempt ordering. |
 | Inspect | `--from inspect --score match LOG.json`. Select a nested result with `--score-key` and a numeric threshold with `--pass-at-least 1/2` when needed. For Zstandard .eval archives use Python 3.14+ or export JSON. |
 | promptfoo | `--from promptfoo RESULTS.json`. Use `--prompt 0` or `--provider NAME` when required by the reader. |
-| Waza | After 3.16.0. `--from waza RESULTS.json`. For a file from `--baseline`, write one side with `arci convert --from waza --arm with` and audit that. |
+| Waza | From 3.17.0. `--from waza RESULTS.json`. For a file from `--baseline`, write one side with `arci convert --from waza --arm with` and audit that. |
 
 Selections apply to both arms. Paired Inspect logs must agree on scorer selection and shared sample ID types. Paired promptfoo exports must contain matching assertions and thresholds for shared tasks. Matching metadata cannot verify the underlying grader code. Save the invocation privately with the originals. The `arci-audit/1` JSON stores source digests, a hash of text selectors, numeric options, counts, diagnostics, method and seed. It omits paths, task names and private logs. Hashes and rare counts may still be identifying. Review before sharing.
 

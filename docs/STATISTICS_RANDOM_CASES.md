@@ -1,15 +1,16 @@
 # Statistical contract for the check-change rule that draws single cases
 
 **Status: opt-in.** This rule is selected only by `--rule random-cases`. It changes nothing without that
-option, and it is never a default. The design record is [0054](design/0054-random-cases-rule.md).
+option, and it is never a default. This page is pinned in `FROZEN.sha256` from release 3.17.0. The design
+record is [0054](design/0054-random-cases-rule.md).
 
 In texts about ARCI, the rule is called **Random Case Draw**. A **case** is one task of your list. A
 **pair** is one case, run once with the old and once with the new version.
 
-**What is known so far:** the limit for wrong verdicts has a proof, which is on this page. The
-program Lean has checked [a proof of the same limit](../bench/random_cases/lean/README.md) step by step, for
+**What was known when this page was pinned:** the limit for wrong verdicts has a proof, which is on this
+page. The program Lean had checked [a proof of the same limit](../bench/random_cases/lean/README.md) step by step, for
 the rule with all its rounding. It did not check the Python program or every sentence of this page. No
-outside specialist has checked the proof yet, and there was no live test with fresh answers. How often the
+outside specialist had checked the proof yet, and there was no live test with fresh answers. How often the
 rule decides, and after how many pairs, is known only from [replays](../bench/random_cases/TABLES.md).
 
 The rule asks the same question as the standard one: is the mean loss below or above one margin? But it
