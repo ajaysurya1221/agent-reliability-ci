@@ -84,7 +84,7 @@ ARCI writes `against` to two files. In `plan.json` it holds `ref`, `command`, `t
 
 ## The check-change interval rule
 
-**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. It is in `agent-reliability-ci` 3.8.0 and later. The other values of `--rule` are [`case-history`](#the-check-change-case-history-rule), [`random-order`](#the-check-change-random-order-rule) and `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
+**Status: opt-in.** `arci check-change --rule interval` selects this rule. It is never the default. It is in `agent-reliability-ci` 3.8.0 and later. The other values of `--rule` are [`case-history`](#the-check-change-case-history-rule), [`random-order`](#the-check-change-random-order-rule), [`random-cases`](#the-check-change-random-cases-rule) and `low-disagreement`, a [research shadow](recipes/low-disagreement-shadow.md) that is not for release decisions. Without `--rule`, `check-change`, `arci verdict` and `arci change-report` behave as before. [Recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#interval-rule) · [Statistical contract](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_INTERVAL.md) · [Design record 0030](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/design/0030-interval-rule.md) · [Design record 0033](design/0033-interval-rule-after-gate-2.md)
 
 ```text
 arci check-change ... --rule interval --max-rounds K [--block-above R] [--pass-below R]
@@ -160,7 +160,7 @@ Each entry of `history` is one round end:
 
 ### JSON report: `arci-change-report/2`
 
-`arci change-report DIR --json FILE` writes this schema for a campaign of this rule that was not continued. A report of any other campaign stays `arci-change-report/1`, except for [continued campaigns](#paused-and-continued-campaigns), the [case-history rule](#the-check-change-case-history-rule) and the [random-order rule](#the-check-change-random-order-rule). Version 2 has every field of version 1 in the same order, plus these after `margin`:
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule that was not continued. A report of any other campaign stays `arci-change-report/1`, except for [continued campaigns](#paused-and-continued-campaigns), the [case-history rule](#the-check-change-case-history-rule), the [random-order rule](#the-check-change-random-order-rule) and the [random-cases rule](#the-check-change-random-cases-rule). Version 2 has every field of version 1 in the same order, plus these after `margin`:
 
 | Field | Meaning |
 |---|---|
@@ -365,6 +365,167 @@ All other counts are totals through the round. In the Markdown report, the colum
 
 `pass_wealth` and `block_wealth` have the same six digits as the decision record, written as text such as `"42.9043"`, or with an exponent such as `"1.60360e-13"` when the number is very small or very large.
 
+## The check-change random-cases rule
+
+**Status: opt-in.** `arci check-change --rule random-cases` (Random Case Draw) selects this rule. It is never the default. It is not released yet: you need the version after 3.16.0. The limit for wrong verdicts has a proof, but no outside specialist has checked it yet, and there was no live test with fresh answers of a model. Choose the rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. [Recipe, with examples](recipes/check-change.md#random-cases-rule) · [Statistical contract](STATISTICS_RANDOM_CASES.md) · [Design record 0054](design/0054-random-cases-rule.md)
+
+```text
+arci check-change ... --rule random-cases [--margin R] [--max-pairs K] [--pairs-at-once N] [--old-results FILE ...]
+```
+
+The rule has no rounds. ARCI draws one task at random and runs it once with each version. This is a pair, and a coin decides which version runs first. Some tasks get a better chance to be drawn than others, and each result is weighed so that all tasks count the same in the verdict. A wrong PASS and a wrong BLOCK each stay at 2.5% at most, also if the chances of the tasks change from run to run and if it matters which version runs second. This holds under conditions, which ARCI prints with each verdict:
+
+- **The question is fixed before the first pair,** and nobody picks the draw.
+- **Nothing reacts to the draw.** Your command runs the task and the version that ARCI names, and otherwise it behaves the same.
+- **All answers are fresh, and every run counts.**
+- **Pairs that run at the same time do not influence each other.**
+
+The verdict is about the average loss over all tasks during the campaign. ARCI may never draw some of the tasks, so a PASS can hide a single broken task. An outage in which both versions fail can hide a loss. ARCI looks for one and stops, but [it does not find all of them](recipes/check-change.md#if-a-service-fails-during-the-campaign). If a service fails that only one version uses, a PASS or a BLOCK can be wrong.
+
+The rule asks the same question as the standard rule: is the mean loss above or below the margin? After each pair, or after each group with `--pairs-at-once`, ARCI checks ERROR first, then BLOCK, then PASS, and stops at the first verdict. PASS or BLOCK needs a wealth of 40. If there is no verdict after `K` pairs, or `--max-minutes` stops the campaign earlier, the verdict is INCONCLUSIVE. Such a campaign cannot go on later.
+
+### Options of the random-cases rule
+
+| Option | Meaning |
+|---|---|
+| `--rule random-cases` | Select the rule. |
+| `--margin R` | The allowed mean loss, as with the standard rule. Default `1/10`. |
+| `--max-pairs K` | The most pairs, from 1 to 20,000. The default is 100 divided by the margin, but at least 500 and at most 20,000. That is 1,000 for the default margin. The campaign has at most `2 K + 3` launches: two for the set-up check, one for the first run and two for each pair. |
+| `--pairs-at-once N` | How many pairs run at the same time, from 1 to 64. Default 1. The first pair always runs alone. |
+| `--old-results FILE ...` | Earlier results of the old version, in the format of `--format`. Can be repeated. They help to choose the tasks and do not count for the verdict. ARCI leaves out a file that it cannot read, and names it. |
+
+The last three options are refused with every other rule. The GitHub Action has no input for this rule yet.
+
+Allowed, with their usual meaning: `--plan-only`, `--provenance`, `--max-minutes`, `--judge-check`, `--format` with `junit`, `csv` or `jsonl`, `--timeout-seconds` and `--out-dir`. The first run has all tasks and may take 24 times `--timeout-seconds`. Each launch of the set-up check may take `--timeout-seconds`, but at most 300 seconds.
+
+Refused with this rule: `--against`, `--max-rounds`, `--max-launches`, `--max-cost-usd`, `--pause-after`, `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`, `--pass-below`, `--example`, `--same`, `--ledger`, `--campaign-id`, `--format promptfoo` and `--format claude-plugin-eval`. The message names every one that was given, and nothing is started. `--resume` refuses a campaign of this rule, and `arci plan change --pilot` does too.
+
+These reasons end a campaign after the set-up check or the first run, before the first pair:
+
+- a command runs tasks although ARCI asked for one that does not exist,
+- more than 5,000 tasks, or a task ID that is longer than 4,096 bytes, is empty or contains a NUL character,
+- more than 1 in 10 tasks without a pass or a fail in the first run, or no task with a pass,
+- with ARCI's pytest plugin, a task of the first run that one of the two commands cannot run alone, or a test without a result in the first run, for example because `-x` ended it early,
+- with `--format junit`, a command that writes no result file in the set-up check although the other one does,
+- a plan in which PASS is not possible even if no task ever differs,
+- `--old-results` in which no task of the suite has a pass or a fail.
+
+Every refusal exits 3.
+
+### Environment variables of the random-cases rule
+
+| Variable | Content |
+|---|---|
+| `ARCI_CHANGE_CASE` | The ID of the task that must run alone. Not set in the first run, in which all tasks must run. In the set-up check it is `arci-set-up-check::no-such-task`. |
+| `ARCI_CHANGE_ARM` | `baseline` or `candidate`. |
+| `ARCI_CHANGE_ROUND` | The number of the pair, from 1. In the set-up check and in the first run it is `0`. An optional `round` field in a CSV or JSONL row must hold this number. |
+| `ARCI_CHANGE_SLOT` | The place of the pair in its group, from 0 to `N` - 1. Set for the pairs alone. |
+| `ARCI_CHANGE_LIST` | Set with `--format junit` in the set-up check alone. ARCI's plugin writes the names of all tests to this file, as a JSON list. Without the file, ARCI cannot compare the tests of the two versions before the first pair, and it says so. |
+| `PYTEST_PLUGINS`, `PYTHONPATH` | With `--format junit`, ARCI adds its plugin `arci_change_case` and the folder of this plugin. The plugin picks the test. Before the tests run, it takes its own parts out of these variables again and removes `ARCI_CHANGE_CASE`. |
+
+[How to use the first one](recipes/check-change.md#let-your-command-run-one-task) with pytest, a script, a tool, docker or tox.
+
+### Files of a campaign with the random-cases rule
+
+| File | Content |
+|---|---|
+| `check/` | Output and results of the set-up check. With pytest, `baseline.tasks.json` and `candidate.tasks.json` list the tests that each command can run. |
+| `discovery/` | The first run of the old version, as with the other rules. |
+| `old-results/001.xml`, ... | Copies of the files given with `--old-results`, with the ending of the format. |
+| `rule.yaml`, `rule.sha256` | The [rule](#rule-file-arci-change11) and its digest. |
+| `plan.json` | Both commands as `baseline` and `candidate`, `format`, `rule` (`"random-cases"`), `margin`, `max_pairs`, `pairs_at_once`, `timeout_seconds`, `tasks`, `rule_sha256` and `budget`. |
+| `provenance.json` | As with the other rules. |
+| `pairs/00001/`, ... | One folder for each pair, with the result file, the stdout and the stderr of both launches, such as `baseline.xml`, `baseline.stdout` and `baseline.stderr`. |
+| `pairs.jsonl` | The log, with one line for each pair, in the order of the pairs. |
+| `decision.json` | The [decision record](#decision-record-arci-change-decision11). There is one for the whole campaign. |
+| `launch-failure.json` | Only if a command ran other tasks than ARCI asked for, or gave a copy of an earlier result file. It holds `pair`, `arm` and `reason` (`"other tasks"` or `"repeated results"`). There is no `decision.json` then. |
+| `verdict.txt` | The printed output. The last line has the digest of the manifest. |
+| `manifest.json` | `arci-change-manifest/1`, with the size and SHA-256 of every file. |
+
+In the manifest, the files in `check/` and `pairs/` have the kind `launch-output`. `arci change-report` still needs the result files of all pairs, because it plays the campaign again from them. It compares every draw, every line of the log and the decision.
+
+Each line of `pairs.jsonl` holds:
+
+| Field | Meaning |
+|---|---|
+| `pair` | Number of the pair, from 1. |
+| `group` | Number of the group of pairs that ran at the same time, from 1. |
+| `task` | The ID of the drawn task. |
+| `first` | The version that ran first: `baseline` or `candidate`. |
+| `baseline`, `candidate` | One object for each launch: `exit` (exit code, or a negative number for a signal), `timed_out`, `sha256` of the result file (`null` without a usable file) and `result`. |
+
+`result` is `pass` or `fail`, or the reason why the run is lost, such as `exit 7` or `time limit`.
+
+### Rule file: `arci-change/11`
+
+`rule.yaml` of a campaign with this rule. Unknown fields are refused.
+
+| Field | Value |
+|---|---|
+| `schema_version` | `arci-change/11` |
+| `suite_id` | Name of the suite. |
+| `tasks` | The registered task IDs in sorted order, at most 5,000. |
+| `alpha` | `"1/20"` |
+| `margin` | The allowed mean loss as a fraction, such as `1/20`. |
+| `draw_seed` | 64 random hex digits. ARCI draws them for each campaign, after the first run and before the first pair. They decide which tasks are drawn and which version runs first. There is no option to set them. If somebody edits or chooses them, the 2.5% does not hold. |
+| `max_pairs` | The most pairs, from 1 to 20,000. |
+| `pairs_at_once` | From 1 to 64. |
+| `max_errored_pairs` | 1% of `max_pairs`, rounded up. More errored pairs than this end the campaign in ERROR. A file with another value is refused. |
+| `old_passes`, `old_runs` | For each task, how many of the old results are passes, and how many old results there are: the first run plus `--old-results`. The rule uses them as hints. |
+| `cluster` | `"none"` |
+| `fixed_before_runs` | `true` |
+
+`rule.sha256` holds the digest of the rule. The seed is a part of it. So a run with `--plan-only` and the real run after it have different draws. `arci verdict` refuses such a file with exit 3, because it cannot judge saved results with this rule. ARCI 3.16.0 and earlier refuse it too.
+
+### Decision record: `arci-change-decision/11`
+
+One sealed `decision.json` for the whole campaign:
+
+| Field | Meaning |
+|---|---|
+| `record_sha256` | The seal of the record, as in the earlier formats. |
+| `schema_version` | `arci-change-decision/11` |
+| `rule_sha256` | The digest of the rule. |
+| `pairs_sha256` | The SHA-256 of `pairs.jsonl`. |
+| `pairs`, `errored_pairs` | Number of pairs, and how many of them were lost. Each side counts a lost pair as the worst one for its own verdict. |
+| `pass_wealth`, `block_wealth` | The score for each verdict at the end, as text cut off to six digits, such as `"4.15403e+01"`. It starts at 1. |
+| `tasks` | One entry for each drawn task: `task_id`, `pairs`, `baseline_successes`, `candidate_successes` and `counts` with `minus` (the old version alone passed), `zero`, `plus` (the new version alone passed) and `errored`. |
+| `verdict`, `exit_code` | The verdict and its exit code. |
+| `reasons` | The reason as text. |
+
+### JSON report: `arci-change-report/14`
+
+`arci change-report DIR --json FILE` writes this schema for a campaign of this rule. Its fields differ from those of version 1, because there are no rounds:
+
+| Field | Meaning |
+|---|---|
+| `schema` | `"arci-change-report/14"` |
+| `verdict`, `exit_code` | The verdict and its exit code. |
+| `explanation` | The reason as text. |
+| `stop_reason` | `"crossing"` for PASS and BLOCK, `"cap"` after the last pair, `"stopped by budget"` after `--max-minutes`, or `"error"`. |
+| `rule` | `"random-cases"` |
+| `rule_sha256` | The digest of the rule. |
+| `margin` | The allowed mean loss, such as `"1/10"`. |
+| `tasks`, `tasks_compared` | Number of registered tasks, and how many of them have at least one pair that was not lost. |
+| `pairs`, `cap` | Number of pairs, and the most that were allowed. |
+| `pairs_at_once` | How many pairs could run at the same time. |
+| `errored_pairs` | Number of lost pairs. |
+| `threshold`, `block_threshold` | `"40"`, the wealth that a verdict needs. |
+| `pass_wealth`, `block_wealth` | As in the decision record. |
+| `estimated_loss` | A rough estimate of the mean loss, such as `"0.22"` for 22 points. It has no error limit. |
+| `results` | One entry for each drawn task: `task`, `pairs`, `errored`, `old_passed` and `new_passed`. These are no pass rates, because ARCI draws some tasks more often than others. |
+| `always_failed` | Tasks that passed in at least half of the old results, but failed with both versions in every pair. A task needs at least two such pairs. |
+| `lost_launches` | The lost runs, counted by version and reason: `version` (`"old"` or `"new"`), `reason` and `launches`. |
+| `budget` | `launches`, `elapsed_minutes` as a fraction, `cost_usd`, `caps`, `admission_estimates_usd` and `reasons`, as in version 1. `cost_usd` is always `null`. |
+| `assumptions` | The conditions of the 2.5%, as text. |
+| `coverage` | What the report checked. |
+| `provenance` | As in version 1. |
+| `replay` | The command that checks the campaign. |
+
+If a campaign ended in ERROR without a decision, `budget`, the wealth and the estimate are `null`, `results`, `always_failed` and `assumptions` are empty, and `coverage` names only the checks that were possible. If it ended before its plan, for example because the first run failed, `rule_sha256`, `margin`, `cap` and `pairs_at_once` are `null` too, and `tasks` is 0. With `--redact-task-ids`, tasks have names such as `task-0001`.
+
+Exit codes are those of the other rules: 0 for PASS and for a finished `--plan-only`, 1 for BLOCK, 2 for INCONCLUSIVE, 3 for ERROR and every refusal, and 130 after Ctrl-C. `arci change-report` returns the code of the campaign, or 3 if the check fails. It does not take a folder of `--plan-only` or of a campaign that was cancelled.
+
 ## Paused and continued campaigns
 
 In 3.14.0 and later. The
@@ -376,7 +537,7 @@ In 3.14.0 and later. The
 | `--pause-after N` | Stop after N rounds if there is no verdict. A new campaign needs a larger `--max-rounds`. With `--resume`, N counts only the new rounds, and `--max-rounds` is refused. It is recorded as `max_launches`: `1 + 2N` for a new campaign and `2N` for a continued one. Refused with `--max-launches` and `--ledger`. |
 | `--resume DIR` | Run the next registered rounds of the campaign in `DIR` and write a new directory. Takes only `--out-dir`, `--pause-after`, `--max-launches`, `--max-minutes` and `--max-cost-usd`. |
 
-A campaign that cannot be continued is refused with exit 3 and two lines on stderr. The first starts with `Not continued:` and gives the reason. The second says that no command was started.
+Campaigns of the [random-cases rule](#the-check-change-random-cases-rule) cannot be paused or continued. A campaign that cannot be continued is refused with exit 3 and two lines on stderr. The first starts with `Not continued:` and gives the reason. The second says that no command was started.
 
 The new directory holds everything a campaign holds, with the finished rounds, plus:
 

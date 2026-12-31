@@ -44,13 +44,18 @@ CONTINUED = "continued.json"
 EARLIER = re.compile(
     r"earlier-([0-9]{3,})/(manifest\.json|verdict\.txt|provenance\.json|continued\.json)"
 )
+# Record 0054: single runs of tasks. Their result files stay launch output, because evidence is kept
+# in memory. The report of such a campaign refuses to go on without them.
+CASES = re.compile(
+    r"pairs\.jsonl|decision\.json|launch-failure\.json|old-results/[0-9]{3,}\.[a-z]+"
+)
 REGISTRATION = ("rule.yaml", "rule.sha256", "plan.json")
 
 
 def _kind(name: str) -> str:
     if name in {*REGISTRATION, "verdict.txt", "provenance.json", CONTINUED}:
         return "evidence"
-    if EARLIER.fullmatch(name):
+    if EARLIER.fullmatch(name) or CASES.fullmatch(name):
         return "evidence"
     if re.fullmatch(
         r"(?:round-[0-9]+|discovery)/(?:(?:baseline|candidate)\.(?:snapshot\.(?:xml|csv|jsonl)|exit)|decision\.json|launch-failure\.json)",
@@ -299,6 +304,21 @@ def conclusion(campaign: Path) -> tuple[str, str]:
     with _open_file(campaign, "manifest.json") as stream:
         doc, _ = _inventory(stream.read())
     return str(doc["verdict_line"]), str(doc["stop_reason"])
+
+
+def runs_single_tasks(campaign: Path) -> bool:
+    """Whether this is a campaign with the random-cases rule. No other campaign has this folder.
+
+    Its files are launch output, which may have been left out. Then the manifest still names them.
+    """
+    if (campaign / "check").is_dir():
+        return True
+    try:
+        with _open_file(campaign, "manifest.json") as stream:
+            _, entries = _inventory(stream.read())
+    except (OSError, ValueError):
+        return False
+    return any(name.startswith("check/") for name in entries)
 
 
 def read_unverified(campaign: Path, name: str) -> str:

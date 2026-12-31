@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- **New rule, opt-in:** `arci check-change --rule random-cases` (Random Case Draw) runs single tasks and not
+  your whole suite in every round. It draws one task at random, runs it once with each version, and looks if
+  the evidence is enough. A coin decides which version runs first. The rule draws some tasks more often than
+  others and corrects for that, so all tasks have the same weight. A wrong PASS and a wrong BLOCK each stay at
+  2.5% at most, also if a service has a bad moment during one of the two runs. The question, the verdicts and
+  the exit codes are those of the standard rule. With pytest, your tests need no change. Any other command
+  reads the name of the task from the environment variable `ARCI_CHANGE_CASE`. `--max-pairs` sets the most
+  pairs, `--pairs-at-once` runs several at the same time, and `--old-results` takes earlier results of the old
+  version as hints. Without this rule, every command writes the same files as before.
+  [Recipe](docs/recipes/check-change.md#random-cases-rule), [statistical
+  contract](docs/STATISTICS_RANDOM_CASES.md), [design record 0054](docs/design/0054-random-cases-rule.md)
+  - **When to choose it:** if your runs are expensive or slow, each task can run alone, and you want to know
+    about the average over all tasks. It can save most in a large suite. With recorded answers for 106 tasks
+    and a margin 3 points away from the loss, it gave the right verdict in 93.9% of the replays, and its
+    cost was that of 32.1 runs of the whole suite. For `case-history` it was 98.9% and 37.1. [All
+    tables](bench/random_cases/TABLES.md) compare the four rules.
+  - **What it does not cover:** a single broken task can hide behind the average, because ARCI may never draw
+    it. An outage of a service that both versions use can hide a loss. The rule looks for outages and stops,
+    but [it does not find all of them](docs/recipes/check-change.md#if-a-service-fails-during-the-campaign).
+    If a service fails that one version uses and the other one does not, a PASS or a BLOCK can be wrong. The
+    rule also does not see what changes when a task runs alone. It does not work with `--against`,
+    `--resume` or the GitHub Action yet.
+  - **What is known so far:** the limit has a proof, but no outside specialist has checked it yet. There was no
+    live test with fresh answers of a model. All numbers come from replays of recorded and made-up answers.
 - **New reader for Waza results.** `arci compare`, `arci convert --from waza` and `arci audit --from waza`
   read the JSON file of `waza run`. A file from `--baseline` holds both sides, with and without the skill,
   so `arci compare results.json` is enough. A run that crashed, was not graded or is not in the file is
@@ -18,9 +42,11 @@
   time, and 143 for SIGTERM. The verdict that is already in `verdict.txt` stays. The same fix covers
   `arci check-change --resume` with its output in a pipe that the same Ctrl-C closed.
 - **Fix:** `arci change-report DIR --markdown /dev/null`, run as root, replaced the device `/dev/null` with
-  a plain file, for every program on that computer. In CI containers, commands often run as root. Now
-  `--markdown` and `--json` refuse everything that is not a normal file, with exit code 3. If you ran such a
-  command, look at `ls -l /dev/null`: the line must start with `c`.
+  a plain file, for every program on that computer. `/dev/stdout` had the same fault. In CI containers,
+  commands often run as root. Now `--markdown` and `--json` refuse everything that is not a normal file, and
+  everything directly in `/dev`, with exit code 3. If you ran such a command, look at
+  `ls -l /dev/null /dev/stdout`: the lines must start with `c` and `l`. To print the report, leave out both
+  options.
 - **The proof of Random Launch Order is checked by a computer:** [a Lean 4
   proof](bench/random_order/lean/README.md) of the 2.5% limit of `arci check-change --rule random-order`,
   for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as

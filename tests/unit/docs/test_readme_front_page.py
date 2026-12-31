@@ -119,6 +119,13 @@ def test_front_page_links_and_images() -> None:
                 check_destination(target, url)
 
 
+def test_no_page_waits_for_a_number() -> None:
+    """A text is written before its measurement is done. The gaps must not reach a reader."""
+    pages = [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), *ROOT.glob("bench/**/*.md")]
+    assert len(pages) > 100
+    assert [str(page) for page in pages if "{{NUMBER" in page.read_text(encoding="utf-8")] == []
+
+
 def test_reference_relative_links() -> None:
     for url in urls(prose_of(REFERENCE)):
         parsed = urlsplit(url)

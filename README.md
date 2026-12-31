@@ -344,6 +344,21 @@ Choose this rule if one launch of a round can have a bad moment. If your launche
 
 </details>
 
+<details>
+<summary>A rule that runs single tasks</summary>
+
+The opt-in `--rule random-cases` (Random Case Draw) is not released yet: you need the version after 3.16.0. The other rules run your whole set of tasks in every round. This one draws a single task at random and runs it once with the old and once with the new version. A coin decides which version goes first. Then ARCI looks if the evidence is enough, and if not, it draws again. It draws some tasks more often than others and corrects for that, so all tasks have the same weight. A wrong PASS and a wrong BLOCK each stay at 2.5% at most, even if a service has a bad moment during one of the two runs. For that, you fix the tasks and your limit before the start, every run gives a fresh answer and counts, and nobody picks the draw.
+
+With pytest, your tests need no change. Any other command gets the name of the task in the environment variable `ARCI_CHANGE_CASE` and has to run that task alone. [An example to try, and how to do it with your command](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#random-cases-rule)
+
+Choose this rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. It saves most if most of your tasks always end the same way. We replayed recorded answers of another project with 106 tasks, and your limit would have been 3 points away from the real loss. The right verdict came in 93.9%, at the cost of 32.1 runs of the whole set. The default rule had 75.4% and 42.5, and `case-history` had 98.9% and 37.1 ([all tables](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/TABLES.md)).
+
+Do not choose it if each task matters to you on its own. ARCI may never draw a task that broke, and then a PASS hides it. If a service that both versions use goes down, ARCI tries to notice that and stops, but [it does not see every outage](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#if-a-service-fails-during-the-campaign). If a service fails that one of your two versions uses and the other one does not, a PASS or a BLOCK can be wrong.
+
+The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_CASES.md), but no outside specialist has checked it yet. There was no live test with fresh answers of a model either. So we know from replays alone how often this rule decides.
+
+</details>
+
 ## Advanced options
 
 <details>

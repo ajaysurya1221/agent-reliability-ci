@@ -251,6 +251,7 @@ here-document or a backtick before `{out}`, and an option right before the name 
 `uv run --frozen sh -c`.
 Each child receives `ARCI_CHANGE_ARM` (`baseline` or `candidate`)
 and `ARCI_CHANGE_ROUND` (0 for discovery, then 1, 2 and so on).
+With `--rule random-cases`, it also receives [the name of one task](#let-your-command-run-one-task).
 The timeout defaults to 600 seconds per launch. Use `--timeout-seconds` to change it.
 Each launch has its own process group. When the command exits or times out, ARCI stops any
 remaining processes in that group before it reads the result or starts another launch.
@@ -294,6 +295,7 @@ JUnit timestamp on the same side, a duplicate or unknown task, or a conflicting 
 label. Evidence already written stays in place.
 ARCI compares timestamps as instants when it can parse them and as text otherwise.
 There is no retry, skipped round, replacement or fallback to an earlier verdict.
+With `--rule random-cases`, a campaign goes on after [a few lost runs](#lost-runs-and-pairs).
 
 Within valid files, a missing task or an error on either side counts as one errored pair.
 Each such pair counts against both PASS and BLOCK. The rule allows one percent of
@@ -350,7 +352,8 @@ The launcher runs the command with a new log folder, converts its one log to JSO
 - **BLOCK (1)** means the evidence puts the mean loss above the margin on these tasks.
 - **INCONCLUSIVE (2)** means there was too little evidence in either direction when the cap or a
   budget stopped the campaign. After a budget, you can
-  [continue the same campaign](#pause-and-continue-a-campaign), except with `--against`.
+  [continue the same campaign](#pause-and-continue-a-campaign), except with `--against` and
+  `--rule random-cases`.
 - **ERROR (3)** means the campaign could not give a usable verdict.
 
 Directly under the `VERDICT:` line, ARCI says which tasks the answer covers, for example
@@ -421,7 +424,8 @@ budget option the campaign runs on until it has a verdict or reaches the cap.
   campaign with a verdict, at its cap, with an ERROR or that was cancelled is finished. So is one
   that ran without a budget option. For promptfoo and `claude plugin eval` the directory must still
   hold their original `.json` exports. The GitHub Action has no input for this. Campaigns with
-  `--against` and campaigns in a [launch ledger](launch-ledger.md) cannot go on.
+  `--against`, campaigns in a [launch ledger](launch-ledger.md) and campaigns with the [random-cases
+  rule](#random-cases-rule) cannot go on.
 - **Only the last list counts.** The list of [tasks that got worse on their
   own](#tasks-that-got-worse-on-their-own) is made anew at every stop. Read the one of the last
   part, and do not add up the lists of several stops.
@@ -452,7 +456,8 @@ most 2.5%. These bounds require all of the following.
   Hold inputs, versions, settings, grading and retry policy fixed. Use the same grading
   criterion on both sides.
 - Running one side before the other must have no effect. Reset any state that could carry over.
-  The [random-order rule](#random-order-rule) allows such an effect, under conditions of its own.
+  The [random-order rule](#random-order-rule) and the [random-cases rule](#random-cases-rule) allow such an
+  effect, under conditions of their own.
 - Label infrastructure failures as errors.
 - Keep the registered order intact. Never omit or replace rounds, extend the cap after seeing
   outcomes, or retry the same campaign until it passes. [Continuing a paused
@@ -479,8 +484,9 @@ and [can flag tasks that got worse when each is checked by itself](#tasks-that-g
 
 Use descriptive `arci verdict` for existing results or a rule written after seeing results.
 This command does not import those campaigns, read multi-epoch Inspect AI logs, check out
-versions (except with [`--against`](#check-your-branch-against-main)), run launches in parallel,
-repeat a round that failed or was cancelled, or add new statistics to the verdict.
+versions (except with [`--against`](#check-your-branch-against-main)), run launches in parallel
+(except with [`--pairs-at-once`](#run-pairs-at-the-same-time)), repeat a round that failed or was
+cancelled, or add new statistics to the verdict.
 See the [imported-outcomes rule](../STATISTICS_OUTCOMES.md) and its
 [round-end bound](../STATISTICS_SUITE.md).
 
@@ -518,7 +524,9 @@ never passed a task, because an agent that fails completely looks the same. If t
 version passed 0 of 100", look at the logs to see which of the two it was.
 
 With the random-order rule, the warning has other sentences, because that rule allows that one launch of a
-round is worse. [If the service was down](#if-the-service-was-down) explains them.
+round is worse. [If the service was down](#if-the-service-was-down) explains them. The random-cases rule has
+no such launches and does not print the warning. It has [a check of its
+own](#if-a-service-fails-during-the-campaign).
 
 **No warning does not mean that nothing was down.** A launch that lost less than about half of its right
 answers is mostly not named. With few tasks, neither are several dead launches: with 10 tasks and 4 rounds,
@@ -591,10 +599,10 @@ least 2 flagged tasks.`
 The list is a warning. It changes no verdict, exit status, sealed record, digest, manifest, plan
 or JSON report, and an empty list is not evidence that no task got worse. To let a named task veto
 the verdict, register it before the run with `--critical` (not available with `--rule interval`,
-`--rule case-history` or `--rule random-order`). The 1-in-40 bound needs the rounds to be
+`--rule case-history`, `--rule random-order` or `--rule random-cases`). The 1-in-40 bound needs the rounds to be
 independent of one another given what is registered, as for the verdict; within a round the two
 versions and the tasks may depend on each other. The warning is printed on stdout and in
-`verdict.txt` for every rule, by `arci verdict` when it replays an `arci-change/2`,
+`verdict.txt` for every rule but `random-cases`, by `arci verdict` when it replays an `arci-change/2`,
 `arci-change/3`, `arci-change/9` or `arci-change/10` rule, and as its own section of the
 `arci change-report` Markdown. It is not printed for ERROR or when no round was evaluated. See
 [record 0038](../design/0038-per-task-warning.md).
@@ -705,18 +713,20 @@ the label files and what this check cannot see.
 ## Which rule to use
 
 These rules ask the same question: is the mean loss above or below your `--margin`? They answer with the
-same words and exit codes. They differ in how many rounds they need and in what your launches may do. A
-launch is one run of your whole test command, and a round has one launch of each version.
+same words and exit codes. They differ in how much they have to run and in what your launches may do. A
+launch is one run of your test command. With all rules but the random-cases rule, a launch runs all your
+tasks, and a round has one launch of each version. The random-cases rule runs single tasks.
 
 | Your case | Rule | Option |
 |---|---|---|
 | You look for big losses, or you are not sure which one to take. | The standard rule | none |
 | A loss close to your margin matters, and your launches are steady. | [Case-history rule](#case-history-rule), experimental | `--rule case-history` |
 | One launch of a round can have a bad moment, for example because a service that both versions use has bad minutes. | [Random-order rule](#random-order-rule) | `--rule random-order` |
+| Your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. | [Random-cases rule](#random-cases-rule), new | `--rule random-cases` |
 | Your tasks influence each other. | The standard rule, [one observation for each round](#choose-a-rule-before-evaluation-35) | `--cluster round` |
 
-- **Two of them have a proven limit if many tasks of a launch fail together.** They need different
-  things from you:
+- **Two of the rules with whole launches have a proven limit if many tasks of a launch fail together.** They
+  need different things from you:
   - `--cluster round` allows every kind of influence within a round. But the rounds must not influence
     each other, so a bad time must not last for several rounds. The chances of each task have to stay the
     same, and it must not matter which version runs first. It also needs many rounds. If nothing differs
@@ -725,13 +735,18 @@ launch is one run of your whole test command, and a round has one launch of each
     may matter which version runs first. But your tasks must not influence each other, and the loss has to
     stay on the same side of the margin in good and in bad conditions. If a service fails that only one
     version uses, this is often not so.
-- **With steady launches, the random-order rule mostly needs more rounds.** That is the price of its
-  limit. The standard rule is quicker for big losses, and the case-history rule for a loss close to your
-  margin.
+- **The random-cases rule has no launch with many tasks.** Its limit holds too if the conditions change from
+  run to run, and it may matter which version runs first. The verdict is about the average loss during the
+  campaign. In return, it may never run some of your tasks, so it can miss a single broken one. Your command
+  must be able to [run one task alone](#let-your-command-run-one-task).
+- **With steady launches, the random-order rule mostly needs more rounds** than the standard rule and the
+  case-history rule. That is the price of its limit. The standard rule is quicker for big losses, and the
+  case-history rule for a loss close to your margin.
 - **None of them can see a loss that an outage hides.** If everything fails in both launches of a round, a
   real loss does not show. If everything fails in one of them, it can look too small. [Report an outage as
-  an error](verdict.md#if-the-judge-can-break).
-- **Choose before the first round.** Do not try several rules and keep the verdict that you like.
+  an error](verdict.md#if-the-judge-can-break). The random-cases rule [looks for outages and
+  stops](#if-a-service-fails-during-the-campaign), but it does not find all of them.
+- **Choose before the first run.** Do not try several rules and keep the verdict that you like.
 
 There is also the [interval rule](#interval-rule). It has two margins and prints limits for the loss.
 
@@ -1646,6 +1661,587 @@ their number. With this rule it does not say whether the verdict depends on them
 See the [statistical contract](../STATISTICS_RANDOM_ORDER.md) and [design record
 0052](../design/0052-random-order-rule.md).
 
+## Random-cases rule
+
+**Status: opt-in.** You get this rule, Random Case Draw, only with `--rule random-cases`. It is never the
+default. It is not released yet: you need the version after 3.16.0.
+
+**What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), but
+no outside specialist has checked it yet. There was no live test with fresh answers of a model either. How
+often the rule decides, and after how many runs, is known only from
+[replays](../../bench/random_cases/TABLES.md) of recorded and made-up answers.
+
+The other rules run your whole suite in every round. This rule runs single tasks. One task, run once with
+the old and once with the new version, is a **pair**. ARCI's output says "task", and the name of the rule
+says "case". Both words mean the same: one test on your list.
+
+**A small example.** Your suite has 100 tasks. One round of the standard rule runs all of them with both
+versions. That is 200 runs of one task. With this rule, ARCI draws one task at random, for example number
+37. Then a coin decides which version runs first, for example the new one. So ARCI runs task 37 with the
+new version, and then with the old one. That is one pair, and it took two runs. Now ARCI looks whether the
+evidence is enough for a verdict. If not, it draws the next task. The same task can come again.
+
+Three things save runs:
+
+- **ARCI looks after every pair,** and it stops as soon as the evidence is enough.
+- **It draws some tasks more often than others.** A task that sometimes passes and sometimes fails can tell
+  it more than one that always passes. ARCI corrects for this. If a task is drawn twice as often, each of
+  its results counts half as much. So all tasks have the same weight in the verdict.
+- **It uses earlier results of the old version as hints.** The first run gives one result for each task, and
+  [you can add more](#give-it-older-results).
+
+**What you get:** a wrong PASS and a wrong BLOCK each stay at 2.5% at most, if the conditions below hold.
+The question, the verdicts and the exit codes are those of the standard rule. The chance that a task passes
+may change from run to run, in any way. It may change with the time of day, in a bad minute of a service or
+because a version runs second. The verdict is about the average loss during the campaign, over all tasks.
+
+**What it needs from you:**
+
+- **A command that can run one task alone.** ARCI puts the name of the task in an environment variable. With
+  pytest [this works without a change](#try-the-random-cases-rule). For everything else, see [Let your
+  command run one task](#let-your-command-run-one-task).
+- **A question that is fixed before the first pair:** the tasks, the margin, the most pairs, how many run at
+  the same time and the older results.
+- **A draw that nobody picks.** See [One campaign, one draw](#one-campaign-one-draw).
+- **Nothing that reacts to the draw.** Your command runs the task that ARCI names, with the version that
+  ARCI names. Apart from that, it must not behave differently because of the draw.
+- **Fresh answers, and every run counts.** Turn off caches that repeat old answers. Do not repeat, leave out
+  or replace a run.
+- **Pairs that do not influence each other when they run at the same time.** By default, ARCI runs one pair
+  after the other.
+
+ARCI cannot check these conditions.
+
+### When single tasks help
+
+Use this rule when all of these are true:
+
+- **The runs cost you money or time,** and you want to know about the average over all tasks.
+- **Each task can run alone,** and it then behaves as it does in your whole suite.
+- **Your command starts quickly.** ARCI starts it twice for each pair. If it needs a minute to get ready,
+  each pair takes two minutes more.
+
+The number of pairs depends on your margin and on how often the results of a task change. It hardly depends
+on the number of tasks. So the more tasks you have, the more this rule can save.
+
+We played the rules many times with recorded answers of another project. It has 106 tasks, and the margin
+was 3 points away from the real loss. Each rule had at most 40 runs of each task with each version, on
+average over the tasks. The table shows how often the right verdict came. The cost is counted in runs of the
+whole suite, so 106 runs of one task count as one:
+
+| Rule | Right verdict | Cost on average |
+|---|---:|---:|
+| Standard | 75.4% | 42.5 |
+| Case history | 98.9% | 37.1 |
+| Random order | 96.6% | 43.9 |
+| Random cases | 93.9% | 32.1 |
+
+So the rule was right more often than the standard rule here, and it was the cheapest of all four. It is not
+always so good. In a second project with 12 to 83 tasks, it was right about as often as the standard rule at
+this distance (81.5% and 81.7%), and it cost as much. `case-history` was right more often in both projects.
+
+These are replays, no live test. The answers came from runs of the whole suite, so they do not show what
+changes if a task runs alone. [All tables](../../bench/random_cases/TABLES.md) have more margins, other suites
+and outages.
+
+Do not use it when one of these is true:
+
+- **Each single task matters to you.** ARCI may never draw a task that broke, and a PASS can hide it. The
+  output says how many tasks ARCI compared. Use the standard rule, for example with `--critical` for the
+  tasks that must not break.
+- **Your tasks need each other.** If a task needs another one to run before it, it fails alone with both
+  versions. Then ARCI cannot see a loss there. And if tasks disturb each other in your real use, this
+  campaign does not show it, because each one runs alone.
+- **A service can fail that only one version uses,** for example because your change is a switch to another
+  model. If the service of the old version is down, a real loss can get PASS. If the service of the new
+  version is down, BLOCK can come although nothing else got worse.
+- **You need `--against`, a pause, a launch ledger or the GitHub Action.** This rule does not work with them
+  yet.
+
+### Try the random-cases rule
+
+This example has 40 tests in pytest. Make a new folder with two prompts:
+
+```sh
+mkdir -p tests/agent prompts
+echo "Answer the customer. Look up the order first." > prompts/old.txt
+echo "Answer the customer in one short sentence." > prompts/new.txt
+```
+
+Save this as `tests/agent/test_answers.py`. The new prompt breaks eight of the 40 tests, so the real loss
+is 20 points. Six others fail now and then with both prompts:
+
+```python
+"""A stand-in for the tests of an agent. A real test would ask the agent here."""
+
+import os
+import random
+from pathlib import Path
+
+import pytest
+
+PROMPT = Path(os.environ["AGENT_PROMPT"]).read_text()
+
+
+def agent(case):
+    if case <= 8 and "Look up the order" not in PROMPT:
+        return "I do not know"  # the new prompt broke these eight
+    if case > 34 and random.random() < 0.3:
+        return "I do not know"  # these six fail now and then with both prompts
+    return "It arrives on Monday"
+
+
+@pytest.mark.parametrize("case", range(1, 41))
+def test_order(case):
+    assert "Monday" in agent(case)
+```
+
+The tests know nothing about ARCI, and the two commands are the same as with every other rule:
+
+```sh
+arci check-change \
+  --baseline 'env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'env AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent --junitxml={out}' \
+  --rule random-cases --out-dir single-tasks
+```
+
+First ARCI checks both commands, runs all tasks once with the old version and prints the plan:
+
+```text
+Set-up check: no task ran when ARCI asked both commands for one that is unknown.
+arci check-change plan: 40 tasks, at most 1000 pairs of single runs.
+Random-cases rule (arci-change/11): margin 1/10, 10 points; 40 tasks; at most 1000 pairs; 1 pair at a time.
+A pair is one task, run once with each version. ARCI draws the task at random, and a coin decides which version runs first.
+If both versions always give the same results, PASS comes after about 43 pairs, so 86 runs of one task.
+If nothing got worse, but tasks vary as the old results suggest, PASS usually comes after 38 to 71 pairs. This is a forecast, not a promise.
+The old results are few, so they do not show how much each task varies. If many tasks sometimes pass and sometimes fail, it can take several times as long.
+If the new version fails every task, BLOCK comes after about 8 pairs.
+If the real loss is close to the margin, all 1000 pairs may run, so 2000 runs of one task.
+The campaign ends in ERROR if it has more than 10 errored pairs, or if the first pair or three pairs in a row are errored.
+```
+
+Then it runs the pairs. In one of our tries, the verdict came after pair 90:
+
+```text
+Pair 1 of at most 1000 is done after 0 min, with 0 errored pairs.
+arci check-change verdict
+VERDICT: BLOCK (exit 1)
+This covers the 40 tasks you gave. Behaviour that no task tests is not covered.
+BLOCK: on these 40 tasks the new version is worse than the old one by more than the allowed loss of 1/10, 10 points.
+Mean loss exceeds the registered margin 1/10.
+ARCI compared 38 of the 40 tasks at least once. It never compared the other 2.
+Random-cases rule (arci-change/11): margin 1/10, 10 points; 40 tasks; at most 1000 pairs; 1 pair at a time.
+Rule SHA-256: e385c04722a8983bd506ee926f35eed0f7b66cbff621bbea2033b6991c0932c9
+Evaluated through pair 90 of at most 1000, with 0 errored pairs. PASS wealth 0.00556214, BLOCK wealth 41.5403. Each wealth measures the evidence for one verdict. It starts at 1, and a verdict needs 40.
+Rough estimate: a loss of about 22 points. It gives each task the same weight, but it can easily be several points off.
+Tasks that failed more often with the new version:
+  tests.agent.test_answers::test_order[1]: the old version passed 5 of 5, the new version 0 of 5
+  tests.agent.test_answers::test_order[6]: the old version passed 5 of 5, the new version 0 of 5
+  ...
+  tests.agent.test_answers::test_order[40]: the old version passed 3 of 3, the new version 2 of 3
+ARCI draws some tasks more often than others, so these counts are not pass rates. Do not add them up.
+```
+
+Your numbers will differ. Each campaign has its own draw, and in this example some answers are random too.
+This is one made-up agent. It shows how the command works, not how good the rule is.
+
+How to read it:
+
+- **`Pair 1 ... is done`** shows that the commands work. After that, a line comes about every five minutes.
+  These lines say nothing about the results, [on purpose](#one-campaign-one-draw).
+- **The wealth** is the score for one verdict. It starts at 1. A verdict comes when its wealth has reached
+  40.
+- **`ARCI compared 38 of the 40 tasks`** is normal, also with a verdict. In a large suite, most tasks may
+  never be drawn. The verdict is about the average over all of them.
+- **The rough estimate** of the loss has no error limit. Use it for a first impression.
+- **The list of tasks** shows where to look first. Test 40 is on it by chance, because it fails now and then
+  with both prompts. Do not work out pass rates from the list. ARCI draws a task more often when its
+  results are uncertain.
+- **`Always failed with both versions`** is a line that you may see too. It names tasks that the old version
+  had passed before, but that failed in at least two pairs and never passed. Maybe such a task needs another
+  one to run before it.
+
+`arci change-report single-tasks` checks the whole campaign and prints the tables of all tasks that ARCI
+drew. It plays every draw and every payment again from the result files. So it needs the complete folder,
+with the files of all pairs. The folder also holds all output of your commands, so look at it before you
+share it.
+
+With this rule, ARCI does not print the [warning about exceptions](verdict.md#if-the-judge-can-break), the
+one about [launches with far fewer passed tasks](#launches-in-which-far-fewer-tasks-passed) and the list of
+[tasks that got worse on their own](#tasks-that-got-worse-on-their-own).
+
+### Before the first pair
+
+ARCI starts your commands three times before it draws anything:
+
+1. **The set-up check.** ARCI asks both commands for a task that does not exist. So no task may run. If a
+   command ignores the variable, it starts your whole suite here. ARCI stops it after 5 minutes, or after
+   `--timeout-seconds` if that is less, and the campaign ends in ERROR. So this mistake can cost you the
+   runs of a few minutes, but not a whole campaign.
+2. **The first run.** The old version runs all tasks once. This gives the list of tasks and one old result
+   for each. The results are hints and do not count for the verdict. The first run may take 24 times
+   `--timeout-seconds`, because it has all tasks. With the default of 600 seconds, that is 4 hours. Each
+   later run of one task may take `--timeout-seconds`.
+
+The tasks of the campaign are those that passed or failed in the first run. ARCI leaves out a task without
+such a result, for example a skipped test, and prints its name. If that is more than 1 in 10 tasks, or if no
+task passed, the campaign ends in ERROR.
+
+Both versions need the same tests. With ARCI's pytest plugin, which works by itself if your command runs
+pytest directly, ARCI compares the two lists here. It stops if a test of the old version is missing in the new
+one. A test that only the new version has is not part of the comparison. ARCI also stops if a test on the list
+has no result in the first run. This happens if pytest ends at the first failures (`-x` or `--maxfail`, also
+in `addopts`). Switch that off with `--maxfail=0`.
+
+With CSV, with JSONL and with a [`conftest.py` of your own](#let-your-command-run-one-task), ARCI has no such
+lists. Then a task that is missing in the new version shows only when it is drawn: the pair is
+[lost](#lost-runs-and-pairs).
+
+### Let your command run one task
+
+**The rule for your command:** if the environment variable `ARCI_CHANGE_CASE` is set, run only the task with
+exactly this name. If it is not set, run all tasks. In both cases, write the result file to `{out}`. The file
+has the same form as always. For one task, it has one row.
+
+The name is the one from your result file: the `task_id` in CSV and JSONL, and `classname::name` in a JUnit
+file. ARCI gives it in a variable and not as a part of the command, because names can contain quotes, `$` and
+other signs that a shell would read as commands.
+
+Your command may leave other files next to the result file, but no links. It must not change or delete the
+files of ARCI or of another run. ARCI checks this after each group of pairs.
+
+**A Python script.** This is the example from above without pytest. Three lines pick the task:
+
+```python
+"""A stand-in for an evaluation with 40 cases. It writes one CSV row for each case that it runs."""
+
+import csv
+import os
+import random
+import sys
+
+version, out = sys.argv[1:]
+cases = [f"order {number}" for number in range(1, 41)]
+
+wanted = os.environ.get("ARCI_CHANGE_CASE")  # not set in the first run
+if wanted is not None:
+    cases = [case for case in cases if case == wanted]
+
+with open(out, "w", newline="") as file:
+    writer = csv.writer(file)
+    writer.writerow(["task_id", "outcome"])
+    for case in cases:
+        number = int(case.split()[1])
+        passed = version == "old" or number > 8  # the change broke eight cases
+        if number > 34:
+            passed = random.random() < 0.7  # these six fail now and then
+        writer.writerow([case, "pass" if passed else "fail"])
+```
+
+```sh
+arci check-change \
+  --baseline 'python agent.py old {out}' \
+  --candidate 'python agent.py new {out}' \
+  --format csv --rule random-cases --out-dir script
+```
+
+**A tool with an option for one task.** Say that your tool `my-eval` runs one task with `--case NAME`. The
+part `${ARCI_CHANGE_CASE:+...}` adds the option only if the variable is set:
+
+```sh
+arci check-change \
+  --baseline 'sh -c "my-eval --prompt old.txt ${ARCI_CHANGE_CASE:+--case \"$ARCI_CHANGE_CASE\"} --out \"{out}\""' \
+  --candidate 'sh -c "my-eval --prompt new.txt ${ARCI_CHANGE_CASE:+--case \"$ARCI_CHANGE_CASE\"} --out \"{out}\""' \
+  --format csv --rule random-cases --out-dir tool
+```
+
+Keep all the quotes. Names with spaces, quotes, `$` and backticks worked in our try. If this is hard to read,
+put it in a script, `eval.sh`:
+
+```sh
+#!/bin/sh
+set -eu
+prompt=$1 out=$2
+if [ -n "${ARCI_CHANGE_CASE:-}" ]; then
+  my-eval --prompt "$prompt" --case "$ARCI_CHANGE_CASE" --out "$out"
+else
+  my-eval --prompt "$prompt" --out "$out"
+fi
+```
+
+```sh
+arci check-change \
+  --baseline 'sh eval.sh old.txt {out}' \
+  --candidate 'sh eval.sh new.txt {out}' \
+  --format csv --rule random-cases --out-dir eval-script
+```
+
+With `set -u`, write `${ARCI_CHANGE_CASE:-}` in the test, as here. The variable is not set in the first run,
+and `$ARCI_CHANGE_CASE` alone then ends the script with an error.
+
+**pytest-xdist.** If your tests run with `-n auto`, pytest starts all its workers also for a single test. In
+our try, that took 2.4 seconds instead of 0.02. Switch them off for single tasks with `-n0`:
+
+```sh
+arci check-change \
+  --baseline 'sh -c "AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent ${ARCI_CHANGE_CASE:+-n0} --junitxml=\"{out}\""' \
+  --candidate 'sh -c "AGENT_PROMPT=prompts/new.txt python -m pytest tests/agent ${ARCI_CHANGE_CASE:+-n0} --junitxml=\"{out}\""' \
+  --rule random-cases --out-dir xdist
+```
+
+**A command that sets `PYTHONPATH`.** With `--format junit`, pytest finds a small plugin of ARCI that picks
+the test. ARCI passes its name in `PYTEST_PLUGINS` and its folder in `PYTHONPATH`. So put your own folder in
+front, and keep what is there:
+
+```sh
+arci check-change \
+  --baseline 'sh -c "AGENT_PROMPT=prompts/old.txt PYTHONPATH=\"src:$PYTHONPATH\" python -m pytest tests/agent --junitxml=\"{out}\""' \
+  --candidate 'sh -c "AGENT_PROMPT=prompts/new.txt PYTHONPATH=\"src:$PYTHONPATH\" python -m pytest tests/agent --junitxml=\"{out}\""' \
+  --rule random-cases --out-dir own-path
+```
+
+If a command replaces `PYTHONPATH`, or runs Python with `-I` or `-E`, the set-up check says that pytest did
+not find the plugin.
+
+**docker, tox and other programs that hide the environment.** `docker run`, `tox`, `ssh`, `sudo` and `env -i`
+do not pass on the variables by themselves. If the name of the task does not arrive, the set-up check finds
+it. We have not run the lines for docker and tox.
+
+- **tox** needs the names in `tox.ini`:
+
+  ```ini
+  [testenv]
+  pass_env =
+      ARCI_CHANGE_*
+      PYTEST_PLUGINS
+      PYTHONPATH
+  ```
+
+- **docker** needs `-e ARCI_CHANGE_CASE`. Without a value after the name, docker passes on the variable only
+  if it is set. This is a script `in-docker.sh`, and `--baseline 'sh in-docker.sh my-agent:old {out}'` gives
+  it the name of the image and the path of the result file:
+
+  ```sh
+  #!/bin/sh
+  exec docker run --rm --init -e ARCI_CHANGE_CASE --user "$(id -u):$(id -g)" \
+    -v "$(dirname "$2"):/results" "$1" \
+    python -m pytest tests/agent --junitxml="/results/$(basename "$2")"
+  ```
+
+  `exec` and `--init` let the container end when ARCI stops a run, after a time limit or after Ctrl-C. ARCI
+  gives it 10 seconds for that. A second Ctrl-C ends this wait. Look with `docker ps` afterwards, because a
+  container that does not listen goes on.
+
+  ARCI's plugin is not in the container. So put the code that picks the test in a file `conftest.py`, in the
+  folder where you start pytest. It does nothing without the variable, and it does not disturb ARCI's own
+  plugin:
+
+  ```python
+  import os
+
+  import pytest
+
+
+  @pytest.hookimpl(trylast=True)
+  def pytest_collection_modifyitems(config, items):
+      """Run the one test that ARCI asks for. Without the variable, run all tests."""
+      wanted = os.environ.pop("ARCI_CHANGE_CASE", None)
+      if wanted is None:
+          return
+      chosen = [item for item in items if arci_name(item.nodeid) == wanted]
+      if len(chosen) != 1:
+          raise pytest.UsageError(f"{len(chosen)} tests are named {wanted}")
+      config.hook.pytest_deselected(items=[item for item in items if item is not chosen[0]])
+      items[:] = chosen
+
+
+  def arci_name(nodeid):
+      """tests/agent/test_a.py::TestB::test_c[1] is tests.agent.test_a.TestB::test_c[1] for ARCI."""
+      path, bracket, parameters = nodeid.partition("[")
+      *folders, name = path.replace("/", ".").split("::")
+      folders[0] = folders[0].removesuffix(".py")
+      return f"{'.'.join(folders)}::{name}{bracket}{parameters}"
+  ```
+
+  We tried this file with pytest in an environment without ARCI's variables. It does not know the option
+  `--junitprefix` and names with control characters.
+
+### Run pairs at the same time
+
+By default, one pair runs after the other. `--pairs-at-once 4` runs four pairs at the same time, and up to 64
+are possible. This example compares the old prompt with one that has another sentence, and it uses the
+results of the campaign above:
+
+```sh
+{ cat prompts/old.txt; echo "Be friendly."; } > prompts/newer.txt
+arci check-change \
+  --baseline 'env AGENT_PROMPT=prompts/old.txt python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'env AGENT_PROMPT=prompts/newer.txt python -m pytest tests/agent --junitxml={out}' \
+  --rule random-cases --pairs-at-once 4 \
+  --old-results single-tasks/discovery/baseline.xml single-tasks/pairs/*/baseline.xml \
+  --out-dir faster
+```
+
+- **The two runs of a pair never overlap.** A task that is drawn twice in a group does not run twice at the
+  same time either. The second pair waits.
+- **The first pair always runs alone,** so a wrong command shows before many runs have started.
+- **ARCI looks at the evidence when the whole group is done.** So a few more pairs can run than with one at a
+  time.
+- **The pairs must not influence each other.** If they use up a rate limit together, or write to the same
+  files, the 2.5% does not hold. ARCI gives each pair of a group a number from 0 on, in the variable
+  `ARCI_CHANGE_SLOT`. Use it for a port, a database or a folder of its own. If two runs write their results
+  to one file, ARCI often sees it and ends the campaign in ERROR, but not always.
+
+### Give it older results
+
+`--old-results FILE ...` takes earlier results of the **old** version, in the same format as `--format`. The
+command above uses those of the campaign before it. Results of nightly runs, or the files
+`round-*/baseline.xml` of a campaign with another rule, fit as well.
+
+These results help ARCI to choose the tasks. They do not count for the verdict, so they can be wrong or out
+of date without any harm to the 2.5%. Wrong hints cost pairs. More than ten results for one task do not help
+more than ten. ARCI ignores tasks that are not in your suite, and rows with an error. It leaves out a file
+that it cannot read, such as the rest of a lost run, and names it. It keeps a copy of the others in the folder
+of the campaign.
+
+In the command above, nothing got worse with the new prompt. In our try, PASS came after 45 pairs:
+
+```text
+Old results: 130 results from 91 files used.
+...
+VERDICT: PASS (exit 0)
+This covers the 40 tasks you gave. Behaviour that no task tests is not covered.
+PASS: on these 40 tasks the new version is not worse than the old one by more than the allowed loss of 1/10, 10 points. It does not say the new version is better.
+Mean loss is below the registered margin 1/10.
+ARCI compared 28 of the 40 tasks at least once. It never compared the other 12. This verdict is about the average over all tasks, and one broken task can hide behind it. If each single task matters to you, use the standard rule.
+```
+
+### Choose `--max-pairs`
+
+`--max-pairs K` is the most pairs that may run, from 1 to 20,000. The default is 100 divided by the margin,
+but at least 500 and at most 20,000. With the default margin of 1/10 that is 1,000, and with 1/20 it is
+2,000. Take the most that you would really pay for: `K` pairs are `2 K` runs of one task, and the first run
+of the whole suite comes on top. A verdict often comes much earlier. If the real loss is close to the margin,
+all pairs may run, and there may be no verdict.
+
+Look at the plan with `--plan-only` first. It runs the set-up check and the first run, but no pair. The
+number of pairs that it names is a forecast from the old results. ARCI makes up 12 campaigns in which nothing
+got worse. If two or more of them end without a PASS, the plan says that the pairs are probably too few. If
+you have only one old result for each task, the forecast is often too low. If the campaign would be very long, the plan has no forecast. A small
+margin needs many more pairs. With half the margin, it is up to about four times as many.
+
+ARCI refuses a plan with so few pairs that PASS cannot come even if both versions always agree. This check
+needs your list of tasks, so it comes after the first run.
+
+`--max-minutes M` ends the campaign without a verdict when the time is over. ARCI looks at the clock before
+each group of pairs, and a group that has started runs to its end. Such a campaign cannot go on later.
+
+### Lost runs and pairs
+
+With the other rules, one failed launch ends the campaign. Here there can be hundreds of launches, so ARCI
+goes on. A run is lost if
+
+- the command ends with another exit code than 0 or 1, or a signal ends it,
+- it takes longer than `--timeout-seconds`,
+- there is no result file, or ARCI cannot read it,
+- the file has no row for the task, or its result is an error, as for a skipped test in pytest.
+
+If one of its two runs is lost, the pair is lost. ARCI's output calls it an errored pair. It counts as the worst result for both verdicts, so it never
+helps one of them. Nothing is repeated. The campaign ends in ERROR
+
+- if the first pair is lost, because then the command is probably wrong,
+- if three pairs in a row are lost,
+- if more than 1% of `--max-pairs` are lost, rounded up. With 1,000 pairs, the 11th lost pair ends it.
+
+The output names every lost run and the reason, as here in one of our tries. The folder `pairs/00005/` has
+the output of the fifth pair:
+
+```text
+Launch record (discovery excluded from scoring):
+  pairs/00005/candidate: exit 7
+  pairs/00009/candidate: exit 7
+```
+
+**A test that can hang** needs a time limit of its own that makes it fail. An answer that never comes is a
+failure of your agent. If ARCI's limit ends the run, the pair is lost, and the verdict does not learn which
+version hung.
+
+Some faults end the campaign at once: a command that runs another task than ARCI asked for, and a JUnit file
+that is a copy of an earlier one.
+
+### If a service fails during the campaign
+
+If a service is down and your tests write that as fails, both versions fail alike. That looks like two
+versions that never differ, and so it speaks for PASS. The 2.5% does not cover this, because the loss during
+such a time really is 0. But that is not what you want to know.
+
+So ARCI looks for outages. If both versions fail in many pairs, also tasks that had passed before, a PASS has
+to wait. If it goes on, the campaign ends in ERROR. We tried this with an agent that failed every task from
+pair 9 on. The campaign stopped after pair 16:
+
+```text
+arci check-change verdict
+VERDICT: ERROR (exit 3)
+ERROR: the campaign could not be completed, so there is no verdict.
+8 of the last 8 pairs failed with both versions, also tasks that had passed before. A service that both versions use may be down, or both versions really fail these tasks. An outage would look like two versions that never differ, so the campaign stopped.
+```
+
+This check can only take a verdict away. It cannot see every outage:
+
+- **If about half of the right answers still come,** ARCI often sees nothing.
+- **If only one run of each pair fails,** ARCI does not see it. The campaign then finds about half of a real
+  loss. So a loss of up to twice the margin can get PASS if this happens in most pairs.
+- **If only one version uses the service,** ARCI does not see it either. A PASS can then hide a loss of any
+  size, or a BLOCK can come although nothing else got worse.
+
+[The tables](../../bench/random_cases/TABLES.md) show how often it finds an outage in made-up suites. What to
+do:
+
+1. **Let your tests report an outage as an error, not as a fail.** [Here is
+   how](verdict.md#if-the-judge-can-break). Then each such pair is lost, and three in a row end the campaign.
+2. **Start one new campaign when the service works again.** Do not repeat campaigns until one passes.
+
+### One campaign, one draw
+
+`rule.yaml` has a line `draw_seed` with 64 random letters and digits. ARCI draws it anew for each campaign,
+after the first run and before the first pair. It decides which task comes next and which version runs first.
+
+- **You cannot set it,** because a draw that somebody picks is no draw. Do not edit it either.
+- **Do not stop a campaign and start again because you do not like how it goes.** The 2.5% is a chance over
+  the draws of one campaign that runs to its end. If you start again at each bad moment, you pick the draw.
+  That is why the lines about the progress do not say who is ahead.
+- **A look at the plan does no harm.** A run with `--plan-only` and the real run after it have different
+  seeds. The forecast in the plan does not use the seed.
+- **Each new campaign has its own chance of a wrong verdict,** and these add up. With `n` campaigns for one
+  change, a wrong PASS in at least one of them has a chance of at most `n` times 2.5%.
+- **After INCONCLUSIVE,** you can start one new campaign with a larger `--max-pairs` and give it the results
+  of the old version [as hints](#give-it-older-results). Do not repeat it until it passes.
+
+`arci verdict` does not take a rule file of this rule, because it cannot judge saved results with it. Use
+`arci change-report` to check a campaign.
+
+### Options of the random-cases rule
+
+- `--margin R` is the allowed mean loss. The default is `1/10`, so 10 points.
+- `--max-pairs K`, `--pairs-at-once N` and `--old-results FILE ...` belong to this rule. ARCI refuses them
+  with every other rule.
+- `--format` can be `junit`, `csv` or `jsonl`. In CSV and JSONL, an optional `round` field must hold the
+  number in `ARCI_CHANGE_ROUND`. That is the number of the pair, and 0 in the first run.
+- `--plan-only`, `--provenance`, `--max-minutes`, `--judge-check`, `--timeout-seconds` and `--out-dir` work as
+  usual.
+- ARCI refuses `--max-rounds`, `--max-launches`, `--max-cost-usd`, `--pause-after`, `--against`, `--floor`,
+  `--critical`, `--critical-margin`, `--cluster round`, `--block-above`, `--pass-below`, `--example`,
+  `--same`, `--ledger` and `--campaign-id` with this rule. The message names every one that you gave. Nothing
+  is started, and the exit code is 3.
+- Instead of `--against`, prepare [two checkouts](#two-checkouts).
+- ARCI also refuses more than 5,000 tasks, and a task name of more than 4,096 bytes. These checks come after
+  the first run.
+- The GitHub Action has no input for this rule yet. In a workflow, run the command in a step of its own.
+
+`arci plan change` cannot project this rule, and it refuses a campaign of this rule after `--pilot`. See the
+[statistical contract](../STATISTICS_RANDOM_CASES.md) and [design record
+0054](../design/0054-random-cases-rule.md).
+
 ## Run the gate in GitHub Actions
 
 After checking out the trusted repository and setting up Python, a workflow testing this
@@ -1716,7 +2312,8 @@ local scored snapshots. Its launch output and file sizes are outside that check 
 has no provenance. Version 2 also verifies the manifest. Its entry for `verdict.txt`
 covers every byte up to the final digest line. That line contains the digest of the manifest
 itself. Evidence files must be present. Launch output may be omitted from an artifact and
-is checked when present.
+is checked when present. The [random-cases rule](#random-cases-rule) is different: its report needs the
+result files of all pairs.
 
 ### What the report verifies and publishes
 

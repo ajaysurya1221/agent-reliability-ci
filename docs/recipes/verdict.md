@@ -136,12 +136,13 @@ errors of the connection. A real fault of your agent has to count as a failure.
 
 ARCI then counts the pair as errored. More errored pairs than the rule allows (4 by default for
 100 tasks and 4 rounds) give ERROR, exit 3: the comparison has to be run again, from the start.
+The random-cases rule [has more limits for that](check-change.md#lost-runs-and-pairs).
 
 If ARCI sees that a failure still ended in an exception, it prints a warning with the verdict,
 unless that is ERROR, and says whether a PASS or a BLOCK depends on it. With `--rule case-history`
-and `--rule random-order` it only says how many there are. The verdict and the exit code stay the
-same, so a pipeline that reads only the exit code will not notice. ARCI 3.11.0 and earlier do not
-print this warning.
+and `--rule random-order` it only says how many there are, and with `--rule random-cases` there is no
+such warning. The verdict and the exit code stay the same, so a pipeline that reads only the exit code
+will not notice. ARCI 3.11.0 and earlier do not print this warning.
 
 If your checks raise an exception class of your own, those failures get the warning as well, even if
 the class is based on `AssertionError`: the file does not say what a class is based on.
@@ -169,6 +170,10 @@ calls that test passed, whatever the score. Assert on every grade. See
      The result files do not show which version ran first.
    - ARCI drew the `order_seed` in the file, the random digits behind the order, for this comparison
      alone. Do not edit or choose it, and do not use the file for a second comparison. [Why](check-change.md#the-seed)
+
+   `arci verdict` refuses an `arci-change/11` rule file, from the [random-cases
+   rule](check-change.md#random-cases-rule). With that rule, ARCI must draw and start each run itself, so it
+   cannot judge saved results. `arci change-report DIR` checks such a campaign.
 
 The output then starts with the verdict line and states the bound: a wrong PASS and a wrong
 BLOCK each have probability at most 2.5% at the default alpha, under the assumptions in

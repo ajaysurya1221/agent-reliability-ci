@@ -1,0 +1,514 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+"3d33e09 d806f12 swapped, rounds, margin 1253/4240",Random cases,20,0,20,0,2867,574543
+"3d33e09 d806f12 swapped, rounds, margin 1253/4240",with 10 old results,20,0,20,0,4087,1214635
+"3d33e09 d806f12 swapped, rounds, margin 1253/4240",8 pairs at a time,20,0,20,0,3204,703220
+"3d33e09 731acbb swapped, rounds, margin 289/1060",Random cases,20,0,20,0,2536,468836
+"3d33e09 731acbb swapped, rounds, margin 289/1060",with 10 old results,20,0,20,0,3491,967697
+"3d33e09 731acbb swapped, rounds, margin 289/1060",8 pairs at a time,20,0,20,0,3140,699124
+"3d33e09 9cabead swapped, rounds, margin 1157/4240",Random cases,20,0,20,0,3201,618785
+"3d33e09 9cabead swapped, rounds, margin 1157/4240",with 10 old results,20,0,20,0,2995,741139
+"3d33e09 9cabead swapped, rounds, margin 1157/4240",8 pairs at a time,20,0,20,0,3028,605332
+"3d33e09 7f5dc25 swapped, rounds, margin 1173/4240",Random cases,20,0,20,0,2930,525096
+"3d33e09 7f5dc25 swapped, rounds, margin 1173/4240",with 10 old results,20,0,20,0,3730,1044138
+"3d33e09 7f5dc25 swapped, rounds, margin 1173/4240",8 pairs at a time,20,0,20,0,2868,496340
+"3d33e09 813af75 swapped, rounds, margin 2627/10600",Random cases,20,6,0,0,80288,326322886
+"3d33e09 813af75 swapped, rounds, margin 2627/10600",with 10 old results,20,6,0,0,72690,297334710
+"3d33e09 813af75 swapped, rounds, margin 2627/10600",8 pairs at a time,20,8,0,0,78288,311931864
+"3d33e09 813af75 swapped, rounds, margin 2203/10600",Random cases,20,0,10,0,61602,236059492
+"3d33e09 813af75 swapped, rounds, margin 2203/10600",with 10 old results,20,0,10,0,63975,246316789
+"3d33e09 813af75 swapped, rounds, margin 2203/10600",8 pairs at a time,20,0,11,0,64467,239543739
+"3d33e09 813af75 swapped, rounds, margin 2733/10600",Random cases,20,17,0,0,57086,196562492
+"3d33e09 813af75 swapped, rounds, margin 2733/10600",with 10 old results,20,15,0,0,52705,176925681
+"3d33e09 813af75 swapped, rounds, margin 2733/10600",8 pairs at a time,20,18,0,0,52322,152741618
+"3d33e09 813af75 swapped, rounds, margin 2097/10600",Random cases,20,0,18,0,37649,98016421
+"3d33e09 813af75 swapped, rounds, margin 2097/10600",with 10 old results,20,0,20,0,32814,65730196
+"3d33e09 813af75 swapped, rounds, margin 2097/10600",8 pairs at a time,20,0,18,0,38946,106879730
+"3d33e09 813af75 swapped, rounds, margin 2839/10600",Random cases,20,20,0,0,37139,92315413
+"3d33e09 813af75 swapped, rounds, margin 2839/10600",with 10 old results,20,20,0,0,36272,74544876
+"3d33e09 813af75 swapped, rounds, margin 2839/10600",8 pairs at a time,20,20,0,0,36916,84425940
+"3d33e09 813af75 swapped, rounds, margin 1991/10600",Random cases,20,0,20,0,24692,43106640
+"3d33e09 813af75 swapped, rounds, margin 1991/10600",with 10 old results,20,0,20,0,21184,32547424
+"3d33e09 813af75 swapped, rounds, margin 1991/10600",8 pairs at a time,20,0,20,0,24668,44200036
+"3d33e09 813af75 swapped, rounds, margin 271/2120",Random cases,20,0,20,0,3133,734217
+"3d33e09 813af75 swapped, rounds, margin 271/2120",with 10 old results,20,0,20,0,2980,676268
+"3d33e09 813af75 swapped, rounds, margin 271/2120",8 pairs at a time,20,0,20,0,2940,534948
+"3d33e09 7fccc56 swapped, rounds, margin 403/2650",Random cases,20,5,0,0,73832,297785494
+"3d33e09 7fccc56 swapped, rounds, margin 403/2650",with 10 old results,20,7,0,0,74505,295990331
+"3d33e09 7fccc56 swapped, rounds, margin 403/2650",8 pairs at a time,20,3,1,0,76940,316985428
+"3d33e09 7fccc56 swapped, rounds, margin 297/2650",Random cases,20,0,12,0,59978,232381218
+"3d33e09 7fccc56 swapped, rounds, margin 297/2650",with 10 old results,20,0,13,0,59384,218573058
+"3d33e09 7fccc56 swapped, rounds, margin 297/2650",8 pairs at a time,20,0,9,0,63841,247190681
+"3d33e09 7fccc56 swapped, rounds, margin 859/5300",Random cases,20,15,0,0,54178,183653184
+"3d33e09 7fccc56 swapped, rounds, margin 859/5300",with 10 old results,20,11,0,0,65270,245804218
+"3d33e09 7fccc56 swapped, rounds, margin 859/5300",8 pairs at a time,20,12,0,0,65340,240729836
+"3d33e09 7fccc56 swapped, rounds, margin 541/5300",Random cases,20,0,17,0,39042,111618006
+"3d33e09 7fccc56 swapped, rounds, margin 541/5300",with 10 old results,20,1,17,0,43203,117805059
+"3d33e09 7fccc56 swapped, rounds, margin 541/5300",8 pairs at a time,20,0,19,0,29043,68160179
+"3d33e09 7fccc56 swapped, rounds, margin 228/1325",Random cases,20,19,0,0,32668,76148962
+"3d33e09 7fccc56 swapped, rounds, margin 228/1325",with 10 old results,20,19,0,0,34029,95692467
+"3d33e09 7fccc56 swapped, rounds, margin 228/1325",8 pairs at a time,20,19,0,0,30219,70902691
+"3d33e09 7fccc56 swapped, rounds, margin 122/1325",Random cases,20,0,20,0,20401,30353905
+"3d33e09 7fccc56 swapped, rounds, margin 122/1325",with 10 old results,20,0,20,0,17196,22934192
+"3d33e09 7fccc56 swapped, rounds, margin 122/1325",8 pairs at a time,20,0,20,0,16036,19158964
+"3d33e09 7fccc56 swapped, rounds, margin 123/530",Random cases,20,20,0,0,5362,1954440
+"3d33e09 7fccc56 swapped, rounds, margin 123/530",with 10 old results,20,20,0,0,4906,1572532
+"3d33e09 7fccc56 swapped, rounds, margin 123/530",8 pairs at a time,20,20,0,0,4268,1377284
+"3d33e09 7fccc56 swapped, rounds, margin 17/530",Random cases,20,0,20,0,5393,1717777
+"3d33e09 7fccc56 swapped, rounds, margin 17/530",with 10 old results,20,0,20,0,3718,738166
+"3d33e09 7fccc56 swapped, rounds, margin 17/530",8 pairs at a time,20,0,20,0,5500,1642532
+"d806f12 731acbb, rounds, margin 909/21200",Random cases,20,19,0,0,28797,67527827
+"d806f12 731acbb, rounds, margin 909/21200",with 10 old results,20,18,0,0,45244,127058540
+"d806f12 731acbb, rounds, margin 909/21200",8 pairs at a time,20,20,0,0,21124,27719028
+"d806f12 731acbb, rounds, margin 1121/21200",Random cases,20,20,0,0,14199,14452375
+"d806f12 731acbb, rounds, margin 1121/21200",with 10 old results,20,20,0,0,23864,38573028
+"d806f12 731acbb, rounds, margin 1121/21200",8 pairs at a time,20,20,0,0,18980,26150708
+"d806f12 731acbb, rounds, margin 1333/21200",Random cases,20,20,0,0,10780,8469682
+"d806f12 731acbb, rounds, margin 1333/21200",with 10 old results,20,20,0,0,13659,11411765
+"d806f12 731acbb, rounds, margin 1333/21200",8 pairs at a time,20,20,0,0,8412,4734308
+"d806f12 731acbb, rounds, margin 521/4240",Random cases,20,20,0,0,2271,401235
+"d806f12 731acbb, rounds, margin 521/4240",with 10 old results,20,20,0,0,2172,351774
+"d806f12 731acbb, rounds, margin 521/4240",8 pairs at a time,20,20,0,0,1972,233300
+"d806f12 731acbb swapped, rounds, margin 363/21200",Random cases,20,20,0,0,19037,18834887
+"d806f12 731acbb swapped, rounds, margin 363/21200",with 10 old results,20,20,0,0,12180,8845714
+"d806f12 731acbb swapped, rounds, margin 363/21200",8 pairs at a time,20,20,0,0,18868,18683988
+"d806f12 731acbb swapped, rounds, margin 327/4240",Random cases,20,20,0,0,2311,324393
+"d806f12 731acbb swapped, rounds, margin 327/4240",with 10 old results,20,20,0,0,1985,269873
+"d806f12 731acbb swapped, rounds, margin 327/4240",8 pairs at a time,20,20,0,0,2084,237364
+"d806f12 9cabead, rounds, margin 113/2650",Random cases,20,18,0,0,33290,83369606
+"d806f12 9cabead, rounds, margin 113/2650",with 10 old results,20,14,0,0,56353,192233161
+"d806f12 9cabead, rounds, margin 113/2650",8 pairs at a time,20,19,0,0,25267,49142067
+"d806f12 9cabead, rounds, margin 279/5300",Random cases,20,20,0,0,16097,18567621
+"d806f12 9cabead, rounds, margin 279/5300",with 10 old results,20,20,0,0,23385,33329041
+"d806f12 9cabead, rounds, margin 279/5300",8 pairs at a time,20,20,0,0,19196,32008100
+"d806f12 9cabead, rounds, margin 83/1325",Random cases,20,20,0,0,9182,7684238
+"d806f12 9cabead, rounds, margin 83/1325",with 10 old results,20,20,0,0,14879,16627557
+"d806f12 9cabead, rounds, margin 83/1325",8 pairs at a time,20,20,0,0,9900,6096644
+"d806f12 9cabead, rounds, margin 13/106",Random cases,20,20,0,0,2119,271451
+"d806f12 9cabead, rounds, margin 13/106",with 10 old results,20,20,0,0,2877,687831
+"d806f12 9cabead, rounds, margin 13/106",8 pairs at a time,20,20,0,0,2604,484100
+"d806f12 9cabead swapped, rounds, margin 23/1325",Random cases,20,20,0,0,18581,19114193
+"d806f12 9cabead swapped, rounds, margin 23/1325",with 10 old results,20,20,0,0,10822,6181462
+"d806f12 9cabead swapped, rounds, margin 23/1325",8 pairs at a time,20,20,0,0,18164,17414740
+"d806f12 9cabead swapped, rounds, margin 41/530",Random cases,20,20,0,0,2367,312151
+"d806f12 9cabead swapped, rounds, margin 41/530",with 10 old results,20,20,0,0,1916,241242
+"d806f12 9cabead swapped, rounds, margin 41/530",8 pairs at a time,20,20,0,0,2540,348548
+"d806f12 7f5dc25, rounds, margin 103/2650",Random cases,20,17,0,0,32803,87692303
+"d806f12 7f5dc25, rounds, margin 103/2650",with 10 old results,20,19,0,0,39685,111529419
+"d806f12 7f5dc25, rounds, margin 103/2650",8 pairs at a time,20,16,0,0,50688,164656752
+"d806f12 7f5dc25, rounds, margin 259/5300",Random cases,20,20,0,0,13050,12730712
+"d806f12 7f5dc25, rounds, margin 259/5300",with 10 old results,20,20,0,0,22224,39938896
+"d806f12 7f5dc25, rounds, margin 259/5300",8 pairs at a time,20,20,0,0,18028,24604292
+"d806f12 7f5dc25, rounds, margin 78/1325",Random cases,20,20,0,0,9214,5363636
+"d806f12 7f5dc25, rounds, margin 78/1325",with 10 old results,20,20,0,0,12167,10141525
+"d806f12 7f5dc25, rounds, margin 78/1325",8 pairs at a time,20,20,0,0,7828,4140180
+"d806f12 7f5dc25, rounds, margin 63/530",Random cases,20,20,0,0,1770,187340
+"d806f12 7f5dc25, rounds, margin 63/530",with 10 old results,20,20,0,0,3101,590193
+"d806f12 7f5dc25, rounds, margin 63/530",8 pairs at a time,20,20,0,0,2796,587140
+"d806f12 7f5dc25 swapped, rounds, margin 59/5300",Random cases,20,20,0,0,36228,70663612
+"d806f12 7f5dc25 swapped, rounds, margin 59/5300",with 10 old results,20,20,0,0,21473,25396469
+"d806f12 7f5dc25 swapped, rounds, margin 59/5300",8 pairs at a time,20,20,0,0,40180,87948500
+"d806f12 7f5dc25 swapped, rounds, margin 28/1325",Random cases,20,20,0,0,13944,10434236
+"d806f12 7f5dc25 swapped, rounds, margin 28/1325",with 10 old results,20,20,0,0,9441,4870333
+"d806f12 7f5dc25 swapped, rounds, margin 28/1325",8 pairs at a time,20,20,0,0,16660,14582420
+"d806f12 7f5dc25 swapped, rounds, margin 43/530",Random cases,20,20,0,0,2381,335615
+"d806f12 7f5dc25 swapped, rounds, margin 43/530",with 10 old results,20,20,0,0,1718,220948
+"d806f12 7f5dc25 swapped, rounds, margin 43/530",8 pairs at a time,20,20,0,0,2236,268324
+"d806f12 1aa8b05, rounds, margin 199/4240",Random cases,20,20,0,0,3148,535194
+"d806f12 1aa8b05, rounds, margin 199/4240",with 10 old results,20,20,0,0,2116,335438
+"d806f12 1aa8b05, rounds, margin 199/4240",8 pairs at a time,20,20,0,0,3380,678740
+"d806f12 1aa8b05 swapped, rounds, margin 1549/21200",Random cases,20,20,0,0,42456,118057176
+"d806f12 1aa8b05 swapped, rounds, margin 1549/21200",with 10 old results,20,18,0,0,49196,148288596
+"d806f12 1aa8b05 swapped, rounds, margin 1549/21200",8 pairs at a time,20,18,0,0,46162,144355282
+"d806f12 1aa8b05 swapped, rounds, margin 701/21200",Random cases,20,0,20,0,26128,46755236
+"d806f12 1aa8b05 swapped, rounds, margin 701/21200",with 10 old results,20,0,20,0,23583,47015227
+"d806f12 1aa8b05 swapped, rounds, margin 701/21200",8 pairs at a time,20,0,20,0,30436,55795892
+"d806f12 1aa8b05 swapped, rounds, margin 1761/21200",Random cases,20,20,0,0,18506,25222322
+"d806f12 1aa8b05 swapped, rounds, margin 1761/21200",with 10 old results,20,19,1,0,20635,26785197
+"d806f12 1aa8b05 swapped, rounds, margin 1761/21200",8 pairs at a time,20,20,0,0,23404,39546884
+"d806f12 1aa8b05 swapped, rounds, margin 489/21200",Random cases,20,0,20,0,20043,22527891
+"d806f12 1aa8b05 swapped, rounds, margin 489/21200",with 10 old results,20,0,20,0,13888,12491476
+"d806f12 1aa8b05 swapped, rounds, margin 489/21200",8 pairs at a time,20,0,20,0,22612,29044500
+"d806f12 1aa8b05 swapped, rounds, margin 1973/21200",Random cases,20,20,0,0,12162,10319716
+"d806f12 1aa8b05 swapped, rounds, margin 1973/21200",with 10 old results,20,20,0,0,13121,11033419
+"d806f12 1aa8b05 swapped, rounds, margin 1973/21200",8 pairs at a time,20,20,0,0,13468,12757092
+"d806f12 1aa8b05 swapped, rounds, margin 277/21200",Random cases,20,0,20,0,21135,23781057
+"d806f12 1aa8b05 swapped, rounds, margin 277/21200",with 10 old results,20,0,20,0,12690,9040258
+"d806f12 1aa8b05 swapped, rounds, margin 277/21200",8 pairs at a time,20,0,20,0,22284,27040964
+"d806f12 1aa8b05 swapped, rounds, margin 649/4240",Random cases,20,20,0,0,1819,237867
+"d806f12 1aa8b05 swapped, rounds, margin 649/4240",with 10 old results,20,20,0,0,2166,387914
+"d806f12 1aa8b05 swapped, rounds, margin 649/4240",8 pairs at a time,20,20,0,0,2676,623060
+"d806f12 813af75, rounds, margin 3979/21200",Random cases,20,8,0,0,78794,316844574
+"d806f12 813af75, rounds, margin 3979/21200",with 10 old results,20,7,0,0,79646,322860016
+"d806f12 813af75, rounds, margin 3979/21200",8 pairs at a time,20,5,0,0,81733,336891557
+"d806f12 813af75, rounds, margin 3131/21200",Random cases,20,0,16,0,50347,169086003
+"d806f12 813af75, rounds, margin 3131/21200",with 10 old results,20,0,13,0,59887,222095853
+"d806f12 813af75, rounds, margin 3131/21200",8 pairs at a time,20,0,15,0,50183,164248607
+"d806f12 813af75, rounds, margin 4191/21200",Random cases,20,17,0,0,57837,199619915
+"d806f12 813af75, rounds, margin 4191/21200",with 10 old results,20,20,0,0,42929,111982679
+"d806f12 813af75, rounds, margin 4191/21200",8 pairs at a time,20,19,0,0,53699,168481107
+"d806f12 813af75, rounds, margin 2919/21200",Random cases,20,0,20,0,26188,49529368
+"d806f12 813af75, rounds, margin 2919/21200",with 10 old results,20,0,19,0,38479,102607859
+"d806f12 813af75, rounds, margin 2919/21200",8 pairs at a time,20,0,20,0,20356,35382644
+"d806f12 813af75, rounds, margin 4403/21200",Random cases,20,20,0,0,32029,67752619
+"d806f12 813af75, rounds, margin 4403/21200",with 10 old results,20,20,0,0,32344,59018322
+"d806f12 813af75, rounds, margin 4403/21200",8 pairs at a time,20,20,0,0,29804,57131396
+"d806f12 813af75, rounds, margin 2707/21200",Random cases,20,0,20,0,17621,21612439
+"d806f12 813af75, rounds, margin 2707/21200",with 10 old results,20,0,20,0,17377,19586723
+"d806f12 813af75, rounds, margin 2707/21200",8 pairs at a time,20,0,20,0,12756,12483604
+"d806f12 813af75, rounds, margin 227/848",Random cases,20,20,0,0,4560,1290984
+"d806f12 813af75, rounds, margin 227/848",with 10 old results,20,20,0,0,4381,1373291
+"d806f12 813af75, rounds, margin 227/848",8 pairs at a time,20,20,0,0,5140,1938836
+"d806f12 813af75, rounds, margin 287/4240",Random cases,20,0,20,0,2933,478781
+"d806f12 813af75, rounds, margin 287/4240",with 10 old results,20,0,20,0,2206,317274
+"d806f12 813af75, rounds, margin 287/4240",8 pairs at a time,20,0,20,0,2844,451812
+"d806f12 7fccc56, rounds, margin 6009/21200",Random cases,20,7,0,0,74501,298399021
+"d806f12 7fccc56, rounds, margin 6009/21200",with 10 old results,20,9,0,0,70111,277879695
+"d806f12 7fccc56, rounds, margin 6009/21200",8 pairs at a time,20,7,0,0,74319,289948727
+"d806f12 7fccc56, rounds, margin 5161/21200",Random cases,20,0,14,0,49102,178392892
+"d806f12 7fccc56, rounds, margin 5161/21200",with 10 old results,20,1,9,0,54197,210281243
+"d806f12 7fccc56, rounds, margin 5161/21200",8 pairs at a time,20,0,11,0,59163,219804939
+"d806f12 7fccc56, rounds, margin 6221/21200",Random cases,20,17,0,0,52978,167970180
+"d806f12 7fccc56, rounds, margin 6221/21200",with 10 old results,20,19,1,0,50146,153465076
+"d806f12 7fccc56, rounds, margin 6221/21200",8 pairs at a time,20,18,0,0,56650,177609986
+"d806f12 7fccc56, rounds, margin 4949/21200",Random cases,20,0,20,0,33702,83378916
+"d806f12 7fccc56, rounds, margin 4949/21200",with 10 old results,20,0,16,0,51886,175214700
+"d806f12 7fccc56, rounds, margin 4949/21200",8 pairs at a time,20,0,19,0,38787,94434899
+"d806f12 7fccc56, rounds, margin 4737/21200",Random cases,20,0,20,0,18366,24824084
+"d806f12 7fccc56, rounds, margin 4737/21200",with 10 old results,20,0,20,0,21273,38091025
+"d806f12 7fccc56, rounds, margin 4737/21200",8 pairs at a time,20,0,20,0,23364,35019764
+"d806f12 7fccc56, rounds, margin 693/4240",Random cases,20,0,20,0,2750,579666
+"d806f12 7fccc56, rounds, margin 693/4240",with 10 old results,20,0,20,0,2992,758152
+"d806f12 7fccc56, rounds, margin 693/4240",8 pairs at a time,20,0,20,0,3164,714852
+"731acbb 9cabead, rounds, margin 419/21200",Random cases,20,20,0,0,42682,98751498
+"731acbb 9cabead, rounds, margin 419/21200",with 10 old results,20,19,0,0,33665,77434115
+"731acbb 9cabead, rounds, margin 419/21200",8 pairs at a time,20,17,0,0,50873,150406465
+"731acbb 9cabead, rounds, margin 631/21200",Random cases,20,20,0,0,16297,16556677
+"731acbb 9cabead, rounds, margin 631/21200",with 10 old results,20,20,0,0,14578,14197340
+"731acbb 9cabead, rounds, margin 631/21200",8 pairs at a time,20,20,0,0,16460,17543236
+"731acbb 9cabead, rounds, margin 843/21200",Random cases,20,20,0,0,12873,10920149
+"731acbb 9cabead, rounds, margin 843/21200",with 10 old results,20,20,0,0,9524,6396658
+"731acbb 9cabead, rounds, margin 843/21200",8 pairs at a time,20,20,0,0,10812,7139364
+"731acbb 9cabead, rounds, margin 423/4240",Random cases,20,20,0,0,2315,353377
+"731acbb 9cabead, rounds, margin 423/4240",with 10 old results,20,20,0,0,1696,203530
+"731acbb 9cabead, rounds, margin 423/4240",8 pairs at a time,20,20,0,0,2620,419620
+"731acbb 9cabead swapped, rounds, margin 429/21200",Random cases,20,20,0,0,31272,57578236
+"731acbb 9cabead swapped, rounds, margin 429/21200",with 10 old results,20,17,0,0,45080,124490218
+"731acbb 9cabead swapped, rounds, margin 429/21200",8 pairs at a time,20,18,0,0,40114,101589906
+"731acbb 9cabead swapped, rounds, margin 641/21200",Random cases,20,20,0,0,14377,14422201
+"731acbb 9cabead swapped, rounds, margin 641/21200",with 10 old results,20,20,0,0,19099,23853671
+"731acbb 9cabead swapped, rounds, margin 641/21200",8 pairs at a time,20,20,0,0,17244,17034980
+"731acbb 9cabead swapped, rounds, margin 853/21200",Random cases,20,20,0,0,10650,6673622
+"731acbb 9cabead swapped, rounds, margin 853/21200",with 10 old results,20,20,0,0,7996,4265408
+"731acbb 9cabead swapped, rounds, margin 853/21200",8 pairs at a time,20,20,0,0,13412,10598836
+"731acbb 9cabead swapped, rounds, margin 85/848",Random cases,20,20,0,0,2171,277267
+"731acbb 9cabead swapped, rounds, margin 85/848",with 10 old results,20,20,0,0,2424,386692
+"731acbb 9cabead swapped, rounds, margin 85/848",8 pairs at a time,20,20,0,0,2116,262388
+"731acbb 7f5dc25, rounds, margin 339/21200",Random cases,20,19,0,0,45348,125420112
+"731acbb 7f5dc25, rounds, margin 339/21200",with 10 old results,20,20,0,0,32832,69037678
+"731acbb 7f5dc25, rounds, margin 339/21200",8 pairs at a time,20,19,0,0,41323,102221411
+"731acbb 7f5dc25, rounds, margin 551/21200",Random cases,20,20,0,0,21419,26442947
+"731acbb 7f5dc25, rounds, margin 551/21200",with 10 old results,20,20,0,0,17467,20730783
+"731acbb 7f5dc25, rounds, margin 551/21200",8 pairs at a time,20,20,0,0,22612,29198740
+"731acbb 7f5dc25, rounds, margin 763/21200",Random cases,20,20,0,0,14143,13046899
+"731acbb 7f5dc25, rounds, margin 763/21200",with 10 old results,20,20,0,0,11976,13838196
+"731acbb 7f5dc25, rounds, margin 763/21200",8 pairs at a time,20,20,0,0,12644,9214644
+"731acbb 7f5dc25, rounds, margin 407/4240",Random cases,20,20,0,0,2870,604774
+"731acbb 7f5dc25, rounds, margin 407/4240",with 10 old results,20,20,0,0,2542,438284
+"731acbb 7f5dc25, rounds, margin 407/4240",8 pairs at a time,20,20,0,0,2396,404452
+"731acbb 7f5dc25 swapped, rounds, margin 509/21200",Random cases,20,19,0,0,43260,116490124
+"731acbb 7f5dc25 swapped, rounds, margin 509/21200",with 10 old results,20,19,0,0,31333,68700253
+"731acbb 7f5dc25 swapped, rounds, margin 509/21200",8 pairs at a time,20,20,0,0,33452,66520196
+"731acbb 7f5dc25 swapped, rounds, margin 721/21200",Random cases,20,20,0,0,19962,24817824
+"731acbb 7f5dc25 swapped, rounds, margin 721/21200",with 10 old results,20,20,0,0,21969,39819359
+"731acbb 7f5dc25 swapped, rounds, margin 721/21200",8 pairs at a time,20,20,0,0,17772,19734660
+"731acbb 7f5dc25 swapped, rounds, margin 933/21200",Random cases,20,20,0,0,12318,9686314
+"731acbb 7f5dc25 swapped, rounds, margin 933/21200",with 10 old results,20,20,0,0,10417,8632469
+"731acbb 7f5dc25 swapped, rounds, margin 933/21200",8 pairs at a time,20,20,0,0,11252,8787412
+"731acbb 7f5dc25 swapped, rounds, margin 441/4240",Random cases,20,20,0,0,2117,293987
+"731acbb 7f5dc25 swapped, rounds, margin 441/4240",with 10 old results,20,20,0,0,2927,744803
+"731acbb 7f5dc25 swapped, rounds, margin 441/4240",8 pairs at a time,20,20,0,0,3172,688436
+"731acbb 1aa8b05, rounds, margin 51/2120",Random cases,20,20,0,0,5364,1500114
+"731acbb 1aa8b05, rounds, margin 51/2120",with 10 old results,20,20,0,0,2940,460396
+"731acbb 1aa8b05, rounds, margin 51/2120",8 pairs at a time,20,20,0,0,5492,1583188
+"731acbb 1aa8b05 swapped, rounds, margin 1017/10600",Random cases,20,13,0,0,60157,213888665
+"731acbb 1aa8b05 swapped, rounds, margin 1017/10600",with 10 old results,20,12,0,0,57840,205366258
+"731acbb 1aa8b05 swapped, rounds, margin 1017/10600",8 pairs at a time,20,16,0,0,38480,121067152
+"731acbb 1aa8b05 swapped, rounds, margin 593/10600",Random cases,20,0,19,0,27087,60669131
+"731acbb 1aa8b05 swapped, rounds, margin 593/10600",with 10 old results,20,0,19,0,35199,94961295
+"731acbb 1aa8b05 swapped, rounds, margin 593/10600",8 pairs at a time,20,0,17,0,43225,134592001
+"731acbb 1aa8b05 swapped, rounds, margin 1123/10600",Random cases,20,20,0,0,30313,58307341
+"731acbb 1aa8b05 swapped, rounds, margin 1123/10600",with 10 old results,20,19,0,0,29257,71619441
+"731acbb 1aa8b05 swapped, rounds, margin 1123/10600",8 pairs at a time,20,20,0,0,31588,59984820
+"731acbb 1aa8b05 swapped, rounds, margin 487/10600",Random cases,20,0,20,0,15882,18563434
+"731acbb 1aa8b05 swapped, rounds, margin 487/10600",with 10 old results,20,0,20,0,12573,10684041
+"731acbb 1aa8b05 swapped, rounds, margin 487/10600",8 pairs at a time,20,0,20,0,17644,21235844
+"731acbb 1aa8b05 swapped, rounds, margin 1229/10600",Random cases,20,20,0,0,16514,19230678
+"731acbb 1aa8b05 swapped, rounds, margin 1229/10600",with 10 old results,20,20,0,0,11160,9146108
+"731acbb 1aa8b05 swapped, rounds, margin 1229/10600",8 pairs at a time,20,20,0,0,17660,24201636
+"731acbb 1aa8b05 swapped, rounds, margin 381/10600",Random cases,20,0,20,0,12639,10099043
+"731acbb 1aa8b05 swapped, rounds, margin 381/10600",with 10 old results,20,0,20,0,11484,9564968
+"731acbb 1aa8b05 swapped, rounds, margin 381/10600",8 pairs at a time,20,0,20,0,12716,10549124
+"731acbb 1aa8b05 swapped, rounds, margin 373/2120",Random cases,20,20,0,0,3405,833967
+"731acbb 1aa8b05 swapped, rounds, margin 373/2120",with 10 old results,20,20,0,0,2554,542828
+"731acbb 1aa8b05 swapped, rounds, margin 373/2120",8 pairs at a time,20,20,0,0,3364,752692
+"731acbb 813af75, rounds, margin 1747/10600",Random cases,20,7,0,0,72124,294228624
+"731acbb 813af75, rounds, margin 1747/10600",with 10 old results,20,9,0,0,68953,273290693
+"731acbb 813af75, rounds, margin 1747/10600",8 pairs at a time,20,4,0,0,73700,305839684
+"731acbb 813af75, rounds, margin 1323/10600",Random cases,20,0,12,0,56929,204856871
+"731acbb 813af75, rounds, margin 1323/10600",with 10 old results,20,0,10,0,61033,233482307
+"731acbb 813af75, rounds, margin 1323/10600",8 pairs at a time,20,1,10,0,57643,214400811
+"731acbb 813af75, rounds, margin 1853/10600",Random cases,20,16,0,0,57215,197096655
+"731acbb 813af75, rounds, margin 1853/10600",with 10 old results,20,19,0,0,44707,139217277
+"731acbb 813af75, rounds, margin 1853/10600",8 pairs at a time,20,15,0,0,56599,186720319
+"731acbb 813af75, rounds, margin 1217/10600",Random cases,20,0,19,0,21533,42350643
+"731acbb 813af75, rounds, margin 1217/10600",with 10 old results,20,1,19,0,32900,81541206
+"731acbb 813af75, rounds, margin 1217/10600",8 pairs at a time,20,0,20,0,28140,56043652
+"731acbb 813af75, rounds, margin 1959/10600",Random cases,20,20,0,0,34190,76649964
+"731acbb 813af75, rounds, margin 1959/10600",with 10 old results,20,20,0,0,30858,69942644
+"731acbb 813af75, rounds, margin 1959/10600",8 pairs at a time,20,20,0,0,30636,67077892
+"731acbb 813af75, rounds, margin 1111/10600",Random cases,20,0,20,0,20884,31641432
+"731acbb 813af75, rounds, margin 1111/10600",with 10 old results,20,0,20,0,14785,16452393
+"731acbb 813af75, rounds, margin 1111/10600",8 pairs at a time,20,0,20,0,13268,15816212
+"731acbb 813af75, rounds, margin 519/2120",Random cases,20,20,0,0,3779,915209
+"731acbb 813af75, rounds, margin 519/2120",with 10 old results,20,20,0,0,5268,1923698
+"731acbb 813af75, rounds, margin 519/2120",8 pairs at a time,20,20,0,0,4724,1541332
+"731acbb 813af75, rounds, margin 19/424",Random cases,20,0,20,0,4294,1079386
+"731acbb 813af75, rounds, margin 19/424",with 10 old results,20,0,20,0,2740,430026
+"731acbb 813af75, rounds, margin 19/424",8 pairs at a time,20,0,20,0,4196,959924
+"731acbb 7fccc56, rounds, margin 1381/5300",Random cases,20,6,0,0,81996,338062962
+"731acbb 7fccc56, rounds, margin 1381/5300",with 10 old results,20,6,0,0,75137,302151373
+"731acbb 7fccc56, rounds, margin 1381/5300",8 pairs at a time,20,6,0,0,78350,313912342
+"731acbb 7fccc56, rounds, margin 1169/5300",Random cases,20,0,11,0,64167,238899953
+"731acbb 7fccc56, rounds, margin 1169/5300",with 10 old results,20,0,3,0,80272,329210744
+"731acbb 7fccc56, rounds, margin 1169/5300",8 pairs at a time,20,0,7,0,73407,293677335
+"731acbb 7fccc56, rounds, margin 717/2650",Random cases,20,18,0,0,49285,154481805
+"731acbb 7fccc56, rounds, margin 717/2650",with 10 old results,20,17,0,0,61299,211817407
+"731acbb 7fccc56, rounds, margin 717/2650",8 pairs at a time,20,17,0,0,54969,178237377
+"731acbb 7fccc56, rounds, margin 279/1325",Random cases,20,0,17,0,51341,170340429
+"731acbb 7fccc56, rounds, margin 279/1325",with 10 old results,20,0,17,0,38282,114899064
+"731acbb 7fccc56, rounds, margin 279/1325",8 pairs at a time,20,0,16,0,48120,157857056
+"731acbb 7fccc56, rounds, margin 1487/5300",Random cases,20,20,0,0,32549,63599439
+"731acbb 7fccc56, rounds, margin 1487/5300",with 10 old results,20,20,0,0,32122,67560714
+"731acbb 7fccc56, rounds, margin 1487/5300",8 pairs at a time,20,20,0,0,34132,75112340
+"731acbb 7fccc56, rounds, margin 1063/5300",Random cases,20,0,20,0,23983,40801137
+"731acbb 7fccc56, rounds, margin 1063/5300",with 10 old results,20,1,19,0,21209,38746663
+"731acbb 7fccc56, rounds, margin 1063/5300",8 pairs at a time,20,0,20,0,22156,34905156
+"731acbb 7fccc56, rounds, margin 149/1060",Random cases,20,0,20,0,2490,374826
+"731acbb 7fccc56, rounds, margin 149/1060",with 10 old results,20,0,20,0,3142,806270
+"731acbb 7fccc56, rounds, margin 149/1060",8 pairs at a time,20,0,20,0,3396,869748
+"9cabead 7f5dc25, rounds, margin 43/2650",Random cases,20,20,0,0,43854,106884724
+"9cabead 7f5dc25, rounds, margin 43/2650",with 10 old results,20,20,0,0,32548,65224818
+"9cabead 7f5dc25, rounds, margin 43/2650",8 pairs at a time,20,20,0,0,35132,69071140
+"9cabead 7f5dc25, rounds, margin 139/5300",Random cases,20,20,0,0,20924,24952066
+"9cabead 7f5dc25, rounds, margin 139/5300",with 10 old results,20,20,0,0,16552,20987116
+"9cabead 7f5dc25, rounds, margin 139/5300",8 pairs at a time,20,20,0,0,24756,38931156
+"9cabead 7f5dc25, rounds, margin 48/1325",Random cases,20,20,0,0,12533,9839397
+"9cabead 7f5dc25, rounds, margin 48/1325",with 10 old results,20,20,0,0,11796,10998804
+"9cabead 7f5dc25, rounds, margin 48/1325",8 pairs at a time,20,20,0,0,12948,9901332
+"9cabead 7f5dc25, rounds, margin 51/530",Random cases,20,20,0,0,2641,503119
+"9cabead 7f5dc25, rounds, margin 51/530",with 10 old results,20,20,0,0,2183,368973
+"9cabead 7f5dc25, rounds, margin 51/530",8 pairs at a time,20,20,0,0,2108,247716
+"9cabead 7f5dc25 swapped, rounds, margin 63/2650",Random cases,20,20,0,0,38178,91022406
+"9cabead 7f5dc25 swapped, rounds, margin 63/2650",with 10 old results,20,18,0,0,41942,111191348
+"9cabead 7f5dc25 swapped, rounds, margin 63/2650",8 pairs at a time,20,20,0,0,37428,82933844
+"9cabead 7f5dc25 swapped, rounds, margin 179/5300",Random cases,20,20,0,0,19946,26085646
+"9cabead 7f5dc25 swapped, rounds, margin 179/5300",with 10 old results,20,20,0,0,14592,14875742
+"9cabead 7f5dc25 swapped, rounds, margin 179/5300",8 pairs at a time,20,20,0,0,20700,24104420
+"9cabead 7f5dc25 swapped, rounds, margin 58/1325",Random cases,20,20,0,0,10540,7115736
+"9cabead 7f5dc25 swapped, rounds, margin 58/1325",with 10 old results,20,20,0,0,8353,6109177
+"9cabead 7f5dc25 swapped, rounds, margin 58/1325",8 pairs at a time,20,20,0,0,12660,10375508
+"9cabead 7f5dc25 swapped, rounds, margin 11/106",Random cases,20,20,0,0,2271,314837
+"9cabead 7f5dc25 swapped, rounds, margin 11/106",with 10 old results,20,20,0,0,2134,269122
+"9cabead 7f5dc25 swapped, rounds, margin 11/106",8 pairs at a time,20,20,0,0,2836,512148
+"9cabead 1aa8b05, rounds, margin 103/4240",Random cases,20,20,0,0,4946,1274072
+"9cabead 1aa8b05, rounds, margin 103/4240",with 10 old results,20,20,0,0,3242,559296
+"9cabead 1aa8b05, rounds, margin 103/4240",8 pairs at a time,20,20,0,0,5588,1600020
+"9cabead 1aa8b05 swapped, rounds, margin 2029/21200",Random cases,20,15,0,0,45987,143132031
+"9cabead 1aa8b05 swapped, rounds, margin 2029/21200",with 10 old results,20,14,0,0,55328,188009118
+"9cabead 1aa8b05 swapped, rounds, margin 2029/21200",8 pairs at a time,20,20,0,0,46780,141143972
+"9cabead 1aa8b05 swapped, rounds, margin 1181/21200",Random cases,20,0,18,0,33194,81244156
+"9cabead 1aa8b05 swapped, rounds, margin 1181/21200",with 10 old results,20,0,19,0,49070,156682296
+"9cabead 1aa8b05 swapped, rounds, margin 1181/21200",8 pairs at a time,20,0,18,0,41426,126857682
+"9cabead 1aa8b05 swapped, rounds, margin 2241/21200",Random cases,20,20,0,0,27302,48553016
+"9cabead 1aa8b05 swapped, rounds, margin 2241/21200",with 10 old results,20,20,0,0,33974,85272996
+"9cabead 1aa8b05 swapped, rounds, margin 2241/21200",8 pairs at a time,20,20,0,0,26580,50752660
+"9cabead 1aa8b05 swapped, rounds, margin 969/21200",Random cases,20,0,20,0,19064,25337212
+"9cabead 1aa8b05 swapped, rounds, margin 969/21200",with 10 old results,20,0,20,0,12893,10431143
+"9cabead 1aa8b05 swapped, rounds, margin 969/21200",8 pairs at a time,20,0,20,0,20004,27804084
+"9cabead 1aa8b05 swapped, rounds, margin 2453/21200",Random cases,20,20,0,0,12181,12104311
+"9cabead 1aa8b05 swapped, rounds, margin 2453/21200",with 10 old results,20,20,0,0,22979,43893303
+"9cabead 1aa8b05 swapped, rounds, margin 2453/21200",8 pairs at a time,20,20,0,0,16300,18887428
+"9cabead 1aa8b05 swapped, rounds, margin 757/21200",Random cases,20,0,20,0,13213,10103877
+"9cabead 1aa8b05 swapped, rounds, margin 757/21200",with 10 old results,20,0,20,0,9014,5069886
+"9cabead 1aa8b05 swapped, rounds, margin 757/21200",8 pairs at a time,20,0,20,0,11676,7783396
+"9cabead 1aa8b05 swapped, rounds, margin 149/848",Random cases,20,20,0,0,2907,542465
+"9cabead 1aa8b05 swapped, rounds, margin 149/848",with 10 old results,20,20,0,0,2685,683217
+"9cabead 1aa8b05 swapped, rounds, margin 149/848",8 pairs at a time,20,20,0,0,3836,1076260
+"9cabead 813af75, rounds, margin 3499/21200",Random cases,20,6,0,0,78473,315503437
+"9cabead 813af75, rounds, margin 3499/21200",with 10 old results,20,10,0,0,67421,265445251
+"9cabead 813af75, rounds, margin 3499/21200",8 pairs at a time,20,2,0,0,82522,344657074
+"9cabead 813af75, rounds, margin 2651/21200",Random cases,20,0,10,0,64362,242835492
+"9cabead 813af75, rounds, margin 2651/21200",with 10 old results,20,0,9,0,58622,226726378
+"9cabead 813af75, rounds, margin 2651/21200",8 pairs at a time,20,0,16,0,55464,185361536
+"9cabead 813af75, rounds, margin 3711/21200",Random cases,20,16,0,0,44747,136200873
+"9cabead 813af75, rounds, margin 3711/21200",with 10 old results,20,20,0,0,46141,135309445
+"9cabead 813af75, rounds, margin 3711/21200",8 pairs at a time,20,16,0,0,61256,218565440
+"9cabead 813af75, rounds, margin 2439/21200",Random cases,20,0,20,0,29618,67657144
+"9cabead 813af75, rounds, margin 2439/21200",with 10 old results,20,0,18,0,39148,108597344
+"9cabead 813af75, rounds, margin 2439/21200",8 pairs at a time,20,0,20,0,24084,50825620
+"9cabead 813af75, rounds, margin 3923/21200",Random cases,20,20,0,0,25991,44196983
+"9cabead 813af75, rounds, margin 3923/21200",with 10 old results,20,20,0,0,28859,59913069
+"9cabead 813af75, rounds, margin 3923/21200",8 pairs at a time,20,20,0,0,23596,40541700
+"9cabead 813af75, rounds, margin 2227/21200",Random cases,20,0,20,0,10875,9856871
+"9cabead 813af75, rounds, margin 2227/21200",with 10 old results,20,0,20,0,12503,11238431
+"9cabead 813af75, rounds, margin 2227/21200",8 pairs at a time,20,0,20,0,15876,21117044
+"9cabead 813af75, rounds, margin 1039/4240",Random cases,20,20,0,0,3000,814870
+"9cabead 813af75, rounds, margin 1039/4240",with 10 old results,20,20,0,0,2805,561615
+"9cabead 813af75, rounds, margin 1039/4240",8 pairs at a time,20,20,0,0,4644,1620148
+"9cabead 813af75, rounds, margin 191/4240",Random cases,20,0,20,0,3513,683347
+"9cabead 813af75, rounds, margin 191/4240",with 10 old results,20,0,20,0,2644,399360
+"9cabead 813af75, rounds, margin 191/4240",8 pairs at a time,20,0,20,0,3892,815316
+"9cabead 7fccc56, rounds, margin 5529/21200",Random cases,20,8,0,0,75490,296438490
+"9cabead 7fccc56, rounds, margin 5529/21200",with 10 old results,20,3,0,0,82709,344824541
+"9cabead 7fccc56, rounds, margin 5529/21200",8 pairs at a time,20,3,0,0,82707,344883075
+"9cabead 7fccc56, rounds, margin 4681/21200",Random cases,20,0,7,0,66306,261758178
+"9cabead 7fccc56, rounds, margin 4681/21200",with 10 old results,20,2,6,0,60339,240061015
+"9cabead 7fccc56, rounds, margin 4681/21200",8 pairs at a time,20,0,9,0,66409,261371753
+"9cabead 7fccc56, rounds, margin 5741/21200",Random cases,20,15,0,0,53592,185387466
+"9cabead 7fccc56, rounds, margin 5741/21200",with 10 old results,20,17,1,0,49014,148577766
+"9cabead 7fccc56, rounds, margin 5741/21200",8 pairs at a time,20,19,0,0,56779,179676579
+"9cabead 7fccc56, rounds, margin 4469/21200",Random cases,20,0,20,0,31696,81095830
+"9cabead 7fccc56, rounds, margin 4469/21200",with 10 old results,20,0,17,0,50794,162160418
+"9cabead 7fccc56, rounds, margin 4469/21200",8 pairs at a time,20,0,19,0,39979,104686179
+"9cabead 7fccc56, rounds, margin 5953/21200",Random cases,20,20,0,0,28885,54802243
+"9cabead 7fccc56, rounds, margin 5953/21200",with 10 old results,20,20,0,0,36907,76926825
+"9cabead 7fccc56, rounds, margin 5953/21200",8 pairs at a time,20,19,0,0,43931,119836611
+"9cabead 7fccc56, rounds, margin 4257/21200",Random cases,20,0,20,0,24466,46022524
+"9cabead 7fccc56, rounds, margin 4257/21200",with 10 old results,20,0,19,0,25336,51999950
+"9cabead 7fccc56, rounds, margin 4257/21200",8 pairs at a time,20,0,20,0,23340,38150404
+"9cabead 7fccc56, rounds, margin 597/4240",Random cases,20,0,20,0,2545,393237
+"9cabead 7fccc56, rounds, margin 597/4240",with 10 old results,20,0,20,0,2485,387727
+"9cabead 7fccc56, rounds, margin 597/4240",8 pairs at a time,20,0,20,0,3796,981908
+"7f5dc25 1aa8b05, rounds, margin 119/4240",Random cases,20,20,0,0,4460,1074924
+"7f5dc25 1aa8b05, rounds, margin 119/4240",with 10 old results,20,20,0,0,2299,281537
+"7f5dc25 1aa8b05, rounds, margin 119/4240",8 pairs at a time,20,20,0,0,4612,1102964
+"7f5dc25 1aa8b05 swapped, rounds, margin 1949/21200",Random cases,20,14,0,0,54921,187678829
+"7f5dc25 1aa8b05 swapped, rounds, margin 1949/21200",with 10 old results,20,10,0,0,57798,213813330
+"7f5dc25 1aa8b05 swapped, rounds, margin 1949/21200",8 pairs at a time,20,16,0,0,45288,144806784
+"7f5dc25 1aa8b05 swapped, rounds, margin 1101/21200",Random cases,20,0,18,0,33938,83572200
+"7f5dc25 1aa8b05 swapped, rounds, margin 1101/21200",with 10 old results,20,0,19,0,35474,97003352
+"7f5dc25 1aa8b05 swapped, rounds, margin 1101/21200",8 pairs at a time,20,0,18,0,43066,127427682
+"7f5dc25 1aa8b05 swapped, rounds, margin 2161/21200",Random cases,20,20,0,0,26979,50316565
+"7f5dc25 1aa8b05 swapped, rounds, margin 2161/21200",with 10 old results,20,20,0,0,28384,54339748
+"7f5dc25 1aa8b05 swapped, rounds, margin 2161/21200",8 pairs at a time,20,20,0,0,26236,44752420
+"7f5dc25 1aa8b05 swapped, rounds, margin 889/21200",Random cases,20,0,20,0,13970,12078266
+"7f5dc25 1aa8b05 swapped, rounds, margin 889/21200",with 10 old results,20,0,20,0,16865,26211745
+"7f5dc25 1aa8b05 swapped, rounds, margin 889/21200",8 pairs at a time,20,0,20,0,17100,16940612
+"7f5dc25 1aa8b05 swapped, rounds, margin 2373/21200",Random cases,20,20,0,0,18674,20867126
+"7f5dc25 1aa8b05 swapped, rounds, margin 2373/21200",with 10 old results,20,20,0,0,21809,30867793
+"7f5dc25 1aa8b05 swapped, rounds, margin 2373/21200",8 pairs at a time,20,20,0,0,14780,13619236
+"7f5dc25 1aa8b05 swapped, rounds, margin 677/21200",Random cases,20,0,20,0,13901,11110181
+"7f5dc25 1aa8b05 swapped, rounds, margin 677/21200",with 10 old results,20,0,20,0,9174,5664926
+"7f5dc25 1aa8b05 swapped, rounds, margin 677/21200",8 pairs at a time,20,0,20,0,11948,8553476
+"7f5dc25 1aa8b05 swapped, rounds, margin 729/4240",Random cases,20,20,0,0,2885,606787
+"7f5dc25 1aa8b05 swapped, rounds, margin 729/4240",with 10 old results,20,20,0,0,2771,523813
+"7f5dc25 1aa8b05 swapped, rounds, margin 729/4240",8 pairs at a time,20,20,0,0,3732,1019540
+"7f5dc25 813af75, rounds, margin 3579/21200",Random cases,20,3,0,0,79013,326389717
+"7f5dc25 813af75, rounds, margin 3579/21200",with 10 old results,20,7,0,0,76011,305779745
+"7f5dc25 813af75, rounds, margin 3579/21200",8 pairs at a time,20,2,1,0,78595,326658659
+"7f5dc25 813af75, rounds, margin 2731/21200",Random cases,20,0,14,0,60929,218647003
+"7f5dc25 813af75, rounds, margin 2731/21200",with 10 old results,20,0,12,0,49266,172888250
+"7f5dc25 813af75, rounds, margin 2731/21200",8 pairs at a time,20,0,11,0,62691,238340827
+"7f5dc25 813af75, rounds, margin 3791/21200",Random cases,20,19,0,0,58263,188859921
+"7f5dc25 813af75, rounds, margin 3791/21200",with 10 old results,20,16,0,0,54183,176558799
+"7f5dc25 813af75, rounds, margin 3791/21200",8 pairs at a time,20,16,0,0,45120,151047664
+"7f5dc25 813af75, rounds, margin 2519/21200",Random cases,20,0,20,0,29767,70441261
+"7f5dc25 813af75, rounds, margin 2519/21200",with 10 old results,20,0,20,0,26838,49781538
+"7f5dc25 813af75, rounds, margin 2519/21200",8 pairs at a time,20,0,20,0,30468,69456244
+"7f5dc25 813af75, rounds, margin 4003/21200",Random cases,20,20,0,0,33160,79422204
+"7f5dc25 813af75, rounds, margin 4003/21200",with 10 old results,20,20,0,0,35098,80191488
+"7f5dc25 813af75, rounds, margin 4003/21200",8 pairs at a time,20,20,0,0,34468,87180084
+"7f5dc25 813af75, rounds, margin 2307/21200",Random cases,20,0,20,0,19481,26167991
+"7f5dc25 813af75, rounds, margin 2307/21200",with 10 old results,20,0,20,0,19427,26265027
+"7f5dc25 813af75, rounds, margin 2307/21200",8 pairs at a time,20,0,20,0,10268,7335652
+"7f5dc25 813af75, rounds, margin 211/848",Random cases,20,20,0,0,4343,1272139
+"7f5dc25 813af75, rounds, margin 211/848",with 10 old results,20,20,0,0,4051,1142451
+"7f5dc25 813af75, rounds, margin 211/848",8 pairs at a time,20,20,0,0,4028,1286948
+"7f5dc25 813af75, rounds, margin 207/4240",Random cases,20,0,20,0,3620,722074
+"7f5dc25 813af75, rounds, margin 207/4240",with 10 old results,20,0,20,0,3017,523063
+"7f5dc25 813af75, rounds, margin 207/4240",8 pairs at a time,20,0,20,0,3692,745092
+"7f5dc25 7fccc56, rounds, margin 5609/21200",Random cases,20,8,0,0,67874,274214960
+"7f5dc25 7fccc56, rounds, margin 5609/21200",with 10 old results,20,9,0,0,77867,309283747
+"7f5dc25 7fccc56, rounds, margin 5609/21200",8 pairs at a time,20,4,1,0,72517,294046885
+"7f5dc25 7fccc56, rounds, margin 4761/21200",Random cases,20,0,5,0,74549,305567983
+"7f5dc25 7fccc56, rounds, margin 4761/21200",with 10 old results,20,0,6,0,71979,284039059
+"7f5dc25 7fccc56, rounds, margin 4761/21200",8 pairs at a time,20,0,9,0,64641,246262617
+"7f5dc25 7fccc56, rounds, margin 5821/21200",Random cases,20,18,0,0,51597,155855253
+"7f5dc25 7fccc56, rounds, margin 5821/21200",with 10 old results,20,20,0,0,54781,168304897
+"7f5dc25 7fccc56, rounds, margin 5821/21200",8 pairs at a time,20,15,0,0,65167,231495279
+"7f5dc25 7fccc56, rounds, margin 4549/21200",Random cases,20,0,18,0,39602,117954768
+"7f5dc25 7fccc56, rounds, margin 4549/21200",with 10 old results,20,0,14,0,52263,190672737
+"7f5dc25 7fccc56, rounds, margin 4549/21200",8 pairs at a time,20,0,20,0,31572,72235924
+"7f5dc25 7fccc56, rounds, margin 6033/21200",Random cases,20,20,0,0,34013,66621439
+"7f5dc25 7fccc56, rounds, margin 6033/21200",with 10 old results,20,20,0,0,35853,69853215
+"7f5dc25 7fccc56, rounds, margin 6033/21200",8 pairs at a time,20,20,0,0,38476,86076100
+"7f5dc25 7fccc56, rounds, margin 4337/21200",Random cases,20,0,20,0,19880,35081448
+"7f5dc25 7fccc56, rounds, margin 4337/21200",with 10 old results,20,0,20,0,23313,41802785
+"7f5dc25 7fccc56, rounds, margin 4337/21200",8 pairs at a time,20,0,20,0,22884,35139252
+"7f5dc25 7fccc56, rounds, margin 613/4240",Random cases,20,0,20,0,3261,639291
+"7f5dc25 7fccc56, rounds, margin 613/4240",with 10 old results,20,0,20,0,2856,567912
+"7f5dc25 7fccc56, rounds, margin 613/4240",8 pairs at a time,20,0,20,0,2796,515972
+"1aa8b05 813af75, rounds, margin 319/1325",Random cases,20,5,0,0,73765,303611759
+"1aa8b05 813af75, rounds, margin 319/1325",with 10 old results,20,6,0,0,75771,302175841
+"1aa8b05 813af75, rounds, margin 319/1325",8 pairs at a time,20,8,0,0,76120,308301480
+"1aa8b05 813af75, rounds, margin 266/1325",Random cases,20,0,12,0,67988,246244634
+"1aa8b05 813af75, rounds, margin 266/1325",with 10 old results,20,0,11,0,58262,211525136
+"1aa8b05 813af75, rounds, margin 266/1325",8 pairs at a time,20,0,13,0,60109,218328749
+"1aa8b05 813af75, rounds, margin 1329/5300",Random cases,20,20,0,0,51063,161712289
+"1aa8b05 813af75, rounds, margin 1329/5300",with 10 old results,20,16,0,0,53192,167400480
+"1aa8b05 813af75, rounds, margin 1329/5300",8 pairs at a time,20,17,0,0,55057,171937969
+"1aa8b05 813af75, rounds, margin 1011/5300",Random cases,20,0,19,0,34114,74928262
+"1aa8b05 813af75, rounds, margin 1011/5300",with 10 old results,20,1,19,0,25305,47059921
+"1aa8b05 813af75, rounds, margin 1011/5300",8 pairs at a time,20,0,20,0,26372,55419252
+"1aa8b05 813af75, rounds, margin 691/2650",Random cases,20,20,0,0,37521,86380279
+"1aa8b05 813af75, rounds, margin 691/2650",with 10 old results,20,20,0,0,29757,55541235
+"1aa8b05 813af75, rounds, margin 691/2650",8 pairs at a time,20,20,0,0,34124,69389508
+"1aa8b05 813af75, rounds, margin 479/2650",Random cases,20,0,20,0,13732,14579792
+"1aa8b05 813af75, rounds, margin 479/2650",with 10 old results,20,1,19,0,15150,16450392
+"1aa8b05 813af75, rounds, margin 479/2650",8 pairs at a time,20,0,20,0,14396,14886564
+"1aa8b05 813af75, rounds, margin 32/265",Random cases,20,0,20,0,2694,492222
+"1aa8b05 813af75, rounds, margin 32/265",with 10 old results,20,0,20,0,2525,470969
+"1aa8b05 813af75, rounds, margin 32/265",8 pairs at a time,20,0,20,0,3140,575732
+"1aa8b05 7fccc56, rounds, margin 3143/10600",Random cases,20,0,8,0,66361,260003409
+"1aa8b05 7fccc56, rounds, margin 3143/10600",with 10 old results,20,0,7,0,69150,270451464
+"1aa8b05 7fccc56, rounds, margin 3143/10600",8 pairs at a time,20,0,9,0,68265,267501289
+"1aa8b05 7fccc56, rounds, margin 3037/10600",Random cases,20,0,16,0,38298,118365420
+"1aa8b05 7fccc56, rounds, margin 3037/10600",with 10 old results,20,0,15,0,52007,171905033
+"1aa8b05 7fccc56, rounds, margin 3037/10600",8 pairs at a time,20,0,18,0,40394,111538306
+"1aa8b05 7fccc56, rounds, margin 2931/10600",Random cases,20,0,20,0,24249,44561649
+"1aa8b05 7fccc56, rounds, margin 2931/10600",with 10 old results,20,0,20,0,22166,30590178
+"1aa8b05 7fccc56, rounds, margin 2931/10600",8 pairs at a time,20,0,20,0,23012,44925620
+"1aa8b05 7fccc56, rounds, margin 459/2120",Random cases,20,0,20,0,2489,481079
+"1aa8b05 7fccc56, rounds, margin 459/2120",with 10 old results,20,0,20,0,3876,1162030
+"1aa8b05 7fccc56, rounds, margin 459/2120",8 pairs at a time,20,0,20,0,2492,393636
+"813af75 7fccc56, rounds, margin 1227/10600",Random cases,20,7,0,0,64338,257567126
+"813af75 7fccc56, rounds, margin 1227/10600",with 10 old results,20,6,0,0,71586,287599430
+"813af75 7fccc56, rounds, margin 1227/10600",8 pairs at a time,20,8,0,0,68432,271823064
+"813af75 7fccc56, rounds, margin 803/10600",Random cases,20,1,12,0,54279,193044447
+"813af75 7fccc56, rounds, margin 803/10600",with 10 old results,20,0,11,0,62479,238548375
+"813af75 7fccc56, rounds, margin 803/10600",8 pairs at a time,20,0,13,0,56573,203079437
+"813af75 7fccc56, rounds, margin 1333/10600",Random cases,20,16,0,0,50716,160872768
+"813af75 7fccc56, rounds, margin 1333/10600",with 10 old results,20,16,0,0,47627,160200999
+"813af75 7fccc56, rounds, margin 1333/10600",8 pairs at a time,20,20,0,0,32308,71452116
+"813af75 7fccc56, rounds, margin 697/10600",Random cases,20,0,20,0,30953,65436075
+"813af75 7fccc56, rounds, margin 697/10600",with 10 old results,20,0,20,0,22527,47506373
+"813af75 7fccc56, rounds, margin 697/10600",8 pairs at a time,20,0,20,0,31156,76807380
+"813af75 7fccc56, rounds, margin 1439/10600",Random cases,20,20,0,0,22240,40114286
+"813af75 7fccc56, rounds, margin 1439/10600",with 10 old results,20,20,0,0,25058,49467682
+"813af75 7fccc56, rounds, margin 1439/10600",8 pairs at a time,20,20,0,0,16308,18631764
+"813af75 7fccc56, rounds, margin 591/10600",Random cases,20,0,20,0,17460,20644888
+"813af75 7fccc56, rounds, margin 591/10600",with 10 old results,20,0,20,0,12948,14158788
+"813af75 7fccc56, rounds, margin 591/10600",8 pairs at a time,20,0,20,0,12844,11420548
+"813af75 7fccc56, rounds, margin 83/424",Random cases,20,20,0,0,3224,1017980
+"813af75 7fccc56, rounds, margin 83/424",with 10 old results,20,20,0,0,4364,1345962
+"813af75 7fccc56, rounds, margin 83/424",8 pairs at a time,20,20,0,0,3740,1017700

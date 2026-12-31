@@ -159,6 +159,30 @@ campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-rel
 
 ## After 3.16.0
 
+`arci check-change` has a new rule, `--rule random-cases`. It is opt-in and never the default. Without it,
+every command writes the same files and the same bytes as before. The limit for wrong verdicts has a proof,
+but no outside specialist has checked it yet, and there was no live test with fresh answers. See [record
+0054](design/0054-random-cases-rule.md).
+
+- The rule has its own formats: the rule file `arci-change/11`, the decision record
+  `arci-change-decision/11` and the JSON report `arci-change-report/14`. The earlier formats are unchanged.
+- The folder of such a campaign has `check/`, `pairs/` and `pairs.jsonl`, and no folders of rounds. There is
+  one `decision.json` for the whole campaign. The reference has [a list of all
+  files](REFERENCE.md#files-of-a-campaign-with-the-random-cases-rule).
+- `arci change-report` needs the result files of all pairs to check such a campaign.
+- ARCI 3.16.0 and earlier refuse an `arci-change/11` rule file and a campaign of this rule with exit 3.
+- The options `--max-pairs`, `--pairs-at-once` and `--old-results` are new. They are refused without this
+  rule.
+- With this rule, ARCI starts a command for one task at a time and gives it the name in the environment
+  variable `ARCI_CHANGE_CASE`. For JUnit, it also adds a plugin of its own to `PYTEST_PLUGINS` and
+  `PYTHONPATH`. It does not do this with the other rules.
+- A failed launch counts as a lost pair with this rule and does not always end the campaign.
+- Each campaign of this rule has its own draw. So two campaigns with the same settings have different rule
+  digests and run different tasks.
+- `arci check-change --resume`, `arci verdict` and `arci plan change --pilot` refuse a campaign or a rule file
+  of this rule.
+- The input `rule` of the GitHub Action does not take this rule.
+
 `waza` is a new format for `arci convert --from`, `arci audit --from` and `arci compare`. Existing
 commands, readers, exit codes and records keep their meaning. The reader, `waza/1`, takes one JSON file
 from `waza run` with `schemaVersion` 1.x or none, and refuses any other version. It writes the same

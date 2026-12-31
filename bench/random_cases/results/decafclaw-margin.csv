@@ -1,0 +1,103 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+"02c624cc undone, own loss",Random cases,60,0,0,0,62400,64896000
+"02c624cc undone, own loss",with 10 old results,60,0,1,0,62250,64606500
+"02c624cc undone, own loss",8 pairs at a time,60,0,0,0,62400,64896000
+"7d80f074 undone, own loss",Random cases,60,0,0,0,79200,104544000
+"7d80f074 undone, own loss",with 10 old results,60,0,2,0,77451,101592905
+"7d80f074 undone, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"a0170aa4 undone, own loss",Random cases,60,0,0,0,93600,146016000
+"a0170aa4 undone, own loss",with 10 old results,60,0,2,0,93195,144907757
+"a0170aa4 undone, own loss",8 pairs at a time,60,0,0,0,93600,146016000
+"d119b5a1, own loss",Random cases,60,0,0,0,96000,153600000
+"d119b5a1, own loss",with 10 old results,60,1,2,0,92095,146234571
+"d119b5a1, own loss",8 pairs at a time,60,0,0,0,96000,153600000
+"e4b1b788 undone, own loss",Random cases,60,0,0,0,100800,169344000
+"e4b1b788 undone, own loss",with 10 old results,60,1,1,0,99515,165857953
+"e4b1b788 undone, own loss",8 pairs at a time,60,0,0,0,100800,169344000
+"38a7a7e8 undone, own loss",Random cases,60,0,0,0,105600,185856000
+"38a7a7e8 undone, own loss",with 10 old results,60,1,1,0,103931,182097505
+"38a7a7e8 undone, own loss",8 pairs at a time,60,0,0,0,105600,185856000
+"57728d8c, own loss",Random cases,60,0,0,0,172800,497664000
+"57728d8c, own loss",with 10 old results,60,1,2,0,166030,474018326
+"57728d8c, own loss",8 pairs at a time,60,0,0,0,172800,497664000
+"999a09cd, own loss",Random cases,60,0,0,0,199200,661344000
+"999a09cd, own loss",with 10 old results,60,1,0,0,196810,651186500
+"999a09cd, own loss",8 pairs at a time,60,0,0,0,199200,661344000
+"b29df38f-luna, own loss",Random cases,60,0,0,0,28800,13824000
+"b29df38f-luna, own loss",with 10 old results,60,0,2,0,28565,13626625
+"b29df38f-luna, own loss",8 pairs at a time,60,0,0,0,28800,13824000
+"cb0e7dce-luna undone, own loss",Random cases,60,0,0,0,79200,104544000
+"cb0e7dce-luna undone, own loss",with 10 old results,60,0,0,0,79200,104544000
+"cb0e7dce-luna undone, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"4ec7f96c-luna, own loss",Random cases,60,0,0,0,79200,104544000
+"4ec7f96c-luna, own loss",with 10 old results,60,1,0,0,78175,102888625
+"4ec7f96c-luna, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"7d80f074-luna, own loss",Random cases,60,1,0,0,79053,104177529
+"7d80f074-luna, own loss",with 10 old results,60,0,2,0,77247,101296197
+"7d80f074-luna, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"a0170aa4-luna undone, own loss",Random cases,60,0,0,0,93600,146016000
+"a0170aa4-luna undone, own loss",with 10 old results,60,0,0,0,93600,146016000
+"a0170aa4-luna undone, own loss",8 pairs at a time,60,0,0,0,93600,146016000
+"a4d0d42f-luna, own loss",Random cases,60,0,0,0,98400,161376000
+"a4d0d42f-luna, own loss",with 10 old results,60,0,1,0,97258,158934404
+"a4d0d42f-luna, own loss",8 pairs at a time,60,0,0,0,98400,161376000
+"e4b1b788-luna undone, own loss",Random cases,60,0,0,0,100800,169344000
+"e4b1b788-luna undone, own loss",with 10 old results,60,0,5,0,94669,157010941
+"e4b1b788-luna undone, own loss",8 pairs at a time,60,1,0,0,99457,166635169
+"38a7a7e8-luna undone, own loss",Random cases,60,0,0,0,105600,185856000
+"38a7a7e8-luna undone, own loss",with 10 old results,60,2,1,0,102966,179045540
+"38a7a7e8-luna undone, own loss",8 pairs at a time,60,0,0,0,105600,185856000
+"8bbf34cc-luna, own loss",Random cases,60,0,0,0,115200,221184000
+"8bbf34cc-luna, own loss",with 10 old results,60,2,1,0,111644,212166746
+"8bbf34cc-luna, own loss",8 pairs at a time,60,0,0,0,115200,221184000
+"sonnet-to-haiku, own loss",Random cases,60,0,0,0,199200,661344000
+"sonnet-to-haiku, own loss",with 10 old results,60,1,0,0,195911,650322561
+"sonnet-to-haiku, own loss",8 pairs at a time,60,1,2,0,191243,629621475
+"cb0e7dce-terra-to-luna undone, own loss",Random cases,60,0,0,0,79200,104544000
+"cb0e7dce-terra-to-luna undone, own loss",with 10 old results,60,1,1,0,77212,101272040
+"cb0e7dce-terra-to-luna undone, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"38a7a7e8-terra-to-luna undone, own loss",Random cases,60,0,0,0,105600,185856000
+"38a7a7e8-terra-to-luna undone, own loss",with 10 old results,60,1,0,0,104885,183850425
+"38a7a7e8-terra-to-luna undone, own loss",8 pairs at a time,60,0,0,0,105600,185856000
+"9072e8e8-terra-to-luna undone, own loss",Random cases,60,1,1,0,143098,347492292
+"9072e8e8-terra-to-luna undone, own loss",with 10 old results,60,1,2,0,139323,339379209
+"9072e8e8-terra-to-luna undone, own loss",8 pairs at a time,60,2,2,0,138444,334340692
+"b29df38f-haiku-to-luna, own loss",Random cases,60,1,0,0,28689,13729761
+"b29df38f-haiku-to-luna, own loss",with 10 old results,60,2,0,0,27915,13366017
+"b29df38f-haiku-to-luna, own loss",8 pairs at a time,60,0,0,0,28800,13824000
+"0af4d4a2-haiku-to-luna, own loss",Random cases,60,1,0,0,43052,30912784
+"0af4d4a2-haiku-to-luna, own loss",with 10 old results,60,1,1,0,42024,30120866
+"0af4d4a2-haiku-to-luna, own loss",8 pairs at a time,60,2,0,0,42042,30107250
+"02c624cc-haiku-to-luna, own loss",Random cases,60,1,0,0,61479,63828561
+"02c624cc-haiku-to-luna, own loss",with 10 old results,60,1,1,0,60566,62776506
+"02c624cc-haiku-to-luna, own loss",8 pairs at a time,60,2,1,0,60211,62060483
+"cb0e7dce-haiku-to-luna, own loss",Random cases,60,1,0,0,78088,102844864
+"cb0e7dce-haiku-to-luna, own loss",with 10 old results,60,0,1,0,77985,102812625
+"cb0e7dce-haiku-to-luna, own loss",8 pairs at a time,60,0,1,0,78129,102863601
+"4ec7f96c-haiku-to-luna, own loss",Random cases,60,1,1,0,78044,102219496
+"4ec7f96c-haiku-to-luna, own loss",with 10 old results,60,1,0,0,77902,102802084
+"4ec7f96c-haiku-to-luna, own loss",8 pairs at a time,60,2,0,0,76762,101079890
+"7d80f074-haiku-to-luna, own loss",Random cases,60,2,3,0,74375,96789459
+"7d80f074-haiku-to-luna, own loss",with 10 old results,60,1,1,0,76811,101110901
+"7d80f074-haiku-to-luna, own loss",8 pairs at a time,60,0,0,0,79200,104544000
+"a0170aa4-haiku-to-luna, own loss",Random cases,60,1,0,0,92423,143729089
+"a0170aa4-haiku-to-luna, own loss",with 10 old results,60,4,0,0,87571,136296381
+"a0170aa4-haiku-to-luna, own loss",8 pairs at a time,60,3,1,0,89652,137952356
+"d119b5a1-haiku-to-luna, own loss",Random cases,60,2,2,0,92338,146564804
+"d119b5a1-haiku-to-luna, own loss",with 10 old results,60,2,0,0,92877,148483049
+"d119b5a1-haiku-to-luna, own loss",8 pairs at a time,60,1,0,0,95025,151430625
+"a4d0d42f-haiku-to-luna, own loss",Random cases,60,2,0,0,95365,156030093
+"a4d0d42f-haiku-to-luna, own loss",with 10 old results,60,2,2,0,92203,150662587
+"a4d0d42f-haiku-to-luna, own loss",8 pairs at a time,60,0,0,0,98400,161376000
+"e4b1b788-haiku-to-luna, own loss",Random cases,60,4,2,0,92806,153166184
+"e4b1b788-haiku-to-luna, own loss",with 10 old results,60,3,2,0,92719,155259171
+"e4b1b788-haiku-to-luna, own loss",8 pairs at a time,60,1,2,0,97235,162094211
+"38a7a7e8-haiku-to-luna, own loss",Random cases,60,0,1,0,105302,184895844
+"38a7a7e8-haiku-to-luna, own loss",with 10 old results,60,3,1,0,98876,173524972
+"38a7a7e8-haiku-to-luna, own loss",8 pairs at a time,60,1,1,0,103370,180992850
+"8bbf34cc-haiku-to-luna, own loss",Random cases,60,3,1,0,109021,207414491
+"8bbf34cc-haiku-to-luna, own loss",with 10 old results,60,1,1,0,111492,213819912
+"8bbf34cc-haiku-to-luna, own loss",8 pairs at a time,60,2,2,0,112116,212352228
+"9072e8e8-haiku-to-luna, own loss",Random cases,60,1,0,0,146274,356616996
+"9072e8e8-haiku-to-luna, own loss",with 10 old results,60,0,1,0,144058,351272004
+"9072e8e8-haiku-to-luna, own loss",8 pairs at a time,60,2,0,0,144282,349723730

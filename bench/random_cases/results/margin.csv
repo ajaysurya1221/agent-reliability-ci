@@ -1,0 +1,127 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+margin; A; nothing moves; 0.0,Random cases,100,1,3,0,184604,353917494
+margin; A; nothing moves; 0.0,with 10 old results,100,2,5,0,181904,344963196
+margin; A; nothing moves; 0.0,8 pairs at a time,100,0,2,0,188362,361288402
+margin; B; nothing moves; 0.0,Random cases,100,1,2,0,417067,1762327329
+margin; B; nothing moves; 0.0,with 10 old results,100,1,3,0,410659,1730463683
+margin; B; nothing moves; 0.0,8 pairs at a time,100,3,1,0,412308,1738143908
+margin; C; nothing moves; 0.0,Random cases,100,1,2,0,389890,1553653750
+margin; C; nothing moves; 0.0,with 10 old results,100,3,6,0,368141,1458397217
+margin; C; nothing moves; 0.0,8 pairs at a time,100,0,2,0,394826,1574777938
+margin; D; nothing moves; 0.0,Random cases,100,1,0,0,420725,1780713625
+margin; D; nothing moves; 0.0,with 10 old results,100,3,2,0,409257,1716380995
+margin; D; nothing moves; 0.0,8 pairs at a time,100,2,1,0,415635,1751260803
+margin; E; nothing moves; 0.0,Random cases,100,2,2,0,47138,22505124
+margin; E; nothing moves; 0.0,with 10 old results,100,0,0,0,48000,23040000
+margin; E; nothing moves; 0.0,8 pairs at a time,100,0,0,0,48000,23040000
+margin; F; nothing moves; 0.0,Random cases,100,3,4,0,183391,348377169
+margin; F; nothing moves; 0.0,with 10 old results,100,3,2,0,183913,350672863
+margin; F; nothing moves; 0.0,8 pairs at a time,100,3,2,0,185253,352539333
+margin; A; the second launch of each round is harder; 0.6,Random cases,100,4,0,0,184827,354026001
+margin; A; the second launch of each round is harder; 0.6,with 10 old results,100,1,1,0,189465,362452457
+margin; A; the second launch of each round is harder; 0.6,8 pairs at a time,100,3,1,0,184940,354011284
+margin; B; the second launch of each round is harder; 0.6,Random cases,100,5,1,0,410533,1717467839
+margin; B; the second launch of each round is harder; 0.6,with 10 old results,100,1,2,0,413392,1745597994
+margin; B; the second launch of each round is harder; 0.6,8 pairs at a time,100,1,0,0,420873,1781021169
+margin; C; the second launch of each round is harder; 0.6,Random cases,100,2,1,0,389469,1552808393
+margin; C; the second launch of each round is harder; 0.6,with 10 old results,100,1,1,0,393277,1568865609
+margin; C; the second launch of each round is harder; 0.6,8 pairs at a time,100,3,3,0,377646,1504708630
+margin; D; the second launch of each round is harder; 0.6,Random cases,100,2,0,0,419678,1772696482
+margin; D; the second launch of each round is harder; 0.6,with 10 old results,100,5,4,0,400282,1665464552
+margin; D; the second launch of each round is harder; 0.6,8 pairs at a time,100,1,3,0,412308,1734283428
+margin; E; the second launch of each round is harder; 0.6,Random cases,100,1,1,0,47483,22678525
+margin; E; the second launch of each round is harder; 0.6,with 10 old results,100,1,1,0,47701,22818673
+margin; E; the second launch of each round is harder; 0.6,8 pairs at a time,100,1,0,0,47641,22824241
+margin; F; the second launch of each round is harder; 0.6,Random cases,100,3,4,0,180786,343753520
+margin; F; the second launch of each round is harder; 0.6,with 10 old results,100,5,3,0,180507,341945029
+margin; F; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,3,0,189027,361465155
+margin; A; good and bad stretches that last; 0.6,Random cases,100,1,1,0,188595,361386677
+margin; A; good and bad stretches that last; 0.6,with 10 old results,100,1,2,0,189290,361629594
+margin; A; good and bad stretches that last; 0.6,8 pairs at a time,100,1,3,0,185164,354103124
+margin; B; good and bad stretches that last; 0.6,Random cases,100,0,3,0,413257,1745170371
+margin; B; good and bad stretches that last; 0.6,with 10 old results,100,2,4,0,404490,1696006040
+margin; B; good and bad stretches that last; 0.6,8 pairs at a time,100,0,0,0,424000,1797760000
+margin; C; good and bad stretches that last; 0.6,Random cases,100,1,2,0,389833,1553685745
+margin; C; good and bad stretches that last; 0.6,with 10 old results,100,1,3,0,387253,1538818123
+margin; C; good and bad stretches that last; 0.6,8 pairs at a time,100,2,3,0,381229,1520386901
+margin; D; good and bad stretches that last; 0.6,Random cases,100,2,1,2,412607,1729197789
+margin; D; good and bad stretches that last; 0.6,with 10 old results,100,3,1,4,409687,1708727997
+margin; D; good and bad stretches that last; 0.6,8 pairs at a time,100,1,2,0,413859,1746313763
+margin; E; good and bad stretches that last; 0.6,Random cases,100,3,1,0,47044,22368614
+margin; E; good and bad stretches that last; 0.6,with 10 old results,100,1,1,0,47643,22770945
+margin; E; good and bad stretches that last; 0.6,8 pairs at a time,100,1,0,0,47641,22824241
+margin; F; good and bad stretches that last; 0.6,Random cases,100,0,2,0,188613,361402829
+margin; F; good and bad stretches that last; 0.6,with 10 old results,100,1,0,0,190356,365029776
+margin; F; good and bad stretches that last; 0.6,8 pairs at a time,100,0,3,0,186899,357747363
+margin; A; a new moment for each launch; 0.6,Random cases,100,5,2,0,182389,346375811
+margin; A; a new moment for each launch; 0.6,with 10 old results,100,2,3,0,186182,353646700
+margin; A; a new moment for each launch; 0.6,8 pairs at a time,100,4,1,0,183093,350317541
+margin; B; a new moment for each launch; 0.6,Random cases,100,0,1,0,422752,1788734464
+margin; B; a new moment for each launch; 0.6,with 10 old results,100,4,0,0,410734,1731503050
+margin; B; a new moment for each launch; 0.6,8 pairs at a time,100,3,3,0,405118,1699887350
+margin; C; a new moment for each launch; 0.6,Random cases,100,1,1,0,396485,1580298457
+margin; C; a new moment for each launch; 0.6,with 10 old results,100,4,0,0,386057,1537512267
+margin; C; a new moment for each launch; 0.6,8 pairs at a time,100,1,2,0,389835,1553192851
+margin; D; a new moment for each launch; 0.6,Random cases,100,3,1,0,414621,1742393301
+margin; D; a new moment for each launch; 0.6,with 10 old results,100,1,2,0,414773,1749202987
+margin; D; a new moment for each launch; 0.6,8 pairs at a time,100,2,1,0,415203,1751647779
+margin; E; a new moment for each launch; 0.6,Random cases,100,1,1,0,47228,22599184
+margin; E; a new moment for each launch; 0.6,with 10 old results,100,2,0,0,47703,22799909
+margin; E; a new moment for each launch; 0.6,8 pairs at a time,100,2,0,0,47818,22882130
+margin; F; a new moment for each launch; 0.6,Random cases,100,1,2,0,186979,357775141
+margin; F; a new moment for each launch; 0.6,with 10 old results,100,3,1,0,186255,355035591
+margin; F; a new moment for each launch; 0.6,8 pairs at a time,100,5,2,0,180559,343589847
+margin; A; the second launch of each round is harder; 2.0,Random cases,100,6,3,0,176945,336285171
+margin; A; the second launch of each round is harder; 2.0,with 10 old results,100,2,6,0,181965,345140455
+margin; A; the second launch of each round is harder; 2.0,8 pairs at a time,100,1,1,0,188426,361309778
+margin; B; the second launch of each round is harder; 2.0,Random cases,100,5,1,0,404356,1697857466
+margin; B; the second launch of each round is harder; 2.0,with 10 old results,100,2,1,0,413896,1746117990
+margin; B; the second launch of each round is harder; 2.0,8 pairs at a time,100,2,0,0,420306,1779010530
+margin; C; the second launch of each round is harder; 2.0,Random cases,100,4,1,0,382403,1523338513
+margin; C; the second launch of each round is harder; 2.0,with 10 old results,100,5,2,0,376543,1495324315
+margin; C; the second launch of each round is harder; 2.0,8 pairs at a time,100,2,2,0,386508,1539251668
+margin; D; the second launch of each round is harder; 2.0,Random cases,100,1,1,0,420231,1775079345
+margin; D; the second launch of each round is harder; 2.0,with 10 old results,100,2,3,1,406925,1704355909
+margin; D; the second launch of each round is harder; 2.0,8 pairs at a time,100,2,4,0,407070,1706516278
+margin; E; the second launch of each round is harder; 2.0,Random cases,100,4,0,0,47353,22548629
+margin; E; the second launch of each round is harder; 2.0,with 10 old results,100,3,1,0,47426,22596954
+margin; E; the second launch of each round is harder; 2.0,8 pairs at a time,100,0,0,0,48000,23040000
+margin; F; the second launch of each round is harder; 2.0,Random cases,100,0,2,0,188891,361567921
+margin; F; the second launch of each round is harder; 2.0,with 10 old results,100,3,2,0,184225,350999595
+margin; F; the second launch of each round is harder; 2.0,8 pairs at a time,100,1,1,0,188946,361751330
+margin; A; good and bad stretches that last; 2.0,Random cases,100,4,1,43,149812,256496338
+margin; A; good and bad stretches that last; 2.0,with 10 old results,100,3,0,84,83551,109035365
+margin; A; good and bad stretches that last; 2.0,8 pairs at a time,100,2,2,42,155334,267388574
+margin; B; good and bad stretches that last; 2.0,Random cases,100,0,1,71,237796,764483786
+margin; B; good and bad stretches that last; 2.0,with 10 old results,100,0,2,64,234278,779946982
+margin; B; good and bad stretches that last; 2.0,8 pairs at a time,100,1,2,76,230903,714121535
+margin; C; good and bad stretches that last; 2.0,Random cases,100,0,2,0,392329,1568059633
+margin; C; good and bad stretches that last; 2.0,with 10 old results,100,9,2,0,363283,1429661249
+margin; C; good and bad stretches that last; 2.0,8 pairs at a time,100,1,0,0,396201,1584040401
+margin; D; good and bad stretches that last; 2.0,Random cases,100,2,1,81,194037,543394495
+margin; D; good and bad stretches that last; 2.0,with 10 old results,100,0,1,89,125899,346636053
+margin; D; good and bad stretches that last; 2.0,8 pairs at a time,100,1,0,85,181566,491481894
+margin; E; good and bad stretches that last; 2.0,Random cases,100,0,0,31,43111,19351935
+margin; E; good and bad stretches that last; 2.0,with 10 old results,100,0,0,37,40653,17843023
+margin; E; good and bad stretches that last; 2.0,8 pairs at a time,100,1,1,25,43259,19548571
+margin; F; good and bad stretches that last; 2.0,Random cases,100,2,3,60,132523,209121369
+margin; F; good and bad stretches that last; 2.0,with 10 old results,100,1,1,91,74819,87199253
+margin; F; good and bad stretches that last; 2.0,8 pairs at a time,100,3,0,49,149812,249967156
+margin; A; a new moment for each launch; 2.0,Random cases,100,0,0,0,192000,368640000
+margin; A; a new moment for each launch; 2.0,with 10 old results,100,1,5,0,182595,347472951
+margin; A; a new moment for each launch; 2.0,8 pairs at a time,100,2,2,9,178405,334680189
+margin; B; a new moment for each launch; 2.0,Random cases,100,3,6,0,393554,1644647860
+margin; B; a new moment for each launch; 2.0,with 10 old results,100,5,3,0,395247,1658323607
+margin; B; a new moment for each launch; 2.0,8 pairs at a time,100,0,1,6,412663,1736313927
+margin; C; a new moment for each launch; 2.0,Random cases,100,3,4,0,374942,1490732992
+margin; C; a new moment for each launch; 2.0,with 10 old results,100,2,2,0,386752,1538288742
+margin; C; a new moment for each launch; 2.0,8 pairs at a time,100,2,2,0,386380,1538406612
+margin; D; a new moment for each launch; 2.0,Random cases,100,3,2,0,409645,1720257023
+margin; D; a new moment for each launch; 2.0,with 10 old results,100,3,1,1,410926,1729645822
+margin; D; a new moment for each launch; 2.0,8 pairs at a time,100,1,3,35,362591,1423911223
+margin; E; a new moment for each launch; 2.0,Random cases,100,2,1,0,47261,22529645
+margin; E; a new moment for each launch; 2.0,with 10 old results,100,2,1,0,47347,22559723
+margin; E; a new moment for each launch; 2.0,8 pairs at a time,100,0,1,1,47578,22747250
+margin; F; a new moment for each launch; 2.0,Random cases,100,2,3,0,183303,350428931
+margin; F; a new moment for each launch; 2.0,with 10 old results,100,2,3,0,184726,351577770
+margin; F; a new moment for each launch; 2.0,8 pairs at a time,100,1,2,7,181194,341830538
