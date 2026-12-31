@@ -125,7 +125,8 @@ def _positive_int(value: str) -> int:
 
 
 def _one_line(exc: BaseException) -> str:
-    detail = str(exc).splitlines()[0].strip()
+    # Some errors have no text, for example MemoryError(). Then there is no first line.
+    detail = next(iter(str(exc).splitlines()), "").strip()
     return f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
 
 
@@ -1105,7 +1106,7 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     )
     audit.add_argument("source", type=Path, nargs="?", help="one export or job folder")
     audit.add_argument(
-        "--from", action=_Once, choices=("jsonl", "csv", "harbor", "inspect", "promptfoo")
+        "--from", action=_Once, choices=("jsonl", "csv", "harbor", "inspect", "promptfoo", "waza")
     )
     for name in ("input", "baseline", "candidate", "json", "html"):
         audit.add_argument("--" + name, type=Path, action=_Once, metavar="PATH")
@@ -1120,7 +1121,9 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
         "convert", help="convert an evaluation export into neutral JSONL", allow_abbrev=False
     )
     convert.add_argument(
-        "--from", required=True, choices=("promptfoo", "claude-plugin-eval", "harbor", "inspect")
+        "--from",
+        required=True,
+        choices=("promptfoo", "claude-plugin-eval", "harbor", "inspect", "waza"),
     )
     convert.add_argument(
         "source",
@@ -2054,7 +2057,7 @@ Try it
 Results you already have
   arci compare        did the average really move between two result files?
   arci audit          look for gaps and repeat noise in a result file
-  arci convert        turn a promptfoo, Inspect, Harbor or Claude plugin export into JSONL
+  arci convert        turn a promptfoo, Inspect, Harbor, Waza or Claude plugin export into JSONL
   arci verdict        apply a loss limit that you set
 
 Judges and session logs

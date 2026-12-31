@@ -35,6 +35,7 @@ def instrumented_campaign(point: str, sig: int, argv: list[str]) -> int:
                     restored.add(number)
                 if (
                     (point == "entry" and event == "call" and not restoring)
+                    or (point == "half" and number == signal.SIGTERM and not restoring)
                     or (point == "restore" and event == "call" and restoring)
                     or (point == "ignored" and event == "call" and restoring and number == sig)
                     or (point == "restored" and len(restored) == 2)
@@ -90,9 +91,9 @@ def campaign(root: Path, point: str, sig: int = 0, *, unbuffered: bool = False) 
     )
     if point == "pipe":
         assert result.stderr == b"", result.stderr
-    elif point in ("restore", "ignored"):
-        # The signal arrived inside the handler swap, outside the campaign's catch.
-        assert b"arci.change._Cancelled" in result.stderr, result.stderr
+    elif point in ("half", "restore", "ignored"):
+        # The signal arrived inside the handler swap, outside the campaign's own catch.
+        assert result.stderr == b"arci check-change interrupted.\n", result.stderr
     return result.returncode
 
 
@@ -109,7 +110,8 @@ def assert_refused_pilot(root: Path) -> None:
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])
 def test_signal_during_handler_swap(tmp_path: Path, point: str, sig: signal.Signals) -> None:
     root = tmp_path / "campaign"
-    expected = 1 if point in ("restore", "ignored") else -sig
+    # Never 1, which means BLOCK.
+    expected = 128 + sig if point in ("restore", "ignored") else -sig
     assert campaign(root, point, sig) == expected
     transcript = (root / "verdict.txt").read_bytes()
     if point == "entry":
@@ -119,6 +121,13 @@ def test_signal_during_handler_swap(tmp_path: Path, point: str, sig: signal.Sign
         assert b"VERDICT: PASS (exit 0)" in transcript.splitlines()
         assert b"cancelled" not in transcript
         assert_refused_pilot(root)
+
+
+def test_signal_between_the_two_handlers(tmp_path: Path) -> None:
+    """The handler of SIGINT is in place, the one of SIGTERM is not."""
+    root = tmp_path / "campaign"
+    assert campaign(root, "half", signal.SIGINT) == 128 + signal.SIGINT
+    assert (root / "verdict.txt").read_bytes() == b"" and not (root / "discovery").exists()
 
 
 @pytest.mark.parametrize("unbuffered", [True, False], ids=["write", "flush"])

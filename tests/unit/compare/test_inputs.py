@@ -65,12 +65,15 @@ def pair(tmp_path: Path, kind: str) -> tuple[Path, Path]:
         "claude-plugin-eval": plugin,
         "promptfoo": cell,
         "inspect": formats.inspect_log,
+        "waza": formats.waza,
     }
     make = build[kind]
     return formats.dump(old, make(OLD)), formats.dump(new, make(NEW))
 
 
-@pytest.mark.parametrize("kind", ["jsonl", "harbor", "claude-plugin-eval", "promptfoo", "inspect"])
+@pytest.mark.parametrize(
+    "kind", ["jsonl", "harbor", "claude-plugin-eval", "promptfoo", "inspect", "waza"]
+)
 def test_every_repeating_format_gives_the_same_marks(kind: str, tmp_path: Path) -> None:
     old, new = pair(tmp_path, kind)
     assert detect(old) == kind
@@ -83,7 +86,7 @@ def test_every_repeating_format_gives_the_same_marks(kind: str, tmp_path: Path) 
 
 def test_planned_runs_come_from_the_tools_that_record_them(tmp_path: Path) -> None:
     planned = {}
-    for kind in ("jsonl", "harbor", "claude-plugin-eval", "promptfoo", "inspect"):
+    for kind in ("jsonl", "harbor", "claude-plugin-eval", "promptfoo", "inspect", "waza"):
         (tmp_path / kind).mkdir()
         old, new = pair(tmp_path / kind, kind)
         planned[kind] = read_sides(old, new, Options())[0].planned
@@ -94,6 +97,7 @@ def test_planned_runs_come_from_the_tools_that_record_them(tmp_path: Path) -> No
         "claude-plugin-eval": None,
         "promptfoo": 2,
         "inspect": 2,
+        "waza": 2,
     }
     job = formats.harbor_job(tmp_path / "stated", {"a": "PF", "b": "P"}, attempts=2)
     assert read_sides(job, job, Options())[0].planned == 2
@@ -549,6 +553,56 @@ def test_a_promptfoo_assertion_that_changed(tmp_path: Path) -> None:
     )
     first, second = read_sides(old, new, Options())
     assert checks(first) != checks(second) and checks(first).keys() == checks(second).keys()
+
+
+def test_one_waza_file_holds_the_skill_on_and_off(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = REAL / "waza/baseline-0.42.9.json"
+    old, new = read_sides(source, None, Options())
+    assert (old.name, new.name) == ("without", "with")
+    assert marks(old) == {"bird-atlas": "PP", "late-fee": "FF", "river-maps": "FF"}
+    assert marks(new) == {"bird-atlas": "PP", "late-fee": "FF", "river-maps": "PP"}
+    assert checks(old) == checks(new) and old.planned == new.planned == 2
+    # Each side of two files can be such an arm.
+    with pytest.raises(CompareError, match=r"^OLD: the file holds these sides: 'without', 'with'"):
+        read_sides(source, REAL / "waza/version-a.json", Options())
+    first, second = read_sides(source, REAL / "waza/version-a.json", Options(old="with"))
+    assert marks(first) == marks(second)
+    assert compare(source, source, "--grade", "score") == 3
+    assert "a Waza result gives pass or fail per run" in capsys.readouterr().err
+
+
+def test_waza_files_name_what_is_missing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    side, _ = read_sides(REAL / "waza/shapes.json", REAL / "waza/shapes.json", Options())
+    assert marks(side) == {
+        "1-passes": "PP",
+        "3-second-try": "PP",
+        "4-agent-error": "EE",
+        "5-check-error": "NN",
+        "6-check-too-slow": "NN",
+        "7-check-raises": "FF",
+        "8-pattern-broken": "NN",
+    }
+    # The task whose hook failed has no run, and the file still names it.
+    assert "2-hook-fails" in side.listed and not side.lists_all
+    assert ["more than one try" in line for line in side.notices] == [True, False]
+    assert ["a check raised an error" in line for line in side.notices] == [False, True]
+    old, new = read_sides(REAL / "waza/stopped.json", None, Options())
+    assert set(marks(old)) == {"bird-atlas", "late-fee"} and old.planned == 2
+    assert "stopped early" in old.notices[0] and old.notices == new.notices
+    data = answer(capsys, REAL / "waza/stopped.json")
+    assert data["missing"] == [{"test": "river-maps", "side": "old", "why": "absent", "runs": 2}]
+
+
+def test_a_changed_waza_check_is_a_different_check(tmp_path: Path) -> None:
+    tests = {"a": "PP", "b": "PF"}
+    old = formats.dump(tmp_path / "old.json", formats.waza(tests))
+    new = formats.dump(tmp_path / "new.json", formats.waza(tests, changed=frozenset("b")))
+    first, second = read_sides(old, new, Options())
+    assert checks(first)["a"] == checks(second)["a"] and checks(first)["b"] != checks(second)["b"]
 
 
 def test_inspect_options_do_not_apply_elsewhere(tmp_path: Path) -> None:
