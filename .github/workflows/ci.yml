@@ -238,6 +238,9 @@ jobs:
       # Record 0047: file times, links, process groups and temporary folders differ on macOS.
       - name: Tests of check-change --against
         run: .venv/bin/pytest -p no:cacheprovider tests/unit/change/test_against_*.py
+      # Record 0054: a report chooses the tickets again, so every computer must round them alike.
+      - name: Tests of check-change --rule random-cases
+        run: .venv/bin/pytest -p no:cacheprovider tests/unit/random_cases
 
   build-realornoise:
     name: build realornoise once
@@ -342,6 +345,9 @@ jobs:
           .venv/Scripts/python -m pytest -p no:cacheprovider tests/unit/compare \
             tests/unit/centered_review \
             tests/unit/night_selection \
+            tests/unit/random_cases/test_numbers.py \
+            tests/unit/random_cases/test_accounts.py \
+            tests/unit/random_cases/test_bets.py \
             tests/unit/change/test_v8_integration.py::test_v8_replay_path_keeps_separators_and_escapes_controls
           python_exe="$PWD/.venv/Scripts/python"
           "$python_exe" -B -m research.custody.registered --stage "$RUNNER_TEMP/registered"

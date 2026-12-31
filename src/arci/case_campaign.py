@@ -165,13 +165,14 @@ class CaseCourse:
         return conditions()
 
     def index(self, lines: list[str]) -> list[str]:
-        """The files of the campaign, with one line for all pairs."""
-        pairs = [line for line in lines if line.startswith("  pairs/")]
-        folders = sorted({line.split("/")[1] for line in pairs})
-        if not folders:
-            return lines
-        one = f"  pairs/{folders[0]} to pairs/{folders[-1]}: {len(pairs)} files"
-        return [*(line for line in lines if line not in set(pairs)), one]
+        """The files of the campaign, with one line for all pairs and one for all old results."""
+        for folder in ("old-results", "pairs"):
+            files = [line for line in lines if line.startswith(f"  {folder}/")]
+            names = sorted({line.split("/")[1].split(":")[0] for line in files})
+            if len(files) > 1:
+                one = f"  {folder}/{names[0]} to {folder}/{names[-1]}: {len(files)} files"
+                lines = [*(line for line in lines if line not in set(files)), one]
+        return lines
 
     def run(
         self,
@@ -365,7 +366,9 @@ class CaseCourse:
         except SuitePlanError:
             raise ValueError(
                 f"--max-pairs {rule.max_pairs} with --margin {rule.margin} cannot reach PASS even "
-                "if both versions always agree. Use more pairs or a larger margin"
+                "if both versions always agree. Use "
+                + ("" if rule.max_pairs == MAX_PAIRS else "more pairs or ")
+                + "a larger margin"
             ) from None
         path = campaign.root / "rule.yaml"
         campaign.register(path.name, yaml.safe_dump(rule.rule_fields(), sort_keys=False))

@@ -77,7 +77,7 @@ def plan_lines(rule: RandomCasesRule) -> list[str]:
         "A pair is one task, run once with each version. ARCI draws the task at random, and a coin "
         "decides which version runs first.",
     ]
-    _, quickest = rule.never_differs()
+    _, quickest = rule.never_differs
     lines.append(
         f"If both versions always give the same results, PASS comes after about {quickest} pairs, "
         f"so {2 * quickest} runs of one task."
@@ -136,7 +136,8 @@ def _coverage(rule: RandomCasesRule, decision: RandomCasesDecision) -> list[str]
     line = f"ARCI compared {compared} of the {_count(len(rule.tasks), 'task')} at least once."
     if not rest:
         return [line]
-    line += f" It never compared the other {rest}." if compared else ""
+    if compared:
+        line += f" It never compared the other {rest if rest > 1 else 'one'}."
     if decision.verdict is Verdict.PASS:
         line += (
             " This verdict is about the average over all tasks, and one broken task can hide "

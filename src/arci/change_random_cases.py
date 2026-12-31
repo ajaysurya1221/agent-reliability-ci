@@ -11,6 +11,7 @@ import re
 import secrets
 from collections.abc import Callable, Mapping, Sequence
 from fractions import Fraction
+from functools import cached_property
 from math import ceil
 from random import Random
 from typing import Annotated, Any, Literal, NamedTuple
@@ -189,6 +190,8 @@ class RandomCasesRule(Model):
         It plays some campaigns in which each task passes as often as its old results suggest. The
         seed is fixed, so the numbers say nothing about the draws of this rule.
         """
+        if _FORECASTS * self.never_differs[1] > _FORECAST_PAIRS:
+            return None
         chance = Random(1)
         ends: list[int] = []
         left = _FORECAST_PAIRS
@@ -215,6 +218,7 @@ class RandomCasesRule(Model):
         """The result that the old version had most often."""
         return int(2 * self.old_passes[case] >= self.old_runs[case])
 
+    @cached_property  # it takes seconds for a small margin, and three places ask for it
     def never_differs(self) -> tuple[Verdict, int]:
         """The end of a campaign in which every task always has its usual result."""
         return self.example(lambda case: (self.usual(case), self.usual(case)))
@@ -223,7 +227,7 @@ class RandomCasesRule(Model):
         """Refuse a plan that cannot give PASS to a version that never differs."""
         if not exact_floats():
             raise ValueError("this computer does not round floats as IEEE 754 says")
-        verdict, _ = self.never_differs()
+        verdict, _ = self.never_differs
         if verdict is not Verdict.PASS:
             raise SuitePlanError("budget cannot establish PASS for a candidate that never differs")
 

@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- **New rule, opt-in:** `arci check-change --rule random-cases` (Random Case Draw) runs single tasks and not
+  your whole suite in every round. It draws one task at random, runs it once with each version, and looks if
+  the evidence is enough. A coin decides which version runs first. The rule draws some tasks more often than
+  others and corrects for that, so all tasks have the same weight. A wrong PASS and a wrong BLOCK each stay at
+  2.5% at most, also if a service has a bad moment during one of the two runs. The question, the verdicts and
+  the exit codes are those of the standard rule. With pytest, your tests need no change. Any other command
+  reads the name of the task from the environment variable `ARCI_CHANGE_CASE`. `--max-pairs` sets the most
+  pairs, `--pairs-at-once` runs several at the same time, and `--old-results` takes earlier results of the old
+  version as hints. Without this rule, every command writes the same files as before.
+  [Recipe](docs/recipes/check-change.md#random-cases-rule), [statistical
+  contract](docs/STATISTICS_RANDOM_CASES.md), [design record 0054](docs/design/0054-random-cases-rule.md)
+  - **When to choose it:** if your runs are expensive or slow, each task can run alone, and you want to know
+    about the average over all tasks. It can save most in a large suite. With recorded answers for 106 tasks
+    and a margin 3 points away from the loss, it gave the right verdict in {{NUMBER: right share, miro, 3 points away from the loss, Random cases}} of the replays, and its cost was that of {{NUMBER: launches on average, miro, 3 points away from the loss, Random cases}} runs of the whole suite. For `case-history` it
+    was {{NUMBER: right share, miro, 3 points away from the loss, Case history}} and {{NUMBER: launches on average, miro, 3 points away from the loss, Case history}}. [All tables](bench/random_cases/TABLES.md)
+    compare the four rules.
+  - **What it does not cover:** a single broken task can hide behind the average, because ARCI may never draw
+    it. An outage of a service that both versions use can hide a loss. The rule looks for outages and stops,
+    but [it does not find all of them](docs/recipes/check-change.md#if-a-service-fails-during-the-campaign).
+    If a service fails that one version uses and the other one does not, a PASS or a BLOCK can be wrong. The
+    rule also does not see what changes when a task runs alone. It does not work with `--against`,
+    `--resume` or the GitHub Action yet.
+  - **What is known so far:** the limit has a proof, but no outside specialist has checked it yet. There was no
+    live test with fresh answers of a model. All numbers come from replays of recorded and made-up answers.
 - **New reader for Waza results.** `arci compare`, `arci convert --from waza` and `arci audit --from waza`
   read the JSON file of `waza run`. A file from `--baseline` holds both sides, with and without the skill,
   so `arci compare results.json` is enough. A run that crashed, was not graded or is not in the file is

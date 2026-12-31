@@ -1499,7 +1499,6 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(Path | None, values["registration"]),
         )
     if command == "check-change":
-        from arci.case_campaign import CaseOptions
         from arci.change import ChangeFormat, check_change, continue_campaign
         from arci.change_rule import Cluster
 
@@ -1527,11 +1526,16 @@ def _dispatch(values: dict[str, object]) -> int:
                 max_cost_usd=cast(str | None, values["max_cost_usd"]),
             )
         timeout = cast(float | None, values["timeout_seconds"])
-        cases = CaseOptions(
-            cast(int | None, values["max_pairs"]),
-            cast(int | None, values["pairs_at_once"]),
-            tuple(cast(list[str] | None, values["old_results"]) or ()),
-        )
+        cases = None
+        of_cases = (values["max_pairs"], values["pairs_at_once"], values["old_results"])
+        if any(value is not None for value in of_cases):
+            from arci.case_campaign import CaseOptions
+
+            cases = CaseOptions(
+                cast(int | None, values["max_pairs"]),
+                cast(int | None, values["pairs_at_once"]),
+                tuple(cast(list[str] | None, values["old_results"]) or ()),
+            )
         return check_change(
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
@@ -1559,7 +1563,7 @@ def _dispatch(values: dict[str, object]) -> int:
             critical=cast(list[str] | None, values["critical"]) or [],
             critical_margin=cast(str | None, values["critical_margin"]),
             judge_check=cast(list[str] | None, values["judge_check"]),
-            cases=cases if cases.given() else None,
+            cases=cases,
         )
     if command == "run":
         return _cmd_run(

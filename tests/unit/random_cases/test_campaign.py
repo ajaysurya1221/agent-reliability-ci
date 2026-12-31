@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from arci.case_campaign import CaseCourse
 from arci.case_replay import load_random_cases
 from arci.cli import main
 
@@ -320,6 +321,27 @@ def test_the_options_belong_to_this_rule(
     assert f"{more[0]} can only be used with --rule random-cases" in seen.out + seen.err
 
 
+def test_the_other_rules_do_not_load_this_one(tmp_path: Path) -> None:
+    code = (
+        "import sys\nfrom arci.cli import main\n"
+        "code = main(sys.argv[1:])\n"
+        "print(sorted(m for m in sys.modules if m.startswith('arci.') and "
+        "m.split('.')[1] in ('case_campaign', 'case_bets', 'change_random_cases')))\n"
+    )
+    args = arguments(tmp_path / "campaign", "old", "--plan-only")
+    place = args.index("--rule")
+    plain = args[:place] + args[place + 2 :]
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    seen = [
+        subprocess.run(
+            [sys.executable, "-c", code, *given], capture_output=True, text=True, env=env
+        )
+        for given in (plain, arguments(tmp_path / "other", "old", "--plan-only"))
+    ]
+    assert seen[0].stdout.splitlines()[-1] == "[]", seen[0].stderr
+    assert "case_bets" in seen[1].stdout.splitlines()[-1], seen[1].stderr
+
+
 def test_other_commands_name_the_right_place(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -333,6 +355,42 @@ def test_other_commands_name_the_right_place(
     assert main(["plan", "change", "--pilot", str(out)]) == 3
     seen = capsys.readouterr()
     assert "not available for the random-cases rule" in seen.out + seen.err
+
+
+def test_the_refused_plan_offers_more_pairs_only_if_there_are_more(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(arguments(tmp_path / "few", "old", "--max-pairs", "5")) == 3
+    assert "Use more pairs or a larger margin" in capsys.readouterr().out
+    small = ["--margin", "1/9999", "--max-pairs", "20000"]
+    args = arguments(tmp_path / "most", "old", *small)
+    assert main(args) == 3
+    out = capsys.readouterr().out
+    assert "both versions always agree. Use a larger margin" in out and "more pairs" not in out
+
+
+def test_a_campaign_cannot_be_continued(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", "--max-minutes", "0.0001")) == 2
+    assert "VERDICT: INCONCLUSIVE" in capsys.readouterr().out
+    before = {path: path.read_bytes() for path in out.rglob("*") if path.is_file()}
+    assert main(["check-change", "--resume", str(out)]) == 3
+    seen = capsys.readouterr()
+    assert "a campaign with --rule random-cases cannot be continued" in seen.out + seen.err
+    assert before == {path: path.read_bytes() for path in out.rglob("*") if path.is_file()}
+
+
+def test_many_files_take_one_line() -> None:
+    lines = ["  a.txt", *(f"  old-results/{n:03d}.csv" for n in range(1, 4)), "  pairs/00001/b"]
+    course = CaseCourse(None)
+    one = "  old-results/001.csv to old-results/003.csv: 3 files"
+    assert course.index(lines) == ["  a.txt", "  pairs/00001/b", one]
+    lines = ["  old-results/001.csv", "  pairs/00001/b", "  pairs/00002/b", "  z.txt"]
+    assert course.index(lines) == [
+        "  old-results/001.csv",
+        "  z.txt",
+        "  pairs/00001 to pairs/00002: 2 files",
+    ]
 
 
 def test_a_suite_in_which_nothing_passes_is_refused(
