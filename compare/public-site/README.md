@@ -27,7 +27,7 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
 | Simulation study | [low-disagreement.mjs](low-disagreement.mjs) and [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Code boxes and their Copy button | [copy.mjs](copy.mjs), [copy.js](copy.js) |
-| Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
+| Calculator | [calculator-page.mjs](calculator-page.mjs), [calculator.html](calculator.html), [calculator-words.js](calculator-words.js), [calculator.js](calculator.js), [calculator.css](calculator.css). The simulated results come from `templates/calculator.html` |
 
 ## The look
 

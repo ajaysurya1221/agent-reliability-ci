@@ -1,0 +1,138 @@
+<main id="main" tabindex="-1">
+<div class="band">
+ <h1>How many runs do I need to catch a drop?</h1>
+ <div class="deck"><p class="lede">Each round runs every task on both versions. Say how large your test is and which drop you want to catch. The answer is the number of rounds to plan for.</p>
+ <small>This page plans ARCI’s optional rule with two limits. It says stop when the loss is clearly above 2 points and ship when it is clearly below 5. <a href="/plan/">Plan for the default rule</a></small></div>
+</div>
+<noscript><p class="note">Without JavaScript this page shows one example: 96 tasks. The command below works for every size.</p></noscript>
+<p class="note" id="bootFail" hidden>The calculator could not start in this browser, so this page shows one example: 96 tasks. The command below works for every size.</p>
+<section id="calculator" aria-label="Calculator" tabindex="-1">
+ <p class="note" id="linkNote" role="status" hidden></p>
+ <div class="quick">
+  <form id="scenario" class="quick-ask" autocomplete="off">
+   <fieldset id="inputs" disabled>
+    <legend class="sr">Your plan</legend>
+    {{FIELDS}}
+    <div class="ask cost">
+     <label for="cost">Cost per task run (optional)</label>
+     <input id="cost" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" placeholder="0.02" aria-describedby="costLive costHint">
+     <p id="costLive"></p>
+     <p id="costHint">In any currency. It stays on this page and is never part of a link.</p>
+    </div>
+    <button type="button" class="txt" id="restorePlan">Back to the example</button>
+   </fieldset>
+  </form>
+  <article id="display" class="quick-out" data-render aria-labelledby="result">{{ANSWER}}</article>
+  <div class="quick-note"><p>This is a forecast, not a measurement and not a guarantee. We played each plan 20,000 times with made-up results. In them every task has the same chances, and all runs are independent. Real tests can do better or worse.</p></div>
+ </div>
+</section>
+<section id="compare" aria-labelledby="compareTitle">
+ <h2 id="compareTitle">Compare 3, 5, 10, 20 and 30 rounds</h2>
+ <p>Each maximum is its own rule, and a larger one can catch less. Compare them here, and choose one before you collect results.</p>
+ <div class="modes" role="group" aria-label="Show as">
+  <button type="button" id="chartMode" aria-pressed="true" aria-controls="chart">Chart</button>
+  <button type="button" id="tableMode" aria-pressed="false" aria-controls="dataTable">Table</button>
+ </div>
+ <div id="chart" data-render>{{CHART}}</div>
+ <div id="dataTable" data-render hidden>{{TABLE}}</div>
+</section>
+<section class="part" id="disagreement" aria-labelledby="disagreementTitle">
+ <h2 id="disagreementTitle">How often does your agent disagree with itself?</h2>
+ <div>
+  <p>Run the same version twice. Some tasks pass once and fail once. That share is the same-version disagreement, and it differs a lot from agent to agent. These shares were measured on published reruns:</p>
+  <div class="reruns" id="differRanges">
+   <p>Hosted models, two copies in one round <b>1.5–7.1%</b></p><div aria-hidden="true"><i style="left:3%;width:11.2%"></i></div>
+   <p>Published SWE-bench and tau-bench reruns <b>10.6–34.0%</b></p><div aria-hidden="true"><i style="left:21.2%;width:46.8%"></i></div>
+   <p>Small local models <b>0–46.9%</b></p><div aria-hidden="true"><i style="left:0;width:93.8%"></i></div>
+   <ol aria-hidden="true"><li>0</li><li>5</li><li>10</li><li>20</li><li>50%</li></ol>
+  </div>
+  <p>The share of another agent is not a measurement of yours, and a share that is too low can make an answer look likelier than it is. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/5c65fab/plan/exec/v2/study/same-1/RESULT.md">How it was measured</a></p>
+  <h3>Measure yours</h3>
+  <p>Run the unchanged agent against itself for several rounds. Two runs of 16 tasks give 16 pairs, and 10 rounds give 160. Count D, the pairs in which one run passed and the other failed, and N, the pairs in which both runs have a grade. Then use <code>--differ D/N</code> in the command.</p>
+  <p>Not measured yet? Start with 10%. Between two values of this page, take the higher one. For more than 20%, use the command.</p>
+ </div>
+</section>
+<section class="part" id="reproduce" aria-labelledby="reproTitle">
+ <h2 id="reproTitle">Get the same numbers on your computer</h2>
+ <div>
+  <p>Install ARCI. It needs Python 3.11 or newer.</p>
+  <div class="code"><pre class="wrap"><code id="installCmd">pip install <span class="nw">agent-reliability-ci</span>=={{VERSION}}</code></pre><button type="button" id="copyInstall" data-copy="install">Copy</button></div>
+  <p>This command prints the shares for your plan, and the smallest drop that is stopped in about four of five tests.</p>
+  <div class="code"><pre class="wrap"><code id="cmd" data-render tabindex="-1">{{COMMAND}}</code></pre><button type="button" id="copy" data-copy="cmd">Copy</button></div>
+  <p id="printed" data-render hidden></p>
+  <p>ARCI prints <code>PASS</code> for ship, <code>BLOCK</code> for stop and <code>INCONCLUSIVE</code> for can’t tell yet. Their exit codes are 0, 1 and 2.</p>
+  <ul>
+   <li><b>Another size or another share?</b> Change <code>--tasks</code> or <span class="nw"><code>--differ</code>.</span> If a maximum does not fit your test, the command refuses it and says why.</li>
+   <li><b>In a GitHub Action</b>, set <span class="nw"><code>mode: check-change</code>,</span> <code>rule: interval</code> and <span class="nw"><code>max-rounds</code>.</span> Keep <code>block-above</code> and <code>pass-below</code> at 2 and 5 points, or these numbers do not apply. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#run-the-gate-in-github-actions">All settings</a></li>
+   <li><b>With your own tests</b> on Linux or macOS, start from the guide for <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">pytest</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md">Promptfoo</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md">Inspect AI</a>.</li>
+  </ul>
+ </div>
+</section>
+<section class="part" id="limits" aria-labelledby="limitsTitle">
+ <h2 id="limitsTitle">What this forecast cannot tell you</h2>
+ <div>
+  <ul>
+   <li><b>How your agent behaves.</b> The forecast has no errors, no tasks with different chances and no bad minute that hits a whole run. Real agents can have all of them.</li>
+   <li><b>What a real drop looks like.</b> Here a drop only adds tasks that get worse. If a real drop also removes tasks that get better, stop is more likely than shown.</li>
+   <li><b>Which answer you get between 2 and 5 points.</b> There, ship and stop are both right. ARCI’s default rule has one limit instead, 10 points unless you change it.</li>
+   <li><b>That a small test will decide.</b> With few tasks and five rounds, expect can’t tell yet most of the time for a <span class="nw">5-point</span> drop. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why</a></li>
+   <li><b>What your CI does with can’t tell yet.</b> The GitHub Action fails on it, as on stop. With <code>allow-inconclusive: true</code> only stop fails, but then a real drop that ends in can’t tell yet gets through. An error always fails, and the forecast leaves errors out.</li>
+  </ul>
+ </div>
+</section>
+<section class="part" id="study" aria-labelledby="studyTitle">
+ <h2 id="studyTitle">What a study with hosted models found</h2>
+ <div>
+  <div class="scroll"><table>
+   <caption>How often five rounds stopped a planted <span class="nw">5-point</span> drop</caption>
+   <thead><tr><th scope="col">Test</th><th scope="col">Rule with two limits</th><th scope="col">Paired test, read once</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">96 agent tasks, one share for each of two providers</th><td>22.5% and 18.5%</td><td>52.5% and 53.0%</td></tr>
+    <tr><th scope="row">500 tool-calling tasks, both providers together</th><td>392 of 400</td><td>400 of 400</td></tr>
+   </tbody>
+  </table></div>
+  <p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 study</a> collected fresh runs of four hosted models. The drops were planted: a random share of the new version’s passes was turned into fails. All tests are drawn from the same 32 collected rounds.</p>
+  <p>The paired test made wrong calls that the rule with two limits did not. It stopped a planted <span class="nw">2-point</span> drop in up to 2.5% of tests. For one provider at 96 tasks it shipped a planted <span class="nw">5-point</span> drop in 0.5%.</p>
+  <p>The two rows differ in their tasks and in their size. The study did not run this calculator, and its own forecast check does not show that forecasts are close. It does not give a test size that fits everyone.</p>
+  <p>So the rule with two limits made fewer wrong calls here and stayed undecided more often. Weigh both costs. With about 100 tasks, plan for more tasks or more rounds if a <span class="nw">5-point</span> drop matters. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Full comparison</a></p>
+  <p>In an earlier study, on 500 tasks and old records, the rule missed the bar that was set for it. <a href="#evidence">All results, misses included</a></p>
+ </div>
+</section>
+<section class="part" id="details" aria-labelledby="detailsTitle">
+ <h2 id="detailsTitle">The details</h2>
+ <div>
+<details class="disclosure">
+<summary>How the estimates work</summary>
+<h3>Task runs</h3>
+<p id="sums" data-render>{{SUMS}}</p>
+<p>One of these runs is the first run of the old version, which lists the tasks. A task can make several model calls, so task runs are not model calls and not cost.</p>
+<h3>Stop, ship and can’t tell yet</h3>
+<p>After each round ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#interval-rule">optional rule</a> computes a 95% interval for the average loss. If the whole interval is at or above 2 points, the answer is stop. If it is at or below 5 points, the answer is ship. Stop is checked first. If the last round brings neither, the answer is can’t tell yet.</p>
+<h3>Which maximum we recommend</h3>
+<p>The smallest one on this page that reaches the share you asked for. For a drop of 5 or 10 points it must also ship an unchanged version in at least 95% of the simulated tests, which is 19,000 of 20,000. In the command, that is <code>P(PASS)</code> of at least 0.95 in the table “No change”. When no maximum is enough, the page shows the one with the largest share, and the smaller one of two equals.</p>
+<h3>How exact the shares are</h3>
+<p id="doubt" data-render>{{DOUBT}}</p>
+<h3>The simulation</h3>
+<p>Every share comes from 20,000 simulated tests, started with the seed 25. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">simulator is from v3.8.0</a> and unchanged through 3.16.0. The task pairs and the rounds are independent, all tasks have the same chances, and nothing changes from round to round. To repeat the original estimates, install the version of that time: <code>pip install agent-reliability-ci==3.10.0</code>.</p>
+</details>
+<details class="disclosure">
+<summary>What the evidence allows: six statements from the studies</summary>
+<p id="evidence">Read this before you rely on the rule. Three studies measured it. These are their results, misses included.</p>
+<p>A <b>setup</b> is one agent program with one model and one temperature. <b>Registered</b> means fixed in the study’s plan before the count. <b>Undecided</b> means can’t tell yet after the last round. The <b>stake</b> is one fixed number inside the rule, set by the number of tasks and planned rounds. The <b>bound</b> is 2.5%: the proof of the rule allows no more wrong statements of each kind when its conditions hold.</p>
+<ul>
+<li><b>Wrong statements were rare on published reruns.</b> On 120 published reruns of 12 agent setups, the sixteen registered shares of wrong statements were between 0.33% and 1.00%. The bound is 2.5%. A wrong statement is an interval that lies entirely above or entirely below the true loss.</li>
+<li><b>It missed its own bar.</b> On 500 tasks with five rounds it stopped 1,914 of 2,400 planted <span class="nw">5-point</span> drops (79.75%). The same rule with the fixed stakes of ARCI 3.7.0 stopped 1,522 (63.42%). The bar registered for the rule was 1,935, so it missed. The study asked whether stakes scaled to the number of tasks decide more often while wrong statements stay at or under 2.5%. Its plan allowed a yes only if four criteria were met, and this bar was one of them. So the study’s answer is no. The stakes had been picked in a simulation. The plan said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it.</li>
+<li><b>That comparison reused old records.</b> An earlier study had already counted them. The stake used on 500 tasks first met fresh records later, in Gate-2.</li>
+<li><b>One setup went over the bound.</b> On fresh reruns of four setups, all 13 wrong statements (8 and 5 of 800) came from one setup. For that setup alone, at four runs per side, the shares were 8 and 5 of 200 (4.0% and 2.5%), against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three setups decided almost nothing. Runs that differ from one another as a whole are outside the proof. This setup is a hint of that, chosen after the count. It is not a finding.</li>
+<li><b>Small tests stay undecided.</b> On 50 tasks with five rounds the rule was undecided on 72.8% of comparisons of an agent with its own reruns.</li>
+<li><b>Planted drops are not real ones.</b> A planted drop is made on purpose, by turning a random share of the new side’s passes into fails. A real drop can sit in a few tasks.</li>
+</ul>
+<p>Sources: the results of <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/2d55b8e3524bebfc4562afd003dbeda1f7aa903f/plan/exec/v2/study/RESULT-gate-0.md">Gate-0</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/c9d0135b7c3e7939c4c1f874ff2f52f9249c5313/plan/exec/v2/study/RESULT-gate-1.md">Gate-1</a> and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2</a>, the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/STATISTICS_INTERVAL.md">full contract of the rule</a> with its proof, and the <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#what-the-evidence-allows">full text in the guide</a>.</p>
+</details>
+ </div>
+</section>
+<div id="echo"><p id="echoText" data-render aria-hidden="true">{{BRIEF}}</p><a href="#scenario" data-jump="scenario">Edit<span class="sr"> the plan</span></a><a href="#result" data-jump="result">Result</a></div>
+</main>
+<div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
+<div class="sr" id="feedback" role="status"></div>
+<dialog id="manual" aria-labelledby="manualTitle"><form method="dialog"><h2 id="manualTitle">Copy link</h2><p>This browser does not let the page copy. The text is selected, so you can copy it yourself.</p><textarea rows="4" aria-label="Selected text" readonly></textarea><button type="submit" class="btn">Done</button></form></dialog>

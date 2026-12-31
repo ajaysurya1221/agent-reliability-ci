@@ -7,6 +7,7 @@ import {createServer} from "node:http";
 import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
+import {checkCalculator, checkPlainCalculator, route as calculator} from "./calculator-checks.mjs";
 import {launchChrome} from "./driver.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
@@ -887,6 +888,10 @@ try {
       }
       if ([lab, audit, missing, study, evidence].includes(route) || route.startsWith("/guides/")) await checkBoxes(page, route);
       if (route === missing) assert(await page.evaluate(() => [...document.querySelectorAll(".scroll")].every(box => box.scrollWidth <= box.clientWidth)), "The tables fit at " + width);
+      if (route === calculator) {
+        await checkCalculator(page, origin, width);
+        await check(route, width);
+      }
       direct.set(route, await metadata(page));
       if (route === tool || route === evidence) {
         if (route === tool) await compare(page,visited);
@@ -912,6 +917,7 @@ try {
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
   await checkStatic(page,origin,audit,lab,launchOrder);
+  await checkPlainCalculator(page,origin);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;
   await page.goto(offline);

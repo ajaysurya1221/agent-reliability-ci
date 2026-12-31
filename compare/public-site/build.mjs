@@ -11,6 +11,7 @@ import {change, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
+import {calculatorPage, route as calculator} from "./calculator-page.mjs";
 import * as security from "./security.mjs";
 import {code, withCopy} from "./copy.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
@@ -251,54 +252,7 @@ assert.equal(scores.length, 90);
 assert(scores.includes("install-windows-3.11,3,0,5") && scores.includes("chess-best-move,0,5,5"));
 files.set(archive + "task-scores.csv", scores.join("\n") + "\n");
 
-// The calculator keeps its reviewed script and layout. Only its font, colours and frame change.
-const calculator = "/plan/calculator/";
-let calc = pinned("plan/calculator/index.html", read("templates/calculator.html"));
-calc = change(calc, "Estimate how often a test will detect a drop at each round limit.",
-  "Each round runs every task on both versions. Estimate how often the test detects a drop at different round limits.");
-calc = change(calc, '<section class="wrap intro"', '<section class="wrap intro band"');
-const calcDescription = "How many eval runs does your AI agent need? Estimate the sample size that catches a drop in pass rate, and how often CI goes red when nothing changed.";
-for (const [before, after] of [
-  ["Estimate how many AI agent eval runs you need to catch a drop in pass rate, how often CI goes red when nothing changed, and how many task runs it takes. Plans ARCI’s opt-in interval rule.",
-    calcDescription],
-  ["Plan ARCI’s interval rule: how many rounds are projected to catch a drop in your AI agent’s pass rate, how often CI goes red if nothing changed, and the command that reproduces it.", calcDescription],
-  ["Plan ARCI’s interval rule: how many rounds are projected to catch a drop in your AI agent’s pass rate, and how often CI goes red if nothing changed.", calcDescription]
-]) calc = calc.replaceAll(before, after);
-calc = change(calc, "<title>AI agent eval calculator: how many runs do I need? · ARCI</title>", "<title>AI agent eval calculator: how many runs do I need? | ARCI</title>");
-calc = calc.replaceAll("How many runs do I need to catch a drop? · ARCI eval calculator", "How many runs do I need to catch a drop? | ARCI");
-// The result follows the page title directly, so it is a second-level heading, in the markup and in the script.
-assert.equal(calc.split('<h3 id="result" tabindex="-1">Your plan · interval rule</h3>').length, 3);
-{
-  const programs = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
-  const before = programs(calc);
-  calc = calc.replaceAll('<h3 id="result" tabindex="-1">Your plan · interval rule</h3>', '<h2 id="result" tabindex="-1">Your plan · interval rule</h2>');
-  // The bar at the bottom of a phone leads back up to the result, so it waits until the reader has passed the result.
-  calc = change(calc, "\n    });\n    watch.observe(", "\n    },{rootMargin:'0px 0px 99999px'});\n    watch.observe(");
-  for (const [i, code] of programs(calc).entries()) if (code !== before[i]) calc = change(calc, "sha256-" + hash(before[i]), "sha256-" + hash(code));
-}
-calc = change(calc, ".d-status h3{", ".d-status h2{");
-// Corrections to the reviewed text. The guide says the same: docs/recipes/check-change.md#what-the-evidence-allows
-for (const [before, after] of [
-  ["makes both BLOCK and PASS look likelier than they are.", "can make an answer look likelier than it is."],
-  ["Takeaway: choose the interval rule when a wrong verdict costs you more than an INCONCLUSIVE.", "Takeaway: in these draws the interval rule made fewer wrong calls and stayed undecided more often. Weigh both costs when you choose a rule."],
-  ["With the released settings, read the same way, it blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
-  ["The released stakes, read the same way, blocked", "The same rule with the fixed stakes of ARCI 3.7.0 blocked"],
-  ["It missed that bar, and the registered answer of the study is no.", "It missed that bar. The study asked whether stakes scaled to the number of tasks decide more often while wrong statements stay at or under 2.5%. Its plan allowed a yes only if four criteria were met, and this bar was one of them. So the study’s answer is no. The stakes had been picked in a simulation. The plan said to stop if no candidate kept wrong statements at or under 1.0%. None did. The study went on: the limit was moved to 2.5% before the count, knowing that all three candidates met it."],
-  ["For that setup alone the shares were 8 and 5 of 200", "For that setup alone, at four runs per side, the shares were 8 and 5 of 200"],
-  ["The stake used on 500 tasks was never run on fresh records.", "The stake used on 500 tasks first met fresh records later, in Gate-2."],
-  ["simulator from v3.8.0, unchanged through 3.10.0", "simulator from v3.8.0, unchanged through 3.16.0"],
-  ["is from v3.8.0</a>, unchanged through 3.10.0.", "is from v3.8.0</a>, unchanged through 3.16.0."],
-  // How to use the current release. The recorded results stay at the version that made them.
-  ...["check-change.md#run-the-gate-in-github-actions", "check-change.md#a-pytest-example", "promptfoo.md", "inspect.md"]
-    .map(file => ["/blob/v3.10.0/docs/recipes/" + file, "/blob/main/docs/recipes/" + file]),
-  ["against a bound of 2.5%. The other three", "against a bound of 2.5%. At two runs per side they were 6.0% and 7.0%. The other three"]
-]) calc = change(calc, before, after);
-calc = calc.replace(/\/\* Inter Variable[\s\S]*?@font-face\{[^}]*\}\n/, "")
-  .replace("</style>", () => theme + read("calculator.css") + "</style>")
-  .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')
-  .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
-  .replace(/<header class="site-head">[\s\S]*?<\/header>/, () => header(calculator))
-  .replace(/<footer class="site-foot">[\s\S]*?<\/footer>/, () => footer(calculator));
+const calc = calculatorPage(pinned("plan/calculator/index.html", read("templates/calculator.html")));
 pages.set(calculator, calc);
 picture(calculator + "social-card.png", "calculator.png");
 

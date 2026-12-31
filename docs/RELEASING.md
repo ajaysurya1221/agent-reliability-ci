@@ -57,12 +57,12 @@ publisher is a maintainer action, not something this repository's tests establis
    turn the heading "After X.Y.Z" in `docs/COMPATIBILITY.md` into the new version.
    The website names the current version too, and CI builds it from the version in
    `pyproject.toml`. Set it in `compare/public-site/{audit,paired-guide,research}.mjs`,
-   `compare/public-site/deepeval.html` and the three templates `ai-agent-regression-testing.html`,
-   `calculator.html` and `compare-llm-evals.html` under `compare/public-site/templates/`. Then
+   `compare/public-site/deepeval.html` and the two templates `ai-agent-regression-testing.html`
+   and `compare-llm-evals.html` under `compare/public-site/templates/`. Then
    update the hashes of those templates in `compare/public-site/template-pins.json`.
    `node compare/public-site/build.mjs OUT` checks only some install commands, the Action pin and one
    PyPI link. It does not see an old version in other links and sentences, so search these files for
-   it. `compare/public-site/build.mjs` itself also names the version twice, as the last one with an
+   it. `compare/public-site/calculator.html` also names the version once, as the last one with an
    unchanged simulator, and `compare/index.html` takes it from `pyproject.toml`. Build that page again
    with `node compare/build.mjs`.
    Search the old version before each bump to catch newly added locations.
