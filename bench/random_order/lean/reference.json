@@ -1,0 +1,100 @@
+{
+  "bet_seed": 201400358,
+  "campaign_seed": 201662502,
+  "campaigns": 1200,
+  "choices": {
+    "cash positive": 15402,
+    "keep": 8451,
+    "one": 14095,
+    "split": 1982
+  },
+  "chosen": {
+    "A": 13380,
+    "LL": 2011,
+    "LT": 96,
+    "S": 780,
+    "TL": 41,
+    "TT": 0,
+    "W": 1751
+  },
+  "direct": {
+    "BLOCK": 18005,
+    "PASS": 17996,
+    "payments": 115204,
+    "positive": 61839
+  },
+  "distinct_bets_with_case_count": 30437,
+  "distinct_n_k": 1050,
+  "distinct_queries": 87559,
+  "illegal": {
+    "A": 1200,
+    "LL": 1200,
+    "LT": 1200,
+    "S": 1200,
+    "TL": 600,
+    "TT": 600,
+    "W": 1200
+  },
+  "legal": {
+    "A": 4801,
+    "LL": 4800,
+    "LT": 4800,
+    "S": 4800,
+    "TL": 2400,
+    "TT": 2400,
+    "W": 4800
+  },
+  "looks": {
+    "frozen": 15366,
+    "played": 12264,
+    "played with losses": 701
+  },
+  "low_high": {
+    "depth 1 line 0": 60561,
+    "depth 1 line 1": 908,
+    "depth 1 line 2a": 4863,
+    "depth 1 line 2b": 2114,
+    "depth 1 line 3": 17648,
+    "depth 1 line 4": 3617,
+    "depth 2 line 0": 28483,
+    "depth 2 line 1": 482,
+    "depth 2 line 2a": 4170,
+    "depth 2 line 2b": 2756,
+    "depth 2 line 3": 11625,
+    "depth 2 line 4": 2834
+  },
+  "mismatches": 0,
+  "offer_paths": {
+    "linear": 15220,
+    "no offer or zero raw": 19962,
+    "updates 0": 13,
+    "updates 1": 4975,
+    "updates 10": 1071,
+    "updates 2": 5422,
+    "updates 3": 3179,
+    "updates 4": 1432,
+    "updates 5": 870,
+    "updates 6": 532,
+    "updates 7": 332,
+    "updates 8": 231,
+    "updates 9": 135,
+    "zero baseline": 161
+  },
+  "sha256": {
+    "bets": "9aff6b4014c71ca34faad6d5fcb8bcc22d1324cf9dafab243a87ef2b102d5e97",
+    "campaigns": "80b60797c1aaa666e01981b459022228d7bb32e7ecfbde2ebc36f76d072566e0",
+    "chosen": "f44c79a0dfdaefe972d6d8a0b499e5035be0b71b92c4293420232a6a2a59ede3",
+    "grid": "75e9ffb61fb7c97010a8c5ab7f0bbc3ab153e102f6a949604ef8710e5238c899",
+    "normalization": "4413092a123b833efd16b44e85694cf3fb46ebd6305a4f5f9db00e9f3133cd37",
+    "page": "5d51b4466d675762f7731b9b2b1021923cc7584ba4de3b6709a1daa1c89c7c07",
+    "simultaneous": "679103c3ea98a58f93ab1325fe335922390ec0d56cd4279567ce24b57b160ba4",
+    "small_laws": "16d5851d9c8932cecd2e8c3040c4ef7e5d286604479fc0300ffd3dc0b7241837",
+    "witness": "e64b78708a7314f28e780ddbb4a7b2dc2579530f7f8289aa039ce2fd216e8573"
+  },
+  "verdicts": {
+    "BLOCK": 128,
+    "ERROR": 319,
+    "INCONCLUSIVE": 231,
+    "PASS": 522
+  }
+}
