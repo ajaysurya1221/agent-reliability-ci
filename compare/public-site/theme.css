@@ -16,6 +16,11 @@
   --pale-stop: #ffe6e2;
   --edge: max(clamp(20px, 4.4vw, 96px), 50vw - 860px);   /* on a very wide screen the page stays in the middle */
   --gap: clamp(64px, 7.6vw, 132px);   /* between sections */
+  --h1: clamp(42px, 5vw, 90px);   /* one scale of text for every page: 72, 44, 34, 24, 21.6, 18 and 16 px at 1440 */
+  --h2: clamp(32px, 3.05vw, 56px);
+  --mid: clamp(25px, 2.35vw, 40px);
+  --h3: clamp(21px, 1.67vw, 30px);
+  --lead: clamp(19px, 1.5vw, 24px);
   --round: 28px;
   --sans: "Red Hat Display", "Arial as Red Hat", "Avenir Next", Montserrat, "Segoe UI", sans-serif;
   --mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -27,8 +32,8 @@ body { font: 500 18px/1.5 var(--sans); color: var(--ink); background: #fff; -web
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .26em; }
 a:hover { text-decoration-thickness: 2px; }
 h1, h2 { font-weight: 500; letter-spacing: -.04em; line-height: 1.02; word-spacing: .04em; text-wrap: balance; }
-h2 { font-size: clamp(33px, 3.7vw, 60px); letter-spacing: -.032em; line-height: 1.06; }
-h3 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; line-height: 1.25; }
+h2 { font-size: var(--h2); letter-spacing: -.032em; line-height: 1.06; }
+h3 { font-size: var(--h3); font-weight: 650; letter-spacing: -.015em; line-height: 1.25; }
 p, li { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -54,7 +59,7 @@ button { cursor: pointer; overflow-wrap: normal; }
 .btn { display: inline-block; background: var(--ink); color: #fff; font-weight: 650; line-height: 1.25; padding: 17px 28px; border: 0; border-radius: 99px; text-decoration: none; transition: background .2s; }
 .btn:hover { background: #17485f; }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
-.txt { text-align: left; font-weight: 600; font-size: 17px; line-height: 1.3; background: none; border: 0; padding: 12px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
+.txt { text-align: left; font-weight: 600; font-size: inherit; line-height: 1.3; background: none; border: 0; padding: 12px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
 .txt:hover { text-decoration-thickness: 2px; }
 
 /* the heading of every page but the home page: the open beam, with its rounds, before any answer */
@@ -65,8 +70,8 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
     radial-gradient(circle at var(--x) var(--y), #1a5a7a00 calc(21 * var(--r)), #1a5a7a17 calc(28 * var(--r)), #ffffff00 calc(28.07 * var(--r)), #1a5a7a00 calc(34 * var(--r)), #1a5a7a14 calc(39.6 * var(--r)), #ffffff00 calc(39.67 * var(--r)), #1a5a7a00 calc(44 * var(--r)), #1a5a7a12 calc(48.5 * var(--r)), #ffffff00 calc(48.57 * var(--r)), #1a5a7a00 calc(52 * var(--r)), #1a5a7a10 calc(56 * var(--r)), #ffffff00 calc(56.07 * var(--r)), #1a5a7a00 calc(59 * var(--r)), #1a5a7a0e calc(62.6 * var(--r)), #ffffff00 calc(62.67 * var(--r))),
     conic-gradient(from 0deg at var(--x) var(--y), #29c7ab00 30deg, #29c7ab3d 56deg, #29c7ab00 73deg, #ff7a6600 107deg, #ff7a6638 122deg, #ff9c8000 150deg);
   mask-image: linear-gradient(90deg, #0000 34%, #000 74%), linear-gradient(#0000, #000 34%, #000 74%, #0000); mask-composite: intersect; }
-.band h1 { font-size: clamp(42px, 5vw, 90px); max-width: 11em; }
-.band :is(.deck p, .lede) { font-size: clamp(19px, 1.5vw, 24px); line-height: 1.45; max-width: 30em; }
+.band h1 { font-size: var(--h1); max-width: 11em; }
+.band :is(.deck p, .lede) { font-size: var(--lead); line-height: 1.45; max-width: 30em; }
 .band .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; }
 .band small { display: block; margin-top: 14px; font-size: 16px; color: var(--soft); }
 
@@ -76,7 +81,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 .foot li a { display: inline-block; padding: 5px 0; line-height: 1.35; }
 .foot a { color: #c3d6de; text-decoration: none; }
 .foot a:hover { color: #fff; text-decoration: underline; }
-.foot h2 { font-size: 17px; font-weight: 650; letter-spacing: 0; line-height: 1.25; }
+.foot h2 { font-size: 16px; font-weight: 650; letter-spacing: 0; line-height: 1.25; }
 .foot .brand { font-size: 32px; color: #fff; }
 .foot .logo circle:last-child { fill: var(--mint); }
 .foot .by { margin-top: 14px; font-size: 16px; line-height: 1.6; color: #c3d6de; }

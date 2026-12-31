@@ -1,14 +1,14 @@
 /* The page about Random Launch Order. A bar is one launch, and its length is how many tasks passed. The first launch
    of a round had the good minute. In the markup it belongs to the old version. A turned round gives it to the new one. */
 .band.wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding-block: clamp(12px, 1.6vw, 40px) clamp(24px, 2.4vw, 46px); }
-.band.wide h1 { max-width: none; font-size: clamp(38px, 4.15vw, 78px); }
+.band.wide h1 { max-width: none; font-size: var(--h1); }
 .band.wide > p { margin: 0; font-size: clamp(17px, 1.4vw, 22px); max-width: 34em; }
 
 .order { margin: 0; }
 .who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; } .who p { margin: 0; font-weight: 650; } .who .toggle { margin: 0; }
 .order .instrument { grid-template-columns: minmax(0, 1fr) minmax(290px, 29%); }
 .order .plot { display: flex; flex-direction: column; }
-.order .side { margin: 0; align-items: center; color: var(--ink); } .order .side span { font-size: 17px; font-weight: 600; color: inherit; } .order .side ~ .side { margin-top: 0; }
+.order .side { margin: 0; align-items: center; color: var(--ink); } .order .side span { font-size: 16px; font-weight: 600; color: inherit; } .order .side ~ .side { margin-top: 0; }
 .order .side strong { margin-right: 5px; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -.04em; vertical-align: -2px; } .order .side strong span { font-size: inherit; }
 .comb { position: relative; display: flex; flex: 1; min-height: clamp(220px, 23vw, 400px); margin: 12px 0; --move: transform .55s cubic-bezier(.6, 0, .25, 1); }
 .comb::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--ink); }
@@ -27,8 +27,8 @@
 .comb-key .answer::before { width: 15px; height: 15px; vertical-align: -2px; border-radius: 50%; background: var(--red); } .comb-key .answer[data-said=s]::before { background: var(--ship); } .comb-key .answer[data-said=c] { visibility: hidden; }
 
 .says { display: grid; align-content: start; padding: clamp(24px, 2.6vw, 42px); background: var(--deep); color: #fff; --ring: #fff; }
-.says p { margin: 0; color: #d6e4ea; } .says .looks { margin-bottom: 6px; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; color: #fff; } .says .who-says { margin-top: 14px; }
-.says strong { display: block; margin: 2px 0 8px; font-size: clamp(50px, 5vw, 84px); font-weight: 550; line-height: 1.05; letter-spacing: -.045em; } .says strong[data-said=t] { color: var(--coral); } .says strong[data-said=s] { color: var(--mint); } .says strong[data-said=c] { font-size: 44px; line-height: calc(1.05 * clamp(50px, 5vw, 84px)); }
+.says p { margin: 0; color: #d6e4ea; } .says .looks { margin-bottom: 6px; font-size: var(--lead); line-height: 1.25; font-weight: 600; letter-spacing: -.015em; color: #fff; } .says .who-says { margin-top: 14px; }
+.says strong { display: block; margin: 2px 0 8px; font-size: var(--h1); font-weight: 550; line-height: 1.05; letter-spacing: -.045em; } .says strong[data-said=t] { color: var(--coral); } .says strong[data-said=s] { color: var(--mint); } .says strong[data-said=c] { font-size: var(--h2); line-height: calc(1.05 * clamp(50px, 5vw, 84px)); }
 .says .truth { margin-top: 4px; color: #fff; font-weight: 600; }
 .says .beside { margin-top: 15px; padding-top: 14px; border-top: 1px solid #ffffff2b; font-size: 16px; }
 .again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; } .again p { font-size: 16px; }
