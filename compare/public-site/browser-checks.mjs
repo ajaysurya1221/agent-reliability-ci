@@ -787,6 +787,21 @@ async function recorded(page, origin) {
   assert.deepEqual(await state(), ["10","Keep testing","35.98","0.00559","60"]);
   await page.goto(origin + lab + "?run=v1-v2&round=20");
   assert.deepEqual(await state(), ["20","Can’t tell yet","0.0426","33.55","120"]);
+  // The label stands clear of both lines, in both tests.
+  for (const run of ["v1-v3", "v1-v2"]) {
+    await page.goto(origin + lab + "?run=" + run + "&round=20");
+    assert.deepEqual(await page.evaluate(() => {
+      const {left, right, top, bottom} = document.querySelector(".threshold").getBoundingClientRect(), hit = [];
+      for (const id of ["blockLine", "passLine"]) {
+        const line = document.getElementById(id), map = line.getScreenCTM(), length = line.getTotalLength();
+        for (let i = 0; i <= 400; i++) {
+          const {x, y} = line.getPointAtLength(length * i / 400).matrixTransform(map);
+          if (x > left - 3 && x < right + 3 && y > top - 1 && y < bottom + 1) { hit.push(id); break; }
+        }
+      }
+      return hit;
+    }), [], run);
+  }
   await page.goto(origin + lab + "?run=missing&round=22");
   assert.deepEqual(await state(), ["11","Stop","57.37","0.00351","66"]);
 }

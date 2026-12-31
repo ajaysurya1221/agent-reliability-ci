@@ -11,6 +11,7 @@ import {launchChrome} from "./driver.mjs";
 import {reports} from "./deepeval.mjs";
 import {observed} from "../coverage.mjs";
 import {homePage} from "./home/home.mjs";
+import {planner} from "./calculator-page.mjs";
 import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
@@ -82,12 +83,12 @@ function researchCard() {
   // Plot the report's printed scores on a linear scale at completed rounds only.
   const x = round => 90 + (round - 1) * 82, y = score => 262 - score * 4;
   const line = rounds.map(row => x(row.round) + "," + y(row.block)).join(" ");
-  return frame("Research", `<h1>Why ARCI blocked a plugin change</h1>
+  return frame("Research", `<h1>Why ARCI stopped a plugin change</h1>
 <main><svg viewBox="0 0 1088 310">${[0,20,40,60].map(score => `<text x="66" y="${y(score) + 8}" text-anchor="end">${score}</text>
 <path d="M90 ${y(score)}H1000" ${score === threshold ? 'stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"' : ""}/>`).join("")}
 <polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}"/><polyline points="${line}"/>
 ${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 14 : 8}"/><text x="${x(row.round)}" y="300" text-anchor="middle">${row.round}</text>`).join("")}
-<text x="100" y="${y(threshold) - 14}" class="big">Stop at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
+<text x="100" y="${y(threshold) - 14}" class="big">ARCI answers at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
 </svg></main>
 <footer><strong>One recorded Claude Code comparison</strong><span>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</span></footer>`, `
 h1 {font-size:62px} main svg {display:block; width:1072px} main svg text {fill:var(--soft); font:600 23px var(--sans)} main svg .big {fill:var(--ink); font-weight:600; font-size:36px; letter-spacing:-.03em; paint-order:stroke; stroke:#fff; stroke-width:12px}
@@ -118,13 +119,12 @@ main > div {flex:none; width:520px} h1 {font-size:78px} main > div p {margin-top
 }
 
 function calculatorCard() {
-  // The example the page opens with. Its text is checked against the pinned page.
-  const page = read("templates/calculator.html");
-  for (const text of ["with 96 tasks, 10% same-version disagreement and up to 30 rounds, a real 5-point drop is projected to be caught about 94 times in 100",
-    "if nothing changed, CI goes red in 0 of 20,000 simulated campaigns"]) assert(page.includes(text), text);
+  // The example the page opens with, counted as on the page.
+  const {pick} = planner(read("templates/calculator.html")).run("recommend(defaults)");
+  assert.deepEqual([pick.cap, (pick.score / 200).toFixed(1), pick.same.pass], [30, "94.3", 20000]);
   return frame("Test size calculator", `<main class="row"><h1>How many runs do I need to catch a drop?</h1>
-<div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>Projected to catch the drop about 94 times in 100</p></div></main>
-<footer><span>If nothing changed: CI red in 0 of 20,000 simulated campaigns</span></footer>`, `
+<div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>They stop the drop in about 94 of 100 simulated tests</p></div></main>
+<footer><span>If nothing changed: ship in all 20,000 simulated tests</span></footer>`, `
 h1 {width:590px; font-size:82px} main > div {width:440px; border-radius:28px; background:#fffffff2; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:32px 34px; font-size:24px} .n {margin-top:14px} strong {font-weight:500; font-size:118px; letter-spacing:-.06em; line-height:.95}
 .bar {height:26px; border-radius:9px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line); margin:18px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--red)}`);
 }

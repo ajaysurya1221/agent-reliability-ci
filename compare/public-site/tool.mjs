@@ -2,6 +2,7 @@
 // template. The tools inside it come from the files next to this folder, which the offline page uses too.
 // The changes below are exact: each one must match once, or the build stops.
 import assert from "node:assert/strict";
+import {runInNewContext} from "node:vm";
 import {exampleRows, sample, signs, version} from "../build.mjs";
 import {footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
@@ -20,6 +21,19 @@ const titles = {"/compare/":"ARCI Compare", "/switch/":"ARCI Switch", "/plan/":"
 const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
   ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
 const description = "Open the results of your old and new version. See if the average really moved, which tasks changed and which grades are missing. Files stay on your computer.";
+
+// Two made-up files for a visitor who has none at hand: 60 tests, of which 15 break and 2 get better. The build stops
+// if the answer is anything but "worse".
+export const exampleFiles = (() => {
+  const names = read("../../src/arci/compare/example/old.jsonl").trim().split("\n").map(row => JSON.parse(row).task_id).sort();
+  assert.equal(names.length, 60);
+  const place = names.map((_, i) => i * 37 % 60);
+  const file = passes => names.map((task_id, i) => JSON.stringify({task_id, outcome:passes(place[i]) ? "pass" : "fail"}) + "\n").join("");
+  const files = {"old.jsonl":file(at => at >= 8), "new.jsonl":file(at => at < 2 || at >= 23)};
+  const {sentences} = runInNewContext(read("../second-opinion.js") + "\nArciCompare").compare(Object.entries(files).map(([name, text]) => ({name, text})));
+  assert.equal(sentences.answer, "Answer: worse on these 60 tests. NEW is 21.7 points behind; range -39.4 to -4.6 (95%).");
+  return files;
+})();
 
 // The page opens on the tool. The worked example comes second.
 const opening = `<div class="band">
@@ -186,7 +200,7 @@ const markup = [
   // The button comes right after the files and the choices. Help follows it.
   [/<div id="files">[\s\S]*?<\/code>\n([\s\S]*?<\/details>\n)\n <\/div>\n([\s\S]*?<button id="openFile"[^\n]*\n)/, (_, guide, rest) =>
     read("../second-opinion-files.html") +
-    '  <p>No files at hand? Download <a href="/guides/compare-llm-evals/old.jsonl" download>old.jsonl</a> and <a href="/guides/compare-llm-evals/new.jsonl" download>new.jsonl</a>, then select them here.</p>\n' + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
+    '  <p>No files at hand? Download <a href="/compare/old.jsonl" download>old.jsonl</a> and <a href="/compare/new.jsonl" download>new.jsonl</a>, then select them here. They hold 60 made-up tests, and the new version is worse.</p>\n' + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
   ["Read files in this tab, up to 8 MiB each.", "Read files in this tab."],
   ['<button id="two">Two JSONL runs</button>', '<button id="two">Results</button>'],
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],

@@ -45,7 +45,8 @@ main section[id] { scroll-margin-top: 12px; }
 .tick, .threshold, .round, #cursor, #blockDot, #passDot, #marks i { position: absolute; }
 .tick { right: calc(100% + 10px); transform: translateY(-50%); }
 .tick.top { display: block; top: 0; padding: 0; z-index: auto; } .tick.at { top: 33.333%; font-weight: 700; } .tick.mid { top: 66.667%; } .tick.bottom { top: 100%; }
-.threshold { z-index: 1; left: 0; top: 33.333%; transform: translateY(-125%); padding-right: 8px; font-weight: 650; background: var(--wash); }
+/* at the right end, above the dotted line, where neither score ever goes */
+.threshold { z-index: 1; right: 0; top: 33.333%; transform: translateY(-125%); font-weight: 650; } .threshold b { font-weight: inherit; } .threshold b + b { display: none; }
 #unused { left: 52.632%; width: 47.368%; display: grid; place-items: center; text-align: center; color: var(--soft); background: linear-gradient(90deg, #ffffff90, #ffffffd8); }
 .round { top: calc(100% + 8px); transform: translateX(-50%); }
 #cursor { left: 52.632%; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); }
@@ -156,14 +157,14 @@ p + h3 { margin-top: 32px; }
   .series { flex-wrap: wrap; gap: 4px 18px; font-size: 16px; } .series b { font-size: 21px; }
   /* the slider takes a whole line, so that a finger can pick a single round */
   .scrub { flex-wrap: wrap; justify-content: space-between; gap: 10px 8px; } .scrub label { min-width: 72px; text-align: center; } .scrub input { flex-basis: 100%; order: 1; }
-  .bars div { grid-template-columns: 5em 1fr 5.2em; gap: 8px; font-size: 16px; }
+  .bars div { grid-template-columns: 5em 1fr 5.2em; gap: 8px; font-size: 16px; } #missing .bars div { grid-template-columns: 7.4em 1fr 3.4em; }
   .winners div { grid-template-columns: 5.6em 1fr 3em; }
   .causes div { grid-template-columns: 8.4em 1fr 2.4em; }
 }
 @media (max-width: 539px) { .raw::before { content: "Scroll the table sideways for more columns"; display: block; position: sticky; left: 0; padding-bottom: 10px; } }
-@media (max-width: 389px) { #play { width: 48px; font-size: 0; gap: 0; } }
+@media (max-width: 389px) { .threshold b { display: none; } .threshold b + b { display: inline; } #play { width: 48px; font-size: 0; gap: 0; } }
 @media (max-width: 359px) {
   .graph { font-size: 13px; } .launches { font-size: 15px; white-space: nowrap; }
 }
 @media print { .scrub, .choices, .toggle { display: none; } .instrument, .bars { print-color-adjust: exact; } .detail { display: block; } }
-@media (forced-colors: active) { #play { background: ButtonFace; color: ButtonText; border-color: ButtonText; } #play::before { forced-color-adjust: none; background: ButtonText; } .launches .no { fill: Canvas; } .reach-track s { background: Canvas; } .choices button[aria-pressed=true], .toggle label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } #marks i, #blockDot, #passDot, .bars i, .result, .reach-track, .reach-key, .launches svg, .outage-says { forced-color-adjust: none; } }
+@media (forced-colors: active) { #play { background: ButtonFace; color: ButtonText; border-color: ButtonText; } #play::before { forced-color-adjust: none; background: ButtonText; } .launches .no { fill: Canvas; } .reach-track s { background: Canvas; } .choices button[aria-pressed=true], .toggle label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } #marks i, #blockDot, #passDot, .bars i, .result, .reach-track, .reach-key, .launches svg, .outage-says, .wins-key span::before { forced-color-adjust: none; } .ring { background: Canvas; border-color: CanvasText; } }

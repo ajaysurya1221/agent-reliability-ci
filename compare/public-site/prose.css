@@ -19,7 +19,7 @@ code, pre { font-family: var(--mono); font-size: .9em; font-weight: 500; overflo
 :where(p, li) code { display: inline-block; max-width: 100%; background: var(--wash); border-radius: 7px; padding: .06em .38em; line-height: 1.4; }
 /* a block of code keeps its lines and scrolls, so a wrapped line never looks like a new command.
    The right edge glows while there is more to see. */
-pre { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(to left, var(--deep) 60%, #0000) right / 60px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll, var(--deep); color: #e8f1f4; font-size: 15.5px; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-color: #ffffff40 #0000; scrollbar-width: thin; }
+pre { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(to left, var(--deep) 80%, #0000) right / 42px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll, var(--deep); color: #e8f1f4; font-size: 15.5px; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-color: #ffffff40 #0000; scrollbar-width: thin; }
 pre.wrap { white-space: pre-wrap; overflow-wrap: break-word; }
 pre code { font-size: inherit; }
 /* the button has a column of its own, so it never covers the code */

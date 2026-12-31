@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {footer, github, hash, header, maintainer, origin, read, theme} from "./shell.mjs";
 import {cardAlt, homePage} from "./home/home.mjs";
-import {change, toolPage} from "./tool.mjs";
+import {change, exampleFiles, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
@@ -89,6 +89,7 @@ function original(key) {
 }
 const tools = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
 for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(original(key), key, routes));
+for (const [name, text] of Object.entries(exampleFiles)) files.set(tools.overview + name, text);
 
 // Guides and the case study: keep the reviewed article, replace what is around it.
 // In these templates "/" was the address of the Compare tool.
@@ -131,7 +132,7 @@ const answers = `<p>With the default rule, ARCI gives one of four answers. Your 
 <div class="scroll"><table class="answers">
 <caption>What each answer means</caption>
 <thead><tr><th scope="col">Answer</th><th scope="col">Printed as</th><th scope="col">Exit code</th></tr></thead>
-<tbody>${[["Ship", "There is enough evidence that the average loss is below your margin.", "PASS"], ["Stop", "There is enough evidence that it is above.", "BLOCK"],
+<tbody>${[["Ship", "There is enough evidence that the average loss is below your margin.", "PASS"], ["Stop", "There is enough evidence that the average loss is above your margin.", "BLOCK"],
   ["Can’t tell yet", "The check ended without enough evidence for either decision.", "INCONCLUSIVE"], ["Error", "Inspect the run and its inputs before you read any score.", "ERROR"]]
   .map(([name, text, word], exit) => `<tr><th scope="row"><b>${name}</b> ${text}</th><td><code class="nw">${word}</code></td><td>${exit}</td></tr>`).join("\n")}</tbody></table></div>`;
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");

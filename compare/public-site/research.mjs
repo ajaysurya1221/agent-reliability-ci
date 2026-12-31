@@ -39,9 +39,9 @@ const checked = (() => {
 const live = read("../../bench/random_order/live/result/REPORT.md");
 assert.match(live, /^\| Random order \| 0\.86% \([^)]*\) \| 0\.74% /m);
 const findings = [
-  ["/research/random-launch-order/", "A bad minute no longer has to decide the answer", "Random Launch Order promises at most 2.5% wrong answers of each kind. A live test with 14,880 fresh answers of one model measured 0.86% and 0.74%. A computer has checked the proof.", "Live test and proof"],
-  ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead.", "Count of public results"],
-  [audit, "The same agent can get two different grades", "In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in 14.58% of the pairs.", "Working paper"],
+  ["/research/random-launch-order/", "A bad minute no longer has to decide the answer", "Random Launch Order promises at most 2.5% wrong answers of each kind. A live test with 14,880 fresh answers of one model measured 0.86% and 0.74%. We made the bad minutes in it ourselves. A computer has checked the proof. You have to choose this rule yourself.", "Live test and proof", "bad-minutes"],
+  ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead. Without the three submissions with the most gaps, it is 1 in 15.", "Count of public results", "coverage"],
+  [audit, "The same agent can get two different grades", "In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in 14.58% of the pairs.", "Working paper", "repeats"],
   ["/case-studies/evaluation-coverage/", "A score rose by 37, but not on the tasks both runs did", "Two OpenHands runs on SWE-bench Verified each solved 371 of the issues that both of them handed in.", "Case study"],
   ["#small-losses", "A loss close to your limit is hard to see", "The default rule then often runs out of rounds. A newer rule finds more of these losses. We do not recommend it yet.", "Limit of ARCI"],
   ["#service-down", "A broken service can hide a real loss", "If most tasks fail at once, ARCI can say ship for a worse version. It warns you, but it misses most smaller outages.", "Limit of ARCI"]
@@ -67,7 +67,7 @@ const more = (line, ...html) => `<details><summary>${line}</summary>${html.join(
 
 export function researchPage() {
   const title = "AI agent regression testing research and recorded runs | ARCI";
-  const description = "See how ARCI answered on 21 real changes to an AI agent, explore 72 Terminal-Bench submissions and replay two recorded tests round by round.";
+  const description = "See how often ARCI was right on real changes to an AI agent, what our studies found, and replay two recorded tests round by round.";
   const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js") + copyScript;
   const hash = digest(script);
   const first = runs[0].rounds;
@@ -109,7 +109,7 @@ ${picture}
 <section class="findings" aria-labelledby="findings-title">
 <h2 id="findings-title">What we found</h2>
 <ol>
-${findings.map(([href, finding, text, kind]) => `<li><h3><a href="${href}">${finding}</a></h3><p>${text}</p><span>${kind}</span></li>`).join("\n")}
+${findings.map(([href, finding, text, kind, id]) => `<li${id ? ` id="${id}"` : ""}><h3><a href="${href}">${finding}</a></h3><p>${text}</p><span>${kind}</span></li>`).join("\n")}
 </ol>
 <p class="more">Also on this page: <a href="#recording">replay a recorded test</a>, <a href="#method">why ARCI stops at 40</a>, <a href="#trials">what 96 tasks can catch</a>, <a href="#missing">what missing grades do to it</a>, <a href="#simulations">agents that rarely disagree</a> and <a href="#run-local">run it yourself</a>.</p>
 </section>
@@ -130,11 +130,11 @@ ${more("What it cost", `<p>In this study, one comparison with a small model and 
 <div><h2>Can it see a small loss?</h2><p class="kind">Experimental, not recommended yet</p></div>
 <div><p>If the real loss is close to your limit, ARCI’s default rule often runs out of rounds. Since version 3.15.0, ARCI has another rule for this case, the case-history rule. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
 ${chart()}
-<p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule said ship, wrongly, in 29% of the tests, the default rule in 5%.</p>
+<p>Most of these versions do not follow each other. For the three real updates among them, the default rule was right in 51% of the replays at 2 points, and the case-history rule in 85%.</p>
+<p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule said ship, wrongly, in 29% of the tests, the default rule in 5%. If a bad moment can hit just one of the two versions, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>
 ${more("Where the default rule is quicker", `<p>Far from the limit, the default rule needs fewer launches, also if nothing changed. The case-history rule needs at least 13 before it can say ship or stop.</p>`,
-`<p>Most of the versions we compared do not follow each other. For the three real updates among them, the default rule was right in 51% of the replays at 2 points, and the case-history rule in 85%. At 3 points it was 92% and 97%. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>`)}
+`<p>In the three real updates, both rules were close at 3 points: the default rule was right in 92% of the replays, the case-history rule in 97%. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>`)}
 ${more("How to turn the case-history rule on", `<p>You get the default rule unless you choose another one. <code>--rule case-history</code> turns the case-history rule on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>`,
-`<p>If a bad moment can hit just one of the two versions, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>`,
 `<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.16.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the case-history rule, a computer has checked <a href="${repo}/blob/v3.16.0/bench/case_history/lean/README.md">the proof</a> step by step.</p>`)}
 </div></section>
 
@@ -172,7 +172,7 @@ ${[["Plain script", 60.5], ["arci compare", 0.4]].map(([name, share]) => `<div><
 <div class="series"><span class="block">Stop score <b id="block">57.37</b></span><span class="pass">Ship score <b id="pass">0.00351</b></span></div>
 <div class="graph" role="img" id="graph" aria-label="In round 11 the stop score crossed 40.">
 <span class="tick top">60</span><span class="tick at">40</span><span class="tick mid">20</span><span class="tick bottom">0</span>
-<span class="threshold">ARCI answers at 40</span>
+<span class="threshold"><b>ARCI answers</b><b>Answer</b> at 40</span>
 <span id="unused">Unused rounds</span>
 <svg viewBox="0 0 760 240" preserveAspectRatio="none" aria-hidden="true">
   <polygon id="blockArea" points="0,240 ${trend(first,"block",20,760,240)} 400,240"/>

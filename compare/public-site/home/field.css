@@ -126,4 +126,5 @@
 }
 @media (forced-colors: active) {
   .cloud svg { forced-color-adjust: none; }
+  .cloud .open { fill: Canvas; stroke: CanvasText; }
 }

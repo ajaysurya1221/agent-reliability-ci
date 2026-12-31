@@ -68,7 +68,7 @@ function step({key, value, pick, goal}, plan) {
   const [title, text, label] = {
     tasks:["Use more tasks.", `With ${value} tasks, a maximum of ${pick.cap} rounds ${good}.`, `Show ${value} tasks`],
     loss:["Accept a larger drop.", `With the same tasks, a maximum of ${pick.cap} rounds ${good}.`, `Show ${value} points`],
-    target:["Accept a lower share.", `A maximum of ${pick.cap} rounds ${good}.`, `Show ${value} in 100`]
+    target:["Stop it less often.", `A maximum of ${pick.cap} rounds ${good}.`, `Show ${value} in 100`]
   }[key];
   return `<li><p><b>${title}</b> ${text}</p><button type="button" data-apply="${key}:${value}">${label}</button></li>`;
 }
@@ -93,8 +93,9 @@ function answer(plan, cost, money) {
     `<p><span>This ${does} in</span> <strong><b id="chanceValue">${part(pick.score)}</b> <small>of tests</small></strong></p></div>` +
     `<p class="plan-why" id="why">${why}</p>${fewer}` +
     `<div id="cases">${chance("If nothing changed", loss ? pick.same : pick, "pass")}${loss ? chance(`If it drops ${loss} points`, pick, "block") : ""}${limits(plan)}</div>` +
+    `<p class="plan-why">In a GitHub Action, can’t tell yet fails too, unless you <a href="#ci">allow it</a>.</p>` +
     (steps && `<div class="plan-steps"><h3>What you can do</h3><ul id="nextSteps">${steps}</ul></div>`) +
-    `<div class="quick-end"><p>This test takes at most <b><span id="runsMax">${number(pick.max)}</span> task runs</b>: ${tasks} tasks, <span class="nw">${times(pick)} times.</span>${real}` +
+    `<div class="quick-end"><p>This test takes at most <b><span id="runsMax">${number(pick.max)}</span> task runs</b>: ${tasks} tasks, <span class="nw">${times(pick)} times each.</span>${real}` +
     `<span id="costOut"${cost === null ? " hidden" : ""}>${cost === null ? "" : bill(plan, cost, money)}</span></p><p class="plan-do"><button type="button" class="btn" id="share" data-copy="share">Share plan</button><a href="#reproduce">Get the command</a></p></div>`;
 }
 function bill(plan, cost, money) {
@@ -134,7 +135,7 @@ function chart(plan) {
     const more = [
       loss && `If it drops ${loss} points: ${shares(row, right)}. About ${rounds(row)} and ${number(row.mean)} task runs.`,
       `If nothing changed: ${shares(row.same, "pass")}. About ${rounds(row.same)} and ${number(row.same.mean)} task runs.`,
-      `At most ${number(row.max)} task runs: ${tasks} tasks, ${times(row)} times.`,
+      `At most ${number(row.max)} task runs: ${tasks} tasks, ${times(row)} times each.`,
       `The 95% simulation interval for ${name} is ${band(row.score)}.`,
       loss === 3 && `It ends with stop or ship, which are both right here, in ${part(row.pass + row.block)} of tests.`,
       says === "Recommended" && `Recommended: the smallest maximum here that reaches ${target}%${found.strict ? " and ships an unchanged version in at least 95% of tests" : ""}.`,
@@ -150,7 +151,7 @@ function chart(plan) {
   return `<div${loss ? "" : ' class="same"'} style="--target:${target}%"><div class="cap-head" aria-hidden="true"><span>At most</span><span class="cap-scale"><b>${target}%</b></span><span>${upper(name)}</span>${loss ? "<span>Ship if nothing changed</span>" : ""}<span>Task runs, on average</span></div>` +
     `<ol id="plot" aria-label="${upper(name)}, by the largest number of rounds">${items}</ol></div>` +
     `<p class="key" aria-hidden="true">${order(right).map(key => `<span class="${SIDES[key]}">${upper(NAMES[key])}</span>`).join("")}<span class="aim">You asked for ${target}%</span></p>` +
-    (found.strict ? `<p class="note" id="rareNote">A number in red is below 95%. That maximum ships an unchanged version too rarely, so it is not recommended.</p>` : "");
+    (found.strict ? `<p class="note" id="rareNote"><i class="rare" aria-hidden="true"></i>Below 95%: this maximum ships an unchanged version too rarely, so it is not recommended.</p>` : "");
 }
 function table(plan) {
   const {loss} = plan, found = recommend(plan);
@@ -172,7 +173,7 @@ const printed = ({loss, target}) => loss ? target === 80 ? "" : `The command rep
   `With <code>--loss 0</code> the command prints the case in which nothing changed. Your ${target}% is applied only on this page.`;
 function sums(plan) {
   const {pick} = recommend(plan), {tasks, loss} = plan;
-  return `With ${tasks} tasks and at most ${pick.cap} rounds, a test takes at most ${tasks} × ${times(pick)} = ${number(pick.max)} task runs. ARCI stops at its first decision, so the average is ${number(pick.mean)}` +
+  return `With ${tasks} tasks and at most ${pick.cap} rounds, a test takes at most ${tasks} × ${times(pick)} = ${number(pick.max)} task runs. ${times(pick)} times means ${pick.cap} rounds on both versions, and one first run of the old version that lists the tasks. ARCI stops at its first decision, so the average is ${number(pick.mean)}` +
     (loss ? ` if the drop is real and ${number(pick.same.mean)} if nothing changed.` : ".");
 }
 function doubt(plan) {

@@ -2,7 +2,7 @@
 <div class="band">
  <h1>How many runs do I need to catch a drop?</h1>
  <div class="deck"><p class="lede">Each round runs every task on both versions. Say how large your test is and which drop you want to catch. The answer is the number of rounds to plan for.</p>
- <small>This page plans ARCI’s optional rule with two limits. It says stop when the loss is clearly above 2 points and ship when it is clearly below 5. <a href="/plan/">Plan for the default rule</a></small></div>
+ <small>This page plans ARCI’s optional rule with two limits. It says stop when the drop is clearly above 2 points and ship when it is clearly below 5. <a href="/plan/">Plan for the default rule</a></small></div>
 </div>
 <noscript><p class="note">Without JavaScript this page shows one example: 96 tasks. The command below works for every size.</p></noscript>
 <p class="note" id="bootFail" hidden>The calculator could not start in this browser, so this page shows one example: 96 tasks. The command below works for every size.</p>
@@ -62,21 +62,21 @@
   <p id="printed" data-render hidden></p>
   <p>ARCI prints <code>PASS</code> for ship, <code>BLOCK</code> for stop and <code>INCONCLUSIVE</code> for can’t tell yet. Their exit codes are 0, 1 and 2.</p>
   <ul>
-   <li><b>Another size or another share?</b> Change <code>--tasks</code> or <span class="nw"><code>--differ</code>.</span> If a maximum does not fit your test, the command refuses it and says why.</li>
-   <li><b>In a GitHub Action</b>, set <span class="nw"><code>mode: check-change</code>,</span> <code>rule: interval</code> and <span class="nw"><code>max-rounds</code>.</span> Keep <code>block-above</code> and <code>pass-below</code> at 2 and 5 points, or these numbers do not apply. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#run-the-gate-in-github-actions">All settings</a></li>
+   <li><b>Another size or disagreement?</b> Change <code>--tasks</code> or <span class="nw"><code>--differ</code>.</span> If a maximum does not fit your test, the command refuses it and says why.</li>
+   <li><b>In a GitHub Action</b>, set <span class="nw"><code>mode: check-change</code>,</span> <code>rule: interval</code> and <span class="nw"><code>max-rounds</code>.</span> Give <code>max-rounds</code> the number you chose. Leave out <code>block-above</code> and <code>pass-below</code>: they are 2 and 5 points by default, and the numbers here hold only for these two limits. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#run-the-gate-in-github-actions">All settings</a></li>
    <li><b>With your own tests</b> on Linux or macOS, start from the guide for <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example">pytest</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md">Promptfoo</a> or <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md">Inspect AI</a>.</li>
   </ul>
  </div>
 </section>
 <section class="part" id="limits" aria-labelledby="limitsTitle">
- <h2 id="limitsTitle">What this forecast cannot tell you</h2>
+ <h2 id="limitsTitle">Before you rely on this forecast</h2>
  <div>
   <ul>
-   <li><b>How your agent behaves.</b> The forecast has no errors, no tasks with different chances and no bad minute that hits a whole run. Real agents can have all of them.</li>
-   <li><b>What a real drop looks like.</b> Here a drop only adds tasks that get worse. If a real drop also removes tasks that get better, stop is more likely than shown.</li>
-   <li><b>Which answer you get between 2 and 5 points.</b> There, ship and stop are both right. ARCI’s default rule has one limit instead, 10 points unless you change it.</li>
-   <li><b>That a small test will decide.</b> With few tasks and five rounds, expect can’t tell yet most of the time for a <span class="nw">5-point</span> drop. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why</a></li>
-   <li><b>What your CI does with can’t tell yet.</b> The GitHub Action fails on it, as on stop. With <code>allow-inconclusive: true</code> only stop fails, but then a real drop that ends in can’t tell yet gets through. An error always fails, and the forecast leaves errors out.</li>
+   <li><b>Your agent can behave differently.</b> The forecast has no errors, no tasks with different chances and no bad minute that hits a whole run. Real agents can have all of them.</li>
+   <li><b>A real drop can look different.</b> Here a drop only adds tasks that get worse. If a real drop also removes tasks that get better, stop is more likely than shown.</li>
+   <li><b>Between 2 and 5 points, ship and stop are both right.</b> The rule does not tell such a drop from a harmless one. ARCI’s default rule has one limit instead, 10 points unless you change it.</li>
+   <li><b>A small test often cannot decide.</b> With few tasks and five rounds, expect can’t tell yet most of the time for a <span class="nw">5-point</span> drop. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#expect-inconclusive-on-small-suites">Why</a></li>
+   <li><b id="ci">In your CI, can’t tell yet fails too.</b> The GitHub Action goes red, as on stop. With <code>allow-inconclusive: true</code> only stop fails, but then a real drop that ends in can’t tell yet gets through. An error always fails, and the forecast leaves errors out.</li>
   </ul>
  </div>
 </section>
@@ -94,23 +94,23 @@
   <p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/9b4f9a0/plan/exec/v2/study/RESULT-gate-2.md">Gate-2 study</a> collected fresh runs of four hosted models. The drops were planted: a random share of the new version’s passes was turned into fails. All tests are drawn from the same 32 collected rounds.</p>
   <p>The paired test made wrong calls that the rule with two limits did not. It stopped a planted <span class="nw">2-point</span> drop in up to 2.5% of tests. For one provider at 96 tasks it shipped a planted <span class="nw">5-point</span> drop in 0.5%.</p>
   <p>The two rows differ in their tasks and in their size. The study did not run this calculator, and its own forecast check does not show that forecasts are close. It does not give a test size that fits everyone.</p>
-  <p>So the rule with two limits made fewer wrong calls here and stayed undecided more often. Weigh both costs. With about 100 tasks, plan for more tasks or more rounds if a <span class="nw">5-point</span> drop matters. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Full comparison</a></p>
+  <p>So the rule with two limits made fewer wrong calls here and ended in can’t tell yet more often. Weigh both costs. With about 100 tasks, plan for more tasks or more rounds if a <span class="nw">5-point</span> drop matters. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#how-large-a-suite-and-why-this-rule">Full comparison</a></p>
   <p>In an earlier study, on 500 tasks and old records, the rule missed the bar that was set for it. <a href="#evidence">All results, misses included</a></p>
  </div>
 </section>
 <section class="part" id="details" aria-labelledby="detailsTitle">
  <h2 id="detailsTitle">The details</h2>
  <div>
-<details class="disclosure">
+<details class="disclosure" id="more">
 <summary>How the estimates work</summary>
 <h3>Task runs</h3>
 <p id="sums" data-render>{{SUMS}}</p>
-<p>One of these runs is the first run of the old version, which lists the tasks. A task can make several model calls, so task runs are not model calls and not cost.</p>
+<p>A task can make several model calls, so task runs are not model calls and not cost.</p>
 <h3>Stop, ship and can’t tell yet</h3>
 <p>After each round ARCI’s <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/check-change.md#interval-rule">optional rule</a> computes a 95% interval for the average loss. If the whole interval is at or above 2 points, the answer is stop. If it is at or below 5 points, the answer is ship. Stop is checked first. If the last round brings neither, the answer is can’t tell yet.</p>
 <h3>Which maximum we recommend</h3>
 <p>The smallest one on this page that reaches the share you asked for. For a drop of 5 or 10 points it must also ship an unchanged version in at least 95% of the simulated tests, which is 19,000 of 20,000. In the command, that is <code>P(PASS)</code> of at least 0.95 in the table “No change”. When no maximum is enough, the page shows the one with the largest share, and the smaller one of two equals.</p>
-<h3>How exact the shares are</h3>
+<h3 id="uncertainty">How exact the shares are</h3>
 <p id="doubt" data-render>{{DOUBT}}</p>
 <h3>The simulation</h3>
 <p>Every share comes from 20,000 simulated tests, started with the seed 25. The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.8.0/src/arci/plan_change_interval.py">simulator is from v3.8.0</a> and unchanged through 3.16.0. The task pairs and the rounds are independent, all tasks have the same chances, and nothing changes from round to round. To repeat the original estimates, install the version of that time: <code>pip install agent-reliability-ci==3.10.0</code>.</p>

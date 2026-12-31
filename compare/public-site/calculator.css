@@ -30,7 +30,7 @@ main .quick-ask .txt { justify-self: start; min-height: 44px; padding: 10px 0; b
 .plan-says { display: flex; flex-wrap: wrap; gap: 14px clamp(32px, 5vw, 80px); } .plan-says :is(h2, p) { max-width: none; font-size: 18px; font-weight: 500; line-height: 1.5; letter-spacing: 0; word-spacing: 0; }
 .plan-says span { color: #d6e4ea; } .plan-says strong { display: block; font-size: var(--h1); font-weight: 550; line-height: 1.05; letter-spacing: -.045em; white-space: nowrap; } .plan-says strong b { font-weight: inherit; } .plan-says small { margin-left: 4px; font-size: 18px; font-weight: 500; letter-spacing: 0; color: #d6e4ea; }
 .quick-out #result:focus:not(:focus-visible) { outline: 0; }
-.quick-out .plan-why { margin-top: 14px; color: #d6e4ea; }
+.quick-out .plan-why { margin-top: 14px; color: #d6e4ea; } .plan-why a { color: #fff; } #cases + .plan-why { margin-top: 26px; font-size: 16px; }
 #cases { flex: 1; display: grid; align-content: space-evenly; } #cases .quick-row { margin-block: 26px 0; } .which { align-items: start; }
 /* the two limits on a line from 0 to 10 points: where each answer is right, and the drop you chose */
 .two-limits { position: relative; display: grid; gap: 4px; padding-bottom: 24px; font-size: 16px; line-height: 1; color: var(--deep); }
@@ -59,7 +59,9 @@ main .modes button { min-height: 44px; padding: 8px 18px; background: none; } ma
 #plot summary { position: relative; min-height: 60px; padding-block: 10px; font-weight: 600; } #plot summary:hover { background: var(--wash); }
 #plot small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 em { display: block; font-style: normal; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--soft); } .chosen em { color: var(--ink); }
-#plot .chosen { background: var(--wash); } .chosen :is(.cap-name, .cap-share) { font-weight: 700; } .rare { color: var(--stop); }
+#plot .chosen { background: var(--wash); } .chosen :is(.cap-name, .cap-share) { font-weight: 700; } .rare { color: var(--stop); --sign: currentColor; }
+/* a small sign beside every share below 95%, so that the colour is not the only one */
+.rare::before { content: ""; display: inline-block; width: 13px; height: 12px; margin-right: 7px; background: var(--sign); clip-path: polygon(50% 0, 100% 100%, 0 100%); } #plot .rare small:not(.sr) { order: -1; } #plot .rare { color: var(--stop); }
 .cap-bar { position: relative; display: flex; gap: 3px; height: 26px; } .cap-bar::after { content: ""; position: absolute; left: var(--target); inset-block: -6px; border-left: 2px dashed var(--ink); }
 .cap-bar i { border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px var(--rim); } .cap-bar .ship { background: var(--ship); box-shadow: none; } .cap-bar .stop { background: var(--red); box-shadow: none; }
 #plot details > div { padding: 2px 14px 18px 34px; } #plot details p { margin-top: 6px; font-size: 17px; }
@@ -95,13 +97,13 @@ dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog texta
   .quick { grid-template-columns: minmax(0, 1fr); } #inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(24px, 5vw, 44px); } #inputs .txt { align-self: start; margin-top: 32px; }
   .part { grid-template-columns: minmax(0, 1fr); } .part > h2 { max-width: 16em; padding: 0; } .part > div { padding-top: 18px; }
   .cap-head { display: none; } #plot { border-top-color: var(--line); }
-  #plot summary { grid-template-columns: 1fr auto; padding: 14px 12px 14px 34px; row-gap: 6px; } #plot summary::before { top: 22px; } #plot .cap-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; } .cap-same small { text-align: left; }
+  #plot summary { grid-template-columns: 1fr auto; padding: 14px 12px 14px 34px; row-gap: 6px; } #plot summary::before { top: 22px; } #plot .cap-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; } :is(.cap-same, .cap-runs) small { text-align: left; }
   #plot small:not(.sr) { position: static; width: auto; height: auto; clip-path: none; font-size: 16px; font-weight: 500; color: var(--soft); } .cap-bar { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 4px; } #plot :is(.cap-same, .cap-runs) { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; padding: 0; }
   #echo { position: sticky; z-index: 2; bottom: 12px; display: flex; visibility: hidden; align-items: center; gap: 4px; margin-top: 26px; padding: 6px 8px 6px 20px; border: 2px solid #fff; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; } #echo.away { visibility: visible; }
   #echo p { flex: 1; max-width: none; margin: 0; font-size: 16px; line-height: 1.25; } #echo b { white-space: nowrap; } #echo a { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 600; } main { scroll-padding-bottom: 80px; } html { scroll-padding-bottom: 80px; }
 }
 @media (max-width: 699px) {
-  #inputs { grid-template-columns: minmax(0, 1fr); } #inputs .txt { margin-top: 0; } .plan-says { display: block; } .plan-says p { margin-top: 14px; } .plan-says :is(h2, p, small) { font-size: 17px; }
+  #inputs { grid-template-columns: minmax(0, 1fr); } #inputs .txt { margin-top: 0; } .plan-says { display: block; } .plan-says p { margin-top: 14px; } .plan-says :is(h2, p, small) { font-size: 17px; } .plan-says strong { white-space: normal; }
   .plan-steps li { grid-template-columns: minmax(0, 1fr); } .plan-steps li > button { justify-self: start; }
   .quick-end .plan-do { width: 100%; } .reruns p b { width: 100%; } .disclosure > :not(summary) { margin-left: 0; }
   .code { grid-template-columns: minmax(0, 1fr); } .code pre { padding-bottom: 12px; } main .code button { justify-self: start; margin: 0 20px 18px; }
@@ -111,12 +113,14 @@ dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog texta
 }
 @media print {
   .quick-ask .txt, .modes, #chart, #echo, .plan-do, .code button, .plan-steps button { display: none !important; } #dataTable[hidden] { display: block !important; }
-  .quick, .quick-out, .pick span, .reruns i, .reruns div { print-color-adjust: exact; } .part { display: block; margin-top: 24pt; } .code { display: block; background: none; } .quick-out { break-inside: avoid; }
+  .quick, .quick-out, .pick span, .reruns i, .reruns div { print-color-adjust: exact; } .part { display: block; margin-top: 24pt; } .code { display: block; background: none; } .quick-out, h2, .foot { break-inside: avoid; }
 }
 /* With a forced palette the bars keep their colours, and every word takes the reader's own. */
 @media (forced-colors: active) {
   .two-limits, .two-limits ol { color: CanvasText; } .two-limits b { border: 2px solid; padding-block: 3px; } .two-limits hr { background: CanvasText; } .two-limits i { border-color: Canvas; background: CanvasText; forced-color-adjust: none; }
   .pick input:checked + span, main .modes button[aria-pressed=true] { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
-  .cap-bar i, .key span::before, .reruns i { forced-color-adjust: none; } .code { border: 2px solid; } .code pre { border: 0; } #echo { border: 2px solid; }
+  .cap-bar i, .key span::before, .reruns i, .rare::before { forced-color-adjust: none; } .rare { --sign: CanvasText; }
+  /* the middle answer is an empty box with an edge */
+  :is(.cap-bar, .quick-bar) .unclear, .key .unclear::before { background: Canvas; box-shadow: none; border: 2px solid CanvasText; } .code { border: 2px solid; } .code pre { border: 0; } #echo { border: 2px solid; }
   main :is(.btn, .code button, .plan-steps li > button) { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
 }

@@ -37,7 +37,7 @@ const read = plans => plans.map(plan => {
   const name = e => { const copy = e.cloneNode(true), em = copy.querySelector("em"); em?.remove(); return [text(copy), em ? text(em) : ""]; };
   const rows = [...document.querySelectorAll("#plot li")], lines = [...document.querySelectorAll("#outcomes tr")];
   const words = document.querySelector("main").cloneNode(true);
-  words.querySelectorAll("code, pre").forEach(e => e.remove());
+  words.querySelectorAll("code, pre, details:has(#evidence)").forEach(e => e.remove());
   return {
     says:[text(document.querySelector("#result span")), text(get("capValue")), text(get("chanceValue")), text(get("runsMax")), text(get("runsMean"))],
     why:text(get("why")), truth:text(get("ruleTruth")),
@@ -49,7 +49,7 @@ const read = plans => plans.map(plan => {
     bars:rows.map(row => [...row.querySelectorAll(".cap-bar i")].map(e => e.className + " " + parseFloat(e.style.width).toFixed(2)).join()),
     command:text(get("cmd")), phone:text(get("echoText")), query:location.search,
     // The words of the program stand only where the program prints them, in code.
-    program:text(words).match(/\b(PASS|BLOCK|INCONCLUSIVE|ERROR|cap|caps|campaigns?|undefined|NaN|null)\b/g), wide:document.documentElement.scrollWidth
+    program:text(words).match(/\b(PASS|BLOCK|INCONCLUSIVE|ERROR|cap|caps|campaigns?|[Uu]ndecided|undefined|NaN|null)\b/g), wide:document.documentElement.scrollWidth
   };
 });
 
@@ -190,13 +190,13 @@ export async function checkCalculator(page, origin, width) {
   if (width < 600) {
     const bar = () => page.evaluate(() => new Promise(done => setTimeout(() => { const e = document.getElementById("echo"), {top, bottom} = e.getBoundingClientRect(); done([getComputedStyle(e).visibility === "visible" && top > 0 && bottom <= innerHeight, document.activeElement.id || document.activeElement.name]); }, 200)));
     assert.deepEqual(await page.evaluate(async () => {
-      const wrong = [], bar = document.getElementById("echo"), form = document.getElementById("scenario"), answer = document.querySelector(".plan-says");
+      const wrong = [], bar = document.getElementById("echo"), form = document.getElementById("scenario"), answer = document.getElementById("display");
       document.activeElement.blur();
       for (let y = 0; y < bar.offsetTop - innerHeight; y += 260) {
         scrollTo({top:y, behavior:"instant"});
         await new Promise(done => setTimeout(done, 90));
         const {top, bottom} = answer.getBoundingClientRect(), edge = innerHeight - 90, box = bar.getBoundingClientRect();
-        const want = form.getBoundingClientRect().top < edge && (top >= edge || bottom <= 0), seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
+        const want = form.getBoundingClientRect().top < edge && (top >= innerHeight || bottom <= 0), seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
         if (want !== seen) wrong.push([y, want, seen]);
       }
       return wrong;
@@ -211,6 +211,15 @@ export async function checkCalculator(page, origin, width) {
     assert.deepEqual(await bar(), [true, "tasks"]);
   } else assert.equal(await page.evaluate(() => document.getElementById("echo").checkVisibility()), width <= 860);
 
+  // With more room between letters, words and lines, as a reader may set it, the answer still stands in full.
+  assert.deepEqual(await page.evaluate(() => {
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }";
+    const cut = [...document.querySelectorAll(".quick, .quick-out, .plan-says > *, .plan-says strong, #cases, .quick-end, #plot summary")].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map(e => e.className || e.tagName);
+    style.remove();
+    return cut;
+  }), []);
+
   // With a forced dark palette the labels and the buttons take the reader's colours.
   page.media["forced-colors"] = "active";
   await page.emulate({colorScheme:"dark"});
@@ -220,6 +229,8 @@ export async function checkCalculator(page, origin, width) {
     probe.remove();
     return [...[...document.querySelectorAll(".two-limits :is(b, li), .quick-count, .plan-why, .cap-head span")].filter(e => getComputedStyle(e).color !== text), ...[...document.querySelectorAll("main .btn, main .code button")].filter(e => getComputedStyle(e).color !== button)].map(e => e.textContent);
   }), []);
+  // Three answers, three fills, in the bars and in the key
+  assert.deepEqual(await page.evaluate(() => [[".quick-bar i.", ""], [".cap-bar i.", ""], [".key .", "::before"]].map(([part, pseudo]) => new Set(["ship", "stop", "unclear"].map(side => getComputedStyle(document.querySelector(part + side), pseudo || null).backgroundColor)).size)), [3, 3, 3]);
   delete page.media["forced-colors"];
   delete page.media["prefers-color-scheme"];
   await page.emulate();
@@ -237,5 +248,13 @@ export async function checkPlainCalculator(page, origin) {
       ["display", "dataTable", "cmd"].every(id => document.getElementById(id).checkVisibility({visibilityProperty:true})), document.getElementById("inputs").disabled]);
     assert.deepEqual(plain, [live, 0, true, true]);
   } finally { await page.setJavaScriptEnabled(true); }
+  // The same if the script cannot start.
+  const {identifier} = await page.send("Page.addScriptToEvaluateOnNewDocument", {source:"window.URLSearchParams = class { constructor() { throw new Error('planned'); } }; console.error = () => {};"});
+  try {
+    await page.goto(origin + route + "?tasks=200");
+    assert.deepEqual(await page.evaluate(() => [document.documentElement.classList.contains("boot-failed"), document.getElementById("bootFail").checkVisibility(),
+      [...document.querySelectorAll("main button, #cost, #echo")].filter(e => e.checkVisibility({visibilityProperty:true})).length,
+      ["display", "dataTable", "cmd"].every(id => document.getElementById(id).checkVisibility({visibilityProperty:true}))]), [true, true, 0, true]);
+  } finally { await page.send("Page.removeScriptToEvaluateOnNewDocument", {identifier}); }
   console.log("Verified the calculator for " + plans.length + " plans, and without a script.");
 }

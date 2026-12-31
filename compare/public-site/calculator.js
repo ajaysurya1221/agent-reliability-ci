@@ -1,6 +1,6 @@
 // The page of the calculator. calculator-words.js says what each part shows. This file reads the form and the address.
 const root = document.documentElement, quiet = matchMedia("(prefers-reduced-motion: reduce)");
-let rejected = [], watch = null, timers = {}, costTimer, shownSearch = null;
+let rejected = [], timers = {}, costTimer, shownSearch = null;
 
 function say(text) {
   $("announce").textContent = "";
@@ -10,8 +10,6 @@ function render(announce) {
   const plan = readPlan(), cost = costValue();
   for (const [id, html] of Object.entries(parts(plan, cost, money))) $(id).innerHTML = html;
   $("printed").hidden = !printed(plan);
-  watch?.disconnect();
-  for (const part of [form, $("display").querySelector(".plan-says")]) watch?.observe(part);
   const costSaid = costLine(plan, cost);
   resetCopy();
   if (!announce) return;
@@ -171,12 +169,11 @@ const closeRows = except => { for (const row of document.querySelectorAll("#plot
 function boot() {
   $("inputs").disabled = false;
   if ("IntersectionObserver" in window) {
-    // The bar at the bottom of a phone shows the answer while the answer itself is not on the screen.
-    const on = {};
-    watch = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting, boundingClientRect} of entries) on[target === form ? "form" : "answer"] = isIntersecting || target === form && boundingClientRect.top < 0;
-      $("echo").classList.toggle("away", Boolean(on.form && !on.answer));
-    }, {rootMargin:"0px 0px -90px"});
+    // The bar at the bottom of a phone shows the answer while the panel with the answer is off the screen.
+    let asked = false, answered = true;
+    const bar = () => $("echo").classList.toggle("away", asked && !answered);
+    new IntersectionObserver(([{isIntersecting, boundingClientRect}]) => { asked = isIntersecting || boundingClientRect.top < 0; bar(); }, {rootMargin:"0px 0px -90px"}).observe(form);
+    new IntersectionObserver(([{isIntersecting}]) => { answered = isIntersecting; bar(); }).observe($("display"));
   }
   restore();
   form.addEventListener("change", e => {

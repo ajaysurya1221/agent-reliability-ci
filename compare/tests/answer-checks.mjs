@@ -37,7 +37,8 @@ const shown = () => {
     lines: [...document.querySelectorAll("#opLines tbody tr")].map(row => [...row.children].map(cell =>
       [...cell.children].map(part => part.textContent).join("  ") || cell.textContent)),
     ranges: [...document.querySelectorAll("#opChart b")].map(mark => mark.textContent),
-    from: text("opFrom"), sides: text("opSides"), coverage: text("coverage"), heard: !document.querySelector("#opChart b")?.closest("[aria-hidden=true]"),
+    from: text("opFrom"), sides: [...document.querySelectorAll("#opSides > span")].map(line => line.textContent),
+    swap: !!document.querySelector("#opSides button"), coverage: text("coverage"), heard: !document.querySelector("#opChart b")?.closest("[aria-hidden=true]"),
     missing: text("opMissing"), first: !!(panel.compareDocumentPosition(tasks) & Node.DOCUMENT_POSITION_FOLLOWING),
     tasks: tasks.offsetHeight > 0, asks: document.getElementById("opPlan").open, notes: items("opNotes"),
     print: document.getElementById("printout").textContent,
@@ -49,20 +50,27 @@ const capital = text => text[0].toUpperCase() + text.slice(1);
 const worded = text => text.split(/('[^']*')/).map((part, i) => i % 2 ? part : part.replaceAll("OLD", "Old").replaceAll("NEW", "New")
   .replace(/(^|[ (])-(?=\d)/g, "$1−").replace(/annot tell( yet)?/g, "an’t tell yet").replaceAll("tell yet either", "tell either")).join("");
 
-function matches(found, {document}, name) {
-  const {sentences} = document;
+// The command names its options. For files on this page, the answer names the field that does the same.
+const fields = text => worded(text).replace("with --runs", "in the field “Runs per test”").replace("with --plan", "with the list “Planned tests”")
+  .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if");
+
+function matches(found, {document, files}, name) {
+  const {sentences} = document, told = files ? fields : worded;
   assert(found.visible && found.first, name + ": the answer should lead");
-  assert.equal(found.answer, capital(worded(sentences.answer.replace("Answer: ", ""))), name);
+  assert.equal(found.answer, capital(told(sentences.answer.replace("Answer: ", ""))), name);
+  assert(!files || !/ --[a-z]/.test([found.answer, ...found.next].join(" ")), name + ": this page has no options");
   assert.equal(found.second, worded(sentences.second || ""), name);
-  assert.deepEqual([found.grade, found.next, found.limits], [worded(sentences.headline), sentences.next.map(worded), sentences.limits.map(worded)], name);
+  assert.deepEqual([found.grade, found.next, found.limits], [worded(sentences.headline), sentences.next.map(told), sentences.limits.map(worded)], name);
   assert.deepEqual(found.lines, document.lines.map(line => [line.label, ...line.shown.map(worded)]), name);
   const said = [sentences.answer, sentences.second].flatMap(text => [...(text || "").matchAll(/[-+]?[\d.]+ to [-+]?[\d.]+(?= \(95%\))/g)].map(match => match[0]));
   for (const range of said) assert(found.ranges.includes(worded(range)), `${name}: the chart should show ${range}`);
   for (const {test} of document.missing.slice(0, 50)) assert(found.missing.includes(test), `${name}: ${test} should be listed`);
   assert.deepEqual(found.notes.slice(0, sentences.notes.length + sentences.remarks.length), [...sentences.notes, ...sentences.remarks].map(worded), name);
-  // One file can hold both sides. Then the page says which is which, as the command does.
-  assert.equal(found.sides, [["Old", document.old.name], ["New", document.new.name]].filter(([, side]) => side !== null)
-    .map(([label, side]) => `${label} is ${side}`).join(", ") + (document.old.name ?? document.new.name ? "." : ""), name);
+  // Mixed up files turn the answer around, so their names stand beside it. One file can hold both sides, which have names too.
+  assert.deepEqual(found.sides, [["Old", document.old.name], ["New", document.new.name]].map(([label, side], i) =>
+    [label, [side, files?.length === 2 ? files[i].name : null].filter(part => part !== null).join(" in ")])
+    .filter(([, known]) => known).map(([label, known]) => `${label}: ${known}`), name);
+  assert.equal(found.swap, !!files, name);
   assert(found.heard, name + ": a screen reader should reach the ranges");
   if (!found.from) assert(found.print.includes(worded(sentences.headline)), name + ": the printed report should hold the answer");
   if (document.missing.length) assert(!found.print.includes("→"), name + ": the report compares rates of different tests");
@@ -96,7 +104,8 @@ export async function checkAnswer(page) {
   assert((await state()).visible, "Plan and back must keep the answer");
 
   // What the command asks, the dialog asks.
-  assert.match(await open(vector("two grades, no choice").files), /choose one with --grade/);
+  assert.equal(await open(vector("two grades, no choice").files), "Old version: the file holds outcome and score. Choose one below.");
+  assert(await page.evaluate(() => document.getElementById("importError").classList.contains("choice")), "A question is not an error");
   assert.equal(await page.evaluate(() => document.activeElement.id), "askGrade");
   assert.equal(await open(null, {askGrade: "score"}), "");
   matches(await state(), vector("two grades, the score"), "the chosen grade");
@@ -108,6 +117,29 @@ export async function checkAnswer(page) {
   assert.match(await open(null, {askOld: "with_skill"}), /^New version: /);
   assert.equal(await open(null, {askNew: "with_skill"}), "");
   matches(await state(), vector("two benchmarks"), "sides of two files");
+
+  // Swap exchanges the files, and with them the answer and all that was chosen.
+  const swapped = () => page.evaluate(() => { document.querySelector("#opSides button").click(); return document.activeElement.id; });
+  await open([{name: "after.jsonl", text: vector("better").files[1].text}, {name: "before.jsonl", text: vector("better").files[0].text}]);
+  const wrongWay = await state();
+  assert(wrongWay.answer.startsWith("Worse on these 100 tests.") && wrongWay.sides.join() === "Old: after.jsonl,New: before.jsonl", wrongWay.answer);
+  assert.equal(await swapped(), "opinion", "A screen reader should hear the new answer");
+  const rightWay = await state();
+  assert(rightWay.sides.join() === "Old: before.jsonl,New: after.jsonl" && rightWay.answer.startsWith("Better on these 100 tests."), rightWay.answer);
+  assert.equal(rightWay.tasks, wrongWay.tasks, "The tasks follow the answer");
+  await swapped();
+  assert.deepEqual(await state(), wrongWay, "Twice is once");
+  await open(vector("skill-creator, unknown sides").files);
+  await open(null, {askOld: "mpx", askNew: "plain"});
+  await swapped();
+  assert.deepEqual((await state()).sides, ["Old: plain", "New: mpx"]);
+
+  // A table that was saved as .txt opens. Another kind of file is refused with a reason.
+  assert.equal(await open(vector("better").files.map(file => ({...file, name: file.name.replace("jsonl", "txt")}))), "");
+  assert.deepEqual([(await state()).answer, (await state()).sides], [rightWay.answer, ["Old: old.txt", "New: new.txt"]]);
+  assert.equal(await open([{name: "notes.txt", text: "Dear team"}, {name: "new.txt", text: "Hello"}]),
+    "“notes.txt” is not a kind of file that this page reads. Choose a .jsonl, .csv or .json file.");
+  assert(await page.evaluate(() => !document.getElementById("importError").classList.contains("choice")), "This one is an error");
 
   // Uneven runs name no winner until the plan is stated.
   await open(vector("uneven runs").files);
@@ -128,8 +160,8 @@ export async function checkAnswer(page) {
   assert.deepEqual(await page.evaluate(() => [document.getElementById("opRuns").value, document.getElementById("opTests").files.length]), ["", 0]);
   // A grade that the next file refuses stays in sight and can be changed.
   const row = more => [{name: "a.jsonl", text: JSON.stringify({task_id: "t", outcome: "pass", ...more})}, {name: "b.jsonl", text: '{"task_id":"t","outcome":"fail"}'}];
-  assert.match(await open(row({score: 1})), /choose one with --grade/);
-  assert.match(await open(null, {askGrade: "score"}), /^New version: --grade score/);
+  assert.equal(await open(row({score: 1})), "Old version: the file holds outcome and score. Choose one below.");
+  assert.equal(await open(null, {askGrade: "score"}), "New version: the file holds no such grade. Choose the other one below.");
   assert(await page.evaluate(() => document.getElementById("askGrade").checkVisibility()));
   assert.equal(await open(null, {askGrade: "pass"}), "");
 
@@ -148,11 +180,11 @@ export async function checkAnswer(page) {
   assert.equal(await plan(planned.options.plan), "");
   matches(await state(), planned, "planned tests");
   await open(wrong.files);
-  assert.match(await plan(wrong.files[1]), /^--plan is one of the two results/);
+  assert.match(await plan(wrong.files[1]), /^The list is one of the two results/);
   const marked = wrong.files.map(file => ({...file, text: "\uFEFF" + file.text}));
   await open(marked);
-  assert.match(await plan(marked[1]), /^--plan is one of the two results/, "a byte order mark hides nothing");
-  assert.match(await plan(wrong.files[1]), /^--plan is one of the two results/, "nor does leaving it out");
+  assert.match(await plan(marked[1]), /^The list is one of the two results/, "a byte order mark hides nothing");
+  assert.match(await plan(wrong.files[1]), /^The list is one of the two results/, "nor does leaving it out");
   // Tests that are in neither file still count, in the answer and in the view of single tasks.
   const eight = vector("luck with a gap").files.map(file => ({...file, text: file.text.replaceAll('"error"', '"fail"')}));
   await open(eight);

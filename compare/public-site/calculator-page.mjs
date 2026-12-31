@@ -9,7 +9,9 @@ import {version} from "../build.mjs";
 
 export const route = "/plan/calculator/";
 const title = "How many runs do I need to catch a drop? | ARCI";
-const description = "How many eval runs does your AI agent need? Estimate the sample size that catches a drop in pass rate, and how often CI goes red when nothing changed.";
+const description = "How many eval runs does your AI agent need? Estimate the sample size that catches a drop in pass rate, and how often an unchanged version ships.";
+// A control that would do nothing is hidden, and the five maximums also stand in a table.
+const plain = (start = "") => [...["[data-copy]", "[data-apply]", ".modes", ".cost", "#restorePlan", "#echo"].map(part => `${start}${part} { display: none !important; }`), `${start}#dataTable[hidden] { display: block !important; }`].join(" ");
 const SEAM = "// Everything below is page code.";
 
 // The arithmetic of the pinned page and the words of this one, without a browser
@@ -60,8 +62,8 @@ export function calculatorPage(source) {
     .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">');
   return `${head}<style>
-${theme}${read("prose.css")}${read("quick-plan.css")}${read("calculator.css")}</style>
-<noscript><style>[data-copy], [data-apply], .modes, .cost, #restorePlan, #echo { display: none !important; } #dataTable[hidden] { display: block !important; }</style></noscript>
+${theme}${read("prose.css")}${read("quick-plan.css")}${read("calculator.css")}${plain(".boot-failed ")}</style>
+<noscript><style>${plain()}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
