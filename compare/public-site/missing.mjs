@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {gunzipSync} from "node:zlib";
 import {footer, github, header, maintainer, origin, read, theme} from "./shell.mjs";
+import {code} from "./copy.mjs";
 
 export const route = "/research/missing-grades/";
 export const headline = "Missing grades could undo 1 in 9 clear Terminal-Bench wins";
@@ -254,7 +255,7 @@ ${header(route)}
 <main id="main">
 <div class="band">
 <div>
-<p class="kind"><a href="/research/">Research</a> · Published ${day}</p>
+<p class="kind"><a href="/research/">Research</a>, published ${day}</p>
 <h1>${headline}</h1>
 <p>Terminal-Bench is a public test for AI agents. We compared ${saved.submissions} submissions to version 2.0 with each other, ${n(saved.pairs)} pairs in all. Just 2.3% of the runs we counted hit an error and have no grade. Leave those runs out, and ${n(saved["ignored, settled"])} pairs have a clear winner. In <strong>${undone} of them</strong>, the missing grades could undo the win: the lead would no longer be clear. In ${saved["undone, other side could be ahead"]} of those, the other side could even be ahead.</p>
 <p>The gaps are uneven. Three submissions hold almost half of them. Without those three, it is 1&nbsp;in&nbsp;15. With <a href="#leaderboard">the leaderboard’s own rule</a> for such runs, it is 1&nbsp;in&nbsp;14. With both, it is 1&nbsp;in&nbsp;33.</p>
@@ -269,8 +270,9 @@ ${key(saved)}
 <section class="detail" id="example">
 <div><h2>How can a gap make a winner?</h2></div>
 <div><p>Take two of the submissions. Each passed ${first.passes} of the ${n(tests * RUNS)} runs that we counted.</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Submission</th><th scope="col">Passed</th><th scope="col">Failed</th><th scope="col">No grade</th><th scope="col">Pass rate without the gaps</th></tr></thead>
+<div class="scroll" role="region" aria-label="Two submissions" tabindex="0"><table>
+<caption>The pass rate leaves out the runs without a grade</caption>
+<thead><tr><th scope="col">Submission</th><th scope="col">Passed</th><th scope="col">Failed</th><th scope="col">No grade</th><th scope="col">Pass rate</th></tr></thead>
 <tbody>${line(first, rates[0])}${line(second, rates[1])}</tbody></table></div>
 <p>Leave out the runs without a grade, and the second one is the clear winner, ${(100 * ignored.worst).toFixed(1)} points ahead. With luck included, that is ${points(ignored.low)} to ${points(ignored.high)} (the 95% range), all above zero. But nobody knows how its ${second.missing} missing runs would have gone. Depending on the gaps on both sides, it is anywhere from ${Math.abs(100 * both.worst).toFixed(1)} points behind to ${(100 * both.best).toFixed(1)} ahead. With luck included, it is ${points(both.low)} to ${points(both.high)}. That is no clear win.</p>
 <p>We chose this pair because it is easy to follow. It is an extreme one: the second submission has the most gaps of all ${saved.submissions}. The pass rate is the average over the ${tests} tests, so it is not simply ${second.passes} of ${second.passes + second.fails}.</p>
@@ -278,14 +280,14 @@ ${key(saved)}
 <section class="detail" id="uneven">
 <div><h2>Is it 1 in 9 everywhere?</h2></div>
 <div><p>No. Three submissions each lack more than a tenth of their grades. Together they hold ${saved["over a tenth missing, runs without a grade"]} of the ${total} gaps, and each of them is in 63 pairs. Without them, fewer wins could be undone, and in none of those could the other side be ahead.</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Submissions compared</th><th scope="col">Pairs</th><th scope="col">Clear wins</th><th scope="col">Could be undone</th></tr></thead>
+<div class="scroll" role="region" aria-label="Clear wins that could be undone" tabindex="0"><table>
+<thead><tr><th scope="col">Submissions</th><th scope="col">Pairs</th><th scope="col">Clear wins</th><th scope="col">Could be undone</th></tr></thead>
 <tbody>${row("All " + saved.submissions, saved.pairs, saved["ignored, settled"], undone)}${row("Without those three", saved["without the over a tenth, pairs"], saved["without the over a tenth, settled"], saved["without the over a tenth, could be undone"])}${row("At most " + FEW + " of " + tests * RUNS + " grades missing on each side", saved["at most 10 missing each, pairs"], saved["at most 10 missing each, settled"], saved["at most 10 missing each, could be undone"])}</tbody></table></div>
 </div></section>
 <section class="detail" id="crashed-runs">
 <div><h2>Should a crashed run count as a fail?</h2></div>
 <div><p>It depends on the cause. If the agent did not finish the task, count a fail. If the grader broke or a service was down, nobody knows the result. If you cannot tell which it was, show the score both ways. Keep a grade that the grader gave, even after a timeout. But look at the zeros: some programs write one when a run crashes. And choose the rule before you see the scores.</p>
-<p>Here, counting every gap as a fail keeps the winner in ${same} of the ${undone} pairs. The other ${undone - same} become “cannot tell”. However we fill the gaps, the other side never becomes the clear winner.</p>
+<p>Here, counting every gap as a fail keeps the winner in ${same} of the ${undone} pairs. The other ${undone - same} become “can’t tell yet”. However we fill the gaps, the other side never becomes the clear winner.</p>
 <h3>The error recorded for each of the ${total} gaps</h3>
 <div class="bars causes" role="group" aria-label="Recorded errors of the ${total} runs without a grade">
 ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>${label}</b><span><i style="width:${(100 * count / total).toFixed(1)}%"></i></span><strong>${count}</strong></div>`).join("\n")}</div>
@@ -296,9 +298,9 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 <div><p>It leaves most of these runs out. <a href="${rule}">The rule is in the public code of its website</a>. After an agent timeout, a grader timeout and three other errors, a run without a grade counts as a fail. After any other error, the run does not count at all. Of the ${total} gaps here, that makes ${total - left} fails and leaves out ${left}.</p>
 <p>With this rule, we count ${n(saved["website's rule, settled"])} pairs with a clear winner. The runs it leaves out could undo ${saved["website's rule, could be undone"]} of them, 1&nbsp;in&nbsp;14, again each pair on its own. If we also leave out the three submissions with the most gaps, it is ${saved["website's rule without the over a tenth, could be undone"]} of ${n(saved["website's rule without the over a tenth, settled"])}, 1&nbsp;in&nbsp;33. The pairs and what we call a clear win are ours, not the leaderboard’s.</p>
 <p>The rule can decide who is ahead. On <a href="${shown}">the leaderboard of 16 July 2026</a>, the two submissions above have ${percent(board[0].listed)} and ${percent(board[1].listed)}. The rule counts ${board[0].counted} of the ${board[0].runs} runs of the first one, and ${board[1].counted} of all ${board[1].runs} runs of the second one. With every gap as a fail, all these runs give ${percent(board[0].fails)} and ${percent(board[1].fails)}, and the first one is slightly ahead. The rule can be fair here: in all ${board[1].gaps} ungraded runs of the second one, no start of the agent is recorded. But the table does not show how many runs were left out.</p>
-<h3>How we checked the rule</h3>
+<details><summary>How we checked the rule</summary>
 <p>We used the rule to compute a score for each of the ${saved["website, submissions"]} submissions in the public data, from all its runs. Then we looked for that score on the leaderboard. ${saved["website, shown score rebuilt"]} submissions fit a row exactly: the score and the standard error are the same. (For ${saved["website, of these, no standard error"]} of them, neither side has a standard error.) For ${saved["website, missing as a fail gives another score"]} submissions, the score changes if every gap counts as a fail instead. With the rule, ${saved["website, of these, shown score rebuilt"]} of these fit a row. With every gap as a fail, none does.</p>
-<p>The other ${saved["website, submissions"] - saved["website, shown score rebuilt"]} submissions fit no row. Two rows fit the runs of two submissions taken together, as <a href="${mixed}">someone else had found</a>.</p>
+<p>The other ${saved["website, submissions"] - saved["website, shown score rebuilt"]} submissions fit no row. Two rows fit the runs of two submissions taken together, as <a href="${mixed}">someone else had found</a>.</p></details>
 <p>Version 2.0 is old, and <a href="${closed}">its submissions are closed</a>. For the current version, <a href="${today}">the guide for submissions</a> says that a run with an error counts as zero and is not left out.</p>
 </div></section>
 <section class="detail" id="method">
@@ -314,10 +316,10 @@ ${[...causes, ["Other errors", total - named]].map(([label, count]) => `<div><b>
 </ul></div></section>
 <section class="detail" id="your-results">
 <div><h2>Check your own results</h2></div>
-<div><p>Put the number of runs without a grade next to every score. If there are any, try them both ways before you name a winner. <code>arci compare</code> does that for two result files, or for two job folders from Harbor, the program that runs Terminal-Bench:</p>
-<pre><code>pip install agent-reliability-ci
-arci compare old.jsonl new.jsonl
-arci compare jobs/old jobs/new</code></pre>
+<div><p>Put the number of runs without a grade next to every score. If there are any, try them both ways before you name a winner. <code>arci compare</code> does that for two result files:</p>
+${code("pip install agent-reliability-ci\narci compare old.jsonl new.jsonl")}
+<p>It also takes two job folders from Harbor, the program that runs Terminal-Bench:</p>
+${code("arci compare jobs/old jobs/new")}
 <p>You can also <a href="/compare/">open two result files in your browser</a>. They stay on your computer.</p>
 <p>Did you try it on your own results? <a href="${github}/discussions/new?category=general">Tell us in one sentence what it said</a>. Leave out anything private.</p>
 <p>ARCI’s care has a price: it misses more real gains. In 1,000 made-up comparisons with 60 graded tests and a true gain of 20 points, it named the winner ${price[0]} times, a simple script ${price[1]} times.</p>
@@ -336,8 +338,7 @@ arci compare jobs/old jobs/new</code></pre>
 <section class="detail" id="data">
 <div><h2>Count it again, or cite it</h2></div>
 <div><p>The grades come from the <a href="${dataset}">public Terminal-Bench 2.0 leaderboard</a> (Apache-2.0). Two programs count the pairs separately, one in Python and one in JavaScript, and this page is only built when they agree on every pair in the table and on the totals for the leaderboard’s rule. To run the first one, clone <a href="${github}">the repository</a>, install it with <code>pip install .</code> and run:</p>
-<pre class="wrap"><code>python -B research/compare-check/page.py count
-git diff --stat</code></pre>
+${code("python -B research/compare-check/page.py count\ngit diff --stat")}
 <p>If git prints nothing, you got the same counts. <a href="${github}/blob/main/docs/results/compare-check.md#real-results-public-terminal-bench-submissions">The full report</a> also shows where <code>arci compare</code> fails.</p>
 <p>ARCI (2026). <cite>${headline}</cite>. Maintained by ${maintainer.name}. <a href="citation.bib" download>Download BibTeX</a></p>
 <p>AI agents did the analysis and wrote the code and the text. No independent person has checked it yet. Found a mistake? <a href="${github}/issues">Tell us on GitHub</a>.</p>

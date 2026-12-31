@@ -74,7 +74,15 @@ for (const [name,sha] of Object.entries(sources.files)) {
 }
 assert.equal(assets.get(study+"recount.py").bytes.toString(),
   readFileSync(new URL("../fixture/recount.py",import.meta.url),"utf8").replaceAll("\r\n","\n"));
-assert.doesNotMatch(html.get(study).toString(), /<script(?! type="application\/ld\+json")/);
+// These pages have one script, for their Copy buttons. The policy of the page names exactly this one.
+const copyScript = readFileSync(new URL("copy.js", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+for (const path of [study, paired, deepEval, missing, "/guides/ai-agent-regression-testing/", "/security/"]) {
+  const page = html.get(path).toString("utf8");
+  const scripts = [...page.matchAll(/<script(?! type="application\/ld\+json">)[^>]*>([\s\S]*?)<\/script>/g)].map(([, text]) => text);
+  assert.deepEqual(scripts, [copyScript], path);
+  assert.deepEqual(page.match(/script-src [^;]*;/g), ["script-src 'sha256-" + createHash("sha256").update(copyScript).digest("base64") + "';"], path);
+}
+assert.doesNotMatch(html.get("/guides/llm-switching-costs/").toString(), /<script(?! type="application\/ld\+json")/);
 assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\n/).filter(Boolean),
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
@@ -102,13 +110,11 @@ for (const [, url, day] of dated) {
 // Keep the two downloads byte-for-byte reproducible. The excerpt in the
 // guide deliberately shortens names and selects just two of the four tasks.
 const sample = promptfooFixture();
-assert.doesNotMatch(html.get(paired).toString(), /<script(?! type="application\/ld\+json")/);
 for (const [name, text] of [["old.jsonl",sample.old],["new.jsonl",sample.next]]) {
   assert.equal(assets.get(paired + name).bytes.toString(), text);
 }
 // The public example must be usable without running scripts, a judge or DeepEval.
 const example = html.get(deepEval).toString("utf8");
-assert.doesNotMatch(example, /<script(?! type="application\/ld\+json")/);
 for (const arm of ["baseline","candidate"]) {
   const fixture = new URL("../../tests/unit/integrations/real/deepeval/e2e-r1-" + arm + ".xml",import.meta.url);
   assert.equal(assets.get(deepEval + arm + ".xml").bytes.toString(),readFileSync(fixture,"utf8").replaceAll("\r\n","\n"));
@@ -166,7 +172,7 @@ async function checkPairedGuide(page) {
     }
     if (id === "excerpt") {
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#excerpt pre")]
-        .map(pre => [pre.previousElementSibling.textContent,pre.innerText.trim().split("\n").length])),
+        .map(pre => [pre.closest(".code").previousElementSibling.textContent,pre.innerText.trim().split("\n").length])),
       [["Old version · excerpt-old.jsonl",6],["New version · excerpt-new.jsonl",6]]);
     }
     await page.key("Space");
@@ -228,6 +234,16 @@ async function checkAudit(page) {
   assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
     document.activeElement.getAttribute("aria-pressed")==="true" &&
     document.activeElement.getAttribute("aria-label").replace(/^\S+ \S+ · /, "")===document.querySelector("#taskReadout").textContent));
+  // The reader sees the details without scrolling. The focus and the selection have different signs.
+  assert.deepEqual(await page.evaluate(() => {
+    const [other, tile] = document.querySelectorAll("[data-task]"), look = e => getComputedStyle(e);
+    const line = document.getElementById("taskReadout").getBoundingClientRect(), ring = look(tile).outlineStyle;
+    const shapes = [look(tile).borderRadius !== look(other).borderRadius, look(tile.firstElementChild).borderRadius !== look(other.firstElementChild).borderRadius];
+    tile.blur();
+    const after = look(tile).outlineStyle, kept = look(tile).borderRadius !== look(other).borderRadius;
+    tile.focus();
+    return [line.top >= tile.getBoundingClientRect().bottom, line.bottom <= innerHeight + 1, ring, after, ...shapes, kept];
+  }), [true, true, "solid", "none", true, true, true]);
   await set("taskFilter","errors");
   assert.equal(await count(),0);
   // Also exercise the historical paper pair without making it the opening view.
@@ -262,7 +278,7 @@ async function checkAudit(page) {
     [r.cells[1].textContent.trim(),r.cells[2].textContent])),results.structure.errors_by_round.map((n,j) =>
       [String(n),(100*results.structure.mean_graded_rates[j]).toFixed(1)+"%"]));
   await set("budget","1");
-  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/INCONCLUSIVE\s+through round 1/);
+  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/Can’t tell yet\s+through round 1/);
   await set("budget","5");
   await set("direction","reverse");
   await set("split","interleaved");
@@ -582,10 +598,45 @@ async function checkKeptWork(page, origin) {
   console.log("Verified that choices, addresses and prints stay with their view.");
 }
 
+// Every box that scrolls can be reached with the keyboard and has a name. Every Copy button takes the whole text of its box.
+async function checkBoxes(page, route) {
+  const {lost, boxes} = await page.evaluate(async () => {
+    const closed = [...document.querySelectorAll("main details:not([open])")];
+    for (const d of closed) d.open = true;
+    const scrolls = e => /auto|scroll/.test(getComputedStyle(e).overflow) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+    const lost = [...document.querySelectorAll("main *")].filter(e => scrolls(e) && !(e.tabIndex === 0 && (e.tagName === "PRE" || e.getAttribute("aria-label"))))
+      .map(e => e.outerHTML.slice(0, 90));
+    const boxes = [], taken = [];
+    for (const refuse of [false, true]) {
+      Object.defineProperty(navigator, "clipboard", {configurable:true,
+        value:{writeText:text => refuse ? Promise.reject(new Error("refused")) : Promise.resolve(void taken.push(text))}});
+      for (const button of document.querySelectorAll(".code button")) {
+        const text = button.parentNode.querySelector("pre").textContent, size = button.getBoundingClientRect();
+        button.click();
+        await new Promise(done => setTimeout(done));
+        boxes.push(size.height >= 44 && text.length > 0 && !/^\s|\s$/.test(text) &&
+          (refuse ? String(getSelection()).trim() === text && button.textContent === "Press Ctrl or ⌘ and C" : taken.at(-1) === text && button.textContent === "Copied"));
+      }
+    }
+    delete navigator.clipboard;
+    getSelection().removeAllRanges();
+    for (const d of closed) d.open = false;
+    return {lost, boxes};
+  });
+  assert.deepEqual(lost, [], route);
+  const number = {[lab]:1, [audit]:1, [missing]:3, [study]:2, [paired]:3, [deepEval]:2, "/guides/ai-agent-regression-testing/":4}[route] ?? 0;
+  assert.deepEqual(boxes, Array(2 * number).fill(true), route);
+}
+
 async function recorded(page, origin) {
   const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
     document.getElementById(id).textContent));
-  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  assert.deepEqual(await state(), ["11","Stop","57.37","0.00351","66"]);
+  // A finger can pick one round: on a phone the slider takes the whole line.
+  assert(await page.evaluate(() => {
+    const slider = document.getElementById("round");
+    return innerWidth >= 700 || slider.offsetWidth === slider.parentNode.clientWidth && slider.offsetHeight >= 44;
+  }));
   assert(await page.evaluate(() => {
     const gif = document.querySelector('a[download][href="plugin-run.gif"]');
     return !!gif && !performance.getEntriesByName(gif.href).length;
@@ -630,28 +681,28 @@ async function recorded(page, origin) {
     ["Play","11",false,"polite"], ["Play","20",false,"polite"]
   ]);
   await page.click("#prev");
-  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  assert.deepEqual(await state(), ["10","Keep testing","35.98","0.00559","60"]);
   await page.evaluate(() => document.getElementById("next").focus());
   await page.key("Enter");
   assert(await page.evaluate(() => document.activeElement.id === "round" &&
-    document.activeElement.getAttribute("aria-valuetext").includes("BLOCK score 57.37, PASS score 0.00351")));
+    document.activeElement.getAttribute("aria-valuetext").includes("Stop score 57.37, ship score 0.00351")));
   await page.click('[data-run="1"]');
-  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
+  assert.deepEqual(await state(), ["20","Can’t tell yet","0.0426","33.55","120"]);
   assert.equal(await page.evaluate(() => location.search), "?run=v1-v2&round=20");
   await page.evaluate(() => {
     const slider = document.getElementById("round");
     slider.value = "1";
     slider.dispatchEvent(new Event("input"));
   });
-  assert.deepEqual(await state(), ["1","CONTINUE","0.81","1.28","6"]);
+  assert.deepEqual(await state(), ["1","Keep testing","0.81","1.28","6"]);
   await page.goto(origin + lab + "?run=v1-v3&round=9");
-  assert.deepEqual(await state(), ["9","CONTINUE","22.72","0.00891","54"]);
+  assert.deepEqual(await state(), ["9","Keep testing","22.72","0.00891","54"]);
   await page.goto(origin + lab + "?run=v1-v3&round=10");
-  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  assert.deepEqual(await state(), ["10","Keep testing","35.98","0.00559","60"]);
   await page.goto(origin + lab + "?run=v1-v2&round=20");
-  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
+  assert.deepEqual(await state(), ["20","Can’t tell yet","0.0426","33.55","120"]);
   await page.goto(origin + lab + "?run=missing&round=22");
-  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  assert.deepEqual(await state(), ["11","Stop","57.37","0.00351","66"]);
 }
 
 async function explore(page) {
@@ -669,6 +720,16 @@ async function explore(page) {
   assert.equal(await page.evaluate(() => document.querySelector("#laws tbody tr:not([hidden]) td").textContent), "22.340");
   await page.click("#reset");
   assert.deepEqual(await counts(), [24, 24]);
+  // Far down in a long table, the names of the columns are still there.
+  for (const id of ["laws", "diagnostic"]) assert(await page.evaluate(id => {
+    const table = document.getElementById(id), row = table.tBodies[0].rows[16];
+    row.scrollIntoView({block:"center", behavior:"instant"});
+    const {top} = row.getBoundingClientRect(), box = table.closest(".scroll"), edge = Math.max(0, box.scrollHeight > box.clientHeight + 1 ? box.getBoundingClientRect().top : 0);
+    return [...table.tHead.querySelectorAll("th")].every(th => {
+      const head = th.getBoundingClientRect();
+      return head.top >= edge - 1 && head.bottom <= Math.min(top, edge + 130);
+    });
+  }, id), id);
 }
 
 let oldRedirect = false; // until December 2026 /compare/ answered with a permanent redirect to /
@@ -824,6 +885,8 @@ try {
         await checkOrder(page, width);
         await check(route, width);
       }
+      if ([lab, audit, missing, study, evidence].includes(route) || route.startsWith("/guides/")) await checkBoxes(page, route);
+      if (route === missing) assert(await page.evaluate(() => [...document.querySelectorAll(".scroll")].every(box => box.scrollWidth <= box.clientWidth)), "The tables fit at " + width);
       direct.set(route, await metadata(page));
       if (route === tool || route === evidence) {
         if (route === tool) await compare(page,visited);

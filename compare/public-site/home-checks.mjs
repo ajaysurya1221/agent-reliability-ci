@@ -374,8 +374,8 @@ export async function checkStatic(page, origin, audit, lab, order) {
     for (const [route, patterns, target] of [
       ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
       ["/compare/", [/Is the new version really better\?/, /reads your files with JavaScript/], lab],
-      [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"],
-      [order, [/looks 37 points worse/, /after round 4\. That is wrong/, /both sides are the same version/], order + "draws.json"]
+      [lab, [/57\.37/, /Round 11 of 20 Stop The edit showed evidence of a drop beyond 10 points/, /ARCI said “can’t tell yet”/], audit], [audit, [/2,556/], audit + "paper.pdf"],
+      [order, [/looks 11 points worse/, /after round 35\. That is right/, /both sides are the same version/], order + "draws.json"]
     ]) {
       await page.goto(origin + route);
       const {nodes} = await page.send("Accessibility.getFullAXTree");
@@ -386,10 +386,10 @@ export async function checkStatic(page, origin, audit, lab, order) {
       assert(links.includes(origin + target), "Missing static link to " + target + " on " + route);
     }
     // The choice under the bars is plain HTML and CSS. Only the later draws need a script.
-    await page.click("label:has(#chance)");
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".says .drawn p, #big, #again, .says .fixed")]
+    await page.click("label:has(#always)");
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".says .fixed > p, .says .fixed > strong, .says .drawn > p")]
       .filter(e => e.checkVisibility({visibilityProperty:true})).map(e => e.textContent).slice(0, 5)),
-    ["The new version looks 11 points worse.", "It ran second in 26 of 40 rounds.", "Random Launch Order knows this and says", "Ship", "after round 35. That is right."]);
+    ["The new version looks 37 points worse.", "It ran second in all 40 rounds.", "ARCI’s default rule says", "Stop", "after round 4. That is wrong."]);
     assert(await page.evaluate(() => !document.getElementById("again").checkVisibility()));
   } finally {
     await page.setJavaScriptEnabled(true);

@@ -1,4 +1,5 @@
 // The page for the questions that a security team asks first, and the file for people who find a problem.
+import {code, withCopy} from "./copy.mjs";
 import {footer, github, hash, header, origin, read, theme} from "./shell.mjs";
 import {version} from "../build.mjs";
 
@@ -8,7 +9,7 @@ const description = "ARCI runs on your computer, has no telemetry and needs no a
 const report = github + "/security/advisories/new", policy = github + "/blob/main/SECURITY.md";
 const wheel = `agent_reliability_ci-${version}-py3-none-any.whl`;
 
-export const securityPage = () => `<!doctype html>
+export const securityPage = () => withCopy(`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,10 +43,10 @@ ${header(route)}
 <p>The site is delivered by Cloudflare, which handles your requests as every web host does.</p>
 <h2>How do I check a release?</h2>
 <p>GitHub builds each file on PyPI from the public code. The file carries a signed note that names the project it came from. You can check that note yourself:</p>
-<pre class="wrap"><code>pip install pypi-attestations
+${code(`pip install pypi-attestations
 pypi-attestations verify pypi \\
   --repository ${github} \\
-  pypi:${wheel}</code></pre>
+  pypi:${wheel}`)}
 <p>It prints <code>OK</code> and the name of the file. The <a href="${github}/releases">release notes</a> also list the SHA-256 checksums. ARCI needs two packages, pydantic and PyYAML, and what they bring with them.</p>
 <h2>Is ARCI a sandbox?</h2>
 <p>No. It runs your commands with your own rights, like any test runner. Do not use it to try out code that you do not trust.</p>
@@ -54,7 +55,7 @@ pypi-attestations verify pypi \\
 </article></main>
 ${footer(route)}
 </body></html>
-`;
+`);
 
 // RFC 9116. Renew the last day once a year.
 export const securityText = `Contact: ${report}

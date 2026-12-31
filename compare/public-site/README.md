@@ -22,10 +22,11 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | Home page `/` | [home/](home/) |
 | Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
-| Research and the audit | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles |
+| Research, the audit and the missing grades | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles, [missing.mjs](missing.mjs) |
 | Random Launch Order | [launch-order/](launch-order/) |
 | Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
-| Simulation study | [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
+| Simulation study | [low-disagreement.mjs](low-disagreement.mjs) and [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
+| Code boxes and their Copy button | [copy.mjs](copy.mjs), [copy.js](copy.js) |
 | Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
 
 ## The look

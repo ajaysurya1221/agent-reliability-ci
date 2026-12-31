@@ -12,6 +12,7 @@ import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
 import * as security from "./security.mjs";
+import {code, withCopy} from "./copy.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {version} from "../build.mjs";
@@ -23,11 +24,11 @@ import {prepare} from "../calculator.mjs";
 import {digest, selection} from "../preview-v4/selection.mjs";
 import {checkPage} from "../preview-v4/preview.mjs";
 import {evidence, render} from "../preview-v4/evidence.mjs";
+import {imageAlt, lowDisagreementPage, route as research} from "./low-disagreement.mjs";
 
 assert.equal(process.argv.length, 3, "Usage: node compare/public-site/build.mjs <empty external directory>");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const lab = "/research/";
-const research = "/evidence/low-disagreement/";
 const study = "/case-studies/evaluation-coverage/";
 const archive = "/case-studies/terminal-bench/";
 const ciGuide = "/guides/ai-agent-regression-testing/";
@@ -91,19 +92,22 @@ for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(origin
 // Guides and the case study: keep the reviewed article, replace what is around it.
 // In these templates "/" was the address of the Compare tool.
 function article(html, path) {
-  return change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
+  return withCopy(change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
     .replace(/href="\/(?="|#(?!setup"))/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
-    .replaceAll("<pre><code>", '<pre tabindex="0"><code>') // a wide box scrolls with the keyboard too
+    .replace(/(<a class="btn"[^>]*>[^<]*?) →<\/a>/g, "$1</a>") // a button says enough without a typed arrow
+    .replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (_, text) => code(text))
+    // a wide table scrolls in its box, with the keyboard too
+    .replace(/<div class="scroll">(?=\s*<table[^>]*>\s*<caption>([^<]*)<)/g, '<div class="scroll" role="region" aria-label="$1" tabindex="0">')
     // An option never breaks after its dashes, where it would read as another command.
     .replace(/(?<!<pre[^>]*>)<code>[^<]*<\/code>/g, code => code.replace(/--[a-z][\w-]*(=[^\s<]+)?/g, '<span class="nw">$&</span>'))
     .replace(/<p class="label">.*?<\/p>\n?/, "")
     .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
-    .replace(/(<h1>.*?)(SWE-bench)/, '$1<span class="nw">$2</span>')
+    .replace(/(<h1>.*?)(37 more issues)(.*?)(SWE-bench)/, '$1<span class="nw">$2</span>$3<span class="nw">$4</span>')
     .replace(/<section class="reading"[\s\S]*?<\/section>/, "")
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
-    .replace(/<\/article>/, () => (path.startsWith("/guides/") ? `<p class="kind">By ARCI · Updated ${day(path, "changed")}</p>` : "") + "</article>")
-    .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(path));
+    .replace(/<\/article>/, () => (path.startsWith("/guides/") ? `<p class="kind">By ARCI, updated ${day(path, "changed")}</p>` : "") + "</article>")
+    .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(path)));
 }
 // Use the original attempt order, including failures. No ordering by grade.
 function attempts(tasks, caption, rounds) {
@@ -121,11 +125,19 @@ function attempts(tasks, caption, rounds) {
     <tbody>${tasks.map(t => `<tr><th scope="row">${t.id}</th>${cell(t.old,t.oldPass)}${cell(t.new,t.newPass)}</tr>`).join("")}</tbody>
   </table>`;
 }
+// The one place in the guides that says what the program's own words mean.
+const answers = `<p>With the default rule, ARCI gives one of four answers. Your CI job reads the exit code.</p>
+<div class="scroll"><table class="answers">
+<caption>What each answer means</caption>
+<thead><tr><th scope="col">Answer</th><th scope="col">Printed as</th><th scope="col">Exit code</th></tr></thead>
+<tbody>${[["Ship", "There is enough evidence that the average loss is below your margin.", "PASS"], ["Stop", "There is enough evidence that it is above.", "BLOCK"],
+  ["Can’t tell yet", "The check ended without enough evidence for either decision.", "INCONCLUSIVE"], ["Error", "Inspect the run and its inputs before you read any score.", "ERROR"]]
+  .map(([name, text, word], exit) => `<tr><th scope="row"><b>${name}</b> ${text}</th><td><code class="nw">${word}</code></td><td>${exit}</td></tr>`).join("\n")}</tbody></table></div>`;
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
 const extra = {
   "ai-agent-regression-testing": `<h2 id="branch">Compare a whole branch with main</h2>
 <p>Did you change code, or a prompt in its own file? Then you need no second version of anything. ARCI copies your files and the version where your branch left <code>main</code>, and runs the same command in both. This needs ARCI 3.14.0 or newer.</p>
-<pre tabindex="0"><code>- uses: actions/checkout<span>@</span>v7
+<pre><code>- uses: actions/checkout<span>@</span>v7
   with:
     fetch-depth: 0
 # Set up Python and install your test dependencies here.
@@ -135,15 +147,15 @@ const extra = {
     python -m pip install agent-reliability-ci==${version}
     arci check-change --against main --max-rounds 20 \\
       --command 'python -m pytest tests/agent --junitxml={out}'</code></pre>
-<p><code>fetch-depth: 0</code> fetches the history, which ARCI needs to find the old version. In a pull request, GitHub checks out your branch already merged into <code>main</code>, and the old version is that <code>main</code> without your branch. This is a plain step, because the ARCI Action has no input for <code>--against</code> yet. PASS turns it green. BLOCK, INCONCLUSIVE and ERROR fail it. On your own computer, run the same <code>arci</code> command on your branch. <a href="${github}/blob/main/docs/recipes/check-change.md#check-your-branch-against-main">What it checks, and when to use two checkouts</a></p>
-<p>If a pull request changes only documents or tests, there is nothing to compare, and that is an ERROR too. So start this workflow only for pull requests that change your agent, for example with a <code>paths</code> filter. If the branch changes tests along with the agent, ARCI stops. Then add <code>--tests tests/agent</code> to the command, and both versions use the new tests.</p>
+<p><code>fetch-depth: 0</code> fetches the history, which ARCI needs to find the old version. In a pull request, GitHub checks out your branch already merged into <code>main</code>, and the old version is that <code>main</code> without your branch. This is a plain step, because the ARCI Action has no input for <code>--against</code> yet. “Ship” turns it green, and every other answer fails it. On your own computer, run the same <code>arci</code> command on your branch. <a href="${github}/blob/main/docs/recipes/check-change.md#check-your-branch-against-main">What it checks, and when to use two checkouts</a></p>
+<p>If a pull request changes only documents or tests, there is nothing to compare, and the step ends with an error too. So start this workflow only for pull requests that change your agent, for example with a <code>paths</code> filter. If the branch changes tests along with the agent, ARCI stops. Then add <code>--tests tests/agent</code> to the command, and both versions use the new tests.</p>
 <p>This step runs the code of the branch. Never give it a key when the code comes from somebody you do not trust.</p>
 <h2>Did both versions run the same tasks?</h2>
 <p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Why not run the tests once and compare the scores?</h2>
 <p>Because luck alone moves the score. In 17 comparisons of our <a href="/research/#real-changes">study of real changes</a>, the new version was as good as the old one or better over 30 runs of each. A single run of each version still showed a lower score in 24% of the tries.</p>
 <h2>Can I look after each round?</h2>
-<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first verdict. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not restart after an inconclusive result until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
+<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first answer. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not start again after “can’t tell yet” until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>Is the cheaper model worse?</h2>
 <p>Sometimes. We asked one open source agent the same questions with different models and counted how often it picked the right tool. From Claude Sonnet 5.6 to Haiku 5.5 it lost 4.9 points (95% range 4.2 to 5.5). From GPT-6.1 Terra to GPT-6 Luna it gained 2.3 to 7.3 points, in three versions of the agent. From Haiku to Luna it lost 2.9 to 12.7 points, in 13 versions. This holds only for that agent and that test, so <a href="/#setup">test your own</a>. <a href="/research/#real-changes">See the study</a></p>
@@ -153,7 +165,7 @@ const extra = {
 <h2>Can I reproduce this with public data?</h2>
 <p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>
 <h2>Is the difference statistically significant?</h2>
-<p>That asks whether the difference is larger than luck alone usually makes. <code>arci compare</code> takes the average change over your tests and a 95% confidence interval around it. If the whole interval is above zero, the answer is “better”. If it is all below zero, “worse”. If it reaches zero, “cannot tell”. With fewer than six tests the answer is always “cannot tell”. The 95% holds for tests that do not affect each other, in files that hide no failed run, and for a comparison you planned before you saw the results.</p>
+<p>That asks whether the difference is larger than luck alone usually makes. <code>arci compare</code> takes the average change over your tests and a 95% confidence interval around it. If the whole interval is above zero, the answer is “better”. If it is all below zero, “worse”. If it reaches zero, “can’t tell yet”, which the program prints as <code>cannot tell</code>. With fewer than six tests that is always the answer. The 95% holds for tests that do not affect each other, in files that hide no failed run, and for a comparison you planned before you saw the results.</p>
 <p>A missing grade counts both ways, as a pass and as a fail. That matters: <a href="${missing.route}">missing grades could undo 1&nbsp;in&nbsp;9 clear wins</a> between public Terminal-Bench submissions, or 1&nbsp;in&nbsp;15 without the three with the most gaps.</p>`
 };
 for (const [name, section] of Object.entries(extra)) {
@@ -161,13 +173,22 @@ for (const [name, section] of Object.entries(extra)) {
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
   if (name === "llm-switching-costs") html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
   if (route === ciGuide) {
-    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/#setup">home page</a> shows what your number of rounds can decide with this rule. The <a href="/plan/">test planner</a> is for the optional interval rule, which has two limits: BLOCK above 2 points and PASS below 5. Between them either answer is possible.');
-    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and a worse version can get a PASS.</p>\n<a class="cta" href="/#setup">Set up a test →</a>');
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/#setup">home page</a> shows what your number of rounds can decide with this rule. The <a href="/plan/">test planner</a> is for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
+    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p>\n<a class="cta" href="/#setup">Set up a test</a>');
     html = change(html, "Keep both prompt files in the checkout.</li>", 'Keep both prompt files in the checkout. With only one, <a href="#branch">compare your branch with main</a> instead.</li>');
   }
   if (route === ciGuide) {
     html = change(html, "A rule chosen after either run gives a descriptive verdict with no error guarantee.", "If you choose the limit after either version has run, the verdict only describes those results, without an error guarantee.");
-    html = change(html, "<strong>PASS (0)</strong> supports an average loss below your margin. <strong>BLOCK (1)</strong> supports a loss above it.", "<strong>PASS (0)</strong> means ship: there is enough evidence that the average loss is below your margin. <strong>BLOCK (1)</strong> means stop: there is enough evidence that it is above.");
+    html = change(html, "<p>Expect <strong>BLOCK</strong> and exit code 1.", "<p><strong>The answer is “stop”.</strong> The program prints <code>BLOCK</code>, its own word for it, and ends with exit code 1.");
+    html = html.replace(/<p>With the default rule, <strong>PASS \(0\)<\/strong>[\s\S]*?<\/p>/, () => answers);
+    assert(html.includes(answers));
+    html = change(html, "PASS turns the step green. BLOCK, INCONCLUSIVE and ERROR fail the step even when the check is optional.", "“Ship” turns the step green. Every other answer fails it, even when the check is optional.");
+    // The same commands, broken where they fit into the box. ARCI and YAML read the new line as a space.
+    for (const [arm, side] of [["baseline", "old"], ["candidate", "new"]]) {
+      const run = `env AGENT_PROMPT=prompts/${side}.txt`, test = "python -m pytest tests/agent --junitxml={out}";
+      html = change(html, `  --${arm} '${run} ${test}' \\\n`, `  --${arm} '${run}\n    ${test}' \\\n`);
+      html = change(html, `    ${arm}: ${run} ${test}\n`, `    ${arm}: >-\n      ${run}\n      ${test}\n`);
+    }
   }
   if (route === ciGuide) html = lede(html, "ARCI is a free, open source tool for this. Decide how far the average pass rate may fall. ARCI runs the old and the new prompt on the same tasks, round after round. It stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
@@ -192,8 +213,8 @@ for (const [name, section] of Object.entries(extra)) {
     html = change(html, "<strong>Two JSONL files.</strong>", "<strong>JSONL, CSV, SWE-bench, skill-creator and claude plugin eval.</strong>");
     html = change(html, "using the fields in the example below. Files stay in this tab, up to 8 MiB each.", "for the answer. For pass or fail with the same runs on both sides, you also see every task. The example below shows the fields of a JSONL file. Files stay in this tab.");
     html = change(html, "to JSONL before opening them. Read the converter", "to JSONL before opening them, or open the file that <code>arci compare OLD NEW --json answer.json</code> writes to see the answer alone. When you convert, read the converter");
-    html = change(html, "Saved scores show what changed. If you chose", "The answer says better, worse or cannot tell about the average of these tasks. It cannot approve a release. If you chose");
-    html = change(html, "ARCI reads the files in this tab without uploading them.", "ARCI reads the files in this tab without uploading them. The answer is <strong>Cannot tell</strong>: four tasks are too few to settle anything.");
+    html = change(html, "Saved scores show what changed. If you chose", "The answer says “better”, “worse” or “can’t tell yet” about the average of these tasks. It cannot approve a release. If you chose");
+    html = change(html, "ARCI reads the files in this tab without uploading them.", "ARCI reads the files in this tab without uploading them. The answer is <strong>Can’t tell yet</strong>: four tasks are too few to settle anything.");
     html = change(html, "under <strong>Baseline</strong> and <code>new.jsonl</code> under <strong>Candidate</strong>", "under <strong>Old version</strong> and <code>new.jsonl</code> under <strong>New version</strong>");
     // One exercise, one pair of names: the buttons, the import dialog and the text agree.
     html = change(html, "Compare withholds the overall rates when pairs are incomplete. Check missing grades before planning a recheck.", "The answer counts each missing grade both ways, as the best and as the worst it could have been.");
@@ -282,7 +303,7 @@ pages.set(calculator, calc);
 picture(calculator + "social-card.png", "calculator.png");
 
 const publication = auditData(root);
-pages.set(lab, researchPage(publication.data));
+pages.set(lab, researchPage());
 picture(lab + "research.png", "research.png");
 files.set(lab + "plugin-rounds.csv", csv);
 const animation = bytes("plugin-run.gif");
@@ -292,7 +313,7 @@ assert(animation.at(-1) === 0x3b && animation.length < 1500000);
 files.set(lab + "plugin-run.gif", animation);
 
 const gaps = missing.missingGrades();
-pages.set(missing.route, missing.missingPage(gaps, day(missing.route, "first")));
+pages.set(missing.route, withCopy(missing.missingPage(gaps, day(missing.route, "first"))));
 files.set(missing.route + "pairs.csv", gaps.csv);
 files.set(missing.route + "citation.bib", missing.bib);
 picture(missing.route + "missing-grades.png", "missing-grades.png");
@@ -313,22 +334,7 @@ const data = selection(root);
 assert.deepEqual(data, evidence(), "Reviewed aggregate differs from research inputs");
 files.set(research + "selection-v1.json", JSON.stringify(data) + "\n");
 picture(research + "selection.png", "selection.png");
-// This page pins its one stylesheet by hash. Keep that stricter policy.
-let explorer = render(data);
-const sheet = explorer.match(/<style>([\s\S]*?)<\/style>/)[1], newSheet = "\n" + theme + read("prose.css") + read("evidence.css");
-explorer = change(explorer, "style-src 'sha256-" + hash(sheet) + "'", "style-src 'sha256-" + hash(newSheet) + "'; font-src data:");
-explorer = change(explorer, "<style>" + sheet, "<style>" + newSheet);
-explorer = change(explorer, "Low-disagreement benchmarks · ARCI research preview", "When AI agents rarely disagree: a simulation study | ARCI");
-explorer = change(explorer, '<meta name="robots" content="noindex,nofollow,noarchive">', `<link rel="canonical" href="${origin}${research}">`);
-explorer = change(explorer, "Explore correct decisions, launch costs and limitations in a registered synthetic comparison of Bellman and agentstats K10.",
-  "We simulated AI agent versions that rarely disagree. In the main set, an experimental ARCI rule was right in 43% of the tests, a simpler check in 42%.");
-explorer = change(explorer, "When agents rarely disagree", "When AI agents rarely disagree");
-explorer = change(explorer, '<p class="label">ARCI &nbsp; / &nbsp; Private research preview</p>', '<p class="kind">Simulation study · Published ' + day(research, "first") + "</p>");
-explorer = change(explorer, '<div class="intro">', '<div class="intro band">').replaceAll('class="cta"', 'class="btn"')
-  .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
-  .replace(/<header>[\s\S]*?<\/header>/, () => header(research))
-  .replace(/<footer>[\s\S]*?<\/footer>/, () => footer(research));
-pages.set(research, explorer);
+pages.set(research, lowDisagreementPage(render(data), day(research, "first")));
 
 pages.set(security.route, security.securityPage());
 files.set("/.well-known/security.txt", security.securityText);
@@ -340,7 +346,7 @@ picture("/apple-touch-icon.png", "home/apple-touch-icon.png", [180, 180]);
 const print = createHash("sha256").update(files.get("/favicon.png")).digest("hex").slice(0, 8);
 files.set("/art/RedHatFont-LICENSE.txt", read("art/RedHatFont-LICENSE.txt"));
 files.set("/404.html", article(pinned("404", read("templates/404.html")), "/404")
-  .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI →<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
+  .replace(/<\/div>\s*<a class="btn" href="\/compare\/">Open ARCI<\/a>/, '<a class="btn" href="/">Go to the home page</a></div>')
   .replace("Page not found — ARCI", "Page not found | ARCI").replace("Start a comparison or choose a guide below.", "Go to the home page, or choose a guide or a tool below."));
 for (const name of ["LICENSE", "NOTICE"]) files.set("/" + name, pinned(name, read("../../" + name)));
 files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art/journal.png", "/social-card.png"], ["/favicon.ico", "/favicon.png?" + print], ["/art/LibreFranklin-LICENSE.txt", "/art/RedHatFont-LICENSE.txt"],
@@ -427,7 +433,7 @@ for (const [path, source] of pages) {
 <meta property="og:image" content="${url}selection.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bellman led raw K10 by 0.99 points across the synthetic panel and trailed by 2.20 points at 0.75× the margin.">
+<meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 `;
   const social = source.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? url + "selection.png";

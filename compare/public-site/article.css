@@ -6,15 +6,15 @@ article > .band { grid-column: 1 / -1; }
 .band .study-author { grid-column: 1; font-size: 16px; color: var(--soft); }
 .band .lede { grid-column: 2; grid-row: 1 / span 2; }
 .band .btn { grid-column: 2; justify-self: start; margin-top: 0; }
-.band .aside { grid-column: 2; font-size: 17px; color: var(--soft); }
-.band:has(.study-author) h1 { font-size: clamp(35px, 4.6vw, 80px); max-width: 12.4em; }
+.band .aside { grid-column: 2; font-size: 16px; color: var(--soft); }
+.band:has(.study-author) h1 { font-size: var(--h1); max-width: 12.4em; }
 /* the heading spans three rows, so a long one never pushes the text beside it apart */
 article > h2 { grid-column: 1; grid-row: auto / span 3; margin-top: var(--gap); padding-right: 40px; }
 article > h2 + * { margin-top: calc(var(--gap) + .3em); max-width: none; }
-article > h2 + p { padding-right: max(0px, 100% - 40em); }
+article > h2 + :is(p, ul, ol) { padding-right: max(0px, 100% - 33em); }
 article > .band + h2, article > .band + h2 + * { margin-top: clamp(28px, 3vw, 52px); }
 article > .band + :not(h2) { margin-top: 20px; }
-article > h3 { margin-top: 36px; } article > h3 + pre { margin-top: 14px; }
+article > h3 { margin-top: 36px; } article > h3 + :is(pre, .code) { margin-top: 14px; }
 article > .btn { justify-self: start; margin-top: 40px; }
 
 /* the two runs compared by hand */
@@ -26,6 +26,8 @@ article > .btn { justify-self: start; margin-top: 40px; }
 .attempts .strip { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 10px; }
 .attempts i { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 14px/1 var(--sans); background: var(--pale-ship); color: var(--ship); }
 .attempts i.fail { background: var(--red); color: #fff; font-size: 18px; }
+/* what the program prints, and what it means */
+.answers :is(th, td) { vertical-align: top; } .answers th:first-child { width: 58%; font-weight: 500; } .answers thead th:first-child { font-weight: 600; } .answers b { display: block; font-size: 19px; }
 .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .downloads a { padding: 12px 22px; border: 1.5px solid var(--rim); border-radius: 99px; font-weight: 600; text-decoration: none; }
 .downloads a:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -43,11 +45,12 @@ article > .btn { justify-self: start; margin-top: 40px; }
 .study-table { margin-top: 30px; }
 .study-table tbody tr:nth-last-child(-n+2) td { font-weight: 700; }
 .cov-chart { margin-top: 30px; padding: clamp(20px, 2.8vw, 40px); border: 0; border-radius: var(--round); background: var(--wash); }
-.cov-chart legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: clamp(21px, 1.8vw, 28px); letter-spacing: -.026em; }
+.cov-chart legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: var(--h3); letter-spacing: -.026em; }
 .cov-chart legend + label { clear: both; }
-.cov-chart label { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin-right: 22px; cursor: pointer; }
-.cov-chart input { width: 20px; height: 20px; margin: 0; }
-.cov-matrix { clear: both; display: grid; grid-template-columns: repeat(25, 1fr); gap: clamp(2px, .32vw, 6px); margin: 12px 0 20px; }
+.cov-chart label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 14px 8px 0 0; padding: 8px 18px; border: 1.5px solid var(--rim); border-radius: 99px; background: #fff; line-height: 1.25; cursor: pointer; }
+.cov-chart label:hover { border-color: var(--ink); } .cov-chart label:has(:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cov-chart input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .cov-chart label:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.cov-matrix { clear: both; display: grid; grid-template-columns: repeat(25, 1fr); gap: clamp(2px, .32vw, 6px); margin: 24px 0 20px; }
 .cov-matrix span { display: contents; }
 .cov-matrix i { aspect-ratio: 1; border-radius: 24%; background: var(--ink); }
 :is(.cov-type-1, .cov-type-5) i, .cov-key > span:nth-child(2)::before { background: #fff; box-shadow: inset 0 0 0 1.5px var(--rim); }
@@ -56,7 +59,7 @@ article > .btn { justify-self: start; margin-top: 40px; }
 .cov-chart:has([value=shared]:checked) :is(.cov-type-4, .cov-type-5) i, .cov-chart:has([value=added]:checked) span:not(.cov-type-4, .cov-type-5) i { opacity: .16; }
 .cov-chart:has([value=shared]:checked) .cov-added, .cov-chart:has([value=added]:checked) .cov-shared, .cov-chart:has([value=added]:checked) .cov-key > span:is(:first-child, :last-child) { display: none; }
 .cov-key > span::before { content: ""; display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 9px; vertical-align: -2px; background: var(--ink); }
-.cov-readout strong { display: block; font-size: clamp(25px, 2.4vw, 38px); font-weight: 550; letter-spacing: -.035em; line-height: 1.15; margin-bottom: 6px; }
+.cov-readout strong { display: block; font-size: var(--mid); font-weight: 550; letter-spacing: -.035em; line-height: 1.15; margin-bottom: 6px; }
 .cov-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px; }
 .cov-columns ul { max-height: 15rem; overflow: auto; font: 500 14.5px/1.65 var(--mono); }
 .cov-columns li + li { margin-top: 0; }
@@ -78,6 +81,7 @@ article > .btn { justify-self: start; margin-top: 40px; }
 @media print { article { display: block; } article > h2 + * { margin-top: 8pt; } .band .lede { margin-top: 10pt; } .cov-chart label { display: none; } .cov-chart { print-color-adjust: exact; } :is(.cov-chart, .study-table) { break-inside: avoid; } }
 @media (forced-colors: active) { .attempts i { border: 1px solid; } .cov-matrix i, .cov-key > span::before, .study-bars i, .study-key span::before { forced-color-adjust: none; } }
 @media (forced-colors: active) {
+  .cov-chart label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   :is(.cov-type-1, .cov-type-5) i, .cov-key > span:nth-child(2)::before { background: Canvas; box-shadow: inset 0 0 0 1.5px CanvasText; }
   :is(.cov-type-2, .cov-type-4) i, .cov-key > span:nth-child(3)::before { background: radial-gradient(circle, Canvas 24%, CanvasText 28%); }
 }

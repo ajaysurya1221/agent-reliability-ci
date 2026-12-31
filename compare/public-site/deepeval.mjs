@@ -31,7 +31,7 @@ export function deepEvalGuide(template, origin, article) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${url}deepeval.png">
-<meta property="og:image:alt" content="Compare two saved DeepEval runs with ARCI. In this synthetic JUnit XML example, 20 of 20 baseline tests pass and all 20 candidate tests fail by design.">
+<meta property="og:image:alt" content="Compare two saved DeepEval runs with ARCI. In this synthetic JUnit XML example, 20 of 20 tests of the old version pass and all 20 tests of the new one fail by design.">
 `;
   const markers = ["<title>", '<meta property="og:image:width"', "<h1>", "</article>"];
   const [start, metadata, body, end] = markers.map(marker => template.indexOf(marker));

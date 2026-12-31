@@ -1,8 +1,8 @@
 /* The simulation study: wide tables, one small chart. */
 .intro.band { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; }
 .intro.band::before { opacity: .55; }
-.intro h1 { font-size: clamp(40px, 4.9vw, 84px); } .intro .lede { margin-top: 24px; }
-.intro figure { border-radius: var(--round); background: #ffffffe0; box-shadow: 0 0 0 1px #0a223012, 0 30px 70px -40px #0a223066; padding: clamp(20px, 2.6vw, 38px); }
+.intro h1 { font-size: var(--h1); } .intro .lede { margin-top: 24px; }
+.intro figure { border-radius: var(--round); background: #ffffffe0; border: 1px solid var(--line); padding: clamp(20px, 2.6vw, 38px); }
 .axis, .row { display: grid; grid-template-columns: 4.4rem 1fr 1fr 4.4rem; align-items: center; }
 .axis { margin-top: 18px; font-size: 16px; font-weight: 600; color: var(--soft); }
 .axis span:is(:nth-child(2), :nth-child(3)) { text-align: center; }
@@ -13,7 +13,7 @@
 /* a lead is filled, a deficit is open and carries a minus sign */
 .row rect { rx: 1.2px; ry: 5px; fill: var(--ink); } .loss rect { fill: #fff; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
 td:is(.gain, .loss) { font-weight: 700; }
-main > aside { margin-top: 20px; }
+main > aside { margin-top: 20px; max-width: calc(33em + 52px); padding-right: 26px; }
 section { margin-top: var(--gap); }
 :is(h2, h3)[id] { scroll-margin-top: 16px; }
 caption, th, td { white-space: nowrap; } th small { font-size: inherit; }
@@ -21,6 +21,12 @@ thead tr:first-child th:first-child { text-align: left; }
 #diagnostic th[scope=colgroup] { text-align: center; }
 #diagnostic :is(th[scope=colgroup], td:nth-child(even), thead tr:nth-child(2) th:nth-child(odd)) { border-left: 1px solid var(--line); }
 #diagnostic thead tr:nth-child(2) th:first-child { text-align: right; }
+/* A table of 24 rows keeps its heading in view: at the top of the window, or of its own box where it also scrolls sideways.
+   Collapsed borders stay behind when a heading sticks. */
+.tall { overflow: visible; }
+.tall table { border-collapse: separate; border-spacing: 0; }
+.tall thead th { position: sticky; top: 0; z-index: 1; background: #fff; }
+#diagnostic thead tr:first-child th[scope=colgroup] { height: 50px; } #diagnostic thead tr:nth-child(2) th { top: 50px; }
 #breakdown .group th { font-weight: 650; font-size: 18px; padding-top: 30px; border-color: var(--rim); }
 #filters { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; align-items: end; margin-top: 24px; }
 #filters select { display: block; width: 100%; margin-top: 7px; }
@@ -32,7 +38,9 @@ main ul { list-style: none; padding: 0; }
   .intro.band { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   th, td { padding-inline: 9px; }
   .wide::before { content: "Scroll the table sideways for more columns"; display: block; position: sticky; left: 0; padding: 0 0 10px; }
+  .tall { overflow: auto; max-height: 76vh; max-height: 76svh; border-bottom: 1px solid var(--rim); }
   thead tr:first-child th:first-child, tbody th { position: sticky; left: 0; background: #fff; border-right: 1px solid var(--line); }
+  .tall thead tr:first-child th:first-child { z-index: 2; }
 }
 @media (max-width: 699px) {
   .axis, .row { grid-template-columns: 3.4rem 1fr 1fr 3.4rem; }
@@ -40,4 +48,5 @@ main ul { list-style: none; padding: 0; }
   #metric-choice, #panel-choice { display: grid; gap: 6px; width: 100%; } #metric-choice select, #panel-choice select { margin: 0; }
   :is(#laws thead th:first-child, #laws tbody th, #diagnostic tbody th) { white-space: normal; min-width: 7rem; max-width: 7.4rem; }
 }
-@media print { #filters, #metric-choice { display: none; } .scroll { overflow: visible; } .wide::before { display: none; } table { font-size: 8pt; } th, td { padding: 3pt; } }
+@media (forced-colors: active) { .loss rect { fill: Canvas; } }
+@media print { #filters, #metric-choice { display: none; } .scroll { overflow: visible; max-height: none; border: 0; } .tall thead th { position: static; } .wide::before { display: none; } table { font-size: 8pt; } th, td { padding: 3pt; } }

@@ -1,25 +1,31 @@
 /* The leaderboard audit adds a score picker, a task grid and three tables to the research style. */
 main { font-variant-numeric: tabular-nums; }
+/* each square is one submission, and the pointer shows the chosen column */
+.distribution svg { display: block; width: 100%; margin-top: 18px; overflow: visible; font: 600 11.5PX var(--sans); fill: var(--ink); }
+.distribution rect { rx: 4px; }
+@media (min-width: 1024px) and (max-width: 1439px) { .distribution svg { font-size: 14PX; } } @media (max-width: 699px) { .distribution svg { font-size: 17PX; } } @media (max-width: 359px) { .distribution svg { font-size: 21PX; } }
+.distribution svg > path { stroke: var(--rim); stroke-width: 1; stroke-dasharray: .1 5; stroke-linecap: round; fill: none; }
+.distribution .pointer { visibility: hidden; }
 .distribution:has(.scoreControl:not([hidden])) [data-band] { cursor: pointer; }
 .distribution .current rect { fill: #fff; stroke: var(--ink); stroke-width: 2; }
 .distribution .current .pointer { visibility: visible; }
-.distribution small { display: block; margin-top: 10px; font-size: 16px; color: var(--soft); }
+.distribution small { display: block; max-width: 33em; margin-top: 10px; font-size: 16px; color: var(--soft); }
 .scoreControl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-top: 8px; }
 .scoreControl output { font-weight: 700; }
 .scoreControl input { width: 100%; height: 40px; margin: 0; }
 .numbers { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 12px 32px; padding: 28px 0 20px; }
-.numbers strong { display: block; font-weight: 500; font-size: clamp(42px, 4.8vw, 80px); line-height: 1; letter-spacing: -.05em; margin-bottom: 8px; }
-.sample { max-width: 60em; }
-.contents { margin-top: 20px; }
+.numbers strong { display: block; font-weight: 500; font-size: var(--h1); line-height: 1; letter-spacing: -.05em; margin-bottom: 8px; }
+.contents { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 1.6vw, 46px); margin-top: 20px; }
+.contents a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .section { margin-top: var(--gap); }
-.section > h2 { font-size: clamp(33px, 3.7vw, 60px); }
+.section > h2 { font-size: var(--h2); }
 .pairLinks { display: flex; flex-wrap: wrap; gap: 10px 26px; font-weight: 600; }
 .sheet { margin-top: 28px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px clamp(22px, 4vw, 64px); }
 .browse, .browse > div { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
 .browse { justify-content: space-between; padding-bottom: 18px; }
 #pairStatus { min-width: 7.4em; text-align: center; }
-.browse button { min-width: 48px; font-size: 20px; }
+.browse button { min-width: 48px; }
 .browse .link { border: 0; background: none; color: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: .26em; padding-inline: 0; }
 .browse .link:hover { background: none; color: inherit; text-decoration-thickness: 2px; }
 .browse select { margin-left: 8px; }
@@ -32,7 +38,7 @@ main { font-variant-numeric: tabular-nums; }
 .summary b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 700; }
 .summary :is(strong, small) { grid-column: 2; font-size: 16px; }
 .summary small { color: #c3d6de; }
-.summary strong { font-weight: 500; font-size: clamp(42px, 4.4vw, 72px); line-height: 1.05; letter-spacing: -.05em; }
+.summary strong { font-weight: 500; font-size: var(--h1); line-height: 1.05; letter-spacing: -.05em; }
 .conclusion { font-size: 19px; margin-top: 22px; }
 .ranges { padding: 16px 0; max-width: 1100px; }
 .range { display: grid; grid-template-columns: 150px minmax(0, 1fr) 190px; gap: 14px; align-items: center; min-height: 48px; }
@@ -48,14 +54,17 @@ main { font-variant-numeric: tabular-nums; }
 .legend { margin-top: 20px; } .legend > div { gap: 6px; } .legend div span { margin-right: 6px; }
 .legend b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-weight: 700; }
 .matrix { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 8px; }
-.matrix button { display: grid; min-height: 0; padding: 0; border: 0; border-radius: 11px; overflow: hidden; font-weight: 700; font-size: 17px; opacity: 1; }
-.matrix button:is(:hover, [aria-pressed=true]) { outline: 2.5px solid var(--ink); outline-offset: 2px; z-index: 1; }
-.matrix span { display: grid; place-items: center; height: 34px; }
+.matrix button { display: grid; min-height: 0; padding: 0; border: 0; border-radius: 11px; font-weight: 700; font-size: 17px; opacity: 1; scroll-margin: 20px 0 110px; }
+@media (hover: hover) { .matrix button:hover:not(:disabled, :focus-visible) { outline: 2px solid var(--rim); outline-offset: 2px; } }
+.matrix span { display: grid; place-items: center; height: 34px; } .matrix span:first-child { border-radius: 11px 11px 0 0; } .matrix span:last-of-type { border-radius: 0 0 11px 11px; }
+/* the round tile is the one that the line below describes. The ring is for the focus. */
+.matrix [aria-pressed=true]:not(:disabled) { border-radius: 99px; } .matrix [aria-pressed=true]:not(:disabled) span:first-child { border-radius: 99px 99px 0 0; } .matrix [aria-pressed=true]:not(:disabled) span:last-of-type { border-radius: 0 0 99px 99px; }
 /* more passes, more ink. The number is always printed. */
 .n0 { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px #9fb0b9; }
 .n1 { background: #e4ecef; color: var(--ink); } .n2 { background: #c5d4da; color: var(--ink); } .n3 { background: #9db3bd; color: var(--ink); }
 .n4 { background: #44606e; color: #fff; } .n5 { background: var(--ink); color: #fff; }
-#taskReadout { font-weight: 650; padding: 20px 0; }
+/* the line stays at the lower edge of the screen while the tiles are in view */
+#taskReadout { padding: 18px 0; } .matrix:has(button:not(:disabled)) + #taskReadout { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 14px 0 16px; background: #fff; border-top: 1px solid var(--line); }
 .timing > div { min-width: 0; } .timing table { margin-top: 12px; }
 .timing select { display: block; width: 100%; margin-top: 7px; } .timing label { display: block; margin-top: 20px; }
 .rounds :is(th:first-child) { width: 18%; } .rounds th:last-child { width: 31%; }
@@ -65,6 +74,7 @@ main { font-variant-numeric: tabular-nums; }
 #replay .conclusion { margin-top: 0; padding: 22px 26px; border-radius: 22px; background: var(--wash); max-width: none; }
 .counts { padding: 28px 0 8px; } .counts h3 { margin-bottom: 14px; }
 .counts div { display: grid; grid-template-columns: 1.15fr 1fr .6fr; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); text-align: right; }
+#replay [data-answer=PASS] { color: var(--ship); } #replay [data-answer=BLOCK] { color: var(--stop); }
 .counts b { text-align: left; } .counts div:is(:nth-of-type(2), :nth-of-type(4)) b { color: var(--stop); } .counts div:nth-of-type(1) b { color: var(--ship); }
 .warning { padding: 16px 20px; border-radius: 16px; background: var(--pale-stop); }
 @media (max-width: 1023px) { .matrix { grid-template-columns: repeat(12, minmax(0, 1fr)); } .browse select { display: block; margin: 6px 0 0; } }
@@ -76,5 +86,6 @@ main { font-variant-numeric: tabular-nums; }
 }
 @media (min-width: 371px) { .raw::before { display: none; } }
 @media (max-width: 440px) { .matrix { grid-template-columns: repeat(7, minmax(0, 1fr)); } .counts b { font-size: 15px; } }
-@media print { [data-controls] { display: none; } .matrix, .legend, .rounds, .track, .summary { print-color-adjust: exact; } }
-@media (forced-colors: active) { .matrix span, .legend b { border: 1px solid; } .track :is(i, b), .rounds i { forced-color-adjust: none; } .summary { border: 2px solid; } }
+@media (max-width: 699px) { .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .matrix:has(button:not(:disabled)) + #taskReadout { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); } #taskReadout b { display: block; } #taskReadout b + i { display: none; } }
+@media print { [data-controls], .contents { display: none; } .matrix, .legend, .rounds, .track, .summary { print-color-adjust: exact; } }
+@media (forced-colors: active) { .matrix span, .legend b { border: 1px solid; } .n5 { forced-color-adjust: none; background: CanvasText; color: Canvas; } .track :is(i, b), .rounds i { forced-color-adjust: none; } .summary { border: 2px solid; } }

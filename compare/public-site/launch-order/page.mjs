@@ -136,7 +136,7 @@ ${truth}
 <div><p>It lets chance decide, in each round, which version runs first. If both versions use the same service, a bad minute is then as likely to hit the old version as the new one. Only the order of the two runs is drawn. Your tasks are not shuffled.</p>
 <p><strong>But a draw is not always even.</strong> In the first draw above, the old version goes first in ${firsts} of 40 rounds, and the new one still looks ${sides.old - sides.fresh} points worse. So a simple average is not enough. Random Launch Order knows which version ran first in each round, and its maths uses that. ARCI’s other rules mix the order too, but the same settings always give the same order, and their maths does not use it.</p>
 <div class="scroll"><table><caption>The same ${draws.length} draws for two recordings</caption>
-<thead><tr><th scope="col">Rule</th><th scope="col">Ship, right</th><th scope="col">Can’t tell</th><th scope="col">Stop, wrong</th></tr></thead>
+<thead><tr><th scope="col">Rule</th><th scope="col">Ship, right</th><th scope="col">Can’t tell yet</th><th scope="col">Stop, wrong</th></tr></thead>
 ${[["The recording in the picture", totals], ["The other recording of this kind", other.totals]].map(([name, {random_order, default_rule}]) =>
   `<tbody><tr><th colspan="4" scope="rowgroup">${name}</th></tr>${line("Random Launch Order", random_order)}${line("ARCI’s default rule", default_rule)}</tbody>`).join("\n")}</table></div>
 <p>Our live test has two recordings of this kind, and the picture shows the one in which Random Launch Order did better. In the other one, ARCI’s default rule found the right answer more often. But only the default rule ever said stop, and that was wrong each time. Both rules had up to 40 rounds.</p>

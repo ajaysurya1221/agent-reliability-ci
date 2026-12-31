@@ -6,6 +6,8 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
   const digits = n => n.toLocaleString("en-US");
   const pct = (n,d) => (100*n/d).toFixed(1) + "%";
   const pp = x => (x > 0 ? "+" : "") + x.toFixed(x !== 0 && Math.abs(x) < .005 ? 4 : 2).replace("-","−");
+  // The receipts hold the words that the program prints.
+  const answer = {PASS:"Ship", BLOCK:"Stop", INCONCLUSIVE:"Can’t tell yet", ERROR:"Error"};
   const margin = i => ["10pt","5pt","2pt"][Math.floor(i/2)];
   const treatment = i => i%2 ? "adversarial" : "default_tolerance";
   const gap = r => byID.get(r[0]).passes - byID.get(r[1]).passes;
@@ -73,6 +75,11 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     // Match the two visible values so voice-control users can name a tile.
     return `${tileScore(a,j)} ${tileScore(b,j)} · ${tasks[j]} · A ${a.n_pass[j]} of 5, ${a.n_error[j]} errors · B ${b.n_pass[j]} of 5, ${b.n_error[j]} errors`;
   }
+  // The same words as in the name, with the task set apart.
+  function readout(name) {
+    const [task,...sides] = name.replace(/^\S+ \S+ · /, "").split(" · ");
+    return [`<b>${esc(task)}</b>`,...sides.map(side => `<span class="nw">${side}</span>`)].join("<i> · </i>");
+  }
   function tasksView(row,mode,focus,selectable=true) {
     const [a,b] = row.slice(0,2).map(id => byID.get(id));
     const ids = tasks.map((_,j) => j).filter(j => {
@@ -87,7 +94,7 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     const squares = ids.map(j => `<button type="button" data-task="${j}" aria-label="${esc(tileName(a,b,j))}"
       aria-pressed="${first===j}" tabindex="${first===j ? 0 : -1}"${selectable ? "" : " disabled"}>${strip(j)}</button>`).join("");
     return `<div class="matrix" role="group" aria-label="Paired scores. Use arrow keys to inspect tasks.">${squares}</div>
-      <div id="taskReadout" role="status">${first==null ? "No tasks match this filter." : esc(tileName(a,b,first).replace(/^\S+ \S+ · /, ""))}</div>
+      <div id="taskReadout" role="status">${first==null ? "No tasks match this filter." : readout(tileName(a,b,first))}</div>
       <details><summary>View ${ids.length} tasks in a table</summary>
       <div class="raw" tabindex="0" role="region" aria-label="Task counts">
       <table><caption>Each submission has five attempts per task.</caption>
@@ -120,14 +127,14 @@ export function auditViews({submissions,tasks,tests,aa,pairs,verdicts,structure}
     const [code,round] = row[direction][i];
     const value = verdicts[state([code,round])];
     const totals = verdicts.map(v => aa[split][margin(i)][treatment(i)][v]);
-    const block = (label,n,values) => `<div class="counts"><h3>${label}</h3>${values.map((x,k) => `<div><b>${verdicts[k]}</b><span>${digits(x)} / ${digits(n)}</span><span>${pct(x,n)}</span></div>`).join("")}</div>`;
-    return `<p class="conclusion">Selected pair ${reverse ? "B → A" : "A → B"} &nbsp; <strong>${value}</strong>
+    const block = (label,n,values) => `<div class="counts"><h3>${label}</h3>${values.map((x,k) => `<div><b>${answer[verdicts[k]]}</b><span>${digits(x)} / ${digits(n)}</span><span>${pct(x,n)}</span></div>`).join("")}</div>`;
+    return `<p class="conclusion">From ${reverse ? "B to A" : "A to B"}: <strong data-answer="${value}">${answer[value]}</strong>
       ${limit<round ? "through round "+limit : "at round "+round} · ${178*Math.min(limit,round)} replayed attempts.</p>
       <div class="two">${block("All pairs · up to "+limit+" rounds",pairs.length,outcomes)}
       ${block("A/A · two rounds",submissions.length,totals)}</div>
-      <p>Comparing each submission with itself produced <strong>${totals[1]} BLOCK decisions</strong> and <strong>${totals[3]} errors</strong> across ${submissions.length} replays. An apparent regression could reflect timing or drift. These replays cannot measure a guaranteed false-alarm rate.</p>
+      <p>Comparing each submission with itself produced <strong>${totals[1]} “stop” answers</strong> and <strong>${totals[3]} errors</strong> across ${submissions.length} replays. An apparent regression could reflect timing or drift. These replays cannot measure a guaranteed false-alarm rate.</p>
       ${i%2 ? '<p class="warning">Sensitivity only. The error cutoff is disabled. Missing outcomes still count against each decision. The CLI would refuse these plans.</p>' : ""}
       ${i>=4 ? '<p class="warning">The two-round A/A replay at a two-point margin uses the statistical kernel alone. The CLI would refuse this plan.</p>' : ""}`;
   }
-  return {esc,label,options,order,initial,filter,histogram,bandLabel,compare,tasksView,rounds,diagnostics,replay};
+  return {esc,label,options,order,initial,filter,histogram,bandLabel,compare,readout,tasksView,rounds,diagnostics,replay};
 }

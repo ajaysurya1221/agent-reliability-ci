@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import test from "node:test";
 import {homePage, title} from "../public-site/home/home.mjs";
+import {researchPage} from "../public-site/research.mjs";
 import {footer, header, theme} from "../public-site/shell.mjs";
 
 const html = homePage();
@@ -41,9 +42,13 @@ test("old links to the tool leave the home page before it is drawn and its own l
 
 test("every page can reach every other page, and tools protect the links that leave them", () => {
   const paths = ["/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/random-launch-order/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
-    "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/","/evidence/low-disagreement/"];
-  for (const path of paths) {
+    "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/"];
+  // The simulation study is a note for researchers. The research page links to it, the footer does not.
+  const note = "/evidence/low-disagreement/";
+  assert(researchPage().includes(`href="${note}"`));
+  for (const path of [...paths, note]) {
     for (const target of paths) assert(footer(path).includes(`href="${target}"`), path + " → " + target);
+    assert(!footer(path).includes(`href="${note}"`), path);
     const names = [...header(path).matchAll(/<li><a [^>]*>([^<]+)</g)].map(match => match[1]);
     assert.deepEqual(names, ["Set up a test","Compare","Switch","Plan","Research","GitHub"]);
     const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:/.test(link));
