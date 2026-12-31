@@ -118,6 +118,9 @@ old result and one pair at a time, if nothing else is said.
   the rule needs more pairs. The limit stays.
 - **Outages that end.** In table 5, the service stays down. An outage that is over after some
   minutes may not lead to an ERROR.
+- **Bad times that are no outage.** In made-up suites with long and strong bad stretches, the new rule
+  often takes the bad stretch for an outage and ends in ERROR (table 2). Then you have a lower share
+  of wrong verdicts, but also no answer.
 - **Outages in suites where most cases fail.** In the suites of table 5, most cases always pass.
   This makes it easy to see that nothing works any more.
 - **A service that only one version uses.** No table has this. If it goes down, all runs of one

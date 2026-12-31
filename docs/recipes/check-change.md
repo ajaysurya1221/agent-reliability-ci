@@ -1736,6 +1736,10 @@ whole suite, so 106 runs of one task count as one:
 | Random order | {{NUMBER: right share, miro, 3 points away from the loss, Random order}} | {{NUMBER: launches on average, miro, 3 points away from the loss, Random order}} |
 | Random cases | {{NUMBER: right share, miro, 3 points away from the loss, Random cases}} | {{NUMBER: launches on average, miro, 3 points away from the loss, Random cases}} |
 
+So the rule was right more often than the standard rule here, and it was the cheapest of all four. It is not
+always so good. In a second project with 12 to 83 tasks, it was right about as often as the standard rule at
+this distance (81.5% and 81.7%), and it cost as much. `case-history` was right more often in both projects.
+
 These are replays, no live test. The answers came from runs of the whole suite, so they do not show what
 changes if a task runs alone. [All tables](../../bench/random_cases/TABLES.md) have more margins, other suites
 and outages.

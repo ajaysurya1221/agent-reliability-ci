@@ -297,6 +297,8 @@ tables](../bench/random_cases/TABLES.md) show how often it does in made-up suite
 - If about half of the right answers still come, it often sees nothing.
 - If only one run of each pair fails, it does not see that. Then the campaign finds half of a real loss.
 - If all your cases fail most of the time anyway, two failures are nothing special, and it needs longer.
+- A long and strong bad time can look like an outage. Then the campaign ends in ERROR although the service
+  still works.
 
 ## Where the ideas come from
 

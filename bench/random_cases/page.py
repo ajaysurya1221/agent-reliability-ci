@@ -20,6 +20,7 @@ from bench.random_order import counts as older_counts
 from bench.random_order import replay as older
 from bench.random_order.campaigns import (
     BLOCK,
+    LASTING,
     MILD,
     MOVES,
     PASS,
@@ -243,7 +244,18 @@ def highest_errors(rows: Sequence[Row]) -> str:
     return (
         f"No service was down here, but the new rule said ERROR in {errors:,} of {campaigns:,} "
         f"campaigns ({errors / campaigns:.2%}), and in {most.errors} of {most.campaigns} in the "
-        "worst setting. Such a campaign has no right verdict."
+        f"worst setting. Such a campaign has no right verdict.{long_bad_times(rows, errors)}"
+    )
+
+
+def long_bad_times(rows: Sequence[Row], errors: int) -> str:
+    """Say it if most of these errors come from the stretches that last."""
+    there = sum(row.scores[way].errors for row in rows if LASTING in row.name for way in WAYS)
+    if 2 * there <= errors or errors < 100:
+        return ""
+    return (
+        f" Of these, {there:,} came in the {LASTING}: a long and strong bad time looks like an "
+        "outage to ARCI."
     )
 
 
@@ -502,10 +514,15 @@ def fewer_runs(rows: Sequence[Row]) -> str:
         return sum(a < b for a, b in zip(new, old, strict=True))
 
     each = [f"than the {rule.lower().replace(' ', '-')} rule in {lines([rule])}" for rule in OLDER]
+    best = lines(OLDER)
+    end = (
+        "in each of them"
+        if best == len(rows)
+        else f"in {best}, and in the other {len(rows) - best} it is not"
+    )
     return (
         f"Of the {len(rows)} lines, the new rule needs fewer runs {each[0]}, {each[1]} and "
-        f"{each[2]}. It is the cheapest of all in {lines(OLDER)}, and in the other "
-        f"{len(rows) - lines(OLDER)} it is not."
+        f"{each[2]}. It is the cheapest of all {end}."
     )
 
 

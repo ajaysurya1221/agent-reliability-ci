@@ -446,6 +446,21 @@ def test_the_saving_is_against_the_cheapest_older_rule() -> None:
         "case-history rule in 2 and than the random-order rule in 2. It is the cheapest of all in "
         "2, and in the other 1 it is not."
     )
+    assert page.fewer_runs([one, one]).endswith("It is the cheapest of all in each of them.")
+
+
+def test_a_long_bad_time_is_named_as_the_reason_for_errors() -> None:
+    def errors(ground: str, count: int) -> page.Row:
+        return row(
+            ground, "", 50, {rule: page.Score(100, 0, 0, count, 1.0, 0.0) for rule in page.RULES}
+        )
+
+    lasting = errors(f"margin; A; {LASTING}; 2.0", 40)
+    still = errors(f"margin; A; {STILL}; 0.0", 0)
+    assert "120 came in the good and bad stretches that last" in page.highest_errors(
+        [lasting, still]
+    )
+    assert "Of these" not in page.highest_errors([errors(f"margin; A; {STILL}; 0.0", 40), still])
 
 
 # ---- the pages ---------------------------------------------------------------------------------
