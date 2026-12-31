@@ -8,7 +8,7 @@
   [the contract](docs/STATISTICS_RANDOM_ORDER.md#the-model). The rule itself did not change. A script plays
   the Python program and the rule in Lean on 36,001 bets and 1,200 made-up campaigns, without a difference.
 
-## v3.16.0 (2026-12-30)
+## v3.16.0 (2026-12-31)
 
 - **New rule, opt-in:** `arci check-change --rule random-order` (Random Launch Order) is for launches with
   bad moments. If a service has a bad minute during one of the two launches of a round, many tasks fail at
