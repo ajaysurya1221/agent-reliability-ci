@@ -40,7 +40,7 @@ const live = read("../../bench/random_order/live/result/REPORT.md");
 assert.match(live, /^\| Random order \| 0\.86% \([^)]*\) \| 0\.74% /m);
 const findings = [
   ["/research/random-launch-order/", "A bad minute no longer has to decide the answer", "Random Launch Order promises at most 2.5% wrong answers of each kind. A live test with 14,880 fresh answers of one model measured 0.86% and 0.74%. We made the bad minutes in it ourselves. A computer has checked the proof. You have to choose this rule yourself.", "Live test and proof", "bad-minutes"],
-  ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead. Without the three submissions with the most gaps, it is 1 in 15.", "Count of public results", "coverage"],
+  ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead. Without the three submissions with the most gaps, it is 1\u00a0in\u00a015.", "Count of public results", "coverage"],
   [audit, "The same agent can get two different grades", "In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in 14.58% of the pairs.", "Working paper", "repeats"],
   ["/case-studies/evaluation-coverage/", "A score rose by 37, but not on the tasks both runs did", "Two OpenHands runs on SWE-bench Verified each solved 371 of the issues that both of them handed in.", "Case study"],
   ["#small-losses", "A loss close to your limit is hard to see", "The default rule then often runs out of rounds. A newer rule finds more of these losses. We do not recommend it yet.", "Limit of ARCI"],
@@ -99,12 +99,12 @@ ${header("/research/")}
 <main id="main">
 <div class="band">
 <h1>How often is ARCI right?</h1>
-<div class="deck"><p>ARCI tests whether a change made an AI agent worse. Here is every study behind it, with the numbers, the limits and what went wrong.</p></div>
+<div class="deck"><p>ARCI tests whether a change made an AI agent worse. Here are the main studies behind it, with the numbers, the limits and what went wrong. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">All studies</a></p></div>
 </div>
 <section class="opening" aria-labelledby="opening-title">
 <h2 id="opening-title">39 decisions on a real agent. Not one was wrong.</h2>
 ${picture}
-<p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit. <a href="#real-changes">See the study</a></p>
+<p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
 </section>
 <section class="findings" aria-labelledby="findings-title">
 <h2 id="findings-title">What we found</h2>
@@ -218,7 +218,7 @@ ${runs.map(rows).join("")}
 <section class="detail" id="method">
 <div><h2>Why 40?</h2><p class="kind">Released method</p></div>
 <div><p>Because of the risk that it allows. At the default settings, a wrong “ship” has a chance of at most <strong>1 in 40</strong> across a whole test, and a wrong “stop” too. ARCI may look after every round. Starting the test again until it gives an answer is not allowed: each new test adds its own chance of a wrong one.</p>
-<p><strong>The 1 in 40 holds only under conditions that ARCI cannot check for you.</strong> Fix the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. <a href="/plan/calculator/">Plan a test</a></p>
+<p><strong>The 1 in 40 holds only under conditions that ARCI cannot check for you.</strong> Fix the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. <a href="/plan/">Plan a test</a></p>
 ${more("What the two scores measure", `<p>Before testing, we chose how far the average pass rate may fall. Here that limit was 10 percentage points. Both <strong>evidence scores</strong> start at 1 in the default paired test. The stop score tests for a drop beyond the limit. The ship score tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>`)}
 ${more("All conditions", `<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
 <p class="links"><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a></p>`)}

@@ -42,7 +42,7 @@ const opening = `<div class="band">
     <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers “better”, “worse” or “can’t tell yet”. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
-    <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
+    <small>Result files from your test tool, for example JSONL or CSV. They stay on your computer. No account.</small>
    </div>
   </div>
   `;
@@ -168,7 +168,9 @@ function program(template, routes) {
     // The notes at wrong fields, which every form uses, and the forecast at the top of the Plan page.
     ["const ArciPlan = (() => {\n", read("../fields.js") + change(read("quick-plan.js"), "{{RULE}}", read("home/rule.js").trimEnd()) + "const ArciPlan = (() => {\n"],
     [logo, ""], ...picture, ...opinion,
-    ["{{SAMPLE}}", sample()]
+    ["{{SAMPLE}}", sample()],
+    ['experiment:"Fictional support example"', 'experiment:"FAQ and billing example"'], ['memo:"Sample assessment"', 'memo:"Sample report"'],
+    ['    ArciPlan.scope("workflow");\n    go("plan");', '    go("plan");\n    ArciPlan.reveal("workflow");']
   ]);
 }
 
@@ -218,7 +220,7 @@ const markup = [
   // Each view gets the same page heading: a claim on the left, what to do on the right.
   ['<div class="sw-head">\n  <div><h1>Estimate model <span>switching costs</span></h1>\n  <p>', '<div class="sw-head band">\n  <h1>Estimate model switching costs</h1>\n  <div class="deck"><p>'],
   ["Compare LLM request prices and the cost of failures by workflow. Your inputs stay in this browser.</p></div>",
-    "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow. Your inputs stay in this browser.</p>"],
+    "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by type of work. Your inputs stay in this browser.</p>"],
   ["Use my saved runs</button>\n</div>", "Use my saved runs</button></div>\n</div>"],
   [/<h1>Plan an AI agent <span>regression test<\/span><\/h1>\s*<p class="pl-intro">.*?<\/p>/, () => `<div class="band"><h1>Plan an AI agent regression test</h1><div class="deck"><p class="pl-intro">See what a test can find and what it costs, before you pay for a single run. Change the numbers to yours.</p></div></div>\n  ${read("quick-plan.html").trim()}`],
   [/<a href="https:\/\/arcievals\.com\/plan\/"[^>]*>the forecast on the Plan page<\/a>/, "the forecast at the top of this page"],
@@ -228,6 +230,10 @@ const markup = [
   // The private session strip also holds the export button.
   ['Clear &amp; return to demo</button></div>', 'Clear &amp; return to demo</button><button class="txt" data-action="share"><span id="shareLabel">Share</span></button></div>'],
   ['href="https://arcievals.com/#memo"', 'href="https://arcievals.com/compare/#memo"'], [">arcievals.com/#memo<", ">arcievals.com/compare/#memo<"],
+  // One name for each example and one for the report.
+  [">Support inbox example</button>", ">FAQ and billing example</button>"], ['<p class="s-kicker">Fictional support example</p>', '<p class="s-kicker">Made-up example</p>'],
+  ["<b>Monthly cost</b><span>Fictional support example</span>", "<b>Monthly cost</b><span>FAQ and billing example</span>"],
+  ["Decision memo</b><span>Synthetic support workflow</span>", "Sample report</b><span>Account recovery example</span>"], ["Switch decision brief</h2>", "Switching cost report</h2>"],
   ['01 &nbsp; / &nbsp; Your numbers', 'Your numbers'], ['02 &nbsp; / &nbsp; Sample report', 'Sample report'],
   // Without JavaScript only the headings and the way to the guides stay.
   ["#overview>:not(.comparison),.comparison>:not(.hero)", ".band button,#overview>:not(.band,.after)"],

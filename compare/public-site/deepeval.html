@@ -36,6 +36,6 @@ VERDICT: BLOCK (exit 1)</code></pre>
 </ul>
 
 <h2>When do I need fresh runs?</h2>
-<p>If you chose the rule after either run, use the result to investigate. For a prospective decision, let <code>arci check-change</code> discover the tasks and register the rule before scoring either version. Choose the average loss you can tolerate across that suite. The default is ten percentage points, such as a fall from 90% to 80%.</p>
-<p>Run both versions afresh in complete paired rounds with stable conditions and independent task pairs across tasks and rounds. Stop at the first decision or the round limit. Reusing cached answers, or starting again until ARCI says ship, invalidates the error claim. And “ship” can still hide a broken task.</p>
+<p>If you chose the rule after either run, use the result to investigate. To decide about a release, use <code>arci check-change</code>. It fixes the task list and the limit before the first scored run. Choose the average loss you can tolerate across all your tests. The default is ten percentage points, such as a fall from 90% to 80%.</p>
+<p>Run both versions afresh in complete paired rounds with stable conditions and independent task pairs across tasks and rounds. Stop at the first decision or the round limit. If you reuse cached answers, or start again until ARCI says ship, its error limit no longer holds. And “ship” can still hide a broken task.</p>
 <a class="cta" href="/guides/ai-agent-regression-testing/">Set up a fresh check in CI</a>

@@ -21,7 +21,7 @@ const ArciShare = (() => {
       `Old version missing ${c.oldMissing}, errored ${c.oldErrors}. New version missing ${c.newMissing}, errored ${c.newErrors}.`
     ] : ["A loss is a pair where the old version passed and the new one failed. A gain is the reverse."];
     if (!local) notes.push(
-      "Synthetic support example · Support A → Support B. Trial indices determine pairing.",
+      "Made-up support example · Support A → Support B. Trial indices determine pairing.",
       "The separate recorded answer, ship, used the first 178 pairs and a limit of 10 points. After round two there were 11 losses, 10 gains and 157 ties. The other 267 pairs do not count in it.",
       "The rule was written after the runs. It has no error guarantee."
     );

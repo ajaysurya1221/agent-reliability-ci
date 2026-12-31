@@ -214,7 +214,7 @@ function text() {
       : "Moved to show the effect. For the real test we chose 10 before it ran.";
   $("about").textContent = run
     ? "A separate test after a reader’s question: the same agent and tasks, new seeds, five rounds. Here both models can try again after a wrong call."
-    : "An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times, three with a fault we added. One wrong tool call ended a task.";
+    : "An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times: once as usual, three times with a fault we added. One wrong tool call ended a task.";
   $("p0").setAttribute("aria-pressed", !run);
   $("p1").setAttribute("aria-pressed", !!run);
 }
@@ -705,7 +705,7 @@ function preview(n, m, r, p) {
       // two shares always add up to 100
       left = (a) => (S[say] + S[a] === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S[a])),
       k = S.rounds < 2.95 ? +Math.max(1, S.rounds).toFixed(1) : Math.round(S.rounds);
-    return `${say} in ${pct(S[say])} of 100 tries${rest.map((a) => `, ${a === other ? other : "no answer"} in ${left(a)}`).join("")}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} agent runs` : ""}`;
+    return `${say} in ${pct(S[say])} of 100 tries${rest.map((a) => `, ${a === other ? other : "no answer"} in ${left(a)}`).join("")}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} task runs` : ""}`;
   };
   if (!refused)
     $("feas").innerHTML =
@@ -755,7 +755,7 @@ function build(now) {
   ready();
   const runs = 2 * r + 1;
   $("cost").innerHTML =
-    `<b>What it costs:</b> at most ${(runs * n).toLocaleString("en")} agent runs: your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run.`;
+    `<b>What it costs:</b> at most ${(runs * n).toLocaleString("en")} task runs: your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run.`;
   refused = refuse(n, m, r);
   fault(refused ? (n * r > 100000 ? ["tasks", "rounds"] : ["tasks", "drop", "rounds"]) : [], refused);
   if (refused) {
@@ -765,7 +765,7 @@ function build(now) {
     $("cost").textContent = "";
     $("feas").innerHTML = "The command is switched off until the numbers fit.";
     if (n * r > 100000) return noForecast();
-  } else if (now instanceof Event) tell(`At most ${(runs * n).toLocaleString("en")} agent runs.`);
+  } else if (now instanceof Event) tell(`At most ${(runs * n).toLocaleString("en")} task runs.`);
   if (now === "first") return;
   if (now === true) preview(n, m, r, p);
   else later = setTimeout(() => preview(n, m, r, p), 140);
@@ -884,6 +884,24 @@ idle(() => {
     done();
   });
 });
+// The Plan page hands its numbers over in the part of the address that never leaves the browser.
+const handed = /^#own=(\d{1,4}),(\d{1,3}),(\d{1,2}),(\d{1,3})$/.exec(location.hash);
+if (handed) {
+  ["tasks", "rate", "drop", "rounds"].forEach((id, i) => ($(id).value = handed[i + 1]));
+  history.replaceState(null, "", "#own");
+  build(true);
+  $("own").scrollIntoView();
+}
+// A link can lead to a closed line of help. Then it opens.
+function unfold() {
+  const e = document.getElementById(location.hash.slice(1));
+  if (e && e.tagName === "DETAILS") {
+    e.open = true;
+    e.scrollIntoView();
+  }
+}
+addEventListener("hashchange", unfold);
+unfold();
 // More room between letters or a larger text makes the first screen higher. Then the picture is drawn again.
 let high = $("stage").clientHeight;
 new ResizeObserver(() => {

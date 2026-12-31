@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LiEkBQVre4G1iiQw6XA3W1A6ITzf3meosil5bS0sZXA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NXJK2/NguFU1xP/8sgdWI3HPeDc7ZOG6Kye4ZlJOdbE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1090,7 +1090,7 @@ select { text-overflow: ellipsis; }
   </div>
   <section id="opinion" aria-labelledby="opTitle" tabindex="-1" hidden>
    <div class="opSay">
-    <h2 id="opTitle"><span class="opAsk">Is B really better?</span> <span id="opWord"></span></h2>
+    <h2 id="opTitle"><span class="opAsk">Is the new version really better?</span> <span id="opWord"></span></h2>
     <p id="opFrom" hidden></p>
     <p id="opText"></p>
     <p id="opSecond"></p>
@@ -1133,7 +1133,7 @@ select { text-overflow: ellipsis; }
    <p id="invLead"></p>
    <div id="invTable">
     <table aria-label="Tasks to investigate in priority order">
-     <thead><tr><th scope="col">Task</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why check it?</th><th scope="col">Recheck</th></tr></thead>
+     <thead><tr><th scope="col">Task</th><th scope="col">Old version</th><th scope="col">New version</th><th scope="col">Why check it?</th><th scope="col">Recheck</th></tr></thead>
      <tbody id="invRows"></tbody>
     </table>
     <div class="invTools" id="invPaging" hidden>
@@ -1223,7 +1223,7 @@ select { text-overflow: ellipsis; }
   <div class="sw-total">
     <div id="sw-answer" role="status"><h2 id="sw-title"></h2><p id="sw-why"></p><p id="sw-net"></p><p id="sw-advice"></p></div>
     <p id="sw-driver"></p>
-    <div class="sw-actions"><button class="btn compact" id="sw-export" data-arrow="right">Preview decision brief</button>
+    <div class="sw-actions"><button class="btn compact" id="sw-export" data-arrow="right">Preview the report</button>
     <button class="txt" id="sw-inspect" hidden data-arrow="right">Inspect the required task</button></div>
   </div>
   <div class="sw-ledger">
@@ -1243,7 +1243,7 @@ select { text-overflow: ellipsis; }
     <label><span>Current</span><input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
     <label><span>Replacement</span><input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
   </div>
-  <p>Use the average per attempted workflow, including retries, tools and fallback. Changing currency only changes the label.</p>
+  <p>Use the average price per request, including retries, tools and fallback. Changing currency only changes the label.</p>
   <details id="sw-costs">
     <summary>Migration costs and decision date</summary>
     <div class="sw-fields">
@@ -1252,11 +1252,11 @@ select { text-overflow: ellipsis; }
       <label><span>Spread setup over (months)</span><input id="sw-months" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <label><span>Decision date (optional)</span><input id="sw-deadline" type="date" max="9999-12-31" autocomplete="off"></label>
     </div>
-    <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your local brief.</p>
+    <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your report.</p>
   </details>
   <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
   <p id="sw-help"></p>
-  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when workflows cost different amounts.</p>
+  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when groups cost different amounts.</p>
   <div id="sw-rows"></div>
   <details id="sw-assign" hidden>
     <summary>Assign tasks to groups</summary>
@@ -1265,7 +1265,7 @@ select { text-overflow: ellipsis; }
     <div id="sw-mapping"></div>
     <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
   </details>
-  <p class="sw-warning">Comparing routers? An overall score and an average for each model are not enough. Use the results of each complete system and queue. Test a new routing rule on fresh requests, with only the information that is there before the call.</p>
+  <p class="sw-warning">Comparing routers? An overall score and an average for each model are not enough. Use the results of each complete system for each type of request. Test a new routing rule on fresh requests, with only the information that is there before the call.</p>
 </div>
 <div id="sw-analysis">
   <div class="sw-section sw-line"><h2>What could change this decision?</h2>
@@ -1280,13 +1280,13 @@ select { text-overflow: ellipsis; }
   <div class="sw-stress">
     <h3>Stress test</h3>
     <p id="sw-range"></p>
-    <p>Each failure cost varies independently by ±50% with success rates fixed. This scenario excludes sampling uncertainty. A fixed test suite may miss real traffic and rare failures.</p>
+    <p>We change each failure cost by up to half, up or down. The success rates stay as they are. Luck in the test is not included, and a fixed set of tests can miss real traffic and rare failures.</p>
   </div>
   <div class="sw-next-step sw-line">
     <div><h3>How much testing can you afford?</h3>
       <p>Choose one group and use its break-even drop to plan a fresh test.</p>
     </div>
-    <button class="btn primary" id="planWorkflow" type="button" data-arrow="right">Plan this workflow</button>
+    <button class="btn primary" id="planWorkflow" type="button" data-arrow="right">Plan a test for this group</button>
   </div>
 </div>
 <div class="sw-foot">
@@ -1298,7 +1298,7 @@ select { text-overflow: ellipsis; }
 <p class="pl-intro">Choose what to test, estimate the budget and get a command to check your chances of a decision.</p>
 <div class="pl-scopes" role="group" aria-label="What to test">
   <button type="button" id="plan-all-button" aria-controls="plan-all" aria-pressed="true">All tasks</button>
-  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One workflow</button>
+  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One group</button>
   <button type="button" id="plan-selected-button" aria-controls="plan-selected" aria-pressed="false">Selected tasks</button>
 </div>
 
@@ -1384,7 +1384,7 @@ select { text-overflow: ellipsis; }
 <details class="pl-card" id="plan-economics">
   <summary>Budget and savings for all tasks <span>Optional example · $</span></summary>
   <p class="pl-note">One price for all tasks. Replace the example prices with your own. The extra cost of a failed task includes rework
-    and refunds. If you cannot price a failure, leave that field blank. For your groups and prices from Switch, choose <strong>One workflow</strong>.</p>
+    and refunds. If you cannot price a failure, leave that field blank. For your groups and prices from Switch, choose <strong>One group</strong>.</p>
   <div class="pl-fields">
     <label><span>Current cost per task ($)</span><input id="plan-old" value="2" inputmode="decimal" autocomplete="off"></label>
     <label><span>New cost per task ($)</span><input id="plan-next" value="1" inputmode="decimal" autocomplete="off"></label>
@@ -1462,12 +1462,12 @@ select { text-overflow: ellipsis; }
     <div id="sw-ci" hidden>
       <h3>Prepare a CI step</h3>
       <p class="pl-note">Run the command above first. Then choose the number of rounds that it accepts and your budget covers.
-        Numbers above your budget are switched off. Leave this open to keep the CI step out of the Switch brief.</p>
+        Numbers above your budget are switched off. Leave this open to keep the CI step out of the report.</p>
       <label><span>Rounds, checked with the command</span><select id="sw-cap"></select></label>
       <div id="sw-step"></div>
     </div>
     <p class="pl-note">Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee.
-      Check must-succeed groups on their own. This plan stays in your tab and is included in the Switch brief.</p>
+      Check must-succeed groups on their own. This plan stays in your tab and is included in the report.</p>
   </div>
 </section>
 <section id="plan-selected" aria-labelledby="plan-selected-button" hidden>
@@ -1613,12 +1613,12 @@ select { text-overflow: ellipsis; }
 </dialog>
 <dialog id="brief" aria-labelledby="briefTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
- <h2 id="briefTitle">Switch decision brief</h2>
+ <h2 id="briefTitle">Switching cost report</h2>
  <p>Check before sharing. Prices, dates, counts, volumes, rates and test settings may be confidential. Task IDs, filenames and custom group names are omitted. Disable browser print headers to hide the file path.</p>
  <div id="briefPreview"></div>
  <div class="sw-line"><button class="btn primary" id="saveBrief">Download Markdown</button><button class="btn" id="printBrief">Print / save PDF</button></div>
  <button class="txt" data-action="review" data-arrow="right">Request a free review</button>
- <p>The request leaves out your decision brief and all of its inputs.</p>
+ <p>The request leaves out your report and all of its inputs.</p>
 </dialog>
 <dialog id="importer" aria-labelledby="openTitle">
  <button class="x" aria-label="Close" data-action="close">×</button>
@@ -2360,7 +2360,16 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
+  // Whoever comes with a selection or a workflow lands on its plan, below the choice of plans.
+  function reveal(name) {
+    scope(name);
+    const title = get(name).querySelector('h2, h3');
+    title.tabIndex = -1;
+    title.focus({preventScroll: true});
+    get(name + '-button').parentElement.scrollIntoView({block: 'start'});
+  }
+
+  return { init, setTasks, scope, reveal, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
 })();
 
 // Project the active view onto an allowlist of aggregate values. File contents,
@@ -2386,7 +2395,7 @@ const ArciShare = (() => {
       `Old version missing ${c.oldMissing}, errored ${c.oldErrors}. New version missing ${c.newMissing}, errored ${c.newErrors}.`
     ] : ["A loss is a pair where the old version passed and the new one failed. A gain is the reverse."];
     if (!local) notes.push(
-      "Synthetic support example · Support A → Support B. Trial indices determine pairing.",
+      "Made-up support example · Support A → Support B. Trial indices determine pairing.",
       "The separate recorded answer, ship, used the first 178 pairs and a limit of 10 points. After round two there were 11 losses, 10 gains and 157 ties. The other 267 pairs do not count in it.",
       "The rule was written after the runs. It has no error guarantee."
     );
@@ -3059,13 +3068,13 @@ const SwitchBrief = (() => {
         `Monthly net savings ${cash(s.net)} on ${number(s.volume)} requests (${unit}). Total cost ${cash(s.oldTotal)} → ${cash(s.newTotal)}. Weighted success ${rates(s)}.`,
         `Request savings ${cash(s.gross)} minus change in failure costs ${cash(s.impact)}.` + shared],
       ['What could change the decision?', costCheck, ...sensitivity(s, unit),
-        `Savings span ${cash(s.lowNet)} to ${cash(s.highNet)} if each failure price varies independently by ±50%. This scenario holds rates fixed and excludes sampling uncertainty.`],
+        `Savings span ${cash(s.lowNet)} to ${cash(s.highNet)} if each failure price is up to half lower or higher. The success rates stay as they are, and luck in the test is not included.`],
       ['Before release · deadline ' + due,
         `Check ${focus} first. ${oneCheck} Verify assumed traffic, prices and failure costs against production.`,
         s.rows.some(r => r.critical && !r.oldPerfect)
           ? 'The current system misses a requirement. Use a validated alternative or pause the affected work.'
           : 'Retain the current system only if it meets requirements. Otherwise use a validated alternative or manual review.',
-        'This is no statistical answer. Keep this report private. Counts, volumes and prices may be sensitive.'],
+        'This is not a statistical answer. Keep this report private. Counts, volumes and prices may be sensitive.'],
       ['Monthly impact by group',
         'Groups follow input order. Prices are per attempted request. Figures are rounded for display.',
         ...s.rows.map((r, i) =>
@@ -3087,7 +3096,7 @@ const SwitchBrief = (() => {
     sections.push(['Release policy',
       'Fix the task list, the grader, the group, both limits and one number of rounds that ARCI accepts before fresh paired trials. Run mandatory checks separately. Clear caches and state between attempts.',
       '`PASS` (exit code 0) means ship: go on to review if the mandatory checks succeed and the cost assumptions still hold. `BLOCK` (1) means stop: keep the current version. `INCONCLUSIVE` (2) means can’t tell yet: hold for review. `ERROR` (3) means that something went wrong: find out what. Never retry until it says ship.',
-      'This is a business scenario. It gives no statistical answer for a release and no joint guarantee across groups.']);
+      'This is a business scenario, not a statistical answer for a release. It gives no joint guarantee across groups.']);
     return sections;
   }
   const markdown = sections => sections.map(([heading, ...lines], i) =>
@@ -3363,7 +3372,7 @@ const ArciSwitch = (() => {
     el('inspect').onclick = null;
     const incomplete = fromRuns() && comparison?.errors;
     let error = '';
-    if (!comparison) error = 'A recorded answer alone cannot price a workflow. Open two complete runs in Compare first.';
+    if (!comparison) error = 'A recorded answer alone cannot price a switch. Open two complete runs in Compare first.';
     else if (incomplete) error = `${incomplete} of ${plural(comparison.pairs, 'pair')} ${incomplete === 1 ? 'is' : 'are'} incomplete. Complete the missing grades before you estimate costs.`;
     else if (fromRuns() && !totals) error = 'The assignment is incomplete. Reset inputs before continuing.';
     else if (totals?.some(t => !t.trials)) error = 'Assign at least one task to every group or remove empty groups.';
@@ -3436,8 +3445,8 @@ const ArciSwitch = (() => {
     const pivot = SwitchBrief.tippingPoint(s, el('unit').value);
     const driver = s.rows.reduce((best, r, i) => Math.abs(r.impact) > Math.abs(s.rows[best].impact) ? i : best, 0);
     const change = s.rows[driver].impact;
-    text('driver', change ? groupName(driver) + (change > 0 ? ' adds ' : ' avoids ') +
-      cash(Math.abs(change)) + ' in failure costs per month.' : '');
+    text('driver', change ? (change > 0 ? 'Extra failure costs in “' : 'Saved failure costs in “') + groupName(driver) + '”: ' +
+      cash(Math.abs(change)) + ' per month.' : '');
     text('pivot', pivot ? groupName(pivot.index) + ' ' + pivot.detail :
       'Changing one failure cost alone cannot cross break-even at a positive price.');
     el('sensitivity').replaceChildren(...SwitchBrief.sensitivity(s, el('unit').value).map(line => node('p', line)));
@@ -3450,12 +3459,12 @@ const ArciSwitch = (() => {
     el('result').classList.toggle('sw-veto', !!why);
     el('result').classList.toggle('sw-hold', s.critical || !!s.zeroGroups.length || s.net <= 0);
     text('gross', cash(s.gross));
-    text('impact', cash(s.impact));
+    text('impact', (s.impact > 0 ? '+' : '') + cash(s.impact)); // a plus, so that it does not read as a second saving
     text('fixed', cash(s.overhead));
     text('transition', cash(s.monthlySetup));
     text('balance', cash(s.net));
     text('weight', `Weighted success ${SwitchBrief.rates(s)} across ${number(s.volume)} monthly requests. ` +
-      (fromRuns() ? 'This projection weights workflows by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
+      (fromRuns() ? 'This projection weights groups by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
     text('range', `Monthly savings could range from ${cash(s.lowNet)} to ${cash(s.highNet)}. Total monthly cost at your inputs goes from ${cash(s.oldTotal)} to ${cash(s.newTotal)}.`);
     s.rows.forEach((r, i) => {
       const detail = el('rows').children[i].querySelector('.sw-effect');
@@ -3510,7 +3519,7 @@ const ArciSwitch = (() => {
     comparison = data;
     local = privateMode;
     const runs = el('source').querySelector('[value=runs]');
-    runs.textContent = local ? 'My saved runs' : 'Synthetic support example';
+    runs.textContent = local ? 'My saved runs' : 'Example · Account recovery';
     runs.disabled = !data;
     const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
     el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';
@@ -5749,7 +5758,7 @@ const ArciOpinion = (() => {
       inspect.setAttribute("aria-label", "Inspect attempts for " + task.id);
       th.append(inspect);
       row.append(th);
-      for (const [label, n] of [["Before", task.oldPass], ["After", task.newPass]]) {
+      for (const [label, n] of [["Old version", task.oldPass], ["New version", task.newPass]]) {
         const cell = row.insertCell();
         cell.append(make("span", label + " ", "mobileLabel"), task.errors ? "—" : n + "/" + comparison.roundCount);
       }
@@ -5814,8 +5823,8 @@ const ArciOpinion = (() => {
   $("invReview").onclick = () => $("invPlan").click();
   $("invPlan").onclick = () => {
     if (!selection.size || comparison.errors) return;
-    ArciPlan.scope("selected");
     go("plan");
+    ArciPlan.reveal("selected");
   };
 
   function resultCell(t, side, name) {
@@ -6054,8 +6063,8 @@ const ArciOpinion = (() => {
     }
     if (site) {
       const title = {overview:"Compare agent runs", replay:"Decision replay", switch:"Estimate switching costs",
-        plan:"Plan a fresh test", experiment:"Fictional support example", quick:"Quick estimate",
-        memo:"Sample assessment", written:"Free written review"};
+        plan:"Plan a fresh test", experiment:"FAQ and billing example", quick:"Quick estimate",
+        memo:"Sample report", written:"Free written review"};
       document.title = "ARCI · " + title[key];
       const path = story ? "/#" + key : paths[key];
       const target = hosted ? path : "#" + key;
@@ -6223,8 +6232,8 @@ const ArciOpinion = (() => {
   $("home").onclick = () => go("overview");
   $("sw-inspect").addEventListener("inspect-task", event => openTask(event.detail));
   $("planWorkflow").onclick = () => {
-    ArciPlan.scope("workflow");
     go("plan");
+    ArciPlan.reveal("workflow");
   };
   for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
     go(b.dataset.view);

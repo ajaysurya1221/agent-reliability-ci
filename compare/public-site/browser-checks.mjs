@@ -335,6 +335,42 @@ async function plainWords(page, name) {
   }), [], "Program words in the text of " + name);
 }
 
+// A button that leads to another form takes the numbers or the choice along and opens the right place.
+async function checkHandOvers(page, origin) {
+  const top = id => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
+  await page.goto(origin + "/plan/");
+  await page.evaluate(async () => {
+    for (const [id, value] of Object.entries({tasks:2000, rate:90, limit:8, loss:18, rounds:30})) {
+      const field = document.getElementById("quick-" + id);
+      field.value = value;
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+    }
+    await new Promise(done => setTimeout(done, 1500));
+  });
+  assert.equal(await page.evaluate(() => document.getElementById("quick-games").textContent), "150"); // a large test is played less often
+  await page.click("#quick-go");
+  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
+  assert.match(await page.evaluate(() => document.getElementById("cmd").textContent), /--margin 2\/25 --max-rounds 30/);
+  const height = await page.evaluate(() => innerHeight);
+  assert(await top("own") >= 0 && await top("own") < height / 3, "The form starts at " + await top("own"));
+  await page.goto(origin + "/");
+  await page.click('a[href="#not-a-developer"]');
+  await page.waitFor(() => document.getElementById("not-a-developer").open);
+  assert(await top("not-a-developer") >= 0 && await top("not-a-developer") < height / 3);
+  for (const [path, button, title, words] of [["/compare/", "#invPlan", "#rk-title", /^Recheck 3 of 89 tasks$/], ["/switch/", "#planWorkflow", "#plan-workflow h2", /^Test one group from Switch$/]]) {
+    await page.goto(origin + path);
+    await page.click(button);
+    await page.waitFor(() => location.pathname === "/plan/");
+    const shown = await page.evaluate(title => {
+      const found = document.querySelector(title), {top} = found.getBoundingClientRect();
+      return {words:found.textContent, focus:document.activeElement === found, inside:top >= 0 && top < innerHeight / 2};
+    }, title);
+    assert.match(shown.words, words);
+    assert(shown.focus && shown.inside, path + " " + JSON.stringify(shown));
+  }
+}
+
 // A wrong value is marked at its own field: the state, a visible note that describes it, and a drawn sign.
 // An empty field only waits, and nothing is marked before anyone typed.
 async function checkFields(page, origin) {
@@ -640,7 +676,7 @@ async function checkKeptWork(page, origin) {
   // A plan that leaves out a test: the export counts only what was planned.
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
-  assert.match(await words("printout"), /Old 100\.0% {3}→ {3}New 0\.0%[\s\S]*1 test, each run once/);
+  assert.match(await words("printout"), /Old 100\.0% {3}→ {3}New 0\.0%[\s\S]*1 task, each run once/);
   // More planned tests than the view of single tasks can hold.
   await load("opTests", "plan.txt", ["a", ...Array.from({length:10000}, (_, i) => "extra-" + i)].join("\n"));
   await press("opAgain");
@@ -1028,6 +1064,7 @@ try {
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
     await checkManualResults(page,origin);
     await checkFields(page,origin);
+    await checkHandOvers(page,origin);
     await page.goto(origin + tool + "#replay");
     await checkLeaving(page);
     await check("replay",width);

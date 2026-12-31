@@ -827,8 +827,14 @@ section:last-child {
 }
 .demo > p {
   grid-column: 1/-1;
+  max-width: 44em;
   margin-top: 14px;
   color: var(--soft);
+}
+/* Links from other places lead here. */
+#own,
+#not-a-developer {
+  scroll-margin-top: 28px;
 }
 .fill {
   font-size: var(--mid);
@@ -1232,7 +1238,7 @@ code {
   }
 }
 @media (max-width: 1179px) {
-  /* One column. The key to the picture stands under it, so the picture starts higher. */
+  /* One column. The key to the picture stands right under it, so the picture starts higher. */
   .top {
     position: relative;
   }
@@ -1250,7 +1256,8 @@ code {
   }
   .key {
     order: 1;
-    margin-top: 26px;
+    position: relative;
+    margin-top: -30px;
   }
   .say > p {
     width: auto;
@@ -1290,7 +1297,8 @@ code {
     margin-top: 56px;
   }
   .dock {
-    margin: -54px 14px 0;
+    order: 2;
+    margin: 24px 14px 0;
     grid-template-columns: 1fr;
     border-radius: 26px;
   }

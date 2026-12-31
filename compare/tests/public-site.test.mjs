@@ -55,6 +55,7 @@ test("every page can reach every other page, and tools protect the links that le
     const tool = ["/compare/","/switch/","/plan/"].includes(path);
     for (const link of links) assert.equal(/data-view=|data-leaves/.test(link), tool, link);
   }
-  assert(theme.includes("font/woff2;base64,") && !/https?:/.test(theme));
+  // The one address is the name of the SVG format, which no browser loads.
+  assert(theme.includes("font/woff2;base64,") && !/https?:/.test(theme.replace("xmlns='http://www.w3.org/2000/svg'", "")));
   assert.match(readFileSync(new URL("../public-site/art/RedHatFont-LICENSE.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/);
 });

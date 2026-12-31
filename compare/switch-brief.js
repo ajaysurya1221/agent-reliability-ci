@@ -172,13 +172,13 @@ const SwitchBrief = (() => {
         `Monthly net savings ${cash(s.net)} on ${number(s.volume)} requests (${unit}). Total cost ${cash(s.oldTotal)} → ${cash(s.newTotal)}. Weighted success ${rates(s)}.`,
         `Request savings ${cash(s.gross)} minus change in failure costs ${cash(s.impact)}.` + shared],
       ['What could change the decision?', costCheck, ...sensitivity(s, unit),
-        `Savings span ${cash(s.lowNet)} to ${cash(s.highNet)} if each failure price varies independently by ±50%. This scenario holds rates fixed and excludes sampling uncertainty.`],
+        `Savings span ${cash(s.lowNet)} to ${cash(s.highNet)} if each failure price is up to half lower or higher. The success rates stay as they are, and luck in the test is not included.`],
       ['Before release · deadline ' + due,
         `Check ${focus} first. ${oneCheck} Verify assumed traffic, prices and failure costs against production.`,
         s.rows.some(r => r.critical && !r.oldPerfect)
           ? 'The current system misses a requirement. Use a validated alternative or pause the affected work.'
           : 'Retain the current system only if it meets requirements. Otherwise use a validated alternative or manual review.',
-        'This is no statistical answer. Keep this report private. Counts, volumes and prices may be sensitive.'],
+        'This is not a statistical answer. Keep this report private. Counts, volumes and prices may be sensitive.'],
       ['Monthly impact by group',
         'Groups follow input order. Prices are per attempted request. Figures are rounded for display.',
         ...s.rows.map((r, i) =>
@@ -200,7 +200,7 @@ const SwitchBrief = (() => {
     sections.push(['Release policy',
       'Fix the task list, the grader, the group, both limits and one number of rounds that ARCI accepts before fresh paired trials. Run mandatory checks separately. Clear caches and state between attempts.',
       '`PASS` (exit code 0) means ship: go on to review if the mandatory checks succeed and the cost assumptions still hold. `BLOCK` (1) means stop: keep the current version. `INCONCLUSIVE` (2) means can’t tell yet: hold for review. `ERROR` (3) means that something went wrong: find out what. Never retry until it says ship.',
-      'This is a business scenario. It gives no statistical answer for a release and no joint guarantee across groups.']);
+      'This is a business scenario, not a statistical answer for a release. It gives no joint guarantee across groups.']);
     return sections;
   }
   const markdown = sections => sections.map(([heading, ...lines], i) =>

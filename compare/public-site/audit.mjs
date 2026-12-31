@@ -40,7 +40,7 @@ export function auditPage(data, day) {
 <title>${paperTitle} | ARCI</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${origin}">
-<link rel="icon" href="data:image/png;base64,${icon}">
+<link rel="icon" href="data:image/png;base64,${icon}"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="citation_title" content="${paperTitle}">
 <meta name="citation_pdf_url" content="${origin}paper.pdf">
 <meta property="og:url" content="${origin}">

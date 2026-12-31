@@ -2,7 +2,7 @@
 <p class="pl-intro">Choose what to test, estimate the budget and get a command to check your chances of a decision.</p>
 <div class="pl-scopes" role="group" aria-label="What to test">
   <button type="button" id="plan-all-button" aria-controls="plan-all" aria-pressed="true">All tasks</button>
-  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One workflow</button>
+  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One group</button>
   <button type="button" id="plan-selected-button" aria-controls="plan-selected" aria-pressed="false">Selected tasks</button>
 </div>
 
@@ -84,7 +84,7 @@
 <details class="pl-card" id="plan-economics">
   <summary>Budget and savings for all tasks <span>Optional example · $</span></summary>
   <p class="pl-note">One price for all tasks. Replace the example prices with your own. The extra cost of a failed task includes rework
-    and refunds. If you cannot price a failure, leave that field blank. For your groups and prices from Switch, choose <strong>One workflow</strong>.</p>
+    and refunds. If you cannot price a failure, leave that field blank. For your groups and prices from Switch, choose <strong>One group</strong>.</p>
   <div class="pl-fields">
     <label><span>Current cost per task ($)</span><input id="plan-old" value="2" inputmode="decimal" autocomplete="off"></label>
     <label><span>New cost per task ($)</span><input id="plan-next" value="1" inputmode="decimal" autocomplete="off"></label>
@@ -162,11 +162,11 @@
     <div id="sw-ci" hidden>
       <h3>Prepare a CI step</h3>
       <p class="pl-note">Run the command above first. Then choose the number of rounds that it accepts and your budget covers.
-        Numbers above your budget are switched off. Leave this open to keep the CI step out of the Switch brief.</p>
+        Numbers above your budget are switched off. Leave this open to keep the CI step out of the report.</p>
       <label><span>Rounds, checked with the command</span><select id="sw-cap"></select></label>
       <div id="sw-step"></div>
     </div>
     <p class="pl-note">Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee.
-      Check must-succeed groups on their own. This plan stays in your tab and is included in the Switch brief.</p>
+      Check must-succeed groups on their own. This plan stays in your tab and is included in the report.</p>
   </div>
 </section>

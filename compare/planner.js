@@ -294,5 +294,14 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
+  // Whoever comes with a selection or a workflow lands on its plan, below the choice of plans.
+  function reveal(name) {
+    scope(name);
+    const title = get(name).querySelector('h2, h3');
+    title.tabIndex = -1;
+    title.focus({preventScroll: true});
+    get(name + '-button').parentElement.scrollIntoView({block: 'start'});
+  }
+
+  return { init, setTasks, scope, reveal, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
 })();

@@ -132,7 +132,7 @@
       inspect.setAttribute("aria-label", "Inspect attempts for " + task.id);
       th.append(inspect);
       row.append(th);
-      for (const [label, n] of [["Before", task.oldPass], ["After", task.newPass]]) {
+      for (const [label, n] of [["Old version", task.oldPass], ["New version", task.newPass]]) {
         const cell = row.insertCell();
         cell.append(make("span", label + " ", "mobileLabel"), task.errors ? "—" : n + "/" + comparison.roundCount);
       }
@@ -197,8 +197,8 @@
   $("invReview").onclick = () => $("invPlan").click();
   $("invPlan").onclick = () => {
     if (!selection.size || comparison.errors) return;
-    ArciPlan.scope("selected");
     go("plan");
+    ArciPlan.reveal("selected");
   };
 
   function resultCell(t, side, name) {
@@ -437,8 +437,8 @@
     }
     if (site) {
       const title = {overview:"Compare agent runs", replay:"Decision replay", switch:"Estimate switching costs",
-        plan:"Plan a fresh test", experiment:"Fictional support example", quick:"Quick estimate",
-        memo:"Sample assessment", written:"Free written review"};
+        plan:"Plan a fresh test", experiment:"FAQ and billing example", quick:"Quick estimate",
+        memo:"Sample report", written:"Free written review"};
       document.title = "ARCI · " + title[key];
       const path = story ? "/#" + key : paths[key];
       const target = hosted ? path : "#" + key;
@@ -606,8 +606,8 @@
   $("home").onclick = () => go("overview");
   $("sw-inspect").addEventListener("inspect-task", event => openTask(event.detail));
   $("planWorkflow").onclick = () => {
-    ArciPlan.scope("workflow");
     go("plan");
+    ArciPlan.reveal("workflow");
   };
   for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
     go(b.dataset.view);

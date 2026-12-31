@@ -258,14 +258,14 @@ async function checkForecast(page) {
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
-  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ agent runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
-  assert.match(cost, /at most 820 agent runs: your 20 tasks, 41 times/);
+  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ task runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
+  assert.match(cost, /at most 820 task runs: your 20 tasks, 41 times/);
   // An agent that passes 5 in 100 cannot lose more than 10 points.
   assert.match((await enter([20, 5, 10, 20]))[0], /^This limit can never be broken\. Your agent passes 5 in 100.*stop in 0 of 100 tries, ship in \d+/);
   // The forecast never says more runs than the most that the test can take.
   const [few, most] = await enter([125, 95, 10, 1]);
-  assert.match(few, /after about 1 round or 375 agent runs/);
-  assert.match(most, /at most 375 agent runs/);
+  assert.match(few, /after about 1 round or 375 task runs/);
+  assert.match(most, /at most 375 task runs/);
   await enter([20, 95, 10, 20]);
   assert(await page.evaluate(table => table.every(([n, m, rounds]) => Rule.smallest(n, m) === (rounds ?? 0) &&
     (rounds === null || (refuse(n, m, rounds) === "" && (rounds === 1 || refuse(n, m, rounds - 1) !== "")))), smallest), "The page and ARCI should refuse the same sizes");

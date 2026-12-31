@@ -19,7 +19,7 @@
   <div class="sw-total">
     <div id="sw-answer" role="status"><h2 id="sw-title"></h2><p id="sw-why"></p><p id="sw-net"></p><p id="sw-advice"></p></div>
     <p id="sw-driver"></p>
-    <div class="sw-actions"><button class="btn compact" id="sw-export">Preview decision brief →</button>
+    <div class="sw-actions"><button class="btn compact" id="sw-export">Preview the report →</button>
     <button class="txt" id="sw-inspect" hidden>Inspect the required task →</button></div>
   </div>
   <div class="sw-ledger">
@@ -39,7 +39,7 @@
     <label><span>Current</span><input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
     <label><span>Replacement</span><input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
   </div>
-  <p>Use the average per attempted workflow, including retries, tools and fallback. Changing currency only changes the label.</p>
+  <p>Use the average price per request, including retries, tools and fallback. Changing currency only changes the label.</p>
   <details id="sw-costs">
     <summary>Migration costs and decision date</summary>
     <div class="sw-fields">
@@ -48,11 +48,11 @@
       <label><span>Spread setup over (months)</span><input id="sw-months" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <label><span>Decision date (optional)</span><input id="sw-deadline" type="date" max="9999-12-31" autocomplete="off"></label>
     </div>
-    <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your local brief.</p>
+    <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your report.</p>
   </details>
   <div class="sw-line sw-section"><h2>Where failures matter</h2><button class="btn compact" id="sw-add">+ Add group</button></div>
   <p id="sw-help"></p>
-  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when workflows cost different amounts.</p>
+  <p>Group requests by the extra cost of a failure. Mark “Must succeed” if one failure by the replacement model is enough to rule out the switch. Use separate prices when groups cost different amounts.</p>
   <div id="sw-rows"></div>
   <details id="sw-assign" hidden>
     <summary>Assign tasks to groups</summary>
@@ -61,7 +61,7 @@
     <div id="sw-mapping"></div>
     <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
   </details>
-  <p class="sw-warning">Comparing routers? An overall score and an average for each model are not enough. Use the results of each complete system and queue. Test a new routing rule on fresh requests, with only the information that is there before the call.</p>
+  <p class="sw-warning">Comparing routers? An overall score and an average for each model are not enough. Use the results of each complete system for each type of request. Test a new routing rule on fresh requests, with only the information that is there before the call.</p>
 </div>
 <div id="sw-analysis">
   <div class="sw-section sw-line"><h2>What could change this decision?</h2>
@@ -76,13 +76,13 @@
   <div class="sw-stress">
     <h3>Stress test</h3>
     <p id="sw-range"></p>
-    <p>Each failure cost varies independently by ±50% with success rates fixed. This scenario excludes sampling uncertainty. A fixed test suite may miss real traffic and rare failures.</p>
+    <p>We change each failure cost by up to half, up or down. The success rates stay as they are. Luck in the test is not included, and a fixed set of tests can miss real traffic and rare failures.</p>
   </div>
   <div class="sw-next-step sw-line">
     <div><h3>How much testing can you afford?</h3>
       <p>Choose one group and use its break-even drop to plan a fresh test.</p>
     </div>
-    <button class="btn primary" id="planWorkflow" type="button">Plan this workflow →</button>
+    <button class="btn primary" id="planWorkflow" type="button">Plan a test for this group →</button>
   </div>
 </div>
 <div class="sw-foot">

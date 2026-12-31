@@ -108,7 +108,7 @@ ${sources}
 <p>The script checks the archive and member hashes, then reads the records without unpacking them to disk. Without the archive, the summary shows <code>archive</code> as <code>null</code>.</p></details>
 <h2>What to check in your own evaluations</h2>
 <p>Keep the full task list. Compare submission and completion counts, then inspect gains and losses on shared tasks. Report all three alongside the headline score. A missing result and a failed attempt answer different questions.</p>
-<p>For a release decision, <a href="/guides/ai-agent-regression-testing/">register the rule before fresh paired runs</a>. The CSV above is a descriptive table, unsuitable as a graded release input.</p>
+<p>For a release decision, <a href="/guides/ai-agent-regression-testing/">register the rule before fresh paired runs</a>. Do not use this CSV to approve a release.</p>
 <h2 id="cite">Cite this study</h2>
 <p>${author.name} (2026). <cite>${headline}</cite> ARCI. <a href="citation.bib" download>Download BibTeX</a>.</p>
 <a class="cta" href="/">Compare my results</a></article>`;

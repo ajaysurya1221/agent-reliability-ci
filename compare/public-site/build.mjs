@@ -128,11 +128,11 @@ function attempts(tasks, caption, rounds) {
   </table>`;
 }
 // The one place in the guides that says what the program's own words mean.
-const answers = `<p>With the default rule, ARCI gives one of four answers. Your CI job reads the exit code.</p>
+const answers = `<p>With the default rule, ARCI gives one of three answers, or an error. Your CI job reads the exit code.</p>
 <div class="scroll"><table class="answers">
 <caption>What each answer means</caption>
 <thead><tr><th scope="col">Answer</th><th scope="col">Printed as</th><th scope="col">Exit code</th></tr></thead>
-<tbody>${[["Ship", "There is enough evidence that the average loss is below your margin.", "PASS"], ["Stop", "There is enough evidence that the average loss is above your margin.", "BLOCK"],
+<tbody>${[["Ship", "There is enough evidence that the average loss is below your limit.", "PASS"], ["Stop", "There is enough evidence that the average loss is above your limit.", "BLOCK"],
   ["Can’t tell yet", "The check ended without enough evidence for either decision.", "INCONCLUSIVE"], ["Error", "Inspect the run and its inputs before you read any score.", "ERROR"]]
   .map(([name, text, word], exit) => `<tr><th scope="row"><b>${name}</b> ${text}</th><td><code class="nw">${word}</code></td><td>${exit}</td></tr>`).join("\n")}</tbody></table></div>`;
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
@@ -175,8 +175,12 @@ for (const [name, section] of Object.entries(extra)) {
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
   if (name === "llm-switching-costs") html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
   if (route === ciGuide) {
-    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/#setup">home page</a> shows what your number of rounds can decide with this rule. The <a href="/plan/">test planner</a> is for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
+    html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what your number of rounds can decide with this rule. It also has a planner for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p>\n<a class="cta" href="/#setup">Set up a test</a>');
+    html = change(html, "<p>Use Python 3.11 or newer on macOS or Linux.", "<p>CI is the service that runs your tests on every change, such as GitHub Actions. Use Python 3.11 or newer on macOS or Linux.");
+    html = change(html, "The default rule allows a drop of less than ten percentage points in the average pass probability across tasks. Choose a smaller margin if that loss would be too costly.",
+      "The default limit is a drop of ten percentage points in the average pass rate across tasks. Choose a smaller one if that loss would be too costly, for example <code>--margin 1/20</code> for five points.");
+    html = change(html, "a cap of 20 rounds, budget for up to <strong>41 suite launches</strong>, or 820 task executions.", "at most 20 rounds, budget for up to <strong>41 launches of the whole suite</strong>, or 820 task runs.");
     html = change(html, "Keep both prompt files in the checkout.</li>", 'Keep both prompt files in the checkout. With only one, <a href="#branch">compare your branch with main</a> instead.</li>');
   }
   if (route === ciGuide) {
@@ -444,7 +448,7 @@ assert.equal(pages.size, 16);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
-  if (file === audit + "index.html") assert(contents.includes('<link rel="icon" href="data:image/png;base64,' + files.get("/favicon.png").toString("base64")));
+  if (file === audit + "index.html") assert(contents.includes('<link rel="icon" href="data:image/png;base64,' + files.get("/favicon.png").toString("base64")) && contents.includes(touch));
   else files.set(file, change(contents, icon + '">', icon + "?" + print + '">' + touch));
 }
 for (const [file, contents] of files) {

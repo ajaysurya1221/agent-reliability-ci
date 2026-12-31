@@ -185,7 +185,7 @@ test("memo opens with decision, plausible reversal, check, deadline and fallback
   assert.match(page,/Check Group 2 first/);
   assert.match(page,/validated alternative/);
   assert.match(page,/current system misses a requirement/);
-  assert.match(page,/This is no statistical answer/);
+  assert.match(page,/This is not a statistical answer/);
   assert.doesNotMatch(page,/canary/);
   for (const invalid of ["canary", "2027-02-29", "2027-01-12\n![image](http://canary)"]) {
     const report = brief.markdown(brief.report(s,"USD","Private runs",null,invalid));

@@ -158,7 +158,7 @@ ${bar("ARCI’s default rule", plainShip)}
 ${bar("Random Launch Order", stop)}
 ${bar("ARCI’s default rule", plainStop)}
 <p class="limit">The dashed line is the promise of Random Launch Order: at most 2.5% for each wrong answer.</p></div>
-<p>These are averages over five kinds of conditions. In the hardest kind, each wrong answer came in at most ${worst}%.</p>
+<p>These are averages over five kinds of conditions. In every kind, each wrong answer came in at most ${worst}%.</p>
 <p>The default rule is here to show that the conditions were hard. Its own promise does not cover minutes that change between two runs, so this is no fault in it.</p>
 <p><strong>Random Launch Order found the right answer less often than we had expected.</strong> With the limit 10 points away from the loss, the right answer came in ${(+right).toFixed(1)}% of the comparisons, and our forecast was 83.5%. It depends on the kind of bad minutes: from ${Math.min(...kinds)}% in the hardest kind to ${Math.max(...kinds)}% in the easiest, and ${unchanged}% if nothing changed between the runs. We looked for the reason afterwards: about half of the gap comes from tasks that passed more or less often than in the older runs behind the forecast, and one of these tasks met a weak spot of the rule. The rest fits chance. Nearly all other comparisons ended without an answer after 40 rounds.</p>
 <p>The default rule was right in ${(+plainRight).toFixed(1)}% there, and sooner. But it was also wrong more often, in ${plainWrong}% against ${wrong}%. And a rule that is wrong this often at the limit is not one to rely on in such conditions.</p>
@@ -179,7 +179,7 @@ ${bar("ARCI’s default rule", plainStop)}
 
 <section class="detail" id="how-sure">
 <div><h2>How sure are we?</h2></div>
-<div><p><strong>A computer has checked the proof.</strong> The 2.5% has a mathematical proof, and the program Lean has checked it step by step. The proof is about the rule, not about our Python program. We compared the two on 36,001 bets and 1,200 whole campaigns, all made up, and they never differed. No outside specialist has checked the proof yet.</p>
+<div><p><strong>A computer has checked the proof.</strong> The 2.5% has a mathematical proof, and the program Lean has checked it step by step. The proof is about the rule, not about our Python program. We compared the two on 36,001 single steps and 1,200 whole tests, all made up, and they never differed. No outside specialist has checked the proof yet.</p>
 <p>It holds <a href="${recipe}#random-order-rule">under conditions</a> that ARCI cannot check for you. Some of them are in the list above. Also, every answer must be fresh, not from a cache, and your tests must not behave differently because a version runs first.</p>
 <p>The live test fits the proof, but that was one model and one project. We made the good and bad minutes ourselves, so we do not know how often real services have them, or how bad they are. We tried real changes in only two runs, both with large differences.</p>
 <p>You can check all of it:</p>

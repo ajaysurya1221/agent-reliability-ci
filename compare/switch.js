@@ -263,7 +263,7 @@ const ArciSwitch = (() => {
     el('inspect').onclick = null;
     const incomplete = fromRuns() && comparison?.errors;
     let error = '';
-    if (!comparison) error = 'A recorded answer alone cannot price a workflow. Open two complete runs in Compare first.';
+    if (!comparison) error = 'A recorded answer alone cannot price a switch. Open two complete runs in Compare first.';
     else if (incomplete) error = `${incomplete} of ${plural(comparison.pairs, 'pair')} ${incomplete === 1 ? 'is' : 'are'} incomplete. Complete the missing grades before you estimate costs.`;
     else if (fromRuns() && !totals) error = 'The assignment is incomplete. Reset inputs before continuing.';
     else if (totals?.some(t => !t.trials)) error = 'Assign at least one task to every group or remove empty groups.';
@@ -336,8 +336,8 @@ const ArciSwitch = (() => {
     const pivot = SwitchBrief.tippingPoint(s, el('unit').value);
     const driver = s.rows.reduce((best, r, i) => Math.abs(r.impact) > Math.abs(s.rows[best].impact) ? i : best, 0);
     const change = s.rows[driver].impact;
-    text('driver', change ? groupName(driver) + (change > 0 ? ' adds ' : ' avoids ') +
-      cash(Math.abs(change)) + ' in failure costs per month.' : '');
+    text('driver', change ? (change > 0 ? 'Extra failure costs in “' : 'Saved failure costs in “') + groupName(driver) + '”: ' +
+      cash(Math.abs(change)) + ' per month.' : '');
     text('pivot', pivot ? groupName(pivot.index) + ' ' + pivot.detail :
       'Changing one failure cost alone cannot cross break-even at a positive price.');
     el('sensitivity').replaceChildren(...SwitchBrief.sensitivity(s, el('unit').value).map(line => node('p', line)));
@@ -350,12 +350,12 @@ const ArciSwitch = (() => {
     el('result').classList.toggle('sw-veto', !!why);
     el('result').classList.toggle('sw-hold', s.critical || !!s.zeroGroups.length || s.net <= 0);
     text('gross', cash(s.gross));
-    text('impact', cash(s.impact));
+    text('impact', (s.impact > 0 ? '+' : '') + cash(s.impact)); // a plus, so that it does not read as a second saving
     text('fixed', cash(s.overhead));
     text('transition', cash(s.monthlySetup));
     text('balance', cash(s.net));
     text('weight', `Weighted success ${SwitchBrief.rates(s)} across ${number(s.volume)} monthly requests. ` +
-      (fromRuns() ? 'This projection weights workflows by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
+      (fromRuns() ? 'This projection weights groups by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
     text('range', `Monthly savings could range from ${cash(s.lowNet)} to ${cash(s.highNet)}. Total monthly cost at your inputs goes from ${cash(s.oldTotal)} to ${cash(s.newTotal)}.`);
     s.rows.forEach((r, i) => {
       const detail = el('rows').children[i].querySelector('.sw-effect');
@@ -410,7 +410,7 @@ const ArciSwitch = (() => {
     comparison = data;
     local = privateMode;
     const runs = el('source').querySelector('[value=runs]');
-    runs.textContent = local ? 'My saved runs' : 'Synthetic support example';
+    runs.textContent = local ? 'My saved runs' : 'Example · Account recovery';
     runs.disabled = !data;
     const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
     el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';

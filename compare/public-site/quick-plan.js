@@ -55,6 +55,7 @@ const ArciQuick = (() => {
   // stand above the panel and do not move anyway.
   function wait(headline, text) {
     const rows = get("rows");
+    get("go").href = "/#own";
     if (!rows.style.getPropertyValue("--kept")) rows.style.setProperty("--kept", rows.offsetHeight + "px");
     say(headline, `<p>${text}</p>`, "");
   }
@@ -68,8 +69,11 @@ const ArciQuick = (() => {
     if (waiting.length) return wait("No forecast yet", `Still needed: ${waiting.join(", ")}.`);
     if (refused) return wait(refused.title, refused.text);
     get("rows").style.removeProperty("--kept");
+    // The setup form on the home page takes these numbers over. This part of an address is never sent to a server.
+    get("go").href = "/#own=" + [n, p, m, r];
     const games = n * r > 40000 ? 150 : 600, near = Math.round((m + d) / 2);
     const play = (loss) => Rule.simulate(n, m, r, p / 100, (p - loss) / 100, games);
+    get("games").textContent = games;
     const caught = play(d), runs = 2 * r + 1, div = (a, b) => (b ? div(b, a % b) : a), g = div(m, 100), points = (loss) => `If it drops ${loss} points`;
     say(`A drop of ${d} points is stopped in ${share((100 * caught.stop) / games)} of 100 tests`,
       row("If nothing changed", "ship", play(0), games) + (near > m && near < d ? row(points(near) + ", closer to your limit", "stop", play(near), games) : "") + row(points(d), "stop", caught, games),
