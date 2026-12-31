@@ -96,7 +96,7 @@ const ArciRecheck = (() => {
       '### Proposed investigation', '',
       '- Selected tasks: ' + count,
       '- Maximum command launches: ' + sub.launches,
-      '- Maximum task executions: ' + sub.runs, '',
+      '- Maximum task runs: ' + sub.runs, '',
       'These maxima include discovery and assume the default unclustered 10-point rule and at most ' + sub.cap + (sub.cap === 1 ? ' round.' : ' rounds.'),
       'Early stopping can reduce the workload.', '',
       '### Interpretation', '',
@@ -108,6 +108,8 @@ const ArciRecheck = (() => {
   const get = key => document.getElementById('rk-' + key);
   const fields = keys => Object.fromEntries(keys.map(key => [key, get(key).value]));
   const settings = ['baseline', 'candidate', 'agreement', 'margin', 'differ', 'loss', 'target', 'block', 'pass', 'caps'];
+  const names = {...ArciPlan.names, baseline: 'how many tasks pass with the old version', candidate: 'how many tasks pass with the new version',
+    margin: 'the largest drop you accept'};
   let comparison = null;
   let selected = new Set();
 
@@ -129,7 +131,9 @@ const ArciRecheck = (() => {
     get('command').replaceChildren();
     if (!result.error) get('command').append(ArciShare.command(result.command));
     ArciFields.markAll(Object.fromEntries(settings.map(key => [key, get(key)])), result.faults || []);
-    get('message').textContent = result.error || (interval ? ArciPlan.interpretation(result) :
+    const wrong = result.faults?.find(({field}) => input[field].trim());
+    const missing = [...new Set(result.faults?.map(({field}) => names[field]))];
+    get('message').textContent = result.error ? wrong ? wrong.error : missing.length ? 'Still needed: ' + missing.join(', ') + '.' : result.error : (interval ? ArciPlan.interpretation(result) :
       'The command shows how often each answer comes, for each number of rounds.');
   }
 
@@ -189,7 +193,7 @@ const ArciRecheck = (() => {
     const pct = Math.abs(all.runs - sub.runs) * 100 / all.runs;
     const relative = pct === 0 ? 'the same number of' :
       (pct < 0.1 ? 'under 0.1' : pct.toFixed(1)) + '% ' + (all.runs > sub.runs ? 'fewer' : 'more');
-    get('delta').textContent = 'If the test uses all its rounds, the selection needs ' + relative + ' task executions' +
+    get('delta').textContent = 'If the test uses all its rounds, the selection needs ' + relative + ' task runs' +
       (sub.launches > all.launches ? ' but ' + (sub.launches - all.launches) + ' more command launches.' :
         ' with the same number of launches.');
     get('caps').value = String(sub.cap);

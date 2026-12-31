@@ -58,7 +58,7 @@ async function investigationJourney(page) {
     await click("#rk-preview");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       document.activeElement.id === "rk-report"), "Recheck layout and preview focus at " + width);
-    assert.match(await read("rk-report"), /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task executions: 807/);
+    assert.match(await read("rk-report"), /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task runs: 807/);
     await click("#rk-preview");
     await click("#rk-back");
   }

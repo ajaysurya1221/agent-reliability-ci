@@ -293,7 +293,7 @@ The report shows six errors with no grade, one task whose checksum changed, and 
 
 **Which tasks need a closer look?** In the separate [synthetic support example](https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/compare/fixture/support), both versions passed 388 of 445 attempts. Support B scored lower on 11 tasks and higher on nine. Three tasks lost all their passes, including account recovery. Nine of the 20 differences amount to a single pass each. Inspect the attempts, select tasks and choose **Plan a recheck**.
 
-In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task executions but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
+In [Plan](https://arcievals.com/plan/), compare **Selected tasks** with the full suite. Under the default ten-point rule, cutting 89 tasks to three reduces the maximum from 979 to 807 task runs but increases command launches from 11 to 269, including discovery. Enter launch costs to see which is cheaper. The run can stop early. Fix the subset before collecting fresh results. A verdict on three tasks cannot clear the whole suite.
 
 Select [Switch](https://arcievals.com/switch/) to estimate costs from complete results. The OpenHands comparison lacks paired grades for 48 issues. In a separate [fictional support example](https://arcievals.com/compare/#experiment), both systems resolve 95.4% of requests. Their monthly costs differ by $98,000.
 

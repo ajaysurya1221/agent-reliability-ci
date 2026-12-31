@@ -46,13 +46,16 @@ const shown = () => {
 };
 const capital = text => text[0].toUpperCase() + text.slice(1);
 // The page keeps every sentence of the command. It only says "can’t tell yet" for "cannot tell", Old and New for
-// OLD and NEW, and prints a real minus sign.
+// OLD and NEW, task for test, and prints a real minus sign and commas in large numbers.
+const commas = digits => digits.replace(/(?=(?:\d{3})+$)(?!^)/g, ",");
 const worded = text => text.split(/('[^']*')/).map((part, i) => i % 2 ? part : part.replaceAll("OLD", "Old").replaceAll("NEW", "New")
-  .replace(/(^|[ (])-(?=\d)/g, "$1−").replace(/annot tell( yet)?/g, "an’t tell yet").replaceAll("tell yet either", "tell either")).join("");
+  .replace(/(^|[ (])-(?=\d)/g, "$1−").replace(/annot tell( yet)?/g, "an’t tell yet").replaceAll("tell yet either", "tell either")
+  .replaceAll("different task or check", "different input or check").replaceAll("same task and the same check", "same input and the same check")
+  .replace(/\b([Tt])est(s?)\b(?! the change)/g, "$1ask$2").replace(/\d{4,}(?= (tasks|runs|went|of \d))/g, commas).replace(/(\d+)\/(\d+)/g, (_, a, b) => commas(a) + "/" + commas(b))).join("");
 
 // The command names its options. For files on this page, the answer names the field that does the same.
-const fields = text => worded(text).replace("with --runs", "in the field “Runs per test”").replace("with --plan", "with the list “Planned tests”")
-  .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if");
+const fields = text => worded(text).replace("with --runs", "in the field “Runs per task”").replace("with --plan", "with the list “Planned tasks”")
+  .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per task”, if");
 
 function matches(found, {document, files}, name) {
   const {sentences} = document, told = files ? fields : worded;
@@ -61,7 +64,7 @@ function matches(found, {document, files}, name) {
   assert(!files || !/ --[a-z]/.test([found.answer, ...found.next].join(" ")), name + ": this page has no options");
   assert.equal(found.second, worded(sentences.second || ""), name);
   assert.deepEqual([found.grade, found.next, found.limits], [worded(sentences.headline), sentences.next.map(told), sentences.limits.map(worded)], name);
-  assert.deepEqual(found.lines, document.lines.map(line => [line.label, ...line.shown.map(worded)]), name);
+  assert.deepEqual(found.lines, document.lines.map(line => [worded(line.label), ...line.shown.map(worded)]), name);
   const said = [sentences.answer, sentences.second].flatMap(text => [...(text || "").matchAll(/[-+]?[\d.]+ to [-+]?[\d.]+(?= \(95%\))/g)].map(match => match[0]));
   for (const range of said) assert(found.ranges.includes(worded(range)), `${name}: the chart should show ${range}`);
   for (const {test} of document.missing.slice(0, 50)) assert(found.missing.includes(test), `${name}: ${test} should be listed`);
@@ -81,7 +84,7 @@ export async function checkAnswer(page) {
   const state = () => page.evaluate(shown);
   const demo = await state();
   assert(demo.visible && !demo.first && demo.tasks, "The example shows its tasks first");
-  assert.match(demo.answer, /^Can’t tell yet\. 9 tests went up and 11 went down, which luck can explain\. Range −5\.9 to \+7\.2 \(95%\)\.$/);
+  assert.match(demo.answer, /^Can’t tell yet\. 9 tasks went up and 11 went down, which luck can explain\. Range −5\.9 to \+7\.2 \(95%\)\.$/);
   assert(await page.evaluate(() => document.getElementById("opPlan").hidden && document.getElementById("opMissing").hidden));
 
   // The same words as the command, for files of every kind that this page reads.
@@ -93,6 +96,13 @@ export async function checkAnswer(page) {
     matches(await state(), item, name);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " is too wide");
   }
+
+  // The largest files that the page reads: the numbers get commas and still fit on a small phone.
+  const many = every => Array.from({length: 100000}, (_, i) => JSON.stringify({task_id: "t" + i, outcome: i % every ? "pass" : "fail"})).join("\n");
+  assert.equal(await open([{name: "old.jsonl", text: many(8)}, {name: "new.jsonl", text: many(5)}]), "");
+  const large = await state();
+  assert(large.answer.startsWith("Worse on these 100,000 tasks.") && large.lines[0].join().includes("87,500/100,000"), large.lines.join(" | "));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "100,000 tasks are too wide");
 
   // Scores have no view of single tasks. Links to Switch must not offer an empty worksheet.
   await open(vector("scores").files);
@@ -122,10 +132,10 @@ export async function checkAnswer(page) {
   const swapped = () => page.evaluate(() => { document.querySelector("#opSides button").click(); return document.activeElement.id; });
   await open([{name: "after.jsonl", text: vector("better").files[1].text}, {name: "before.jsonl", text: vector("better").files[0].text}]);
   const wrongWay = await state();
-  assert(wrongWay.answer.startsWith("Worse on these 100 tests.") && wrongWay.sides.join() === "Old: after.jsonl,New: before.jsonl", wrongWay.answer);
+  assert(wrongWay.answer.startsWith("Worse on these 100 tasks.") && wrongWay.sides.join() === "Old: after.jsonl,New: before.jsonl", wrongWay.answer);
   assert.equal(await swapped(), "opinion", "A screen reader should hear the new answer");
   const rightWay = await state();
-  assert(rightWay.sides.join() === "Old: before.jsonl,New: after.jsonl" && rightWay.answer.startsWith("Better on these 100 tests."), rightWay.answer);
+  assert(rightWay.sides.join() === "Old: before.jsonl,New: after.jsonl" && rightWay.answer.startsWith("Better on these 100 tasks."), rightWay.answer);
   assert.equal(rightWay.tasks, wrongWay.tasks, "The tasks follow the answer");
   await swapped();
   assert.deepEqual(await state(), wrongWay, "Twice is once");
@@ -147,7 +157,7 @@ export async function checkAnswer(page) {
   assert(now.answer.startsWith("Can’t tell yet. ") && now.asks && !now.ranges.length);
   await page.evaluate(() => { document.getElementById("opRuns").value = "none"; document.getElementById("opRuns").focus(); });
   await page.key("Enter");
-  await page.waitFor(() => document.getElementById("opError").textContent.startsWith("Runs per test must be"));
+  await page.waitFor(() => document.getElementById("opError").textContent.startsWith("Runs per task must be"));
   await page.evaluate(() => { document.getElementById("opRuns").value = "1"; document.getElementById("opRuns").focus(); });
   await page.key("Enter");
   await page.waitFor(() => document.getElementById("opWord").textContent === "Can’t tell yet");
@@ -198,12 +208,12 @@ export async function checkAnswer(page) {
   await open([{name: "o.jsonl", text: line(20, "fail") + line(200, "pass", 20)}, {name: "n.jsonl", text: line(20, "pass") + line(200, "fail", 20)}]);
   assert.equal(await plan({name: "plan.txt", text: Array.from({length: 20}, (_, i) => "x" + i).join("\n")}), "");
   now = await state();
-  assert(now.print.includes("Old 0/20 · 0.0%   →   New 20/20 · 100.0%") && now.print.includes("200 tests are not in the plan"), now.print);
+  assert(now.print.includes("Old 0/20 · 0.0%   →   New 20/20 · 100.0%") && now.print.includes("200 tasks are not in the plan"), now.print);
   // Tests with a different task or check are not missing. The view below leaves them out and says so.
   await open(vector("two checks changed").files);
   now = await state();
   assert.equal(now.coverage, "All 7 pairs are complete.");
-  assert(now.notes.includes("2 changed tests are not in the view of single tasks below."));
+  assert(now.notes.includes("2 changed tasks are not in the view of single tasks below."));
   assert.equal(await page.evaluate(() => document.querySelectorAll("#map .tile").length), 7);
   // While nothing states the plan, the page counts no missing runs. It says why the view is absent.
   await open(vector("both uneven").files);

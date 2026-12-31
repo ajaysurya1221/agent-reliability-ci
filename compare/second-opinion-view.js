@@ -27,15 +27,22 @@ const ArciOpinion = (() => {
     }
   }
 
-  // The command writes "cannot tell", OLD and NEW. The page says "can’t tell yet", as everywhere else, and needs no
-  // capitals. Names in quotes stay as they are.
-  const plain = text => text.replace(/'[^']*'|"[^"]*"|\bOLD\b|\bNEW\b|(?<![^ (])-(?=\d)|cannot tell( yet| either|(?=,))?/gi, (words, end = " yet") =>
-    ({OLD: "Old", NEW: "New", "-": "−"})[words] ?? (/^cannot/i.test(words) ? (words[0] === "C" ? "Can’t tell" : "can’t tell") + end : words));
+  // The command writes "cannot tell", OLD and NEW, and calls a task a test. The page says "can’t tell yet" and "task",
+  // as everywhere else, needs no capitals and puts commas in large numbers. Names in quotes stay as they are.
+  const wording = [
+    [/\bOLD\b/g, "Old"], [/\bNEW\b/g, "New"], [/(?<![^ (])-(?=\d)/g, "−"],
+    [/(c)annot tell( yet| either|(?=,))?/gi, (_, c, end = " yet") => c + "an’t tell" + end],
+    [/\b(different|same) task (or|and the same) check\b/g, "$1 input $2 check"],
+    [/\b([Tt])est(s?)\b(?! the change)/g, "$1ask$2"],
+    [/\d{4,}(?=(?: of \d+| more)? (?:tasks?|runs?|went)\b|\/\d)|(?<=\d\/|\bof )\d{4,}(?! ?points)/g, digits => Number(digits).toLocaleString("en")],
+  ];
+  const plain = text => text.split(/('[^']*'|"[^"]*")/).map((part, i) =>
+    i % 2 ? part : wording.reduce((said, [words, own]) => said.replace(words, own), part)).join("");
   // The command names its options. The page points to its own fields.
   const field = text => plain(text)
-    .replace("with --runs", "in the field “Runs per test”")
-    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if")
-    .replace("with --plan", "with the list “Planned tests”");
+    .replace("with --runs", "in the field “Runs per task”")
+    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per task”, if")
+    .replace("with --plan", "with the list “Planned tasks”");
   const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
     .replace("; choose one with --grade", ". Choose one below")
     .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
@@ -47,6 +54,7 @@ const ArciOpinion = (() => {
     .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
     .replace(/--(old|new) (?='|")/, "")
     .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
+    .replace("task_id must be a text", "task_id is missing, or is not text").replace(/must be a text\b/, "must be text")
     .replace("--plan is one", "the list is one").replace(/^--plan:/, "the list:").replace("--plan must", "the list must")) + ".";
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
@@ -177,7 +185,7 @@ const ArciOpinion = (() => {
   function missing(answer) {
     const groups = new Map();
     for (const {test, side, why, runs} of answer.missing) {
-      const name = why === "different check" ? "Different task or check" : causes[why] + " in the " + side + " version";
+      const name = why === "different check" ? "Different input or check" : causes[why] + " in the " + side + " version";
       if (!groups.has(name)) groups.set(name, new Map());
       const tests = groups.get(name);
       tests.set(test, Math.max(runs, tests.get(test) || 0));
@@ -185,7 +193,7 @@ const ArciOpinion = (() => {
     $("opMissing").hidden = !groups.size;
     $("opMissing").open = false;
     const [summary, body] = $("opMissing").children;
-    summary.textContent = "See the tests with missing grades";
+    summary.textContent = "See the tasks with missing grades";
     body.replaceChildren(...[...groups].map(([name, tests]) => {
       const part = make("p"), names = [...tests];
       part.append(make("b", `${name}: `));
@@ -236,11 +244,16 @@ const ArciOpinion = (() => {
     chart(answer);
     $("opKind").textContent = answer.grade === "pass" ? "Passed" : "Average score";
     $("opLines").tBodies[0].replaceChildren(...answer.lines.map(line => {
-      const row = make("tr"), name = make("th", line.label);
+      const row = make("tr"), name = make("th", plain(line.label));
       name.scope = "row";
       row.append(name, ...line.shown.map(plain).map(text => {
         const cell = make("td"), parts = text.split("  ");
-        cell.append(...parts.map(part => make("span", part)));
+        // A long count may break after its slash.
+        cell.append(...parts.map(part => {
+          const [count, all] = part.split("/"), shown = make("span", count);
+          if (all) shown.append("/", make("wbr"), all);
+          return shown;
+        }));
         return cell;
       }));
       return row;
@@ -252,7 +265,7 @@ const ArciOpinion = (() => {
     const view = !local || imported || answer.grade !== "pass" ? [] :
       !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
-        changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
+        changed ? [`${plural(changed, "changed task")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
     fill("opNext", sentences.next.map(opened ? field : plain));
     fill("opLimits", sentences.limits.map(plain));
@@ -283,7 +296,7 @@ const ArciOpinion = (() => {
     try {
       const typed = $("opRuns").value.trim(), runs = /^(\d{1,9})(?:\s*,\s*(\d{1,9}))?$/.exec(typed);
       if (typed && !(runs && Number(runs[1]) && Number(runs[2] ?? 1))) {
-        throw new Error("Runs per test must be a whole number from 1, or two numbers for old,new.");
+        throw new Error("Runs per task must be a whole number from 1, or two numbers for old,new.");
       }
       const file = $("opTests").files[0], files = opened;
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
@@ -305,10 +318,10 @@ const ArciOpinion = (() => {
   function summary(answer) {
     const {main, sentences} = answer, [word, rest] = split(sentences.answer);
     const range = main.range ? `Range ${plain(ArciCompare.rangeText(main.range.map(value => value / 100), main.answer))} points (95%)` : "No range yet";
-    const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
+    const scope = "Tasks must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
     if (!opened) return {title: plain(capital(main.answer)), score: "Imported answer, not checked by the page that exported it",
-      counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+      counts: range, detail: plain(plural(answer.plan.tests, "test")), scope, notes: []};
     // The tests and runs that the answer is about, not whatever else the files hold.
     // The first line counts whole files. When a plan leaves tests out, only its rates hold for the rest too.
     const shared = answer.lines.find(({name}) => name === "shared"), whole = answer.plan.left_out || answer.plan.extra_runs?.some(Boolean);

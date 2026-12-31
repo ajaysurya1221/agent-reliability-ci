@@ -146,7 +146,7 @@ ${views.histogram()}
 <div class="two choicesRow" data-controls hidden>
 <label>Allowed drop<select id="margin"><option value="0">10 percentage points</option><option value="1">5 percentage points</option><option value="2">2 percentage points</option></select></label>
 <label>Missing outcomes<select id="tolerance"><option value="0">Default error cutoff</option><option value="1">Disable cutoff for sensitivity</option></select></label>
-<label>Pair budget · up to <span id="budgetNumber">5</span> rounds<input id="budget" type="range" min="1" max="5" value="5" step="1"></label>
+<label>Pair budget: up to <span id="budgetNumber">5</span> rounds<input id="budget" type="range" min="1" max="5" value="5" step="1"></label>
 <label>A/A split<select id="split"><option value="sequential">Attempts 1, 2 vs 3, 4</option><option value="interleaved">Attempts 1, 3 vs 2, 4</option></select></label>
 <label>Replay direction<select id="direction"><option value="forward">From A, the higher score, to B</option><option value="reverse">From B, the lower score, to A</option></select></label>
 </div>

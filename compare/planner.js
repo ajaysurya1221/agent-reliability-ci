@@ -164,7 +164,7 @@ const ArciPlan = (() => {
     return 'A drop at or above the limit for ship: here, ship would be a wrong answer.';
   }
   const names = { tasks: 'the number of tasks', differ: 'the same-version disagreement', loss: 'the drop to test',
-    target: 'the target probability', caps: 'the rounds', block: 'the limit for stop', pass: 'the limit for ship' };
+    target: 'the target probability', caps: 'the rounds', block: 'the limit for stop', pass: 'the limit for ship', budget: 'the budget', price: 'the cost per task run' };
   const points = n => n / 10000 + (n === 10000 ? ' point' : ' points');
   const mark = (keys, faults) => ArciFields.markAll(Object.fromEntries(keys.map(key => [key, get(key)])), faults);
 
@@ -204,7 +204,7 @@ const ArciPlan = (() => {
       caution.textContent = '';
     } else {
       const { gross, points, net } = estimate;
-      const label = points === null ? 'No positive break-even loss' :
+      const label = points === null ? 'No positive break-even drop' :
         points > 100 ? 'Break-even exceeds 100 points' :
         'Break-even at ' + (points < .0001 ? 'under 0.0001' : +points.toFixed(4)) + ' points';
       summary.textContent = label + '. With unchanged quality, ' +
@@ -294,5 +294,5 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer };
+  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
 })();

@@ -98,7 +98,8 @@ export function checkPublication(folder) {
   assert.equal(info.alternativeHeadline,subtitle);
   const methods = read("methods.md");
   assert(methods.startsWith("# "+paperTitle+"\n"));
-  for (const doc of [methods,html]) {
+  // The page links the maintainer's name, so its words are read without the tags.
+  for (const doc of [methods,html.replace(/<[^>]+>/g,"")]) {
     assert(doc.includes(subtitle) && doc.includes("Maintained by "+maintainer.name));
     assert(doc.includes("AI agents") && doc.includes("Independent human review is pending"));
   }

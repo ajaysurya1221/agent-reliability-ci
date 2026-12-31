@@ -16,7 +16,7 @@
 #switch .sw-source label{display:flex;align-items:center;gap:12px}
 #switch .sw-source select{width:auto;max-width:100%}
 #switch .txt{font-size:14px}
-#sw-result{display:grid;grid-template-columns:1.2fr 1fr;background:white;border:1px solid #d8e1ec;
+#sw-result{display:grid;grid-template-columns:1.2fr 1fr;min-height:var(--kept,0);background:white;border:1px solid #d8e1ec;
   border-radius:17px;box-shadow:0 8px 32px #213b6407,0 2px 4px #213b6406;overflow:hidden}
 .sw-total,.sw-ledger{min-width:0;padding:26px 30px}
 .sw-total{background:var(--tint-pass)}
@@ -95,7 +95,7 @@
   #switch{margin-top:22px}
   .sw-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sw-prices label:first-of-type,.sw-row>label:first-of-type{grid-column:1/-1}
-  #sw-result,.sw-audit{grid-template-columns:1fr}
+  #sw-result,.sw-audit{grid-template-columns:1fr}#sw-result{min-height:0}
   .sw-ledger{gap:8px}
   .sw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   #sw-mapping label{grid-template-columns:1fr}

@@ -3,8 +3,8 @@ const ArciQuick = (() => {
 {{RULE}}
   const get = (id) => document.getElementById("quick-" + id);
   const names = {ship: "Ship", unclear: "Can’t tell yet", stop: "Stop"};
-  const fields = {tasks: [1, 5000, "the number of tasks"], rate: [1, 100, "how many tasks pass today"], limit: [1, 50, "the loss you accept"],
-    loss: [2, 100, "the loss that must not slip through"], rounds: [1, 500, "the rounds"]};
+  const fields = {tasks: [1, 5000, "the number of tasks"], rate: [1, 100, "how many tasks pass today"], limit: [1, 50, "the drop you accept"],
+    loss: [2, 100, "the drop that must not slip through"], rounds: [1, 500, "the rounds"]};
   const empty = (id) => !get(id).value.trim() && !get(id).validity.badInput;
   const number = (value) => value.toLocaleString("en");
   let later;
@@ -12,25 +12,25 @@ const ArciQuick = (() => {
   function refusal(n, m, r) {
     if (n * r > 100000) {
       const most = Math.floor(100000 / n);
-      return {title: "This test is too large", text: "ARCI refuses more than 100,000 pairs of runs.", note: `With ${number(n)} tasks, use at most ${number(most)}.`};
+      return {title: "This test is too large", text: "ARCI refuses more than 100,000 pairs of runs.", field: "rounds", note: `With ${number(n)} tasks, use at most ${number(most)}.`};
     }
     if (Rule.forecast(n, m, r, 0).answer === "ship") return null;
     const need = Rule.smallest(n, m), fits = need && need <= 500;
-    return {title: "This test is too small", text: `It could never say ship, so ARCI refuses it. ${fits ? "Use more rounds, more tasks" : "Use more tasks"} or a larger limit.`,
-      note: fits ? `Use at least ${need}, or more tasks.` : ""};
+    return {title: "This test is too small", text: `It could never say ship, so ARCI refuses it. ${fits ? "Use more rounds, more tasks" : "Use more tasks"} or accept a larger drop.`,
+      field: fits ? "rounds" : "tasks", note: fits ? `Use at least ${need}, or more tasks.` : "Use more, or accept a larger drop."};
   }
   // Every field on its own, then the numbers that do not fit together. An empty field only waits.
   function check() {
     const values = {}, notes = {}, waiting = [];
     for (const [id, [low, high, name]] of Object.entries(fields)) {
-      const text = get(id).value.trim(), value = /^\d+$/.test(text) ? +text : null;
+      const text = get(id).value.trim(), value = /^-?\d+$/.test(text) ? +text : null;
       if (empty(id)) waiting.push(name);
       else if (value === null) notes[id] = "Use a whole number.";
       else if (value < low || value > high) notes[id] = `Use ${low} to ${number(high)}.`;
       else values[id] = value;
     }
     const {rate, limit, loss} = values;
-    if (loss && limit && loss <= limit) notes.loss = `Use more than ${limit}, the loss you accept.`;
+    if (loss && limit && loss <= limit) notes.loss = `Use more than ${limit}, the drop you accept.`;
     else if (loss && rate && loss > rate) notes.loss = `Use at most ${rate}. No more tasks pass today.`;
     return {values, notes, waiting};
   }
@@ -51,26 +51,27 @@ const ArciQuick = (() => {
     get("rows").innerHTML = rows;
     get("cost").innerHTML = cost;
   }
-  // Without a forecast the panel keeps its height, so that nothing moves while someone types.
+  // Without a forecast the panel keeps its height, so that nothing moves while someone types. On a phone the fields
+  // stand above the panel and do not move anyway.
   function wait(headline, text) {
     const rows = get("rows");
-    rows.style.minHeight = (rows.style.minHeight || rows.offsetHeight + "px");
+    if (!rows.style.getPropertyValue("--kept")) rows.style.setProperty("--kept", rows.offsetHeight + "px");
     say(headline, `<p>${text}</p>`, "");
   }
   function show() {
     clearTimeout(later);
     const {values: {tasks: n, rate: p, limit: m, loss: d, rounds: r}, notes, waiting} = check();
     const faulty = Object.keys(notes).length, refused = !faulty && !waiting.length && refusal(n, m, r);
-    if (refused?.note) notes.rounds = refused.note;
+    if (refused) notes[refused.field] = refused.note;
     for (const id of Object.keys(fields)) ArciFields.mark(get(id), notes[id]);
     if (faulty) return wait("No forecast yet", faulty === 1 ? "One number does not fit. The note under it says what to use." : "Some numbers do not fit. The notes under them say what to use.");
     if (waiting.length) return wait("No forecast yet", `Still needed: ${waiting.join(", ")}.`);
     if (refused) return wait(refused.title, refused.text);
-    get("rows").style.minHeight = "";
+    get("rows").style.removeProperty("--kept");
     const games = n * r > 40000 ? 150 : 600, near = Math.round((m + d) / 2);
     const play = (loss) => Rule.simulate(n, m, r, p / 100, (p - loss) / 100, games);
-    const caught = play(d), runs = 2 * r + 1, div = (a, b) => (b ? div(b, a % b) : a), g = div(m, 100), points = (loss) => `If it loses ${loss} points`;
-    say(`A loss of ${d} points is stopped in ${share((100 * caught.stop) / games)} of 100 tests`,
+    const caught = play(d), runs = 2 * r + 1, div = (a, b) => (b ? div(b, a % b) : a), g = div(m, 100), points = (loss) => `If it drops ${loss} points`;
+    say(`A drop of ${d} points is stopped in ${share((100 * caught.stop) / games)} of 100 tests`,
       row("If nothing changed", "ship", play(0), games) + (near > m && near < d ? row(points(near) + ", closer to your limit", "stop", play(near), games) : "") + row(points(d), "stop", caught, games),
       `This test takes at most <b>${number(runs * n)} task runs</b>: ${n === 1 ? "one task" : number(n) + " tasks"}, ${number(runs)} times. In the command, that is <code>--margin ${m / g}/${100 / g}</code> <code>--max-rounds ${r}</code>.`);
   }

@@ -182,7 +182,7 @@ dialog p { margin: 12px 0; }
 #sw-origin { margin-left: auto; }
 #switch .sw-source label { display: flex; align-items: center; gap: 12px; }
 #switch .sw-source select { width: auto; max-width: 100%; }
-#sw-result { display: grid; grid-template-columns: 1.2fr 1fr; }
+#sw-result { display: grid; grid-template-columns: 1.2fr 1fr; min-height: var(--kept, 0); }
 .sw-total { padding: clamp(24px, 3vw, 48px); border-radius: var(--round); background: linear-gradient(125deg, var(--pale-ship), #eefaf6 62%); }
 .sw-hold .sw-total { background: linear-gradient(125deg, #ffd9d3, #fff0ec 62%); }
 #sw-title { font-size: var(--h1); letter-spacing: -.045em; color: var(--ship); }
@@ -278,7 +278,7 @@ dialog p { margin: 12px 0; }
 #rk-export .btn { margin-top: 14px; }
 .rk-table { margin-top: 18px; }
 .rk-table th:first-child { width: 43%; } .rk-table td:last-child { font-weight: 700; }
-#plan-forecast :is(th, td):not(:first-child), .rk-table :is(th, td):not(:first-child) { text-align: right; padding-right: 14px; }
+#plan-forecast :is(th, td):not(:first-child), .rk-table :is(th, td):not(:first-child), #plan-forecast thead tr:nth-child(2) th { text-align: right; padding-right: 14px; }
 
 /* the cost story, the quick estimate and the printable memo */
 #landing .back { margin-top: 20px; }
@@ -337,7 +337,7 @@ dialog p { margin: 12px 0; }
   .pl-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {
-  .comparison, .after, .on-example-body, .s-intro, .s-half, #sw-result { grid-template-columns: minmax(0, 1fr); }
+  .comparison, .after, .on-example-body, .s-intro, .s-half, #sw-result { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .mapPanel { grid-column: 1; grid-row: auto; margin-top: 32px; }
   .comparison .actions { order: 1; }
   .sw-ledger { padding: 14px 0 0; }

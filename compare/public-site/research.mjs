@@ -54,9 +54,9 @@ function trend(rounds, key, horizon, width, height) {
 }
 
 function rows({id, rounds}, index) {
-  return `<details><summary>Every round · ${names[index].toLowerCase()}, ${rounds.length}&nbsp;rounds</summary>
+  return `<details><summary>Every round: ${names[index].toLowerCase()}, ${rounds.length}&nbsp;rounds</summary>
     <div class="raw" role="region" aria-label="${names[index]} data" tabindex="0">
-    <table><caption>${id} · Cumulative pairs and printed evidence scores</caption>
+    <table><caption>${id}: cumulative pairs and printed evidence scores</caption>
     <thead><tr><th>Round</th><th>Pairs</th><th>Losses</th><th>Ties</th><th>Wins</th><th>Ship score</th><th>Stop score</th></tr></thead>
     <tbody>${rounds.map(r => `<tr><th scope="row">${r.round}</th>${[r.pairs,r.minus,r.zero,r.plus,r.pass,r.block].map(n => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div><a href="${report(index)}">Original report on GitHub</a></details>`;
@@ -203,7 +203,7 @@ ${[1,5,10,15,20].map(n => `<span class="round" style="left:${100*(n-1)/19}%">${n
 <div><dt>New version better</dt><dd id="plus">2</dd></div></dl>
 </div>
 </div>
-<div class="context"><span>6 tasks · 10-point loss limit · 20 rounds maximum</span><div class="downloads"><a href="#method">Why 40?</a><a href="plugin-run.gif" download>This test as a film (GIF)</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV)</a></div></div>
+<div class="context"><span>6 tasks, a loss limit of 10 points, 20 rounds at most</span><div class="downloads"><a href="#method">Why 40?</a><a href="plugin-run.gif" download>This test as a film (GIF)</a><a href="plugin-rounds.csv" download>All 31 rounds (CSV)</a></div></div>
 <div class="folds" id="edits">
 ${more("What the two edits changed", `<h3>Instruction removed</h3>
 <p>The plugin explains CI verdicts. The edit removed the instruction that explains the answer “can’t tell yet”. On each of the two affected tasks the original passed 11 times and the edit passed zero. Across the six tasks, passes fell from 64 of 66 to 43 of 66.</p>

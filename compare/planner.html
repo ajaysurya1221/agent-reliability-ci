@@ -31,7 +31,7 @@
     <section id="plan-forecast" hidden aria-label="Forecast for the example with 89 tasks">
       <h3>What could five rounds tell you?</h3>
       <p class="pl-note">With a true drop of 3 points, about 91% of the simulated five-round tests ended with can’t tell yet.
-        The 10% disagreement is an assumption. The support example cannot tell us that rate.</p>
+        The 10% disagreement is an assumption. To measure yours, run the same version twice.</p>
       <table>
         <colgroup><col><col></colgroup><colgroup><col></colgroup><colgroup span="2"></colgroup>
         <thead>
@@ -95,22 +95,22 @@
     <p id="plan-savings"></p>
     <p id="plan-caution"></p>
   </div>
-  <p class="pl-note">Break-even loss in points = 100 × unit savings ÷ extra cost per failure.
+  <p class="pl-note">Break-even drop in points = 100 × unit savings ÷ extra cost per failure.
     This assumes the drop above also applies to production. A fixed suite cannot establish that.
     Keep critical failures separate.</p>
   <h3>Evaluation budget</h3>
   <div class="pl-fields pl-two">
     <label><span>Budget for one comparison ($)</span><input id="plan-budget" inputmode="decimal" autocomplete="off"></label>
-    <label><span>Price per evaluation task run ($)</span><input id="plan-price" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Cost per task run ($)</span><input id="plan-price" inputmode="decimal" autocomplete="off"></label>
   </div>
   <p id="plan-spend" role="status"></p>
-  <p class="pl-note">Include grading in the price. Allow one full discovery run plus two runs of every task per round.
+  <p class="pl-note">Include grading in the cost. Allow one full discovery run plus two runs of every task per round.
     This cost ceiling assumes a flat price per run. ARCI itself checks whether a plan can work.</p>
 </details>
 
 <div class="pl-example">
   <div>
-    <h3>Can 96 tasks rule out a 2-point drop?</h3>
+    <h3>Can 96 tasks rule out a drop of 2&nbsp;points?</h3>
     <p class="pl-note">Set the limits to 1 point for stop and 2 for ship. Then ARCI will not start a test with a maximum of 5 or 10 rounds.
       Even if both versions got the same grade every time, it could not say ship. <strong>11 rounds</strong>
       is the smallest maximum it accepts. With 11 rounds, an unchanged agent got ship in only about 22% of
@@ -134,7 +134,7 @@
     <p class="pl-note" id="sw-plan-source"></p>
     <div class="pl-fields pl-three">
       <label><span>Group</span><select id="sw-group"></select></label>
-      <label><span>Tasks in test</span><input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label><span>Tasks in your test</span><input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
       <label><span>Same-version disagreement (%)</span><input id="sw-differ" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="sw-noise"></label>
     </div>
     <p class="pl-note" id="sw-noise">Run the same version twice on this group. Divide the tasks with two different grades by the tasks with two valid grades.

@@ -357,14 +357,32 @@ async function checkFields(page, origin) {
   await page.goto(origin + "/plan/");
   assert.deepEqual(await marked(), []);
   await enter({"#quick-tasks":"0", "#quick-loss":"5"});
-  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."], ["quick-loss", true, "Use more than 10, the loss you accept."]]);
+  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."], ["quick-loss", true, "Use more than 10, the drop you accept."]]);
   assert.equal(await text("quick-says"), "No forecast yet");
   await enter({"#quick-tasks":"", "#quick-loss":"20"});
   assert.deepEqual([await marked(), await text("quick-rows")], [[], "Still needed: the number of tasks."]);
   await enter({"#quick-tasks":"20", "#quick-rounds":"1"});
   assert.deepEqual([await marked(), await text("quick-says")], [[["quick-rounds", true, "Use at least 4, or more tasks."]], "This test is too small"]);
-  await enter({"#quick-rounds":"20"});
-  assert.deepEqual([await marked(), /^A loss of 20 points is stopped in \d+ of 100 tests$/.test(await text("quick-says"))], [[], true]);
+  // No number of rounds helps here, so the field to change is the number of tasks.
+  await enter({"#quick-tasks":"1", "#quick-limit":"1", "#quick-loss":"5", "#quick-rounds":"3"});
+  assert.deepEqual([await marked(), await text("quick-says")], [[["quick-tasks", true, "Use more, or accept a larger drop."]], "This test is too small"]);
+  await enter({"#quick-tasks":"-4"});
+  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."]]);
+  // Beside the fields the panel keeps its height while it waits. Below them, on a phone, it shrinks with its words.
+  const tall = () => page.evaluate(() => document.getElementById("quick-rows").offsetHeight);
+  await enter({"#quick-tasks":"20", "#quick-limit":"10", "#quick-loss":"20", "#quick-rounds":"20"});
+  const {width, height} = await page.evaluate(() => ({width:innerWidth, height:innerHeight}));
+  for (const [size, kept] of [[1280, true], [390, false]]) {
+    await page.setViewport({width:size, height, mobile:size < 600});
+    const full = await tall();
+    await enter({"#quick-tasks":"0"});
+    const waiting = await tall();
+    assert(kept ? Math.abs(waiting - full) < 1 : waiting < full / 2, "The panel is " + waiting + " px high instead of " + full + " at " + size);
+    await enter({"#quick-tasks":"20"});
+    assert(Math.abs(await tall() - full) < 1);
+  }
+  await page.setViewport({width, height, mobile:width < 600});
+  assert.deepEqual([await marked(), /^A drop of 20 points is stopped in \d+ of 100 tests$/.test(await text("quick-says"))], [[], true]);
   // The older planner: an example with its answer at once. Typing never moves the field.
   const place = () => page.evaluate(() => document.getElementById("plan-differ").getBoundingClientRect().top);
   assert(await page.evaluate(() => document.getElementById("plan-forecast").checkVisibility() && document.getElementById("plan-command").textContent.startsWith("arci plan change")));

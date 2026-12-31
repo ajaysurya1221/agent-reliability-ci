@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2W4RZiotUxYhPy/oHqq7+sD98FPW2jJMDRSCBnpH9ag='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LiEkBQVre4G1iiQw6XA3W1A6ITzf3meosil5bS0sZXA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -591,7 +591,7 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 #switch .sw-source label{display:flex;align-items:center;gap:12px}
 #switch .sw-source select{width:auto;max-width:100%}
 #switch .txt{font-size:14px}
-#sw-result{display:grid;grid-template-columns:1.2fr 1fr;background:white;border:1px solid #d8e1ec;
+#sw-result{display:grid;grid-template-columns:1.2fr 1fr;min-height:var(--kept,0);background:white;border:1px solid #d8e1ec;
   border-radius:17px;box-shadow:0 8px 32px #213b6407,0 2px 4px #213b6406;overflow:hidden}
 .sw-total,.sw-ledger{min-width:0;padding:26px 30px}
 .sw-total{background:var(--tint-pass)}
@@ -670,7 +670,7 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
   #switch{margin-top:22px}
   .sw-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sw-prices label:first-of-type,.sw-row>label:first-of-type{grid-column:1/-1}
-  #sw-result,.sw-audit{grid-template-columns:1fr}
+  #sw-result,.sw-audit{grid-template-columns:1fr}#sw-result{min-height:0}
   .sw-ledger{gap:8px}
   .sw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   #sw-mapping label{grid-template-columns:1fr}
@@ -869,7 +869,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 #opSecond { margin-top: 14px; max-width: 34em; }
 #opGrade { font-weight: 650; margin: 0 0 14px; }
 #opSides { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; margin-top: 18px; max-width: none; font-size: 16px; color: var(--soft); }
-#opSides span { overflow-wrap: anywhere; } #opSides bdi { font-weight: 600; color: var(--ink); }
+#opSides span { overflow-wrap: anywhere; } #opSides bdi { font-weight: 600; color: var(--ink); } #opSides button { color: var(--ink); }
 
 #opChart { background: var(--panel-bg); border-radius: var(--corner); padding: 20px clamp(16px, 2vw, 28px); }
 #opChart > p { margin: 14px 0 0; font-size: 16px; color: var(--soft); }
@@ -930,16 +930,21 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   .opFields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  #opLines td span { display: block; }
+  #opLines td span { display: block; white-space: normal; overflow-wrap: normal; }
   #opLines td span + span { margin-left: 0; }
   #opLines :is(th, td) { padding-left: 12px; }
   .opScale { font-size: 16px; gap: 6px; }
+}
+@media (max-width: 389px) {
+  #opLines :is(th, td) { padding-left: 8px; font-size: 16px; }
+  .opScale { font-size: 14.5px; letter-spacing: -.01em; }
 }
 @media (forced-colors: active) {
   .opTrack i, .opLine::before, .opLine::after { forced-color-adjust: none; background: CanvasText; }
   .opTrack::before { background: CanvasText; }
 }
 @media print { #opinion { display: none; } }
+@media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
 /* A phone with much larger text than usual. */
 @media (max-width: 19.9em) {
   #opLines { overflow-wrap: anywhere; }
@@ -1104,10 +1109,10 @@ select { text-overflow: ellipsis; }
    <div class="opMore">
     <details id="opMissing"><summary></summary><div></div></details>
     <details id="opPlan"><summary>Say what was planned</summary>
-     <p>The number of runs per test and the list of tests must come from the plan, not from the results.</p>
+     <p>The number of runs per task and the list of tasks must come from the plan, not from the results.</p>
      <div class="opFields">
-      <label><span>Runs per test (<code>--runs</code>)</span><input id="opRuns" inputmode="numeric" autocomplete="off" maxlength="21" placeholder="1, or 3,5 for old,new"></label>
-      <label class="opFile">Planned tests (--plan)<input id="opTests" type="file" accept=".txt,.csv,.jsonl,.ndjson"><span>Choose a list, one name per line</span></label>
+      <label><span>Runs per task (<code>--runs</code>)</span><input id="opRuns" inputmode="numeric" autocomplete="off" maxlength="21" placeholder="1, or 3,5 for old,new"></label>
+      <label class="opFile">Planned tasks (--plan)<input id="opTests" type="file" accept=".txt,.csv,.jsonl,.ndjson"><span>Choose a list, one name per line</span></label>
       <button class="btn" id="opAgain">Update the answer</button>
      </div>
      <p id="opError" role="alert"></p>
@@ -1279,7 +1284,7 @@ select { text-overflow: ellipsis; }
   </div>
   <div class="sw-next-step sw-line">
     <div><h3>How much testing can you afford?</h3>
-      <p>Choose one group and use its break-even loss to plan a fresh test.</p>
+      <p>Choose one group and use its break-even drop to plan a fresh test.</p>
     </div>
     <button class="btn primary" id="planWorkflow" type="button" data-arrow="right">Plan this workflow</button>
   </div>
@@ -1322,7 +1327,7 @@ select { text-overflow: ellipsis; }
     <section id="plan-forecast" hidden aria-label="Forecast for the example with 89 tasks">
       <h3>What could five rounds tell you?</h3>
       <p class="pl-note">With a true drop of 3 points, about 91% of the simulated five-round tests ended with can’t tell yet.
-        The 10% disagreement is an assumption. The support example cannot tell us that rate.</p>
+        The 10% disagreement is an assumption. To measure yours, run the same version twice.</p>
       <table>
         <colgroup><col><col></colgroup><colgroup><col></colgroup><colgroup span="2"></colgroup>
         <thead>
@@ -1331,9 +1336,9 @@ select { text-overflow: ellipsis; }
         </thead>
         <tbody><tr><th scope="row">3</th><td>623</td><td>39.7%</td><td>1.1%</td><td>95.1%</td></tr>
 <tr><th scope="row">5</th><td>979</td><td>69.7%</td><td>1.7%</td><td>91.0%</td></tr>
-<tr><th scope="row">10</th><td>1869</td><td>97.3%</td><td>3.4%</td><td>78.8%</td></tr>
-<tr><th scope="row">20</th><td>3649</td><td>&gt;99.9%</td><td>7.5%</td><td>52.6%</td></tr>
-<tr><th scope="row">30</th><td>5429</td><td>100.0%</td><td>11.5%</td><td>29.5%</td></tr></tbody>
+<tr><th scope="row">10</th><td>1,869</td><td>97.3%</td><td>3.4%</td><td>78.8%</td></tr>
+<tr><th scope="row">20</th><td>3,649</td><td>&gt;99.9%</td><td>7.5%</td><td>52.6%</td></tr>
+<tr><th scope="row">30</th><td>5,429</td><td>100.0%</td><td>11.5%</td><td>29.5%</td></tr></tbody>
       </table>
       <p class="pl-note">Each row is a separate plan. The numbers come from the command below, with 20,000 simulated tests for each,
         seed 25. Even 100% in a simulation is no guarantee.</p>
@@ -1390,22 +1395,22 @@ select { text-overflow: ellipsis; }
     <p id="plan-savings"></p>
     <p id="plan-caution"></p>
   </div>
-  <p class="pl-note">Break-even loss in points = 100 × unit savings ÷ extra cost per failure.
+  <p class="pl-note">Break-even drop in points = 100 × unit savings ÷ extra cost per failure.
     This assumes the drop above also applies to production. A fixed suite cannot establish that.
     Keep critical failures separate.</p>
   <h3>Evaluation budget</h3>
   <div class="pl-fields pl-two">
     <label><span>Budget for one comparison ($)</span><input id="plan-budget" inputmode="decimal" autocomplete="off"></label>
-    <label><span>Price per evaluation task run ($)</span><input id="plan-price" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Cost per task run ($)</span><input id="plan-price" inputmode="decimal" autocomplete="off"></label>
   </div>
   <p id="plan-spend" role="status"></p>
-  <p class="pl-note">Include grading in the price. Allow one full discovery run plus two runs of every task per round.
+  <p class="pl-note">Include grading in the cost. Allow one full discovery run plus two runs of every task per round.
     This cost ceiling assumes a flat price per run. ARCI itself checks whether a plan can work.</p>
 </details>
 
 <div class="pl-example">
   <div>
-    <h3>Can 96 tasks rule out a 2-point drop?</h3>
+    <h3>Can 96 tasks rule out a drop of 2&nbsp;points?</h3>
     <p class="pl-note">Set the limits to 1 point for stop and 2 for ship. Then ARCI will not start a test with a maximum of 5 or 10 rounds.
       Even if both versions got the same grade every time, it could not say ship. <strong>11 rounds</strong>
       is the smallest maximum it accepts. With 11 rounds, an unchanged agent got ship in only about 22% of
@@ -1429,7 +1434,7 @@ select { text-overflow: ellipsis; }
     <p class="pl-note" id="sw-plan-source"></p>
     <div class="pl-fields pl-three">
       <label><span>Group</span><select id="sw-group"></select></label>
-      <label><span>Tasks in test</span><input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label><span>Tasks in your test</span><input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
       <label><span>Same-version disagreement (%)</span><input id="sw-differ" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="sw-noise"></label>
     </div>
     <p class="pl-note" id="sw-noise">Run the same version twice on this group. Divide the tasks with two different grades by the tasks with two valid grades.
@@ -1486,7 +1491,7 @@ select { text-overflow: ellipsis; }
             <tr><th scope="row">Tasks</th><td id="rk-all-tasks"></td><td id="rk-sub-tasks"></td></tr>
             <tr><th scope="row">Rounds, at most</th><td id="rk-all-cap"></td><td id="rk-sub-cap"></td></tr>
             <tr><th scope="row">Command launches</th><td id="rk-all-launches"></td><td id="rk-sub-launches"></td></tr>
-            <tr><th scope="row">Task executions</th><td id="rk-all-runs"></td><td id="rk-sub-runs"></td></tr>
+            <tr><th scope="row">Task runs</th><td id="rk-all-runs"></td><td id="rk-sub-runs"></td></tr>
           </tbody>
         </table>
       </div>
@@ -1499,7 +1504,7 @@ select { text-overflow: ellipsis; }
       <div id="rk-pricing" class="pl-fields">
         <label><span>Currency</span><select id="rk-unit" autocomplete="off">
           <option value="USD">USD · $</option><option value="INR">INR · ₹</option></select></label>
-        <label><span>Cost per task execution</span><input id="rk-cost" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+        <label><span>Cost per task run</span><input id="rk-cost" inputmode="decimal" maxlength="25" autocomplete="off"></label>
         <label><span>Overhead per launch</span><input id="rk-overhead" inputmode="decimal" maxlength="25" autocomplete="off" value="0"></label>
         <label><span>Budget (optional)</span><input id="rk-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
       </div>
@@ -1640,7 +1645,7 @@ select { text-overflow: ellipsis; }
   <details id="kinds">
    <summary>Which files work?</summary>
    <ul>
-    <li><b>JSONL or CSV</b> with <code>task_id</code>, then <code>outcome</code> (pass, fail or error) or <code>score</code> (0 to 1), and <code>round</code> if tests ran more than once</li>
+    <li><b>JSONL or CSV</b> with <code>task_id</code>, then <code>outcome</code> (pass, fail or error) or <code>score</code> (0 to 1), and <code>round</code> if tasks ran more than once</li>
     <li><b>SWE-bench</b> report JSON</li>
     <li><b>skill-creator</b> <code>benchmark.json</code></li>
     <li><b>claude plugin eval</b> JSON</li>
@@ -2225,7 +2230,7 @@ const ArciPlan = (() => {
     return 'A drop at or above the limit for ship: here, ship would be a wrong answer.';
   }
   const names = { tasks: 'the number of tasks', differ: 'the same-version disagreement', loss: 'the drop to test',
-    target: 'the target probability', caps: 'the rounds', block: 'the limit for stop', pass: 'the limit for ship' };
+    target: 'the target probability', caps: 'the rounds', block: 'the limit for stop', pass: 'the limit for ship', budget: 'the budget', price: 'the cost per task run' };
   const points = n => n / 10000 + (n === 10000 ? ' point' : ' points');
   const mark = (keys, faults) => ArciFields.markAll(Object.fromEntries(keys.map(key => [key, get(key)])), faults);
 
@@ -2265,7 +2270,7 @@ const ArciPlan = (() => {
       caution.textContent = '';
     } else {
       const { gross, points, net } = estimate;
-      const label = points === null ? 'No positive break-even loss' :
+      const label = points === null ? 'No positive break-even drop' :
         points > 100 ? 'Break-even exceeds 100 points' :
         'Break-even at ' + (points < .0001 ? 'under 0.0001' : +points.toFixed(4)) + ' points';
       summary.textContent = label + '. With unchanged quality, ' +
@@ -2355,7 +2360,7 @@ const ArciPlan = (() => {
     render();
   }
 
-  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer };
+  return { init, setTasks, scope, handoff, budget, economics, interpretation, fraction, fixed, settings, integer, names };
 })();
 
 // Project the active view onto an allowlist of aggregate values. File contents,
@@ -2948,7 +2953,7 @@ const SwitchBrief = (() => {
   }
 
   const number = (x, digits = 4) => x !== 0 && Math.abs(x) < 10 ** -digits
-    ? x.toExponential(2) : x.toLocaleString('en-US', { maximumFractionDigits: digits });
+    ? x.toExponential(2) : x.toLocaleString('en-US', { maximumFractionDigits: digits }).replace('-', '−');
   function money(unit, amount, precise = false) {
     const symbol = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }[unit];
     const magnitude = Math.abs(amount);
@@ -3304,7 +3309,9 @@ const ArciSwitch = (() => {
     if (!plan.error || fields.differ.trim() || fields.budget.trim() || fields.price.trim()) {
       planning = { index, plan, caps, price: Number(fields.price), budget: Number(fields.budget) };
     }
-    el('plan').append(node('p', SwitchBrief.testCost(plan, el('unit').value)));
+    const empty = plan.faults?.length && !plan.faults.some(({field}) => fields[field].trim());
+    el('plan').append(node('p', empty ? 'Still needed: ' + [...new Set(plan.faults.map(({field}) => ArciPlan.names[field]))].join(', ') + '.' :
+      SwitchBrief.testCost(plan, el('unit').value)));
     if (!plan.error) {
       el('plan').append(node('p', SwitchPlans.guidance(plan)),
         node('p', 'This command shows how often each answer comes. It runs on your computer and calls no model. ARCI can refuse a number of rounds that fits your budget.'),
@@ -3376,10 +3383,11 @@ const ArciSwitch = (() => {
     error ||= faults.length ? waiting || faults[0].error : '';
     summary = error ? { error } : SwitchMath.compute(input);
     const invalid = !!summary.error;
-    // The answer keeps its place and its height while it waits, so that nothing moves under the reader's fingers.
+    // The answer keeps its place and its height while it waits, so that nothing moves under the reader's fingers. On a
+    // phone, where the parts stand below each other, the styles let it shrink.
     const card = el('result');
-    if (!invalid) card.style.minHeight = '';
-    else if (!card.classList.contains('sw-wait')) card.style.minHeight = card.offsetHeight + 'px';
+    if (!invalid) card.style.removeProperty('--kept');
+    else if (!card.classList.contains('sw-wait')) card.style.setProperty('--kept', card.offsetHeight + 'px');
     card.classList.toggle('sw-wait', invalid);
     el('export').hidden = invalid;
     el('editor').hidden = !!incomplete;
@@ -3780,7 +3788,7 @@ const ArciRecheck = (() => {
       '### Proposed investigation', '',
       '- Selected tasks: ' + count,
       '- Maximum command launches: ' + sub.launches,
-      '- Maximum task executions: ' + sub.runs, '',
+      '- Maximum task runs: ' + sub.runs, '',
       'These maxima include discovery and assume the default unclustered 10-point rule and at most ' + sub.cap + (sub.cap === 1 ? ' round.' : ' rounds.'),
       'Early stopping can reduce the workload.', '',
       '### Interpretation', '',
@@ -3792,6 +3800,8 @@ const ArciRecheck = (() => {
   const get = key => document.getElementById('rk-' + key);
   const fields = keys => Object.fromEntries(keys.map(key => [key, get(key).value]));
   const settings = ['baseline', 'candidate', 'agreement', 'margin', 'differ', 'loss', 'target', 'block', 'pass', 'caps'];
+  const names = {...ArciPlan.names, baseline: 'how many tasks pass with the old version', candidate: 'how many tasks pass with the new version',
+    margin: 'the largest drop you accept'};
   let comparison = null;
   let selected = new Set();
 
@@ -3813,7 +3823,9 @@ const ArciRecheck = (() => {
     get('command').replaceChildren();
     if (!result.error) get('command').append(ArciShare.command(result.command));
     ArciFields.markAll(Object.fromEntries(settings.map(key => [key, get(key)])), result.faults || []);
-    get('message').textContent = result.error || (interval ? ArciPlan.interpretation(result) :
+    const wrong = result.faults?.find(({field}) => input[field].trim());
+    const missing = [...new Set(result.faults?.map(({field}) => names[field]))];
+    get('message').textContent = result.error ? wrong ? wrong.error : missing.length ? 'Still needed: ' + missing.join(', ') + '.' : result.error : (interval ? ArciPlan.interpretation(result) :
       'The command shows how often each answer comes, for each number of rounds.');
   }
 
@@ -3873,7 +3885,7 @@ const ArciRecheck = (() => {
     const pct = Math.abs(all.runs - sub.runs) * 100 / all.runs;
     const relative = pct === 0 ? 'the same number of' :
       (pct < 0.1 ? 'under 0.1' : pct.toFixed(1)) + '% ' + (all.runs > sub.runs ? 'fewer' : 'more');
-    get('delta').textContent = 'If the test uses all its rounds, the selection needs ' + relative + ' task executions' +
+    get('delta').textContent = 'If the test uses all its rounds, the selection needs ' + relative + ' task runs' +
       (sub.launches > all.launches ? ' but ' + (sub.launches - all.launches) + ' more command launches.' :
         ' with the same number of launches.');
     get('caps').value = String(sub.cap);
@@ -5263,15 +5275,22 @@ const ArciOpinion = (() => {
     }
   }
 
-  // The command writes "cannot tell", OLD and NEW. The page says "can’t tell yet", as everywhere else, and needs no
-  // capitals. Names in quotes stay as they are.
-  const plain = text => text.replace(/'[^']*'|"[^"]*"|\bOLD\b|\bNEW\b|(?<![^ (])-(?=\d)|cannot tell( yet| either|(?=,))?/gi, (words, end = " yet") =>
-    ({OLD: "Old", NEW: "New", "-": "−"})[words] ?? (/^cannot/i.test(words) ? (words[0] === "C" ? "Can’t tell" : "can’t tell") + end : words));
+  // The command writes "cannot tell", OLD and NEW, and calls a task a test. The page says "can’t tell yet" and "task",
+  // as everywhere else, needs no capitals and puts commas in large numbers. Names in quotes stay as they are.
+  const wording = [
+    [/\bOLD\b/g, "Old"], [/\bNEW\b/g, "New"], [/(?<![^ (])-(?=\d)/g, "−"],
+    [/(c)annot tell( yet| either|(?=,))?/gi, (_, c, end = " yet") => c + "an’t tell" + end],
+    [/\b(different|same) task (or|and the same) check\b/g, "$1 input $2 check"],
+    [/\b([Tt])est(s?)\b(?! the change)/g, "$1ask$2"],
+    [/\d{4,}(?=(?: of \d+| more)? (?:tasks?|runs?|went)\b|\/\d)|(?<=\d\/|\bof )\d{4,}(?! ?points)/g, digits => Number(digits).toLocaleString("en")],
+  ];
+  const plain = text => text.split(/('[^']*'|"[^"]*")/).map((part, i) =>
+    i % 2 ? part : wording.reduce((said, [words, own]) => said.replace(words, own), part)).join("");
   // The command names its options. The page points to its own fields.
   const field = text => plain(text)
-    .replace("with --runs", "in the field “Runs per test”")
-    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if")
-    .replace("with --plan", "with the list “Planned tests”");
+    .replace("with --runs", "in the field “Runs per task”")
+    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per task”, if")
+    .replace("with --plan", "with the list “Planned tasks”");
   const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
     .replace("; choose one with --grade", ". Choose one below")
     .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
@@ -5283,6 +5302,7 @@ const ArciOpinion = (() => {
     .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
     .replace(/--(old|new) (?='|")/, "")
     .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
+    .replace("task_id must be a text", "task_id is missing, or is not text").replace(/must be a text\b/, "must be text")
     .replace("--plan is one", "the list is one").replace(/^--plan:/, "the list:").replace("--plan must", "the list must")) + ".";
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
@@ -5413,7 +5433,7 @@ const ArciOpinion = (() => {
   function missing(answer) {
     const groups = new Map();
     for (const {test, side, why, runs} of answer.missing) {
-      const name = why === "different check" ? "Different task or check" : causes[why] + " in the " + side + " version";
+      const name = why === "different check" ? "Different input or check" : causes[why] + " in the " + side + " version";
       if (!groups.has(name)) groups.set(name, new Map());
       const tests = groups.get(name);
       tests.set(test, Math.max(runs, tests.get(test) || 0));
@@ -5421,7 +5441,7 @@ const ArciOpinion = (() => {
     $("opMissing").hidden = !groups.size;
     $("opMissing").open = false;
     const [summary, body] = $("opMissing").children;
-    summary.textContent = "See the tests with missing grades";
+    summary.textContent = "See the tasks with missing grades";
     body.replaceChildren(...[...groups].map(([name, tests]) => {
       const part = make("p"), names = [...tests];
       part.append(make("b", `${name}: `));
@@ -5472,11 +5492,16 @@ const ArciOpinion = (() => {
     chart(answer);
     $("opKind").textContent = answer.grade === "pass" ? "Passed" : "Average score";
     $("opLines").tBodies[0].replaceChildren(...answer.lines.map(line => {
-      const row = make("tr"), name = make("th", line.label);
+      const row = make("tr"), name = make("th", plain(line.label));
       name.scope = "row";
       row.append(name, ...line.shown.map(plain).map(text => {
         const cell = make("td"), parts = text.split("  ");
-        cell.append(...parts.map(part => make("span", part)));
+        // A long count may break after its slash.
+        cell.append(...parts.map(part => {
+          const [count, all] = part.split("/"), shown = make("span", count);
+          if (all) shown.append("/", make("wbr"), all);
+          return shown;
+        }));
         return cell;
       }));
       return row;
@@ -5488,7 +5513,7 @@ const ArciOpinion = (() => {
     const view = !local || imported || answer.grade !== "pass" ? [] :
       !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
-        changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
+        changed ? [`${plural(changed, "changed task")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
     fill("opNext", sentences.next.map(opened ? field : plain));
     fill("opLimits", sentences.limits.map(plain));
@@ -5519,7 +5544,7 @@ const ArciOpinion = (() => {
     try {
       const typed = $("opRuns").value.trim(), runs = /^(\d{1,9})(?:\s*,\s*(\d{1,9}))?$/.exec(typed);
       if (typed && !(runs && Number(runs[1]) && Number(runs[2] ?? 1))) {
-        throw new Error("Runs per test must be a whole number from 1, or two numbers for old,new.");
+        throw new Error("Runs per task must be a whole number from 1, or two numbers for old,new.");
       }
       const file = $("opTests").files[0], files = opened;
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
@@ -5541,10 +5566,10 @@ const ArciOpinion = (() => {
   function summary(answer) {
     const {main, sentences} = answer, [word, rest] = split(sentences.answer);
     const range = main.range ? `Range ${plain(ArciCompare.rangeText(main.range.map(value => value / 100), main.answer))} points (95%)` : "No range yet";
-    const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
+    const scope = "Tasks must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
     if (!opened) return {title: plain(capital(main.answer)), score: "Imported answer, not checked by the page that exported it",
-      counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
+      counts: range, detail: plain(plural(answer.plan.tests, "test")), scope, notes: []};
     // The tests and runs that the answer is about, not whatever else the files hold.
     // The first line counts whole files. When a plan leaves tests out, only its rates hold for the rest too.
     const shared = answer.lines.find(({name}) => name === "shared"), whole = answer.plan.left_out || answer.plan.extra_runs?.some(Boolean);

@@ -209,7 +209,9 @@ const ArciSwitch = (() => {
     if (!plan.error || fields.differ.trim() || fields.budget.trim() || fields.price.trim()) {
       planning = { index, plan, caps, price: Number(fields.price), budget: Number(fields.budget) };
     }
-    el('plan').append(node('p', SwitchBrief.testCost(plan, el('unit').value)));
+    const empty = plan.faults?.length && !plan.faults.some(({field}) => fields[field].trim());
+    el('plan').append(node('p', empty ? 'Still needed: ' + [...new Set(plan.faults.map(({field}) => ArciPlan.names[field]))].join(', ') + '.' :
+      SwitchBrief.testCost(plan, el('unit').value)));
     if (!plan.error) {
       el('plan').append(node('p', SwitchPlans.guidance(plan)),
         node('p', 'This command shows how often each answer comes. It runs on your computer and calls no model. ARCI can refuse a number of rounds that fits your budget.'),
@@ -281,10 +283,11 @@ const ArciSwitch = (() => {
     error ||= faults.length ? waiting || faults[0].error : '';
     summary = error ? { error } : SwitchMath.compute(input);
     const invalid = !!summary.error;
-    // The answer keeps its place and its height while it waits, so that nothing moves under the reader's fingers.
+    // The answer keeps its place and its height while it waits, so that nothing moves under the reader's fingers. On a
+    // phone, where the parts stand below each other, the styles let it shrink.
     const card = el('result');
-    if (!invalid) card.style.minHeight = '';
-    else if (!card.classList.contains('sw-wait')) card.style.minHeight = card.offsetHeight + 'px';
+    if (!invalid) card.style.removeProperty('--kept');
+    else if (!card.classList.contains('sw-wait')) card.style.setProperty('--kept', card.offsetHeight + 'px');
     card.classList.toggle('sw-wait', invalid);
     el('export').hidden = invalid;
     el('editor').hidden = !!incomplete;

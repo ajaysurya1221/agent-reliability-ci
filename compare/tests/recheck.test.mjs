@@ -75,7 +75,7 @@ test("summary is rebuilt from live scope and comparison counts alone", () => {
   assert.match(text, /13 declined, 11 improved/);
   assert.match(text, /3 previously successful tasks/);
   assert.match(text, /10 observed differences/);
-  assert.match(text, /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task executions: 807/);
+  assert.match(text, /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task runs: 807/);
   assert.match(summary(c, 1), /Selected tasks: 1\n- Maximum command launches: 801/);
   assert.doesNotMatch(text, /windows|dna-|raman|https|₹|\$/);
   const row = outcome => JSON.stringify({task_id: "secret-task-file", outcome, note: "private-credential"});

@@ -66,7 +66,7 @@ export function exampleRows() {
   };
   return scenarios[1].rows.map((row,i) => {
     assert.equal(row.cap, scenarios[0].rows[i].cap);
-    return '<tr><th scope="row">' + row.cap + '</th><td>' + row.max_task_runs + '</td><td>' +
+    return '<tr><th scope="row">' + row.cap + '</th><td>' + row.max_task_runs.toLocaleString('en-US') + '</td><td>' +
       rate(scenarios[0].rows[i].PASS) + '</td><td>' + rate(row.BLOCK) + '</td><td>' +
       rate(row.INCONCLUSIVE) + '</td></tr>';
   }).join("\n");

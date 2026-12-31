@@ -52,7 +52,7 @@ const after = `<section class="after" aria-label="After the comparison">
     <p><a href="/research/missing-grades/" data-leaves>See how we counted</a></p></div>
    <div><h2>Then test the change itself</h2>
     <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks whether the pass rate fell by more than you accept, and says ship, stop or can’t tell yet.</p>
-    <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
+    <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> or <a href="/#try" data-leaves>try the command in one minute</a></p></div>
    <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
     <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>
     <p><a href="${study}" data-leaves>Read the case study</a></p></div>

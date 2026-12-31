@@ -66,7 +66,7 @@ const SwitchBrief = (() => {
   }
 
   const number = (x, digits = 4) => x !== 0 && Math.abs(x) < 10 ** -digits
-    ? x.toExponential(2) : x.toLocaleString('en-US', { maximumFractionDigits: digits });
+    ? x.toExponential(2) : x.toLocaleString('en-US', { maximumFractionDigits: digits }).replace('-', '−');
   function money(unit, amount, precise = false) {
     const symbol = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }[unit];
     const magnitude = Math.abs(amount);

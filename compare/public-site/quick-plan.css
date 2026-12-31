@@ -18,7 +18,9 @@
  #quick-cost b { color: #fff; } #quick-cost code { white-space: nowrap; color: #fff; }
 .quick-note { grid-column: 1 / -1; padding: 18px clamp(24px, 2.6vw, 42px) 22px; font-size: 16px; color: var(--soft); }
 .more-plans { margin-top: var(--gap); } .more-plans p { margin-top: 14px; } .more-plans + .pl-scopes { margin-top: 28px; }
+@media (min-width: 860.02px) { #quick-rows { min-height: var(--kept, 0); } }
 @media (max-width: 860px) {
+  .waiting .quick-end { display: none; }
   .quick { grid-template-columns: minmax(0, 1fr); }
   .quick-ask { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick-ask label:last-child { grid-column: 1 / -1; }
 }
