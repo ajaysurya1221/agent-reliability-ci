@@ -33,8 +33,8 @@ Cause = Literal["crashed", "no grade", "absent"]
 # What a failed check says: the answer missed it, it raised an error, or it could not run at all.
 Failure = Literal["missed", "raised", "broken"]
 VERSION_NOTICE = (
-    "this reader was checked against waza 0.42.9 and waza main at commit dfcfc050. The file does "
-    "not name the waza version that wrote it."
+    "this reader was checked against waza 0.42.9, 0.43.0 and waza main at commit b0f05ae1. The "
+    "file does not name the waza version that wrote it."
 )
 TWO_ARMS = "select --arm with or without: the file holds runs with the skill and runs without it"
 STOPPED = "the file is marked as incomplete: waza was stopped before all runs were done"

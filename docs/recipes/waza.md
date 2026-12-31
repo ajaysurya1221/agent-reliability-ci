@@ -28,6 +28,11 @@ arci compare old.json new.json
 If such a file is from `--baseline`, choose its side, for example with `--old with --new with`.
 [What the answer means](compare.md).
 
+**Make both files with the same Waza version.** Two versions can grade the same answer differently. In a
+made-up eval with the same answers in both files, the Waza version alone ended in BLOCK. No command of ARCI
+notices every such case, and the files do not name their Waza version. So write it down
+(`waza --version`). [What changed in 0.43.0](#limits).
+
 To apply a loss limit that you set, turn each file into JSONL first. That is a plain text file with one
 result per line. For a file from `--baseline`, add `--arm with` or `--arm without`:
 
@@ -144,6 +149,9 @@ ARCI follows the status that Waza gave each run. It does not grade again.
 - **A script that is too slow because of the agent**, for example if the agent's code never ends, gets no
   grade either. A real loss can then end in "cannot tell" or ERROR. Let the script stop itself before
   Waza's limit, for example with `timeout 20`. That counts as a `fail`.
+- **A limit on turns or tokens** under `expected.behavior` (`max_iterations`, `max_tokens`) also fails if
+  Waza recorded no usage for the run, from Waza 0.43.0 on. ARCI counts that as a `fail`, as Waza does, even
+  if the answer was right.
 - **A check between two turns** with `on_failure: stop` ends the run as `error` in Waza, also when the
   answer was wrong. ARCI keeps that.
 - **A judge that compares both answers** runs only on the side with the skill, so the two sides do not
@@ -191,12 +199,22 @@ that ran at that moment can be in the file as `failed`.
 
 ## Limits
 
-- **Checked with** Waza 0.42.9 and Waza's `main` at commit `dfcfc050` (30 December 2026). Both write
+- **Checked with** Waza 0.42.9, 0.43.0 and Waza's `main` at commit `b0f05ae1` (31 December 2026). All write
   `schemaVersion` 1.9. The test files come from Waza's mock engine, with a made-up library as the task.
   No file from a real model run was at hand. An import from Harbor was tried only with the small sample
   job in Waza's own tests.
 - **Not read:** scores and weights, Waza's own summary, statistics and skill impact, trigger results,
   transcripts, times and tokens. ARCI knows pass or fail for a Waza run, and no score between them.
+- **Waza 0.42.9 and 0.43.0 grade differently.** Waza 0.43.0 checks the rules under `expected.behavior` of a
+  task and names this check `_behavior`. In `waza run`, 0.42.9 ignored them. `arci compare` notices the
+  extra check and leaves such tasks out, or gives no answer if all tasks have such rules. `arci convert`
+  and `arci verdict` do not notice it. In 0.43.0, `code` and `program` checks also see more of each tool
+  call. No command notices that, because the check keeps its name. One file from `--baseline` and [fresh
+  runs in turns](#fresh-runs-in-turns) do not have this problem: the same Waza makes both sides.
+- **Waza's own summary can show other rates.** From 0.43.0 on, a file from `--baseline` has a
+  `skill_impact_summary`. It counts a check that could not run, for example one that was too slow, as a
+  fail, and ARCI gives that run no grade.
+  It also uses only pairs in which both runs ended as `passed` or `failed`. ARCI uses every graded run.
 - **The file does not name** the Waza version, tasks that a filter such as `--task` left out, or tasks
   that never started because of `fail_fast`. A task that is missing in both files leaves no trace, so
   give `arci compare` [your list of planned tests](compare.md#what-counts) with `--plan`.
