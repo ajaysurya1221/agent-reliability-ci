@@ -26,7 +26,7 @@ from functools import partial
 from io import BufferedReader
 from pathlib import Path
 from types import FrameType
-from typing import TYPE_CHECKING, Literal, TextIO, overload
+from typing import TYPE_CHECKING, Literal, Protocol, TextIO, overload
 from xml.etree import ElementTree
 
 import yaml
@@ -131,6 +131,7 @@ from arci.suite_stats import (
 )
 
 if TYPE_CHECKING:
+    from arci.case_campaign import CaseOptions
     from arci.change_against import Against, Copies, Place
 
 ScoredFormat = Literal["junit", "csv", "jsonl"]
@@ -383,6 +384,7 @@ def _execute(
         open(f"{arm}.stderr", "xb", opener=new_file) as stderr,
         subprocess.Popen(
             argv,
+            stdin=None if place is None else place.stdin,
             stdout=stdout,
             stderr=stderr,
             cwd=None if place is None else place.cwd,
@@ -520,6 +522,7 @@ class Campaign:
     unchecked: bool = False  # looking for them failed at least once
     taken_over: int = 0  # rounds of the campaign that this one continues (record 0046)
     copies: Copies | None = None  # --against, record 0047
+    place: Place | None = None  # where the launches run without --against, record 0054
 
     @property
     def scored_format(self) -> ScoredFormat:
@@ -755,7 +758,7 @@ class Campaign:
                         self.timeout,
                         self.cancellation,
                         self.fmt,
-                        None if self.copies is None else self.copies.places[arm],
+                        self.place if self.copies is None else self.copies.places[arm],
                     )
                     status = str(code)
                     group_stopped = cleanup_error is None
@@ -2008,8 +2011,9 @@ def check_change(
     ledger: Path | None = None,
     campaign_id: str | None = None,
     pause_after: int | None = None,
+    cases: CaseOptions | None = None,
 ) -> int:
-    problem, plan_note = None, ""
+    problem, plan_note, own = None, "", None
     if rule is not None and (kind := KINDS.get(rule)):
         max_rounds = kind.most if max_rounds is None else max_rounds
         problem = _history_problem(
@@ -2043,8 +2047,36 @@ def check_change(
             in_action = os.environ.get("GITHUB_ACTIONS") == "true"
             if max_launches > 2 and against is None and not in_action:
                 plan_note += " When the campaign pauses, you can continue it."
+    elif rule == "random-cases" or cases:
+        from arci.case_campaign import CaseCourse, options_problem
+
+        problem = options_problem(
+            rule,
+            cases,
+            fmt,
+            {
+                "--against": against is not None,
+                "--max-rounds": max_rounds is not None,
+                "--max-launches": max_launches is not None,
+                "--max-cost-usd": max_cost_usd is not None,
+                "--pause-after": pause_after is not None,
+                "--floor": floor is not None,
+                "--critical": bool(critical),
+                "--critical-margin": critical_margin is not None,
+                "--cluster round": cluster == "round",
+                "--block-above": block_above is not None,
+                "--pass-below": pass_below is not None,
+                "--example": example,
+                "--same": same,
+                "--ledger": ledger is not None,
+                "--campaign-id": campaign_id is not None,
+            },
+        )
+        own = CaseCourse(cases)
     elif rule not in (None, "interval", "low-disagreement"):
-        problem = "--rule must be interval, case-history, random-order or low-disagreement"
+        problem = (
+            "--rule must be interval, case-history, random-order, random-cases or low-disagreement"
+        )
     if problem is None and pause_after is not None:
         problem = _pause_problem(pause_after, max_rounds, max_launches, ledger, against)
         max_launches = 1 + 2 * pause_after
@@ -2080,6 +2112,7 @@ def check_change(
         campaign_id=campaign_id,
         against=against,
         plan_note=plan_note,
+        own=own,
     )
 
 
@@ -2134,6 +2167,7 @@ def _launch_campaign(
     campaign_id: str | None = None,
     against: Against | None = None,
     plan_note: str = "",
+    own: OwnCourse | None = None,
 ) -> int:
     if rule == "low-disagreement":
         if (
@@ -2225,6 +2259,7 @@ def _launch_campaign(
                 ledger=ledger,
                 campaign_id=campaign_id,
                 plan_note=plan_note,
+                own=own,
             )
     except _Cancelled:
         # A version-1 campaign handles its own signals. One gets here if it came while the
@@ -2283,6 +2318,7 @@ def _check_change(
     campaign_id: str | None = None,
     copies: Copies | None = None,
     plan_note: str = "",
+    own: OwnCourse | None = None,
 ) -> int:
     try:
         if copies is not None:
@@ -2299,7 +2335,7 @@ def _check_change(
         ):
             raise ValueError("low-disagreement supports only 2 or 3 percentage points")
         interval = _rule_options(
-            None if low else rule,
+            None if low or own else rule,
             margin,
             max_rounds,
             block_above,
@@ -2398,6 +2434,7 @@ def _check_change(
             environment=environment,
             example=example,
             plan_note=plan_note,
+            own=own,
         )
         if ledger is not None:
             from arci.ledger_cli import run_with_ledger
@@ -2500,6 +2537,25 @@ def campaign_directory(out_dir: str | None) -> Path:
     return root
 
 
+class OwnCourse(Protocol):
+    """A rule whose campaign does not run in rounds (record 0054)."""
+
+    def run(
+        self,
+        campaign: Campaign,
+        emit: Callable[[str], None],
+        *,
+        baseline: str,
+        candidate: str,
+        margin: str,
+        plan_only: bool,
+    ) -> int: ...
+
+    def conditions(self) -> str: ...
+
+    def index(self, lines: list[str]) -> list[str]: ...
+
+
 def _write_campaign(
     root: Path,
     tracker: BudgetTracker | None,
@@ -2527,6 +2583,7 @@ def _write_campaign(
     example: bool,
     resumed: Resumed | None = None,
     plan_note: str = "",
+    own: OwnCourse | None = None,
 ) -> tuple[int, str | None]:
     """A ledger campaign defers verdict output until settlement and publication."""
     campaign = Campaign(
@@ -2573,6 +2630,15 @@ def _write_campaign(
                         code = (
                             _continue(campaign, resumed, emit)
                             if resumed
+                            else own.run(
+                                campaign,
+                                emit,
+                                baseline=baseline,
+                                candidate=candidate,
+                                margin=margin,
+                                plan_only=plan_only,
+                            )
+                            if own
                             else _run(
                                 campaign,
                                 baseline,
@@ -2635,11 +2701,15 @@ def _write_campaign(
                 emit(interval_assumptions())
             elif history:
                 emit(history.conditions())
+            elif own:
+                emit(own.conditions())
             else:
                 emit(assumptions(cluster or "none") if v2 else ASSUMPTIONS)
             emit(f"Files in {escape_terminal(str(destination or root))}:")
 
             index = campaign_index(root, fmt)
+            if own:
+                index = own.index(index)
             for position, line in enumerate(index, 1):
                 if position < len(index) or destination is not None:
                     emit(line)

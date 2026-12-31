@@ -13,7 +13,7 @@ from fractions import Fraction
 from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from arci._change_history import conditions, effective_limit
 from arci._change_history import decide_tuned as _decide_tuned
@@ -52,6 +52,7 @@ from arci.change_manifest import (
     Continuation,
     ManifestCheck,
     previous_part,
+    runs_single_tasks,
     verify_manifest,
 )
 from arci.change_next import OVER, UNTOUCHED, Pause, Standing, next_steps
@@ -106,6 +107,9 @@ from arci.random_order_replay import load_registered_rule
 from arci.schema import Verdict
 from arci.suite_schedule import Arm, arm_order
 
+if TYPE_CHECKING:
+    from arci.case_report import CaseReport
+
 
 def _read_file(path: Path) -> bytes:
     if path.is_symlink() or not path.is_file():
@@ -113,7 +117,7 @@ def _read_file(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def _object(data: bytes) -> dict[str, object]:
+def evidence_object(data: bytes) -> dict[str, object]:
     value = loads_json(data.decode())
     if not isinstance(value, dict):
         raise ValueError("expected an evidence object")
@@ -140,8 +144,8 @@ def _against_fields(record: object) -> dict[str, str]:
     }
 
 
-def _provenance(data: bytes) -> dict[str, str]:
-    record = _object(data)
+def provenance_fields(data: bytes) -> dict[str, str]:
+    record = evidence_object(data)
     if record.get("schema") != "arci-provenance/1":
         raise ValueError("invalid provenance schema")
     fields = (
@@ -210,7 +214,7 @@ def launch_history(
             path = f"{folder}/{arm}"
             paths.append(path)
             exit_bytes = manifest.evidence.get(path + ".exit")
-            if failed is not None and (record := _object(failed)).get("arm") == arm:
+            if failed is not None and (record := evidence_object(failed)).get("arm") == arm:
                 reason, status = record.get("reason"), record.get("status")
                 if (
                     number != rounds
@@ -348,7 +352,7 @@ def _replay(
             if isinstance(rule, ChangeRule)
             else OutcomeDecision
         )
-        stored = model.model_validate(_object(read(path)))
+        stored = model.model_validate(evidence_object(read(path)))
         if not stored.validate_seal():
             raise ValueError("invalid decision seal")
         baseline.append(directory / f"baseline.snapshot.{ext}")
@@ -1176,7 +1180,7 @@ def _verify(
             "and checked when present."
         )
         if "provenance.json" in evidence:
-            provenance = _provenance(evidence["provenance.json"])
+            provenance = provenance_fields(evidence["provenance.json"])
     else:
         coverage = (
             "Version 1 verifies the rule, decision chain and scored snapshots. "
@@ -1200,7 +1204,7 @@ def _verify(
     if directories != {f"round-{n:03d}" for n in range(1, len(directories) + 1)}:
         raise ValueError("round directories out of sequence")
     if manifest and "discovery/launch-failure.json" in manifest.evidence:
-        record = _object(manifest.evidence["discovery/launch-failure.json"])
+        record = evidence_object(manifest.evidence["discovery/launch-failure.json"])
         if (
             directories
             or not provenance
@@ -1215,7 +1219,7 @@ def _verify(
         plan = {
             "budget": record["budget"],
             "arm_order": [],
-            "format": _object(read(root / "provenance.json")).get("format"),
+            "format": evidence_object(read(root / "provenance.json")).get("format"),
         }
         paths, failure = launch_history(manifest, plan, 0)
         spend = replay_spend(lines, plan, 0, paths, manifest, failure)
@@ -1250,7 +1254,7 @@ def _verify(
             replay="Run `arci change-report .` to verify the discovery failure.",
         )
         return Verified(report, (), manifest)
-    plan = _object(read(root / "plan.json"))
+    plan = evidence_object(read(root / "plan.json"))
     if manifest is None and plan.get("budget"):
         raise ValueError("missing budget campaign manifest")
     paths, failure = launch_history(manifest, plan, len(directories)) if manifest else ([], None)
@@ -2022,6 +2026,28 @@ def _same_destination(first: Path, second: Path) -> bool:
         return (probe / b.name).exists()
 
 
+def _report_and_text(
+    campaign: Path, redact_task_ids: bool
+) -> tuple[Report | IntervalReport | CaseReport, Callable[[], str]]:
+    """The verified report, and a function that gives it as Markdown."""
+    if runs_single_tasks(campaign):
+        from arci.case_report import verify
+
+        case = verify(campaign, verify_manifest(campaign), redact=redact_task_ids)
+        return case.report, lambda: case.text
+    crashes: list[str] = []
+    found = verify_campaign(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
+    return found.report, lambda: markdown(
+        found.report,
+        found.counts,
+        crashes,
+        found.pause(),
+        in_ledger=found.in_ledger,
+        over=found.over,
+        omitted=found.omitted,
+    )
+
+
 def change_report(
     campaign: Path, markdown_path: Path | None, json_path: Path | None, *, redact_task_ids: bool
 ) -> int:
@@ -2046,21 +2072,7 @@ def change_report(
         if markdown_path and json_path and _same_destination(markdown_path, json_path):
             print("change-report: Markdown and JSON need distinct output paths", file=sys.stderr)
             return 3
-        crashes: list[str] = []
-        found = verify_campaign(campaign, redact_task_ids=redact_task_ids, crashes=crashes)
-        report = found.report
-
-        def rendered() -> str:
-            return markdown(
-                report,
-                found.counts,
-                crashes,
-                found.pause(),
-                in_ledger=found.in_ledger,
-                over=found.over,
-                omitted=found.omitted,
-            )
-
+        report, rendered = _report_and_text(campaign, redact_task_ids)
         for path in paths:
             content = (
                 rendered()

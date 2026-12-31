@@ -1220,12 +1220,35 @@ def _parser(*, suite_probe: bool = False, v1_plan: bool = False) -> _Parser:
     change.add_argument(
         "--rule",
         action=_Once,
-        choices=("interval", "case-history", "random-order", "low-disagreement"),
+        choices=("interval", "case-history", "random-order", "random-cases", "low-disagreement"),
         help="opt-in: decide by interval, compare each task with its own earlier rounds "
         "(case-history, not recommended yet), let ARCI draw at random which version runs first in "
         "each round, so that a bad moment of a service that both versions use hits them equally "
-        "often on average (random-order; --max-rounds from 6 to 40, default 40) or run the "
-        "low-disagreement shadow",
+        "often on average (random-order; --max-rounds from 6 to 40, default 40), let ARCI draw "
+        "one task at a time as well, instead of running all tasks in every round (random-cases) or "
+        "run the low-disagreement shadow",
+    )
+    change.add_argument(
+        "--max-pairs",
+        type=int,
+        action=_Once,
+        help="with --rule random-cases: the most pairs, each one task run once with both versions "
+        "(default: 100 divided by the margin, at least 500)",
+    )
+    change.add_argument(
+        "--pairs-at-once",
+        type=int,
+        action=_Once,
+        metavar="N",
+        help="with --rule random-cases: run N pairs at the same time (default 1)",
+    )
+    change.add_argument(
+        "--old-results",
+        action="extend",
+        nargs="+",
+        metavar="FILE",
+        help="with --rule random-cases: earlier results of the old version in the same format. "
+        "They only save pairs. The error limits hold even if they are wrong",
     )
     change.add_argument(
         "--block-above", help="with --rule interval: BLOCK above this mean loss (default 1/50)"
@@ -1476,6 +1499,7 @@ def _dispatch(values: dict[str, object]) -> int:
             cast(Path | None, values["registration"]),
         )
     if command == "check-change":
+        from arci.case_campaign import CaseOptions
         from arci.change import ChangeFormat, check_change, continue_campaign
         from arci.change_rule import Cluster
 
@@ -1503,6 +1527,11 @@ def _dispatch(values: dict[str, object]) -> int:
                 max_cost_usd=cast(str | None, values["max_cost_usd"]),
             )
         timeout = cast(float | None, values["timeout_seconds"])
+        cases = CaseOptions(
+            cast(int | None, values["max_pairs"]),
+            cast(int | None, values["pairs_at_once"]),
+            tuple(cast(list[str] | None, values["old_results"]) or ()),
+        )
         return check_change(
             baseline=cast(str | None, values["baseline"]),
             candidate=cast(str | None, values["candidate"]),
@@ -1530,6 +1559,7 @@ def _dispatch(values: dict[str, object]) -> int:
             critical=cast(list[str] | None, values["critical"]) or [],
             critical_margin=cast(str | None, values["critical_margin"]),
             judge_check=cast(list[str] | None, values["judge_check"]),
+            cases=cases if cases.given() else None,
         )
     if command == "run":
         return _cmd_run(
@@ -1761,6 +1791,7 @@ def _outcome_paths(values: dict[str, object]) -> None:
 
 def _cmd_outcome_verdict(values: dict[str, object]) -> int:
     from arci.case_history_replay import invalid_case_history_decision
+    from arci.case_replay import not_for_saved_results
     from arci.change_case_history import InvalidCaseHistoryRule
     from arci.change_interval import (
         IntervalDecision,
@@ -1839,7 +1870,7 @@ def _cmd_outcome_verdict(values: dict[str, object]) -> int:
                 verdict=Verdict.ERROR, exit_code=3, reasons=(exc.reason,), rounds_registered=0
             )
         except OutcomeError as exc:
-            decision = empty_decision(exc.reason)
+            decision = empty_decision(not_for_saved_results(rule) or exc.reason)
         else:
             baseline, candidate = (
                 cast(list[str], values["baseline"]),

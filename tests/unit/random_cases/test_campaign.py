@@ -1,0 +1,344 @@
+"""arci check-change --rule random-cases with real commands, from the plan to the verdict."""
+
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from itertools import pairwise
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from arci.case_replay import load_random_cases
+from arci.cli import main
+
+FAKE = Path(__file__).with_name("fake_agent.py")
+ROOT = Path(__file__).parents[3]
+
+
+def command(version: str, fmt: str = "csv", tasks: int = 12, mode: str = "plain") -> str:
+    parts = [sys.executable, "-S", str(FAKE), version, fmt, str(tasks), mode]
+    return f"{shlex.join(parts)} {{out}}"
+
+
+def arguments(
+    out: Path, new: str = "old", *more: str, fmt: str = "csv", tasks: int = 12, mode: str = "plain"
+) -> list[str]:
+    """--margin 1/4 needs few pairs."""
+    return [
+        "check-change",
+        *("--rule", "random-cases", "--format", fmt, "--margin", "1/4", "--out-dir", str(out)),
+        *("--baseline", command("old", fmt, tasks, mode)),
+        *("--candidate", command(new, fmt, tasks, mode)),
+        *more,
+    ]
+
+
+def same_seed(size: int) -> str:
+    return "2c" * size
+
+
+def log(out: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in (out / "pairs.jsonl").read_text().splitlines()]
+
+
+@pytest.fixture(autouse=True)
+def _place(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+
+
+# --- whole campaigns
+
+
+@pytest.mark.parametrize(
+    ("new", "fmt", "at_once", "code"),
+    [("old", "csv", "1", 0), ("old", "jsonl", "4", 0), ("new", "csv", "4", 1)],
+)
+def test_a_campaign_ends_with_the_right_verdict(
+    new: str,
+    fmt: str,
+    at_once: str,
+    code: int,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, new, "--pairs-at-once", at_once, fmt=fmt)) == code
+    text = capsys.readouterr().out
+    verdict = ("PASS", "BLOCK")[code]
+    assert f"VERDICT: {verdict} (exit {code})" in text
+    assert "ARCI draws the task at random, and a coin decides which version runs first." in text
+    rows = log(out)
+    assert [row["pair"] for row in rows] == list(range(1, len(rows) + 1))
+    assert {row["first"] for row in rows} == {"baseline", "candidate"}
+    for row in rows:
+        folder = out / "pairs" / f"{row['pair']:05d}"
+        times = {
+            arm: json.loads((folder / f"{arm}.{fmt}.times").read_text())
+            for arm in ("baseline", "candidate")
+        }
+        second = "candidate" if row["first"] == "baseline" else "baseline"
+        assert times[row["first"]][1] < times[second][0]  # one after the other
+        for arm in times:
+            assert row["task"] in (folder / f"{arm}.{fmt}").read_text()
+    if new == "new":
+        assert "Tasks that failed more often with the new version:" in text
+        assert "the new version 0 of" in text
+    launches = 3 + 2 * len(rows)
+    assert f'"launches": {launches}' in text
+    decision = json.loads((out / "decision.json").read_text())
+    assert (decision["verdict"], decision["pairs"]) == (verdict, len(rows))
+    assert main(["change-report", str(out)]) == code
+
+
+def test_the_order_in_which_pairs_end_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same draws, once with the first pairs of each group ending last."""
+    monkeypatch.setattr("arci.change_random_cases.secrets.token_hex", same_seed)
+    for name, mode in (("plain", "plain"), ("late", "late-first")):
+        assert main(arguments(tmp_path / name, "new", "--pairs-at-once", "4", mode=mode)) == 1
+    plain, late = tmp_path / "plain", tmp_path / "late"
+    ends = [
+        json.loads((late / "pairs" / f"{n:05d}" / "candidate.csv.times").read_text())[1]
+        for n in (2, 5)
+    ]
+    assert ends[0] > ends[1]
+    for name in ("rule.yaml", "pairs.jsonl", "decision.json"):
+        assert (plain / name).read_bytes() == (late / name).read_bytes()
+
+
+def test_one_task_never_runs_twice_at_the_same_time(tmp_path: Path) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", "--pairs-at-once", "6", tasks=2, mode="late-first")) == 0
+    spans: dict[str, list[tuple[float, float]]] = {}
+    for row in log(out):
+        folder = out / "pairs" / f"{row['pair']:05d}"
+        times = [
+            json.loads((folder / f"{arm}.csv.times").read_text())
+            for arm in ("baseline", "candidate")
+        ]
+        spans.setdefault(row["task"], []).append(
+            (min(t[0] for t in times), max(t[1] for t in times))
+        )
+    for each in spans.values():
+        each.sort()
+        assert all(a[1] <= b[0] for a, b in pairwise(each))
+    both = [(a, b) for a in spans["task-00"] for b in spans["task-01"]]
+    assert any(a[0] < b[1] and b[0] < a[1] for a, b in both)  # other tasks do overlap
+
+
+def test_the_plan_alone_starts_no_pair(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "plan"
+    assert main(arguments(out, "new", "--plan-only", "--max-pairs", "77")) == 0
+    text = capsys.readouterr().out
+    assert "at most 77 pairs" in text
+    assert "VERDICT" not in text
+    assert (out / "rule.yaml").is_file()
+    assert not (out / "pairs").exists()
+    assert main(["change-report", str(out)]) == 3
+
+
+def test_old_results_only_save_pairs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results = ("pass", "pass", "pass", "fail")
+    rows = "".join(f"task-{i:02d},{r},{o}\n" for i in range(14) for r, o in enumerate(results, 1))
+    old = tmp_path / "old.csv"
+    old.write_text("task_id,round,outcome\n" + rows)
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", "--old-results", str(old), str(old))) == 0
+    text = capsys.readouterr().out
+    assert "Old results: 96 results from 2 files used. 2 other tasks in them ignored." in text
+    rule = load_random_cases((out / "rule.yaml").read_bytes())
+    assert rule is not None
+    assert rule.old_results == [(7, 9)] * 12  # 6 of 8 in the files and 1 of 1 in the first run
+    assert (out / "old-results" / "002.csv").read_bytes() == old.read_bytes()
+    assert main(["change-report", str(out)]) == 0
+
+
+def test_a_time_budget_ends_without_a_verdict(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", "--max-minutes", "0")) == 2
+    text = capsys.readouterr().out
+    assert "stopped by budget: minutes" in text
+    assert "INCONCLUSIVE: after 0 pairs" in text
+    assert main(["change-report", str(out)]) == 2
+
+
+def test_all_pairs_used_is_inconclusive(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Half of the tasks are broken and the margin is a half: nothing to decide."""
+    out = tmp_path / "campaign"
+    args = arguments(out, "new", "--max-pairs", "25", "--pairs-at-once", "4")
+    args[args.index("--margin") + 1] = "1/2"
+    assert main(args) == 2
+    text = capsys.readouterr().out
+    assert "A new campaign can register more pairs with --max-pairs." in text
+    assert len(log(out)) == 25
+    assert main(["change-report", str(out)]) == 2
+
+
+# --- what can go wrong
+
+
+@pytest.mark.parametrize(
+    ("mode", "reasons"),
+    [
+        ("runs-all", ["ran 12 other tasks, although ARCI asked for one task", "ARCI_CHANGE_CASE"]),
+        ("crash", ["The first pair gave no usable result", "exit 7", "pairs/00001/"]),
+        ("empty", ["The first pair gave no usable result", "unreadable result file"]),
+        ("no-file", ["The first pair gave no usable result", "no result file"]),
+        ("other", ["pairs/00003/", "although ARCI asked for one task"]),
+        ("outage", ["An outage would look like two versions that never differ"]),
+    ],
+)
+def test_a_wrong_command_ends_in_an_error(
+    mode: str, reasons: list[str], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "campaign"
+    # A small margin, so that no verdict comes before the fault.
+    args = arguments(out, "old", mode=mode)
+    args[args.index("--margin") + 1] = "1/10"
+    assert main(args) == 3
+    text = capsys.readouterr().out
+    assert text.count("VERDICT: ERROR (exit 3)") == 1
+    for reason in reasons:
+        assert reason in text
+    assert main(["change-report", str(out)]) == 3
+    assert "## VERDICT: ERROR (exit 3)" in capsys.readouterr().out
+
+
+def test_a_result_that_changes_later_ends_in_an_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "old", mode="overwrite")) == 3
+    assert "results changed" in capsys.readouterr().out
+    assert main(["change-report", str(out)]) == 3  # these records cannot be verified
+    assert "verification failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("mode", ["crash-once", "hang-once"])
+def test_a_lost_pair_is_counted_and_the_campaign_goes_on(
+    mode: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "campaign"
+    assert main(arguments(out, "new", "--timeout-seconds", "1.5", mode=mode)) == 1
+    text = capsys.readouterr().out
+    second = log(out)[1]
+    if mode == "hang-once":
+        assert second["candidate"]["timed_out"]
+        assert second["candidate"]["sha256"] is None
+        assert "pairs/00002/candidate: time limit" in text
+        assert not survivors(out)
+    else:
+        assert second["baseline"]["exit"] == second["candidate"]["exit"] == 7
+    assert "with 1 errored pair." in text
+    assert main(["change-report", str(out)]) == 1
+    assert "### Launches without a usable result" in capsys.readouterr().out
+
+
+def survivors(out: Path) -> list[str]:
+    """Commands of this campaign that still run."""
+    found = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, check=True)
+    return [line for line in found.stdout.splitlines() if str(out) in line and "-ISc" in line]
+
+
+def test_ctrl_c_stops_every_command(tmp_path: Path) -> None:
+    out = tmp_path / "campaign"
+    args = arguments(out, "old", "--pairs-at-once", "4", mode="hang")
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    process = subprocess.Popen(
+        [sys.executable, "-m", "arci.cli", *args], stdout=subprocess.PIPE, text=True, env=env
+    )
+    deadline = time.monotonic() + 30
+    while not survivors(out):
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    process.send_signal(signal.SIGINT)
+    text, _ = process.communicate(timeout=30)
+    assert process.returncode == 130
+    assert "ERROR: the campaign was cancelled, so there is no verdict." in text
+    assert not survivors(out)
+    assert main(["change-report", str(out)]) == 3
+
+
+# --- refused before anything runs
+
+
+@pytest.mark.parametrize(
+    ("more", "reason"),
+    [
+        (["--max-rounds", "9"], "It has pairs and no rounds: use --max-pairs."),
+        (["--max-launches", "9"], "Each pair is two launches: use --max-pairs."),
+        (["--against", "main"], "Prepare the old version in a second folder"),
+        (["--pause-after", "9"], "--pause-after"),
+        (["--floor", "1/2"], "--floor"),
+        (["--critical", "x"], "--critical"),
+        (["--cluster", "round"], "--cluster"),
+        (["--max-pairs", "0"], "--max-pairs must be from 1 to 20000"),
+        (["--max-pairs", "20001"], "--max-pairs must be from 1 to 20000"),
+        (["--pairs-at-once", "65"], "--pairs-at-once must be from 1 to 64"),
+        (["--max-pairs", "5"], "cannot reach PASS even if both versions always agree"),
+        (["--old-results", "missing.csv"], "missing.csv"),
+    ],
+)
+def test_options_that_do_not_fit_are_refused(
+    more: list[str], reason: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(arguments(tmp_path / "campaign", "old", *more)) == 3
+    seen = capsys.readouterr()
+    assert reason in seen.out + seen.err
+
+
+@pytest.mark.parametrize("fmt", ["promptfoo", "claude-plugin-eval"])
+def test_formats_that_run_all_tasks_are_refused(
+    fmt: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = arguments(tmp_path / "campaign")
+    args[args.index("--format") + 1] = fmt
+    assert main(args) == 3
+    seen = capsys.readouterr()
+    assert "It takes junit, csv and jsonl" in seen.out + seen.err
+
+
+@pytest.mark.parametrize(
+    "more", [["--max-pairs", "50"], ["--pairs-at-once", "2"], ["--old-results", "x.csv"]]
+)
+def test_the_options_belong_to_this_rule(
+    more: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["check-change", "--baseline", "true {out}", "--candidate", "true {out}", *more]
+    assert main(args) == 3
+    seen = capsys.readouterr()
+    assert f"{more[0]} can only be used with --rule random-cases" in seen.out + seen.err
+
+
+def test_other_commands_name_the_right_place(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "plan"
+    assert main(arguments(out, "old", "--plan-only")) == 0
+    saved = str(out / "discovery" / "baseline.csv")
+    rule = str(out / "rule.yaml")
+    assert main(["verdict", rule, "--baseline", saved, "--candidate", saved]) == 3
+    seen = capsys.readouterr()
+    assert "It cannot judge saved results" in seen.out + seen.err
+    assert main(["plan", "change", "--pilot", str(out)]) == 3
+    seen = capsys.readouterr()
+    assert "not available for the random-cases rule" in seen.out + seen.err
+
+
+def test_a_suite_in_which_nothing_passes_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = arguments(tmp_path / "campaign", tasks=1)
+    args[args.index("--baseline") + 1] = command("new", tasks=1)
+    assert main(args) == 3
+    assert "no task passed with the old version" in capsys.readouterr().out

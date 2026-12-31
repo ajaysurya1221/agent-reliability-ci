@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Literal, NamedTuple, NoReturn
 from pydantic import ValidationError
 
 from arci import centered, centered_v2, change_tuned, plan_change_tuned
+from arci.case_replay import not_for_saved_results
 from arci.change import ASSUMPTIONS as CAMPAIGN_ASSUMPTIONS
 from arci.change import CANCELLATION_LINE, FOREIGN_READERS, campaign_index, silence_broken_pipe
 from arci.change_case_history import CaseHistoryRule
@@ -351,6 +352,10 @@ def _pilot(root: Path) -> OutcomeDecision:
     try:
         rule = load_registered_rule(rule_path)
     except OutcomeError as exc:
+        if not_for_saved_results(str(rule_path)):
+            raise ValueError(
+                "pilot projection is not available for the random-cases rule"
+            ) from None
         # Only schema-owned names may reach stderr. YAML diagnostics, extra
         # keys and rejected field values may all contain private input.
         reason = str(exc).removeprefix(text("E15", reason=""))

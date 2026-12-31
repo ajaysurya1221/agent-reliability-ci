@@ -165,6 +165,7 @@ class Place:
 
     cwd: str
     env: Mapping[str, str]
+    stdin: int | None = None
 
 
 @dataclass(frozen=True)
