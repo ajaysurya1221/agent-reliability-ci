@@ -3,7 +3,22 @@ const ArciFields = (() => {
   "use strict";
   let count = 0;
 
+  // Common spellings of a number: 1,000 and 1,5 and 85% and $2. One field may ask for two numbers with a comma.
+  const spells = input => input.matches?.("input[inputmode]:not([type=number])") && !input.placeholder.includes(",");
+  function tidy(text) {
+    const bare = text.trim().replace(/^[$€£₹]\s*|\s*[%$€£₹]$/g, "");
+    if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(bare)) return bare.replaceAll(",", "");
+    return /^(\d+,\d*|\d+)$/.test(bare) ? bare.replace(/,$/, "").replace(",", ".") : bare;
+  }
+  // After the reader leaves the field. In the middle of typing, 1,0 can still become 1,000.
+  if (typeof document === "object") document.addEventListener("change", ({target}) => {
+    if (!spells(target) || tidy(target.value) === target.value.trim()) return;
+    target.value = tidy(target.value);
+    target.dispatchEvent(new Event("input", {bubbles: true}));
+  }, true);
+
   function mark(input, message) {
+    if (input === document.activeElement && spells(input) && tidy(input.value) !== input.value.trim()) message = "";
     const label = input.closest("label");
     let note = label.querySelector(".wrong");
     if (!note) {
@@ -29,5 +44,5 @@ const ArciFields = (() => {
       mark(input, (input.value.trim() || input.validity.badInput) && faults.find(fault => fault.field === field)?.note);
     }
   }
-  return {mark, markAll};
+  return {mark, markAll, tidy};
 })();

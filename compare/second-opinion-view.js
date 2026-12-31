@@ -12,7 +12,8 @@ const ArciOpinion = (() => {
   const capital = text => text[0].toUpperCase() + text.slice(1);
   const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
   const listed = 200;
-  let opened = null, choices = {}, asked = 0, activate;
+  // The files on show, with what was chosen and planned for them, and the names of the two versions.
+  let opened = null, choices = {}, planned = {}, names = [], asked = 0, activate;
 
   async function decode(file) {
     let bytes;
@@ -30,7 +31,23 @@ const ArciOpinion = (() => {
   // capitals. Names in quotes stay as they are.
   const plain = text => text.replace(/'[^']*'|"[^"]*"|\bOLD\b|\bNEW\b|(?<![^ (])-(?=\d)|cannot tell( yet| either|(?=,))?/gi, (words, end = " yet") =>
     ({OLD: "Old", NEW: "New", "-": "−"})[words] ?? (/^cannot/i.test(words) ? (words[0] === "C" ? "Can’t tell" : "can’t tell") + end : words));
-  const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")) + ".";
+  // The command names its options. The page points to its own fields.
+  const field = text => plain(text)
+    .replace("with --runs", "in the field “Runs per test”")
+    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if")
+    .replace("with --plan", "with the list “Planned tests”");
+  const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
+    .replace("; choose one with --grade", ". Choose one below")
+    .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
+    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one below")
+    .replace(/so --grade \w+ finds no (.+)$/, "and no $1")
+    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose below which is old and which is new, or add a second file")
+    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version below")
+    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones below")
+    .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
+    .replace(/--(old|new) (?='|")/, "")
+    .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
+    .replace("--plan is one", "the list is one").replace(/^--plan:/, "the list:").replace("--plan must", "the list must")) + ".";
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
     const text = plain(answer.replace(/^Answer: /, "")), at = text.indexOf(". ");
@@ -89,8 +106,16 @@ const ArciOpinion = (() => {
       $(id).closest("label").hidden = true;
     }
   }
-  function open(files) {
-    const saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
+  // A table keeps its name when it was saved as .txt. What it is shows in its first line.
+  function known(file) {
+    if (/\.(jsonl|ndjson|csv|json|tsv|tab|xlsx?|ods|xml)$/i.test(file.name)) return file;
+    const text = file.text.replace(/^\uFEFF/, "").trimStart(), first = text.split("\n", 1)[0];
+    const type = /^\{.*\}\s*$/.test(first) ? ".jsonl" : /^[^{[<]*\btask_id\b/.test(first) && first.includes(",") ? ".csv" : "";
+    if (!type && !/^[{[]/.test(text)) throw new Error(`“${file.name}” is not a kind of file that this page reads. Choose a .jsonl, .csv or .json file.`);
+    return {...file, name: file.name + type, label: file.name};
+  }
+  function open(chosen) {
+    const files = chosen.map(known), saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
     if (saved) {
       opened = null;
       forgetPlan();
@@ -106,7 +131,7 @@ const ArciOpinion = (() => {
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
         ask(error);
-        throw new Error(refused(error));
+        throw Object.assign(new Error(refused(error)), {choice: !!error.ask});
       }
       throw error;
     }
@@ -184,17 +209,28 @@ const ArciOpinion = (() => {
       $("opNotes"), $("opNext"), $("opLimits"), $("opMissing").lastElementChild, $("opError")]) part.replaceChildren();
     if (!answer) return;
     panel.dataset.answer = main.answer;
-    const [word, rest] = split(sentences.answer);
+    const [word, rest] = split(opened ? field(sentences.answer) : sentences.answer);
     $("opWord").textContent = word;
     panel.classList.toggle("short", word.length < 18);
     $("opText").textContent = rest;
     $("opSecond").textContent = plain(sentences.second || "");
     $("opSecond").hidden = !sentences.second;
     $("opGrade").textContent = plain(sentences.headline);
-    // One file can hold both sides. Then the reader did not choose which is old, so say it.
-    const sides = [["Old", answer.old.name], ["New", answer.new.name]].filter(([, name]) => name !== null);
-    sides.forEach(([label, name], i) => $("opSides").append(i ? ", " : "", label + " is ", make("bdi", name)));
-    if (sides.length) $("opSides").append(".");
+    // Mixed up files turn the answer around. So the names stand beside it, with a button that exchanges them.
+    names = [answer.old.name, answer.new.name];
+    const sides = ["Old", "New"].map((label, i) => [label, names[i], opened?.length === 2 ? opened[i].label ?? opened[i].name : null])
+      .filter(([, ...known]) => known.some(name => name !== null));
+    for (const [label, ...known] of sides) {
+      const line = make("span", label + ": ");
+      known.filter(name => name !== null).forEach((name, i) => line.append(i ? " in " : "", make("bdi", name)));
+      $("opSides").append(line);
+    }
+    if (sides.length && opened) {
+      const exchange = make("button", "Swap old and new", "txt");
+      exchange.type = "button";
+      exchange.onclick = swap;
+      $("opSides").append(exchange);
+    }
     $("opSides").hidden = !sides.length;
     panel.querySelector(".opAsk").hidden = local;
     chart(answer);
@@ -218,7 +254,7 @@ const ArciOpinion = (() => {
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
         changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
-    fill("opNext", sentences.next.map(plain));
+    fill("opNext", sentences.next.map(opened ? field : plain));
     fill("opLimits", sentences.limits.map(plain));
     missing(answer);
     $("opPlan").hidden = !local || !opened;
@@ -229,6 +265,18 @@ const ArciOpinion = (() => {
     panel.parentNode.classList.toggle("answerOnly", !tasks);
   }
 
+  function swap() {
+    const files = opened.length === 2 ? [opened[1], opened[0]] : opened;
+    const {grade, old = null, new: now = null} = choices, {plan = null, runs} = planned;
+    const turned = {grade, ...(files.length === 2 ? {old: now, new: old} : {old: names[1], new: names[0]})};
+    const exchanged = {plan, runs: runs ? [runs[1], runs[0]] : null};
+    const result = evaluate(files, {...turned, ...exchanged});
+    asked++;
+    [opened, choices, planned] = [files, turned, exchanged];
+    if (runs && runs[0] !== runs[1]) $("opRuns").value = exchanged.runs.join(",");
+    activate(result.comparison, null, true, false, result.answer);
+    $("opinion").focus({preventScroll: true}); // the answer, which a screen reader then says
+  }
   async function again() {
     const turn = ++asked;
     $("opError").textContent = "";
@@ -241,8 +289,9 @@ const ArciOpinion = (() => {
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
       const plan = file ? {name: file.name, text: await decode(file)} : null;
       if (turn !== asked || files !== opened || !files) return;
-      const options = {...choices, plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
-      const result = evaluate(files, options);
+      const given = {plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
+      const result = evaluate(files, {...choices, ...given});
+      planned = given;
       activate(result.comparison, null, true, false, result.answer);
       $("opPlan").open = true;
       $("opinion").focus({preventScroll: true});
@@ -283,6 +332,7 @@ const ArciOpinion = (() => {
   }
   function forgetPlan() {
     asked++;
+    planned = {};
     $("opRuns").value = $("opTests").value = "";
     $("opTests").nextElementSibling.textContent = "Choose a list, one name per line";
   }

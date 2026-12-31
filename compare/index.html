@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qM5mxuO5sJvEQcRUlVZutEB739HGPdiMWENHY9yxlso='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2W4RZiotUxYhPy/oHqq7+sD98FPW2jJMDRSCBnpH9ag='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -281,6 +281,7 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 .command button:focus{outline:2px solid currentColor}
 #openFile{width:100%}
 #importError{color:#a23708;font-weight:550}
+#importError.choice{color:inherit}
 .stack{display:grid;gap:9px}
 #trialDetail table{width:100%;text-align:center;border-collapse:collapse;font-size:14px}
 #trialDetail th,#trialDetail td{padding:7px;border-bottom:1px solid var(--border)}
@@ -867,7 +868,8 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 #opText { margin-top: 18px; max-width: 34em; font-size: 19px; }
 #opSecond { margin-top: 14px; max-width: 34em; }
 #opGrade { font-weight: 650; margin: 0 0 14px; }
-#opSides { margin: -8px 0 14px; }
+#opSides { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; margin-top: 18px; max-width: none; font-size: 16px; color: var(--soft); }
+#opSides span { overflow-wrap: anywhere; } #opSides bdi { font-weight: 600; color: var(--ink); }
 
 #opChart { background: var(--panel-bg); border-radius: var(--corner); padding: 20px clamp(16px, 2vw, 28px); }
 #opChart > p { margin: 14px 0 0; font-size: 16px; color: var(--soft); }
@@ -1087,10 +1089,10 @@ select { text-overflow: ellipsis; }
     <p id="opFrom" hidden></p>
     <p id="opText"></p>
     <p id="opSecond"></p>
+    <p id="opSides" hidden></p>
    </div>
    <div class="opSee">
     <p id="opGrade"></p>
-    <p id="opSides" hidden></p>
     <div id="opChart" role="group" aria-label="The range against no change"></div>
     <table id="opLines">
      <thead><tr><th scope="col" id="opKind"></th><th scope="col">Old</th><th scope="col">New</th><th scope="col">Change</th></tr></thead>
@@ -1620,12 +1622,12 @@ select { text-overflow: ellipsis; }
  <div class="modes"><button id="two">Results</button><button id="one">Decision JSON</button></div>
  <div id="inputs">
   <p>If one file holds both versions, such as a skill-creator <code>benchmark.json</code>, choose that file alone.</p>
-  <div id="files"><label>Old version<input id="oldFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label><label>New version<input id="newFile" type="file" accept=".jsonl,.ndjson,.csv,.json"><span>Drop or select a file</span></label></div>
+  <div id="files"><label>Old version<input id="oldFile" type="file" accept=".jsonl,.ndjson,.csv,.json,.txt"><span>Drop or select a file</span></label><label>New version<input id="newFile" type="file" accept=".jsonl,.ndjson,.csv,.json,.txt"><span>Drop or select a file</span></label></div>
   <fieldset id="ask" hidden>
    <legend>The files leave a choice to you</legend>
-   <label>Grade (--grade)<select id="askGrade"><option value="">Choose</option><option value="pass">Pass or fail</option><option value="score">Score from 0 to 1</option></select></label>
-   <label>Old version is (--old)<select id="askOld"><option value="">Choose</option></select></label>
-   <label>New version is (--new)<select id="askNew"><option value="">Choose</option></select></label>
+   <label>Grade<select id="askGrade"><option value="">Choose</option><option value="pass">Pass or fail</option><option value="score">Score from 0 to 1</option></select></label>
+   <label>Old version is<select id="askOld"><option value="">Choose</option></select></label>
+   <label>New version is<select id="askNew"><option value="">Choose</option></select></label>
   </fieldset>
  </div>
  <div id="single" hidden>
@@ -1686,7 +1688,22 @@ const ArciFields = (() => {
   "use strict";
   let count = 0;
 
+  // Common spellings of a number: 1,000 and 1,5 and 85% and $2. One field may ask for two numbers with a comma.
+  const spells = input => input.matches?.("input[inputmode]:not([type=number])") && !input.placeholder.includes(",");
+  function tidy(text) {
+    const bare = text.trim().replace(/^[$€£₹]\s*|\s*[%$€£₹]$/g, "");
+    if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(bare)) return bare.replaceAll(",", "");
+    return /^(\d+,\d*|\d+)$/.test(bare) ? bare.replace(/,$/, "").replace(",", ".") : bare;
+  }
+  // After the reader leaves the field. In the middle of typing, 1,0 can still become 1,000.
+  if (typeof document === "object") document.addEventListener("change", ({target}) => {
+    if (!spells(target) || tidy(target.value) === target.value.trim()) return;
+    target.value = tidy(target.value);
+    target.dispatchEvent(new Event("input", {bubbles: true}));
+  }, true);
+
   function mark(input, message) {
+    if (input === document.activeElement && spells(input) && tidy(input.value) !== input.value.trim()) message = "";
     const label = input.closest("label");
     let note = label.querySelector(".wrong");
     if (!note) {
@@ -1712,7 +1729,7 @@ const ArciFields = (() => {
       mark(input, (input.value.trim() || input.validity.badInput) && faults.find(fault => fault.field === field)?.note);
     }
   }
-  return {mark, markAll};
+  return {mark, markAll, tidy};
 })();
 
 // Read-only browser adapter. ARCI itself is the only source of verdicts.
@@ -5231,7 +5248,8 @@ const ArciOpinion = (() => {
   const capital = text => text[0].toUpperCase() + text.slice(1);
   const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
   const listed = 200;
-  let opened = null, choices = {}, asked = 0, activate;
+  // The files on show, with what was chosen and planned for them, and the names of the two versions.
+  let opened = null, choices = {}, planned = {}, names = [], asked = 0, activate;
 
   async function decode(file) {
     let bytes;
@@ -5249,7 +5267,23 @@ const ArciOpinion = (() => {
   // capitals. Names in quotes stay as they are.
   const plain = text => text.replace(/'[^']*'|"[^"]*"|\bOLD\b|\bNEW\b|(?<![^ (])-(?=\d)|cannot tell( yet| either|(?=,))?/gi, (words, end = " yet") =>
     ({OLD: "Old", NEW: "New", "-": "−"})[words] ?? (/^cannot/i.test(words) ? (words[0] === "C" ? "Can’t tell" : "can’t tell") + end : words));
-  const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")) + ".";
+  // The command names its options. The page points to its own fields.
+  const field = text => plain(text)
+    .replace("with --runs", "in the field “Runs per test”")
+    .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per test”, if")
+    .replace("with --plan", "with the list “Planned tests”");
+  const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
+    .replace("; choose one with --grade", ". Choose one below")
+    .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
+    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one below")
+    .replace(/so --grade \w+ finds no (.+)$/, "and no $1")
+    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose below which is old and which is new, or add a second file")
+    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version below")
+    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones below")
+    .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
+    .replace(/--(old|new) (?='|")/, "")
+    .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
+    .replace("--plan is one", "the list is one").replace(/^--plan:/, "the list:").replace("--plan must", "the list must")) + ".";
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
     const text = plain(answer.replace(/^Answer: /, "")), at = text.indexOf(". ");
@@ -5308,8 +5342,16 @@ const ArciOpinion = (() => {
       $(id).closest("label").hidden = true;
     }
   }
-  function open(files) {
-    const saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
+  // A table keeps its name when it was saved as .txt. What it is shows in its first line.
+  function known(file) {
+    if (/\.(jsonl|ndjson|csv|json|tsv|tab|xlsx?|ods|xml)$/i.test(file.name)) return file;
+    const text = file.text.replace(/^\uFEFF/, "").trimStart(), first = text.split("\n", 1)[0];
+    const type = /^\{.*\}\s*$/.test(first) ? ".jsonl" : /^[^{[<]*\btask_id\b/.test(first) && first.includes(",") ? ".csv" : "";
+    if (!type && !/^[{[]/.test(text)) throw new Error(`“${file.name}” is not a kind of file that this page reads. Choose a .jsonl, .csv or .json file.`);
+    return {...file, name: file.name + type, label: file.name};
+  }
+  function open(chosen) {
+    const files = chosen.map(known), saved = files.length === 1 ? ArciCompare.load(files[0].text) : null;
     if (saved) {
       opened = null;
       forgetPlan();
@@ -5325,7 +5367,7 @@ const ArciOpinion = (() => {
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
         ask(error);
-        throw new Error(refused(error));
+        throw Object.assign(new Error(refused(error)), {choice: !!error.ask});
       }
       throw error;
     }
@@ -5403,17 +5445,28 @@ const ArciOpinion = (() => {
       $("opNotes"), $("opNext"), $("opLimits"), $("opMissing").lastElementChild, $("opError")]) part.replaceChildren();
     if (!answer) return;
     panel.dataset.answer = main.answer;
-    const [word, rest] = split(sentences.answer);
+    const [word, rest] = split(opened ? field(sentences.answer) : sentences.answer);
     $("opWord").textContent = word;
     panel.classList.toggle("short", word.length < 18);
     $("opText").textContent = rest;
     $("opSecond").textContent = plain(sentences.second || "");
     $("opSecond").hidden = !sentences.second;
     $("opGrade").textContent = plain(sentences.headline);
-    // One file can hold both sides. Then the reader did not choose which is old, so say it.
-    const sides = [["Old", answer.old.name], ["New", answer.new.name]].filter(([, name]) => name !== null);
-    sides.forEach(([label, name], i) => $("opSides").append(i ? ", " : "", label + " is ", make("bdi", name)));
-    if (sides.length) $("opSides").append(".");
+    // Mixed up files turn the answer around. So the names stand beside it, with a button that exchanges them.
+    names = [answer.old.name, answer.new.name];
+    const sides = ["Old", "New"].map((label, i) => [label, names[i], opened?.length === 2 ? opened[i].label ?? opened[i].name : null])
+      .filter(([, ...known]) => known.some(name => name !== null));
+    for (const [label, ...known] of sides) {
+      const line = make("span", label + ": ");
+      known.filter(name => name !== null).forEach((name, i) => line.append(i ? " in " : "", make("bdi", name)));
+      $("opSides").append(line);
+    }
+    if (sides.length && opened) {
+      const exchange = make("button", "Swap old and new", "txt");
+      exchange.type = "button";
+      exchange.onclick = swap;
+      $("opSides").append(exchange);
+    }
     $("opSides").hidden = !sides.length;
     panel.querySelector(".opAsk").hidden = local;
     chart(answer);
@@ -5437,7 +5490,7 @@ const ArciOpinion = (() => {
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
         changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
-    fill("opNext", sentences.next.map(plain));
+    fill("opNext", sentences.next.map(opened ? field : plain));
     fill("opLimits", sentences.limits.map(plain));
     missing(answer);
     $("opPlan").hidden = !local || !opened;
@@ -5448,6 +5501,18 @@ const ArciOpinion = (() => {
     panel.parentNode.classList.toggle("answerOnly", !tasks);
   }
 
+  function swap() {
+    const files = opened.length === 2 ? [opened[1], opened[0]] : opened;
+    const {grade, old = null, new: now = null} = choices, {plan = null, runs} = planned;
+    const turned = {grade, ...(files.length === 2 ? {old: now, new: old} : {old: names[1], new: names[0]})};
+    const exchanged = {plan, runs: runs ? [runs[1], runs[0]] : null};
+    const result = evaluate(files, {...turned, ...exchanged});
+    asked++;
+    [opened, choices, planned] = [files, turned, exchanged];
+    if (runs && runs[0] !== runs[1]) $("opRuns").value = exchanged.runs.join(",");
+    activate(result.comparison, null, true, false, result.answer);
+    $("opinion").focus({preventScroll: true}); // the answer, which a screen reader then says
+  }
   async function again() {
     const turn = ++asked;
     $("opError").textContent = "";
@@ -5460,8 +5525,9 @@ const ArciOpinion = (() => {
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
       const plan = file ? {name: file.name, text: await decode(file)} : null;
       if (turn !== asked || files !== opened || !files) return;
-      const options = {...choices, plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
-      const result = evaluate(files, options);
+      const given = {plan, runs: runs ? [Number(runs[1]), Number(runs[2] ?? runs[1])] : null};
+      const result = evaluate(files, {...choices, ...given});
+      planned = given;
       activate(result.comparison, null, true, false, result.answer);
       $("opPlan").open = true;
       $("opinion").focus({preventScroll: true});
@@ -5502,6 +5568,7 @@ const ArciOpinion = (() => {
   }
   function forgetPlan() {
     asked++;
+    planned = {};
     $("opRuns").value = $("opTests").value = "";
     $("opTests").nextElementSibling.textContent = "Choose a list, one name per line";
   }
@@ -5539,8 +5606,8 @@ const ArciOpinion = (() => {
     el.onclick = click;
     return el;
   };
-  // At most 100,000 pairs, so one success always changes the display.
-  const percent = fraction => +(fraction * 100).toFixed(3) + "%";
+  // At most 100,000 pairs, so one success always changes the display. Fewer runs need fewer digits.
+  const percent = (fraction, runs) => +(fraction * 100).toFixed(runs <= 500 ? 1 : runs <= 5000 ? 2 : 3) + "%";
   const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
   const frac = raw => {
     const [n, d] = raw.split("/");
@@ -5581,7 +5648,7 @@ const ArciOpinion = (() => {
     set("taskName", t.id);
     const body = $("trialDetail");
     const message = t.errors ? coverage({...t, pairs: comparison.roundCount}) :
-      names.map((name, i) => name + " " + percent((i ? t.newPass : t.oldPass) / comparison.roundCount)).join(" → ");
+      names.map((name, i) => name + " " + percent((i ? t.newPass : t.oldPass) / comparison.roundCount, comparison.roundCount)).join(" → ");
     body.replaceChildren(make("p", message), make("p", pairLine({...t, pairs: comparison.roundCount})));
     const box = make("div");
     box.tabIndex = 0;
@@ -5735,7 +5802,7 @@ const ArciOpinion = (() => {
       cell.append(trials);
     }
     cell.append(t.errors ? t[side + "Pass"] + " passed" :
-      percent(t[side + "Pass"] / comparison.roundCount));
+      percent(t[side + "Pass"] / comparison.roundCount, comparison.roundCount));
     return cell;
   }
 
@@ -5859,7 +5926,7 @@ const ArciOpinion = (() => {
     counts.changed = counts.worse + counts.better;
     set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
     if (local) {
-      const title = c.errors ? "Some grades are missing." : percent(c.oldRate) + " → " + percent(c.newRate);
+      const title = c.errors ? "Some grades are missing." : percent(c.oldRate, c.pairs) + " → " + percent(c.newRate, c.pairs);
       const message = counts.errors === c.taskCount ? "No task has every grade." : plural(counts.changed, "task score") + " changed.";
       $("headline").replaceChildren(title, make("br"), make("span", message));
     } else $("headline").replaceChildren(...demoHeading.cloneNode(true).childNodes);
@@ -6103,6 +6170,7 @@ const ArciOpinion = (() => {
       if (ticket === pending) set("importError", xml
         ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
         : error.message);
+      $("importError").classList.toggle("choice", !!error.choice);
     } finally {
       if (ticket === pending) {
         $("openFile").disabled = false;

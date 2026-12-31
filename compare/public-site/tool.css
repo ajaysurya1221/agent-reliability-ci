@@ -162,7 +162,7 @@ dialog p { margin: 12px 0; }
 :is(#files, #single) label:is(:hover, :focus-within) { outline: 3px solid var(--ink); outline-offset: 2px; }
 #onboarding label { display: block; margin: 8px 0 5px; } #on-source { width: 100%; }
 #openFile { width: 100%; margin-top: 8px; }
-#importError { color: var(--stop); font-weight: 700; }
+#importError { color: var(--stop); font-weight: 700; } #importError.choice { color: inherit; }
 .stack { display: grid; gap: 10px; }
 .command { position: relative; margin: 12px 0; padding: 18px 60px 18px 22px; border-radius: 18px; background: var(--deep); color: #e8f1f4; --ring: #fff; }
 .command button { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; font-size: 18px; }

@@ -14,8 +14,8 @@
     el.onclick = click;
     return el;
   };
-  // At most 100,000 pairs, so one success always changes the display.
-  const percent = fraction => +(fraction * 100).toFixed(3) + "%";
+  // At most 100,000 pairs, so one success always changes the display. Fewer runs need fewer digits.
+  const percent = (fraction, runs) => +(fraction * 100).toFixed(runs <= 500 ? 1 : runs <= 5000 ? 2 : 3) + "%";
   const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
   const frac = raw => {
     const [n, d] = raw.split("/");
@@ -56,7 +56,7 @@
     set("taskName", t.id);
     const body = $("trialDetail");
     const message = t.errors ? coverage({...t, pairs: comparison.roundCount}) :
-      names.map((name, i) => name + " " + percent((i ? t.newPass : t.oldPass) / comparison.roundCount)).join(" → ");
+      names.map((name, i) => name + " " + percent((i ? t.newPass : t.oldPass) / comparison.roundCount, comparison.roundCount)).join(" → ");
     body.replaceChildren(make("p", message), make("p", pairLine({...t, pairs: comparison.roundCount})));
     const box = make("div");
     box.tabIndex = 0;
@@ -210,7 +210,7 @@
       cell.append(trials);
     }
     cell.append(t.errors ? t[side + "Pass"] + " passed" :
-      percent(t[side + "Pass"] / comparison.roundCount));
+      percent(t[side + "Pass"] / comparison.roundCount, comparison.roundCount));
     return cell;
   }
 
@@ -334,7 +334,7 @@
     counts.changed = counts.worse + counts.better;
     set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
     if (local) {
-      const title = c.errors ? "Some grades are missing." : percent(c.oldRate) + " → " + percent(c.newRate);
+      const title = c.errors ? "Some grades are missing." : percent(c.oldRate, c.pairs) + " → " + percent(c.newRate, c.pairs);
       const message = counts.errors === c.taskCount ? "No task has every grade." : plural(counts.changed, "task score") + " changed.";
       $("headline").replaceChildren(title, make("br"), make("span", message));
     } else $("headline").replaceChildren(...demoHeading.cloneNode(true).childNodes);
@@ -578,6 +578,7 @@
       if (ticket === pending) set("importError", xml
         ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
         : error.message);
+      $("importError").classList.toggle("choice", !!error.choice);
     } finally {
       if (ticket === pending) {
         $("openFile").disabled = false;
