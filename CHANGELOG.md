@@ -17,6 +17,10 @@
   code 1, which means BLOCK, even after a PASS. Now the exit status is 130, as for Ctrl-C at any other
   time, and 143 for SIGTERM. The verdict that is already in `verdict.txt` stays. The same fix covers
   `arci check-change --resume` with its output in a pipe that the same Ctrl-C closed.
+- **Fix:** `arci change-report DIR --markdown /dev/null`, run as root, replaced the device `/dev/null` with
+  a plain file, for every program on that computer. In CI containers, commands often run as root. Now
+  `--markdown` and `--json` refuse everything that is not a normal file, with exit code 3. If you ran such a
+  command, look at `ls -l /dev/null`: the line must start with `c`.
 - **The proof of Random Launch Order is checked by a computer:** [a Lean 4
   proof](bench/random_order/lean/README.md) of the 2.5% limit of `arci check-change --rule random-order`,
   for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as
