@@ -24,8 +24,10 @@
   --round: 28px;
   --sans: "Red Hat Display", "Arial as Red Hat", "Avenir Next", Montserrat, "Segoe UI", sans-serif;
   --mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --over: #fff;                /* a white button under the mouse. A finger leaves no hover behind. */
   color-scheme: only light;     /* a browser that darkens pages by itself would wash out the drawings */
 }
+@media (hover: hover) { :root { --over: var(--mint); } }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font: 500 18px/1.5 var(--sans); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }

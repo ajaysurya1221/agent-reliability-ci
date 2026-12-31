@@ -49,7 +49,9 @@ const ArciSwitch = (() => {
         resetPlan();
         update();
       };
-      label.append(node('bdi', id), node('span', oldPass + ' → ' + newPass + ' successes'), menu);
+      const score = oldPass + ' → ' + newPass + ' successes';
+      menu.setAttribute('aria-label', id + ', ' + score); // read aloud without it, the name would run into the number
+      label.append(node('bdi', id), node('span', score), menu);
       return label;
     }));
     text('page', indices.length ? `${start+1}–${Math.min(start+pageSize, indices.length)} of ${indices.length}` : 'No matches');
@@ -363,7 +365,7 @@ const ArciSwitch = (() => {
       detail.querySelector('strong').classList.toggle('sw-warn', r.net < 0);
       const info = detail.lastElementChild;
       const tight = r.breakEven > 0 && r.gridLimit < .5;
-      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra)) +
+      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra), Math.abs(r.extra) < 10 ? 2 : 0) +
         (r.extra < 0 ? ' fewer' : ' extra') + ' failures per month. ' + threshold(r) +
         (tight ? ' That is less than the smallest limit of the optional rule, 0.5 points.' : '') + ' ' + SwitchBrief.quality(r)));
       info.classList.toggle('sw-warn', r.zero || (r.critical && !r.newPerfect));

@@ -61,7 +61,7 @@ ${header(route)}
 <main id="main">
 <div class="band">
 <div><p class="kind"><a href="/research/">Research</a>, working paper published ${day}</p>
-<h1>${paperTitle}</h1>
+<h1>${paperTitle.replace("Terminal-Bench 2.0", '<span class="nw">$&</span>')}</h1>
 <p>What changes when an agent tries the same task again? Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
 <div class="actions"><a class="btn" href="#compare">Explore the data</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
@@ -139,7 +139,7 @@ ${views.histogram()}
 </section>
 
 <section id="replays" class="section">
-<h2>What could a five-round budget decide?</h2><p class="kind">Retrospective replay</p>
+<h2>What could a <span class="nw">five-round</span> budget decide?</h2><p class="kind">Retrospective replay</p>
 <p><span data-controls hidden>Choose how far the pass rate could fall before you would stop the change. </span>The replay takes A, the higher score, as the old version and B as the new one. An A/A check compares a submission with itself by splitting its first four attempts per task into two groups of two.</p>
 <p class="note"><strong>Exploratory only.</strong> We chose the direction from the scores and used archived attempts. Margins and budgets here are retrospective. These decisions have no prospective error guarantee and cannot validate a release.</p>
 <div class="sheet">

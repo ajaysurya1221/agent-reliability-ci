@@ -15,6 +15,7 @@ import {planner} from "./calculator-page.mjs";
 import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
+import * as caseDraw from "./case-draw/page.mjs";
 import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
@@ -22,7 +23,7 @@ const cards = {
   home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], touch:["home/apple-touch-icon.png", touchIcon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
   calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard],
-  order:["random-launch-order.png", orderCard]
+  order:["random-launch-order.png", orderCard], cases:["random-case-draw.png", caseCard]
 };
 const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
@@ -169,6 +170,19 @@ function orderCard() {
 h1 {font-size:64px; max-width:980px} section {width:512px; display:grid; grid-template:auto 85px 85px auto / 58px 1fr} section p {grid-column:1 / -1; font-weight:600} section div + p {font-size:29px} aside {align-self:center; font-size:23px; font-weight:600; color:var(--soft)} strong {font-weight:650} .stop {color:var(--stop)} .ship {color:var(--ship)}
 section div {grid-area:2 / 2 / 4 / 3; align-self:center; display:flex; justify-content:space-between; height:148px} section b {display:grid; grid-template-rows:72px 72px; row-gap:4px; width:8px} section i {border-radius:9px; background:var(--ink); align-self:end} section i + i {align-self:start} section .bad {background:var(--rim)}
 footer {justify-content:flex-start; gap:36px; font-size:25px} footer :last-child {margin-left:auto} .key::before {content:""; display:inline-block; width:9px; height:26px; margin-right:12px; border-radius:9px; vertical-align:-4px; background:var(--ink)} .key.bad::before {height:18px; background:var(--rim); vertical-align:-1px}`);
+}
+
+// The first picture of the page twice: with the default rule, and with Random Case Draw.
+function caseCard() {
+  const {tasks, draws} = JSON.parse(caseDraw.json), {drawn, random_cases:[verdict, pairs], default_rule:[control, rounds]} = draws[8];
+  assert.deepEqual([tasks, verdict, control], [106, "PASS", "PASS"]);
+  const field = (name, runs, each) => `<section><p>${name}</p><div>${[each.slice(0, 53), each.slice(53)].map(half =>
+    `<div>${half.map(n => `<b>${"<i></i>".repeat(n)}</b>`).join("")}</div>`).join("")}</div><p><strong>${runs}</strong> runs, then <strong class="ship">ship</strong></p></section>`;
+  return frame("106 recorded tasks", `<h1>${caseDraw.headline}</h1>
+<main class="row">${field("ARCI’s default rule", tasks * (1 + 2 * rounds), [...drawn].map(() => rounds))}${field("Random Case Draw", tasks + 2 * pairs, [...drawn].map(n => parseInt(n, 36)))}</main>
+<footer><span>A column is a task. A dot is a run of the old and one of the new version.</span></footer>`, `
+h1 {font-size:76px; max-width:1040px} section {width:512px} section p {font-weight:600} section p + div {margin:14px 0 16px} section div div {display:flex; height:62px; align-items:flex-end; border-bottom:1.5px solid var(--ink)} section div div + div {align-items:flex-start; border:0}
+section b {flex:1; display:grid; gap:1px; justify-items:center; padding:1px 0} section i {width:8.4px; height:8.4px; border-radius:50%; background:var(--ink)} strong {font-size:34px; font-weight:600; letter-spacing:-.03em} .ship {color:var(--ship)} footer {font-size:25px}`);
 }
 
 const [target, draw] = cards[name];

@@ -77,6 +77,7 @@ const columns = [
     ["/research/", "All research"],
     ["/research/#real-changes", "Is ARCI’s answer right?"],
     ["/research/random-launch-order/", "When a bad minute hits one version"],
+    ["/research/random-case-draw/", "Fewer runs: one task at a time"],
     ["/research/missing-grades/", "When missing grades undo a win"],
     ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
     ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"]
@@ -91,7 +92,7 @@ export function footer(path) {
   const tools = Object.hasOwn(views, path);
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
-    <p class="by">ARCI is a free, open source tool. It tests whether a change made your AI agent worse.</p>
+    <p class="by">ARCI (Agent Reliability CI) is a free, open source tool. It tests whether a change made your AI agent worse.</p>
     <p class="by">Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a><br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}

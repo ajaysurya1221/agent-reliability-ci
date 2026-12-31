@@ -85,7 +85,7 @@ export function checkPublication(folder) {
   for (const count of ["6 / 72","3 / 72","4 / 71","0 / 67"]) assert(timing.includes(count));
   assert.equal([...timing.matchAll(/<th scope="row">[1-5]<\/th>/g)].length,5);
   assert(html.includes('href="https://github.com/ajaysurya1221/agent-reliability-ci/issues"'));
-  assert(html.includes("<h1>"+paperTitle+"</h1>") && html.includes('name="citation_title" content="'+paperTitle+'"'));
+  assert(html.includes("<h1>"+paperTitle.replace("Terminal-Bench 2.0", '<span class="nw">$&</span>')+"</h1>") && html.includes('name="citation_title" content="'+paperTitle+'"'));
   assert(html.includes('property="og:title" content="'+paperTitle+'"'));
   assert.doesNotMatch(html,/citation_author|How much can you trust an AI agent leaderboard/);
   // The paper names its maintainer without a profile link. The footer of the site has one, on every page.

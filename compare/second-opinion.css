@@ -92,7 +92,7 @@
   .opTrack::before { background: CanvasText; }
 }
 @media print { #opinion { display: none; } }
-@media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
+@media (max-width: 343px) { #opLines :is(th, td) { font-size: 15px; } #opLines thead th { font-size: 14px; } #opLines :is(th, td):not(:first-child) { padding-left: 10px; } }
 /* A phone with much larger text than usual. */
 @media (max-width: 19.9em) {
   #opLines { overflow-wrap: anywhere; } #opLines thead th { overflow-wrap: normal; }

@@ -64,7 +64,7 @@ export function article(author) {
   assert.notEqual(sources, lists);
   const examples = ["django__django-11265","django__django-10097","django__django-7530"];
   examples.forEach((id,i) => assert(groups[[3,2,4][i]].includes(id)));
-  return `<h1>${headline}</h1>
+  return `<h1>${headline.replace("SWE-bench Verified?", '<span class="nw">$&</span>')}</h1>
 <p class="study-author">Independent analysis by <a rel="author" href="${author.url}">${author.name}</a>, <a href="https://github.com/ajaysurya1221/agent-reliability-ci/pull/107">first published on GitHub</a> <time datetime="${date}">23&nbsp;December&nbsp;2026</time></p>
 <p class="lede">OpenHands, an AI coding agent, resolved 371 of 500 SWE-bench Verified issues in April and 408 in June. All 37 extra resolutions came from issues that had no April submission.</p>
 <figure class="study-figure">

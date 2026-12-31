@@ -31,7 +31,7 @@ VERDICT: BLOCK (exit 1)</code></pre>
 <h2>What to check in your own reports</h2>
 <ul>
   <li>Give each input a stable pytest ID. ARCI matches <code>classname::name</code>, for example <code>test_agent::test_agent[task-w01]</code>. Keep inputs and grading criteria identical. Fix missing or duplicate IDs at the source.</li>
-  <li>Use <code>deepeval test run test_agent.py --junitxml=baseline.xml</code> to save a fresh XML file for each run, with a separate filename for the new version. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
+  <li>Save a fresh XML file for each run with <code>deepeval test run test_agent.py --junitxml=baseline.xml</code>. Give the new version a filename of its own. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
   <li>Inspect failures before blaming the change. A test-body exception can look like a wrong answer. Setup errors and skips count as errored pairs. Keep them visible and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/deepeval.md">guard against judge outages</a>.</li>
 </ul>
 

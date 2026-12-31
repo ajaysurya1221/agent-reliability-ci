@@ -16,7 +16,7 @@
   };
   // At most 100,000 pairs, so one success always changes the display. Fewer runs need fewer digits.
   const percent = (fraction, runs) => +(fraction * 100).toFixed(runs <= 500 ? 1 : runs <= 5000 ? 2 : 3) + "%";
-  const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
+  const plural = (n, unit, many = unit + "s") => n.toLocaleString("en") + " " + (n === 1 ? unit : many);
   const frac = raw => {
     const [n, d] = raw.split("/");
     return Number(n) / Number(d);
@@ -30,14 +30,14 @@
   const note = t => t.errors ? plural(t.errors, "incomplete pair") :
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => [plural(c.pairs, "pair"), plural(c.losses, "loss", "losses"), plural(c.wins, "gain"), plural(c.ties, "tie")].join(" · ") +
-    (c.errors ? ` · ${c.errors} incomplete` : "");
+    (c.errors ? ` · ${c.errors.toLocaleString("en")} incomplete` : "");
   const coverage = c => {
-    if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${c.pairs} pairs are complete.`;
+    if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${plural(c.pairs, "pair")} are complete.`;
     const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
       const kinds = [missing && plural(missing, "missing run"), errored && plural(errored, "errored run")].filter(Boolean);
       return `The ${side} version has ${kinds.join(" and ") || "every grade"}.`;
     });
-    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${plural(c.pairs, "pair")} ${c.pairs - c.errors === 1 ? "is" : "are"} complete.`;
+    return `${gaps.join(" ")} ${(c.pairs - c.errors).toLocaleString("en")} of ${plural(c.pairs, "pair")} ${c.pairs - c.errors === 1 ? "is" : "are"} complete.`;
   };
   let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
@@ -301,7 +301,7 @@
       $("filters").append(f);
       if (!marks[key] || (key === "errors" && !counts.errors)) continue;
       const legend = btn(null, key, () => choose(key, true));
-      legend.append(make("i", marks[key]), make("b", counts[key]), title.toLowerCase());
+      legend.append(make("i", marks[key]), make("b", counts[key].toLocaleString("en")), title.toLowerCase());
       $("legend").append(legend);
     }
     set("mapCaption", (c.taskCount > 180 ? "First 180 of " : "") + plural(c.taskCount, "task") +

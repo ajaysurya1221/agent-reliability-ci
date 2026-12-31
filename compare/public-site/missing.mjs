@@ -257,7 +257,7 @@ ${header(route)}
 <div class="band">
 <div>
 <p class="kind"><a href="/research/">Research</a>, published ${day}</p>
-<h1>${headline}</h1>
+<h1>${headline.replace("Terminal-Bench", '<span class="nw">$&</span>')}</h1>
 <p>Terminal-Bench is a public test for AI agents. We compared ${saved.submissions} submissions to version 2.0 with each other, ${n(saved.pairs)} pairs in all. Just 2.3% of the runs we counted hit an error and have no grade. Leave those runs out, and ${n(saved["ignored, settled"])} pairs have a clear winner. In <strong>${undone} of them</strong>, the missing grades could undo the win: the lead would no longer be clear. In ${saved["undone, other side could be ahead"]} of those, the other side could even be ahead.</p>
 <p>The gaps are uneven. Three submissions hold almost half of them. Without those three, it is 1&nbsp;in&nbsp;15. With <a href="#leaderboard">the leaderboard’s own rule</a> for such runs, it is 1&nbsp;in&nbsp;14. With both, it is 1&nbsp;in&nbsp;33.</p>
 <div class="actions"><a class="btn" href="/compare/">Check your own results</a><a href="pairs.csv" download>All ${n(saved.pairs)} pairs (CSV)</a></div>

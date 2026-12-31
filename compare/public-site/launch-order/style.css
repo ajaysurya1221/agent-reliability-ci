@@ -32,7 +32,7 @@
 .says .truth { margin-top: 4px; color: #fff; font-weight: 600; }
 .says .beside { margin-top: 15px; padding-top: 14px; border-top: 1px solid #ffffff2b; font-size: 16px; }
 .again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; } .again p { font-size: 16px; }
-.again button { border-color: #fff; background: #fff; color: var(--deep); padding-inline: 24px; } main .again button:hover { background: var(--mint); border-color: var(--mint); color: var(--deep); }
+.again button { border-color: #fff; background: #fff; color: var(--deep); padding-inline: 24px; } main .again button:hover { background: var(--over); border-color: var(--over); color: var(--deep); }
 .says > * { grid-area: 1 / 1; }
 .order .drawn { display: none; } .order:has(#chance:checked) .fixed { display: none; } .order:has(#chance:checked) .drawn { display: revert; } .order:has(#chance:checked) .mark.drawn[data-said=c] { display: none; }
 .order figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px clamp(28px, 4vw, 64px); margin-top: 18px; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--soft); }
@@ -45,7 +45,7 @@
 .wrong div { grid-template-columns: 11.5em 1fr 4em; margin: 8px 0; } .wrong span { position: relative; overflow: visible; } .wrong i { border-radius: 9px; background: var(--rim); } .wrong div:nth-of-type(odd) i { background: var(--ink); }
 .wrong span::after { content: ""; position: absolute; left: 12.5%; inset-block: -4px; border-left: 2px dashed var(--ink); }
 .wrong .limit { margin: 14px 0 0; font-size: 16px; font-weight: 500; color: var(--soft); }
-.copybox { position: relative; } .copybox b { font-weight: inherit; white-space: nowrap; } .copybox span { display: inline-block; width: 100%; box-sizing: border-box; padding-left: 4ch; text-indent: -4ch; } .copybox button { position: absolute; right: 16px; top: 16px; min-height: 44px; background: #fff; border-color: #fff; }
+.copybox { position: relative; } .copybox b { font-weight: inherit; white-space: nowrap; } .copybox span { display: inline-block; width: 100%; box-sizing: border-box; padding-left: 4ch; text-indent: -4ch; } .copybox button { position: absolute; right: 16px; top: 16px; min-height: 44px; background: #fff; border-color: #fff; --ring: #fff; }
 
 /* side by side, the box keeps its height when the choice changes */
 @media (min-width: 861px) { .order .says .drawn, .order:has(#chance:checked) .says .fixed { display: block; visibility: hidden; } .order:has(#chance:checked) .says .drawn { visibility: visible; } }
@@ -57,7 +57,7 @@
   .who { gap: 8px; margin-bottom: 10px; } .who .toggle { width: 100%; } .who .toggle label { flex: auto; } .comb { min-height: 210px; margin: 8px 0; } .comb i { left: 15%; right: 15%; }
   .order .side span { font-size: 16px; } .order .side strong { font-size: 26px; } .mark::before { width: 18px; height: 18px; border-width: 3px; }
   .says { padding: 20px 16px 26px; } .comb-key { gap: 4px 16px; } .comb-key span::before { margin-right: 7px; } .comb-key .answer { padding-left: 22px; text-indent: -22px; }
-  .copybox button { position: static; margin-top: 12px; border-color: var(--rim); }
+  .copybox button { position: static; margin-top: 12px; border-color: var(--rim); --ring: var(--ink); }
   .wrong div { grid-template-columns: 1fr 4em; gap: 2px 12px; } .wrong div b { grid-column: 1 / -1; font-weight: 600; }
 }
 @media (max-width: 430px) { .says .looks { min-height: 2.5em; } } /* so that the button stays where it is */

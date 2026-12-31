@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wCxeoaXtdLO4HdKymJsL3wAe549FJhXOE+QJakhleYg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mxL3CTfAOBVe/V+KA8XSMz1FxKyHp9JagSODYjmRO+g='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -944,7 +944,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
   .opTrack::before { background: CanvasText; }
 }
 @media print { #opinion { display: none; } }
-@media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
+@media (max-width: 343px) { #opLines :is(th, td) { font-size: 15px; } #opLines thead th { font-size: 14px; } #opLines :is(th, td):not(:first-child) { padding-left: 10px; } }
 /* A phone with much larger text than usual. */
 @media (max-width: 19.9em) {
   #opLines { overflow-wrap: anywhere; } #opLines thead th { overflow-wrap: normal; }
@@ -3162,7 +3162,9 @@ const ArciSwitch = (() => {
         resetPlan();
         update();
       };
-      label.append(node('bdi', id), node('span', oldPass + ' → ' + newPass + ' successes'), menu);
+      const score = oldPass + ' → ' + newPass + ' successes';
+      menu.setAttribute('aria-label', id + ', ' + score); // read aloud without it, the name would run into the number
+      label.append(node('bdi', id), node('span', score), menu);
       return label;
     }));
     text('page', indices.length ? `${start+1}–${Math.min(start+pageSize, indices.length)} of ${indices.length}` : 'No matches');
@@ -3476,7 +3478,7 @@ const ArciSwitch = (() => {
       detail.querySelector('strong').classList.toggle('sw-warn', r.net < 0);
       const info = detail.lastElementChild;
       const tight = r.breakEven > 0 && r.gridLimit < .5;
-      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra)) +
+      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra), Math.abs(r.extra) < 10 ? 2 : 0) +
         (r.extra < 0 ? ' fewer' : ' extra') + ' failures per month. ' + threshold(r) +
         (tight ? ' That is less than the smallest limit of the optional rule, 0.5 points.' : '') + ' ' + SwitchBrief.quality(r)));
       info.classList.toggle('sw-warn', r.zero || (r.critical && !r.newPerfect));
@@ -5305,13 +5307,13 @@ const ArciOpinion = (() => {
     .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per task”, if")
     .replace("with --plan", "with the list “Planned tasks”");
   const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
-    .replace("; choose one with --grade", ". Choose one below")
-    .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
-    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one below")
+    .replace("; choose one with --grade", ". Choose one above")
+    .replace("; choose one grade that both files hold with --grade", ". Choose a grade above that both files hold")
+    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one above")
     .replace(/so --grade \w+ finds no (.+)$/, "and no $1")
-    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose below which is old and which is new, or add a second file")
-    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version below")
-    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones below")
+    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose above which is old and which is new, or add a second file")
+    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version above")
+    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones above")
     .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
     .replace(/--(old|new) (?='|")/, "")
     .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
@@ -5356,6 +5358,10 @@ const ArciOpinion = (() => {
 
   // --- the import dialog: ask what the command would ask
 
+  // Pass or fail on one side and scores on the other: is there a grade that both files hold?
+  const share = (files, options) => ["pass", "score"].some(grade => {
+    try { ArciCompare.prepare(files, {...options, grade}); return true; } catch (error) { return !error.message.includes("the file holds no such grade"); }
+  });
   function ask(refusal) {
     // A choice that was made stays in sight, so it can be changed when the next file refuses it.
     const grade = refusal.ask === "grade" || !!$("askGrade").value, sides = refusal.ask === "sides";
@@ -5404,6 +5410,8 @@ const ArciOpinion = (() => {
       return result;
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
+        if (error.ask === "grade" && !options.grade && error.message.startsWith("one side has") && !share(files, options))
+          throw new Error("These two files cannot be compared: one has only pass or fail, the other has only scores. Save both with the same kind of grade.");
         ask(error);
         throw Object.assign(new Error(refused(error)), {choice: !!error.ask});
       }
@@ -5651,7 +5659,7 @@ const ArciOpinion = (() => {
   };
   // At most 100,000 pairs, so one success always changes the display. Fewer runs need fewer digits.
   const percent = (fraction, runs) => +(fraction * 100).toFixed(runs <= 500 ? 1 : runs <= 5000 ? 2 : 3) + "%";
-  const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
+  const plural = (n, unit, many = unit + "s") => n.toLocaleString("en") + " " + (n === 1 ? unit : many);
   const frac = raw => {
     const [n, d] = raw.split("/");
     return Number(n) / Number(d);
@@ -5665,14 +5673,14 @@ const ArciOpinion = (() => {
   const note = t => t.errors ? plural(t.errors, "incomplete pair") :
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
   const pairLine = c => [plural(c.pairs, "pair"), plural(c.losses, "loss", "losses"), plural(c.wins, "gain"), plural(c.ties, "tie")].join(" · ") +
-    (c.errors ? ` · ${c.errors} incomplete` : "");
+    (c.errors ? ` · ${c.errors.toLocaleString("en")} incomplete` : "");
   const coverage = c => {
-    if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${c.pairs} pairs are complete.`;
+    if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${plural(c.pairs, "pair")} are complete.`;
     const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
       const kinds = [missing && plural(missing, "missing run"), errored && plural(errored, "errored run")].filter(Boolean);
       return `The ${side} version has ${kinds.join(" and ") || "every grade"}.`;
     });
-    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${plural(c.pairs, "pair")} ${c.pairs - c.errors === 1 ? "is" : "are"} complete.`;
+    return `${gaps.join(" ")} ${(c.pairs - c.errors).toLocaleString("en")} of ${plural(c.pairs, "pair")} ${c.pairs - c.errors === 1 ? "is" : "are"} complete.`;
   };
   let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
@@ -5936,7 +5944,7 @@ const ArciOpinion = (() => {
       $("filters").append(f);
       if (!marks[key] || (key === "errors" && !counts.errors)) continue;
       const legend = btn(null, key, () => choose(key, true));
-      legend.append(make("i", marks[key]), make("b", counts[key]), title.toLowerCase());
+      legend.append(make("i", marks[key]), make("b", counts[key].toLocaleString("en")), title.toLowerCase());
       $("legend").append(legend);
     }
     set("mapCaption", (c.taskCount > 180 ? "First 180 of " : "") + plural(c.taskCount, "task") +

@@ -114,7 +114,7 @@ export async function checkAnswer(page) {
   assert((await state()).visible, "Plan and back must keep the answer");
 
   // What the command asks, the dialog asks.
-  assert.equal(await open(vector("two grades, no choice").files), "Old version: the file holds outcome and score. Choose one below.");
+  assert.equal(await open(vector("two grades, no choice").files), "Old version: the file holds outcome and score. Choose one above.");
   assert(await page.evaluate(() => document.getElementById("importError").classList.contains("choice")), "A question is not an error");
   assert.equal(await page.evaluate(() => document.activeElement.id), "askGrade");
   assert.equal(await open(null, {askGrade: "score"}), "");
@@ -170,10 +170,14 @@ export async function checkAnswer(page) {
   assert.deepEqual(await page.evaluate(() => [document.getElementById("opRuns").value, document.getElementById("opTests").files.length]), ["", 0]);
   // A grade that the next file refuses stays in sight and can be changed.
   const row = more => [{name: "a.jsonl", text: JSON.stringify({task_id: "t", outcome: "pass", ...more})}, {name: "b.jsonl", text: '{"task_id":"t","outcome":"fail"}'}];
-  assert.equal(await open(row({score: 1})), "Old version: the file holds outcome and score. Choose one below.");
-  assert.equal(await open(null, {askGrade: "score"}), "New version: the file holds no such grade. Choose the other one below.");
+  assert.equal(await open(row({score: 1})), "Old version: the file holds outcome and score. Choose one above.");
+  assert.equal(await open(null, {askGrade: "score"}), "New version: the file holds no such grade. Choose the other one above.");
   assert(await page.evaluate(() => document.getElementById("askGrade").checkVisibility()));
   assert.equal(await open(null, {askGrade: "pass"}), "");
+  // Two files without a common grade: no choice helps, so none is offered.
+  assert.equal(await open([row({})[0], {name: "b.jsonl", text: '{"task_id":"t","score":0.5}'}]),
+    "These two files cannot be compared: one has only pass or fail, the other has only scores. Save both with the same kind of grade.");
+  assert(!await page.evaluate(() => document.getElementById("askGrade").checkVisibility()));
 
   // A list of planned tests, and the refusal when a result is used as the list.
   const planned = vector("a plan"), wrong = vector("a result as the plan");

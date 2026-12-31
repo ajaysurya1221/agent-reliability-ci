@@ -6,6 +6,12 @@ export const copyScript = read("copy.js");
 export const code = (text, id = "") => `<div class="code"><pre tabindex="0"><code${id && ` id="${id}"`}>${text}</code></pre>` +
   '<button type="button" aria-live="polite" hidden>Copy</button></div>';
 
+// The last step of the build. A long line wraps with an indent, so that its rest never looks like a new command, and it
+// never breaks inside a name like agent-reliability-ci.
+export const wrapped = html => html.replace(/(<div class="code"><pre tabindex="0"><code[^>]*>)([\s\S]*?)(?=<\/code>)/g, (_, open, text) =>
+  open + text.split("\n").map(line => '<span class="line">' + line.replace(
+    /(?<=^|\s)(?=\S*\w-\w)(?:[^\s<>&]|<span>@<\/span>)+(?=\s|$)/g, '<span class="nw">$&</span>') + "</span>").join("\n"));
+
 // For a page that has no script of its own. Its policy then allows exactly this one.
 export function withCopy(html) {
   if (!html.includes('<div class="code">')) return html;

@@ -11,22 +11,24 @@ main { overflow-wrap: break-word; }
 :where(main) ol li::marker { font-weight: 700; }
 figcaption { font-weight: 650; font-size: var(--lead); letter-spacing: -.02em; line-height: 1.25; }
 main .btn { margin-top: 28px; }
-.nw { white-space: nowrap; }
+.nw { white-space: nowrap; } /* in a headline or a command it breaks when it is longer than the line */ :is(h1, h2, code) .nw { display: inline-block; max-width: 100%; white-space: normal; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .kind { margin-top: 10px; font-size: 16px; font-weight: 600; color: var(--soft); } .band .kind { margin: 0 0 14px; font-size: 16px; }
 code, pre { font-family: var(--mono); font-size: .9em; font-weight: 500; overflow-wrap: anywhere; }
 /* inline code moves to the next line whole, and breaks only when it is longer than a line */
 :where(p, li) code { display: inline-block; max-width: 100%; background: var(--wash); border-radius: 7px; padding: .06em .38em; line-height: 1.4; }
-/* a block of code keeps its lines and scrolls, so a wrapped line never looks like a new command.
-   The right edge glows while there is more to see. */
-pre { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(to left, var(--deep) 80%, #0000) right / 42px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll, var(--deep); color: #e8f1f4; font-size: 15.5px; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-color: #ffffff40 #0000; scrollbar-width: thin; }
+/* A long command in a sentence runs on like the words around it. */
+:where(p, li) code.long { display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* An output keeps its lines and scrolls. The right edge glows while there is more to see. */
+pre { margin-top: 20px; padding: 24px 28px; border-radius: 22px; background: linear-gradient(to left, var(--deep) 80%, #0000) right / 42px 100% no-repeat local, linear-gradient(to left, #ffffff3d, #0000) right / 30px 100% no-repeat scroll, var(--deep); color: #e8f1f4; font-size: 15.5px; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-color: #ffffff40 #0000; scrollbar-width: thin; }
 pre.wrap { white-space: pre-wrap; overflow-wrap: break-word; }
 pre code { font-size: inherit; }
-/* the button has a column of its own, so it never covers the code */
-.code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 20px; border-radius: 22px; background: var(--deep); --ring: #fff; }
-.code pre { margin: 0; border-radius: 22px 0 0 22px; } .code pre:focus-visible { outline-offset: -4px; }
-main .code button { margin: 14px 16px 14px 0; min-height: 44px; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); }
-main .code button:hover { background: var(--mint); border-color: var(--mint); }
+/* The button never covers the code: it stands beside it, or below it if the code needs the whole width. */
+.code { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; margin-top: 20px; border-radius: 22px; background: var(--deep); --ring: #fff; }
+.code pre { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; background: none; white-space: pre-wrap; overflow-wrap: break-word; }
+.code .line { display: inline-block; width: 100%; padding-left: 4ch; text-indent: -4ch; } .code .nw { text-indent: 0; } .code pre:focus-visible { outline-offset: -4px; }
+main .code button { margin: 14px 16px 14px 24px; min-height: 44px; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); }
+main .code button:hover { background: var(--over); border-color: var(--over); color: var(--deep); }
 aside, .note { margin-top: 26px; padding: 22px 26px; border-radius: 22px; background: var(--wash); }
 aside > :first-child { margin-top: 0; } :is(article, main) > aside { padding-right: max(26px, 100% - 33em); }
 .scroll, .raw { margin-top: 24px; overflow-x: auto; }
@@ -53,10 +55,12 @@ label { font-size: 16px; font-weight: 600; }
 @media (max-width: 699px) {
   th, td { padding: 11px 8px; }
   pre { padding: 18px 20px; font-size: 14px; }
-  .code { grid-template-columns: minmax(0, 1fr); } .code pre { padding-bottom: 12px; border-radius: 22px 22px 0 0; }
-  main .code button { justify-self: start; margin: 0 20px 18px; }
+  .code pre { flex-basis: 100%; padding-bottom: 12px; }
+  main .code button { margin: 0 20px 18px; }
 }
 @media (max-width: 430px) { table { font-size: 15px; } th, td { padding-inline: 4px; } } @media (max-width: 359px) { th, td { padding-inline: 3px; } }
+/* very large text on a small screen: a wide table scrolls in its own box, not the page */
+@media (max-width: 17em) { main table { display: block; overflow-x: auto; } }
 @media print {
   @page { margin: 14mm; }
   body { font-size: 11pt; }

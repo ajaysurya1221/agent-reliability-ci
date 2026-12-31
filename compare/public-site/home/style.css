@@ -492,9 +492,14 @@ section:last-child {
 .facts {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 2.6vw, 44px) clamp(32px, 4.4vw, 84px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(28px, 2.6vw, 44px) clamp(28px, 3vw, 64px);
   margin-top: clamp(8px, 1.6vw, 28px);
+}
+@media (max-width: 1099px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 899px) {
   .proof h2 {
@@ -824,7 +829,7 @@ section:last-child {
 }
 .demo .btn:hover,
 .cmd .btn:hover {
-  background: var(--mint);
+  background: var(--over);
 }
 .demo .seen {
   background: var(--wash);
@@ -991,7 +996,7 @@ section:last-child {
 }
 .code {
   /* the right edge glows while there is more to see */
-  background: linear-gradient(to left, var(--deep) 40%, #0000) right / 60px 100% no-repeat local, linear-gradient(to left, #5fe0c466, #0000) right / 34px 100% no-repeat scroll;
+  background: linear-gradient(to left, var(--deep) 40%, #0000) right / 60px 100% no-repeat local, linear-gradient(to left, #ffffff3d, #0000) right / 34px 100% no-repeat scroll;
   font: 500 15px/2 var(--mono);
   overflow-x: auto;
   padding: 6px clamp(22px, 2.2vw, 36px) 10px; /* room for the focus ring */
@@ -1710,6 +1715,7 @@ code {
   .dock { background: Canvas; border: 1px solid; }
   .hundred { forced-color-adjust: none; }
   .hundred { stroke: #8fa3ad; }
+  .proof h2 { line-height: 1.25; }
   .brand svg { background: Canvas; }
 }
 /* For a finger, everything to tap is 44px high. */

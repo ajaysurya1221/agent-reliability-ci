@@ -202,7 +202,7 @@ const markup = [
   // The button comes right after the files and the choices. Help follows it.
   [/<div id="files">[\s\S]*?<\/code>\n([\s\S]*?<\/details>\n)\n <\/div>\n([\s\S]*?<button id="openFile"[^\n]*\n)/, (_, guide, rest) =>
     read("../second-opinion-files.html") +
-    '  <p>No files at hand? Download <a href="/compare/old.jsonl" download>old.jsonl</a> and <a href="/compare/new.jsonl" download>new.jsonl</a>, then select them here. They hold 60 made-up tests, and the new version is worse.</p>\n' + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
+    '  <p>No files at hand? Download <a href="/compare/old.jsonl" download>old.jsonl</a> and <a href="/compare/new.jsonl" download>new.jsonl</a>, then select them here. They hold 60 made-up tasks, and the new version is worse.</p>\n' + " </div>\n" + rest + ' <div id="help">\n  ' + read("../second-opinion-kinds.html") + guide + " </div>\n"],
   ["Read files in this tab, up to 8 MiB each.", "Read files in this tab."],
   ['<button id="two">Two JSONL runs</button>', '<button id="two">Results</button>'],
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],
@@ -281,15 +281,19 @@ export function toolPage(template, key, routes, bare = false) {
     .replace(/<section class="reading"[\s\S]*?<\/section>\n(?=<\/main>)/, () => after + "\n")
     .replace(/<footer class="wrap">[\s\S]*?<\/footer>/, () => footer(path))
     .replace(/<noscript>Enable JavaScript[\s\S]*?<\/noscript>/, () => "<noscript><p>" + offline[key] + "</p></noscript>")
-    .replace('<main class="wrap"', "<main");
+    .replace('<main class="wrap"', "<main")
+    // An option and its value stay on one line, where a break after the dashes would read as another command.
+    .replace(/<code>(--[a-z-]+ [\d/]+|--rule \w+)<\/code>/g, '<code class="nw">$1</code>');
   const drawn = change(signs(page), '<meta name="viewport"', "<script>" + early + '</script>\n<meta name="viewport"');
   assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
   return change(bare ? drawn : opened(drawn, path), "{{PROGRAM}}", script);
 }
 
-// The finished example, put into its places. first-view.mjs writes that file.
+// The finished examples, put into their places. first-view.mjs writes that file. Each page holds the forecast of the
+// Plan page too, because it can show that page without loading it.
 function opened(html, path) {
-  for (const [selector, {from, names, inside}] of Object.entries(JSON.parse(read("first-view.json"))[path] ?? {})) {
+  const views = JSON.parse(read("first-view.json"));
+  for (const [selector, {from, names, inside}] of Object.entries({...views["/plan/"], ...views[path]})) {
     const [whole, open, tag] = element(html, selector);
     assert.equal(hash(whole), from, "The markup of " + selector + " changed. Run first-view.mjs --write");
     html = change(html, whole, open.replace(/ class="[^"]*"|(?=>$)/, names ? ` class="${names}"` : "") + inside + `</${tag}>`);

@@ -79,7 +79,7 @@ main #rareNote { margin: 10px 0 0; max-width: 34em; padding: 0; background: none
 .reruns ol { position: relative; max-width: none; height: 24px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 16px; color: var(--soft); } .reruns ol li { position: absolute; margin: 0; padding: 0; border: 0; transform: translateX(-50%); } .reruns li:first-child { transform: none; } .reruns li:nth-child(2) { left: 10%; } .reruns li:nth-child(3) { left: 20%; } .reruns li:nth-child(4) { left: 40%; } .reruns ol li:last-child { right: 0; border: 0; transform: none; }
 /* the button has a column of its own, so it never covers the code */
 .code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 16px; border-radius: 22px; background: var(--deep); --ring: #fff; } .code pre { margin: 0; } .code pre.wrap { background: none; }
-main .code button { min-height: 44px; min-width: 6em; margin: 14px 16px 14px 0; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); } main .code button:hover { background: var(--mint); border-color: var(--mint); color: var(--deep); }
+main .code button { min-height: 44px; min-width: 6em; margin: 14px 16px 14px 0; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); } main .code button:hover { background: var(--over); border-color: var(--over); color: var(--deep); }
 #cmd:focus { outline: 0; }
 /* one sign for everything that folds out */
 summary { position: relative; list-style: none; padding: 16px 0 16px 28px; } summary::-webkit-details-marker { display: none; }
@@ -99,7 +99,7 @@ dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog texta
   .cap-head { display: none; } #plot { border-top-color: var(--line); }
   #plot summary { grid-template-columns: 1fr auto; padding: 14px 12px 14px 34px; row-gap: 6px; } #plot summary::before { top: 22px; } #plot .cap-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; } :is(.cap-same, .cap-runs) small { text-align: left; }
   #plot small:not(.sr) { position: static; width: auto; height: auto; clip-path: none; font-size: 16px; font-weight: 500; color: var(--soft); } .cap-bar { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 4px; } #plot :is(.cap-same, .cap-runs) { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; padding: 0; } #plot .rare::before { align-self: center; margin: 0 -5px 0 auto; }
-  #echo { position: sticky; z-index: 2; bottom: 12px; display: flex; visibility: hidden; align-items: center; gap: 4px; margin-top: 26px; padding: 6px 8px 6px 20px; border: 2px solid #fff; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; } #echo.away { visibility: visible; }
+  #echo { position: sticky; z-index: 2; bottom: 12px; display: flex; flex-wrap: wrap; visibility: hidden; align-items: center; gap: 4px; margin-top: 26px; padding: 6px 8px 6px 20px; border: 2px solid #fff; border-radius: 99px; background: var(--deep); color: #fff; --ring: #fff; } #echo.away { visibility: visible; }
   #echo p { flex: 1; max-width: none; margin: 0; font-size: 16px; line-height: 1.25; } #echo b { white-space: nowrap; } #echo a { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 600; } /* What gets the focus stops above the bar. The links of the bar itself do not move the page. */ main :is(a, button, input, summary, [tabindex]):not(#echo a) { scroll-margin-bottom: 80px; }
 }
 @media (max-width: 699px) {
@@ -110,6 +110,8 @@ dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog texta
   /* every line of the table is a card */
   #dataTable :is(table, caption, tbody, tr, th, td) { display: block; } #dataTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #dataTable tr { margin-top: 12px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; } #dataTable tbody th { padding: 0 0 6px; border: 0; font-size: 20px; text-align: left; }
   #dataTable td { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border: 0; border-top: 1px solid var(--line); font-weight: 600; } #dataTable td::before { content: attr(data-label); font-weight: 500; color: var(--soft); }
+  /* the label takes the place of the sign, so the sign stands behind it, next to the number */
+  #dataTable td.rare::before { width: auto; height: auto; margin: 0 auto 0 0; background: none; clip-path: none; order: -2; } #dataTable td.rare::after { content: ""; order: -1; align-self: center; flex: none; width: 13px; height: 12px; margin-right: -9px; background: var(--sign); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 }
 @media print {
   .quick-ask .txt, .modes, #chart, #echo, .plan-do, .code button, .plan-steps button { display: none !important; } #dataTable[hidden] { display: block !important; }
@@ -119,7 +121,7 @@ dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog texta
 @media (forced-colors: active) {
   .two-limits, .two-limits ol { color: CanvasText; } .two-limits b { border: 2px solid; padding-block: 3px; } .two-limits hr { background: CanvasText; } .two-limits i { border-color: Canvas; background: CanvasText; forced-color-adjust: none; }
   .pick input:checked + span, main .modes button[aria-pressed=true] { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
-  .cap-bar i, .key span::before, .reruns i, .rare::before { forced-color-adjust: none; } .rare { --sign: CanvasText; }
+  .cap-bar i, .key span::before, .reruns i, .rare::before, .rare::after { forced-color-adjust: none; } #dataTable td.rare::before { color: CanvasText; } .rare { --sign: CanvasText; }
   /* the middle answer is an empty box with an edge */
   :is(.cap-bar, .quick-bar) .unclear, .key .unclear::before { background: Canvas; box-shadow: none; border: 2px solid CanvasText; } .code { border: 2px solid; } .code pre { border: 0; } #echo { border: 2px solid; }
   main :is(.btn, .code button, .plan-steps li > button) { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
