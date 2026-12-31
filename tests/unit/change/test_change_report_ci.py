@@ -180,6 +180,44 @@ def test_output_paths_protect_evidence(same: Path, tmp_path: Path) -> None:
     assert template.read_bytes() == original
 
 
+@pytest.mark.parametrize("option", ["--markdown", "--json"])
+@pytest.mark.parametrize("kind", ["pipe", "folder"])
+def test_a_special_destination_is_refused_and_stays(
+    option: str, kind: str, same: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """As root, a report for /dev/null took the place of that device for the whole computer."""
+    special = tmp_path / "special"
+    if kind == "pipe":
+        os.mkfifo(special)
+    else:
+        special.mkdir()
+    before = special.lstat()
+    assert main(["change-report", str(same), option, str(special)]) == 3
+    seen = capsys.readouterr()
+    assert not seen.out
+    assert seen.err == f"change-report: {option} needs a normal file: {special}\n"
+    assert special.lstat() == before
+
+
+def test_the_null_device_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The empty campaign folder would stop a report too, so this is safe also as root."""
+    assert main(["change-report", str(tmp_path), "--markdown", os.devnull]) == 3
+    assert "--markdown needs a normal file" in capsys.readouterr().err
+
+
+def test_a_file_and_a_link_are_replaced(same: Path, tmp_path: Path) -> None:
+    target = tmp_path / "target.md"
+    target.write_text("old")
+    link = tmp_path / "link.md"
+    link.symlink_to(target)
+    assert main(["change-report", str(same), "--markdown", str(link)]) == 0
+    assert not link.is_symlink()
+    assert "VERDICT: PASS" in link.read_text()
+    assert target.read_text() == "old"
+    assert main(["change-report", str(same), "--markdown", str(target)]) == 0
+    assert target.read_text() == link.read_text()
+
+
 def test_allowlist_and_redaction(tmp_path: Path) -> None:
     secret = "ghp_SECRETfixture /home/fixture/private"
     prog = tmp_path / "suite.py"
